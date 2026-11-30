@@ -49,6 +49,7 @@ RH850 串列的共用協定由 RL78 章節維護。已公開的配對工程見 [
 - UART 與 Xmodem 共用此組資料接線，使用 8-N-1；Device baud 須與已安裝韌體一致，範例為 115200。
 - 從 CN9 引出時，pin 4 經 `S8_2` 接 TX，pin 5 經 `S8_5` 接 RX；同一接點的 I2C／CAN 選擇須斷開。
 - `P0_4`／`P0_5` 也連到 CAN1 transceiver 選擇 `S7_1`／`S7_3` 與 LPS 選擇 `J21`。直接連接 Bridge 時，這些共用分支須斷開，避免另一個周邊占用資料腳位。
+- `J21` 的 **3–4（RX）及 5–6（TX）短路帽須移除**。3–4 接到 `R152`、5–6 接到 `R151`，兩者均為 10 kΩ 下拉；重置期間 UART 腳位釋放為輸入時，這些分支會影響閒置電位。
 - 兩板須共地並確認 I/O 電壓相容；此處的 TX／RX 為 MCU 邏輯訊號，不接 RS-232 電位。
 
 <a id="rh850-i2c-wiring"></a>
@@ -79,6 +80,7 @@ RH850 串列的共用協定由 RL78 章節維護。已公開的配對工程見 [
 <!-- RH850_SERIAL_WIRING_END -->
 
 - [I2C 配對工程與接線](i2c-device.html#upgrade-rh850-i2c)
+- [Xmodem 配對工程與接線](xmodem-device.html#upgrade-rh850-xmodem)
 
 <a id="guide-serial-device-1"></a>
 

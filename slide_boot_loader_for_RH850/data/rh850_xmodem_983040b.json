@@ -1,0 +1,42 @@
+{
+  "model": "RH850/F1KM-S1",
+  "interface": "XMODEM-CRC128",
+  "input_bytes": 983040,
+  "image_crc32": "0xF72A285D",
+  "image_sha256": "DCF4E075139D61C1D41E3253883C89FD684F498100E52FF2EF1BB47293284B17",
+  "result": "PASS",
+  "phases_ms": {
+    "metadata": 342,
+    "start": 1315,
+    "transfer": 808758,
+    "end_crc": 768,
+    "app_confirmation": 6927
+  },
+  "elapsed_ms": 818449,
+  "source_report": "update_20261130_031042_809_4212_234893296_7.json",
+  "source_report_sha256": "EC9FED3D37BD8D8FD095CEA25E87D37FABF269BBB034AF938C6EF88D6511AAD5",
+  "recorded_at_utc": "2026-11-30T03:10:42.794Z",
+  "tool": "0.1.0.150",
+  "host_baud": 115200,
+  "device_baud": 115200,
+  "installed_metadata_bytes_match": 256,
+  "device_program": {
+    "last_confirmed": "app_confirmed",
+    "start": "acknowledged",
+    "end": "acknowledged",
+    "accepted_bytes": 983040,
+    "end_elapsed_ms": 752
+  },
+  "bridge_rx_errors": 0,
+  "bridge_rx_drops": 0,
+  "device_uart_errors": 0,
+  "device_uart_drops": 0,
+  "device_uart_tx_timeouts": 0,
+  "host_counter_assessment": "UNAVAILABLE",
+  "host_deltas": "UART overflow=unavailable (snapshot missing or host reset); CAN lost=unavailable (snapshot missing or host reset); CAN warning=unavailable (snapshot missing or host reset); CAN error-passive=unavailable (snapshot missing or host reset); CAN bus-off=unavailable (snapshot missing or host reset); CAN recovery=unavailable (snapshot missing or host reset); CAN TX failure=unavailable (snapshot missing or host reset)",
+  "link_retries": 0,
+  "hardware_condition": "J21 3-4 and 5-6 open; independent RLIN31 data and RLIN30 log",
+  "cold_start_verified": false,
+  "uart0_z_reset_evidenced": false,
+  "source_basis": "Tool JSON/HTML report, matching BIN CRC32/SHA-256 and UART0 startup/completion capture; normal update and warm ENTER only."
+}

@@ -76,7 +76,7 @@ RH850 UART／Xmodem、I2C 與獨立 Log 接線見 [RH850 接線速查](https://r
 ### 工程與產物
 
 下表為 RL78 工程命名，MCU 取 F13、F24、G16 或 G22；每格代表各 MCU 的獨立工程。
-RH850 I2C 的配對工程、安裝 HEX 和更新 BIN 見 [RH850 I2C 映像](https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html#upgrade-rh850-i2c)。
+RH850 的配對工程、安裝 HEX 和更新 BIN 見 [I2C 映像](https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html#upgrade-rh850-i2c)／[Xmodem 映像](https://released.github.io/slide_boot_loader_for_RH850/xmodem-device.html#upgrade-rh850-xmodem)。
 
 | 協定 | Boot | App | Custom Transfer |
 | --- | --- | --- | --- |

@@ -793,8 +793,8 @@
       "anchor": "upgrade-rh850-i2c"
     },
     "upgrade-rh850-xmodem": {
-      "page": "experiments.html",
-      "anchor": "experiment-scope"
+      "page": "xmodem-device.html",
+      "anchor": "upgrade-rh850-xmodem"
     },
     "boot-interfaces": {
       "page": "index.html",
@@ -859,6 +859,10 @@
     "rh850-uart0-wiring": {
       "page": "serial-device.html",
       "anchor": "rh850-uart0-wiring"
+    },
+    "rh850-xmodem-update-measurements": {
+      "page": "experiments.html",
+      "anchor": "rh850-xmodem-update-measurements"
     }
   }
 }
