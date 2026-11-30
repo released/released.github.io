@@ -52,33 +52,33 @@ I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。
 
 ### 通訊設定
 
-[共用說明與流程](../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-2)；[RH850 I2C 工程設定](#upgrade-rh850-i2c)。
+[共用說明與流程](../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-2)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 <a id="guide-i2c-device-3"></a>
 <a id="i2c-boot-flow"></a>
 
 ### Boot 執行流程
 
-[共用說明與流程](../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-3)；[RH850 I2C 工程設定](#upgrade-rh850-i2c)。
+[共用說明與流程](../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-3)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 <a id="guide-i2c-device-4"></a>
 <a id="i2c-protocol"></a>
 
 ### Protocol Format
 
-[共用說明與流程](../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-4)；[RH850 I2C 工程設定](#upgrade-rh850-i2c)。
+[共用說明與流程](../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-4)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 <a id="guide-i2c-device-5"></a>
 
 ### 異常與完成條件
 
-[共用說明與流程](../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-5)；[RH850 I2C 工程設定](#upgrade-rh850-i2c)。
+[共用說明與流程](../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-5)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 <a id="guide-i2c-device-6"></a>
 
 ### 程式對照與診斷
 
-[共用說明與流程](../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-6)；[RH850 I2C 工程設定](#upgrade-rh850-i2c)。
+[共用說明與流程](../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-6)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 <!-- I2C_DEVICE_END -->
 
 <!-- MODEL_DETAILS_BEGIN -->

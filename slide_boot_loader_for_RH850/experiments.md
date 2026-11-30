@@ -29,8 +29,8 @@
 | CAN | RH850；按報告條件分列 | [映像大小與報告](#rh850-can-update-measurements) |
 | CAN FD | RH850；FD+BRS | [映像大小與報告](#rh850-can-fd-update-measurements) |
 | I2C | RH850；Transfer 與 App 更新 | [實板量測](#rh850-i2c-update-measurements) |
+| UART | RH850；Transfer 與 App 更新 | [實板量測](#rh850-uart-update-measurements) |
 | Xmodem | RH850；App 更新 | [實板量測](#rh850-xmodem-update-measurements) |
-| UART | 共用協定參考 | [介面索引](index.html#boot-interfaces) |
 
 各表以毫秒顯示 Tool 寫入階段、App 確認及總耗時。「—」表示原有記錄缺少該欄數值。量測摘要列出有據可查的分階段資料，來源報告連至可公開的 JSON 欄位摘錄。
 
@@ -132,6 +132,28 @@ R7F701684、F24 Bridge、I2C 100 kHz、7-bit 位址 `0x20`，Host Link 115200。
 - 獨立 Transfer 完成三輪 PING、ECHO、計數器及最終 INFO。UART0 紀錄中的三對 96-byte ECHO 內容相符，全程無 Flash 指令。
 - Host Link retry 為 0，Host 錯誤計數差值無法比較。測試範圍為正常更新與 warm ENTER。獨立冷啟動、UART0 z/Z 和更新中斷復原另需驗證。
 <!-- RH850_I2C_MEASURED_END -->
+
+<!-- RH850_UART_MEASURED_BEGIN -->
+<a id="rh850-uart-update-measurements"></a>
+
+### UART ISP 實板量測
+
+R7F701684、F24 Bridge、Host Link 與 Device UART 各為 115200／8-N-1，framed UART ISP。工程與接線見 [RH850 × UART 工程設定](uart-device.html#upgrade-rh850-uart)。
+
+| App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
+| --- | ---: | --- | ---: | ---: | ---: | --- | --- |
+| 正式 App | 24,936 | 0x0381E090 | 37,438 | 1,962 | 40,529 | [摘要](data/rh850_uart_24936b.html) | [JSON](data/rh850_uart_24936b.json) |
+| 64 KiB | 65,536 | 0xA2917A98 | 98,779 | 1,962 | 101,902 | [摘要](data/rh850_uart_65536b.html) | [JSON](data/rh850_uart_65536b.json) |
+| 192 KiB | 196,608 | 0xDD67D0B1 | 295,662 | 2,987 | 299,908 | [摘要](data/rh850_uart_196608b.html) | [JSON](data/rh850_uart_196608b.json) |
+| 448 KiB | 458,752 | 0x6CB00CE7 | 690,280 | 5,038 | 696,749 | [摘要](data/rh850_uart_458752b.html) | [JSON](data/rh850_uart_458752b.json) |
+| 960 KiB | 983,040 | 0xC49C53D4 | 1,479,786 | 6,960 | 1,488,516 | [摘要](data/rh850_uart_983040b.html) | [JSON](data/rh850_uart_983040b.json) |
+
+- 五筆更新均確認 START、END、APP_READY 及全部 256 bytes 的已安裝 Metadata；UART0 有五次更新完成與 App 啟動。首筆從 Boot 開始，後續四次 warm ENTER 均正常確認 Boot。
+- 接線採 [RH850 接線速查](serial-device.html#rh850-uart-wiring)的獨立 RLIN31 資料與 RLIN30 Log 路徑，J21 3–4、5–6 保持移除。
+- END 前、END ACK 後與更新結束的 Bridge RX error／drop 均為 0；Device UART error／drop／TX timeout 與 Host Link retry 亦為 0。backend abort 為 1，Host 通用計數比較為 UNAVAILABLE，保留各自範圍。
+- Standalone UART Transfer 完成六輪 PING／ECHO／counter 及最終 INFO，全程無 Flash 指令。UART0 錄製範圍涵蓋後五組 96-byte ECHO，RX／TX 內容相符，每列八個 bytes；第一輪早於 UART0 錄製起點。[量測摘要](data/rh850_uart_transfer.html)／[來源 JSON 摘錄](data/rh850_uart_transfer.json)。
+- Transfer 紀錄開頭另有 Host Link 開啟逾時；後續六輪 Device 通訊結果分開記錄。獨立冷啟動、UART0 z/Z、更新中斷與完整故障復原不在上述正常更新的確認範圍。
+<!-- RH850_UART_MEASURED_END -->
 
 <!-- RH850_XMODEM_MEASURED_BEGIN -->
 <a id="rh850-xmodem-update-measurements"></a>

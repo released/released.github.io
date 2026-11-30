@@ -76,7 +76,7 @@ RH850 UART／Xmodem、I2C 與獨立 Log 接線見 [RH850 接線速查](https://r
 ### 工程與產物
 
 下表為 RL78 工程命名，MCU 取 F13、F24、G16 或 G22；每格代表各 MCU 的獨立工程。
-RH850 的配對工程、安裝 HEX 和更新 BIN 見 [I2C 映像](https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html#upgrade-rh850-i2c)／[Xmodem 映像](https://released.github.io/slide_boot_loader_for_RH850/xmodem-device.html#upgrade-rh850-xmodem)。
+RH850 的配對工程、安裝 HEX 和更新 BIN 見 [UART 映像](https://released.github.io/slide_boot_loader_for_RH850/uart-device.html#upgrade-rh850-uart)／[I2C 映像](https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html#upgrade-rh850-i2c)／[Xmodem 映像](https://released.github.io/slide_boot_loader_for_RH850/xmodem-device.html#upgrade-rh850-xmodem)。
 
 | 協定 | Boot | App | Custom Transfer |
 | --- | --- | --- | --- |
@@ -92,12 +92,12 @@ Boot／App／Transfer 各自包含來源碼、設定與建置工具，可獨立�
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-使用既有 CS+、CC-RL 與 Windows PowerShell。
+使用既有 CS+ 與 Windows PowerShell；RL78 使用 CC-RL，RH850 使用 CC-RH。
 App 設定由 app_image_config.h、app_irq_handlers.h 編輯，不需要 Python 或 JSON 編輯器。
 
 | 產物 | 使用方式 |
 | --- | --- |
-| RL78 Boot DefaultBuild/boot0000_1FFF.hex | 燒錄器安裝8-KiB Boot |
+| RL78 Boot DefaultBuild/boot0000_1FFF.hex | 燒錄器安裝8-KiB Boot；RH850 安裝檔見上述平台建置章節 |
 | App DefaultBuild/＜App工程名＞_update.bin | Tool 載入；包括向量、metadata、程式／padding、末端CRC32 |
 | App DefaultBuild/app_build_report.html | 瀏覽器核對實際 BIN 的 metadata／IRQ／CRC／雜湊 |
 | Transfer DefaultBuild/＜Transfer工程名＞.hex | 燒錄器安裝獨立通訊測試程式；不放入 App 更新欄 |

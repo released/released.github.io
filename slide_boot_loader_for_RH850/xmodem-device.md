@@ -52,33 +52,33 @@ Framed control、XMODEM-CRC128、串流寫入、重送與最終 ACK。
 
 ### 通訊設定
 
-[共用說明與流程](../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-2)；[RH850 Xmodem 工程設定](#upgrade-rh850-xmodem)。
+[共用說明與流程](../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-2)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 <a id="guide-xmodem-device-3"></a>
 <a id="xmodem-boot-flow"></a>
 
 ### Boot 執行流程
 
-[共用說明與流程](../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-3)；[RH850 Xmodem 工程設定](#upgrade-rh850-xmodem)。
+[共用說明與流程](../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-3)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 <a id="guide-xmodem-device-4"></a>
 <a id="xmodem-protocol"></a>
 
 ### Protocol Format
 
-[共用說明與流程](../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-4)；[RH850 Xmodem 工程設定](#upgrade-rh850-xmodem)。
+[共用說明與流程](../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-4)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 <a id="guide-xmodem-device-5"></a>
 
 ### 異常與完成條件
 
-[共用說明與流程](../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-5)；[RH850 Xmodem 工程設定](#upgrade-rh850-xmodem)。
+[共用說明與流程](../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-5)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 <a id="guide-xmodem-device-6"></a>
 
 ### 程式對照與診斷
 
-[共用說明與流程](../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-6)；[RH850 Xmodem 工程設定](#upgrade-rh850-xmodem)。
+[共用說明與流程](../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-6)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 <!-- XMODEM_DEVICE_END -->
 
 <!-- MODEL_DETAILS_BEGIN -->

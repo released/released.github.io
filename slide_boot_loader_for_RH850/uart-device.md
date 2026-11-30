@@ -25,16 +25,22 @@
 <!-- BOOTLOADER_TOPICS_END -->
 
 <!-- DEVICE_UPGRADE_PATHS_BEGIN -->
-## 公開範圍與協定參考
+## MCU 工程與實驗索引
 
-目前公開範圍未包含此平台與介面的配對工程、配置及更新映像。通訊概念見 [共用機制與格式](../slide_boot_loader_for_RL78/uart-device.html)；實板資料見 [驗證範圍](experiments.html#experiment-scope)。
+工程設定與實板紀錄分開列出；每個入口直接到達對應主題。
+
+| MCU／料號 | 工程設定 | 實驗資料 |
+| --- | --- | --- |
+| RH850／R7F701684 | [配對工程與配置](#upgrade-rh850-uart) | [實板紀錄與限制](experiments.html#rh850-uart-update-measurements) |
+
+
 <!-- DEVICE_UPGRADE_PATHS_END -->
 
 <!-- UART_DEVICE_BEGIN -->
 <a id="uart-bootloader"></a>
 <a id="guide-serial-device-6"></a>
 
-[UART 共用機制與封包範例](../slide_boot_loader_for_RL78/uart-device.html)由 RL78 介面章節維護；此處保留共用協定參考，不列 RH850 配對工程。
+[UART 共用機制與封包範例](../slide_boot_loader_for_RL78/uart-device.html)由 RL78 介面章節維護；本頁提供 RH850 工程與實驗索引。
 
 <a id="guide-uart-device-1"></a>
 
@@ -46,42 +52,66 @@
 
 ### 通訊設定
 
-[共用說明與流程](../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-2)；[公開範圍與參考](serial-device.html#guide-serial-device-1)。
+[共用說明與流程](../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-2)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 <a id="guide-uart-device-3"></a>
 <a id="uart-boot-flow"></a>
 
 ### Boot 執行流程
 
-[共用說明與流程](../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-3)；[公開範圍與參考](serial-device.html#guide-serial-device-1)。
+[共用說明與流程](../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-3)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 <a id="guide-uart-device-4"></a>
 <a id="uart-protocol"></a>
 
 ### Protocol Format
 
-[共用說明與流程](../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-4)；[公開範圍與參考](serial-device.html#guide-serial-device-1)。
+[共用說明與流程](../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-4)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 <a id="guide-uart-device-5"></a>
 
 ### 異常與完成條件
 
-[共用說明與流程](../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-5)；[公開範圍與參考](serial-device.html#guide-serial-device-1)。
+[共用說明與流程](../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-5)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 <a id="guide-uart-device-6"></a>
 <a id="serial-uart-diagnostics"></a>
 
 ### 程式對照與診斷
 
-[共用說明與流程](../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-6)；[公開範圍與參考](serial-device.html#guide-serial-device-1)。
+[共用說明與流程](../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-6)；[RH850 周邊配置](serial-device.html#guide-serial-device-1)。
 
 #### UART診斷格式
 
-[診斷欄位與計數範圍](../slide_boot_loader_for_RL78/uart-device.html#serial-uart-diagnostics)依對應公開工程判讀。
+RH850 本機硬體錯誤／丟棄／TX 計數飽和於 0xFFFFFFFF；此值不是 Bridge deltas。
 <!-- UART_DEVICE_END -->
 
 <!-- MODEL_DETAILS_BEGIN -->
+<a id="upgrade-rh850-uart"></a>
 
+### RH850 × UART：工程設定
+
+#### 配對工程、接線與映像
+
+| 項目 | 此組合的設定 |
+| --- | --- |
+| Device／target | R7F701684／`0x8501` |
+| Boot 工程 | `Sample_Project_RH850_S1_ISP_Boot_loader_UART` |
+| App 工程 | `Sample_Project_RH850_S1_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `Sample_Project_RH850_S1_UART_Transfer`；使用自己的 HEX，PING／ECHO／counter 測試不載入 App BIN、不擦寫 Flash |
+| 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_FFFF.hex`，以 programmer 安裝；MCU 與映像角色須相符 |
+| Tool 更新檔 | App 工程的 `DefaultBuild/Sample_Project_RH850_S1_ISP_Boot_loader_UART_app_update.bin`；HEX、Boot/App 合併檔及 Transfer HEX 不載入 App 更新流程 |
+| Flash 配置 | 64 KiB Boot：`0x00000–0x0FFFF`；App 起點 `0x10000`，上限 960 KiB，含 Metadata、vectors、padding 與 CRC |
+| 資料介面 | RLIN31 TX `P0_5`／RX `P0_4`，115200／8-N-1；framed UART ISP，frame 與 BIN CRC32 分別驗證 |
+| 接線條件 | [RH850 UART 接線](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-uart-wiring)；斷開 CAN／LPS 共用分支，包含 J21 3–4 及 5–6 |
+| UART0 Log | [RLIN30／J14 接線](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-uart0-wiring)，115200／8-N-1，獨立於更新資料 |
+| RAM 交接 | `0xFEDFFFF0..0xFEDFFFFF`；返回 Boot request 使用 signature、request、反碼與 owner |
+
+- [Tool UART 操作](https://released.github.io/slide_simple_renesas_isp_tool/uart.html)提供連線、Discover、Enter Boot、更新與結果確認。
+- [Boot 接收與驗證機制](https://released.github.io/slide_boot_loader_for_RH850/uart-device.html#uart-boot-flow)連結共用 frame CRC32、Metadata 暫存、START、DATA offset 與 END 完整映像驗證流程。
+- [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RH850/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的不同用途。完整回覆成功傳送後才執行協定重置。
+- [實板量測與確認範圍](https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-uart-update-measurements)集中列出正式 App 與 test BIN 結果；standalone Transfer 通訊紀錄與 App 更新結果分開呈現。
+- 程式入口為各工程的 `custom_func.c`：`hardware_init()`、`loop()`；移植位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RH850/porting.html)。
 <!-- MODEL_DETAILS_END -->
 
 ---

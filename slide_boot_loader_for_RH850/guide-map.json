@@ -785,8 +785,8 @@
       "anchor": "upgrade-rh850-can-fd"
     },
     "upgrade-rh850-uart": {
-      "page": "experiments.html",
-      "anchor": "experiment-scope"
+      "page": "uart-device.html",
+      "anchor": "upgrade-rh850-uart"
     },
     "upgrade-rh850-i2c": {
       "page": "i2c-device.html",
@@ -863,6 +863,10 @@
     "rh850-xmodem-update-measurements": {
       "page": "experiments.html",
       "anchor": "rh850-xmodem-update-measurements"
+    },
+    "rh850-uart-update-measurements": {
+      "page": "experiments.html",
+      "anchor": "rh850-uart-update-measurements"
     }
   }
 }

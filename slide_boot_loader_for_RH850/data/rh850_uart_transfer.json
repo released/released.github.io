@@ -1,0 +1,20 @@
+{
+  "model": "RH850/F1KM-S1",
+  "interface": "UART ISP",
+  "result": "PASS",
+  "role": "standalone Transfer",
+  "transfer_test_rounds": 6,
+  "trace_rx_tx_pairs": 5,
+  "echo_bytes": 96,
+  "payload_bytes_per_row": 8,
+  "flash_commands": false,
+  "device_uart_errors": 0,
+  "device_uart_drops": 0,
+  "device_uart_tx_timeouts": 0,
+  "source_tool_log": "firmware_upgrade_tool_20261130_112757_000_4212_3.log",
+  "source_tool_log_sha256": "E2F830C2049172F131F88BA6F397E9D4C603C6B3BB16CC409F589EE8C7F17659",
+  "source_uart_log": "20261130_112801.log",
+  "source_uart_log_sha256": "FEE5FC05FC34B7F86C6FEF35C8DF9349F4519A80D1ACC5720662DE77B44CE1D7",
+  "earlier_host_open_timeout": true,
+  "source_basis": "Six Tool PING/ECHO/counter/final INFO passes. UART0 recording covers the last five 96-byte ECHO pairs; first test precedes this UART0 recording. Earlier Host Link open timeout is separate."
+}
