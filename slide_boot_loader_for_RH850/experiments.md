@@ -22,15 +22,18 @@
 
 ## 實驗資料與確認範圍
 
-各表保留所選映像、傳輸條件、結果及限制；工程存在與實板確認是不同資訊。未列紀錄的組合不推定為未實作或已驗證。
+- 各表保留所選映像、傳輸條件、結果及限制。
+- 工程存在與實板確認是不同資訊。
+- 未列紀錄的組合不推定為未實作或已驗證。
+
 
 | 介面 | MCU／資料 | 直接入口 |
 | --- | --- | --- |
-| CAN | RH850；按報告條件分列 | [映像大小與報告](#rh850-can-update-measurements) |
-| CAN FD | RH850；FD+BRS | [映像大小與報告](#rh850-can-fd-update-measurements) |
-| I2C | RH850；Transfer 與 App 更新 | [實板量測](#rh850-i2c-update-measurements) |
-| UART | RH850；Transfer 與 App 更新 | [實板量測](#rh850-uart-update-measurements) |
-| Xmodem | RH850；App 更新 | [實板量測](#rh850-xmodem-update-measurements) |
+| CAN | RH850<br>按報告條件分列 | [映像大小與報告](#rh850-can-update-measurements) |
+| CAN FD | RH850<br>FD+BRS | [映像大小與報告](#rh850-can-fd-update-measurements) |
+| I2C | RH850<br>Transfer 與 App 更新 | [實板量測](#rh850-i2c-update-measurements) |
+| UART | RH850<br>Transfer 與 App 更新 | [實板量測](#rh850-uart-update-measurements) |
+| Xmodem | RH850<br>App 更新 | [實板量測](#rh850-xmodem-update-measurements) |
 
 各表以毫秒顯示 Tool 寫入階段、App 確認及總耗時。「—」表示原有記錄缺少該欄數值。量測摘要列出有據可查的分階段資料，來源報告連至可公開的 JSON 欄位摘錄。
 
@@ -41,35 +44,50 @@
 
 ### App BIN 更新耗時參考
 
-下表採用 Firmware update report 的實際紀錄，作為估算更新時間的參考。
-映像大小使用 `input_bytes`；總耗時使用 `elapsed_ms`，包含 Metadata、START、傳送、END CRC、App 啟動確認與 Tool 流程開銷。
-同大小及相同映像／通訊條件採首次完成 CRC／App 確認的紀錄；其餘測次保留在來源摘要。
-App BIN 包含 entry、Metadata、IRQ table、程式、填充與 CRC；64 KiB Boot 不在更新 BIN 內，此 EVM 的 App 容量為960 KiB。
-Classical CAN 與 CAN FD 依 Host Baud／bus 條件分組，各自保留量測日期、Tool 與來源報告。
-各筆量測提供 HTML 摘要與公開 JSON 欄位摘錄，包含來源檔名、SHA-256 及各階段數值。
+- 下表採用 Firmware update report 的實際紀錄，作為估算更新時間的參考。
+- 映像大小使用 `input_bytes`。
+- 總耗時使用 `elapsed_ms`，包含 Metadata、START、傳送、END CRC、App 啟動確認與 Tool 流程開銷。
+- 同大小及相同映像／通訊條件採首次完成 CRC／App 確認的紀錄。
+- 其餘測次保留在來源摘要。
+- App BIN 包含 entry、Metadata、IRQ table、程式、填充與 CRC。
+- 64 KiB Boot 不在更新 BIN 內，此 EVM 的 App 容量為960 KiB。
+- Classical CAN 與 CAN FD 依 Host Baud／bus 條件分組，各自保留量測日期、Tool 與來源報告。
+- 各筆量測提供 HTML 摘要與公開 JSON 欄位摘錄，包含來源檔名、SHA-256 及各階段數值。
 
-Classical CAN 量測條件為 R7F701684 EVM、X1 16 MHz／CPU 120 MHz／CAN 40 MHz、500 kbit/s，Host Link 115200 baud。
-Host firmware 1.8.1／build 20261023；Device Boot 1.0.0／build 20261022、App 1.0.0／build 20261021。
-原始 App 為35,768 bytes；填充測試 BIN 為64／192／448／960 KiB。
-五次均通過 END CRC、App 啟動／映像比對及 CAN_STOP；UART timer 持續遞增，重試與已記錄的 Host 錯誤差值均為 0。
 
-CAN FD的完成紀錄另包含35,768 bytes原始App、64／192／448 KiB與944／956／959／960 KiB填充映像。
-944／956／959／960 KiB的報告依序確認前一個已安裝映像及更新後live INFO；四次均完成END CRC、
-App啟動確認及CAN_STOP，記錄的Host錯誤差值與重試為0。這些結果涵蓋最後32 KiB Flash block，
-其中960 KiB包含完整尾端；不代表每種電源、debugger連線或故障條件皆已驗證。
+- Classical CAN 量測條件為 R7F701684 EVM、X1 16 MHz／CPU 120 MHz／CAN 40 MHz、500 kbit/s，Host Link 115200 baud。
+- Host firmware 1.8.1／build 20261023。
+- Device Boot 1.0.0／build 20261022、App 1.0.0／build 20261021。
+- 原始 App 為35,768 bytes。
+- 填充測試 BIN 為64／192／448／960 KiB。
+- 五次均通過 END CRC、App 啟動／映像比對及 CAN_STOP。
+- UART timer 持續遞增，重試與已記錄的 Host 錯誤差值均為 0。
 
-相同960 KiB映像亦曾發生END CRC通過、App未確認的結果；失敗紀錄與成功測次分別保留，
-原因尚未確定。960 KiB映像另經使用者實板操作確認，冷啟動可正常動作；
-這項人工觀察結果與下表報告中的更新後App確認分別記錄，未另附冷啟動UART紀錄。Flash／Work RAM範圍見
-[Boot安裝與尾端配置](porting.html#guide-porting-4)。
+
+- CAN FD的完成紀錄另包含35,768 bytes原始App、64／192／448 KiB與944／956／959／960 KiB填充映像。
+- 944／956／959／960 KiB的報告依序確認前一個已安裝映像及更新後live INFO。
+- 四次均完成END CRC、 App啟動確認及CAN_STOP，記錄的Host錯誤差值與重試為0。
+- 這些結果涵蓋最後32 KiB Flash block， 其中960 KiB包含完整尾端。
+- 不代表每種電源、debugger連線或故障條件皆已驗證。
+
+
+- 相同960 KiB映像亦曾發生END CRC通過、App未確認的結果。
+- 失敗紀錄與成功測次分別保留， 原因尚未確定。
+- 960 KiB映像另經使用者實板操作確認，冷啟動可正常動作。
+- 這項人工觀察結果與下表報告中的更新後App確認分別記錄，未另附冷啟動UART紀錄。
+- Flash／Work RAM範圍見 [Boot安裝與尾端配置](porting.html#guide-porting-4)。
+
 
 <!-- RH850_TIMING_DATA_BEGIN -->
 <a id="rh850-can-update-measurements"></a>
 
 #### Classical CAN／Host 115200 baud
 
-量測日期：2026-11-02；Tool：0.1.0.0114。
-Host Baud：115200 bit/s；報告記錄的 bus 條件：Classical CAN 500K, standard data RX filter 0x00000701 / 0x000007FF。
+- 量測日期：2026-11-02。
+- Tool：0.1.0.0114。
+- Host Baud：115200 bit/s。
+- 報告記錄的 bus 條件：Classical CAN 500K, standard data RX filter 0x00000701 / 0x000007FF。
+
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | ---: | --- | ---: | ---: | ---: | --- | --- |
@@ -83,8 +101,11 @@ Host Baud：115200 bit/s；報告記錄的 bus 條件：Classical CAN 500K, stan
 
 #### CAN FD／Host 115200 baud
 
-量測日期：2026-10-27、2026-11-05；Tool：0.1.0.0109、0.1.0.0115。
-Host Baud：115200 bit/s；報告記錄的 bus 條件：CAN FD 500K/2M, standard data RX filter 0x00000701 / 0x000007FF。
+- 量測日期：2026-10-27、2026-11-05。
+- Tool：0.1.0.0109、0.1.0.0115。
+- Host Baud：115200 bit/s。
+- 報告記錄的 bus 條件：CAN FD 500K/2M, standard data RX filter 0x00000701 / 0x000007FF。
+
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | ---: | --- | ---: | ---: | ---: | --- | --- |
@@ -104,10 +125,13 @@ Host Baud：115200 bit/s；報告記錄的 bus 條件：CAN FD 500K/2M, standard
 
 <!-- RH850_TIMING_DATA_END -->
 
-寫入欄為 Tool 的 transfer 階段。總耗時包含 Metadata、START、寫入、END CRC、App 確認及流程開銷。
-Classical CAN 使用 500 kbit/s；CAN FD 使用 nominal 500 kbit/s／data 2 Mbit/s，對應範例的資料幀使用 BRS。
-PC 到 MCU host 的 Host Baud 與 CAN bus 速率分別記錄，不將 data rate 當成實際有效寫入速率。
-耗時供相同 Host Baud／CAN 設定下的量級參考。
+- 寫入欄為 Tool 的 transfer 階段。
+- 總耗時包含 Metadata、START、寫入、END CRC、App 確認及流程開銷。
+- Classical CAN 使用 500 kbit/s。
+- CAN FD 使用 nominal 500 kbit/s／data 2 Mbit/s，對應範例的資料幀使用 BRS。
+- PC 到 MCU host 的 Host Baud 與 CAN bus 速率分別記錄，不將 data rate 當成實際有效寫入速率。
+- 耗時供相同 Host Baud／CAN 設定下的量級參考。
+
 
 容量與 Boot 分區見 [Flash mapping](porting.html#rh850-flash-layout)，封包與 page 累積見 [格式參考](reference.html#rh850-can-frames)，App IRQ／交接見 [App 開發](app-development.html#rh850-app-editing)。
 操作後的實際結果以 [Firmware update report](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#update-confirmation) 為準。
@@ -148,11 +172,11 @@ R7F701684、F24 Bridge、Host Link 與 Device UART 各為 115200／8-N-1，frame
 | 448 KiB | 458,752 | 0x6CB00CE7 | 690,280 | 5,038 | 696,749 | [摘要](data/rh850_uart_458752b.html) | [JSON](data/rh850_uart_458752b.json) |
 | 960 KiB | 983,040 | 0xC49C53D4 | 1,479,786 | 6,960 | 1,488,516 | [摘要](data/rh850_uart_983040b.html) | [JSON](data/rh850_uart_983040b.json) |
 
-- 五筆更新均確認 START、END、APP_READY 及全部 256 bytes 的已安裝 Metadata；UART0 有五次更新完成與 App 啟動。首筆從 Boot 開始，後續四次 warm ENTER 均正常確認 Boot。
+- 五筆更新均確認 START、END、APP_READY 及全部 256 bytes 的已安裝 Metadata<br>UART0 有五次更新完成與 App 啟動。首筆從 Boot 開始，後續四次 warm ENTER 均正常確認 Boot。
 - 接線採 [RH850 接線速查](serial-device.html#rh850-uart-wiring)的獨立 RLIN31 資料與 RLIN30 Log 路徑，J21 3–4、5–6 保持移除。
-- END 前、END ACK 後與更新結束的 Bridge RX error／drop 均為 0；Device UART error／drop／TX timeout 與 Host Link retry 亦為 0。backend abort 為 1，Host 通用計數比較為 UNAVAILABLE，保留各自範圍。
-- Standalone UART Transfer 完成六輪 PING／ECHO／counter 及最終 INFO，全程無 Flash 指令。UART0 錄製範圍涵蓋後五組 96-byte ECHO，RX／TX 內容相符，每列八個 bytes；第一輪早於 UART0 錄製起點。[量測摘要](data/rh850_uart_transfer.html)／[來源 JSON 摘錄](data/rh850_uart_transfer.json)。
-- Transfer 紀錄開頭另有 Host Link 開啟逾時；後續六輪 Device 通訊結果分開記錄。獨立冷啟動、UART0 z/Z、更新中斷與完整故障復原不在上述正常更新的確認範圍。
+- END 前、END ACK 後與更新結束的 Bridge RX error／drop 均為 0<br>Device UART error／drop／TX timeout 與 Host Link retry 亦為 0。backend abort 為 1，Host 通用計數比較為 UNAVAILABLE，保留各自範圍。
+- Standalone UART Transfer 完成六輪 PING／ECHO／counter 及最終 INFO，全程無 Flash 指令。UART0 錄製範圍涵蓋後五組 96-byte ECHO，RX／TX 內容相符，每列八個 bytes<br>第一輪早於 UART0 錄製起點。[量測摘要](data/rh850_uart_transfer.html)／[來源 JSON 摘錄](data/rh850_uart_transfer.json)。
+- Transfer 紀錄開頭另有 Host Link 開啟逾時<br>後續六輪 Device 通訊結果分開記錄。獨立冷啟動、UART0 z/Z、更新中斷與完整故障復原不在上述正常更新的確認範圍。
 <!-- RH850_UART_MEASURED_END -->
 
 <!-- RH850_XMODEM_MEASURED_BEGIN -->
@@ -170,11 +194,11 @@ R7F701684、F24 Bridge、Host Link 與 Device UART 各為 115200／8-N-1，XMODE
 | 448 KiB | 458,752 | 0xCBC3A972 | 377,163 | 5,038 | 384,626 | [摘要](data/rh850_xmodem_458752b.html) | [JSON](data/rh850_xmodem_458752b.json) |
 | 960 KiB | 983,040 | 0xF72A285D | 808,758 | 6,927 | 818,449 | [摘要](data/rh850_xmodem_983040b.html) | [JSON](data/rh850_xmodem_983040b.json) |
 
-- 五筆更新均確認 START、EOT、APP_READY 及全部 256 bytes 的已安裝 Metadata。UART0 記錄五次更新完成及 App 啟動；五次 warm ENTER 均正常確認 Boot。
-- 測試時移除 J21 3–4、5–6 短路帽；完整切換與接線條件由 [RH850 接線速查](serial-device.html#rh850-uart-wiring)維護。
-- EOT 前、EOT ACK 後及更新結束的 Bridge UART RX error／drop 均為 0；Device UART error／drop／TX timeout 亦為 0。Host Link retry 為 0；backend abort 計數為 1，與 RX error 分開記錄。
+- 五筆更新均確認 START、EOT、APP_READY 及全部 256 bytes 的已安裝 Metadata。UART0 記錄五次更新完成及 App 啟動<br>五次 warm ENTER 均正常確認 Boot。
+- 測試時移除 J21 3–4、5–6 短路帽<br>完整切換與接線條件由 [RH850 接線速查](serial-device.html#rh850-uart-wiring)維護。
+- EOT 前、EOT ACK 後及更新結束的 Bridge UART RX error／drop 均為 0<br>Device UART error／drop／TX timeout 亦為 0。Host Link retry 為 0<br>backend abort 計數為 1，與 RX error 分開記錄。
 - Host 通用錯誤計數比較仍為 UNAVAILABLE，不代表已取得所有 bus counter 的乾淨比較。獨立冷啟動、UART0 z/Z、更新中斷及完整故障復原不在這五筆更新的確認範圍。
-- Standalone Xmodem Transfer 的歷史紀錄包含三輪 PING／ECHO／counter、CRC128 RAM streaming 及最終 INFO，未執行 Flash 指令；該紀錄早於目前 UART backend 修改，不能代替目前 Transfer HEX 的實板確認。
+- Standalone Xmodem Transfer 的歷史紀錄包含三輪 PING／ECHO／counter、CRC128 RAM streaming 及最終 INFO，未執行 Flash 指令<br>該紀錄早於目前 UART backend 修改，不能代替目前 Transfer HEX 的實板確認。
 <!-- RH850_XMODEM_MEASURED_END -->
 
 ---

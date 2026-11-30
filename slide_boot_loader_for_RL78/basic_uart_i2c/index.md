@@ -5,30 +5,39 @@
 
 # RL78 Basic UART／I2C Boot／App 範例
 
-本頁收錄 UART／I2C 範例的分區、startup、向量與 CRC 設定；各段以列出的參考工程為適用對象。
-`RL78_F24_Basic_Boot_loader_UART` 系列採用 App 起點 `0x5000`；分區與中斷交接方式依該工程設定核對。
-MCU CAN device 的 C header、固定向量與 metadata 操作集中於 [CAN device 指南](../#device-metadata-vector-workshop)。
+- 本頁收錄 UART／I2C 範例的分區、startup、向量與 CRC 設定。
+- 各段以列出的參考工程為適用對象。
+- `RL78_F24_Basic_Boot_loader_UART` 系列採用 App 起點 `0x5000`。
+- 分區與中斷交接方式依該工程設定核對。
+- MCU CAN device 的 C header、固定向量與 metadata 操作集中於 [CAN device 指南](../#device-metadata-vector-workshop)。
 
-與 CAN golden sample 的功能分工見 [Basic／golden sample 對照](../#basic-vs-golden)。
-Flash 擦寫的執行條件見 [ROM 儲存與 RAM 執行](../#flash-ram-execution)；演算法選擇見 [CRC32／硬體 CRC](../#crc-backends)。
+
+- 與 CAN golden sample 的功能分工見 [Basic／golden sample 對照](../#basic-vs-golden)。
+- Flash 擦寫的執行條件見 [ROM 儲存與 RAM 執行](../#flash-ram-execution)。
+- 演算法選擇見 [CRC32／硬體 CRC](../#crc-backends)。
+
 
 <a id="basic-projects"></a>
 
 ## Basic 工程索引
 
-各列的 Boot 與 App 放在同一父目錄，保留表中 repository 名稱。
-先建置 Boot 產生並複製 `.fsy`，再建置配對 App；開啟與 repository 同名的 `.mtpj`。
+- 各列的 Boot 與 App 放在同一父目錄，保留表中 repository 名稱。
+- 先建置 Boot 產生並複製 `.fsy`，再建置配對 App。
+- 開啟與 repository 同名的 `.mtpj`。
+
 
 | 配對 | Boot 原始碼 | App 原始碼 | 配置與 checksum |
 | --- | --- | --- | --- |
-| Polling | [Basic UART](https://github.com/released/RL78_F24_Basic_Boot_loader_UART) | [Basic App](https://github.com/released/RL78_F24_Basic_Boot_loader_app) | UART XMODEM／可選 IICA0 polling；軟體 CRC32 |
-| IRQ | [Basic UART CRC](https://github.com/released/RL78_F24_Basic_Boot_loader_UART_CRC) | [Basic App CRC](https://github.com/released/RL78_F24_Basic_Boot_loader_app_CRC) | timer／IICA0 IRQ；軟體 CRC32 |
-| e2 studio | [Basic UART e2](https://github.com/released/RL78_F24_Basic_Boot_loader_UART_e2) | [Basic App e2](https://github.com/released/RL78_F24_Basic_Boot_loader_app_e2) | 附 e2 studio 工程設定；軟體 CRC32 |
+| Polling | [Basic UART](https://github.com/released/RL78_F24_Basic_Boot_loader_UART) | [Basic App](https://github.com/released/RL78_F24_Basic_Boot_loader_app) | UART XMODEM／可選 IICA0 polling<br>軟體 CRC32 |
+| IRQ | [Basic UART CRC](https://github.com/released/RL78_F24_Basic_Boot_loader_UART_CRC) | [Basic App CRC](https://github.com/released/RL78_F24_Basic_Boot_loader_app_CRC) | timer／IICA0 IRQ<br>軟體 CRC32 |
+| e2 studio | [Basic UART e2](https://github.com/released/RL78_F24_Basic_Boot_loader_UART_e2) | [Basic App e2](https://github.com/released/RL78_F24_Basic_Boot_loader_app_e2) | 附 e2 studio 工程設定<br>軟體 CRC32 |
 | Hardware CRC | [Basic UART HW CRC](https://github.com/released/RL78_F24_Basic_Boot_loader_UART_HW_CRC) | [Basic App HW CRC](https://github.com/released/RL78_F24_Basic_Boot_loader_app_HW_CRC) | general-purpose 硬體 CRC16 |
 
-Boot 的 `user_def.h` 選擇 UART／IICA0 與 IRQ 開關；`ftable.inc` 定義 App 起點。
-`_CRC` 來源目前選擇 IICA0 IRQ／timer，其他介面依開關重建配對工程。
-下列程式片段同時列出可選設定，實際啟用值以所選工程為準。
+- Boot 的 `user_def.h` 選擇 UART／IICA0 與 IRQ 開關。
+- `ftable.inc` 定義 App 起點。
+- `_CRC` 來源目前選擇 IICA0 IRQ／timer，其他介面依開關重建配對工程。
+- 下列程式片段同時列出可選設定，實際啟用值以所選工程為準。
+
 
 * Introduce boot code and app code modification for RL78 
   * In this section , use RL78 F24 as example  
@@ -120,7 +129,7 @@ __code base : interrupt with hardware CRC__
   * interface : xmodem by UART (polling) + TIMER interrupt
   * interface : IICA0 (interrupt) + TIMER interrupt
   * LDROM address : 0x0000 , size : 20K (0x5000)
-  * APROM address : 0x5000 , size : 235K；CRC16 calculation ends at 0x3FBFB, stored at 0x3FBFE..0x3FBFF
+  * APROM address : 0x5000 , size : 235K<br>CRC16 calculation ends at 0x3FBFB, stored at 0x3FBFE..0x3FBFF
 
 refer to document :
 [RL78 Family RL78 Hardware CRC Functions (R01AN3530EU0110)](https://www.renesas.com/en/document/apn/rl78-family-rl78-hardware-crc-functions?queryID=f29102cd30aa1ffab265983af4afc4fe)

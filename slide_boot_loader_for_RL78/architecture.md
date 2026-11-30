@@ -29,8 +29,10 @@ Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。
 | Device Boot | 驗證映像、管理 App 分區與更新狀態，通過入口／IRQ／CRC 檢查後交接 | [介面機制](index.html#boot-interfaces)／[Flash 與移植](porting.html) |
 | Device App | 執行前景工作、回覆身分與支援的查詢，接受返回 Boot 要求 | [Metadata／IRQ](app-development.html) |
 
-Host 的傳輸成功不等於 Device Flash 驗證成功；完整映像 CRC 通過也不等於 App 已完成初始化。
-Tool 的完成判定集中於[更新確認與報告](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#app-restart-confirmation)。
+- Host 的傳輸成功不等於 Device Flash 驗證成功。
+- 完整映像 CRC 通過也不等於 App 已完成初始化。
+- Tool 的完成判定集中於[更新確認與報告](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#app-restart-confirmation)。
+
 
 <a id="boot-app-handoff"></a>
 
@@ -57,12 +59,13 @@ flowchart TD
     Z --> RESET
 ```
 
-- **RAM 交接是啟動契約的一部分。** Linker 保留區、stack、BSS／data 與 ECC 初始化須一致；保留位址及 request 欄位由各 MCU 工程表說明。
-- ENTER 與 UART0 z/Z 分別代表「要求停留 Boot」及「正常 MCU reset」；協定命令值與完整回覆條件由各介面章節定義。
-- 冷上電不能假設 RAM marker 有效；Boot 仍需驗證 Flash 映像。正常更新紀錄不自動涵蓋冷啟動、斷電或故障恢復。
+- **RAM 交接是啟動契約的一部分。** Linker 保留區、stack、BSS／data 與 ECC 初始化須一致<br>保留位址及 request 欄位由各 MCU 工程表說明。
+- ENTER 與 UART0 z/Z 分別代表「要求停留 Boot」及「正常 MCU reset」<br>協定命令值與完整回覆條件由各介面章節定義。
+- 冷上電不能假設 RAM marker 有效<br>Boot 仍需驗證 Flash 映像。正常更新紀錄不自動涵蓋冷啟動、斷電或故障恢復。
 - 中斷入口、Metadata 與 Flash backend 的具體修改位置分別見 [App 設定](app-development.html)、[逐 byte decode](reference.html)及[移植](porting.html)。
 
-[RL78 與 RH850 的平台差異](../slide_boot_loader_for_RH850/architecture.html#platform-differences)集中對照 Flash、IRQ、RAM／ECC 與周邊；[封包入口](protocols.html)依通訊層與介面分類。
+- [RL78 與 RH850 的平台差異](../slide_boot_loader_for_RH850/architecture.html#platform-differences)集中對照 Flash、IRQ、RAM／ECC 與周邊。
+- [封包入口](protocols.html)依通訊層與介面分類。
 
 ---
 

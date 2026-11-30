@@ -25,7 +25,9 @@ I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。
 <!-- DEVICE_UPGRADE_PATHS_BEGIN -->
 ## MCU 工程與實驗索引
 
-工程設定與實板紀錄分開列出；每個入口直接到達對應主題。
+- 工程設定與實板紀錄分開列出。
+- 每個入口直接到達對應主題。
+
 
 | MCU／料號 | 工程設定 | 實驗資料 |
 | --- | --- | --- |
@@ -52,8 +54,8 @@ Device 使用 I2C Slave，bridge 使用 I2C Master。每份 Boot、App、Transfe
 | --- | --- | --- |
 | Boot／App | 選擇名稱含 ISP_Boot_loader_I2C 的配對工程 | [平台工程與周邊](serial-device.html#guide-serial-device-1) |
 | Custom Transfer | 名稱含 I2C_Slave_Transfer 的獨立診斷工程 | 透過相同 mailbox 驗證 PING／ECHO／計數，不擦 Flash |
-| I2C 資料 | SCL、SDA、共地；核對上拉電壓、阻值與負載 | [Tool 接線與操作](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#uart-device-operation) |
-| 診斷文字與產物 | 獨立 Log UART；Boot 安裝檔／App 更新 BIN 分開使用 | [編輯、產生與建置](serial-device.html#guide-serial-device-2) |
+| I2C 資料 | SCL、SDA、共地<br>核對上拉電壓、阻值與負載 | [Tool 接線與操作](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#uart-device-operation) |
+| 診斷文字與產物 | 獨立 Log UART<br>Boot 安裝檔／App 更新 BIN 分開使用 | [編輯、產生與建置](serial-device.html#guide-serial-device-2) |
 
 各工程包含自身建置來源，不需要其他工程 checkout 才能編譯。
 燒錄後配對的 Boot／App 保持相同介面及映像契約。
@@ -67,11 +69,13 @@ Device 使用 I2C Slave，bridge 使用 I2C Master。每份 Boot、App、Transfe
 | `ISP_I2C_ADDRESS`／`ISP_LINK_PARAMETER_1` | 7-bit Slave address，範例 0x20 | Boot／App slave 初始化、BIN Metadata＋0x34 與 Tool 所選位址 |
 | `ISP_BUS_RATE`／`ISP_LINK_PARAMETER_0` | 編譯 bus rate，範例 100000 Hz | Slave 時序、INFO、BIN Metadata＋0x30 與 Tool 100／400 kHz 能力 |
 | `.scfg` 或各工程 board adapter | IICA、腳位、時脈與中斷 | [平台配置](serial-device.html#guide-serial-device-1)、[SC 設定](serial-device.html#guide-serial-device-4) |
-| `ISP_BOOT_IDLE_TIMEOUT_MS` | 有效 App 進入 Boot 後、更新尚未開始時的閒置返回期限 | 範例 30000 ms；active 更新不套用此條件 |
+| `ISP_BOOT_IDLE_TIMEOUT_MS` | 有效 App 進入 Boot 後、更新尚未開始時的閒置返回期限 | 範例 30000 ms<br>active 更新不套用此條件 |
 
-Tool 輸入 7-bit 位址 0x20，不是 address byte 0x40。
-完整設定條件集中於 [通訊設定與更新必要條件](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#serial-update-requirements)。
-INFO 不含 Slave address；Tool 使用實際交易位址，並核對讀回的 Metadata。
+- Tool 輸入 7-bit 位址 0x20，不是 address byte 0x40。
+- 完整設定條件集中於 [通訊設定與更新必要條件](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#serial-update-requirements)。
+- INFO 不含 Slave address。
+- Tool 使用實際交易位址，並核對讀回的 Metadata。
+
 
 <a id="guide-i2c-device-3"></a>
 <a id="i2c-boot-flow"></a>
@@ -106,19 +110,23 @@ flowchart LR
     EXECUTE -->|讀取已發布回覆| COMPLETE
 ```
 
-START 檢查完整 staged Metadata；WRITE 依序寫入，END 驗證完整映像。
-I2C ACK 只代表 bus byte／交易的接收，更新結果仍以 framed reply status 與 App 確認判斷。
+- START 檢查完整 staged Metadata。
+- WRITE 依序寫入，END 驗證完整映像。
+- I2C ACK 只代表 bus byte／交易的接收，更新結果仍以 framed reply status 與 App 確認判斷。
+
 
 | 階段 | 完成條件 | 等待或失敗時的處理 |
 | --- | --- | --- |
-| ENTER | 完整成功 reply 經最終 NACK／STOP 後才要求 reset | 回覆未確認不推定已進 Boot；新 BIN 尚未傳送 |
-| WRITE | 對應 sequence／command 的成功 reply | 保留最後確認 offset；不把 bus ACK 當作 Flash 成功 |
-| END | 完整映像驗證及成功 reply | 保留 status 與驗證耗時；不重送 END |
-| 重啟後 | App ready 及全部 installed metadata 相符 | 與 END 成功分開判斷；依已安裝／新映像所在階段排程等待 |
+| ENTER | 完整成功 reply 經最終 NACK／STOP 後才要求 reset | 回覆未確認不推定已進 Boot<br>新 BIN 尚未傳送 |
+| WRITE | 對應 sequence／command 的成功 reply | 保留最後確認 offset<br>不把 bus ACK 當作 Flash 成功 |
+| END | 完整映像驗證及成功 reply | 保留 status 與驗證耗時<br>不重送 END |
+| 重啟後 | App ready 及全部 installed metadata 相符 | 與 END 成功分開判斷<br>依已安裝／新映像所在階段排程等待 |
 
-大小估計與靜默查詢排程見[Tool I2C 更新與等待](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#i2c-image-waits)。
-Mailbox 的最後活動與逾時取樣須使用一致的 IRQ 保護，避免 ISR 更新活動時間後，主迴圈以較舊時間誤判逾時。
-真正超過 2 秒未完成的交易仍會放棄；App／Transfer 取消該回覆的待執行動作與診斷所有權，不因此自動 reset。
+- 大小估計與靜默查詢排程見[Tool I2C 更新與等待](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#i2c-image-waits)。
+- Mailbox 的最後活動與逾時取樣須使用一致的 IRQ 保護，避免 ISR 更新活動時間後，主迴圈以較舊時間誤判逾時。
+- 真正超過 2 秒未完成的交易仍會放棄。
+- App／Transfer 取消該回覆的待執行動作與診斷所有權，不因此自動 reset。
+
 
 <a id="guide-i2c-device-4"></a>
 <a id="i2c-protocol"></a>
@@ -126,8 +134,10 @@ Mailbox 的最後活動與逾時取樣須使用一致的 IRQ 保護，避免 ISR
 
 ### Protocol Format
 
-I2C 先寫入一份以 STOP 分隔的完整 request，再讀取固定 111-byte reply window。
-ISR 只處理 bytes 與 START／NACK／STOP；主迴圈才解析、執行 Flash 並發布不可變回覆。
+- I2C 先寫入一份以 STOP 分隔的完整 request，再讀取固定 111-byte reply window。
+- ISR 只處理 bytes 與 START／NACK／STOP。
+- 主迴圈才解析、執行 Flash 並發布不可變回覆。
+
 
 | 交易／byte | 長度與內容 | 意義 |
 | --- | --- | --- |
@@ -142,8 +152,10 @@ UART／I2C 使用相同命令格式，I2C 外層 mailbox byte 不屬於內層 CR
 
 #### 位址與交易範例
 
-7-bit address＝0x20 時，線上 address byte 為寫入 0x40、讀取 0x41。
-以下以 INFO request 為例；`[]` 表示說明佔位，不是線上 bytes。
+- 7-bit address＝0x20 時，線上 address byte 為寫入 0x40、讀取 0x41。
+- 以下以 INFO request 為例。
+- `[]` 表示說明佔位，不是線上 bytes。
+
 
 ```text
 S 40 49 53 01 00 01 00 01 00 00 00 F1 8D B0 75 P
@@ -151,15 +163,20 @@ S 41 00 [busy read window] NACK P
 S 41 A5 [完整 INFO framed reply] [FF padding] NACK P
 ```
 
-`S` 為 START，`P` 為 STOP；每次 read window 都讀取 111 bytes。
-busy 後只重讀 mailbox，不重新送出前一個 Flash request。
+- `S` 為 START，`P` 為 STOP。
+- 每次 read window 都讀取 111 bytes。
+- busy 後只重讀 mailbox，不重新送出前一個 Flash request。
+
 
 #### 成功與錯誤回覆範例
 
-I2C內層沿用 [UART完整request／reply範例](uart-device.html#uart-protocol)。
-以PING為例，ready window為`A5`＋上述PING reply＋`FF` padding至111bytes；未知命令則為`A5`＋error reply＋padding。
-`A5`只表示已有完整回覆；更新是否獲接受仍看內層status。
-busy window的首byte為`00`，不是`BAD_STATE`或CRC錯誤回覆。
+- I2C內層沿用 [UART完整request／reply範例](uart-device.html#uart-protocol)。
+- 以PING為例，ready window為`A5`＋上述PING reply＋`FF` padding至111bytes。
+- 未知命令則為`A5`＋error reply＋padding。
+- `A5`只表示已有完整回覆。
+- 更新是否獲接受仍看內層status。
+- busy window的首byte為`00`，不是`BAD_STATE`或CRC錯誤回覆。
+
 
 
 <a id="guide-i2c-device-5"></a>
@@ -170,13 +187,15 @@ busy window的首byte為`00`，不是`BAD_STATE`或CRC錯誤回覆。
 | --- | --- | --- |
 | 無 address ACK | 尚無有效 ISP 回覆 | 7-bit 位址、接線、電壓、上拉、Slave 初始化 |
 | Byte 0＝00 | 唯讀 poll 等待 ready | 不因 busy 重送 Flash request |
-| Short read | 保留 reply；不執行 pending reset | 固定 111-byte read、最終 NACK 與 STOP |
-| CRC／sequence／命令錯誤 | 不以錯誤交易授權 Flash；可解碼命令回報對應 status | [共用狀態碼](serial-device.html#serial-status-codes) |
+| Short read | 保留 reply<br>不執行 pending reset | 固定 111-byte read、最終 NACK 與 STOP |
+| CRC／sequence／命令錯誤 | 不以錯誤交易授權 Flash<br>可解碼命令回報對應 status | [共用狀態碼](serial-device.html#serial-status-codes) |
 | 回覆已完整讀取 | 僅已接受命令的 pending action 可執行 | ENTER／END 的重啟條件與 Tool App 確認 |
 
-mailbox 的交易 lease 為 2 秒；逾時清除 mailbox 狀態不表示恢復已擦寫的 App。
-更新／取消與報告見 [Tool 串列操作](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html)。
-平台與實板驗證範圍見 [驗證範圍](serial-device.html#guide-serial-device-9)。
+- mailbox 的交易 lease 為 2 秒。
+- 逾時清除 mailbox 狀態不表示恢復已擦寫的 App。
+- 更新／取消與報告見 [Tool 串列操作](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html)。
+- 平台與實板驗證範圍見 [驗證範圍](serial-device.html#guide-serial-device-9)。
+
 
 <a id="guide-i2c-device-6"></a>
 
@@ -206,17 +225,17 @@ Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。
 | Device／target | R5F10BMG／`0xF13B` |
 | Boot 工程 | `RL78_F13_ISP_Boot_loader_I2C` |
 | App 工程 | `RL78_F13_ISP_Boot_loader_I2C_app` |
-| 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝；確認 MCU 與擦除範圍 |
-| Tool 更新檔 | App 工程的 `DefaultBuild/RL78_F13_ISP_Boot_loader_I2C_app_update.bin`；HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
-| Flash 配置 | App 起點 `0x02000`，容量 `119 KiB`；8 KiB Boot、App 最大 119 KiB；最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。 |
-| 資料介面 | I2C framed ISP；0x20／100 kHz 為範例值，Boot／App／BIN／Tool 必須一致 |
-| RAM 交接 | `0xFF710..0xFF71F`；返回 Boot request：`0xFF71C` |
+| 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
+| Tool 更新檔 | App 工程的 `DefaultBuild/RL78_F13_ISP_Boot_loader_I2C_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
+| Flash 配置 | App 起點 `0x02000`，容量 `119 KiB`<br>8 KiB Boot、App 最大 119 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。 |
+| 資料介面 | I2C framed ISP<br>0x20／100 kHz 為範例值，Boot／App／BIN／Tool 必須一致 |
+| RAM 交接 | `0xFF710..0xFF71F`<br>返回 Boot request：`0xFF71C` |
 
 - [Tool I2C 操作](https://released.github.io/slide_simple_renesas_isp_tool/i2c.html)提供接線、Discover、Enter Boot、更新與結果確認。
 - [Boot 接收與驗證機制](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow)集中描述此介面的接收、CRC、更新命令與完成回覆。
-- [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異；實際保留位址以本節表格為準。
+- [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。
 - [此組合的實驗資料與限制](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f13-i2c-update-measurements)與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。
-- 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`；移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
+- 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
 
 <a id="upgrade-f24-i2c"></a>
 
@@ -229,17 +248,17 @@ Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。
 | Device／target | R7F124FPJ5xFB／`0xF24B` |
 | Boot 工程 | `RL78_F24_ISP_Boot_loader_I2C` |
 | App 工程 | `RL78_F24_ISP_Boot_loader_I2C_app` |
-| 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝；確認 MCU 與擦除範圍 |
-| Tool 更新檔 | App 工程的 `DefaultBuild/RL78_F24_ISP_Boot_loader_I2C_app_update.bin`；HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
-| Flash 配置 | App 起點 `0x02000`，容量 `247 KiB`；8 KiB Boot、App 最大 247 KiB；最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。 |
-| 資料介面 | I2C framed ISP；0x20／100 kHz 為範例值，Boot／App／BIN／Tool 必須一致 |
-| RAM 交接 | `0xFF710..0xFF71F`；返回 Boot request：`0xFF71C` |
+| 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
+| Tool 更新檔 | App 工程的 `DefaultBuild/RL78_F24_ISP_Boot_loader_I2C_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
+| Flash 配置 | App 起點 `0x02000`，容量 `247 KiB`<br>8 KiB Boot、App 最大 247 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。 |
+| 資料介面 | I2C framed ISP<br>0x20／100 kHz 為範例值，Boot／App／BIN／Tool 必須一致 |
+| RAM 交接 | `0xFF710..0xFF71F`<br>返回 Boot request：`0xFF71C` |
 
 - [Tool I2C 操作](https://released.github.io/slide_simple_renesas_isp_tool/i2c.html)提供接線、Discover、Enter Boot、更新與結果確認。
 - [Boot 接收與驗證機制](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow)集中描述此介面的接收、CRC、更新命令與完成回覆。
-- [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異；實際保留位址以本節表格為準。
+- [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。
 - [此組合的實驗資料與限制](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f24-i2c-update-measurements)與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。
-- 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`；移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
+- 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
 
 <a id="upgrade-g16-i2c"></a>
 
@@ -252,18 +271,18 @@ Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。
 | Device／target | R5F121BCAFP／`0x016B` |
 | Boot 工程 | `RL78_G16_ISP_Boot_loader_I2C` |
 | App 工程 | `RL78_G16_ISP_Boot_loader_I2C_app` |
-| CC-RL option bytes | User `EEF7F9`／OCD `85`；停用 WDT，G16 OCD 低 7 位固定為 `0000101` |
-| 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝；確認 MCU 與擦除範圍 |
-| Tool 更新檔 | App 工程的 `DefaultBuild/RL78_G16_ISP_Boot_loader_I2C_app_update.bin`；HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
-| Flash 配置 | App 起點 `0x02000`，容量 `23 KiB`；8 KiB Boot、App 最大 23 KiB；最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。 |
-| 資料介面 | I2C framed ISP；0x20／100 kHz 為範例值，Boot／App／BIN／Tool 必須一致 |
-| RAM 交接 | `0xFF710..0xFF71F`；返回 Boot request：`0xFF71C` |
+| CC-RL option bytes | User `EEF7F9`／OCD `85`<br>停用 WDT，G16 OCD 低 7 位固定為 `0000101` |
+| 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
+| Tool 更新檔 | App 工程的 `DefaultBuild/RL78_G16_ISP_Boot_loader_I2C_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
+| Flash 配置 | App 起點 `0x02000`，容量 `23 KiB`<br>8 KiB Boot、App 最大 23 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。 |
+| 資料介面 | I2C framed ISP<br>0x20／100 kHz 為範例值，Boot／App／BIN／Tool 必須一致 |
+| RAM 交接 | `0xFF710..0xFF71F`<br>返回 Boot request：`0xFF71C` |
 
 - [Tool I2C 操作](https://released.github.io/slide_simple_renesas_isp_tool/i2c.html)提供接線、Discover、Enter Boot、更新與結果確認。
 - [Boot 接收與驗證機制](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow)集中描述此介面的接收、CRC、更新命令與完成回覆。
-- [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異；實際保留位址以本節表格為準。
+- [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。
 - [此組合的實驗資料與限制](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g16-i2c-update-measurements)與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。
-- 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`；移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
+- 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
 
 <a id="upgrade-g22-i2c"></a>
 
@@ -277,17 +296,17 @@ Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。
 | Boot 工程 | [`RL78_G22_ISP_Boot_loader_I2C`](https://github.com/released/RL78_G22_ISP_Boot_loader_I2C) |
 | App 工程 | [`RL78_G22_ISP_Boot_loader_I2C_app`](https://github.com/released/RL78_G22_ISP_Boot_loader_I2C_app) |
 | Transfer 工程 | [`RL78_G22_I2C_Slave_Transfer`](https://github.com/released/RL78_G22_I2C_Slave_Transfer)，用於 PING／ECHO／計數器測試 |
-| 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝；確認 MCU 與擦除範圍 |
-| Tool 更新檔 | App 工程的 `DefaultBuild/RL78_G22_ISP_Boot_loader_I2C_app_update.bin`；HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
-| Flash 配置 | 8 KiB Boot；App 區 `0x02000–0x0F7FF`，完整 BIN 上限 54 KiB，含 vectors、Metadata、padding 與 CRC。擦除單位 2 KiB，`0x0F800–0x0FFFF` 保留。 |
+| 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
+| Tool 更新檔 | App 工程的 `DefaultBuild/RL78_G22_ISP_Boot_loader_I2C_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
+| Flash 配置 | 8 KiB Boot<br>App 區 `0x02000–0x0F7FF`，完整 BIN 上限 54 KiB，含 vectors、Metadata、padding 與 CRC。擦除單位 2 KiB，`0x0F800–0x0FFFF` 保留。 |
 | 資料介面 | IICA0 SCL／SDA 分別為 P60／P61，IRQ vector `0x2A`。範例為 7-bit `0x20`／100 kHz，Boot／App／BIN／Tool 設定須一致。 |
-| RAM 交接 | `0xFEF10..0xFEF1F`；返回 Boot request：`0xFEF1C` |
+| RAM 交接 | `0xFEF10..0xFEF1F`<br>返回 Boot request：`0xFEF1C` |
 
 - [Tool I2C 操作](https://released.github.io/slide_simple_renesas_isp_tool/i2c.html)提供接線、Discover、Enter Boot、更新與結果確認。
 - [Boot 接收與驗證機制](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow)集中描述此介面的接收、CRC、更新命令與完成回覆。
-- [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異；實際保留位址以本節表格為準。
+- [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。
 - [此組合的實板結果](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g22-i2c-update-measurements)集中記錄映像大小與驗證結果。
-- 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`；移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
+- 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
 <!-- MODEL_DETAILS_END -->
 
 ---

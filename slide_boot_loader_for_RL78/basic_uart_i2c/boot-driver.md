@@ -6,7 +6,7 @@
 Boot Driver 與主程式 整理設定位置、操作畫面與對應程式／文件連結。
 
 - 圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。
-- 實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。
+- 實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準<br>原始文件與範例連結保留在各節。
 
 
 
@@ -17,7 +17,7 @@ Boot Driver 與主程式 整理設定位置、操作畫面與對應程式／文�
 ## Project : boot code modification - use smart config tool to generate driver
 
 - Smart Configurator 產生所選介面的 driver，供 Boot 工程使用。
-- Generate Code 後核對 `cstart.asm`、`stkinit.asm` 是否仍註冊於工程；缺少時依 Startup 章節重新加入。
+- Generate Code 後核對 `cstart.asm`、`stkinit.asm` 是否仍註冊於工程<br>缺少時依 Startup 章節重新加入。
 
 ![Project : boot code modifictaion - use smart config tool to generate driver — boot project tree 02](../img/boot_project_tree_02.jpg)
 

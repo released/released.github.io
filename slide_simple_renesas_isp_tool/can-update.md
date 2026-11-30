@@ -4,13 +4,17 @@
 
 # CAN 操作
 
-Classical CAN：F13／F24／RH850；CAN FD：F24／RH850。
+- Classical CAN：F13／F24／RH850。
+- CAN FD：F24／RH850。
+
 
 <a id="f13-device-update"></a>
 
-操作順序適用支援此更新契約的F13／F24／RH850 device；下方Classical操作圖使用F13。
-平台位址、IRQ與Flash寫入單位見 [RL78工程](../slide_boot_loader_for_RL78/can-device.html)／[RH850工程](../slide_boot_loader_for_RH850/can-device.html)。
-CAN FD的模式、BRS及資料幀見 [CAN FD操作](#can-fd-update)。
+- 操作順序適用支援此更新契約的F13／F24／RH850 device。
+- 下方Classical操作圖使用F13。
+- 平台位址、IRQ與Flash寫入單位見 [RL78工程](../slide_boot_loader_for_RL78/can-device.html)／[RH850工程](../slide_boot_loader_for_RH850/can-device.html)。
+- CAN FD的模式、BRS及資料幀見 [CAN FD操作](#can-fd-update)。
+
 
 <a id="mcu-can-device"></a>
 
@@ -19,35 +23,43 @@ CAN FD的模式、BRS及資料幀見 [CAN FD操作](#can-fd-update)。
 F13、F24 device 各自提供獨立的 Boot／App 工程。
 Tool 使用同一組 CAN Upgrade 操作，依實際 BIN 與 live device 的 metadata 核對 MCU 與更新條件。
 
-BIN size 包含尾端 CRC，capacity 則為可用 App 區域。
-App Start 使用 BIN metadata；手動 override 作為額外核對值。
+- BIN size 包含尾端 CRC，capacity 則為可用 App 區域。
+- App Start 使用 BIN metadata。
+- 手動 override 作為額外核對值。
+
 
 <!-- TOOL_DEVICE_MEDIA_BEGIN -->
 <a id="device-update-example"></a>
 
 > **重要：預設 App 容量為 F13 119 KiB、F24 247 KiB，均保護 Flash 最後 1 KiB。**
-> **若工程改為用滿 120／248 KiB，Boot 只能以 RFP 安裝；使用 CS+ Debug 下載 Boot 後做滿容量更新，可能導致 App 異常。**
+> **若工程改為用滿 120／248 KiB，Boot 只能以 RFP 安裝<br>使用 CS+ Debug 下載 Boot 後做滿容量更新，可能導致 App 異常。**
 > 配對工程設定、monitor 位址及安裝步驟見 [Boot 燒錄方式與 Flash 尾端保護](https://released.github.io/slide_boot_loader_for_RL78/#device-debug-monitor)。
 
 ### Device App 更新操作圖
 
-先完成 Host Probe，在 CAN 頁選取 `CAN Upgrade`、Bridge port 與 device 使用的 bitrate。
-以下圖片使用 F13 (MCU CAN device)，各欄數值來自所載入 BIN 與 live device；操作順序依回報模式選擇。
-F13 與 F24 device 的正常 CAN App 更新皆已完成實板驗證，使用相同的載入、探索、進 Boot、更新及 App 確認流程。
-F24 的完成報告與執行畫面見 [F24 device 更新結果](#f24-device-update-example)。
-完整[欄位與狀態判讀](https://released.github.io/slide_simple_renesas_isp_tool/#tool-ui-fields)集中於 Tool operation。
+- 先完成 Host Probe，在 CAN 頁選取 `CAN Upgrade`、Bridge port 與 device 使用的 bitrate。
+- 以下圖片使用 F13 (MCU CAN device)，各欄數值來自所載入 BIN 與 live device。
+- 操作順序依回報模式選擇。
+- F13 與 F24 device 的正常 CAN App 更新皆已完成實板驗證，使用相同的載入、探索、進 Boot、更新及 App 確認流程。
+- F24 的完成報告與執行畫面見 [F24 device 更新結果](#f24-device-update-example)。
+- 完整[欄位與狀態判讀](https://released.github.io/slide_simple_renesas_isp_tool/#tool-ui-fields)集中於 Tool operation。
+
 
 #### 1. 載入 Device App BIN
 
-`Load Update Image` 選取 `RL78_F13_Boot_loader_CAN_app_update.bin`，核對 MCU、App version、Metadata VALID 與 CRC MATCH。
-此時尚未 Discover，LIVE 資訊為 N/A；離線驗證通過不代表已與 device 連線。
+- `Load Update Image` 選取 `RL78_F13_Boot_loader_CAN_app_update.bin`，核對 MCU、App version、Metadata VALID 與 CRC MATCH。
+- 此時尚未 Discover，LIVE 資訊為 N/A。
+- 離線驗證通過不代表已與 device 連線。
+
 
 [![CAN 載入 Device App BIN 並核對離線 metadata](images/tool_operation/tool_CAN_update1_load_image.jpg)](images/tool_operation/tool_CAN_update1_load_image.jpg)
 
 #### 2. Discover Target
 
-`Discover Target` 讀取目前模式、Boot 與 installed App 資訊。
-圖中為 `APPLICATION MODE`，下一步是 Enter Boot；若回報 `BOOTLOADER MODE`，直接進入步驟 4。
+- `Discover Target` 讀取目前模式、Boot 與 installed App 資訊。
+- 圖中為 `APPLICATION MODE`，下一步是 Enter Boot。
+- 若回報 `BOOTLOADER MODE`，直接進入步驟 4。
+
 
 [![Discover Target 回報正在執行的 Device App](images/tool_operation/tool_CAN_update2_discover_target.jpg)](images/tool_operation/tool_CAN_update2_discover_target.jpg)
 
@@ -55,37 +67,50 @@ F24 的完成報告與執行畫面見 [F24 device 更新結果](#f24-device-upda
 
 按 `Enter Boot`，等 DEVICE TARGET 回報 `BOOTLOADER MODE` 與 prerequisite 的 Ready。
 
-F13 Boot 在**原 App 有效、ENTER 後尚未接受 START**時，若連續約 **30 秒沒有符合接收條件的 CAN request**，會返回原 App。
-這是 inactivity 計時，不是 ENTER 後固定等待 30 秒；符合條件的 INFO 等 request 也會刷新計時。
-在確認視窗停留過久，裝置也可能已返回 App，無法直接開始更新。
+- F13 Boot 在**原 App 有效、ENTER 後尚未接受 START**時，若連續約 **30 秒沒有符合接收條件的 CAN request**，會返回原 App。
+- 這是 inactivity 計時，不是 ENTER 後固定等待 30 秒。
+- 符合條件的 INFO 等 request 也會刷新計時。
+- 在確認視窗停留過久，裝置也可能已返回 App，無法直接開始更新。
 
-此時重新 `Discover Target`；若為 App 模式，再 `Enter Boot`，確認目前仍在 Boot 後執行 `Start Device Update`。
-畫面先前取得的 Boot 資訊不是持續連線保證。
-原 App 無效、START 已接受或錯誤處理後的行為，見 [Boot 逾時與更新狀態](https://released.github.io/slide_boot_loader_for_RL78/#f13-boot-decision)，不沿用此「返回原 App」條件。
+
+- 此時重新 `Discover Target`。
+- 若為 App 模式，再 `Enter Boot`，確認目前仍在 Boot 後執行 `Start Device Update`。
+- 畫面先前取得的 Boot 資訊不是持續連線保證。
+- 原 App 無效、START 已接受或錯誤處理後的行為，見 [Boot 逾時與更新狀態](https://released.github.io/slide_boot_loader_for_RL78/#f13-boot-decision)，不沿用此「返回原 App」條件。
+
 
 [![Enter Boot 成功後確認 Boot 模式及 Ready](images/tool_operation/tool_CAN_update3_enter_boot.jpg)](images/tool_operation/tool_CAN_update3_enter_boot.jpg)
 
 #### 4. 確認並開始更新
 
-按 `Start Device Update`，核對確認視窗的 MCU、檔案、版本、size、CRC 與改寫範圍，再確認寫入。
-若出現狀態已改變、Boot 未就緒或 timeout，依步驟 3 重新取得目前模式，再確認更新條件。
-Tool 在真正更新前會重新讀取模式；`Device is no longer in Boot; update not started.` 表示沒有開始更新，需重新 Discover／Enter Boot。
+- 按 `Start Device Update`，核對確認視窗的 MCU、檔案、版本、size、CRC 與改寫範圍，再確認寫入。
+- 若出現狀態已改變、Boot 未就緒或 timeout，依步驟 3 重新取得目前模式，再確認更新條件。
+- Tool 在真正更新前會重新讀取模式。
+- `Device is no longer in Boot; update not started.` 表示沒有開始更新，需重新 Discover／Enter Boot。
+
 
 [![Device 更新前核對映像與 Flash 範圍](images/tool_operation/tool_CAN_update4_start_update.jpg)](images/tool_operation/tool_CAN_update4_start_update.jpg)
 
 #### 5. 更新進行中
 
-觀察階段、progress 與 Log。保持供電及 CAN 連線；`Cancel` 取消目前工作，`Close COM` 會取消並結束連線。
-START 已接受後失聯不會沿用步驟 3 的自動返回原 App 行為；取消、錯誤與不完整映像的處理見 Boot 狀態章節。
+- 觀察階段、progress 與 Log。
+- 保持供電及 CAN 連線。
+- `Cancel` 取消目前工作，`Close COM` 會取消並結束連線。
+- START 已接受後失聯不會沿用步驟 3 的自動返回原 App 行為。
+- 取消、錯誤與不完整映像的處理見 Boot 狀態章節。
+
 
 [![Device App 分階段更新與進度](images/tool_operation/tool_CAN_update5_during_update.jpg)](images/tool_operation/tool_CAN_update5_during_update.jpg)
 
 #### 6. 更新完成與 App 確認
 
-只有 END／CRC 通過、APP_READY 與 live INFO 核對完成後，才顯示 `[COMPLETE]` 與 Device App update complete。
-正常完成會停止 Host CAN、保留 COM（Host UART），讓使用者檢查 App 與板上功能；因此 DEVICE TARGET 回到 N/A 並要求再次 Discover 是完成清理後的狀態。
-App 未確認或 CAN STOP 未確認時，依[完成提示與下一步](https://released.github.io/slide_simple_renesas_isp_tool/#update-completion)處理，不自動重寫。
-Tool 自動保存 Firmware update report；右下 `Logs & Reports` 的 `Open Last Report` 可開啟報告，操作見[更新報告](https://released.github.io/slide_simple_renesas_isp_tool/#update-html-report)。
+- 只有 END／CRC 通過、APP_READY 與 live INFO 核對完成後，才顯示 `[COMPLETE]` 與 Device App update complete。
+- 正常完成會停止 Host CAN、保留 COM（Host UART），讓使用者檢查 App 與板上功能。
+- 因此 DEVICE TARGET 回到 N/A 並要求再次 Discover 是完成清理後的狀態。
+- App 未確認或 CAN STOP 未確認時，依[完成提示與下一步](https://released.github.io/slide_simple_renesas_isp_tool/#update-completion)處理，不自動重寫。
+- Tool 自動保存 Firmware update report。
+- 右下 `Logs & Reports` 的 `Open Last Report` 可開啟報告，操作見[更新報告](https://released.github.io/slide_simple_renesas_isp_tool/#update-html-report)。
+
 
 [![Device 更新完成並確認 App 後停止 CAN 保留 COM](images/tool_operation/tool_CAN_update6_after_update.jpg)](images/tool_operation/tool_CAN_update6_after_update.jpg)
 
@@ -124,18 +149,20 @@ HTML 報告的 `PASS | CAN device update` 與 `[COMPLETE]` 表示寫入、CRC �
 
 | 報告項目 | 判讀方式 |
 | --- | --- |
-| `Target before operation` | 更新前的 device 模式與已安裝 App；不是更新後版本 |
+| `Target before operation` | 更新前的 device 模式與已安裝 App<br>不是更新後版本 |
 | `Input bytes` | 此次載入並傳送的 App BIN 長度，與 Flash capacity 分開 |
 | `App version / Build / Image bytes` 比對 | 完整 HTML 的 live 值與載入 BIN 相符，代表重啟後辨識到此次 App |
-| `CAN stopped; Host COM remains open` | App 確認後停止 CAN、保留 Host COM；下一次更新先重新 Discover |
+| `CAN stopped; Host COM remains open` | App 確認後停止 CAN、保留 Host COM<br>下一次更新先重新 Discover |
 
 開啟方式、完整欄位與錯誤判讀集中於 [更新報告](https://released.github.io/slide_simple_renesas_isp_tool/#update-html-report)。
 
 #### Device UART 執行紀錄
 
-UART 畫面顯示 `boot-validated`、`CAN update: completed`，以及 `log(timer)-V1` counter 從 0 持續遞增。
-這份紀錄與 Tool 的 APP_READY／live INFO 一起確認 App 已啟動、timer 與主迴圈持續運作。
-V1 是可編輯的觀察標籤，不取代 metadata 的版本號；修改位置見 [App 執行標籤](https://released.github.io/slide_boot_loader_for_RL78/#device-app-runtime-log)。
+- UART 畫面顯示 `boot-validated`、`CAN update: completed`，以及 `log(timer)-V1` counter 從 0 持續遞增。
+- 這份紀錄與 Tool 的 APP_READY／live INFO 一起確認 App 已啟動、timer 與主迴圈持續運作。
+- V1 是可編輯的觀察標籤，不取代 metadata 的版本號。
+- 修改位置見 [App 執行標籤](https://released.github.io/slide_boot_loader_for_RL78/#device-app-runtime-log)。
+
 
 [![F24 device 更新後 App UART 顯示 V1 與遞增 counter](images/tool_operation/MCU_F24_Device_app_log.png)](images/tool_operation/MCU_F24_Device_app_log.png)
 

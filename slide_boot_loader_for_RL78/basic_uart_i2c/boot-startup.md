@@ -6,7 +6,7 @@
 Boot 向量與 Startup 整理設定位置、操作畫面與對應程式／文件連結。
 
 - 圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。
-- 實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。
+- 實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準<br>原始文件與範例連結保留在各節。
 
 
 
@@ -29,8 +29,10 @@ INTERRUPT_OFFSET  .EQU  0x100
 <br/>
 
 <a id="map_const"></a>
-`FLASH_TABLE` 指定此範例的 App 起點，Boot 與 App 的設定保持一致。
-Mirror 與近位址常數配置可對照各工程 map 及 CC-RL《How to Divide Boot and Flash Areas》；圖中以 `0xF5000 - 0xF0000 = 0x5000` 示範位址對照。
+- `FLASH_TABLE` 指定此範例的 App 起點，Boot 與 App 的設定保持一致。
+- Mirror 與近位址常數配置可對照各工程 map 及 CC-RL《How to Divide Boot and Flash Areas》。
+- 圖中以 `0xF5000 - 0xF0000 = 0x5000` 示範位址對照。
+
 
 下表列出本頁參考工程採用的 App 起點，由 `ftable.inc`、linker map 與 MCU mirror 設定共同核對。
 這些是各範例的工程配置，不是依 MCU 型號固定的最小 Boot 容量。

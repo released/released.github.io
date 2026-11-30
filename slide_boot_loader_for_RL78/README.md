@@ -2,7 +2,10 @@
 
 [網頁指南](https://released.github.io/slide_boot_loader_for_RL78/)
 
-依介面選擇主題；各介面都有獨立連結。MCU 配置與實板紀錄由介面頁的索引直接進入。
+- 依介面選擇主題。
+- 各介面都有獨立連結。
+- MCU 配置與實板紀錄由介面頁的索引直接進入。
+
 
 | 介面 | 直接入口 |
 | --- | --- |
@@ -27,4 +30,6 @@
 
 三份指南共用網站根目錄的 `assets/app.js`／`assets/style.css`。章節配置由 Tool 的 `scripts/web_guide_layout.json` 管理，`sync_rh850_device.ps1` 與既有各主題同步入口更新內容，`-CheckOnly` 檢查來源一致性。發布檢查不會自動產生內容。
 
-[公開文件編寫準則](PUBLIC_CONTENT_GUIDELINES_zh-TW.md)。工程存在、可用介面與實板驗證範圍分別判讀；本機文件檢查不代表硬體驗證。
+- [公開文件編寫準則](PUBLIC_CONTENT_GUIDELINES_zh-TW.md)。
+- 工程存在、可用介面與實板驗證範圍分別判讀。
+- 本機文件檢查不代表硬體驗證。

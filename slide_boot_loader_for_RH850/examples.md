@@ -40,9 +40,9 @@
 
 | 角色 | 用途與檔案 |
 | --- | --- |
-| Standalone Transfer | 獨立通訊測試；以 programmer 安裝自己的 HEX，不載入 App BIN、不擦寫 App Flash |
-| Boot | 以 programmer 初次安裝 Boot HEX；管理相容 App 的更新及啟動 |
-| App | 使用配對工程產生的 update BIN，由 Tool 更新；不能以 Boot／Transfer HEX 代替 |
+| Standalone Transfer | 獨立通訊測試<br>以 programmer 安裝自己的 HEX，不載入 App BIN、不擦寫 App Flash |
+| Boot | 以 programmer 初次安裝 Boot HEX<br>管理相容 App 的更新及啟動 |
+| App | 使用配對工程產生的 update BIN，由 Tool 更新<br>不能以 Boot／Transfer HEX 代替 |
 
 <a id="example-wiring"></a>
 
@@ -50,7 +50,9 @@
 
 [UART／Xmodem](serial-device.html#rh850-uart-wiring) · [I2C](serial-device.html#rh850-i2c-wiring) · [UART0 Log](serial-device.html#rh850-uart0-wiring) · [CAN／CAN FD](can-device.html#rh850-evm-can-ports)
 
-接線表由各平台的既有章節維護；資料介面與獨立診斷 Log 分開核對。
+- 接線表由各平台的既有章節維護。
+- 資料介面與獨立診斷 Log 分開核對。
+
 
 [各介面實驗資料與確認範圍](experiments.html#experiment-scope)。
 

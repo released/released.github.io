@@ -42,14 +42,19 @@ RH850 位址、256-byte Metadata 範例、8-byte control 與 raw data。
 | 想核對的內容 | Metadata offset | 修改或產生來源 |
 | --- | --- | --- |
 | App 版本／build | `0x10..0x17` | `app_image_config.h` |
-| 實際大小／Flash配置 | `0x18..0x2F`、`0x5C..0x5F` | `image_metadata_config.h`、linker及post-build；實際大小由封裝產生 |
-| 通訊模式、速度與路由 | `0x0E..0x0F`、`0x30..0x3F`、`0x70..0x73` | 通訊header、driver及metadata profile；串列解讀見各介面章節 |
-| 角色、介面、IRQ ABI及最低Boot | `0x60..0x6F` | 映像契約及profile；與live Boot核對 |
-| 版本政策 | `0x74..0x77` | `APP_IMAGE_VERSION_CONTROL`；依目前有效App決定一般更新政策 |
+| 實際大小／Flash配置 | `0x18..0x2F`、`0x5C..0x5F` | `image_metadata_config.h`、linker及post-build<br>實際大小由封裝產生 |
+| 通訊模式、速度與路由 | `0x0E..0x0F`、`0x30..0x3F`、`0x70..0x73` | 通訊header、driver及metadata profile<br>串列解讀見各介面章節 |
+| 角色、介面、IRQ ABI及最低Boot | `0x60..0x6F` | 映像契約及profile<br>與live Boot核對 |
+| 版本政策 | `0x74..0x77` | `APP_IMAGE_VERSION_CONTROL`<br>依目前有效App決定一般更新政策 |
 
-**Metadata offset** 從metadata第一個byte起算；**BIN offset** 從整份App映像起算；**Flash address** 是MCU絕對位址。
+- **Metadata offset** 從metadata第一個byte起算。
+- **BIN offset** 從整份App映像起算。
+- **Flash address** 是MCU絕對位址。
 
-App映像起點包含向量／entry與metadata，與C程式碼起點不同；image size是本份BIN長度，capacity是允許上限。
+
+- App映像起點包含向量／entry與metadata，與C程式碼起點不同。
+- image size是本份BIN長度，capacity是允許上限。
+
 
 下方保留完整256-byte對照與來源表，可依上述offset定位欄位。
 
@@ -59,15 +64,17 @@ App映像起點包含向量／entry與metadata，與C程式碼起點不同；ima
 
 | 資料 | 基準與換算 | 產生／使用端 |
 | --- | --- | --- |
-| App BIN offset | 從 App entry 起算；Flash address＝`0x10000 + offset` | 封裝器、Boot reader 與 Tool |
-| Metadata offset | 從 metadata 起算；Flash address＝`0x10100 + offset` | `image_metadata_profile.c`／`image_metadata.c` |
+| App BIN offset | 從 App entry 起算<br>Flash address＝`0x10000 + offset` | 封裝器、Boot reader 與 Tool |
+| Metadata offset | 從 metadata 起算<br>Flash address＝`0x10100 + offset` | `image_metadata_profile.c`／`image_metadata.c` |
 | Exception slot | `0x10200 + slot × 16` | App startup／EBASE |
 | EIINT entry | `0x10400 + channel × 4` | `app_irq_handlers.h`、產表及 INTBP |
-| CRC trailer | `App start + image_size - 4` | post-build；Boot 在 END 及啟動驗證 |
+| CRC trailer | `App start + image_size - 4` | post-build<br>Boot 在 END 及啟動驗證 |
 
-多 byte 數值使用 little-endian；ASCII 依字元順序並以 NUL 補齊。
-Metadata 長度固定 256 bytes，由 128-byte core 與 128-byte FF reserved 組成。
-CRC32/ISO-HDLC 涵蓋 App BIN 除末端4 bytes 以外的全部資料，包含 Metadata 與向量區。
+- 多 byte 數值使用 little-endian。
+- ASCII 依字元順序並以 NUL 補齊。
+- Metadata 長度固定 256 bytes，由 128-byte core 與 128-byte FF reserved 組成。
+- CRC32/ISO-HDLC 涵蓋 App BIN 除末端4 bytes 以外的全部資料，包含 Metadata 與向量區。
+
 
 <a id="rh850-crc-reference"></a>
 
@@ -77,22 +84,26 @@ CRC32/ISO-HDLC 涵蓋 App BIN 除末端4 bytes 以外的全部資料，包含 Me
 
 | 類型 | 範圍／位置 | 工程用途 |
 | --- | --- | --- |
-| 映像CRC32/ISO-HDLC | BIN[0..image_size-5]；trailer為最後4bytes、LE32 | 封裝、Boot END、reset啟動檢查 |
-| CAN更新block檢查 | protocol staging與COMMIT所宣告的block完整性 | 完整block才可累積Flash page；不能取代完整映像CRC |
+| 映像CRC32/ISO-HDLC | BIN[0..image_size-5]<br>trailer為最後4bytes、LE32 | 封裝、Boot END、reset啟動檢查 |
+| CAN更新block檢查 | protocol staging與COMMIT所宣告的block完整性 | 完整block才可累積Flash page<br>不能取代完整映像CRC |
 | Custom Transfer CRC8 | 8-byte base frame或64-byte echo的末byte | 診斷協定完整性，不寫App Flash |
 | 串列framed CRC32 | header＋payload後的4bytes | UART／I2C／Xmodem控制封包 |
-| Xmodem CRC16 | 每128-byte payload，trailer為high／low | block傳輸；EOT仍核對完整映像CRC32 |
+| Xmodem CRC16 | 每128-byte payload，trailer為high／low | block傳輸<br>EOT仍核對完整映像CRC32 |
 
-CRC32使用reflected polynomialEDB88320h、initial／final XOR FFFFFFFFh；`123456789`=CBF43926h。
+- CRC32使用reflected polynomialEDB88320h、initial／final XOR FFFFFFFFh。
+- `123456789`=CBF43926h。
+
 
 <a id="guide-reference-4"></a>
 
 ### CRC 的連續 Flash 位址
 
-RH850 reader以32-bit byte address分段讀入RAM，再交給`Device_Crc32Update()`。
-例：960KiB BIN涵蓋10000h..FFFFFh，CRC輸入止於FFFFBh，trailer在FFFFCh..FFFFFh。
-`Device_ImageValidate()`透過read callback讀取Code Flash；可能空白／更新中斷的資料經RAM reader處理ECC控制並恢復狀態。
-完整mapping與RAM執行條件見 [Flash與映像配置](porting.html#rh850-flash-layout)。
+- RH850 reader以32-bit byte address分段讀入RAM，再交給`Device_Crc32Update()`。
+- 例：960KiB BIN涵蓋10000h..FFFFFh，CRC輸入止於FFFFBh，trailer在FFFFCh..FFFFFh。
+- `Device_ImageValidate()`透過read callback讀取Code Flash。
+- 可能空白／更新中斷的資料經RAM reader處理ECC控制並恢復狀態。
+- 完整mapping與RAM執行條件見 [Flash與映像配置](porting.html#rh850-flash-layout)。
+
 
 <a id="rh850-metadata-bytes"></a>
 
@@ -107,8 +118,11 @@ App version／build／policy 使用 `app_image_config.h`，實際 image size 與
 下表的 bytes 是一份通過封裝檢查的工程 BIN 範例，與更新時間量測的輸入分別標示來源。
 
 <!-- RH850_METADATA_BYTES_BEGIN -->
-範例來源：<code>Sample_Project_RH850_S1_Boot_loader_CAN_FD_app_update.bin</code>，29860 bytes；SHA256＝<code>BBABB12466EB8BFA243EB96D73CC26BCDE6CB3F14450B93D05FC6955A8A62979</code>。
-封裝 BIN 的 CRC32 與 metadata size 已相互核對；此範例值不是可直接沿用的 MCU／Flash 預設。
+- 範例來源：<code>Sample_Project_RH850_S1_Boot_loader_CAN_FD_app_update.bin</code>，29860 bytes。
+- SHA256＝<code>BBABB12466EB8BFA243EB96D73CC26BCDE6CB3F14450B93D05FC6955A8A62979</code>。
+- 封裝 BIN 的 CRC32 與 metadata size 已相互核對。
+- 此範例值不是可直接沿用的 MCU／Flash 預設。
+
 
 ### MCU CAN device：Metadata 欄位與產生端
 
@@ -462,8 +476,11 @@ App version／build／policy 使用 `app_image_config.h`，實際 image size 與
 
 ### 欄位的語意與修改限制
 
-Version／build／policy由App發行header修改；target、layout、IRQ ABI與允許介面由配對工程契約決定。
-256-byte長度、reserved填值與實際size／CRC均由格式／封裝檢查核對；單改BIN欄位不會完成平台移植。
+- Version／build／policy由App發行header修改。
+- target、layout、IRQ ABI與允許介面由配對工程契約決定。
+- 256-byte長度、reserved填值與實際size／CRC均由格式／封裝檢查核對。
+- 單改BIN欄位不會完成平台移植。
+
 
 <a id="guide-reference-8"></a>
 
@@ -489,8 +506,10 @@ Version／build／policy由App發行header修改；target、layout、IRQ ABI與�
 | target8501h（16bits） | 01 85 | MCU工程契約 |
 | R8V1 IRQ ABI31563852h | 52 38 56 31 | image配置與向量驗證器 |
 
-本工程由C profile與封裝器形成實際bytes；不將C struct的padding當作格式定義。
-整數欄位逐byte／LE32讀取，完整欄位與每個byte以本頁的來源表核對。
+- 本工程由C profile與封裝器形成實際bytes。
+- 不將C struct的padding當作格式定義。
+- 整數欄位逐byte／LE32讀取，完整欄位與每個byte以本頁的來源表核對。
+
 
 ### C90示例：讀metadata而不依賴struct padding
 
@@ -515,8 +534,10 @@ unsigned char ReadAppVersion(device_read_fn read,
 }
 ```
 
-此工程傳入metadata_address=10100h；更換mapping時由新的工程profile提供基準。
-read使用已驗證的RAM reader adapter，不直接以packed struct存取可能有ECC條件的Code Flash。
+- 此工程傳入metadata_address=10100h。
+- 更換mapping時由新的工程profile提供基準。
+- read使用已驗證的RAM reader adapter，不直接以packed struct存取可能有ECC條件的Code Flash。
+
 
 <a id="rh850-can-frames"></a>
 
@@ -526,8 +547,10 @@ read使用已驗證的RAM reader adapter，不直接以packed struct存取可能
 
 ### CAN 控制幀與資料幀
 
-來源為各 CAN Boot 工程的 `can_boot_config.h` 與 `hal/isp/boot_engine.c`。
-控制 request 使用 standard ID `0x700`，reply 使用 `0x701`；Custom Transfer 使用獨立的 `0x710`／`0x711`。
+- 來源為各 CAN Boot 工程的 `can_boot_config.h` 與 `hal/isp/boot_engine.c`。
+- 控制 request 使用 standard ID `0x700`，reply 使用 `0x701`。
+- Custom Transfer 使用獨立的 `0x710`／`0x711`。
+
 
 ### CAN Upgrade：control request（ID0x700）
 
@@ -544,9 +567,11 @@ read使用已驗證的RAM reader adapter，不直接以packed struct存取可能
 | 6 | Metadata word byte2 | block CRC32 byte2 | block CRC32 byte2 |
 | 7 | Metadata word byte3 | block CRC32 byte3 | block CRC32 byte3 |
 
-Metadata offset 依4 bytes 遞增，完成256 bytes staging 後由 SEAL `0x09` 核對其 CRC／契約。
-BEGIN 建立64-byte 區塊的 offset／CRC；raw data 隨後送出，COMMIT 核對並接受該區塊。
-各 command 另有自己的長度與狀態限制，表中的 byte 用途只適用所列 command。
+- Metadata offset 依4 bytes 遞增，完成256 bytes staging 後由 SEAL `0x09` 核對其 CRC／契約。
+- BEGIN 建立64-byte 區塊的 offset／CRC。
+- raw data 隨後送出，COMMIT 核對並接受該區塊。
+- 各 command 另有自己的長度與狀態限制，表中的 byte 用途只適用所列 command。
+
 
 ### Raw image frame（ID0x720..0x727）
 
@@ -554,12 +579,14 @@ BEGIN 建立64-byte 區塊的 offset／CRC；raw data 隨後送出，COMMIT 核�
 
 | 模式 | ID／DLC／長度 | 每個 byte 的用途 |
 | --- | --- | --- |
-| Classical CAN | `0x720 + segment`；DLC8／8 bytes | segment＝0..7；byte i 對應 block byte `segment × 8 + i` |
-| CAN FD | `0x720`；DLC15／64 bytes，FDF＋BRS | byte i 對應 block byte i，i＝0..63 |
+| Classical CAN | `0x720 + segment`<br>DLC8／8 bytes | segment＝0..7<br>byte i 對應 block byte `segment × 8 + i` |
+| CAN FD | `0x720`<br>DLC15／64 bytes，FDF＋BRS | byte i 對應 block byte i，i＝0..63 |
 
-raw data 的64 bytes 全部是 App 映像資料，command／offset／block CRC 放在先前的 BEGIN 與後續 COMMIT。
-最後不足64 bytes 時，超出有效 image size 的 wire bytes 為 FF；區塊 CRC 與最終映像 CRC 使用各自定義的有效範圍。
-實體 Flash 仍以256-byte page 寫入，流程見 [CAN 區塊與 Flash page](#rh850-can-page-flow)。
+- raw data 的64 bytes 全部是 App 映像資料，command／offset／block CRC 放在先前的 BEGIN 與後續 COMMIT。
+- 最後不足64 bytes 時，超出有效 image size 的 wire bytes 為 FF。
+- 區塊 CRC 與最終映像 CRC 使用各自定義的有效範圍。
+- 實體 Flash 仍以256-byte page 寫入，流程見 [CAN 區塊與 Flash page](#rh850-can-page-flow)。
+
 <a id="guide-reference-11"></a>
 
 ### Response（ID0x701）
@@ -569,7 +596,7 @@ raw data 的64 bytes 全部是 App 映像資料，command／offset／block CRC �
 | byte | 格式 | 意義 |
 | --- | --- | --- |
 | 0 | command | 對應 request command |
-| 1 | status | 命令處理結果；0 代表成功 |
+| 1 | status | 命令處理結果<br>0 代表成功 |
 | 2 | detail low | LE16 detail 的低 byte |
 | 3 | detail high | LE16 detail 的高 byte |
 | 4 | value byte0 | LE32 value bit0..7 |
@@ -585,10 +612,12 @@ App 初始化完成後的 ready／identity 確認與 Boot END CRC 分開執行�
 | Workflow | request／response | 處理對象 |
 | --- | --- | --- |
 | CAN Upgrade | 700h／701h，raw720h起 | Device Boot的Metadata、App Flash及完整映像驗證 |
-| Custom Transfer | 710h／711h，A5／5A marker、version1、CRC8 | Device獨立Transfer程式；PING／ECHO／pattern／統計 |
-| Bridge Self Test | Tool依Host能力與設定執行 | Host側通訊資源／診斷；不代表Device已進入Boot |
+| Custom Transfer | 710h／711h，A5／5A marker、version1、CRC8 | Device獨立Transfer程式<br>PING／ECHO／pattern／統計 |
+| Bridge Self Test | Tool依Host能力與設定執行 | Host側通訊資源／診斷<br>不代表Device已進入Boot |
 
-同一bus的ID、模式、DLC與payload需依選定workflow核對；詳細操作集中於 [Tool指南](tool-guides.html)。
+- 同一bus的ID、模式、DLC與payload需依選定workflow核對。
+- 詳細操作集中於 [Tool指南](tool-guides.html)。
+
 
 <a id="guide-reference-12"></a>
 

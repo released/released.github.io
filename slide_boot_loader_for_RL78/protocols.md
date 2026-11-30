@@ -24,15 +24,17 @@
 
 | 層級 | 資料與用途 | 規格入口 |
 | --- | --- | --- |
-| PC ↔ Bridge | Host Link binary frame、交易命令與 Bridge 狀態；不是 Device ISP payload | [Host Link v2](https://github.com/released/simple_renesas_isp_tool/blob/main/docs/HOST_LINK_PROTOCOL_V2.md) |
-| Bridge ↔ Device | 以下五種 Device 更新協定；Bridge 轉送不代表已通過 Device 映像驗證 | [依介面選擇封包](#device-wire-formats) |
-| App BIN | Metadata、向量／IRQ、程式及映像 CRC；是檔案格式，不是另一種通訊 frame | [Metadata 與映像 decode](reference.html) |
+| PC ↔ Bridge | Host Link binary frame、交易命令與 Bridge 狀態<br>不是 Device ISP payload | [Host Link v2](https://github.com/released/simple_renesas_isp_tool/blob/main/docs/HOST_LINK_PROTOCOL_V2.md) |
+| Bridge ↔ Device | 以下五種 Device 更新協定<br>Bridge 轉送不代表已通過 Device 映像驗證 | [依介面選擇封包](#device-wire-formats) |
+| App BIN | Metadata、向量／IRQ、程式及映像 CRC<br>是檔案格式，不是另一種通訊 frame | [Metadata 與映像 decode](reference.html) |
 
 <a id="device-wire-formats"></a>
 
 ## Device ISP 封包格式
 
-共用串列與 CAN FD wire 說明由 RL78 章節維護，適用相同 wire 契約的 RH850 工程；平台腳位、Flash、IRQ 與 RAM 仍以所選 MCU 配置為準。
+- 共用串列與 CAN FD wire 說明由 RL78 章節維護，適用相同 wire 契約的 RH850 工程。
+- 平台腳位、Flash、IRQ 與 RAM 仍以所選 MCU 配置為準。
+
 
 | 介面 | 格式與範例 | 內容 | 本平台工程／流程 |
 | --- | --- | --- | --- |

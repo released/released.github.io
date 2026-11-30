@@ -927,6 +927,10 @@
     "移植起步路徑": {
       "page": "porting.html",
       "anchor": "porting-start"
+    },
+    "rh850-command-build": {
+      "page": "app-development.html",
+      "anchor": "rh850-command-build"
     }
   }
 }

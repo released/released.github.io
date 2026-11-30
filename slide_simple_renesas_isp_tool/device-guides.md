@@ -16,7 +16,9 @@ Boot／App、Metadata、IRQ 與移植的主題連結。
 | UART／I2C／Xmodem流程與格式 | [串列指南](../slide_boot_loader_for_RL78/serial-device.html) | [串列指南](../slide_boot_loader_for_RH850/serial-device.html) |
 | App BIN更新耗時 | [F13／F24耗時表](../slide_boot_loader_for_RL78/app-development.html#device-update-timing) | [RH850 CAN FD耗時表](../slide_boot_loader_for_RH850/app-development.html#rh850-update-timing) |
 
-下列連結保留各主題書籤；完整說明集中於對應平台章節。
+- 下列連結保留各主題書籤。
+- 完整說明集中於對應平台章節。
+
 
 
 <a id="f13-boot-flow"></a>
@@ -26,7 +28,6 @@ Boot／App、Metadata、IRQ 與移植的主題連結。
 
 ## F13 (MCU CAN device)：Boot 啟動與更新狀態
 
-Boot 啟動檢查、ENTER marker、30 秒 inactivity 與更新完成後的啟動路徑集中於 Bootloader 頁。
 [F13 (MCU CAN device)：Boot 啟動與更新狀態](https://released.github.io/slide_boot_loader_for_RL78/can-device.html#f13-boot-decision)
 <!-- F13_BOOT_DECISION_END -->
 
@@ -35,7 +36,6 @@ Boot 啟動檢查、ENTER marker、30 秒 inactivity 與更新完成後的啟動
 
 ## F24 (MCU CAN device)：工程配置
 
-F24 CAN device 提供 Transfer、Boot 與 App 工程。板端時鐘、Flash 配置與 RFD 說明集中於 Bootloader 頁。
 [F24 (MCU CAN device)：工程配置](https://released.github.io/slide_boot_loader_for_RL78/can-device.html#f24-can-device)
 <!-- F24_DEVICE_END -->
 

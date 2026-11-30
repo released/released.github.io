@@ -49,7 +49,9 @@
 | 更新 bridge 自己的 Host App | [Misc／Host 自身更新](host-firmware.html) |
 | Bootloader 架構、Metadata、IRQ 與移植 | [RL78](../slide_boot_loader_for_RL78/)／[RH850](../slide_boot_loader_for_RH850/) |
 
-工程存在、支援的更新介面與實板驗證範圍分開判讀；各型號的配置與紀錄由 MCU 指南集中說明。
+- 工程存在、支援的更新介面與實板驗證範圍分開判讀。
+- 各型號的配置與紀錄由 MCU 指南集中說明。
+
 
 <!-- RH850_DEVICE_BEGIN -->
 <a id="rh850-can-device"></a>

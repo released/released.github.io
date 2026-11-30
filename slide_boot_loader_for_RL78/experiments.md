@@ -22,7 +22,10 @@
 
 ## 實驗資料與確認範圍
 
-各表保留所選映像、傳輸條件、結果及限制；工程存在與實板確認是不同資訊。未列紀錄的組合不推定為未實作或已驗證。
+- 各表保留所選映像、傳輸條件、結果及限制。
+- 工程存在與實板確認是不同資訊。
+- 未列紀錄的組合不推定為未實作或已驗證。
+
 
 | 介面 | MCU／資料 | 直接入口 |
 | --- | --- | --- |
@@ -48,7 +51,9 @@
 Classical CAN 使用 **500 kbit/s**。
 CAN FD 欄位使用 **nominal 500 kbit/s／data 2 Mbit/s／BRS 開啟**，不是全程以 500 kbit/s 傳輸。
 
-各列均指實際 App BIN 長度，包含向量表、metadata、程式／填充與 CRC；1 KiB＝1024 bytes。
+- 各列均指實際 App BIN 長度，包含向量表、metadata、程式／填充與 CRC。
+- 1 KiB＝1024 bytes。
+
 
 ##### F13 量測條件與來源
 
@@ -60,11 +65,13 @@ CAN FD 欄位使用 **nominal 500 kbit/s／data 2 Mbit/s／BRS 開啟**，不是
 | Tool／Host firmware | 0.1.0.0114／Host 1.8.1、build 20261023 |
 | Device Boot／App | Boot 1.7.2、build 20261022／App 1.6.1、build 20261017 |
 | 測試映像內容 | 原始 App，以及由其延伸、以 `0xFF` 填充並更新長度與 CRC32 的測試 BIN |
-| 更新完成條件 | 四次均 PASS，END CRC、APP_READY／live image 比對及 CAN_STOP 確認通過；Device UART 均有 App 啟動與持續遞增的 timer 記錄 |
-| 重試／已記錄的 Host 錯誤 | 四份 `link_retries=0`；UART overflow、CAN lost／warning／passive／bus-off／recovery／TX failure 差值均為 0 |
+| 更新完成條件 | 四次均 PASS，END CRC、APP_READY／live image 比對及 CAN_STOP 確認通過<br>Device UART 均有 App 啟動與持續遞增的 timer 記錄 |
+| 重試／已記錄的 Host 錯誤 | 四份 `link_retries=0`<br>UART overflow、CAN lost／warning／passive／bus-off／recovery／TX failure 差值均為 0 |
 
 原更新報告的檔名保留在逐筆摘要與 JSON 摘錄。
-Tool Log 為 `firmware_upgrade_tool_20261102_165702_065_63508_2.log`；Device UART 為 `20261102_165055_1.log`。
+- Tool Log 為 `firmware_upgrade_tool_20261102_165702_065_63508_2.log`。
+- Device UART 為 `20261102_165055_1.log`。
+
 
 <a id="rl78-f13-can-update-measurements"></a>
 
@@ -85,12 +92,14 @@ Tool Log 為 `firmware_upgrade_tool_20261102_165702_065_63508_2.log`；Device UA
 | Tool／Host firmware | 0.1.0.0114／Host 1.8.1、build 20261023 |
 | Device Boot／App | Boot 1.1.1、build 20261022／App 1.0.3、build 20261019 |
 | 測試映像內容 | 原始 App，以及由其延伸、以 `0xFF` 填充並更新長度與 CRC32 的測試 BIN |
-| 更新完成條件 | 六次均 PASS，END CRC、APP_READY／live image 比對及 CAN_STOP 確認通過；Device UART 均有 App 啟動與持續遞增的 timer 記錄 |
-| 重試／已記錄的 Host 錯誤 | 六份 `link_retries=0`；UART overflow、CAN lost／warning／passive／bus-off／recovery／TX failure 差值均為 0 |
+| 更新完成條件 | 六次均 PASS，END CRC、APP_READY／live image 比對及 CAN_STOP 確認通過<br>Device UART 均有 App 啟動與持續遞增的 timer 記錄 |
+| 重試／已記錄的 Host 錯誤 | 六份 `link_retries=0`<br>UART overflow、CAN lost／warning／passive／bus-off／recovery／TX failure 差值均為 0 |
 
 原更新報告的檔名保留在逐筆摘要與 JSON 摘錄。
-Tool Log 為 `firmware_upgrade_tool_20261102_175402_275_63508_5.log`；Device UART 為 `20261102_175038_1.log`。
-表格列出整次操作的實際耗時，診斷細節保留於原始報告。
+- Tool Log 為 `firmware_upgrade_tool_20261102_175402_275_63508_5.log`。
+- Device UART 為 `20261102_175038_1.log`。
+- 表格列出整次操作的實際耗時，診斷細節保留於原始報告。
+
 
 <a id="rl78-f24-can-update-measurements"></a>
 
@@ -105,18 +114,26 @@ Tool Log 為 `firmware_upgrade_tool_20261102_175402_275_63508_5.log`；Device UA
 
 ##### F24 CAN FD 量測條件與來源
 
-2026-11-02，RL78/F24 R7F124FPJ5xFB；Host Link UART 115200 baud，CAN FD nominal 500 kbit/s、data 2 Mbit/s、BRS 開啟。
-Tool 0.1.0.0114，Host firmware 1.8.1／build 20261023，Device Boot 1.2.1／build 20261022、App 1.0.4／build 20261020。
+- 2026-11-02，RL78/F24 R7F124FPJ5xFB。
+- Host Link UART 115200 baud，CAN FD nominal 500 kbit/s、data 2 Mbit/s、BRS 開啟。
+- Tool 0.1.0.0114，Host firmware 1.8.1／build 20261023，Device Boot 1.2.1／build 20261022、App 1.0.4／build 20261020。
 
-測試映像為原始 App，以及由其延伸、以 `0xFF` 填充並更新長度與 CRC32 的 BIN。
-六次均 PASS，END CRC、APP_READY／live image 比對及 CAN_STOP 確認通過；Device UART 均有 App 啟動與持續遞增的 timer 記錄。
-六份 `link_retries=0`；UART overflow、CAN lost／warning／passive／bus-off／recovery／TX failure 差值均為 0。
-對應 Tool Log 未包含 `TRACE UART`／`TRACE CAN` 逐幀記錄。
+
+- 測試映像為原始 App，以及由其延伸、以 `0xFF` 填充並更新長度與 CRC32 的 BIN。
+- 六次均 PASS，END CRC、APP_READY／live image 比對及 CAN_STOP 確認通過。
+- Device UART 均有 App 啟動與持續遞增的 timer 記錄。
+- 六份 `link_retries=0`。
+- UART overflow、CAN lost／warning／passive／bus-off／recovery／TX failure 差值均為 0。
+- 對應 Tool Log 未包含 `TRACE UART`／`TRACE CAN` 逐幀記錄。
+
 
 原更新報告的檔名保留在逐筆摘要與 JSON 摘錄。
-Tool Log 為 `firmware_upgrade_tool_20261102_180627_598_63508_7.log`；Device UART 為 `20261102_180636_1.log`。
-表格列出整次操作的實際耗時，診斷細節保留於原始報告。
-量測條件以上述 Tool 與 firmware 為準；不同設定需各自量測。
+- Tool Log 為 `firmware_upgrade_tool_20261102_180627_598_63508_7.log`。
+- Device UART 為 `20261102_180636_1.log`。
+- 表格列出整次操作的實際耗時，診斷細節保留於原始報告。
+- 量測條件以上述 Tool 與 firmware 為準。
+- 不同設定需各自量測。
+
 
 <a id="rl78-f24-can-fd-update-measurements"></a>
 
@@ -145,7 +162,10 @@ Tool Log 為 `firmware_upgrade_tool_20261102_180627_598_63508_7.log`；Device UA
 
 ### F13 I2C 更新量測與範圍
 
-條件為 R5F10BMG、F24 bridge、I2C 100 kHz／7-bit 0x20、Host Link 115200；Tool 0.1.0.138、Host FW 1.8.1／build 20261023。時間單位為毫秒。
+- 條件為 R5F10BMG、F24 bridge、I2C 100 kHz／7-bit 0x20、Host Link 115200。
+- Tool 0.1.0.138、Host FW 1.8.1／build 20261023。
+- 時間單位為毫秒。
+
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | ---: | --- | ---: | ---: | ---: | --- | --- |
@@ -154,10 +174,10 @@ Tool Log 為 `firmware_upgrade_tool_20261102_180627_598_63508_7.log`；Device UA
 | 56 KiB | 57,344 | 0x20681ABC | 98,240 | 2,150 | 101,918 | [摘要](https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_57344b.html) | [JSON](https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_57344b.json) |
 | 119 KiB | 121,856 | 0x5CA665EA | 208,912 | 3,385 | 214,357 | [摘要](https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_121856b.html) | [JSON](https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_121856b.json) |
 
-- 四份映像均取得 START／END 成功回覆、APP_READY，並核對全部 256-byte installed metadata；UART0 有對應的 boot-validated 啟動與後續 counter。
-- 119 KiB 在重啟後唯讀 App 確認期間有四次 I2C_NACK，之後確認成功；Host Link retries=0 不能解讀成每次 I2C 查詢都一次成功。
-- Host counter assessment 為 UNAVAILABLE，與更新 PASS 分開判斷；總耗時來自本次 report elapsed_ms，不採載入下一個 BIN 時仍顯示的前次 Result／Elapsed。
-- 結果限上述四份映像的一般更新與重啟後確認；冷啟動、斷電／故障恢復、其他速率或 MCU 另行確認。
+- 四份映像均取得 START／END 成功回覆、APP_READY，並核對全部 256-byte installed metadata<br>UART0 有對應的 boot-validated 啟動與後續 counter。
+- 119 KiB 在重啟後唯讀 App 確認期間有四次 I2C_NACK，之後確認成功<br>Host Link retries=0 不能解讀成每次 I2C 查詢都一次成功。
+- Host counter assessment 為 UNAVAILABLE，與更新 PASS 分開判斷<br>總耗時來自本次 report elapsed_ms，不採載入下一個 BIN 時仍顯示的前次 Result／Elapsed。
+- 結果限上述四份映像的一般更新與重啟後確認<br>冷啟動、斷電／故障恢復、其他速率或 MCU 另行確認。
 <!-- F13_I2C_MEASURED_END -->
 
 <!-- F24_I2C_MEASURED_BEGIN -->
@@ -165,8 +185,11 @@ Tool Log 為 `firmware_upgrade_tool_20261102_180627_598_63508_7.log`；Device UA
 
 ### F24 I2C App 更新量測
 
-量測條件：F24 device R7F124FPJ5xFB，F24 bridge，I2C 100 kHz／7-bit 0x20，Host Link 115200。
-Tool 0.1.0.138；Host FW 1.8.1／build 20261023。表格由六份選定更新報告的實際欄位整理，時間單位為毫秒。
+- 量測條件：F24 device R7F124FPJ5xFB，F24 bridge，I2C 100 kHz／7-bit 0x20，Host Link 115200。
+- Tool 0.1.0.138。
+- Host FW 1.8.1／build 20261023。
+- 表格由六份選定更新報告的實際欄位整理，時間單位為毫秒。
+
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | ---: | --- | ---: | ---: | ---: | --- | --- |
@@ -177,11 +200,11 @@ Tool 0.1.0.138；Host FW 1.8.1／build 20261023。表格由六份選定更新報
 | 120 KiB | 122,880 | 0x430CAE5A | 215,953 | 2,806 | 220,635 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_122880b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_122880b.json) |
 | 247 KiB | 252,928 | 0x28C0D304 | 439,099 | 4,536 | 446,359 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_252928b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_252928b.json) |
 
-- 六份映像均取得 START／END 成功回覆、APP_READY，並核對全部 256-byte installed metadata；獨立 UART0 Log 有對應的 boot-validated 啟動文字及後續 counter。
-- 總耗時採報告 elapsed_ms，包含 Metadata、START、WRITE、END CRC、App 確認及流程開銷；不採載入 BIN 畫面保留的前次 Result／Elapsed。
+- 六份映像均取得 START／END 成功回覆、APP_READY，並核對全部 256-byte installed metadata<br>獨立 UART0 Log 有對應的 boot-validated 啟動文字及後續 counter。
+- 總耗時採報告 elapsed_ms，包含 Metadata、START、WRITE、END CRC、App 確認及流程開銷<br>不採載入 BIN 畫面保留的前次 Result／Elapsed。
 - 120／247 KiB 在重啟後唯讀確認期間分別觀察到 2／7 次 I2C_NACK，之後均確認 App。報告 link_retries 為 0 不代表所有 I2C 查詢一次成功。
-- Host counter assessment 為 UNAVAILABLE，無法據此宣稱 bus 無錯誤；這與映像／App 確認成功分開判斷。
-- 最大測試 App 為 247 KiB，未進入尾端 1 KiB 保留區。結果限此映像與接線條件；冷啟動、斷電恢復、故障注入、其他 MCU 或速度另行驗證。
+- Host counter assessment 為 UNAVAILABLE，無法據此宣稱 bus 無錯誤<br>這與映像／App 確認成功分開判斷。
+- 最大測試 App 為 247 KiB，未進入尾端 1 KiB 保留區。結果限此映像與接線條件<br>冷啟動、斷電恢復、故障注入、其他 MCU 或速度另行驗證。
 <!-- F24_I2C_MEASURED_END -->
 
 <!-- G16_I2C_MEASURED_BEGIN -->
@@ -191,19 +214,19 @@ Tool 0.1.0.138；Host FW 1.8.1／build 20261023。表格由六份選定更新報
 
 配對接線、操作步驟與 Boot／App 流程見 [G16 × I2C](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-g16-i2c)。
 
-- Device：R5F121BCAFP，HOCO／CPU 16 MHz；F24 bridge；I2C 100 kHz／7-bit 0x20；Host Link 115200。Tool 0.1.0.139，Host FW 1.8.1 build 20261023。
+- Device：R5F121BCAFP，HOCO／CPU 16 MHz<br>F24 bridge<br>I2C 100 kHz／7-bit 0x20<br>Host Link 115200。Tool 0.1.0.139，Host FW 1.8.1 build 20261023。
 - 兩份報告與對應 BIN 的長度、CRC32 相符，映像及來源報告由 SHA256 識別。START／END 成功、完整接受 bytes、APP_READY 與全部 256-byte installed metadata 均已確認。
-- 獨立 UART0 擷取有兩次 boot-validated／update completed 與後續 counter；唯讀 metadata 回覆與兩份 BIN 的 256 bytes 分別相符。
+- 獨立 UART0 擷取有兩次 boot-validated／update completed 與後續 counter<br>唯讀 metadata 回覆與兩份 BIN 的 256 bytes 分別相符。
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | ---: | --- | ---: | ---: | ---: | --- | --- |
 | 原始 App | 12,116 | 0x275F9435 | 20,736 | 1,992 | 23,959 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_12116b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_12116b.json) |
 | 23 KiB | 23,552 | 0xA8948137 | 40,147 | 2,039 | 43,606 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_23552b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_23552b.json) |
 
-- 最大完整 App BIN 為 23 KiB，範圍至 `0x07BFF`；Boot 8 KiB 與尾端 `0x07C00..0x07FFF` 保留區不在 App 更新範圍。
-- 第二次更新從執行中的 App 經 ENTER 返回 Boot。UART0 擷取有 ENTER RX，沒有對應 TX trace；Tool 的 Boot 確認與後續更新成功分開記錄，不以此推定回覆遺失原因。
-- Host counter assessment 為 **UNAVAILABLE**，Host Link retry 為 0；本段未觀察到 App 確認 I2C_NACK，仍不能推定所有 bus 計數全程零錯誤。
-- 獨立 Transfer 的本批擷取涵蓋 Discover／INFO、一組 RX／TX、每列 8 bytes，沒有 Flash 命令；PING／ECHO／counters 尚未由此擷取證實。[Discover 摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_transfer.html)
+- 最大完整 App BIN 為 23 KiB，範圍至 `0x07BFF`<br>Boot 8 KiB 與尾端 `0x07C00..0x07FFF` 保留區不在 App 更新範圍。
+- 第二次更新從執行中的 App 經 ENTER 返回 Boot。UART0 擷取有 ENTER RX，沒有對應 TX trace<br>Tool 的 Boot 確認與後續更新成功分開記錄，不以此推定回覆遺失原因。
+- Host counter assessment 為 **UNAVAILABLE**，Host Link retry 為 0<br>本段未觀察到 App 確認 I2C_NACK，仍不能推定所有 bus 計數全程零錯誤。
+- 獨立 Transfer 的本批擷取涵蓋 Discover／INFO、一組 RX／TX、每列 8 bytes，沒有 Flash 命令<br>PING／ECHO／counters 尚未由此擷取證實。[Discover 摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_transfer.html)
 - 結果限正常更新後 App 確認。UART0 z/Z 人工重置、冷啟動、斷電恢復、其他介面／型號與故障注入另行驗證。
 <!-- G16_I2C_MEASURED_END -->
 
@@ -232,9 +255,9 @@ R7F102GGE2DFB（`0x022B`），I2C 100 kHz／7-bit `0x20`，Host Link 115200。�
 
 ### F13 UART ISP App 更新量測
 
-- Device：R5F10BMG；F24 bridge；Device UART1 與 Host Link 各為 115200／8-N-1。Tool 0.1.0.139，Host FW 1.8.1 build 20261023。
+- Device：R5F10BMG<br>F24 bridge<br>Device UART1 與 Host Link 各為 115200／8-N-1。Tool 0.1.0.139，Host FW 1.8.1 build 20261023。
 - 四份報告與實際 BIN 的大小、CRC32、SHA256 相符。START、END／EOT、完整接受 bytes、APP_READY 及全部 256-byte installed metadata 均已確認。
-- UART0 有四次 boot-validated／update completed、後續 counter 與完整 framed RX／TX；payload 每列 8 bytes。
+- UART0 有四次 boot-validated／update completed、後續 counter 與完整 framed RX／TX<br>payload 每列 8 bytes。
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | ---: | --- | ---: | ---: | ---: | --- | --- |
@@ -243,11 +266,11 @@ R7F102GGE2DFB（`0x022B`），I2C 100 kHz／7-bit `0x20`，Host Link 115200。�
 | 56 KiB | 57,344 | 0xECDEFE67 | 85,957 | 2,024 | 89,445 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_57344b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_57344b.json) |
 | 119 KiB | 121,856 | 0xF6C3BBE1 | 182,768 | 3,209 | 188,001 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_121856b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_121856b.json) |
 
-- 更新後 Device UART 快照的 RX errors／drops／TX timeouts 為 0；Bridge UART1 deltas 的 RX errors／drops 為 0，每次記有 backend aborts=1。abort 計數與 Device UART 錯誤為不同觀察項。
-- Host counter assessment 為 **UNAVAILABLE**，Host Link retry 為 0；不能由此推定所有 Host 計數全程零錯誤。
+- 更新後 Device UART 快照的 RX errors／drops／TX timeouts 為 0<br>Bridge UART1 deltas 的 RX errors／drops 為 0，每次記有 backend aborts=1。abort 計數與 Device UART 錯誤為不同觀察項。
+- Host counter assessment 為 **UNAVAILABLE**，Host Link retry 為 0<br>不能由此推定所有 Host 計數全程零錯誤。
 - 獨立 Transfer 的 PING／ECHO／counters 通過，沒有 Flash 命令。8 組 UART0 RX／TX 的 sequence、command、payload 與八位元組分行相符。[Transfer 摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_transfer.html)
-- Transfer 成功段前後的累積 Device RX errors 均為 **1159**，drops／TX timeouts 為 0；不能與更新後 App 的 0 跨執行相減。較早曾有 Host command 0x61 INTERNAL_ERROR；其原因未由本批資料確立。
-- 本批涵蓋正常更新後 App 確認；z/Z 人工重置、冷啟動、斷電及其他型號的結果另行驗證。
+- Transfer 成功段前後的累積 Device RX errors 均為 **1159**，drops／TX timeouts 為 0<br>不能與更新後 App 的 0 跨執行相減。較早曾有 Host command 0x61 INTERNAL_ERROR<br>其原因未由本批資料確立。
+- 本批涵蓋正常更新後 App 確認<br>z/Z 人工重置、冷啟動、斷電及其他型號的結果另行驗證。
 <!-- F13_UART_MEASURED_END -->
 
 <!-- F24_UART_MEASURED_BEGIN -->
@@ -255,9 +278,9 @@ R7F102GGE2DFB（`0x022B`），I2C 100 kHz／7-bit `0x20`，Host Link 115200。�
 
 ### F24 UART App 更新量測
 
-- Device：R7F124FPJ5xFB；F24 bridge；UART1 115200／8-N-1，Host Link 115200。
-- Tool 0.1.0.139；Host FW 1.8.1 build 20261023。六份獨立報告與實際 BIN 的 size／CRC32 相符。
-- 六次 START、END 均已確認，接受 bytes 等於映像大小；APP_READY 與全部 256-byte installed metadata 相符，UART0 有 boot-validated、update completed 及後續 counter。
+- Device：R7F124FPJ5xFB<br>F24 bridge<br>UART1 115200／8-N-1，Host Link 115200。
+- Tool 0.1.0.139<br>Host FW 1.8.1 build 20261023。六份獨立報告與實際 BIN 的 size／CRC32 相符。
+- 六次 START、END 均已確認，接受 bytes 等於映像大小<br>APP_READY 與全部 256-byte installed metadata 相符，UART0 有 boot-validated、update completed 及後續 counter。
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | ---: | --- | ---: | ---: | ---: | --- | --- |
@@ -268,11 +291,11 @@ R7F102GGE2DFB（`0x022B`），I2C 100 kHz／7-bit `0x20`，Host Link 115200。�
 | 120 KiB | 122,880 | 0x380AF100 | 184,479 | 2,635 | 188,949 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_122880b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_122880b.json) |
 | 247 KiB | 252,928 | 0x7FBF91B0 | 380,445 | 9,557 | 392,734 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_252928b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_252928b.json) |
 
-- Device UART 的 RX errors、RX drops、TX timeouts 均為 0；這些欄位是 Device 當次執行快照。
-- Host counter assessment 為 **UNAVAILABLE**，不能據此推定 Host 全程零錯誤；Host Link retry 為 0。
-- 247 KiB 的唯讀 App 確認有 37 次 Host BUSY 觀察，最終確認成功；沒有重送 Flash START／END。
-- UART Custom Transfer 及獨立 Xmodem Transfer 均有通過紀錄；Xmodem Boot／App 的更新與 UART0 trace 證據集中於 [F24 Xmodem 更新量測](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#f24-xmodem-update-measurements)。
-- 本表涵蓋一般更新與軟體重啟後 App 確認；冷啟動、斷電及其他故障恢復不由本批資料推定。
+- Device UART 的 RX errors、RX drops、TX timeouts 均為 0<br>這些欄位是 Device 當次執行快照。
+- Host counter assessment 為 **UNAVAILABLE**，不能據此推定 Host 全程零錯誤<br>Host Link retry 為 0。
+- 247 KiB 的唯讀 App 確認有 37 次 Host BUSY 觀察，最終確認成功<br>沒有重送 Flash START／END。
+- UART Custom Transfer 及獨立 Xmodem Transfer 均有通過紀錄<br>Xmodem Boot／App 的更新與 UART0 trace 證據集中於 [F24 Xmodem 更新量測](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#f24-xmodem-update-measurements)。
+- 本表涵蓋一般更新與軟體重啟後 App 確認<br>冷啟動、斷電及其他故障恢復不由本批資料推定。
 <!-- F24_UART_MEASURED_END -->
 
 <!-- G16_UART_MEASURED_BEGIN -->
@@ -282,20 +305,20 @@ R7F102GGE2DFB（`0x022B`），I2C 100 kHz／7-bit `0x20`，Host Link 115200。�
 
 配對工程、接線與 Boot／App 機制見 [G16 × UART ISP](uart-device.html#upgrade-g16-uart)。
 
-- Device：R5F121BCAFP，HOCO／CPU 16 MHz；F24 bridge；Device UART1 與 Host Link 各為 115200／8-N-1。Tool 0.1.0.146，Host FW 1.8.1 build 20261023。
+- Device：R5F121BCAFP，HOCO／CPU 16 MHz<br>F24 bridge<br>Device UART1 與 Host Link 各為 115200／8-N-1。Tool 0.1.0.146，Host FW 1.8.1 build 20261023。
 - 兩份報告與實際 BIN 的長度、CRC32 相符，來源報告及映像由 SHA256 識別。START、END／EOT、完整接受 bytes、APP_READY 與全部 256-byte installed metadata 均已確認。
-- UART0 擷取各有兩次 boot-validated／update completed、後續 counter 與完整 RX／TX。payload 每列最多 8 bytes；四頁 metadata 組合分別與兩份 BIN 的 256 bytes 相同。
+- UART0 擷取各有兩次 boot-validated／update completed、後續 counter 與完整 RX／TX。payload 每列最多 8 bytes<br>四頁 metadata 組合分別與兩份 BIN 的 256 bytes 相同。
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | ---: | --- | ---: | ---: | ---: | --- | --- |
 | 原始 App | 10,240 | 0x2DCD9F43 | 15,271 | 1,944 | 18,359 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_10240b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_10240b.json) |
 | 23 KiB | 23,552 | 0x690C64C4 | 35,247 | 1,945 | 38,577 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_23552b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_23552b.json) |
 
-- 最大完整 App BIN 為 23 KiB，範圍至 `0x07BFF`；Boot 8 KiB 與 `0x07C00..0x07FFF` 保留區不在 App 更新範圍。第二份映像從執行中的 App 經 ENTER 返回 Boot 更新。
-- 更新後 Device UART 快照的 RX errors／drops／TX timeouts 為 0；Bridge RX errors／drops 為 0，backend aborts=1 仍保留。Host counter assessment 為 **UNAVAILABLE**、Host Link retry 為 0，不推定全程零錯誤。
+- 最大完整 App BIN 為 23 KiB，範圍至 `0x07BFF`<br>Boot 8 KiB 與 `0x07C00..0x07FFF` 保留區不在 App 更新範圍。第二份映像從執行中的 App 經 ENTER 返回 Boot 更新。
+- 更新後 Device UART 快照的 RX errors／drops／TX timeouts 為 0<br>Bridge RX errors／drops 為 0，backend aborts=1 仍保留。Host counter assessment 為 **UNAVAILABLE**、Host Link retry 為 0，不推定全程零錯誤。
 - 獨立 UART Transfer 的 PING／ECHO／counters 與 final INFO 三次通過，沒有 Flash 命令。[Transfer 摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_transfer.html)
-- Transfer 成功段的累積 Device RX errors 保持 **119**，drops／TX timeouts 為 0；此批未提供 Transfer UART0 擷取，不能與 App 的 0 跨執行相減。
-- 結果限正常更新後 App 確認；z/Z 人工重置、冷啟動、斷電恢復及其他介面／型號另行驗證。
+- Transfer 成功段的累積 Device RX errors 保持 **119**，drops／TX timeouts 為 0<br>此批未提供 Transfer UART0 擷取，不能與 App 的 0 跨執行相減。
+- 結果限正常更新後 App 確認<br>z/Z 人工重置、冷啟動、斷電恢復及其他介面／型號另行驗證。
 <!-- G16_UART_MEASURED_END -->
 
 <!-- G22_UART_MEASURED_BEGIN -->
@@ -324,9 +347,9 @@ R7F102GGE2DFB（`0x022B`），Device UART 與 Host Link 均為 115200、8-N-1。
 
 ### F13 Xmodem App 更新量測
 
-- Device：R5F10BMG；F24 bridge；Device UART1 與 Host Link 各為 115200／8-N-1。Tool 0.1.0.139，Host FW 1.8.1 build 20261023。
+- Device：R5F10BMG<br>F24 bridge<br>Device UART1 與 Host Link 各為 115200／8-N-1。Tool 0.1.0.139，Host FW 1.8.1 build 20261023。
 - 四份報告與實際 BIN 的大小、CRC32、SHA256 相符。START、END／EOT、完整接受 bytes、APP_READY 及全部 256-byte installed metadata 均已確認。
-- UART0 有四次 boot-validated／update completed、後續 counter 與完整 framed RX／TX；payload 每列 8 bytes。
+- UART0 有四次 boot-validated／update completed、後續 counter 與完整 framed RX／TX<br>payload 每列 8 bytes。
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | ---: | --- | ---: | ---: | ---: | --- | --- |
@@ -335,11 +358,11 @@ R7F102GGE2DFB（`0x022B`），Device UART 與 Host Link 均為 115200、8-N-1。
 | 56 KiB | 57,344 | 0x7CE73F18 | 51,094 | 2,022 | 55,588 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_57344b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_57344b.json) |
 | 119 KiB | 121,856 | 0x99707C5E | 108,767 | 3,208 | 115,010 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_121856b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_121856b.json) |
 
-- 更新後 Device UART 快照的 RX errors／drops／TX timeouts 為 0；Bridge UART1 deltas 的 RX errors／drops 為 0，每次記有 backend aborts=1。abort 計數與 Device UART 錯誤為不同觀察項。
-- Host counter assessment 為 **UNAVAILABLE**，Host Link retry 為 0；不能由此推定所有 Host 計數全程零錯誤。
+- 更新後 Device UART 快照的 RX errors／drops／TX timeouts 為 0<br>Bridge UART1 deltas 的 RX errors／drops 為 0，每次記有 backend aborts=1。abort 計數與 Device UART 錯誤為不同觀察項。
+- Host counter assessment 為 **UNAVAILABLE**，Host Link retry 為 0<br>不能由此推定所有 Host 計數全程零錯誤。
 - 獨立 Transfer 的 PING／ECHO／counters 及 CRC128 streaming 通過，沒有 Flash 命令。11 組 UART0 RX／TX 的 sequence、command、payload 與八位元組分行相符。[Transfer 摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_transfer.html)
-- Transfer 成功段前後的累積 Device RX errors 均為 **658**，drops／TX timeouts 為 0；不能與更新後 App 的 0 跨執行相減。
-- 本批涵蓋正常更新後 App 確認；z/Z 人工重置、冷啟動、斷電及其他型號的結果另行驗證。
+- Transfer 成功段前後的累積 Device RX errors 均為 **658**，drops／TX timeouts 為 0<br>不能與更新後 App 的 0 跨執行相減。
+- 本批涵蓋正常更新後 App 確認<br>z/Z 人工重置、冷啟動、斷電及其他型號的結果另行驗證。
 <!-- F13_XMODEM_MEASURED_END -->
 
 <!-- F24_XMODEM_MEASURED_BEGIN -->
@@ -347,9 +370,9 @@ R7F102GGE2DFB（`0x022B`），Device UART 與 Host Link 均為 115200、8-N-1。
 
 ### F24 Xmodem App 更新量測
 
-- Device：R7F124FPJ5xFB；F24 bridge；UART1 115200／8-N-1，Host Link 115200。
-- Tool 0.1.0.139；Host FW 1.8.1 build 20261023。六份獨立報告與實際 BIN 的 size／CRC32 相符。
-- 六次 START、END 均已確認，接受 bytes 等於映像大小；APP_READY 與全部 256-byte installed metadata 相符，UART0 有 boot-validated、update completed 及後續 counter。
+- Device：R7F124FPJ5xFB<br>F24 bridge<br>UART1 115200／8-N-1，Host Link 115200。
+- Tool 0.1.0.139<br>Host FW 1.8.1 build 20261023。六份獨立報告與實際 BIN 的 size／CRC32 相符。
+- 六次 START、END 均已確認，接受 bytes 等於映像大小<br>APP_READY 與全部 256-byte installed metadata 相符，UART0 有 boot-validated、update completed 及後續 counter。
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | ---: | --- | ---: | ---: | ---: | --- | --- |
@@ -360,14 +383,14 @@ R7F102GGE2DFB（`0x022B`），Device UART 與 Host Link 均為 115200、8-N-1。
 | 120 KiB | 122,880 | 0x5C936D4C | 108,125 | 2,648 | 113,598 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_122880b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_122880b.json) |
 | 247 KiB | 252,928 | 0x819F52E5 | 222,702 | 9,531 | 235,969 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_252928b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_252928b.json) |
 
-- Device UART 的 RX errors、RX drops、TX timeouts 均為 0；這些欄位是 Device 當次執行快照。
-- Host counter assessment 為 **UNAVAILABLE**，不能據此推定 Host 全程零錯誤；Host Link retry 為 0。
-- 247 KiB 的唯讀 App 確認有 37 次 Host BUSY 觀察，最終確認成功；沒有重送 Flash START／END。
-- 獨立 Xmodem Transfer 通過 PING、96-byte ECHO、389-byte CRC32 sink／CRC128 串流與 counters；UART0 的 9 組 framed RX／TX、sequence／command、完整 payload 及每列 8 bytes 可互相核對。[Transfer 摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_transfer.html)
-- Transfer 成功段前後的 Device UART RX errors 均為 **44**，RX drops／TX timeouts 為 0；這是同一次執行的累積快照，不能解讀成全程零錯誤，也不能與更新後 App 的 0 跨執行相減。
-- 原始連線階段曾有 Host command 0x61 TIMEOUT 及讀取中斷 995；重新 Open + Probe 後才取得上述 Transfer 成功紀錄。錯誤原因沒有由本批資料確立。
-- 六次 App 重啟均有 boot-validated、update completed、UART0 console 與後續 counter；提供的 log 沒有 z/Z 人工重置訊息，故不將功能宣告視為該操作的實板證據。
-- 本表涵蓋一般更新與軟體重啟後 App 確認；冷啟動、斷電及其他故障恢復不由本批資料推定。
+- Device UART 的 RX errors、RX drops、TX timeouts 均為 0<br>這些欄位是 Device 當次執行快照。
+- Host counter assessment 為 **UNAVAILABLE**，不能據此推定 Host 全程零錯誤<br>Host Link retry 為 0。
+- 247 KiB 的唯讀 App 確認有 37 次 Host BUSY 觀察，最終確認成功<br>沒有重送 Flash START／END。
+- 獨立 Xmodem Transfer 通過 PING、96-byte ECHO、389-byte CRC32 sink／CRC128 串流與 counters<br>UART0 的 9 組 framed RX／TX、sequence／command、完整 payload 及每列 8 bytes 可互相核對。[Transfer 摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_transfer.html)
+- Transfer 成功段前後的 Device UART RX errors 均為 **44**，RX drops／TX timeouts 為 0<br>這是同一次執行的累積快照，不能解讀成全程零錯誤，也不能與更新後 App 的 0 跨執行相減。
+- 原始連線階段曾有 Host command 0x61 TIMEOUT 及讀取中斷 995<br>重新 Open + Probe 後才取得上述 Transfer 成功紀錄。錯誤原因沒有由本批資料確立。
+- 六次 App 重啟均有 boot-validated、update completed、UART0 console 與後續 counter<br>提供的 log 沒有 z/Z 人工重置訊息，故不將功能宣告視為該操作的實板證據。
+- 本表涵蓋一般更新與軟體重啟後 App 確認<br>冷啟動、斷電及其他故障恢復不由本批資料推定。
 <!-- F24_XMODEM_MEASURED_END -->
 
 <!-- G16_XMODEM_MEASURED_BEGIN -->
@@ -377,21 +400,21 @@ R7F102GGE2DFB（`0x022B`），Device UART 與 Host Link 均為 115200、8-N-1。
 
 配對工程、接線與 Boot／App 機制見 [G16 × Xmodem](xmodem-device.html#upgrade-g16-xmodem)。
 
-- Device：R5F121BCAFP，HOCO／CPU 16 MHz；F24 bridge；Device UART1 與 Host Link 各為 115200／8-N-1。Tool 0.1.0.146，Host FW 1.8.1 build 20261023。
+- Device：R5F121BCAFP，HOCO／CPU 16 MHz<br>F24 bridge<br>Device UART1 與 Host Link 各為 115200／8-N-1。Tool 0.1.0.146，Host FW 1.8.1 build 20261023。
 - 三份報告與實際 BIN 的長度、CRC32 相符，來源報告及映像由 SHA256 識別。START、END／EOT、完整接受 bytes、APP_READY 與全部 256-byte installed metadata 均已確認。
-- UART0 擷取各有兩次 boot-validated／update completed、後續 counter 與完整 RX／TX。payload 每列最多 8 bytes；四頁 metadata 組合分別與兩份 BIN 的 256 bytes 相同。
+- UART0 擷取各有兩次 boot-validated／update completed、後續 counter 與完整 RX／TX。payload 每列最多 8 bytes<br>四頁 metadata 組合分別與兩份 BIN 的 256 bytes 相同。
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | ---: | --- | ---: | ---: | ---: | --- | --- |
 | 原始 App | 12,304 | 0x07C9213C | 10,773 | 1,945 | 14,917 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_12304b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_12304b.json) |
 | 23 KiB | 23,552 | 0x1BD99DE5 | 20,616 | 1,944 | 24,952 | [摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_23552b.html) | [JSON](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_23552b.json) |
 
-- 原始 App 另有一次 14.949 秒的 PASS 報告；表列相同映像的另一次 14.917 秒紀錄。兩次均確認 APP_READY／installed metadata。
-- 最大完整 App BIN 為 23 KiB，範圍至 `0x07BFF`；Boot 8 KiB 與 `0x07C00..0x07FFF` 保留區不在 App 更新範圍。第二份映像從執行中的 App 經 ENTER 返回 Boot 更新。
-- 更新後 Device UART 快照的 RX errors／drops／TX timeouts 為 0；Bridge RX errors／drops 為 0，backend aborts=1 仍保留。Host counter assessment 為 **UNAVAILABLE**、Host Link retry 為 0，不推定全程零錯誤。
-- 獨立 Xmodem Transfer 已通過實板驗證；Discover／INFO 三次成功，沒有 Flash 命令。[Transfer 摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_transfer.html)
-- Transfer 成功段的累積 Device RX errors 保持 **104**，drops／TX timeouts 為 0；此批未提供 Transfer UART0 擷取，不能與 App 的 0 跨執行相減。
-- 結果限正常更新後 App 確認；z/Z 人工重置、冷啟動、斷電恢復及其他介面／型號另行驗證。
+- 原始 App 另有一次 14.949 秒的 PASS 報告<br>表列相同映像的另一次 14.917 秒紀錄。兩次均確認 APP_READY／installed metadata。
+- 最大完整 App BIN 為 23 KiB，範圍至 `0x07BFF`<br>Boot 8 KiB 與 `0x07C00..0x07FFF` 保留區不在 App 更新範圍。第二份映像從執行中的 App 經 ENTER 返回 Boot 更新。
+- 更新後 Device UART 快照的 RX errors／drops／TX timeouts 為 0<br>Bridge RX errors／drops 為 0，backend aborts=1 仍保留。Host counter assessment 為 **UNAVAILABLE**、Host Link retry 為 0，不推定全程零錯誤。
+- 獨立 Xmodem Transfer 已通過實板驗證<br>Discover／INFO 三次成功，沒有 Flash 命令。[Transfer 摘要](https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_transfer.html)
+- Transfer 成功段的累積 Device RX errors 保持 **104**，drops／TX timeouts 為 0<br>此批未提供 Transfer UART0 擷取，不能與 App 的 0 跨執行相減。
+- 結果限正常更新後 App 確認<br>z/Z 人工重置、冷啟動、斷電恢復及其他介面／型號另行驗證。
 <!-- G16_XMODEM_MEASURED_END -->
 
 <!-- G22_XMODEM_MEASURED_BEGIN -->

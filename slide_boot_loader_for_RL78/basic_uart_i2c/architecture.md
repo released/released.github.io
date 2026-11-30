@@ -6,7 +6,7 @@
 Flash 分區與啟動 整理設定位置、操作畫面與對應程式／文件連結。
 
 - 圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。
-- 實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。
+- 實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準<br>原始文件與範例連結保留在各節。
 
 
 
@@ -17,7 +17,9 @@ Flash 分區與啟動 整理設定位置、操作畫面與對應程式／文件�
 
 ## Flash 分區
 
-參考工程將 Code Flash 分為 Boot 區域與 App 區域；分界由 `ftable.inc`、linker 設定與輸出映像共同定義。
+- 參考工程將 Code Flash 分為 Boot 區域與 App 區域。
+- 分界由 `ftable.inc`、linker 設定與輸出映像共同定義。
+
 
 ![Flash architecture — flash arch](../img/flash_arch.jpg)
 
