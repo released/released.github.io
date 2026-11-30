@@ -6,6 +6,8 @@
 
 I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。
 
+**接線速查：** [I2C 資料腳位](serial-device.html#rh850-i2c-wiring) · [UART0 Log](serial-device.html#rh850-uart0-wiring)
+
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
 <summary>章節與另一平台對照</summary>
@@ -44,7 +46,7 @@ I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。
 
 ### 工程與接線
 
-[共用說明與流程](../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-1)；[RH850 I2C 工程設定](#upgrade-rh850-i2c)。
+[RH850 I2C 接線](serial-device.html#rh850-i2c-wiring)；[UART0 Log 接線](serial-device.html#rh850-uart0-wiring)。
 
 <a id="guide-i2c-device-2"></a>
 
@@ -95,11 +97,11 @@ I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_FFFF.hex`，由 programmer 安裝；確認 MCU 與擦除範圍 |
 | Tool 更新檔 | App 工程的 `DefaultBuild/Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app_update.bin`；HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
 | Flash 配置 | 64 KiB Boot 在 `0x00000–0x0FFFF`。App BIN 範圍為 `0x10000–0xFFFFF`，上限 960 KiB，含 Metadata、vectors、padding 與 CRC。 |
-| 資料介面 | RIIC1 SCL `P8_1`、SDA `P8_0`。範例為 7-bit `0x20`／100 kHz，Boot／App／BIN／Tool 設定須一致。 |
-| UART0 Log | RLIN30 TX `P0_2`、RX `P0_3`，115200 8-N-1。BLDC Starter Kit V2 使用板載 UART/USB 路徑 `J14`。 |
+| 資料介面 | [RIIC1 接線與 EVM 引出點](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-i2c-wiring)。範例為 7-bit `0x20`／100 kHz，Boot／App／BIN／Tool 設定須一致。 |
+| UART0 Log | [RLIN30 與 J14 接線](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-uart0-wiring)，115200 8-N-1。 |
 | RAM 交接 | `0xFEDFFFF0..0xFEDFFFFF`；返回 Boot request：`signature／request／反碼／owner` |
 
-- F24 Bridge 的 IICA0 SCL `P62` 接 RH850 `P8_1`，SDA `P63` 接 `P8_0`，並共地及使用相容電壓的上拉。BLDC Starter Kit V2 的 CN9 I2C 切換位置接的是 RIIC0，接這份 RIIC1 工程時依上表的 MCU 腳位選擇實際引出點。見 [Renesas 板卡手冊表 26 與表 32](https://www.renesas.com/en/document/mat/rh850f1km-s1-bldc-starter-kit-v2-users-manual)。
+- 接頭、共地、相容上拉及 CN9 的 RIIC0／RIIC1 差異集中於 [RH850 I2C 接線](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-i2c-wiring)。
 - [Tool I2C 操作](https://released.github.io/slide_simple_renesas_isp_tool/i2c.html)提供接線、Discover、Enter Boot、更新與結果確認。
 - [Boot 接收與驗證機制](https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html#i2c-boot-flow)集中描述此介面的接收、CRC、更新命令與完成回覆。
 - [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RH850/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異；實際保留位址以本節表格為準。

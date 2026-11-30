@@ -9,6 +9,8 @@
 
 [第一次使用：下載](downloads.html) → [連接並識別 Host](operation.html#tool-operation) → 選擇下列介面。
 
+**接線速查：** [RL78：F13／F24／G16／G22](serial-isp.html#serial-rl78-wiring) · [RH850：UART／Xmodem、I2C 與 Log](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)
+
 <a id="tool-interfaces"></a>
 
 ## 依介面選擇操作

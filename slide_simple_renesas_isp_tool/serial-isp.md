@@ -14,6 +14,8 @@
 
 本頁集中說明共用接線、映像條件、更新步驟與診斷；各介面設定由獨立操作頁說明。
 
+**接線速查：** [RL78：F13／F24／G16／G22](#serial-rl78-wiring) · [RH850：UART／Xmodem、I2C 與 Log](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)。
+
 | 介面 | 操作入口 | Bootloader／MCU 工程 |
 | --- | --- | --- |
 | I2C | [I2C 操作](https://released.github.io/slide_simple_renesas_isp_tool/i2c.html) | [RL78](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html)／[RH850](https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html) |
@@ -42,6 +44,8 @@ Device 每份 Boot 只支援其所屬的介面／協定；UART0 診斷輸出不�
 
 ### 接線與速度
 
+[RL78 腳位表](#serial-rl78-wiring) · [RH850 UART／Xmodem](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-uart-wiring) · [RH850 I2C](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-i2c-wiring) · [RH850 UART0 Log](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-uart0-wiring)
+
 | 通道 | 設定與接法 |
 | --- | --- |
 | PC ↔ bridge UART0 | Host Link binary，預設115200；Host Baud 與 device 速度獨立 |
@@ -49,6 +53,10 @@ Device 每份 Boot 只支援其所屬的介面／協定；UART0 診斷輸出不�
 | bridge IICA0 ↔ device I2C Slave | Bridge SCL P62／SDA P63 接 device SCL／SDA；設定未左移的7-bit address與host宣告的速度，範例預設0x20／100kHz |
 | device UART0 ↔ terminal | 診斷文字與 V1／V2 counter；115200、8-N-1 |
 | 所有連線 | 共地、核對 I/O 電壓；I2C 使用適當上拉，不將不相容電位直接相接 |
+
+<a id="serial-rl78-wiring"></a>
+
+#### RL78 Device 腳位
 
 | Device board | UART1 TX／RX | UART0 Log TX／RX | IICA0 SCL／SDA |
 | --- | --- | --- | --- |
@@ -63,7 +71,7 @@ F13／F24 UART1 使用 PIOR42=1；G16 使用 SAU0 channels2／3 與對應 PIOR�
 接線依據：F13 target board R20UT2272XJ0200 第2頁、F24 target board R12UZ0100XJ0101 第2頁、
 G16 FPB schematic R12TU0180EJ、G22 FPB schematic R20UT5122EJ。
 接頭方向與焊橋依各板原理圖核對；表內腳位與韌體 adapter 對照，不表示已量測實體波形。
-RH850 I2C 與獨立 Log 接線見 [RH850 I2C 工程設定](https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html#upgrade-rh850-i2c)。
+RH850 UART／Xmodem、I2C 與獨立 Log 接線見 [RH850 接線速查](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)。
 
 ### 工程與產物
 

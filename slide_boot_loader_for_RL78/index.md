@@ -7,6 +7,8 @@
 
 本指南說明 Device Boot／App 的架構、通訊機制、映像與移植。使用 Tool 更新 App 見 [ISP Tool 操作](../slide_simple_renesas_isp_tool/)。
 
+**接線速查：** [RL78：F13／F24／G16／G22](../slide_simple_renesas_isp_tool/serial-isp.html#serial-rl78-wiring) · [RH850](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)
+
 <a id="boot-interfaces"></a>
 
 ## 依介面進入主題

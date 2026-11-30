@@ -843,6 +843,22 @@
     "rh850-i2c-update-measurements": {
       "page": "experiments.html",
       "anchor": "rh850-i2c-update-measurements"
+    },
+    "rh850-serial-wiring": {
+      "page": "serial-device.html",
+      "anchor": "rh850-serial-wiring"
+    },
+    "rh850-uart-wiring": {
+      "page": "serial-device.html",
+      "anchor": "rh850-uart-wiring"
+    },
+    "rh850-i2c-wiring": {
+      "page": "serial-device.html",
+      "anchor": "rh850-i2c-wiring"
+    },
+    "rh850-uart0-wiring": {
+      "page": "serial-device.html",
+      "anchor": "rh850-uart0-wiring"
     }
   }
 }

@@ -559,6 +559,10 @@
       "guide": "slide_boot_loader_for_RL78",
       "page": "experiments.html",
       "anchor": "f13-i2c-update-measurements"
+    },
+    "serial-rl78-wiring": {
+      "page": "serial-isp.html",
+      "anchor": "serial-rl78-wiring"
     }
   }
 }

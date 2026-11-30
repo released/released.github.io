@@ -6,6 +6,8 @@
 
 Framed control、XMODEM-CRC128、串流寫入、重送與最終 ACK。
 
+**接線速查：** [UART／Xmodem 資料腳位](serial-device.html#rh850-uart-wiring) · [UART0 Log](serial-device.html#rh850-uart0-wiring)
+
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
 <summary>章節與另一平台對照</summary>
@@ -38,7 +40,7 @@ Framed control、XMODEM-CRC128、串流寫入、重送與最終 ACK。
 
 ### 工程與接線
 
-[共用說明與流程](../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-1)；[公開範圍與參考](serial-device.html#guide-serial-device-1)。
+[RH850 UART／Xmodem 接線](serial-device.html#rh850-uart-wiring)；[UART0 Log 接線](serial-device.html#rh850-uart0-wiring)。
 
 <a id="guide-xmodem-device-2"></a>
 

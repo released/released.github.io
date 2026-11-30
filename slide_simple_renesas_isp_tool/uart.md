@@ -9,7 +9,7 @@ Device baud、UART ISP 更新與 Custom Transfer。
 <a id="uart-operation"></a>
 
 
-1. 依[共用接線表](serial-isp.html#serial-wiring)交叉連接資料 TX／RX，診斷 UART0 另接 terminal，再完成 [Open + Probe Host](operation.html#tool-operation)。
+1. 依 [RL78 接線](serial-isp.html#serial-wiring)或 [RH850 UART 接線](../slide_boot_loader_for_RH850/serial-device.html#rh850-uart-wiring)交叉連接資料 TX／RX，診斷 UART0 另接 terminal，再完成 [Open + Probe Host](operation.html#tool-operation)。
 2. 選 **UART / Xmodem** tab、實接 **Bridge port** 與 **Device baud**，Workflow 選 **UART ISP**。Host Baud 與 Device baud 分開設定；Device 使用 8-N-1，範例預設 115200。
 3. 依[共用更新流程](serial-isp.html#serial-app-update)更新配對 App BIN；測試獨立 UART Transfer 時改選 **Custom Transfer → Discover Test Target → Transfer Test**，不擦寫 Flash。
 
