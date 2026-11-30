@@ -91,6 +91,7 @@ CAN Classical 的 raw ID 為 `0x720..0x727`，每幀最多8 bytes；CAN FD 使�
 這是 raw data／CRC 檢查，不是硬體 blank check 或 ECC 狀態驗證。
 
 <!-- RH850_PAGE_END -->
+[CAN FD 封包格式與 Host Link 封裝](https://released.github.io/slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format)適用共用 wire 契約；RH850 Flash page 與 IRQ 配置仍依本章。
 
 <!-- MODEL_DETAILS_BEGIN -->
 <a id="upgrade-rh850-can-fd"></a>

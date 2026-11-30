@@ -9,6 +9,14 @@
       "title": "Bootloader 整體架構",
       "description": "Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。"
     },
+    "protocols": {
+      "title": "ISP 封包格式入口",
+      "description": "依閱讀目的查閱協定層級與五種介面格式。"
+    },
+    "examples": {
+      "title": "MCU 範例與接線索引",
+      "description": "依 MCU 與介面選擇範例、角色、接線及實板紀錄。"
+    },
     "can-device": {
       "title": "CAN Bootloader 與工程",
       "description": "EVM、CAN port、接收資源、更新 owner 與 Boot 啟動流程。"
@@ -773,8 +781,8 @@
       "anchor": "rh850-can-block-write"
     },
     "device-upgrade-paths": {
-      "page": "index.html",
-      "anchor": "boot-interfaces"
+      "page": "examples.html",
+      "anchor": "device-upgrade-paths"
     },
     "upgrade-rh850-can": {
       "page": "can-device.html",
@@ -867,6 +875,58 @@
     "rh850-uart-update-measurements": {
       "page": "experiments.html",
       "anchor": "rh850-uart-update-measurements"
+    },
+    "reader-tasks": {
+      "page": "index.html",
+      "anchor": "reader-tasks"
+    },
+    "platform-differences": {
+      "page": "architecture.html",
+      "anchor": "platform-differences"
+    },
+    "packet-layers": {
+      "page": "protocols.html",
+      "anchor": "packet-layers"
+    },
+    "device-wire-formats": {
+      "page": "protocols.html",
+      "anchor": "device-wire-formats"
+    },
+    "example-roles": {
+      "page": "examples.html",
+      "anchor": "example-roles"
+    },
+    "example-wiring": {
+      "page": "examples.html",
+      "anchor": "example-wiring"
+    },
+    "porting-start": {
+      "page": "porting.html",
+      "anchor": "porting-start"
+    },
+    "先區分通訊層與映像格式": {
+      "page": "protocols.html",
+      "anchor": "packet-layers"
+    },
+    "device-isp-封包格式": {
+      "page": "protocols.html",
+      "anchor": "device-wire-formats"
+    },
+    "依型號與周邊更新-app": {
+      "page": "examples.html",
+      "anchor": "device-upgrade-paths"
+    },
+    "transfer、boot-與-app": {
+      "page": "examples.html",
+      "anchor": "example-roles"
+    },
+    "接線入口": {
+      "page": "examples.html",
+      "anchor": "example-wiring"
+    },
+    "移植起步路徑": {
+      "page": "porting.html",
+      "anchor": "porting-start"
     }
   }
 }

@@ -62,6 +62,8 @@ flowchart TD
 - 冷上電不能假設 RAM marker 有效；Boot 仍需驗證 Flash 映像。正常更新紀錄不自動涵蓋冷啟動、斷電或故障恢復。
 - 中斷入口、Metadata 與 Flash backend 的具體修改位置分別見 [App 設定](app-development.html)、[逐 byte decode](reference.html)及[移植](porting.html)。
 
+[RL78 與 RH850 的平台差異](../slide_boot_loader_for_RH850/architecture.html#platform-differences)集中對照 Flash、IRQ、RAM／ECC 與周邊；[封包入口](protocols.html)依通訊層與介面分類。
+
 ---
 
-[指南入口](index.html) · [下一主題：CAN Bootloader 與工程](can-device.html)
+[指南入口](index.html) · [下一主題：ISP 封包格式入口](protocols.html)

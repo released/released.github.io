@@ -27,7 +27,7 @@
 
 ## MCU 串列 ISP 工程配置
 
-F13、F24、G16 分別提供 UART、Xmodem、I2C 的獨立 Boot／App／Transfer。
+F13、F24、G16、G22 分別提供 UART、Xmodem、I2C 的獨立 Boot／App／Transfer。
 每份 Device Boot 只編入所選的一種更新介面／協定；UART0保留診斷文字。
 Tool操作與接線見 [串列 device 操作](https://released.github.io/slide_simple_renesas_isp_tool/#uart-device-operation)，本節集中於工程編輯與資料契約。
 Tool選取值、Boot／App初始化、live INFO與BIN需對應的項目集中於[通訊設定與更新必要條件](https://released.github.io/slide_simple_renesas_isp_tool/#serial-update-requirements)。
@@ -41,7 +41,7 @@ UART／I2C／Xmodem App 與 Transfer 的 `custom_func.c` 擁有 UART0 console：
 - `isp_console.inc` 在主迴圈輸出有效封包的 sequence、command、length 與完整 payload；ISR 不解析文字或執行 reset。
 - Xmodem 的 trace 對應 framed ISP control request／reply；CRC128 資料串流由獨立 receiver 處理。串流期間持續服務診斷 UART，z/Z 等待串流釋放後才允許一般重置。
 - G16 Xmodem 在完整 framed request 解碼後，借用已閒置的 parser bytes 傳送同步 reply；reply 完成後才切換同一 union 為 Xmodem 接收狀態。保持原有 512-byte stack 與 no-init RAM 分區。
-- F13／F24 保存有上限的封包快照；G16 保留原 stack，借用既有 request／reply，最多200ms後釋放並記錄文字丟棄。
+- F13／F24／G22 保存有上限的封包快照；G16 保留原 stack，借用既有 request／reply，最多200ms後釋放並記錄文字丟棄。
 - UART0 `z`／`Z` 只要求一般重置；資料介面完成目前回覆後才允許重置，I2C 包含最後 NACK／STOP。診斷 TX 停滯不會無限阻擋已可執行的重置。
 - I2C backend 區分完整回覆與已放棄交易。最後活動後 2 秒仍未完成的 mailbox 會清除；App／Transfer 同步取消該回覆的待執行動作及未完成文字，不將放棄視為成功 ACK。
 - 交易放棄後，明確輸入 UART0 `z/Z` 仍須通過 bus idle 與非更新中條件；不會自動重置，也不會沿用已取消的 ENTER 動作。
@@ -52,6 +52,7 @@ UART／I2C／Xmodem App 與 Transfer 的 `custom_func.c` 擁有 UART0 console：
 | F13 | 32MHz／X1 4MHz | 128KiB／8KiB | 119KiB | 0x1FC00..0x1FFFF |
 | F24 | 40MHz／X1 4MHz | 256KiB／24KiB | 247KiB | 0x3FC00..0x3FFFF |
 | G16 | 16MHz／HOCO | 32KiB／2KiB | 23KiB | 0x07C00..0x07FFF |
+| G22 | 32MHz／HOCO | 64KiB／4KiB | 54KiB | 0x0F800..0x0FFFF |
 
 各工程Boot為0x0000..0x1FFF（8KiB），建置檢查至少512-byte餘裕。
 App表為0x2000..0x20FF，metadata為0x2100..0x21FF，程式從0x2200開始；完整BIN含上述內容、padding及末端4-byte CRC32。
@@ -62,9 +63,10 @@ App表為0x2000..0x20FF，metadata為0x2100..0x21FF，程式從0x2200開始；�
 | F13 | 0x40 | 0x28 | 0x1E | FSL Type01，Flash busy鏈位於RAM |
 | F24 | 0x40 | 0x28 | 0x2E | RFD Type02，Flash busy鏈位於RAM |
 | G16 | 0x20 | 0x2C | 0x1C | RFSP Type01，Code Flash操作期間CPU停止執行 |
+| G22 | 0x26 | 0x2A | 0x2E | RFD Type01，startup複製Flash driver到RAM |
 
 向量值是MCU實體vector的byte address，來源為對應硬體手冊的向量表及工程iodefine.h。
-G16 UART1使用SAU0 channels2／3；實際pin與PIOR值由各board adapter管理。
+G16／G22 UART1使用SAU0 channels2／3；實際pin與PIOR值由各board adapter管理。
 Flash函式的ROM儲存與RAM執行概念見 [Flash執行位置](https://released.github.io/slide_boot_loader_for_RL78/#flash-ram-execution)。
 
 UART速率由 `isp_transport_config.h` 宣告；INFO、metadata及周邊分頻需一致。
@@ -158,7 +160,7 @@ App ISR為global、無vect=的interrupt pragma，並列於app_irq_handlers.h。
 
 ### SC設定與重新產生
 
-F24、G16 的 UART／Xmodem／I2C Boot、App、Transfer各自帶有同名 `.scfg`。
+F24、G16、G22 的 UART／Xmodem／I2C Boot、App、Transfer各自帶有同名 `.scfg`。
 F13使用工程內的Code Generator與board設定，沿用相同的metadata與App IRQ編輯方式。
 
 | 配置 | SC元件 | Runtime負責 |
@@ -319,7 +321,7 @@ Status 名稱與值來自工程內 `hal/isp/isp_protocol.h`，命令條件由 `i
 共用驅動修正須分別檢查 MCU、介面與 Boot／App／Transfer 的適用範圍。
 來源同步、目標建置、更新 BIN 與容量測試 BIN 是不同產物；同步來源後，既有 BIN 仍保有原本的執行內容。
 
-- F13、F24、G16 的 I2C 工程各自編譯本地 driver；Boot 與 App 都需納入修正評估。
+- F13、F24、G16、G22 的 I2C 工程各自編譯本地 driver；Boot 與 App 都需納入修正評估。
 - App-only 建置保留配對 Boot；Boot 更新另依安裝流程處理。
 - App 重建後重新產生容量測試 BIN，核對來源雜湊、CRC、長度與保護區；Tool 重新載入該檔案。
 - 其他介面及 RH850 依實際 driver／IRQ／timer 判斷，不直接套用 RL78 暫存器對策。

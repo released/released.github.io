@@ -11,6 +11,19 @@
 
 **接線速查：** [RL78：F13／F24／G16／G22](serial-isp.html#serial-rl78-wiring) · [RH850：UART／Xmodem、I2C 與 Log](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)
 
+<a id="reader-tasks"></a>
+
+## 依目的開始
+
+| 想了解的內容 | 直接入口 |
+| --- | --- |
+| ISP 流程與平台差異 | [RL78](../slide_boot_loader_for_RL78/architecture.html)／[RH850](../slide_boot_loader_for_RH850/architecture.html) |
+| ISP 封包格式 | [RL78](../slide_boot_loader_for_RL78/protocols.html)／[RH850](../slide_boot_loader_for_RH850/protocols.html) |
+| ISP Tool 操作 | [選擇操作介面](#tool-interfaces) |
+| 導入自己的專案 | [RL78](../slide_boot_loader_for_RL78/porting.html#porting-start)／[RH850](../slide_boot_loader_for_RH850/porting.html#porting-start) |
+| MCU 與周邊範例 | [RL78](../slide_boot_loader_for_RL78/examples.html#device-upgrade-paths)／[RH850](../slide_boot_loader_for_RH850/examples.html#device-upgrade-paths) |
+| MCU／板卡接線 | [RL78](../slide_boot_loader_for_RL78/examples.html#example-wiring)／[RH850](../slide_boot_loader_for_RH850/examples.html#example-wiring) |
+
 <a id="tool-interfaces"></a>
 
 ## 依介面選擇操作

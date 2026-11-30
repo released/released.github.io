@@ -73,32 +73,10 @@ END 後的等待與查詢時序見 [重啟等待與 App 確認](https://released
 Metadata 的逐欄內容見 [共用欄位指南](https://released.github.io/slide_simple_renesas_isp_tool/#tool-ui-fields)，
 不以離線 BIN 資訊代替 live device 身分。
 
-### 三幀區塊與 Host Link
+### 封包格式
 
-每個區塊最多64個有效映像 bytes。
-控制與 ACK 也使用 FD+BRS；控制 payload 保留各命令原有長度。
-下列 LE 值皆為 little-endian，offset 以 App BIN 開頭為0。
+[CAN FD 區塊與 Host Link 封包格式](https://released.github.io/slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format)集中說明三幀區塊、padding、ACK 與 Bridge 封裝。
 
-| CAN ID／payload | Byte位置 | 意義 |
-| --- | --- | --- |
-| 0x700 BEGIN，8 bytes | 0 | 0x0B |
-| 同上 | 1..3 | 區塊 offset，LE24、64-byte對齊 |
-| 同上 | 4..7 | 實際有效區塊資料的 CRC32 |
-| 0x720 DATA，64 bytes、wire DLC15 | 0..N-1 | N=min(64,image_size-offset) 個映像 bytes |
-| 同上 | N..63 | 尾塊不足64時固定補FF；Boot逐byte檢查，不計入區塊 CRC |
-| 0x700 COMMIT，8 bytes | 0／1..3／4..7 | 0x0C／相同offset／相同CRC |
-| 0x701 ACK，8 bytes | 0／1／2..3／4..7 | 0x0C／status／LE16區塊序號／LE32下個絕對寫入address |
-
-完整區塊使用 BEGIN8 + DATA64 + COMMIT8，共3幀。
-Host Link command22 的 version2 將它們放入101-byte payload，仍低於128-byte上限。
-Header12 bytes之後，每筆為 LE16 standard ID、wire DLC、decoded-length data；
-version2 的所有幀及預期回覆均為 FD+BRS，header byte9固定0x0C。
-此擴充僅接受 DLC0..8 或15（64bytes）；Classical version1／bit12保持原有格式。
-Host 只解碼與傳輸幀，不解讀 BEGIN、Flash address 或 device metadata。
-
-同一區塊可因明確逾時／CRC／sequence結果有限重送。
-Boot接受相同資料的重複幀，拒絕衝突幀，最近已提交區塊的重送不會再次寫入。
-線路中斷後不自動續寫；重新連線並確認 device 狀態後再操作。
 ### 更新流程總覽
 
 ```mermaid

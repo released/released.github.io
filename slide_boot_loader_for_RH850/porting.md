@@ -12,6 +12,7 @@
 
 | 章節／規格 | 本頁 | 另一平台 |
 | --- | --- | --- |
+| 移植起步路徑 | [閱讀](#porting-start) | [RL78](../slide_boot_loader_for_RL78/porting.html#porting-start) |
 | Basic 範例與 CAN golden sample | [閱讀](#guide-porting-1) | [RL78](../slide_boot_loader_for_RL78/porting.html#guide-porting-1) |
 | 1. 工程來源 | [閱讀](#guide-porting-2) | [RL78](../slide_boot_loader_for_RL78/porting.html#guide-porting-2) |
 | 2. Flash 與映像配置 | [閱讀](#guide-porting-3) | [RL78](../slide_boot_loader_for_RL78/porting.html#guide-porting-3) |
@@ -30,7 +31,22 @@
 <!-- BOOTLOADER_TOPICS_END -->
 
 <!-- RH850_PORTING_CHAPTER_BEGIN -->
-## MCU CAN device：Boot 與 App 工程
+<a id="porting-start"></a>
+
+## 移植起步路徑
+
+1. 從 [RH850 MCU／介面範例](examples.html#device-upgrade-paths)選定自己的 Boot／App／Transfer，先核對[板卡接線](examples.html#example-wiring)。
+2. 依[共用變更範圍與最小導入順序](../slide_boot_loader_for_RL78/porting.html#porting-start)選擇 App 功能、通訊設定或新板卡的工作範圍；該順序由 RL78 章節維護。
+3. 以以下 RH850 契約替換平台部分，再依本章細節建置及驗證。
+
+| RH850 平台項目 | 必須核對的實作 | 本章入口 |
+| --- | --- | --- |
+| Clock／pin | R7F701684、X1 16 MHz／CPU 120 MHz，各介面與獨立 Log 的實際路由 | [工程與接線](examples.html#example-wiring) |
+| Flash／RAM | 本系列 64 KiB Boot；FCL copy／prepare 與所需 RAM 區域，依目標器件重新核對 | [Flash／RAM 配置](#guide-porting-3) |
+| Startup／IRQ | R8V1、EBASE／INTBP、512-entry IRQ table；ECC 初始化避開 16-byte retention RAM | [Startup 與 IRQ](#guide-porting-5) |
+| 配對與輸出 | 實際 metadata、entry／IRQ／CRC 與 App 更新 BIN；App-only build 保留 paired Boot | [設定與建置](#guide-porting-10) |
+
+## Boot／App 工程與映像契約
 
 <a id="guide-porting-1"></a>
 

@@ -12,6 +12,7 @@
 
 | 章節／規格 | 本頁 | 另一平台 |
 | --- | --- | --- |
+| 移植起步路徑 | [閱讀](#porting-start) | [RH850](../slide_boot_loader_for_RH850/porting.html#porting-start) |
 | Basic 範例與 CAN golden sample | [閱讀](#guide-porting-1) | [RH850](../slide_boot_loader_for_RH850/porting.html#guide-porting-1) |
 | 1. 工程來源 | [閱讀](#guide-porting-2) | [RH850](../slide_boot_loader_for_RH850/porting.html#guide-porting-2) |
 | 2. Flash 與映像配置 | [閱讀](#guide-porting-3) | [RH850](../slide_boot_loader_for_RH850/porting.html#guide-porting-3) |
@@ -30,9 +31,30 @@
 <!-- BOOTLOADER_TOPICS_END -->
 
 <!-- RL78_PORTING_BEGIN -->
+<a id="porting-start"></a>
+
+## 移植起步路徑
+
+起點由變更範圍決定；各介面使用自己的獨立工程，不把 CAN 專用設定套到串列工程。
+
+| 變更範圍 | 從哪裡開始 | 需要核對的配套 |
+| --- | --- | --- |
+| 僅修改 App 功能 | [MCU／介面範例](examples.html#device-upgrade-paths)選配對 App，修改 custom_func.c、app_image_config.h 與 App IRQ 設定 | 在既有映像／IRQ 契約內重建 App，核對 BIN 與報告；不改配對 Boot |
+| 修改介面、速率或位址 | 所選 Boot／App 的通訊 header、SC／driver 與 metadata profile | Boot、App 與 Tool 設定一致；另保留獨立 Log |
+| 移植新 MCU／板卡或變更分區 | 由最接近的 MCU／介面工程建立各自的 Transfer、Boot、App | 重新核對 Flash library、geometry、RAM、startup、IRQ、映像封裝及板端行為 |
+
+### 最小導入順序
+
+1. 由[範例索引](examples.html)選定 MCU、資料介面與角色，核對安裝 HEX、更新 BIN 與[接線](examples.html#example-wiring)。
+2. 核對 clock、pin、SC／driver、timer 與獨立 Log；以 standalone Transfer 確認資料通道。
+3. 依本章的 Flash／RAM、startup 與向量說明設定 Boot／App，保護 Boot、保留 RAM 及需要的尾端區域。
+4. 依[Metadata／IRQ](app-development.html)設定相容契約，建置並核對實際 HEX／BIN、CRC 與 app_build_report.html。
+5. 以 programmer 初次安裝 Boot，再依[Tool 操作](../slide_simple_renesas_isp_tool/index.html#tool-interfaces)更新配對 App BIN。
+6. 確認完整映像、APP_READY、installed identity 與報告；冷啟動、返回 Boot 及中斷更新恢復依各自測試結果判讀。
+
 <a id="boot-app-porting"></a>
 
-## MCU CAN device：Boot 與 App 工程
+## Boot／App 工程與映像契約
 
 本節整理 MCU CAN device 的分區、startup、RAM、向量與映像產生方式。
 F13、F24 各自維護獨立的 Boot／App 工程，使用相同的流程概念與 C header 設定方式。
@@ -204,6 +226,7 @@ RAM 交接契約同時適用 CAN、CAN FD 與 serial ISP；實際位址由配對
 | F13 Classical CAN | `0xFF710..0xFF71F` | 獨立的 `0xFF700` |
 | F24 Classical CAN／CAN FD | `0xFF710..0xFF71F` | `0xFF71C` |
 | F13／F24／G16 UART、I2C、Xmodem ISP | `0xFF710..0xFF71F` | `0xFF71C` |
+| G22 UART、I2C、Xmodem ISP | `0xFEF10..0xFEF1F` | `0xFEF1C` |
 
 - No-init 區必須有實際的絕對位址變數或 linker 保留區。固定地址指標描述存取位置，仍需另外完成 RAM 配置。
 - Stack 範圍、stack 初始化、`.bss` 清除、`.data` 複製與 RAM／ECC 初始化均需避開交接區；以實際 map 與所選 startup 核對。

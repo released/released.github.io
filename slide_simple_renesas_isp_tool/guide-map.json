@@ -324,8 +324,9 @@
       "anchor": "操作順序與結果"
     },
     "三幀區塊與-host-link": {
-      "page": "can-fd.html",
-      "anchor": "三幀區塊與-host-link"
+      "guide": "slide_boot_loader_for_RL78",
+      "page": "can-fd-device.html",
+      "anchor": "can-fd-wire-format"
     },
     "更新流程總覽": {
       "page": "can-fd.html",
@@ -563,6 +564,10 @@
     "serial-rl78-wiring": {
       "page": "serial-isp.html",
       "anchor": "serial-rl78-wiring"
+    },
+    "reader-tasks": {
+      "page": "index.html",
+      "anchor": "reader-tasks"
     }
   }
 }

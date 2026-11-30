@@ -110,6 +110,10 @@
       "source": "slide_boot_loader_for_RH850/can-fd-device.md"
     },
     {
+      "html": "slide_boot_loader_for_RH850/examples.html",
+      "source": "slide_boot_loader_for_RH850/examples.md"
+    },
+    {
       "html": "slide_boot_loader_for_RH850/experiments.html",
       "source": "slide_boot_loader_for_RH850/experiments.md"
     },
@@ -124,6 +128,10 @@
     {
       "html": "slide_boot_loader_for_RH850/porting.html",
       "source": "slide_boot_loader_for_RH850/porting.md"
+    },
+    {
+      "html": "slide_boot_loader_for_RH850/protocols.html",
+      "source": "slide_boot_loader_for_RH850/protocols.md"
     },
     {
       "html": "slide_boot_loader_for_RH850/reference.html",
@@ -206,6 +214,10 @@
       "source": "slide_boot_loader_for_RL78/can-fd-device.md"
     },
     {
+      "html": "slide_boot_loader_for_RL78/examples.html",
+      "source": "slide_boot_loader_for_RL78/examples.md"
+    },
+    {
       "html": "slide_boot_loader_for_RL78/experiments.html",
       "source": "slide_boot_loader_for_RL78/experiments.md"
     },
@@ -220,6 +232,10 @@
     {
       "html": "slide_boot_loader_for_RL78/porting.html",
       "source": "slide_boot_loader_for_RL78/porting.md"
+    },
+    {
+      "html": "slide_boot_loader_for_RL78/protocols.html",
+      "source": "slide_boot_loader_for_RL78/protocols.md"
     },
     {
       "html": "slide_boot_loader_for_RL78/reference.html",

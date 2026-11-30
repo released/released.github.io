@@ -20,6 +20,10 @@
       "source": "can-fd-device.md"
     },
     {
+      "html": "examples.html",
+      "source": "examples.md"
+    },
+    {
       "html": "experiments.html",
       "source": "experiments.md"
     },
@@ -34,6 +38,10 @@
     {
       "html": "porting.html",
       "source": "porting.md"
+    },
+    {
+      "html": "protocols.html",
+      "source": "protocols.md"
     },
     {
       "html": "reference.html",
