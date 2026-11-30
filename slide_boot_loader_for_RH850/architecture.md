@@ -47,7 +47,7 @@ RH850 保留 64 KiB Boot，App 以 R8V1 契約交接 EBASE／INTBP；RAM 與 ECC
 | RAM 交接 | 保留區與 startup／stack／BSS 設定依各 MCU 工程 | 保留 0xFEDFFFF0..0xFEDFFFFF，ECC 初始化避開交接區 |
 | 通訊周邊 | 各工程的 CAN、SAU UART 或 IICA | CAN／CAN FD、RLIN31 或 RIIC1；RLIN30 為獨立 Log |
 
-各介面的收包、CRC、完整回覆與失敗狀態由介面流程說明：[CAN](can-device.html#guide-can-device-4)／[CAN FD](can-fd-device.html#can-fd-device-engineering)／[I2C](i2c-device.html#i2c-boot-flow)／[UART](uart-device.html#uart-boot-flow)／[Xmodem](xmodem-device.html#xmodem-boot-flow)。
+各介面的收包、CRC、完整回覆與失敗狀態由介面流程說明：[CAN／CAN FD 啟動與更新](can-device.html#guide-can-device-4)／[I2C](i2c-device.html#i2c-boot-flow)／[UART](uart-device.html#uart-boot-flow)／[Xmodem](xmodem-device.html#xmodem-boot-flow)。
 
 ---
 
