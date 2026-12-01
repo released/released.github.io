@@ -612,8 +612,10 @@ echo $?
 
 #### 官方範例的 MCU 與 Data Flash 配置
 
-官方範例以 M032KI 板為起點。移植到不同 Flash 容量時，LED 設定仍保留在最後 2 KiB，
-起點依 `Flash 容量 − 0x800` 計算；這個 MCU 位址與前述 NUC980 SPI NOR 分區無關。
+官方範例以 M032KI 板為起點。下列既有巨集採用**保留最後 2 KiB** 的配置，
+起點依 `Flash 容量 − 保留容量` 計算，其中保留容量為 `0x800`。
+保留容量是軟體配置；硬體的 Flash page 大小依 MCU 型號而異，不能一律視為 2 KiB。
+這個 MCU 位址與前述 NUC980 SPI NOR 分區無關。
 
 修改位置為官方 MCU 專案的 **`Global_Variable.h`**。以下以 M032SE 為例，只啟用一個定義：
 
@@ -635,6 +637,20 @@ echo $?
 | M032KI、512 KiB 配置 | `0x7F800` | `0x7F800..0x7FFFF` | `0x00000..0x7F7FF` |
 | M032SE3AE、128 KiB | `0x1F800` | `0x1F800..0x1FFFF` | `0x00000..0x1F7FF` |
 | M032LD2AE、64 KiB | `0xF800` | `0xF800..0xFFFF` | `0x0000..0xF7FF`（62 KiB） |
+
+**若改為只保留最後一個 Flash page，需重新計算：**
+
+| MCU／Flash 容量 | 一個 page | 最後一頁起點計算 |
+|---|---|---|
+| M032KI、512 KiB 配置 | 2,048 bytes（`0x800`） | `0x80000 − 0x800 = 0x7F800` |
+| M032SE3AE、128 KiB | 512 bytes（`0x200`） | `0x20000 − 0x200 = 0x1FE00` |
+| M032LD2AE、64 KiB | 512 bytes（`0x200`） | `0x10000 − 0x200 = 0xFE00` |
+
+- `Flash.c` 的 `WriteNewSetting()` 只儲存兩條燈帶共 **32 bytes**：八筆 32-bit 寫入，位移為 `0..28`。`ReadStoredSetting()` 讀取同一範圍；目前資料可容納於一個 512-byte page。
+- M032SE／LD 保留 2 KiB 時佔四頁；保留一頁時只佔 512 bytes。原有 `0x1F800`／`0xF800` 仍為合法配置，兩種配置的保留容量不同。
+- 每次 `WriteNewSetting()` 只呼叫一次 `FMC_Erase(Data_Address)`，擦除資料所在的一頁；保留四頁不代表每次擦除四頁。
+- 上方巨集與下方移植步驟維持現有 2 KiB 配置。改用單頁起點時，需同步調整 `DATA_FLASH_BASE`、linker 程式範圍與 CONFIG1，並處理原設定資料的移轉；不只修改位址常數。
+- 單頁配置在此作計算說明，未代表已完成該配置的 MCU 建置或實機驗證。
 
 M032LD2AE 的 Flash／SRAM 容量為 64 KiB／8 KiB，見 [Nuvoton 產品資料](https://www.nuvoton.com/products/microcontrollers/arm-cortex-m0-mcus/m032-series/m032ld2ae/?tab=1)。
 
