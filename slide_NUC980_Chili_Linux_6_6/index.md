@@ -1,0 +1,95 @@
+[知識庫首頁](../index.html) · [Nuvoton 平台專題](../index.html#nuvoton)
+
+<a id="article_top"></a>
+
+# NUC980 安裝過程紀錄（Chili board）
+
+從 Ubuntu 虛擬機開始，建立 NUC980 Chili board 的 Buildroot 與 Linux 6.6 開發環境，再理解 USB Host 如何透過 libusb 控制 M032 RGB LED。
+
+<a id="board-scope"></a>
+
+## 適用板卡與設定基準
+
+**本指南使用 NUC980 Chili board（NuMaker-RTU-NUC980）。** Board configuration 與 Device Tree 均選擇 Chili；其他 NUC980 EVB 的接頭、記憶體、DTS、儲存與開機配置需依各自手冊調整。
+
+| 項目 | 本指南使用的值 | 作用 |
+|---|---|---|
+| Buildroot | OpenNuvoton `buildroot_2024`，2024.02 系列 | 整合 toolchain、Kernel、bootloader、rootfs 與套件 |
+| Board defconfig | `nuvoton_nuc980_chili_defconfig` | 載入 Chili 的整體系統設定起點 |
+| Kernel | OpenNuvoton `NUC980-linux-6.6.y` | 含 NUC980 平台與周邊驅動的廠商 BSP |
+| Kernel defconfig | `nuc980` | 對應 Kernel 內的 `nuc980_defconfig` |
+| In-tree DTS name | `nuvoton/nuc980-chili` | 指定 Chili 板級硬體描述 |
+| CPU | ARM926EJ-S／ARMv5TE，soft-float | 選擇正確的 ARM compiler 與 ABI |
+| Rootfs | BusyBox init、mdev | 啟動使用者空間與管理裝置節點 |
+| USB application | libusb-1.0 | 使用者空間存取 USB interface／endpoints |
+
+Buildroot 的版本、Kernel 的版本與板卡 revision 分別管理。`master` 是可變分支；可重現建置需要另存完整 commit／下載版本與設定。板卡與 BSP 入口見 [Nuvoton MPU resources](https://github.com/OpenNuvoton/MPU-Family#nuc980)及 [Chili 產品資料](https://www.nuvoton.com/products/iot-solution/iot-platform/numaker-rtu-nuc980/)。
+
+<a id="reading-route"></a>
+
+## 閱讀順序
+
+| 章節 | 可完成的工作 | 主要執行位置 |
+|---|---|---|
+| [1. Ubuntu VM 開發環境](environment.html) | 啟動 VM、檢查資源、理解 Terminal 與 Host dependencies | Windows／Ubuntu VM |
+| [2. Buildroot 與 Chili 設定](configuration.html) | 選 Linux 6.6、Chili DTS、libusb，保存設定 | Ubuntu VM |
+| [3. Kernel configure 與 BSP 編譯](build.html) | 理解首次耗時、保存 log、核對 Kernel config 與 images | Ubuntu VM |
+| [4. Chili 開機與 USB Host](board.html) | 建立 UART baseline，理解映像及 USB 枚舉的確認方式 | Chili UART／Ubuntu VM |
+| [5. libusb 與 M032 LED](libusb.html) | 理解 interface ownership、64-byte report 與 pattern 播放 | NUC980 Target |
+| [6. 產品映像、UART 更新與 RGB 控制](product-uart.html) | 完整安裝、UART4 更新、自製／官方命令與 log、RD 原始碼 | Ubuntu VM／Windows／Chili |
+| [7. USB 逐 byte 格式與 RGB 亮度](usb-protocol.html) | 64／8-byte 格式、Report ID、CRC、RGB 與亮度換算 | Linux host／RD 協定整合 |
+
+RGB 操作可直接閱讀[自製命令與 log](product-uart.html#rgb-command-list)、
+[官方模式與封包](product-uart.html#vendor-command-list)及[RD Linux 原始碼](product-uart.html#linux-rd-source)。
+每個 byte 的定義及色彩縮放見 [USB 協定參考](usb-protocol.html)。
+
+後兩章說明板卡確認方法與整合契約。Flash 寫入參數需由實際板卡、映像大小、U-Boot environment 與備份共同確認；本文不提供可套用所有版本的燒錄位址。
+
+<a id="roles"></a>
+
+## 四個角色與資料方向
+
+```mermaid
+flowchart TD
+    accTitle: NUC980 Chili 開發及 LED 控制角色
+    accDescr: Windows 承載 Ubuntu VM。Ubuntu 交叉編譯 ARM images 給 Chili。Chili 上的 libusb application 經 USB 傳命令給 M032，再由 M032 的 SPI 與 PDMA 控制 LED。
+    W["Windows PC<br/>VMware／UART／文件"] --> U["Ubuntu VM：Build Host<br/>Buildroot／ARM Cross Compiler"]
+    U --> I["Kernel／DTB／Rootfs／Application"]
+    I --> N["NUC980 Chili：Target<br/>Linux 6.6／libusb"]
+    N -->|"USB 命令"| M["M032：USB Device<br/>命令解析／SPI + PDMA"]
+    M --> L["RGB LED chain"]
+```
+
+- Ubuntu VM 負責建置，在 x86_64 上產生 ARM 程式。
+- NUC980 執行 Linux，依 pattern duration 送出 LED frame。
+- M032 負責微秒等級的 LED 訊號時序。
+- Windows PC tool 與 NUC980 是不同 USB host 使用情境；同一個 M032 USB device port 每次連接一個 host。
+
+Linux User Space 的排程與 USB 傳輸存在延遲，適合安排動畫 frame；WS2812 的高低脈衝由 M032 產生。
+
+<a id="terms"></a>
+
+## 名稱與執行位置
+
+| 名稱 | 含義 | 例子 |
+|---|---|---|
+| Host | 建置 BSP 的 Ubuntu VM | `make menuconfig`、`make linux-configure` |
+| Target | 執行產物的 Chili Linux | `uname -r`、USB application |
+| Cross Compiler | 在 Host 執行、產生 Target code 的工具 | `arm-nuvoton-linux-gnueabi-gcc`，以實際檔名為準 |
+| Kernel | 管理 CPU、記憶體與裝置驅動 | USB Host controller、filesystem |
+| Device Tree | 描述板級硬體連接與配置 | `.dts` 原始碼、`.dtb` 編譯產物 |
+| Root filesystem | Linux 使用者空間的檔案系統 | BusyBox、啟動腳本、libusb、application |
+| U-Boot | Linux 前面的 bootloader | 載入 Kernel／DTB 並交接執行 |
+
+本指南在指令前標明位置。Shell prompt（例如 `user@ubuntu:...$`）不是輸入內容；本文的 log 範例用來說明判讀，不能代替當次執行結果。
+
+<a id="sources"></a>
+
+## 原廠與介面參考
+
+- [NUC980 Linux 6.6.y](https://github.com/OpenNuvoton/NUC980-linux-6.6.y)：Kernel source、defconfig 與 DTS。
+- [OpenNuvoton Buildroot 2024](https://github.com/OpenNuvoton/buildroot_2024)：板卡系統配置與套件整合。
+- [Buildroot manual](https://buildroot.org/downloads/manual/manual.html)：建置、設定保存、rootfs customization 與 package 流程。
+- [libusb API](https://libusb.sourceforge.io/api-1.0/)：裝置枚舉、interface 與 transfer API。
+
+[開始：Ubuntu VM 開發環境 →](environment.html)

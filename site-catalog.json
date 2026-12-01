@@ -8,6 +8,7 @@
     "slide_Nuvoton_AEC_NR_operation", "slide_Nuvoton_peripheral_view_under_debug_mode",
     "slide_Nuvoton_secure_boot_operation_M480", "slide_RH850",
     "slide_RH850_F1KM_Memory_map", "slide_RH850_UART_DMA", "slide_RL78",
-    "slide_secure_boot_fundamentals", "slide_simple_renesas_isp_tool"
+    "slide_secure_boot_fundamentals", "slide_simple_renesas_isp_tool",
+    "slide_NUC980_Chili_Linux_6_6"
   ]
 }

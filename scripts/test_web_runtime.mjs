@@ -11,6 +11,13 @@ const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const out=process.env.WEB_TEST_OUTPUT;
 assert.ok(out,'Use test_web_runtime.ps1 to allocate registered artifacts');
 const results=[];
+const topicOnly=process.argv.find(value=>value.startsWith('--topic='))?.slice('--topic='.length);
+if(topicOnly) {
+ assert.match(topicOnly,/^[-\w.]+$/,'Literal topic directory required');
+ const catalog=JSON.parse(await readFile(join(root,'site-catalog.json'),'utf8'));
+ assert.ok(catalog.topics.includes(topicOnly),'Topic must be declared in site catalog');
+ assert.ok(!process.argv.some(value=>['--chapters','--calculators','--guide-review','--guide-interactions'].includes(value)),'Topic mode is separate from existing suites');
+}
 const chaptersOnly=process.argv.includes('--chapters');
 const calculatorsOnly=process.argv.includes('--calculators');
 const interactionsOnly=process.argv.includes('--guide-interactions');
@@ -151,6 +158,7 @@ try {
  for(const site of ['']) {
   const manifest=JSON.parse(await readFile(join(root,site,'web-site.json'),'utf8'));
   for(const page of manifest.pages.filter(p=>p.source)) {
+    if(topicOnly && !page.source.startsWith(topicOnly+'/'))continue;
     if(interactionsOnly)continue;
     if(guidesOnly && !/^(slide_boot_loader_for_(RL78|RH850)|slide_simple_renesas_isp_tool)\//.test(page.source) && !['README.md','notices_can/index.md','notices_can_uds/roles/index.md'].includes(page.source))continue;
    if(chaptersOnly && !(/^(slide_RL78|slide_RH850)\/(?!index\.md)/.test(page.source)||page.source.startsWith('slide_boot_loader_for_RL78/basic_uart_i2c/')&&!page.source.endsWith('/index.md')))continue;
@@ -160,7 +168,49 @@ try {
    const state=await evaluate('({ids:[...document.querySelectorAll("#content [id]")].map(n=>n.id), title:document.title, open:document.body.hasAttribute("html-show-sidebar-toc"), width:innerWidth, scroll:document.documentElement.scrollWidth, images:document.querySelectorAll("#content img").length,lazy:document.querySelectorAll("#content img[loading=lazy]").length})');
    assert.ok(state.open,'desktop sidebar '+path);assert.ok(state.scroll<=state.width+1,'desktop overflow '+path);
    assert.ok(state.images===0||state.lazy===state.images-1,'lazy image hints '+path);
-    if(guidesOnly)await verifyGuidePage(path);
+    if(guidesOnly || topicOnly)await verifyGuidePage(path);
+    if(topicOnly) {
+     const missing=await evaluate('[...document.querySelectorAll("#content a[href^=\\"#\\"]")].map(a=>decodeURIComponent(a.hash.slice(1))).filter(id=>id&&!document.getElementById(id))');
+     assert.deepEqual(missing,[],'Actual local anchor targets '+path);
+     assert.equal(await evaluate('document.querySelectorAll(".guide-chapters [aria-current=page]").length'),1,'Current chapter '+path);
+     for(const index of await evaluate('[...document.querySelectorAll("#content img")].map((_,index)=>index)')) {
+      await evaluate('document.querySelectorAll("#content img")['+index+'].scrollIntoView()');
+      await wait(()=>evaluate('(()=>{const img=document.querySelectorAll("#content img")['+index+'];return img.complete&&img.naturalWidth>0;})()'),'image decode '+path+' '+index);
+     }
+     await evaluate('scrollTo(0,0)');await pause(150);
+     if(topicOnly==='slide_NUC980_Chili_Linux_6_6' && page.html===topicOnly+'/product-uart.html') {
+      const images=await evaluate('(async()=>{const all=[...document.querySelectorAll("#content img")];const rows=[];for(const img of all){const response=await fetch(img.currentSrc,{method:"HEAD"});rows.push({url:img.currentSrc,alt:img.alt,width:img.naturalWidth,height:img.naturalHeight,layoutWidth:img.getAttribute("width"),layoutHeight:img.getAttribute("height"),status:response.status,mime:response.headers.get("content-type")});}return rows;})()');
+      assert.equal(images.length,22,'Ten custom and twelve vendor screenshots');
+      for(const image of images) {
+       assert.equal(image.status,200,'Image HTTP status '+image.url);
+       assert.match(image.mime,/^image\/jpeg/,'Image MIME '+image.url);
+       assert.ok(image.alt && image.width>0 && image.height>0,'Image decode/alternative '+image.url);
+       assert.equal(Number(image.layoutWidth),image.width,'Declared image width '+image.url);
+       assert.equal(Number(image.layoutHeight),image.height,'Declared image height '+image.url);
+      }
+      const expected=['01-static-red','02-static-green','03-static-blue','04-static-yellow','05-static-white','06-breathing-red','07-blink-red','08-gradient-green','09-flow-rainbow','10-off','01-check','02-static-red','03-static-green','04-static-blue','05-static-yellow','06-static-white','07-breathing-red','08-breathing-red-repeat','09-strobe-red','10-wave','11-rainbow','12-off'];
+      assert.deepEqual(images.map(image=>image.url.split('/').at(-1).replace('.jpg','')),expected,'Command screenshot operation order');
+      for(const [anchor,name] of [['rgb-static-red-log','static'],['rgb-flow-log','flow'],['vendor-static-red-log','vendor-static'],['vendor-breathing-log','vendor-breathing']]) {
+       await evaluate('document.getElementById('+JSON.stringify(anchor)+').scrollIntoView({block:"start"})');
+       await pause(150);
+       const {data}=await call('Page.captureScreenshot',{format:'png'});
+       await writeFile(join(out,'topic-product-'+name+'.png'),Buffer.from(data,'base64'));
+      }
+      state.commandImages=images;
+     }
+     if(topicOnly==='slide_NUC980_Chili_Linux_6_6' && page.html===topicOnly+'/usb-protocol.html') {
+      for(const anchor of ['custom-frame','custom-payloads','custom-example','vendor-format','vendor-stripe','vendor-mode','vendor-extensions','rgb-brightness','protocol-source-map'])
+       assert.ok(await evaluate('!!document.getElementById('+JSON.stringify(anchor)+')'),'Protocol section '+anchor);
+      assert.ok(await evaluate('document.querySelectorAll("#content table").length>=15'),'Detailed protocol reference tables');
+      await evaluate('document.getElementById("vendor-mode").scrollIntoView({block:"start"})');await pause(150);
+      const {data}=await call('Page.captureScreenshot',{format:'png'});
+      await writeFile(join(out,'topic-protocol-desktop.png'),Buffer.from(data,'base64'));
+     }
+     if(page.html===topicOnly+'/index.html'||page.html===topicOnly+'/configuration.html') {
+      const {data}=await call('Page.captureScreenshot',{format:'png'});
+      await writeFile(join(out,page.html.endsWith('/index.html')?'topic-desktop.png':'topic-configuration.png'),Buffer.from(data,'base64'));
+     }
+    }
    for(const mapPath of manifest.routeMaps||[]) {
     const map=JSON.parse(await readFile(join(root,site,mapPath),'utf8'));
     const folder=mapPath.includes('/')?mapPath.slice(0,mapPath.lastIndexOf('/')+1):'';
@@ -169,10 +219,38 @@ try {
    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await pause(250);
    const narrow=await evaluate('({width:innerWidth,scroll:document.documentElement.scrollWidth,open:document.body.hasAttribute("html-show-sidebar-toc")})');
    assert.ok(!narrow.open&&narrow.scroll<=narrow.width+1,'narrow layout '+path+JSON.stringify(narrow));
+   if(topicOnly==='slide_NUC980_Chili_Linux_6_6' && page.html===topicOnly+'/usb-protocol.html') {
+    await evaluate('document.getElementById("custom-frame").scrollIntoView({block:"start"})');await pause(150);
+    const {data}=await call('Page.captureScreenshot',{format:'png'});
+    await writeFile(join(out,'topic-protocol-narrow.png'),Buffer.from(data,'base64'));
+   }
+   if(topicOnly==='slide_NUC980_Chili_Linux_6_6' && page.html===topicOnly+'/product-uart.html') {
+    await evaluate('document.getElementById("rgb-flow-log").scrollIntoView({block:"start"})');await pause(150);
+    const {data}=await call('Page.captureScreenshot',{format:'png'});
+    await writeFile(join(out,'topic-product-narrow.png'),Buffer.from(data,'base64'));
+    await evaluate('document.querySelectorAll("#content .image-link")[8].click()');
+    assert.equal(await evaluate('document.getElementById("image-viewer").open'),true,'Narrow original-size screenshot viewer');
+    assert.ok(await evaluate('document.getElementById("image-full").src.endsWith("09-flow-rainbow.jpg")'),'Viewer selected Flow image');
+    await wait(()=>evaluate('document.getElementById("image-full").complete && document.getElementById("image-full").naturalWidth>0'),'Viewer image decode');
+    const {data:viewer}=await call('Page.captureScreenshot',{format:'png'});
+    await writeFile(join(out,'topic-product-viewer.png'),Buffer.from(viewer,'base64'));
+    await evaluate('document.getElementById("image-close").click()');
+    assert.equal(await evaluate('document.getElementById("image-viewer").open'),false,'Image viewer closes');
+   }
+   if(topicOnly && page.html===topicOnly+'/build.html') {
+    await evaluate('document.querySelector("#sidebar-toc-btn").click()');
+    assert.equal(await evaluate('document.querySelector("#sidebar-toc-btn").getAttribute("aria-expanded")'),'true','Narrow drawer opens');
+    const target=await evaluate('(()=>{const a=document.querySelector("#toc a");a.click();return decodeURIComponent(a.hash.slice(1));})()');
+    await pause(250);
+    assert.equal(await evaluate('document.body.hasAttribute("html-show-sidebar-toc")'),false,'Narrow drawer closes on navigation');
+    assert.equal(await evaluate('document.activeElement.id'),target,'Narrow heading receives focus');
+    const {data}=await call('Page.captureScreenshot',{format:'png'});
+    await writeFile(join(out,'topic-narrow.png'),Buffer.from(data,'base64'));
+   }
     results.push({path,...state,contentIds:state.ids,pathname:await evaluate('location.pathname'),narrow});console.log('PASS browser '+path);
   }
  }
-  if(!guidesOnly) {
+  if(!guidesOnly && !topicOnly) {
   for(const site of ['slide_RL78','slide_RH850','slide_boot_loader_for_RL78/basic_uart_i2c']) {
   const map=JSON.parse(await readFile(join(root,site,'legacy-routes.json'),'utf8'));
   const script=await readFile(join(root,site,'legacy-routes.js'),'utf8');
@@ -199,7 +277,8 @@ try {
   if(!interactionsOnly)await writeFile(join(out,'results-guides.json'),JSON.stringify({results,interactionsComplete:false},null,2));
   await verifyGuideInteractions();
  }
- await writeFile(join(out,interactionsOnly?'results-interactions.json':guidesOnly?'results-guides.json':chaptersOnly?'results-chapters.json':'results.json'),JSON.stringify(guidesOnly?{results,interactionsComplete:true}:results,null,2));console.log(interactionsOnly?'PASS focused interactions (page corpus not rerun)':'PASS runtime behaviors and '+results.length+' reader pages at desktop/narrow widths');
+ if(topicOnly)assert.ok(results.length>0,'Selected topic has reader pages');
+ await writeFile(join(out,topicOnly?'results-topic.json':interactionsOnly?'results-interactions.json':guidesOnly?'results-guides.json':chaptersOnly?'results-chapters.json':'results.json'),JSON.stringify(guidesOnly?{results,interactionsComplete:true}:results,null,2));console.log(interactionsOnly?'PASS focused interactions (page corpus not rerun)':'PASS runtime behaviors and '+results.length+' reader pages at desktop/narrow widths');
  } else {
   for(const family of ['', 'rl78/', 'rh850/']) {
    const path='/option_byte_calculator/'+family;

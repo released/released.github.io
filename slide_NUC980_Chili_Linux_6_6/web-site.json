@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "site": "slide_NUC980_Chili_Linux_6_6",
+  "runtime": "2.0",
+  "pages": [
+    {
+      "html": "index.html",
+      "source": "index.md"
+    },
+    {
+      "html": "environment.html",
+      "source": "environment.md"
+    },
+    {
+      "html": "configuration.html",
+      "source": "configuration.md"
+    },
+    {
+      "html": "build.html",
+      "source": "build.md"
+    },
+    {
+      "html": "board.html",
+      "source": "board.md"
+    },
+    {
+      "html": "libusb.html",
+      "source": "libusb.md"
+    },
+    {
+      "html": "product-uart.html",
+      "source": "product-uart.md"
+    },
+    {
+      "html": "usb-protocol.html",
+      "source": "usb-protocol.md"
+    }
+  ],
+  "runtimeFiles": {},
+  "dependencies": [
+    {
+      "path": "notices_can/assets/app.js",
+      "sha256": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980"
+    },
+    {
+      "path": "notices_can/assets/style.css",
+      "sha256": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710"
+    }
+  ],
+  "sections": [
+    {
+      "source": "configuration.md",
+      "groups": [
+        {
+          "start": "linux-version",
+          "end": "libusb-package",
+          "images": [
+            "assets/01-kernel-menu.png"
+          ]
+        },
+        {
+          "start": "libusb-package",
+          "end": "chili-dts",
+          "images": [
+            "assets/02-libusb-search.png"
+          ]
+        },
+        {
+          "start": "chili-dts",
+          "end": "save-check",
+          "images": [
+            "assets/03-dts-menu.png"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "product-uart.md",
+      "groups": [
+        {
+          "start": "rgb-static-red-log",
+          "end": "rgb-static-green-log",
+          "images": [
+            "assets/rgb-command-logs/01-static-red.jpg"
+          ]
+        },
+        {
+          "start": "rgb-static-green-log",
+          "end": "rgb-static-blue-log",
+          "images": [
+            "assets/rgb-command-logs/02-static-green.jpg"
+          ]
+        },
+        {
+          "start": "rgb-static-blue-log",
+          "end": "rgb-static-yellow-log",
+          "images": [
+            "assets/rgb-command-logs/03-static-blue.jpg"
+          ]
+        },
+        {
+          "start": "rgb-static-yellow-log",
+          "end": "rgb-static-white-log",
+          "images": [
+            "assets/rgb-command-logs/04-static-yellow.jpg"
+          ]
+        },
+        {
+          "start": "rgb-static-white-log",
+          "end": "rgb-brightness",
+          "images": [
+            "assets/rgb-command-logs/05-static-white.jpg"
+          ]
+        },
+        {
+          "start": "rgb-breathing-log",
+          "end": "rgb-blink-log",
+          "images": [
+            "assets/rgb-command-logs/06-breathing-red.jpg"
+          ]
+        },
+        {
+          "start": "rgb-blink-log",
+          "end": "rgb-gradient-log",
+          "images": [
+            "assets/rgb-command-logs/07-blink-red.jpg"
+          ]
+        },
+        {
+          "start": "rgb-gradient-log",
+          "end": "rgb-flow-log",
+          "images": [
+            "assets/rgb-command-logs/08-gradient-green.jpg"
+          ]
+        },
+        {
+          "start": "rgb-flow-log",
+          "end": "rgb-effect-notes",
+          "images": [
+            "assets/rgb-command-logs/09-flow-rainbow.jpg"
+          ]
+        },
+        {
+          "start": "rgb-off-log",
+          "end": "rgb-command-results",
+          "images": [
+            "assets/rgb-command-logs/10-off.jpg"
+          ]
+        },
+        {
+          "start": "vendor-check-log",
+          "end": "vendor-log-capture",
+          "images": [
+            "assets/rgb-vendor-logs/01-check.jpg"
+          ]
+        },
+        {
+          "start": "vendor-static-red-log",
+          "end": "vendor-static-green-log",
+          "images": [
+            "assets/rgb-vendor-logs/02-static-red.jpg"
+          ]
+        },
+        {
+          "start": "vendor-static-green-log",
+          "end": "vendor-static-blue-log",
+          "images": [
+            "assets/rgb-vendor-logs/03-static-green.jpg"
+          ]
+        },
+        {
+          "start": "vendor-static-blue-log",
+          "end": "vendor-static-yellow-log",
+          "images": [
+            "assets/rgb-vendor-logs/04-static-blue.jpg"
+          ]
+        },
+        {
+          "start": "vendor-static-yellow-log",
+          "end": "vendor-static-white-log",
+          "images": [
+            "assets/rgb-vendor-logs/05-static-yellow.jpg"
+          ]
+        },
+        {
+          "start": "vendor-static-white-log",
+          "end": "vendor-breathing-log",
+          "images": [
+            "assets/rgb-vendor-logs/06-static-white.jpg"
+          ]
+        },
+        {
+          "start": "vendor-breathing-log",
+          "end": "vendor-strobe-log",
+          "images": [
+            "assets/rgb-vendor-logs/07-breathing-red.jpg",
+            "assets/rgb-vendor-logs/08-breathing-red-repeat.jpg"
+          ]
+        },
+        {
+          "start": "vendor-strobe-log",
+          "end": "vendor-wave-log",
+          "images": [
+            "assets/rgb-vendor-logs/09-strobe-red.jpg"
+          ]
+        },
+        {
+          "start": "vendor-wave-log",
+          "end": "vendor-rainbow-log",
+          "images": [
+            "assets/rgb-vendor-logs/10-wave.jpg"
+          ]
+        },
+        {
+          "start": "vendor-rainbow-log",
+          "end": "vendor-off-log",
+          "images": [
+            "assets/rgb-vendor-logs/11-rainbow.jpg"
+          ]
+        },
+        {
+          "start": "vendor-off-log",
+          "end": "vendor-packet-example",
+          "images": [
+            "assets/rgb-vendor-logs/12-off.jpg"
+          ]
+        }
+      ]
+    }
+  ]
+}

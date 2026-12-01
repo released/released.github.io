@@ -88,7 +88,7 @@ CAN、CAN FD、I2C、UART、Xmodem 均可由下列指南的介面索引進入。
 
 ## Nuvoton 平台專題
 
-Nuvoton 內容涵蓋 ISP 程式放置策略、Secure Boot 更新、周邊 register 觀察與音訊處理操作，包括 LDROM、APROM、啟動來源、更新復原、PWM debug、AEC / NR 與 DSpotter 雙語語音控制。
+Nuvoton 內容涵蓋 NUC980 Chili 的 Linux 環境建置、ISP 程式放置策略、Secure Boot 更新、周邊 register 觀察與音訊處理操作，包括 LDROM、APROM、啟動來源、更新復原、PWM debug、AEC / NR 與 DSpotter 雙語語音控制。
 
 | 項目 | 內容說明 |
 |---|---|
@@ -98,6 +98,7 @@ Nuvoton 內容涵蓋 ISP 程式放置策略、Secure Boot 更新、周邊 regist
 | [M031 PWM Register 與 Peripheral View](https://released.github.io/slide_Nuvoton_peripheral_view_under_debug_mode/ "Nuvoton M031 peripheral view under debug mode") | PWM clock path、driver calculation、Keil／NuEclipse Peripheral View 與 register 反推 |
 | [AEC / NR 操作](https://released.github.io/slide_Nuvoton_AEC_NR_operation/ "Nuvoton AEC NR operation") | Acoustic Echo Cancellation 與 Noise Reduction 的操作流程 |
 | [I94124 DSpotter 國語／台語語音操作](slide_Nuvoton_DSpotter_operation/ "I94124 DSpotter 語音操作指南") | INI 詞條、DSMT 分組與發音、Audio Tool 回覆編碼、一鍵合併、燒錄與語音／LED／UART 測試，附介面截圖 |
+| [NUC980 安裝過程紀錄（Chili board）](slide_NUC980_Chili_Linux_6_6/ "NUC980 Chili Linux 6.6 安裝教學") | Ubuntu VM、Buildroot／Linux 6.6、NuWriter 映像安裝、UART4 應用程式更新，以及 libusb 控制 M032 的自製／官方命令、log 與逐 byte 格式 |
 
 ---
 
