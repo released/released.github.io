@@ -65,11 +65,9 @@ Select an independent Custom Transfer, Boot or App repository by MCU and interfa
 | --- | --- | --- | --- | --- |
 | CAN | [Transfer](https://github.com/released/RL78_F24_CAN_Transfer) | [Boot](https://github.com/released/RL78_F24_Boot_loader_CAN) | [App](https://github.com/released/RL78_F24_Boot_loader_CAN_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/can-device.html#upgrade-f24-can) |
 | CAN FD | [Transfer](https://github.com/released/RL78_F24_CAN_FD_Transfer) | [Boot](https://github.com/released/RL78_F24_Boot_loader_CAN_FD) | [App](https://github.com/released/RL78_F24_Boot_loader_CAN_FD_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/can-fd-device.html#upgrade-f24-can-fd) |
-| UART | Unavailable | Unavailable | Unavailable | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#upgrade-f24-uart) |
+| UART | [Transfer](https://github.com/released/RL78_F24_UART_Transfer) | [Boot](https://github.com/released/RL78_F24_ISP_Boot_loader_UART) | [App](https://github.com/released/RL78_F24_ISP_Boot_loader_UART_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#upgrade-f24-uart) |
 | I2C | [Transfer](https://github.com/released/RL78_F24_I2C_Slave_Transfer) | [Boot](https://github.com/released/RL78_F24_ISP_Boot_loader_I2C) | [App](https://github.com/released/RL78_F24_ISP_Boot_loader_I2C_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-f24-i2c) |
-| Xmodem | Unavailable | Unavailable | Unavailable | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#upgrade-f24-xmodem) |
-
-“Unavailable” means this combination has no public GitHub repository. Configuration and wiring remain accessible through the corresponding link.
+| Xmodem | [Transfer](https://github.com/released/RL78_F24_Xmodem_Transfer) | [Boot](https://github.com/released/RL78_F24_ISP_Boot_loader_Xmodem) | [App](https://github.com/released/RL78_F24_ISP_Boot_loader_Xmodem_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#upgrade-f24-xmodem) |
 
 <a id="sample-repositories-g16"></a>
 
