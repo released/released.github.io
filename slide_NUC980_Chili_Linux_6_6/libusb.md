@@ -7,6 +7,8 @@
 [Linux host 範例](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/LinuxHost)使用
 libusb-1.0 控制官方或自製 M032 firmware。NUC980 Chili 是參考平台；其他 Linux SoC 使用相符的 compiler、ABI 與 libusb 重新建置。
 
+Linux 範例的主程式入口、檔案分工與編譯方式，集中於本章[第 6 節：原始碼與交叉編譯](#cross-build)。
+
 | 程式 | 目前提供的入口 | 傳輸方式 |
 |---|---|---|
 | `m032_rgb_usb` | `custom/vendor check`、`static`、`effect`、`off` | **libusb**，本指南主要流程 |
@@ -163,13 +165,22 @@ hidraw 檔案格式與既有入口見[原始碼說明](https://github.com/releas
 
 ## 6. 原始碼與交叉編譯
 
-| 來源 | 工作 |
-|---|---|
-| [`usb_control.c`](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/LinuxHost/src/usb_control.c) | CLI、custom／vendor 欄位及 Interrupt OUT |
-| [`usb_probe.c`](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/LinuxHost/src/usb_probe.c) | descriptor、driver ownership、session 清理 |
-| [`rgb_protocol.c`](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/LinuxHost/src/rgb_protocol.c) | 自製 64-byte frame 與 CRC-8 |
-| [`LinuxHost/Makefile`](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/LinuxHost/Makefile) | 明確的 `usb` 建置目標；預設目標為另一支 hidraw player |
+Linux 範例位於 [`LinuxHost/src`](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/LinuxHost/src)。
+建議閱讀順序為 `usb_control.c` → `usb_probe.c` → `rgb_protocol.c`。
 
+| 檔案 | 用途 |
+|---|---|
+| [`usb_control.c`](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/LinuxHost/src/usb_control.c) | **主程式入口**；解析 custom／vendor 命令並送出 USB 封包 |
+| [`usb_probe.c`](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/LinuxHost/src/usb_probe.c) | 尋找裝置、確認 descriptor、取得與釋放 USB interface |
+| [`rgb_protocol.c`](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/LinuxHost/src/rgb_protocol.c) | 自製協定的封包組合與 CRC-8 |
+
+`usb_control.c` 的 `main()` 呼叫 `rgb_usb_control_run()`，再依命令使用共用的 USB session。
+`LinuxHost/src/main.c` 則是既有 hidraw player 的入口。
+
+USB 封包每個 byte 的定義，搭配[第 7 章：USB 逐 byte 格式與 RGB 亮度](usb-protocol.html)閱讀。
+
+[`LinuxHost/Makefile`](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/LinuxHost/Makefile) 的 `usb` 目標會建置 `m032_rgb_usb`。
+Makefile 的預設目標為 `m032_rgb_host`（hidraw player）；以下明確指定 `usb` 目標。
 具備 compiler、pkg-config 與 libusb development files 的 Linux host，可在專案根目錄執行：
 
 ```sh

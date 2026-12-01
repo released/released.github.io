@@ -10,6 +10,7 @@
 
 ## 下載與操作入口
 
+- **Linux 範例程式導讀**：[主程式入口與檔案分工](libusb.html#cross-build)，從 `usb_control.c` 開始，接續 USB session 與封包組合。
 - **Linux host 範例**：[NUC980_Linux_USB_RGB_UART_Update](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update)，包含 libusb 程式、UART 接收服務與完整映像建置腳本。
 - **Windows UART updater**：[下載完整 ZIP（含 EXE）](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/archive/refs/heads/main.zip)，解壓後執行 `build/NUC980AppUpdater.exe`。
 - **官方 M032 LED 範例**：[EC_M032_SPI_WS2812B_LED_Strip_V1.00](https://forum.nuvoton.com/zh/mcu-nudeveloper-ecosystem/bsp-example-code/12502)，搭配 Linux `vendor` 命令。

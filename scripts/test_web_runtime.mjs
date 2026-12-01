@@ -181,6 +181,9 @@ try {
        state.exampleLinks=links.filter(url=>/github\.com\/released\/|forum\.nuvoton\.com/.test(url));
       }
       if(page.html===topicOnly+'/board.html'||page.html===topicOnly+'/libusb.html') {
+       if(page.html.endsWith('/libusb.html')) {
+        await evaluate('document.getElementById("cross-build").scrollIntoView({block:"start"})');await pause(150);
+       }
        const {data}=await call('Page.captureScreenshot',{format:'png'});
        await writeFile(join(out,page.html.endsWith('/board.html')?'topic-board.png':'topic-libusb.png'),Buffer.from(data,'base64'));
       }
@@ -246,6 +249,11 @@ try {
    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await pause(250);
    const narrow=await evaluate('({width:innerWidth,scroll:document.documentElement.scrollWidth,open:document.body.hasAttribute("html-show-sidebar-toc")})');
    assert.ok(!narrow.open&&narrow.scroll<=narrow.width+1,'narrow layout '+path+JSON.stringify(narrow));
+   if(topicOnly==='slide_NUC980_Chili_Linux_6_6' && page.html===topicOnly+'/libusb.html') {
+    await evaluate('document.getElementById("cross-build").scrollIntoView({block:"start"})');await pause(150);
+    const {data}=await call('Page.captureScreenshot',{format:'png'});
+    await writeFile(join(out,'topic-libusb-narrow.png'),Buffer.from(data,'base64'));
+   }
    if(topicOnly==='slide_NUC980_Chili_Linux_6_6' && page.html===topicOnly+'/usb-protocol.html') {
     await evaluate('document.getElementById("custom-frame").scrollIntoView({block:"start"})');await pause(150);
     const {data}=await call('Page.captureScreenshot',{format:'png'});
