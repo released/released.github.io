@@ -20,7 +20,7 @@ if(new Set(topics).size!==topics.length||topics.some(n=>!/^[-\w.]+$/.test(n)||n=
 const pages=old.pages.filter(p=>!topics.some(t=>p.html.startsWith(t+'/')));
 const runtimeFiles={};
 for(const name of ['app.js','style.css'])runtimeFiles['assets/'+name]=digest(await readFile(join(root,'assets',name)));
-const sections=[],routeMaps=[];
+const sections=[],routeMaps=[],localizedReaders=[];
 for(const topic of topics) {
  const site=join(root,topic);
  const declaration=JSON.parse(await readFile(join(site,'web-site.json'),'utf8'));
@@ -30,6 +30,7 @@ for(const topic of topics) {
   if(runtimeFiles[dep.path]&&runtimeFiles[dep.path]!==dep.sha256)throw Error('Incompatible shared runtime: '+dep.path);
   runtimeFiles[dep.path]=dep.sha256;
  }
+ for(const reader of declaration.localizedReaders||[])localizedReaders.push({...reader,source:topic+'/'+reader.source,english:topic+'/'+reader.english});
  for(const section of declaration.sections||[])sections.push({...section,source:topic+'/'+section.source});
  for(const map of declaration.routeMaps||[])routeMaps.push(topic+'/'+map);
  await project(join(site,'scripts/verify_web.mjs'),master);
@@ -61,6 +62,6 @@ for(const page of pages) {
  if(updated===html&&!html.includes(marker))throw Error('Missing HTML head: '+page.html);
  await project(path,updated);
 }
-const manifest={schema:1,site:'released.github.io',publication:{owner:'released',repository:'released.github.io',branch:'main'},runtime:'2.0',pages:pages.sort((a,b)=>a.html.localeCompare(b.html)),runtimeFiles:Object.fromEntries(Object.entries(runtimeFiles).sort()),dependencies:[],sections,routeMaps};
+const manifest={schema:1,site:'released.github.io',publication:{owner:'released',repository:'released.github.io',branch:'main'},runtime:'2.0',pages:pages.sort((a,b)=>a.html.localeCompare(b.html)),runtimeFiles:Object.fromEntries(Object.entries(runtimeFiles).sort()),dependencies:[],sections,routeMaps,localizedReaders};
 await project(join(root,'web-site.json'),JSON.stringify(manifest,null,2)+'\n');
 console.log('PASS consolidated manifest and verifier projections: '+pages.length+' pages'+(check?' (read-only)':''));

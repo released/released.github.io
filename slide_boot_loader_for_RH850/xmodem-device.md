@@ -109,7 +109,7 @@ Framed control、XMODEM-CRC128、串流寫入、重送與最終 ACK。
 | Device／target | R7F701684／`0x8501` |
 | Boot 工程 | [`Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem) |
 | App 工程 | [`Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app) |
-| Standalone Transfer | `Sample_Project_RH850_S1_Xmodem_Transfer`<br>使用自己的 HEX，RAM 串流測試不載入 App BIN、不擦寫 Flash |
+| Standalone Transfer | [`Sample_Project_RH850_S1_Xmodem_Transfer`](https://github.com/released/Sample_Project_RH850_S1_Xmodem_Transfer)<br>使用自己的 HEX，RAM 串流測試不載入 App BIN、不擦寫 Flash |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_FFFF.hex`，以 programmer 安裝<br>MCU 與映像角色須相符 |
 | Tool 更新檔 | App 工程的 `DefaultBuild/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app_update.bin`<br>HEX、Boot/App 合併檔及 Transfer HEX 不載入 App 更新流程 |
 | Flash 配置 | 64 KiB Boot：`0x00000–0x0FFFF`<br>App 起點 `0x10000`，上限 960 KiB，含 Metadata、vectors、padding 與 CRC |

@@ -21,7 +21,7 @@ if($changed -match '^(slide_boot_loader_for_RL78|slide_boot_loader_for_RH850|sli
     }
 }
 $siteRoot=Split-Path -Parent $PSScriptRoot
-foreach($relative in @('README.md','README.html','index.html','favicon.ico','assets\app.js','assets\style.css','assets\knowledge-base.svg')) {
+foreach($relative in @('assets\guide-language.js','README.md','README.html','index.html','favicon.ico','assets\app.js','assets\style.css','assets\knowledge-base.svg')) {
     if(!(Test-Path -LiteralPath (Join-Path $siteRoot $relative) -PathType Leaf)) {
         throw "Homepage publication file is missing: $relative"
     }

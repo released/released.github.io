@@ -108,18 +108,166 @@
       "source": "xmodem-device.md"
     }
   ],
-  "runtimeFiles": {},
+  "runtimeFiles": {
+    "guide-languages.js": "7504bce4252c2197572c30ed1af9e1f7388882f7efb2a201939103138a4952fe"
+  },
   "dependencies": [
     {
       "path": "notices_can/assets/app.js",
-      "sha256": "d6160292bb312b00e43a6b4df0fac68b0a29903763e22fa4a829bc06b7590e44"
+      "sha256": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980"
     },
     {
       "path": "notices_can/assets/style.css",
-      "sha256": "ed318ffaf449c0b6a7551672bbbb24bfe7a3ec83507e1d06345a35d6fc85ccee"
+      "sha256": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710"
+    },
+    {
+      "path": "assets/guide-language.js",
+      "sha256": "10a854886c34556d7563069641c16c3eb7f00bb1dcac8845005734a8d448410e"
     }
   ],
   "routeMaps": [
     "basic_uart_i2c/legacy-routes.json"
+  ],
+  "localizedReaders": [
+    {
+      "source": "README.md",
+      "english": "README.en.md",
+      "source_sha256": "5268a069c253b8ab93486f9aa28c80a88437db0f9d2f37e02fe31d2f1b532d34"
+    },
+    {
+      "source": "app-development.md",
+      "english": "app-development.en.md",
+      "source_sha256": "f4a6e84020d1c8a7f6e171ef949a1a9d8bd8462741927801ace6dba3fe6101bc"
+    },
+    {
+      "source": "architecture.md",
+      "english": "architecture.en.md",
+      "source_sha256": "1e7a03b210841afaf16a35b92a44a2d1ebba865a27a2e439900cb60e83892419"
+    },
+    {
+      "source": "basic_uart_i2c/app-build.md",
+      "english": "basic_uart_i2c/app-build.en.md",
+      "source_sha256": "eec14c2ac39bb207c4d4a6332091de0b11bd3c27fcf5d3c449c5779852dca867"
+    },
+    {
+      "source": "basic_uart_i2c/app.md",
+      "english": "basic_uart_i2c/app.en.md",
+      "source_sha256": "108c0b7d8d08da445e72a17bac7145426e6f0b1be2f38eb3128962aedf46fe70"
+    },
+    {
+      "source": "basic_uart_i2c/architecture.md",
+      "english": "basic_uart_i2c/architecture.en.md",
+      "source_sha256": "c599f1e01cfc7126bca642a80255d6dcd13bf57aec52daad2827a33b4ad013c6"
+    },
+    {
+      "source": "basic_uart_i2c/boot-build.md",
+      "english": "basic_uart_i2c/boot-build.en.md",
+      "source_sha256": "3d34fc60c79f2ac8a14fdedab9068a248a41f6938daa1d7ac72951dc11f114e9"
+    },
+    {
+      "source": "basic_uart_i2c/boot-crc.md",
+      "english": "basic_uart_i2c/boot-crc.en.md",
+      "source_sha256": "0323a65beacf051b0d53d92ca685ef3e2cae272cb7c3547b7ab6883fd5b4dbb2"
+    },
+    {
+      "source": "basic_uart_i2c/boot-driver.md",
+      "english": "basic_uart_i2c/boot-driver.en.md",
+      "source_sha256": "58c9ac7e68941ce375e8c71b8820d68f7cdf488809c0868b6f9eef3e5c17b03d"
+    },
+    {
+      "source": "basic_uart_i2c/boot-startup.md",
+      "english": "basic_uart_i2c/boot-startup.en.md",
+      "source_sha256": "77b3df37b0a3a04ed8d6be967ce507704a76494324d545f33fffa5702a5ef93a"
+    },
+    {
+      "source": "basic_uart_i2c/i2c.md",
+      "english": "basic_uart_i2c/i2c.en.md",
+      "source_sha256": "8a77ba9e229adc95173928f653fccb55c1ae2f7f74359b5b4f274371ae2e7063"
+    },
+    {
+      "source": "basic_uart_i2c/index.md",
+      "english": "basic_uart_i2c/index.en.md",
+      "source_sha256": "b7f3e58b95729069a6bde593afc43511d200c723ed1d8e1f7e5fa07322d02c0c"
+    },
+    {
+      "source": "basic_uart_i2c/irq-crc.md",
+      "english": "basic_uart_i2c/irq-crc.en.md",
+      "source_sha256": "6c48dc41d863e373daf89efce0a5a02cad111f0f429913a3a31513b24ad18c76"
+    },
+    {
+      "source": "basic_uart_i2c/xmodem.md",
+      "english": "basic_uart_i2c/xmodem.en.md",
+      "source_sha256": "a37ebc0e1ab3c233eb7322000534d3bf5387c42e53a8aa4ceb63794eb960fede"
+    },
+    {
+      "source": "can-device.md",
+      "english": "can-device.en.md",
+      "source_sha256": "515ffc6940853c43093cdf99c7a47d3cd5eccc514555795d3845128253945432"
+    },
+    {
+      "source": "can-fd-device.md",
+      "english": "can-fd-device.en.md",
+      "source_sha256": "a2bce197e2e89fb08ea2e5ef17d86d5de3ae464e8251416c37ecfbb26eda6b42"
+    },
+    {
+      "source": "examples.md",
+      "english": "examples.en.md",
+      "source_sha256": "6d4c99fda9c88e71d495863ea113836e13b284e8fe5a82771fb928721cecacfa"
+    },
+    {
+      "source": "experiments.md",
+      "english": "experiments.en.md",
+      "source_sha256": "5d26e146471467d703fa8710573c366ce3f0cceb5732bece760c36f9538ca362"
+    },
+    {
+      "source": "i2c-device.md",
+      "english": "i2c-device.en.md",
+      "source_sha256": "8ba8030c3863e37bed6de4f008c48913100f2d325096bee6c1b0361470b1ce7d"
+    },
+    {
+      "source": "index.md",
+      "english": "index.en.md",
+      "source_sha256": "df1ccb88678413c5a1f154913c38043b3031f14fb983bfd04725af0707dc21d5"
+    },
+    {
+      "source": "porting.md",
+      "english": "porting.en.md",
+      "source_sha256": "f88a9f316a0358cea9004812080bd5bd3728c312c06bfba7068e1158b730541b"
+    },
+    {
+      "source": "protocols.md",
+      "english": "protocols.en.md",
+      "source_sha256": "fed63f647b65f4b075987a51d6bde9cbbab2414d3993c35ea763067260976f79"
+    },
+    {
+      "source": "reference.md",
+      "english": "reference.en.md",
+      "source_sha256": "32ef146914ecb77c4f775dd602f7923d32157141046cd6c0e926ed67d814be8b"
+    },
+    {
+      "source": "serial-device.md",
+      "english": "serial-device.en.md",
+      "source_sha256": "f3d1f80ed905cf6a51dc884e57023a184ccb42e27d3ff1e30ab620611c1d3fe2"
+    },
+    {
+      "source": "tool-guides.md",
+      "english": "tool-guides.en.md",
+      "source_sha256": "36c3691b8f7d6f6be2a2a9e6581f8097cc94dc247287ec287a7b501bafa51a3e"
+    },
+    {
+      "source": "uart-device.md",
+      "english": "uart-device.en.md",
+      "source_sha256": "f5af20a42be9b79c77f0b5368de34b8e6ab74ef917188a1d78e90f85335e5601"
+    },
+    {
+      "source": "uart_i2c/index.md",
+      "english": "uart_i2c/index.en.md",
+      "source_sha256": "1212ba40179a593f0e3007e4899ca3895ce764e00b50315b5c300a2233e3dce0"
+    },
+    {
+      "source": "xmodem-device.md",
+      "english": "xmodem-device.en.md",
+      "source_sha256": "17b3f18b15ec0bba1caf092493adb09c806fce7d17dfcb72d3c3a3439a50f22a"
+    }
   ]
 }

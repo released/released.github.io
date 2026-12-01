@@ -60,15 +60,98 @@
       "source": "xmodem.md"
     }
   ],
-  "runtimeFiles": {},
+  "runtimeFiles": {
+    "guide-languages.js": "c8ae2b64ec35f21ec9bad48ccb4ccc11b8484805c5ecaa5692c447a813f0a858"
+  },
   "dependencies": [
     {
       "path": "notices_can/assets/app.js",
-      "sha256": "d6160292bb312b00e43a6b4df0fac68b0a29903763e22fa4a829bc06b7590e44"
+      "sha256": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980"
     },
     {
       "path": "notices_can/assets/style.css",
-      "sha256": "ed318ffaf449c0b6a7551672bbbb24bfe7a3ec83507e1d06345a35d6fc85ccee"
+      "sha256": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710"
+    },
+    {
+      "path": "assets/guide-language.js",
+      "sha256": "10a854886c34556d7563069641c16c3eb7f00bb1dcac8845005734a8d448410e"
+    }
+  ],
+  "localizedReaders": [
+    {
+      "source": "README.md",
+      "english": "README.en.md",
+      "source_sha256": "622f88d94f3da99dcbfac47d908bbfdeda24dfc67f56cc09b0a8125b53b2e442"
+    },
+    {
+      "source": "can-fd.md",
+      "english": "can-fd.en.md",
+      "source_sha256": "da7fbffb625d78c54f92e003fd1c4c14d42ea8f05f16b986818fbe9a35c0651a"
+    },
+    {
+      "source": "can-protocol.md",
+      "english": "can-protocol.en.md",
+      "source_sha256": "924d17ef40855d0da965f06e36a9c07868eb107832665c92e80916f37e4f6ebe"
+    },
+    {
+      "source": "can-update.md",
+      "english": "can-update.en.md",
+      "source_sha256": "90b243f4293cf66a9c50b414028e49017380bd0cc2165b82feed9793fa5012a5"
+    },
+    {
+      "source": "custom-transfer.md",
+      "english": "custom-transfer.en.md",
+      "source_sha256": "ba1f391f1e1c51ce6272d292818015dd6d07d06fcd629516807e51c4cfd1fe67"
+    },
+    {
+      "source": "device-guides.md",
+      "english": "device-guides.en.md",
+      "source_sha256": "d26411b795da408a1063c0bdbcf2c99a63bec6b4e1734abe9b1b033865a1d0dd"
+    },
+    {
+      "source": "downloads.md",
+      "english": "downloads.en.md",
+      "source_sha256": "334ecab2da342b8d7ba2d815adf95d2bd94bb7d24bac0e84012fdc5bf89b6542"
+    },
+    {
+      "source": "host-firmware.md",
+      "english": "host-firmware.en.md",
+      "source_sha256": "b7dd79d07a4bde1cdd9558202a0b190f7df4ccf5d1b077e9ce77439fd4ae8cf3"
+    },
+    {
+      "source": "i2c.md",
+      "english": "i2c.en.md",
+      "source_sha256": "35315071721a86a963fc9f8ca2c014a186290a107e5e977bd1a71f7ba4bb6e1f"
+    },
+    {
+      "source": "index.md",
+      "english": "index.en.md",
+      "source_sha256": "50b17f82c5641018855c5e6f1abb05434ed81fe657f31ec5a41f4bf92a445952"
+    },
+    {
+      "source": "operation.md",
+      "english": "operation.en.md",
+      "source_sha256": "6f6efd360c053244ffcc032522fdf3ace72a0d4cfc62d53b9532a5a0e6c4f581"
+    },
+    {
+      "source": "serial-isp.md",
+      "english": "serial-isp.en.md",
+      "source_sha256": "c0d8aceafc36f4c962e7ad5353943397f5ce2233ff94837ea0f35898c06d08da"
+    },
+    {
+      "source": "status-and-reports.md",
+      "english": "status-and-reports.en.md",
+      "source_sha256": "3d6b6358f8e0036f146f5f0c8df3f19537263b1e6cba9d07b889b20ceeab7a10"
+    },
+    {
+      "source": "uart.md",
+      "english": "uart.en.md",
+      "source_sha256": "f48670405dfc024ad22d9f6eb5e84cca0383acfba26acd4ab2046329aba2b75d"
+    },
+    {
+      "source": "xmodem.md",
+      "english": "xmodem.en.md",
+      "source_sha256": "b3e1ecfea91b0a45a154f77cbbe2077caf23445a0bb37c557e1e61cc732338fb"
     }
   ]
 }

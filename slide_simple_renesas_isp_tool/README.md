@@ -1,3 +1,7 @@
+<!-- GUIDE_LANGUAGE_LINKS_BEGIN -->
+[繁體中文](README.md) | [English](README.en.md)
+<!-- GUIDE_LANGUAGE_LINKS_END -->
+
 # Simple Renesas ISP Tool 與 MCU bridge 操作
 
 [網頁指南](https://released.github.io/slide_simple_renesas_isp_tool/)

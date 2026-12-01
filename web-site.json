@@ -459,12 +459,16 @@
     }
   ],
   "runtimeFiles": {
-    "assets/app.js": "d6160292bb312b00e43a6b4df0fac68b0a29903763e22fa4a829bc06b7590e44",
-    "assets/style.css": "ed318ffaf449c0b6a7551672bbbb24bfe7a3ec83507e1d06345a35d6fc85ccee",
-    "notices_can/assets/app.js": "d6160292bb312b00e43a6b4df0fac68b0a29903763e22fa4a829bc06b7590e44",
-    "notices_can/assets/style.css": "ed318ffaf449c0b6a7551672bbbb24bfe7a3ec83507e1d06345a35d6fc85ccee",
-    "notices_can_uds/assets/app.js": "d6160292bb312b00e43a6b4df0fac68b0a29903763e22fa4a829bc06b7590e44",
-    "notices_can_uds/assets/style.css": "ed318ffaf449c0b6a7551672bbbb24bfe7a3ec83507e1d06345a35d6fc85ccee"
+    "assets/app.js": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980",
+    "assets/guide-language.js": "10a854886c34556d7563069641c16c3eb7f00bb1dcac8845005734a8d448410e",
+    "assets/style.css": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710",
+    "notices_can/assets/app.js": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980",
+    "notices_can/assets/style.css": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710",
+    "notices_can_uds/assets/app.js": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980",
+    "notices_can_uds/assets/style.css": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710",
+    "slide_boot_loader_for_RH850/guide-languages.js": "dcf15e7854d8e6f917f784f828c8f0a8a1c6fc9efe440f84d280ad3e0af439a3",
+    "slide_boot_loader_for_RL78/guide-languages.js": "7504bce4252c2197572c30ed1af9e1f7388882f7efb2a201939103138a4952fe",
+    "slide_simple_renesas_isp_tool/guide-languages.js": "c8ae2b64ec35f21ec9bad48ccb4ccc11b8484805c5ecaa5692c447a813f0a858"
   },
   "dependencies": [],
   "sections": [
@@ -536,5 +540,302 @@
     "slide_boot_loader_for_RL78/basic_uart_i2c/legacy-routes.json",
     "slide_RH850/legacy-routes.json",
     "slide_RL78/legacy-routes.json"
+  ],
+  "localizedReaders": [
+    {
+      "source": "slide_boot_loader_for_RH850/README.md",
+      "english": "slide_boot_loader_for_RH850/README.en.md",
+      "source_sha256": "48168135427daf18f80fed4dfd2bb3818bd69fe071090eb64a5a16d13b18177c"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/app-development.md",
+      "english": "slide_boot_loader_for_RH850/app-development.en.md",
+      "source_sha256": "167be30da81862d13c53fd07fd3f470d7d02f5db5f18a47d7db0eab2d9040c16"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/architecture.md",
+      "english": "slide_boot_loader_for_RH850/architecture.en.md",
+      "source_sha256": "2948d91e68483d575305f393afabbcd8ffc3897ca011cd71c0e5ad5c00334f29"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/can-device.md",
+      "english": "slide_boot_loader_for_RH850/can-device.en.md",
+      "source_sha256": "3aaae672024b03374bba7c923a2a71404bddc1dcabe85fea5857931e00a0b2c7"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/can-fd-device.md",
+      "english": "slide_boot_loader_for_RH850/can-fd-device.en.md",
+      "source_sha256": "28bc65a50f258b92b4049851989f3fdb7f0ef57cf3e67fcced3a582a01c56eb1"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/examples.md",
+      "english": "slide_boot_loader_for_RH850/examples.en.md",
+      "source_sha256": "3e4c4edcb321df0d40a51985db8ae5264c79e34f196948313efb07e6a2e28aa0"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/experiments.md",
+      "english": "slide_boot_loader_for_RH850/experiments.en.md",
+      "source_sha256": "441a4591be32482b3657784cb2179e8b7e931215c33411f0946c7b0022be4ca7"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/i2c-device.md",
+      "english": "slide_boot_loader_for_RH850/i2c-device.en.md",
+      "source_sha256": "c823efa702630b6ab35d7eb2b77dc40e73989b06638d469bbe98faf88c53566a"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/index.md",
+      "english": "slide_boot_loader_for_RH850/index.en.md",
+      "source_sha256": "80c46cf3e0138e23f105ae5f86a2c60b127ea394c630edaa67eb06d8c0da5c3d"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/porting.md",
+      "english": "slide_boot_loader_for_RH850/porting.en.md",
+      "source_sha256": "ae49e38a749c86d7b080d262ceb3bd3fe974c2ba34dd0dc2312f33f704443441"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/protocols.md",
+      "english": "slide_boot_loader_for_RH850/protocols.en.md",
+      "source_sha256": "dec7e113eb37730413f13fee0eb9fc899b42c895d67067d229bb045232397208"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/reference.md",
+      "english": "slide_boot_loader_for_RH850/reference.en.md",
+      "source_sha256": "5f983f4718b1fbeafe758043df1874be67c28886f596b4ed1149c56ebb8c684d"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/serial-device.md",
+      "english": "slide_boot_loader_for_RH850/serial-device.en.md",
+      "source_sha256": "5570ac89ec6eee45440e53cd07a5509d51fd50cbcea290a6d072b37bf112e453"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/tool-guides.md",
+      "english": "slide_boot_loader_for_RH850/tool-guides.en.md",
+      "source_sha256": "fc0f6cf8053df396452b2cc773caad9f81f0e8fec5cb484ac627c2de780e8ca9"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/uart-device.md",
+      "english": "slide_boot_loader_for_RH850/uart-device.en.md",
+      "source_sha256": "3005617b3d1ea76b5c9f22bba991cbd902a306bba78116e5cc7cd945726f3945"
+    },
+    {
+      "source": "slide_boot_loader_for_RH850/xmodem-device.md",
+      "english": "slide_boot_loader_for_RH850/xmodem-device.en.md",
+      "source_sha256": "bf038fa93ff636c04f5889aaa6c5dc4fab0222a4faf525c042860c9263dfcf56"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/README.md",
+      "english": "slide_boot_loader_for_RL78/README.en.md",
+      "source_sha256": "5268a069c253b8ab93486f9aa28c80a88437db0f9d2f37e02fe31d2f1b532d34"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/app-development.md",
+      "english": "slide_boot_loader_for_RL78/app-development.en.md",
+      "source_sha256": "f4a6e84020d1c8a7f6e171ef949a1a9d8bd8462741927801ace6dba3fe6101bc"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/architecture.md",
+      "english": "slide_boot_loader_for_RL78/architecture.en.md",
+      "source_sha256": "1e7a03b210841afaf16a35b92a44a2d1ebba865a27a2e439900cb60e83892419"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/basic_uart_i2c/app-build.md",
+      "english": "slide_boot_loader_for_RL78/basic_uart_i2c/app-build.en.md",
+      "source_sha256": "eec14c2ac39bb207c4d4a6332091de0b11bd3c27fcf5d3c449c5779852dca867"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/basic_uart_i2c/app.md",
+      "english": "slide_boot_loader_for_RL78/basic_uart_i2c/app.en.md",
+      "source_sha256": "108c0b7d8d08da445e72a17bac7145426e6f0b1be2f38eb3128962aedf46fe70"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/basic_uart_i2c/architecture.md",
+      "english": "slide_boot_loader_for_RL78/basic_uart_i2c/architecture.en.md",
+      "source_sha256": "c599f1e01cfc7126bca642a80255d6dcd13bf57aec52daad2827a33b4ad013c6"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/basic_uart_i2c/boot-build.md",
+      "english": "slide_boot_loader_for_RL78/basic_uart_i2c/boot-build.en.md",
+      "source_sha256": "3d34fc60c79f2ac8a14fdedab9068a248a41f6938daa1d7ac72951dc11f114e9"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/basic_uart_i2c/boot-crc.md",
+      "english": "slide_boot_loader_for_RL78/basic_uart_i2c/boot-crc.en.md",
+      "source_sha256": "0323a65beacf051b0d53d92ca685ef3e2cae272cb7c3547b7ab6883fd5b4dbb2"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/basic_uart_i2c/boot-driver.md",
+      "english": "slide_boot_loader_for_RL78/basic_uart_i2c/boot-driver.en.md",
+      "source_sha256": "58c9ac7e68941ce375e8c71b8820d68f7cdf488809c0868b6f9eef3e5c17b03d"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/basic_uart_i2c/boot-startup.md",
+      "english": "slide_boot_loader_for_RL78/basic_uart_i2c/boot-startup.en.md",
+      "source_sha256": "77b3df37b0a3a04ed8d6be967ce507704a76494324d545f33fffa5702a5ef93a"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/basic_uart_i2c/i2c.md",
+      "english": "slide_boot_loader_for_RL78/basic_uart_i2c/i2c.en.md",
+      "source_sha256": "8a77ba9e229adc95173928f653fccb55c1ae2f7f74359b5b4f274371ae2e7063"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/basic_uart_i2c/index.md",
+      "english": "slide_boot_loader_for_RL78/basic_uart_i2c/index.en.md",
+      "source_sha256": "b7f3e58b95729069a6bde593afc43511d200c723ed1d8e1f7e5fa07322d02c0c"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/basic_uart_i2c/irq-crc.md",
+      "english": "slide_boot_loader_for_RL78/basic_uart_i2c/irq-crc.en.md",
+      "source_sha256": "6c48dc41d863e373daf89efce0a5a02cad111f0f429913a3a31513b24ad18c76"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/basic_uart_i2c/xmodem.md",
+      "english": "slide_boot_loader_for_RL78/basic_uart_i2c/xmodem.en.md",
+      "source_sha256": "a37ebc0e1ab3c233eb7322000534d3bf5387c42e53a8aa4ceb63794eb960fede"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/can-device.md",
+      "english": "slide_boot_loader_for_RL78/can-device.en.md",
+      "source_sha256": "515ffc6940853c43093cdf99c7a47d3cd5eccc514555795d3845128253945432"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/can-fd-device.md",
+      "english": "slide_boot_loader_for_RL78/can-fd-device.en.md",
+      "source_sha256": "a2bce197e2e89fb08ea2e5ef17d86d5de3ae464e8251416c37ecfbb26eda6b42"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/examples.md",
+      "english": "slide_boot_loader_for_RL78/examples.en.md",
+      "source_sha256": "6d4c99fda9c88e71d495863ea113836e13b284e8fe5a82771fb928721cecacfa"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/experiments.md",
+      "english": "slide_boot_loader_for_RL78/experiments.en.md",
+      "source_sha256": "5d26e146471467d703fa8710573c366ce3f0cceb5732bece760c36f9538ca362"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/i2c-device.md",
+      "english": "slide_boot_loader_for_RL78/i2c-device.en.md",
+      "source_sha256": "8ba8030c3863e37bed6de4f008c48913100f2d325096bee6c1b0361470b1ce7d"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/index.md",
+      "english": "slide_boot_loader_for_RL78/index.en.md",
+      "source_sha256": "df1ccb88678413c5a1f154913c38043b3031f14fb983bfd04725af0707dc21d5"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/porting.md",
+      "english": "slide_boot_loader_for_RL78/porting.en.md",
+      "source_sha256": "f88a9f316a0358cea9004812080bd5bd3728c312c06bfba7068e1158b730541b"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/protocols.md",
+      "english": "slide_boot_loader_for_RL78/protocols.en.md",
+      "source_sha256": "fed63f647b65f4b075987a51d6bde9cbbab2414d3993c35ea763067260976f79"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/reference.md",
+      "english": "slide_boot_loader_for_RL78/reference.en.md",
+      "source_sha256": "32ef146914ecb77c4f775dd602f7923d32157141046cd6c0e926ed67d814be8b"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/serial-device.md",
+      "english": "slide_boot_loader_for_RL78/serial-device.en.md",
+      "source_sha256": "f3d1f80ed905cf6a51dc884e57023a184ccb42e27d3ff1e30ab620611c1d3fe2"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/tool-guides.md",
+      "english": "slide_boot_loader_for_RL78/tool-guides.en.md",
+      "source_sha256": "36c3691b8f7d6f6be2a2a9e6581f8097cc94dc247287ec287a7b501bafa51a3e"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/uart-device.md",
+      "english": "slide_boot_loader_for_RL78/uart-device.en.md",
+      "source_sha256": "f5af20a42be9b79c77f0b5368de34b8e6ab74ef917188a1d78e90f85335e5601"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/uart_i2c/index.md",
+      "english": "slide_boot_loader_for_RL78/uart_i2c/index.en.md",
+      "source_sha256": "1212ba40179a593f0e3007e4899ca3895ce764e00b50315b5c300a2233e3dce0"
+    },
+    {
+      "source": "slide_boot_loader_for_RL78/xmodem-device.md",
+      "english": "slide_boot_loader_for_RL78/xmodem-device.en.md",
+      "source_sha256": "17b3f18b15ec0bba1caf092493adb09c806fce7d17dfcb72d3c3a3439a50f22a"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/README.md",
+      "english": "slide_simple_renesas_isp_tool/README.en.md",
+      "source_sha256": "622f88d94f3da99dcbfac47d908bbfdeda24dfc67f56cc09b0a8125b53b2e442"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/can-fd.md",
+      "english": "slide_simple_renesas_isp_tool/can-fd.en.md",
+      "source_sha256": "da7fbffb625d78c54f92e003fd1c4c14d42ea8f05f16b986818fbe9a35c0651a"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/can-protocol.md",
+      "english": "slide_simple_renesas_isp_tool/can-protocol.en.md",
+      "source_sha256": "924d17ef40855d0da965f06e36a9c07868eb107832665c92e80916f37e4f6ebe"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/can-update.md",
+      "english": "slide_simple_renesas_isp_tool/can-update.en.md",
+      "source_sha256": "90b243f4293cf66a9c50b414028e49017380bd0cc2165b82feed9793fa5012a5"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/custom-transfer.md",
+      "english": "slide_simple_renesas_isp_tool/custom-transfer.en.md",
+      "source_sha256": "ba1f391f1e1c51ce6272d292818015dd6d07d06fcd629516807e51c4cfd1fe67"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/device-guides.md",
+      "english": "slide_simple_renesas_isp_tool/device-guides.en.md",
+      "source_sha256": "d26411b795da408a1063c0bdbcf2c99a63bec6b4e1734abe9b1b033865a1d0dd"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/downloads.md",
+      "english": "slide_simple_renesas_isp_tool/downloads.en.md",
+      "source_sha256": "334ecab2da342b8d7ba2d815adf95d2bd94bb7d24bac0e84012fdc5bf89b6542"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/host-firmware.md",
+      "english": "slide_simple_renesas_isp_tool/host-firmware.en.md",
+      "source_sha256": "b7dd79d07a4bde1cdd9558202a0b190f7df4ccf5d1b077e9ce77439fd4ae8cf3"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/i2c.md",
+      "english": "slide_simple_renesas_isp_tool/i2c.en.md",
+      "source_sha256": "35315071721a86a963fc9f8ca2c014a186290a107e5e977bd1a71f7ba4bb6e1f"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/index.md",
+      "english": "slide_simple_renesas_isp_tool/index.en.md",
+      "source_sha256": "50b17f82c5641018855c5e6f1abb05434ed81fe657f31ec5a41f4bf92a445952"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/operation.md",
+      "english": "slide_simple_renesas_isp_tool/operation.en.md",
+      "source_sha256": "6f6efd360c053244ffcc032522fdf3ace72a0d4cfc62d53b9532a5a0e6c4f581"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/serial-isp.md",
+      "english": "slide_simple_renesas_isp_tool/serial-isp.en.md",
+      "source_sha256": "c0d8aceafc36f4c962e7ad5353943397f5ce2233ff94837ea0f35898c06d08da"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/status-and-reports.md",
+      "english": "slide_simple_renesas_isp_tool/status-and-reports.en.md",
+      "source_sha256": "3d6b6358f8e0036f146f5f0c8df3f19537263b1e6cba9d07b889b20ceeab7a10"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/uart.md",
+      "english": "slide_simple_renesas_isp_tool/uart.en.md",
+      "source_sha256": "f48670405dfc024ad22d9f6eb5e84cca0383acfba26acd4ab2046329aba2b75d"
+    },
+    {
+      "source": "slide_simple_renesas_isp_tool/xmodem.md",
+      "english": "slide_simple_renesas_isp_tool/xmodem.en.md",
+      "source_sha256": "b3e1ecfea91b0a45a154f77cbbe2077caf23445a0bb37c557e1e61cc732338fb"
+    }
   ]
 }

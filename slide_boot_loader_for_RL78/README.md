@@ -1,3 +1,7 @@
+<!-- GUIDE_LANGUAGE_LINKS_BEGIN -->
+[繁體中文](README.md) | [English](README.en.md)
+<!-- GUIDE_LANGUAGE_LINKS_END -->
+
 # RL78 Bootloader 實作指南
 
 [網頁指南](https://released.github.io/slide_boot_loader_for_RL78/)

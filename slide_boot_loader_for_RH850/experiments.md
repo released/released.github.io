@@ -198,7 +198,10 @@ R7F701684、F24 Bridge、Host Link 與 Device UART 各為 115200／8-N-1，XMODE
 - 測試時移除 J21 3–4、5–6 短路帽<br>完整切換與接線條件由 [RH850 接線速查](serial-device.html#rh850-uart-wiring)維護。
 - EOT 前、EOT ACK 後及更新結束的 Bridge UART RX error／drop 均為 0<br>Device UART error／drop／TX timeout 亦為 0。Host Link retry 為 0<br>backend abort 計數為 1，與 RX error 分開記錄。
 - Host 通用錯誤計數比較仍為 UNAVAILABLE，不代表已取得所有 bus counter 的乾淨比較。獨立冷啟動、UART0 z/Z、更新中斷及完整故障復原不在這五筆更新的確認範圍。
-- Standalone Xmodem Transfer 的歷史紀錄包含三輪 PING／ECHO／counter、CRC128 RAM streaming 及最終 INFO，未執行 Flash 指令<br>該紀錄早於目前 UART backend 修改，不能代替目前 Transfer HEX 的實板確認。
+- Standalone Xmodem Transfer 於 2026-11-27 完成三輪 PING／96-byte ECHO／counter、CRC128 RAM streaming 及最終 INFO，未執行 Flash 指令。
+- UART0 的 23 組 RX／TX 封包可依 sequence 與 command 配對，三組 ECHO 資料相符。每輪串流為 389 bytes、CRC32 `0x815B903C`，累計接收量依序為 389／778／1,167 bytes。
+- 四次 Device UART 診斷快照中的 RX errors／drops／TX timeouts 均為 0。摘要與來源雜湊見 [Transfer 通訊摘要](data/rh850_xmodem_transfer.html)／[JSON 摘錄](data/rh850_xmodem_transfer.json)。
+- 目前交付 HEX 已另行確認通過實板 Transfer Test。11/27 的逐封包擷取與目前 HEX 的實板確認分別記錄，以上三輪次數及封包統計僅對應 11/27 紀錄。
 <!-- RH850_XMODEM_MEASURED_END -->
 
 ---

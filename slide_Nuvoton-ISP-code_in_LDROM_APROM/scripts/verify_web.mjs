@@ -36,6 +36,12 @@ for(const page of manifest.pages) {
     assert(html.includes('data-guide-runtime="2.0"'),'Runtime contract missing: '+page.html);
     for(const id of ['sidebar-toc-btn','back-to-top'])assert(new RegExp('id="'+id+'"[^>]*aria-label=').test(html),'Missing accessible control: '+page.html+' '+id);
     for(const tag of html.matchAll(/<script[^>]+src="https:[^>]+>/g))assert(/integrity="sha384-/.test(tag[0])&&/crossorigin="anonymous"/.test(tag[0]),'Unpinned script: '+page.html);
+    await inspectSource(page.source);
+  }
+}
+async function inspectSource(source) {
+    const page={source};
+    if(texts.has(source))return;
     const md=await readFile(join(root,page.source),'utf8');
     assert(!md.includes('\uFFFD'),'Invalid UTF-8: '+page.source);
     assert((md.match(/^\s*```/gm)||[]).length%2===0,'Unbalanced fences: '+page.source);
@@ -55,7 +61,13 @@ for(const page of manifest.pages) {
       try{await stat(target);}catch{throw Error('Missing resource '+page.source+' -> '+ref);}
       references++;
     }
-  }
+}
+for(const reader of manifest.localizedReaders||[]) {
+  assert(/\.md$/.test(reader.source)&&reader.english===reader.source.replace(/\.md$/,'.en.md'),'Invalid localized reader declaration');
+  const source=(await readFile(join(root,reader.source),'utf8')).replace(/\r\n?/g,'\n').replace(/<!-- GUIDE_LANGUAGE_LINKS_BEGIN -->[^]*?<!-- GUIDE_LANGUAGE_LINKS_END -->\s*/g,'');
+  assert(hash(Buffer.from(source))===reader.source_sha256,'Stale English source binding: '+reader.source);
+  await inspectSource(reader.source);
+  await inspectSource(reader.english);
 }
 for(const [path,expected] of Object.entries(manifest.runtimeFiles||{}))assert(hash(await readFile(join(root,path)))===expected,'Runtime drift: '+path);
 for(const dependency of manifest.dependencies||[]) {

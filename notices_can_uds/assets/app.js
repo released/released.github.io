@@ -15,34 +15,37 @@
   var imageSizes = document.getElementById("guide-image-sizes");
   imageSizes = imageSizes ? JSON.parse(imageSizes.textContent) : {};
   var navigationHash = location.hash;
+  var language = window.webGuideLanguage;
+  var text = language ? language.text : function (value) { return value; };
 
   function showError(message) {
     var notice = document.createElement("p");
     notice.className = "render-error";
-    notice.appendChild(document.createTextNode(message + "。原稿："));
+    notice.appendChild(document.createTextNode(message + text("。原稿：")));
     var link = document.createElement("a");
     link.href = markdownSource;
     link.textContent = markdownSource;
     notice.appendChild(link);
     var retry = document.createElement("button");
     retry.type = "button";
-    retry.textContent = "重新載入";
+    retry.textContent = text("重新載入");
     retry.addEventListener("click", function () { location.reload(); });
     notice.appendChild(retry);
     content.replaceChildren(notice);
+    if (language) { language.ready(); }
   }
 
   function prepareNavigation() {
     var home = document.createElement("a");
     home.href = "/";
     home.className = "knowledge-home";
-    home.textContent = "知識庫總索引";
+    home.textContent = text("知識庫總索引");
     document.getElementById("sidebar").prepend(home);
     var guide = window.webGuideNavigation;
     if (guide) {
       var chapters = document.createElement("nav");
       chapters.className = "guide-chapters";
-      chapters.setAttribute("aria-label", "指南章節");
+      chapters.setAttribute("aria-label", text("指南章節"));
       Object.keys(guide).forEach(function (page) {
         var link = document.createElement("a");
         link.href = page + ".html";
@@ -81,8 +84,10 @@
     if (!viewer) {
       viewer = document.createElement("dialog");
       viewer.id = "image-viewer";
-      viewer.setAttribute("aria-label", "圖片原尺寸檢視");
-      viewer.innerHTML = '<header><span id="image-caption"></span><a id="image-original" target="_blank" rel="noopener">開啟原圖</a><button id="image-close" type="button">關閉 ×</button></header><div class="image-canvas"><img id="image-full" alt=""></div>';
+      viewer.setAttribute("aria-label", text("圖片原尺寸檢視"));
+      viewer.innerHTML = '<header><span id="image-caption"></span><a id="image-original" target="_blank" rel="noopener"></a><button id="image-close" type="button"></button></header><div class="image-canvas"><img id="image-full" alt=""></div>';
+      viewer.querySelector("#image-original").textContent = text("開啟原圖");
+      viewer.querySelector("#image-close").textContent = text("關閉 ×");
       document.body.appendChild(viewer);
     }
     var opener;
@@ -100,7 +105,7 @@
       // Preserve links that lead to pages rather than the image itself.
       if (link.href !== img.src) { return; }
       link.classList.add("image-link");
-      link.setAttribute("aria-label", "放大圖片：" + img.alt);
+      link.setAttribute("aria-label", text("放大圖片：") + img.alt);
       if (typeof viewer.showModal !== "function") { return; }
       link.setAttribute("aria-haspopup", "dialog");
       link.addEventListener("click", function (event) {
@@ -137,7 +142,13 @@
         manualAnchor = previous.firstElementChild.tagName === "A" && previous.firstElementChild.id ? previous.firstElementChild : null;
         anchorContainer = manualAnchor ? previous : null;
       }
-      var preferred = manualAnchor ? manualAnchor.id : slugify(heading.textContent, index);
+      var originalText = heading.textContent;
+      if (language && language.headings && language.headings[index] !== undefined) {
+        var original = document.createElement("span");
+        original.innerHTML = window.marked.parseInline(language.headings[index]);
+        originalText = original.textContent;
+      }
+      var preferred = manualAnchor ? manualAnchor.id : slugify(originalText, index);
       if (manualAnchor) { manualAnchor.removeAttribute("id"); }
       if (anchorContainer) { anchorContainer.remove(); }
       var id = preferred;
@@ -167,7 +178,7 @@
         if (!group) {
           group = document.createElement("details");
           var summary = document.createElement("summary");
-          summary.textContent = "段落";
+          summary.textContent = text("段落");
           group.appendChild(summary);
           if (groupHeading) {
             // Keep the section link independent from the native disclosure toggle.
@@ -224,7 +235,7 @@
   function getMermaid() {
     if (window.mermaid) { return Promise.resolve(window.mermaid); }
     var script = document.querySelector("script[data-guide-diagrams]");
-    if (!script) { return Promise.reject(new Error("流程圖元件未載入")); }
+    if (!script) { return Promise.reject(new Error(text("流程圖元件未載入"))); }
     return new Promise(function (resolve, reject) {
       function finish(error) {
         clearTimeout(timer);
@@ -232,9 +243,9 @@
         script.removeEventListener("error", failed);
         if (error) { reject(error); } else { resolve(window.mermaid); }
       }
-      function loaded() { finish(window.mermaid ? null : new Error("流程圖元件未載入")); }
-      function failed() { finish(new Error("流程圖元件載入失敗")); }
-      var timer = setTimeout(function () { finish(new Error("流程圖元件載入逾時")); }, 15000);
+      function loaded() { finish(window.mermaid ? null : new Error(text("流程圖元件未載入"))); }
+      function failed() { finish(new Error(text("流程圖元件載入失敗"))); }
+      var timer = setTimeout(function () { finish(new Error(text("流程圖元件載入逾時"))); }, 15000);
       script.addEventListener("load", loaded);
       script.addEventListener("error", failed);
     });
@@ -261,14 +272,14 @@
         }).catch(function (error) {
           console.error("Mermaid render failed", error);
           diagram.classList.add("render-warning");
-          diagram.setAttribute("aria-label", "流程圖未完成繪製，保留原始描述");
+          diagram.setAttribute("aria-label", text("流程圖未完成繪製，保留原始描述"));
         });
       }, Promise.resolve());
     }).catch(function (error) {
       diagrams.forEach(function (diagram) {
         diagram.classList.add("render-warning");
         var notice = document.createElement("p");
-        notice.textContent = error.message + "，以下保留原始描述。";
+        notice.textContent = error.message + text("，以下保留原始描述。");
         diagram.prepend(notice);
       });
     });
@@ -291,6 +302,7 @@
       }
       if (activeHeading === selected) { return; }
       activeHeading = selected;
+      if (language && selected) { language.updateSection(selected.id); }
       headingLinks.forEach(function (link, heading) {
         var active = heading === selected;
         link.classList.toggle("active", active);
@@ -364,6 +376,7 @@
   if (desktopSidebar.addEventListener) { desktopSidebar.addEventListener("change", syncSidebar); }
   else { desktopSidebar.addListener(syncSidebar); }
   prepareNavigation();
+  if (language) { language.ready(); }
   window.addEventListener("resize", observeSections);
   window.addEventListener("hashchange", function () { navigationHash = location.hash; });
   document.addEventListener("pointerdown", function () { navigationHash = null; });
@@ -371,7 +384,7 @@
   document.addEventListener("wheel", function () { navigationHash = null; }, { passive: true });
 
   if (!window.marked) {
-    showError("Markdown renderer 載入失敗");
+    showError(text("Markdown renderer 載入失敗"));
     return;
   }
 
@@ -410,6 +423,7 @@
     })
     .catch(function (error) {
       clearTimeout(fetchTimer);
-      showError("無法載入知識庫（" + error.message + "）");
+      var english = language && language.language === "en";
+      showError(text("無法載入知識庫") + (english ? " (" : "（") + error.message + (english ? ")" : "）"));
     });
 }());
