@@ -195,27 +195,31 @@ try {
      await evaluate('scrollTo(0,0)');await pause(150);
      if(topicOnly==='slide_NUC980_Chili_Linux_6_6' && page.html===topicOnly+'/product-uart.html') {
       const images=await evaluate('(async()=>{const all=[...document.querySelectorAll("#content img")];const rows=[];for(const img of all){const response=await fetch(img.currentSrc,{method:"HEAD"});rows.push({url:img.currentSrc,alt:img.alt,width:img.naturalWidth,height:img.naturalHeight,layoutWidth:img.getAttribute("width"),layoutHeight:img.getAttribute("height"),status:response.status,mime:response.headers.get("content-type")});}return rows;})()');
-      assert.equal(images.length,22,'Ten custom and twelve vendor screenshots');
+      assert.equal(images.length,25,'Twenty-two command logs and three MCU porting screenshots');
+      const commandImages=images.filter(image=>/\/rgb-(?:command|vendor)-logs\//.test(image.url));
+      const portingImages=images.filter(image=>image.url.includes('/m032-clock-porting/'));
+      assert.equal(commandImages.length,22,'Ten custom and twelve vendor command logs retained');
+      assert.deepEqual(portingImages.map(image=>image.url.split('/').at(-1)),['01-disable-pll.png','02-spi0-hirc.png','03-data-flash-one-page.png'],'Porting screenshot workflow order');
       for(const image of images) {
        assert.equal(image.status,200,'Image HTTP status '+image.url);
-       assert.match(image.mime,/^image\/jpeg/,'Image MIME '+image.url);
+       assert.match(image.mime,image.url.endsWith('.png')?/^image\/png/:/^image\/jpeg/,'Image MIME '+image.url);
        assert.ok(image.alt && image.width>0 && image.height>0,'Image decode/alternative '+image.url);
        assert.equal(Number(image.layoutWidth),image.width,'Declared image width '+image.url);
        assert.equal(Number(image.layoutHeight),image.height,'Declared image height '+image.url);
       }
       const expected=['01-static-red','02-static-green','03-static-blue','04-static-yellow','05-static-white','06-breathing-red','07-blink-red','08-gradient-green','09-flow-rainbow','10-off','01-check','02-static-red','03-static-green','04-static-blue','05-static-yellow','06-static-white','07-breathing-red','08-breathing-red-repeat','09-strobe-red','10-wave','11-rainbow','12-off'];
-      assert.deepEqual(images.map(image=>image.url.split('/').at(-1).replace('.jpg','')),expected,'Command screenshot operation order');
+      assert.deepEqual(commandImages.map(image=>image.url.split('/').at(-1).replace('.jpg','')),expected,'Command screenshot operation order');
       for(const [anchor,name] of [['rgb-static-red-log','static'],['rgb-flow-log','flow'],['vendor-static-red-log','vendor-static'],['vendor-breathing-log','vendor-breathing']]) {
        await evaluate('document.getElementById('+JSON.stringify(anchor)+').scrollIntoView({block:"start"})');
        await pause(150);
        const {data}=await call('Page.captureScreenshot',{format:'png'});
        await writeFile(join(out,'topic-product-'+name+'.png'),Buffer.from(data,'base64'));
       }
-      state.commandImages=images;
+      state.commandImages=commandImages;state.portingImages=portingImages;
       const macros=await evaluate('[...document.querySelectorAll("pre code")].map(n=>n.textContent).find(t=>t.includes("DATA_FLASH_BASE"))');
       assert.ok(macros && /^#define\s+DATA_FLASH_BASE\s+0x1F800/m.test(macros),'Rendered SE Data Flash macro');
       assert.equal(macros.split('\n').filter(line=>/^#define\s+DATA_FLASH_BASE/.test(line)).length,1,'One rendered active Data Flash selection');
-      for(const [anchor,name] of [['firmware-examples','resources'],['flash-partition-tutorial','partitions'],['vendor-data-flash','data-flash']]) {
+      for(const [anchor,name] of [['firmware-examples','resources'],['flash-partition-tutorial','partitions'],['vendor-data-flash','data-flash'],['vendor-clock-compatibility','clock'],['clock-disable-pll-shot','pll'],['clock-spi0-hirc-shot','spi'],['clock-data-flash-shot','df']]) {
        await evaluate('document.getElementById('+JSON.stringify(anchor)+').scrollIntoView({block:"start"})');await pause(150);
        const {data}=await call('Page.captureScreenshot',{format:'png'});
        await writeFile(join(out,'topic-'+name+'-desktop.png'),Buffer.from(data,'base64'));
@@ -248,7 +252,7 @@ try {
     await writeFile(join(out,'topic-protocol-narrow.png'),Buffer.from(data,'base64'));
    }
    if(topicOnly==='slide_NUC980_Chili_Linux_6_6' && page.html===topicOnly+'/product-uart.html') {
-    for(const [anchor,name] of [['flash-partition-tutorial','partitions'],['vendor-data-flash','data-flash']]) {
+    for(const [anchor,name] of [['flash-partition-tutorial','partitions'],['vendor-data-flash','data-flash'],['vendor-clock-compatibility','clock'],['clock-disable-pll-shot','pll'],['clock-spi0-hirc-shot','spi'],['clock-data-flash-shot','df']]) {
      await evaluate('document.getElementById('+JSON.stringify(anchor)+').scrollIntoView({block:"start"})');await pause(150);
      const {data}=await call('Page.captureScreenshot',{format:'png'});
      await writeFile(join(out,'topic-'+name+'-narrow.png'),Buffer.from(data,'base64'));

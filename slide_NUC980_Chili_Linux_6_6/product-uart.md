@@ -637,6 +637,7 @@ echo $?
 | M032KI、512 KiB 配置 | `0x7F800` | `0x7F800..0x7FFFF` | `0x00000..0x7F7FF` |
 | M032SE3AE、128 KiB | `0x1F800` | `0x1F800..0x1FFFF` | `0x00000..0x1F7FF` |
 | M032LD2AE、64 KiB | `0xF800` | `0xF800..0xFFFF` | `0x0000..0xF7FF`（62 KiB） |
+| M032TD2AE、64 KiB | `0xF800` | `0xF800..0xFFFF` | `0x0000..0xF7FF`（62 KiB） |
 
 **若改為只保留最後一個 Flash page，需重新計算：**
 
@@ -645,6 +646,7 @@ echo $?
 | M032KI、512 KiB 配置 | 2,048 bytes（`0x800`） | `0x80000 − 0x800 = 0x7F800` |
 | M032SE3AE、128 KiB | 512 bytes（`0x200`） | `0x20000 − 0x200 = 0x1FE00` |
 | M032LD2AE、64 KiB | 512 bytes（`0x200`） | `0x10000 − 0x200 = 0xFE00` |
+| M032TD2AE、64 KiB | 512 bytes（`0x200`） | `0x10000 − 0x200 = 0xFE00` |
 
 - `Flash.c` 的 `WriteNewSetting()` 只儲存兩條燈帶共 **32 bytes**：八筆 32-bit 寫入，位移為 `0..28`。`ReadStoredSetting()` 讀取同一範圍；目前資料可容納於一個 512-byte page。
 - M032SE／LD 保留 2 KiB 時佔四頁；保留一頁時只佔 512 bytes。原有 `0x1F800`／`0xF800` 仍為合法配置，兩種配置的保留容量不同。
@@ -662,6 +664,58 @@ M032LD2AE 移植需一併核對下列設定；使用 M032SE 時保留對應的 `
 - FMC：64 KiB 機種的硬體擦除頁為 **512 bytes**；預留 2 KiB 等於 4 頁。此版本 BSP 的 `PAGE_SIZE_2048` 與 `FMC_FLASH_PAGE_SIZE` 需依目標機種調整，不能把保留區大小當成擦除頁大小。頁大小依據見 [M031／M032 Datasheet，FMC 章節](https://www.nuvoton.com/export/resource-files/DS_M031_Series_EN_Rev1.02.pdf#page=132)。
 - `main.c` 的 `Set_Data_Flash_Base()`：核對 CONFIG0 的 Data Flash enable 與 CONFIG1 起點；設定不同時會更新 CONFIG 並重置 MCU。
 - RAM：官方範例保留兩條燈帶的緩衝區。Linux 命令填入 6 顆不會縮小編譯時的緩衝區；8 KiB SRAM 仍需核對 RW／ZI、stack／heap 與執行期用量。
+
+<a id="vendor-clock-compatibility"></a>
+
+#### M032LD／TD／TC：PLL、SPI 時脈與 PDMA 差異
+
+目標 MCU 為 **M032TD2AE（QFN33、64 KiB Flash／8 KiB SRAM）**。
+以下同時列出 LD EVB 與其他型號的移植差異；LD／TD 的 Flash 容量相同，單頁設定區起點皆為 `0xFE00`。
+
+M032 系列的時脈與周邊依完整型號而異。以下規格依據
+[M031／M032 Datasheet 的 M032Tx／Lx／Sx 選型表](https://www.nuvoton.com/export/resource-files/DS_M031_M032_Series_EN_Rev2.02.pdf#page=27)。
+
+| 完整型號 | PLL | PDMA |
+|---|---|---|
+| M032SE3AE | 96 MHz | 5 channels（0..4） |
+| M032LD2AE | 無 | 5 channels（0..4） |
+| M032TD2AE | 無 | 5 channels（0..4） |
+| M032TC1AE | 無 | 無 |
+
+- 原廠範例的 `main.c` 啟動 96 MHz PLL；`Serial_LED.c` 的 `Bar1_Initial()` 將 SPI0 時脈選為 PLL。移植至 **M032LD2AE／M032TD2AE／M032TC1AE** 時，停用這段 PLL 啟動與 PLL ready 等待，並將 SPI0 clock source 改為 **HIRC**（`CLK_CLKSEL2_SPI0SEL_HIRC`）。
+- USB Device 使用 HIRC 48 MHz，因此 USB 能連線仍不足以證明 SPI0 的時脈來源正確。既有 BSP 的 `CLK_WaitClockReady()` 會逾時回傳；原範例沒有檢查該回傳值，可能繼續執行到 USB 初始化。
+- PA.0／D11 對應 stripe 1 的 **SPI0 TX／PDMA channel 0**。stripe 2 則使用 PA.10／USCI0 TX／channel 1；PDMA channel 編號與周邊 request source 編號是不同欄位。
+- 更換時脈來源後，依 `SPI_Open()` 的整數分頻重算實際頻率。SPI0 以 HIRC 48 MHz、7 MHz 請求值時，`CLKDIV=6`，實際為 `48 MHz / 7 = 6.857143 MHz`；`0xC0` 的高／低時間約為 `291.667 / 875 ns`，`0xFC` 則約為 `875 / 291.667 ns`。
+- SPI0 的頻率設定與 stripe 2 的 USCI0 設定分開處理，避免只測 PA.0 時連帶改動另一輸出通道。
+- **M032TC1AE 缺少 PDMA**：停用 PLL 後仍不能直接使用這份 SPI＋PDMA 範例；需另改為 SPI polling／interrupt 等資料傳送方式，並重新確認 CPU、RAM 與 LED 波形時序。
+- 上述為移植條件；各目標韌體仍需重新建置並量測 PA.0／燈條 DIN 的波形，確認實際 LED 控制。Linux host 的 USB 命令格式不因這些 MCU 時脈設定而改變。
+
+##### 修改位置與截圖
+
+<a id="clock-disable-pll-shot"></a>
+
+1. **`main.c`／`SYS_Init()`：移除 PLL 啟動與等待。** 下圖標黃的是原始的 `CLK_EnablePLL()` 與 PLL ready 等待；無 PLL 的型號不執行這兩段。HIRC 啟動、HCLK 選擇與 USB 的 HIRC 48 MHz 配置保留。
+
+![main.c 的 SYS_Init 原始 PLL 啟動與 PLL ready 等待區塊，無 PLL 型號需移除這兩段](assets/m032-clock-porting/01-disable-pll.png)
+
+<a id="clock-spi0-hirc-shot"></a>
+
+2. **`Serial_LED.c`／`Bar1_Initial()`：SPI0 clock source 改為 HIRC。** 下圖上半部為原始 PLL 設定，下半部為 HIRC 設定。只移除 `main.c` 的 PLL 初始化，SPI0 仍選 PLL 時，LED 輸出路徑仍未完成移植。
+
+![Serial_LED.c 的 Bar1_Initial 對照：上方 SPI0 選 PLL，下方改用 HIRC 48 MHz](assets/m032-clock-porting/02-spi0-hirc.png)
+
+`device.h` 同步定義 SPI0 的 7 MHz 請求值，並由 `Bar1_Initial()` 的 `SPI_Open()` 使用這個常數。
+其實際輸出約為 6.857 MHz；不是將 7 MHz 當成量測結果。
+
+<a id="clock-data-flash-shot"></a>
+
+3. **`Global_Variable.h`：選擇對應容量與保留策略的 Data Flash 起點。** 下圖為單頁配置：M032KI 512 KiB 使用 `0x7F800`、M032SE3AE 使用 `0x1FE00`、M032LD2AE 使用 `0xFE00`，只啟用其中一個巨集。
+
+![Global_Variable.h 的單頁 Data Flash 配置：KI 7F800、SE 1FE00 為註解，LD FE00 為啟用](assets/m032-clock-porting/03-data-flash-one-page.png)
+
+截圖的 SE／LD 起點採用 **512-byte 單頁保留**，與前述 `0x1F800`／`0xF800` 的 **2 KiB 保留**不同。
+M032TD2AE 的 Flash 容量與 LD2AE 相同，採單頁配置時也使用 `0xFE00`。
+切換時同步核對 CONFIG1、linker 程式範圍與原設定資料處理；Data Flash 位址調整不會取代 SPI 時脈修正。
 
 本章 USB log 對應既有 EVB 測試；M032LD2AE 的板級接線、建置與實際運行需另行確認。
 USB host 的命令格式不因 Data Flash 起點而改變。
