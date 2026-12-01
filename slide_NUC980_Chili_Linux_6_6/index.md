@@ -87,6 +87,7 @@ Linux User Space 的排程與 USB 傳輸存在延遲，適合安排動畫 frame�
 
 ## 原廠與介面參考
 
+- [Sample code：NUC980_Linux_USB_RGB_UART_Update](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update)：Linux libusb 控制、UART 接收服務、Windows 更新工具與 Chili 建置腳本。原始碼取得及各元件入口見[產品安裝章節](product-uart.html#sample-source)。
 - [NUC980 Linux 6.6.y](https://github.com/OpenNuvoton/NUC980-linux-6.6.y)：Kernel source、defconfig 與 DTS。
 - [OpenNuvoton Buildroot 2024](https://github.com/OpenNuvoton/buildroot_2024)：板卡系統配置與套件整合。
 - [Buildroot manual](https://buildroot.org/downloads/manual/manual.html)：建置、設定保存、rootfs customization 與 package 流程。

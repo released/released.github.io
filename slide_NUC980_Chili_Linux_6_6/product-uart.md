@@ -7,6 +7,29 @@
 本流程使用 NUC980 Chili／NUC980DR61YC、64 MiB DDR、32 MiB W25Q256 SPI NOR。
 Linux rootfs 採內建 initramfs；JFFS2 分區保存應用程式版本與更新狀態。
 
+<a id="sample-source"></a>
+
+## Sample code 原始碼
+
+[GitHub：NUC980_Linux_USB_RGB_UART_Update](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update)
+提供 Linux USB 控制程式、UART 接收服務、Windows 更新工具原始碼與 Chili 建置腳本。
+
+| 用途 | 原始碼入口 |
+|---|---|
+| Linux host 經 libusb 控制 M032 | [LinuxHost](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/LinuxHost) |
+| UART 更新接收服務 | [linux/updater](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/linux/updater) |
+| Windows UART 更新工具 | [src](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/src) |
+| BSP／NuWriter 建置腳本 | [scripts](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/scripts) |
+
+在 Ubuntu VM 的工作目錄取得原始碼：
+
+```sh
+git clone https://github.com/released/NUC980_Linux_USB_RGB_UART_Update.git
+cd NUC980_Linux_USB_RGB_UART_Update
+```
+
+`git clone` 下載專案及版本紀錄，不會編譯或燒錄板卡；後續建置使用下方已配置的 Buildroot toolchain。
+
 ## 1. 主機、板卡與程式角色
 
 ```mermaid

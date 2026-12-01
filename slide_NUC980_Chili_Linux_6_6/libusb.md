@@ -295,6 +295,9 @@ flowchart TD
 
 ## 6. Application 的交叉編譯與部署關係
 
+Linux 範例原始碼見 [Sample code 的 LinuxHost](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/LinuxHost)；
+`src/usb_control.c` 負責命令欄位與傳送，`src/usb_probe.c` 負責 descriptor 核對及 USB interface 接管／釋放。
+
 | 位置 | 放置內容 | 用途 |
 |---|---|---|
 | Application source | C source、headers、build files | 由 Host 使用 ARM toolchain 編譯 |
