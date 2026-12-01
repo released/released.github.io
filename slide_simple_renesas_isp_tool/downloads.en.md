@@ -11,6 +11,8 @@ Tool, Host and Device sources, installation files and update BIN.
 
 ## Download and operation overview
 
+[MCU samples on GitHub: select Transfer / Boot / App by model and interface](#sample-repositories)
+
 - Host connects to PC through Host Link and to the device through the selected CAN, UART or I2C interface.
 - F13 / F24 (MCU CAN device) and RH850 each have independent Transfer / Boot / App projects.
 - F24 (MCU CAN host) uses independent Bridge Boot / App and updates its own App through Misc / UART.
@@ -26,15 +28,82 @@ Tool, Host and Device sources, installation files and update BIN.
 | PC Tool | [Windows EXE](https://raw.githubusercontent.com/released/simple_renesas_isp_tool/main/build/FirmwareUpgradeTool.exe) / [Full sources](https://github.com/released/simple_renesas_isp_tool) | Windows x64<br>Install the actual VCOM driver, then select COM and Probe Host |
 | F24 (MCU CAN host) Boot | [Boot project](https://github.com/released/simple_renesas_isp_tool/tree/main/firmware/RL78_F24_Bridge_boot) / [Boot MOT](https://raw.githubusercontent.com/released/simple_renesas_isp_tool/main/firmware/RL78_F24_Bridge_boot/DefaultBuild/RL78_F24_Bridge_boot.mot) | First installation with a programmer<br>Misc does not update Boot |
 | F24 (MCU CAN host) App | [App project](https://github.com/released/simple_renesas_isp_tool/tree/main/firmware/RL78_F24_Bridge_app) / [Misc update BIN](https://raw.githubusercontent.com/released/simple_renesas_isp_tool/main/firmware/RL78_F24_Bridge_app/DefaultBuild/RL78_F24_Bridge_app_bridge_update.bin) / [Initial programmer App MOT](https://raw.githubusercontent.com/released/simple_renesas_isp_tool/main/firmware/RL78_F24_Bridge_app/DefaultBuild/RL78_F24_Bridge_app_flash.mot) | Misc loads `_bridge_update.bin` over UART115200<br>Use `_flash.mot` with Boot MOT for initial programmer installation |
-| F13 (MCU CAN device) Boot | [Boot project](https://github.com/released/RL78_F13_Boot_loader_CAN) / [Boot-only HEX](https://raw.githubusercontent.com/released/RL78_F13_Boot_loader_CAN/main/DefaultBuild/boot0000_1FFF.hex) | Programmer installation / reprogramming of Boot<br>Range `0x0000..0x1FFF`, excluding App |
-| F13 (MCU CAN device) App | [App project](https://github.com/released/RL78_F13_Boot_loader_CAN_app) / [Combined initial HEX](https://raw.githubusercontent.com/released/RL78_F13_Boot_loader_CAN_app/main/boot_app.hex) / [CAN update BIN](https://raw.githubusercontent.com/released/RL78_F13_Boot_loader_CAN_app/main/DefaultBuild/RL78_F13_Boot_loader_CAN_app_update.bin) | Combined HEX for initial programmer installation<br>CAN TAB loads _update.bin to update Device App |
-| F13 (MCU CAN device) communication test | [Transfer example](https://github.com/released/RL78_F13_CAN_Transfer) | Custom Transfer, without Flash erase / write<br>Not a Boot/App update image |
-| F24 (MCU CAN device) Classical CAN Boot／App | [Project configuration and build documentation](https://released.github.io/slide_boot_loader_for_RL78/#f24-can-device) | Initial programmer Boot HEX / App flash HEX<br>CAN updates use App update BIN |
-| F24 (MCU CAN device) Classical CAN communication test | [Transfer sources](https://github.com/released/RL78_F24_CAN_Transfer) / [Operations and screenshots](https://released.github.io/slide_simple_renesas_isp_tool/#f24-custom-transfer-example) | `RL78_F24_CAN_Transfer` standalone project<br>Custom Transfer does not erase / write Flash |
-| F24 (MCU CAN device) CAN FD Boot／App | [Project configuration and build documentation](https://released.github.io/slide_boot_loader_for_RL78/#can-fd-device-engineering) | Install FD Boot initially with a programmer<br>The Tool uses its paired FD App update BIN. The link leads to project documentation |
-| F24 (MCU CAN device) CAN FD communication test | [Transfer sources](https://github.com/released/RL78_F24_CAN_FD_Transfer) / [CAN FD operations](https://released.github.io/slide_simple_renesas_isp_tool/#can-fd-custom-transfer) | `RL78_F24_CAN_FD_Transfer` standalone project<br>No update BIN or Flash erase / write |
-| RH850 Classical CAN／CAN FD | [Projects, EVM CAN port and build outputs](https://released.github.io/slide_boot_loader_for_RH850/can-device.html) | Build Boot / App / Transfer separately<br>App update and Transfer use different projects and outputs |
-| UART／Xmodem／I2C device | [RL78 projects and peripherals](https://released.github.io/slide_boot_loader_for_RL78/serial-device.html) / [RH850 projects and peripherals](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html) | Select Boot / App for a single update interface<br>Retain independent Log UART |
+
+<!-- SAMPLE_REPOSITORIES_BEGIN -->
+<a id="sample-repositories"></a>
+
+### MCU samples on GitHub
+
+Select an independent Custom Transfer, Boot or App repository by MCU and interface.
+
+- [RL78](#sample-repositories-rl78)：[F13](#sample-repositories-f13)／[F24](#sample-repositories-f24)／[G16](#sample-repositories-g16)／[G22](#sample-repositories-g22)
+- [RH850](#sample-repositories-rh850)
+
+- Custom Transfer uses its own programmer image for communication tests.
+- Install Boot initially with a programmer.
+- The App repository provides source code and its paired update BIN.
+- The configuration and wiring links include MCU settings, image contracts and board records.
+
+<a id="sample-repositories-rl78"></a>
+
+<a id="sample-repositories-f13"></a>
+
+#### RL78/F13
+
+| Interface | Custom Transfer | Boot | App | Projects and wiring |
+| --- | --- | --- | --- | --- |
+| CAN | [Transfer](https://github.com/released/RL78_F13_CAN_Transfer) | [Boot](https://github.com/released/RL78_F13_Boot_loader_CAN) | [App](https://github.com/released/RL78_F13_Boot_loader_CAN_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/can-device.html#upgrade-f13-can) |
+| UART | [Transfer](https://github.com/released/RL78_F13_UART_Transfer) | [Boot](https://github.com/released/RL78_F13_ISP_Boot_loader_UART) | [App](https://github.com/released/RL78_F13_ISP_Boot_loader_UART_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#upgrade-f13-uart) |
+| I2C | [Transfer](https://github.com/released/RL78_F13_I2C_Slave_Transfer) | [Boot](https://github.com/released/RL78_F13_ISP_Boot_loader_I2C) | [App](https://github.com/released/RL78_F13_ISP_Boot_loader_I2C_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-f13-i2c) |
+| Xmodem | [Transfer](https://github.com/released/RL78_F13_Xmodem_Transfer) | [Boot](https://github.com/released/RL78_F13_ISP_Boot_loader_Xmodem) | [App](https://github.com/released/RL78_F13_ISP_Boot_loader_Xmodem_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#upgrade-f13-xmodem) |
+
+<a id="sample-repositories-f24"></a>
+
+#### RL78/F24
+
+| Interface | Custom Transfer | Boot | App | Projects and wiring |
+| --- | --- | --- | --- | --- |
+| CAN | [Transfer](https://github.com/released/RL78_F24_CAN_Transfer) | [Boot](https://github.com/released/RL78_F24_Boot_loader_CAN) | [App](https://github.com/released/RL78_F24_Boot_loader_CAN_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/can-device.html#upgrade-f24-can) |
+| CAN FD | [Transfer](https://github.com/released/RL78_F24_CAN_FD_Transfer) | [Boot](https://github.com/released/RL78_F24_Boot_loader_CAN_FD) | [App](https://github.com/released/RL78_F24_Boot_loader_CAN_FD_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/can-fd-device.html#upgrade-f24-can-fd) |
+| UART | Unavailable | Unavailable | Unavailable | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#upgrade-f24-uart) |
+| I2C | [Transfer](https://github.com/released/RL78_F24_I2C_Slave_Transfer) | [Boot](https://github.com/released/RL78_F24_ISP_Boot_loader_I2C) | [App](https://github.com/released/RL78_F24_ISP_Boot_loader_I2C_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-f24-i2c) |
+| Xmodem | Unavailable | Unavailable | Unavailable | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#upgrade-f24-xmodem) |
+
+“Unavailable” means this combination has no public GitHub repository. Configuration and wiring remain accessible through the corresponding link.
+
+<a id="sample-repositories-g16"></a>
+
+#### RL78/G16
+
+| Interface | Custom Transfer | Boot | App | Projects and wiring |
+| --- | --- | --- | --- | --- |
+| UART | [Transfer](https://github.com/released/RL78_G16_UART_Transfer) | [Boot](https://github.com/released/RL78_G16_ISP_Boot_loader_UART) | [App](https://github.com/released/RL78_G16_ISP_Boot_loader_UART_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#upgrade-g16-uart) |
+| I2C | [Transfer](https://github.com/released/RL78_G16_I2C_Slave_Transfer) | [Boot](https://github.com/released/RL78_G16_ISP_Boot_loader_I2C) | [App](https://github.com/released/RL78_G16_ISP_Boot_loader_I2C_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-g16-i2c) |
+| Xmodem | [Transfer](https://github.com/released/RL78_G16_Xmodem_Transfer) | [Boot](https://github.com/released/RL78_G16_ISP_Boot_loader_Xmodem) | [App](https://github.com/released/RL78_G16_ISP_Boot_loader_Xmodem_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#upgrade-g16-xmodem) |
+
+<a id="sample-repositories-g22"></a>
+
+#### RL78/G22
+
+| Interface | Custom Transfer | Boot | App | Projects and wiring |
+| --- | --- | --- | --- | --- |
+| UART | [Transfer](https://github.com/released/RL78_G22_UART_Transfer) | [Boot](https://github.com/released/RL78_G22_ISP_Boot_loader_UART) | [App](https://github.com/released/RL78_G22_ISP_Boot_loader_UART_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#upgrade-g22-uart) |
+| I2C | [Transfer](https://github.com/released/RL78_G22_I2C_Slave_Transfer) | [Boot](https://github.com/released/RL78_G22_ISP_Boot_loader_I2C) | [App](https://github.com/released/RL78_G22_ISP_Boot_loader_I2C_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-g22-i2c) |
+| Xmodem | [Transfer](https://github.com/released/RL78_G22_Xmodem_Transfer) | [Boot](https://github.com/released/RL78_G22_ISP_Boot_loader_Xmodem) | [App](https://github.com/released/RL78_G22_ISP_Boot_loader_Xmodem_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#upgrade-g22-xmodem) |
+
+<a id="sample-repositories-rh850"></a>
+
+#### RH850/F1KM
+
+| Interface | Custom Transfer | Boot | App | Projects and wiring |
+| --- | --- | --- | --- | --- |
+| CAN | [Transfer](https://github.com/released/Sample_Project_RH850_S1_CAN_Transfer) | [Boot](https://github.com/released/Sample_Project_RH850_S1_Boot_loader_CAN) | [App](https://github.com/released/Sample_Project_RH850_S1_Boot_loader_CAN_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RH850/can-device.html#upgrade-rh850-can) |
+| CAN FD | [Transfer](https://github.com/released/Sample_Project_RH850_S1_CAN_FD_Transfer) | [Boot](https://github.com/released/Sample_Project_RH850_S1_Boot_loader_CAN_FD) | [App](https://github.com/released/Sample_Project_RH850_S1_Boot_loader_CAN_FD_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RH850/can-fd-device.html#upgrade-rh850-can-fd) |
+| UART | [Transfer](https://github.com/released/Sample_Project_RH850_S1_UART_Transfer) | [Boot](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART) | [App](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RH850/uart-device.html#upgrade-rh850-uart) |
+| I2C | [Transfer](https://github.com/released/Sample_Project_RH850_S1_I2C_Slave_Transfer) | [Boot](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_I2C) | [App](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html#upgrade-rh850-i2c) |
+| Xmodem | [Transfer](https://github.com/released/Sample_Project_RH850_S1_Xmodem_Transfer) | [Boot](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem) | [App](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RH850/xmodem-device.html#upgrade-rh850-xmodem) |
+
+<!-- SAMPLE_REPOSITORIES_END -->
 
 - F24 host firmware uses the full Tool repository, including shared firmware sources and scripts.
 - Device Boot, App and Transfer each own sources, configuration and tools and build independently.
@@ -44,6 +113,12 @@ Tool, Host and Device sources, installation files and update BIN.
 
 
 ### Delivery files and installation ranges
+
+F13 CAN installation and update files:
+
+- [Boot-only HEX](https://raw.githubusercontent.com/released/RL78_F13_Boot_loader_CAN/main/DefaultBuild/boot0000_1FFF.hex): covers `0x0000..0x1FFF` and excludes App.
+- [Combined HEX for initial installation](https://raw.githubusercontent.com/released/RL78_F13_Boot_loader_CAN_app/main/boot_app.hex): installs the complete image with a programmer.
+- [CAN update BIN](https://raw.githubusercontent.com/released/RL78_F13_Boot_loader_CAN_app/main/DefaultBuild/RL78_F13_Boot_loader_CAN_app_update.bin): used for CAN App updates in the Tool.
 
 - Install Boot with a programmer.
 - Load BIN in the Tool for routine App updates.
@@ -60,7 +135,7 @@ Tool, Host and Device sources, installation files and update BIN.
 - F13 App root `boot_app.hex` includes Boot, App and `0xFF` in remaining regions for full initial programmer installation.
 - `boot_app.bin` in the same directory has identical content for programming methods requiring raw binary, starting at `0x0000`.
 - It is not a CAN update BIN.
-- For App-only updates, use the update BIN above rather than a combined image.
+- For an App-only update, use the CAN update BIN above instead of the combined image.
 
 
 - The original F24 App `.mot` and F13 project `.hex` are compilation / packaging inputs.

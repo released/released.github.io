@@ -31,6 +31,8 @@ Each entry includes wiring, matching images, Tool operation, Boot receive valida
 
 An em dash means this guide has no matching project for that model/interface.
 
+[Complete GitHub sample catalog: Custom Transfer / Boot / App](https://released.github.io/slide_simple_renesas_isp_tool/downloads.html#sample-repositories-rh850)
+
 Each configuration entry links to matching projects, installation HEX, the App update BIN, Tool operation, and board records.
 Configuration and experiment chapters separately list project availability, public sources, and board-confirmed scope per role. Results for another role on the same interface do not establish that scope.
 

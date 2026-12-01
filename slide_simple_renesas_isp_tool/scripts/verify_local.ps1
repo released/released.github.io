@@ -118,7 +118,7 @@ foreach ($download in @('simple_renesas_isp_tool/main/build/FirmwareUpgradeTool.
     }
 }
 Write-Host 'PASS: workflow anchors, seven downloads and single-owner resource navigation.'
-foreach ($entry in @('slide_boot_loader_for_RL78/#can-fd-device-engineering',
+foreach ($entry in @('slide_boot_loader_for_RL78/can-fd-device.html#upgrade-f24-can-fd',
         'slide_simple_renesas_isp_tool/#can-fd-update',
         'slide_simple_renesas_isp_tool/#can-fd-custom-transfer')) {
     if (-not $ispBlocks[0].Value.Contains('https://released.github.io/' + $entry)) {
@@ -126,6 +126,10 @@ foreach ($entry in @('slide_boot_loader_for_RL78/#can-fd-device-engineering',
     }
 }
 Write-Host 'PASS: downloads/operation overview includes all three CAN FD entry links.'
+if($ToolRoot) {
+    & node (Join-Path $ToolRoot 'tests/sample_repository_catalog_tests.mjs') $webRoot
+    if($LASTEXITCODE -ne 0){throw 'MCU sample repository catalog checks failed.'}
+}
 function Assert-TransferExampleNavigation([string]$Text) {
     $blocks=[regex]::Matches($Text,'(?s)<!-- TRANSFER_EXAMPLES_BEGIN -->.*?<!-- TRANSFER_EXAMPLES_END -->')
     if($blocks.Count -ne 1){throw 'Expected one Custom Transfer example block.'}

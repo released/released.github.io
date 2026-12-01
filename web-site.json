@@ -466,9 +466,9 @@
     "notices_can/assets/style.css": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710",
     "notices_can_uds/assets/app.js": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980",
     "notices_can_uds/assets/style.css": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710",
-    "slide_boot_loader_for_RH850/guide-languages.js": "dcf15e7854d8e6f917f784f828c8f0a8a1c6fc9efe440f84d280ad3e0af439a3",
-    "slide_boot_loader_for_RL78/guide-languages.js": "7504bce4252c2197572c30ed1af9e1f7388882f7efb2a201939103138a4952fe",
-    "slide_simple_renesas_isp_tool/guide-languages.js": "c8ae2b64ec35f21ec9bad48ccb4ccc11b8484805c5ecaa5692c447a813f0a858"
+    "slide_boot_loader_for_RH850/guide-languages.js": "65c2ea982c0d3eabdf9bce0c29e1470467062947e1fbc0a4484074bacce75d29",
+    "slide_boot_loader_for_RL78/guide-languages.js": "d1b8ef62161215a16aced87e35c105732154876c8ce9b531dc6a5e4fee3fa3f4",
+    "slide_simple_renesas_isp_tool/guide-languages.js": "d16100c6301ab8cccb490676c4039edf442aaff0bbb081dff65b368c472f72ac"
   },
   "dependencies": [],
   "sections": [
@@ -570,7 +570,7 @@
     {
       "source": "slide_boot_loader_for_RH850/examples.md",
       "english": "slide_boot_loader_for_RH850/examples.en.md",
-      "source_sha256": "3e4c4edcb321df0d40a51985db8ae5264c79e34f196948313efb07e6a2e28aa0"
+      "source_sha256": "15737a2a514e75dd13d411809262e0cf2f6f3aff4784bb42fa253388f244c5b6"
     },
     {
       "source": "slide_boot_loader_for_RH850/experiments.md",
@@ -705,7 +705,7 @@
     {
       "source": "slide_boot_loader_for_RL78/examples.md",
       "english": "slide_boot_loader_for_RL78/examples.en.md",
-      "source_sha256": "6d4c99fda9c88e71d495863ea113836e13b284e8fe5a82771fb928721cecacfa"
+      "source_sha256": "009ecf62c80467875559aaa05476a0fb4cac4d3517b2aedcc2d0d58ac3107001"
     },
     {
       "source": "slide_boot_loader_for_RL78/experiments.md",
@@ -795,7 +795,7 @@
     {
       "source": "slide_simple_renesas_isp_tool/downloads.md",
       "english": "slide_simple_renesas_isp_tool/downloads.en.md",
-      "source_sha256": "334ecab2da342b8d7ba2d815adf95d2bd94bb7d24bac0e84012fdc5bf89b6542"
+      "source_sha256": "56bcb5aabf911846b99e0e68a179628779152dd309e9a6b7559b5050e96aa233"
     },
     {
       "source": "slide_simple_renesas_isp_tool/host-firmware.md",

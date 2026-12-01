@@ -31,6 +31,8 @@
 
 「—」表示本指南沒有該型號與介面的配對工程。
 
+[完整 GitHub 範例入口：Custom Transfer／Boot／App](https://released.github.io/slide_simple_renesas_isp_tool/downloads.html#sample-repositories-rh850)
+
 每個配置入口連到配對工程、安裝 HEX、App 更新 BIN、Tool 操作與實板紀錄。
 工程存在、公開程式碼與各角色的實板確認範圍分開列於配置及實驗章節，不由同介面其他角色的結果推定。
 

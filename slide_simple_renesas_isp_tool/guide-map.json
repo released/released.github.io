@@ -568,6 +568,34 @@
     "reader-tasks": {
       "page": "index.html",
       "anchor": "reader-tasks"
+    },
+    "sample-repositories": {
+      "page": "downloads.html",
+      "anchor": "sample-repositories"
+    },
+    "sample-repositories-rl78": {
+      "page": "downloads.html",
+      "anchor": "sample-repositories-rl78"
+    },
+    "sample-repositories-f13": {
+      "page": "downloads.html",
+      "anchor": "sample-repositories-f13"
+    },
+    "sample-repositories-f24": {
+      "page": "downloads.html",
+      "anchor": "sample-repositories-f24"
+    },
+    "sample-repositories-g16": {
+      "page": "downloads.html",
+      "anchor": "sample-repositories-g16"
+    },
+    "sample-repositories-g22": {
+      "page": "downloads.html",
+      "anchor": "sample-repositories-g22"
+    },
+    "sample-repositories-rh850": {
+      "page": "downloads.html",
+      "anchor": "sample-repositories-rh850"
     }
   }
 }
