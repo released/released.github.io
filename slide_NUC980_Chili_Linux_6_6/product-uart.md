@@ -9,10 +9,31 @@ Linux rootfs 採內建 initramfs；JFFS2 分區保存應用程式版本與更新
 
 <a id="sample-source"></a>
 
-## Sample code 原始碼
+## 範例下載與原始碼
 
 [GitHub：NUC980_Linux_USB_RGB_UART_Update](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update)
 提供 Linux USB 控制程式、UART 接收服務、Windows 更新工具原始碼與 Chili 建置腳本。
+
+Windows 10／11 x64 可[下載完整專案 ZIP（含 EXE）](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/archive/refs/heads/main.zip)，
+解壓後直接執行 `build/NUC980AppUpdater.exe`。也可[單獨下載 UART updater](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/raw/refs/heads/main/build/NUC980AppUpdater.exe)。
+偏好設定會儲存在 EXE 旁的 `INI/user_config.ini`；不需要先安裝 Visual Studio。
+
+<a id="firmware-examples"></a>
+
+### Linux host、M032 firmware 與 Windows 工具
+
+| 元件／下載入口 | 執行平台 | 用途與配對 |
+|---|---|---|
+| [NUC980_Linux_USB_RGB_UART_Update](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update) | NUC980 Chili 或其他 Linux host | `LinuxHost` 的 libusb 範例；以 `custom`／`vendor` 選擇已燒錄的 M032 協定 |
+| [官方 EC_M032_SPI_WS2812B_LED_Strip_V1.00](https://forum.nuvoton.com/zh/mcu-nudeveloper-ecosystem/bsp-example-code/12502) | M032 EVB | 原始範例使用 M032KI；移植到 SE／LD 時依下方 Data Flash 表調整。Linux 使用 `vendor` |
+| [自製 M032 USB RGB firmware](https://github.com/released/M031BSP_RGBLED_SPI_PDMA_USB) | **M032TD2AE**，QFN33，64 KiB Flash／8 KiB SRAM | SPI＋PDMA 驅動 WS2812／LTST-E563CEGBW；Linux 使用 `custom` |
+| [simple_rgb_led_tool](https://github.com/released/simple_rgb_led_tool) | Windows PC | `Control` 分頁透過 USB 控制自製 M032 firmware；`Pattern / Code` 分頁編輯、預覽及產生 MCU 程式碼 |
+| [NUC980AppUpdater.exe](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/raw/refs/heads/main/build/NUC980AppUpdater.exe) | Windows PC | 經 UART4 更新 Linux application；M032 維持連接 Chili 的 USB Host |
+
+- M032 先燒錄所選的官方或自製 firmware，Linux CLI 再選擇相符的 profile。
+- Windows RGB tool 與 Chili 分別是 USB host；M032 的 application USB port 每次連接其中一個 host。
+- UART updater 經另一條 UART 連接 Chili，傳送的是 Linux ELF；不負責燒錄 M032 firmware。
+- 其他 M032 型號需依實際 Flash／SRAM、pinmux、USB 與 LED 接線調整目標專案。
 
 | 用途 | 原始碼入口 |
 |---|---|
@@ -97,8 +118,8 @@ sh scripts/build_product.sh "$HOME/workspace/NUC980/buildroot_2024"
 
 ### 產品 Flash 配置
 
-`board/chili/layout.json` 是配置來源。Kernel 空間增加為 16 MiB，為整合服務與程式
-保留空間。此圖與 environment／DTB／映像須成套使用。
+`board/chili/layout.json` 是配置來源。本教學使用 **32 MiB SPI NOR、16 MiB Kernel 分區**；
+Kernel 分區容納含 initramfs／服務／應用程式的 `uImage`。配置與 environment／DTB／映像須成套使用。
 
 | 區域 | Flash offset | 保留大小 | 輸入檔 |
 |---|---|---|---|
@@ -110,6 +131,92 @@ sh scripts/build_product.sh "$HOME/workspace/NUC980/buildroot_2024"
 
 `uImage` 中的 rootfs 已包含 libusb runtime、UART 接收服務、factory app、啟動設定與
 命令入口。應用程式仍是使用者空間的 ELF，開機後作為檔案執行。
+
+<a id="flash-partition-tutorial"></a>
+
+### 分區教學：從 Flash 容量計算各區邊界
+
+Flash offset 是相對於 SPI NOR 起點的 byte 位址。每個區域由 **起點 offset＋保留大小 size** 定義，
+結束邊界為 `offset + size`，不包含該邊界本身。`1 MiB = 1,048,576 bytes`。
+
+1. **確認總容量**：32 MiB＝33,554,432 bytes＝`0x02000000`，有效位址為 `0x00000000..0x01FFFFFF`。
+2. **保留開機空間**：Kernel 從 `0x00200000` 開始，前 2 MiB 放 Loader、environment 與保留區。Loader 與 environment 使用上表各自的 offset，未使用空間不併入 Kernel。
+3. **配置 Kernel**：16 MiB＝`0x01000000`。結束邊界為 `0x00200000 + 0x01000000 = 0x01200000`，下一區 DTB 由此開始。
+4. **配置 DTB**：64 KiB＝`0x00010000`。結束邊界為 `0x01200000 + 0x00010000 = 0x01210000`，下一區 JFFS2 由此開始。
+5. **計算 JFFS2 剩餘大小**：`0x02000000 - 0x01210000 = 0x00DF0000`，即 14,614,528 bytes。
+
+| 區域 | 起點 | 結束邊界（不含） |
+|---|---|---|
+| Kernel | `0x00200000` | `0x01200000` |
+| DTB | `0x01200000` | `0x01210000` |
+| JFFS2 | `0x01210000` | `0x02000000` |
+
+JFFS2 分區名稱仍為 `rootfs`，但本產品的 Linux 根 `/` 來自 `uImage` 的 initramfs。
+此 JFFS2 掛在 `/mnt/mtdblock3`，用於持久儲存。
+
+### 分區設定需同步的三個位置
+
+| 位置 | 控制的內容 | 本範例的處理 |
+|---|---|---|
+| [`board/chili/layout.json`](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/board/chili/layout.json) | offset、size、Flash 容量與 RAM 位址契約 | 產品配置原稿 |
+| Chili DTS／編譯後 DTB | Linux 識別的 MTD partitions | `configure_bsp.py` 更新指定 SPI NOR node；`package_nuwriter.py` 核對實際 DTB |
+| [`board/chili/environment.txt`](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/board/chili/environment.txt) 與 NuWriter plan | U-Boot 的 Flash 讀取範圍，以及初次寫入位置 | 打包時核對 environment，產生同次交付寫入表 |
+
+Chili DTS 的 SPI NOR 節點為 `/apb/spi@b0060000/flash@0`。其三個資料分區內容對應：
+
+```dts
+partition@1 {
+    label = "kernel";
+    reg = <0x00200000 0x01000000>;
+};
+partition@2 {
+    label = "dtb";
+    reg = <0x01200000 0x00010000>;
+};
+partition@3 {
+    label = "rootfs";
+    reg = <0x01210000 0x00DF0000>;
+};
+```
+
+`reg` 內兩個值依序為 offset 與 size。其他儲存控制器可能也有名為 `kernel` 的分區；
+修改與核對限定於這個 SPI NOR node，不以全檔取代同名標籤。
+
+對應的 U-Boot environment 內容為：
+
+```text
+loadkernel=sf read 0x00007fc0 0x00200000 0x01000000
+loaddtb=sf read 0x03000000 0x01200000 0x00010000
+bootlinux=bootm 0x00007fc0 - 0x03000000
+```
+
+- `sf read` 的三個值是 **RAM 目的位址、Flash offset、讀取長度**。
+- Kernel 在 Flash 的 offset 是 `0x00200000`；`0x00007FC0` 是 RAM 中 uImage header 的位置。
+- DTB 在 Flash 的 offset 是 `0x01200000`，讀入 RAM 的 `0x03000000`。
+- `bootm` 的 `-` 表示沒有另外提供 ramdisk 檔案；此配置的 initramfs 已在 Kernel 內。
+- NuWriter Loader 的 execute address 是另一個 RAM 設定，不是上述 Flash offset。
+
+### 分區配置的確認步驟
+
+在 Ubuntu VM 的 **Buildroot 根目錄**執行：
+
+```sh
+KDIR=output/build/linux
+grep -n -A 32 'flash@0' "$KDIR/arch/arm/boot/dts/nuvoton/nuc980-chili.dts"
+stat -c '%n: %s bytes' output/images/uImage output/images/nuc980-chili.dtb
+```
+
+| 確認項目 | 判定方式 |
+|---|---|
+| 來源配置 | DTS 中的 NOR offset／size 與上表一致 |
+| 映像容量 | 完整 `uImage` 不超過 16,777,216 bytes；DTB 不超過 65,536 bytes |
+| 編譯後的配置 | 產品打包腳本讀取實際 DTB，核對三個 NOR 分區與 UART4 |
+| 寫入表 | 同次產生的 `NuWriter-plan.md`、environment 與檔案組一致 |
+| 板上結果 | `cat /proc/mtd` 顯示 Kernel `01000000`、DTB `00010000`、rootfs `00df0000` |
+
+分區大小與檔案大小分別核對。例如 `uImage` 為 12,587,480 bytes 時，16 MiB 分區仍有
+`16,777,216 - 12,587,480 = 4,189,736 bytes` 空間；後續加入程式或套件後重新讀取大小。
+改變分區時，需重建並成套交付 DTB、environment 與映像；JFFS2 若已有版本／設定，先評估資料移轉與備份。
 
 ### 從 shared folder 匯入 Windows 專用資料夾
 
@@ -149,7 +256,7 @@ checksum，再複製到新的 `build/releases/nuwriter-時間戳/`，核對後�
 
 - `env.txt` 是 NuWriter 的文字輸入；Environment 模式產生包含 CRC 的環境資料。
 - `m032_rgb_usb`／`nu_uart_updated` 是 Linux ELF，已包在 rootfs 內，不另外當作 Data／Loader 寫入。
-- 本流程使用獨立的五項輸入；Buildroot 的其他 `980image` 或原 12 MiB layout 不屬於此交付組。
+- 本流程使用獨立的五項輸入；Buildroot 的其他 `980image` 不屬於此交付組。
 - `rootfs.jffs2` 是最小持久儲存初始映像；寫入此檔不等於清除完整 JFFS2 分區，因此初次安裝以空白 Flash 為前提。
 - Verify 任一項失敗時，保留工具訊息並處理該項；不能由進度條推定整組 Verify 成功。
 - 這是空白 Flash 安裝流程；既有產品的 JFFS2 包含應用程式與設定，重寫它會替換這些資料。
@@ -498,7 +605,7 @@ echo $?
 
 ### 官方 firmware：命令與效果編號
 
-此分支對應 `EC_M032_SPI_WS2812B_LED_Strip_V1.00`。M032 已燒錄官方 application 後，
+此分支對應[官方 EC_M032_SPI_WS2812B_LED_Strip_V1.00](https://forum.nuvoton.com/zh/mcu-nudeveloper-ecosystem/bsp-example-code/12502)。M032 已燒錄官方 application 後，
 先執行唯讀檢查，再測靜態色。切換 M032 firmware 不需要替換 Linux 應用程式。
 
 <a id="vendor-data-flash"></a>
@@ -508,14 +615,30 @@ echo $?
 官方範例以 M032KI 板為起點。移植到不同 Flash 容量時，LED 設定仍保留在最後 2 KiB，
 起點依 `Flash 容量 − 0x800` 計算；這個 MCU 位址與前述 NUC980 SPI NOR 分區無關。
 
+修改位置為官方 MCU 專案的 **`Global_Variable.h`**。以下以 M032SE 為例，只啟用一個定義：
+
+```c
+//#define DATA_FLASH_BASE 0x7F800  // for M032KI
+#define DATA_FLASH_BASE 0x1F800   // for M032SE
+//#define DATA_FLASH_BASE 0xF800   // for M032LD
+```
+
+官方範例會在開機時讀取保存的燈條設定。`SET_STRIPE`／`SET_MODE` 等設定 handler 呼叫
+`Flash.c` 的 `WriteNewSetting()`，擦除設定頁並寫入參數，供下次開機使用。
+
+- Data Flash 與程式共用 MCU 內部 Flash，需在 linker 配置保留設定區。
+- 設定命令涉及 Flash 擦寫；不以反覆設定 mode 的方式進行高頻逐幀串流。
+- 此定義只影響官方 M032 firmware，不改動 Linux host 封包或 Chili 的外部 SPI NOR 分區。
+
 | MCU／Flash 容量 | Data Flash 起點 | LED 設定保留範圍 | 應用程式可用範圍 |
 |---|---|---|---|
 | M032KI、512 KiB 配置 | `0x7F800` | `0x7F800..0x7FFFF` | `0x00000..0x7F7FF` |
 | M032SE3AE、128 KiB | `0x1F800` | `0x1F800..0x1FFFF` | `0x00000..0x1F7FF` |
-| **M032LD2AE、64 KiB** | **`0xF800`** | **`0xF800..0xFFFF`** | **`0x0000..0xF7FF`（62 KiB）** |
+| M032LD2AE、64 KiB | `0xF800` | `0xF800..0xFFFF` | `0x0000..0xF7FF`（62 KiB） |
 
 M032LD2AE 的 Flash／SRAM 容量為 64 KiB／8 KiB，見 [Nuvoton 產品資料](https://www.nuvoton.com/products/microcontrollers/arm-cortex-m0-mcus/m032-series/m032ld2ae/?tab=1)。
-移植需一併核對下列設定：
+
+M032LD2AE 移植需一併核對下列設定；使用 M032SE 時保留對應的 `0x1F800` 與該型號容量：
 
 - `Global_Variable.h`：`DATA_FLASH_BASE` 使用 `0xF800`。
 - Keil Target／Flash programming algorithm：選擇 `M032LD2AE`；SRAM 起點 `0x20000000`、大小 `0x2000`。
@@ -740,7 +863,7 @@ SET_MODE:   03 01 11 ff 00 00 20 80
 | 流動／彩虹 | effect 4／Flow | mode 10／Rainbow |
 | 熄滅 | STOP 命令 | Off mode 0 |
 
-### RD 的底層封包參考
+### 底層封包參考
 
 | 協定 | 設定燈條 | 設定模式 | 格式 |
 |---|---|---|---|
@@ -757,13 +880,14 @@ CLI 每次核對指定 profile 後才送 LED 命令，不能只替換效果編�
 ## 8. 其他 Linux SoC
 
 <a id="linux-rd-source"></a>
+<a id="linux-source"></a>
 
-### RD 參考原始碼與建置入口
+### Linux 參考原始碼與建置入口
 
 Linux/libusb 的主範例是 **`LinuxHost/src/usb_control.c`**，其中 `main()` 呼叫
 `rgb_usb_control_run()` 解析 CLI。原始碼依用途分開：
 
-| 檔案 | RD 參考重點 |
+| 檔案 | 參考重點 |
 |---|---|
 | `LinuxHost/src/usb_control.c` | CLI、`custom_command()`、`vendor_command()`、USB OUT 與自製命令節奏 |
 | `LinuxHost/src/usb_probe.c` | `RGB_USB_SessionRun()`，枚舉、descriptor 核對、detach／claim／release／reattach |
@@ -773,7 +897,7 @@ Linux/libusb 的主範例是 **`LinuxHost/src/usb_control.c`**，其中 `main()`
 | `LinuxHost/Makefile` | `usb` 目標，連結 libusb-1.0，編譯上述三支 C |
 | `LinuxHost/QUICKSTART.md` | Linux 建置、ABI／runtime 條件與逐項測試 |
 
-RD 可提供整個 `LinuxHost/` 資料夾。只整合目前 libusb 程式時，使用上表三支 C、
+跨平台整合可使用整個 [LinuxHost](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/LinuxHost) 資料夾。只整合目前 libusb 程式時，使用上表三支 C、
 兩個 header 及 Makefile；無需 Windows MFC GUI 或 NUC980 UART 更新服務。
 
 已安裝 compiler、pkg-config、libusb-1.0 development files 的 Linux 主機，從專案根目錄建置：
@@ -790,7 +914,7 @@ libusb 範例使用明確的 **`usb`** 目標。`RGB_USB_PROBE_NO_MAIN` 由此�
 - C99、CPU／ABI、dynamic loader、libc 與 libusb 必須符合目標 Linux；ARM ELF 不直接用於其他 CPU。
 - `LinuxHost/src/main.c` 是既有 hidraw player 的入口；目前 libusb CLI 的入口在 `usb_control.c`。
 - Chili 的每次產品建置仍走第 3 節完整映像流程，輸出整組 NuWriter 輸入及 UART ELF。
-- RD 若整合至既有服務，可參考 session callback 與兩種封包函式；送出前保留 descriptor／範圍檢查及清理流程。
+- 整合至既有服務時，可參考 session callback 與兩種封包函式，保留 descriptor、參數範圍檢查及資源清理流程。
 
 ### 平台整合範圍
 

@@ -17,6 +17,10 @@
 
 `linux-configure` 是指定的 make target；省略 target 的 `make` 使用完整系統的預設目標。完整 build 會沿用已完成的相依產物，是否重建由目前 source／設定與建置狀態決定。[Kernel target 定義](https://github.com/OpenNuvoton/buildroot_2024/blob/bd41f72a/linux/linux.mk)與 [Buildroot 預設目標](https://github.com/OpenNuvoton/buildroot_2024/blob/bd41f72a/Makefile)可對照其範圍。
 
+本章先建立原廠 BSP 與 libusb 工具鏈。它尚未加入本範例的 UART 更新服務；
+完成後需依[產品建置流程](product-uart.html#sample-source)執行 `scripts/build_product.sh`，
+產生包含應用程式、接收服務及 **16 MiB Kernel 分區**的整套 NuWriter 輸入。
+
 `BR2_JLEVEL=4` 在兩者都控制套件內並行工作數。`set -o pipefail`、`2>&1`、`tee`、log 檔名與 `PIPESTATUS` 用來處理輸出及狀態，不改變 target 的工作範圍。以下結果均為操作預期或格式說明，當次建置仍需依實際輸出判定。
 
 <a id="first-configure"></a>
@@ -303,7 +307,7 @@ output/host/bin/mkimage -l output/images/uImage
 | `output/host/bin/mkimage -l ...` | 使用 Buildroot Host 工具列出 uImage header | 可辨識的 image type、`Data Size`、`Load Address`、`Entry Point` 等欄位 |
 
 - `stat` 的完整檔案長度與 header 的 Data Size 分別保存；Flash 分區 fit 判斷需核對完整映像長度與本地實際分區。
-- 例如 12 MiB 分區等於 `0x00C00000`／12,582,912 bytes，不能僅憑 `12M` 顯示判定是否放得下。實際 Chili 分區及開機配置在[板卡章節](board.html#uboot)核對。
+- 本範例產品 Kernel 分區為 16 MiB，即 `0x01000000`／16,777,216 bytes，不能僅憑 `12M` 顯示判定是否放得下。原廠 BSP 預設分區可能不同，需依[成套產品配置](product-uart.html)核對。
 - Flash offset、Kernel load address、entry address 與 DTB RAM address 是不同值，需逐一核對。
 - 若檔案不存在、Host 工具缺失或 header 無法辨識，保存錯誤，先核對工具／檔案來源。這兩行只讀取檔案，不修改映像，也不重新編譯 BSP。
 
@@ -313,13 +317,13 @@ output/host/bin/mkimage -l output/images/uImage
 |---|---|---|
 | Image Name | `Linux-6.6.93` | 映像內名稱；上板後另以 `uname -r` 確認實際執行版本 |
 | Image Type | ARM Linux Kernel Image (uncompressed) | header 宣告的架構、種類與壓縮欄位 |
-| Data Size | 12,571,600 bytes | payload 長度 |
-| 完整檔案長度（`stat`） | 12,571,664 bytes | 分區容量比對使用的檔案長度 |
+| Data Size | 12,587,416 bytes | 產品映像的 payload 長度範例 |
+| 完整檔案長度（`stat`） | 12,587,480 bytes | 分區容量比對使用的檔案長度 |
 | Load Address | `0x00008000` | image data 的 RAM 載入位址 |
 | Entry Point | `0x00008000` | Kernel image 的執行入口 |
 
 - 範例中完整檔案比 Data Size 多 64 bytes，符合 [U-Boot legacy image 的 header 格式](https://github.com/u-boot/u-boot/blob/master/doc/mkimage.1)。Load／entry address 與 Flash 儲存偏移分開核對。
-- 若當次本地 Kernel 分區確為 12 MiB，剩餘容量為 `12,582,912 - 12,571,664 = 11,248 bytes`（約 10.98 KiB）。這只表示檔案長度小於該容量；U-Boot 讀取範圍、映像格式與實際開機仍須確認。
+- 使用本範例的 16 MiB 產品分區時，範例剩餘容量為 `16,777,216 - 12,587,480 = 4,189,736 bytes`。U-Boot 讀取範圍、映像格式與實際開機仍須確認。
 - 增加套件或改變 initramfs 內容後，重新取得映像大小；範例數值不作為其他 build 的固定值。
 - `uncompressed` 是 header 的壓縮欄位；payload 內部格式及 initramfs 壓縮配置另行核對。
 

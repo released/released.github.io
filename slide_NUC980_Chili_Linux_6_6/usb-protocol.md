@@ -248,7 +248,7 @@ SET_MODE:   03 01 11 ff 00 00 20 80
 
 ## 4. 原廠其他 report 格式與目前 CLI 範圍
 
-以下為原廠 source 的擴充介面，供 RD 查閱；目前 `m032_rgb_usb` 沒有對應子命令。
+以下為原廠 source 的擴充介面；目前 `m032_rgb_usb` 沒有對應子命令。
 
 ### 4.1 General：Report ID 01、8 bytes
 
@@ -366,7 +366,7 @@ CLI 使用十進位數字，不接受 `0xFF` 或顏色名稱。常用值的對�
 
 <a id="protocol-source-map"></a>
 
-## 6. RD 修改與對照位置
+## 6. 原始碼與修改位置
 
 | 檔案／函式 | 負責內容 |
 |---|---|

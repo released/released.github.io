@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "nor_path": "/apb/spi@b0060000/flash@0",
+  "flash_bytes": 33554432,
+  "kernel": [2097152, 16777216],
+  "dtb": [18874368, 65536],
+  "rootfs": [18939904, 14614528],
+  "uboot_reserved_bytes": 262144,
+  "environment_offset": 524288,
+  "environment_bytes": 65536,
+  "kernel_read_ram": 32704,
+  "kernel_entry_ram": 32768,
+  "dtb_ram": 50331648,
+  "loader_entry_ram": 14680064
+}

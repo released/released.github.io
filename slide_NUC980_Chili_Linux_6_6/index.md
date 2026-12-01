@@ -6,6 +6,18 @@
 
 從 Ubuntu 虛擬機開始，建立 NUC980 Chili board 的 Buildroot 與 Linux 6.6 開發環境，再理解 USB Host 如何透過 libusb 控制 M032 RGB LED。
 
+<a id="quick-links"></a>
+
+## 下載與操作入口
+
+- **Linux host 範例**：[NUC980_Linux_USB_RGB_UART_Update](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update)，包含 libusb 程式、UART 接收服務與完整映像建置腳本。
+- **Windows UART updater**：[下載完整 ZIP（含 EXE）](https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/archive/refs/heads/main.zip)，解壓後執行 `build/NUC980AppUpdater.exe`。
+- **官方 M032 LED 範例**：[EC_M032_SPI_WS2812B_LED_Strip_V1.00](https://forum.nuvoton.com/zh/mcu-nudeveloper-ecosystem/bsp-example-code/12502)，搭配 Linux `vendor` 命令。
+- **自製 M032 LED 範例**：[M032TD2AE USB RGB firmware](https://github.com/released/M031BSP_RGBLED_SPI_PDMA_USB)，搭配 Linux `custom` 命令及 [simple_rgb_led_tool](https://github.com/released/simple_rgb_led_tool)。
+
+官方範例的 [Data Flash 配置](product-uart.html#vendor-data-flash)依 M032KI／SE／LD 容量選擇。
+各程式的執行平台與配對關係見[範例與工具](product-uart.html#firmware-examples)。
+
 <a id="board-scope"></a>
 
 ## 適用板卡與設定基準
@@ -35,15 +47,19 @@ Buildroot 的版本、Kernel 的版本與板卡 revision 分別管理。`master`
 | [2. Buildroot 與 Chili 設定](configuration.html) | 選 Linux 6.6、Chili DTS、libusb，保存設定 | Ubuntu VM |
 | [3. Kernel configure 與 BSP 編譯](build.html) | 理解首次耗時、保存 log、核對 Kernel config 與 images | Ubuntu VM |
 | [4. Chili 開機與 USB Host](board.html) | 建立 UART baseline，理解映像及 USB 枚舉的確認方式 | Chili UART／Ubuntu VM |
-| [5. libusb 與 M032 LED](libusb.html) | 理解 interface ownership、64-byte report 與 pattern 播放 | NUC980 Target |
-| [6. 產品映像、UART 更新與 RGB 控制](product-uart.html) | 完整安裝、UART4 更新、自製／官方命令與 log、RD 原始碼 | Ubuntu VM／Windows／Chili |
-| [7. USB 逐 byte 格式與 RGB 亮度](usb-protocol.html) | 64／8-byte 格式、Report ID、CRC、RGB 與亮度換算 | Linux host／RD 協定整合 |
+| [5. libusb 與 M032 LED](libusb.html) | 理解 USB 資源接管、兩種協定與現有程式能力 | Linux host／Chili |
+| [6. 產品映像、UART 更新與 RGB 控制](product-uart.html) | 完整安裝、UART4 更新、自製／官方命令與 log、Linux 原始碼 | Ubuntu VM／Windows／Chili |
+| [7. USB 逐 byte 格式與 RGB 亮度](usb-protocol.html) | 64／8-byte 格式、Report ID、CRC、RGB 與亮度換算 | Linux host／協定整合 |
 
 RGB 操作可直接閱讀[自製命令與 log](product-uart.html#rgb-command-list)、
-[官方模式與封包](product-uart.html#vendor-command-list)及[RD Linux 原始碼](product-uart.html#linux-rd-source)。
+[官方模式與封包](product-uart.html#vendor-command-list)及[Linux 端原始碼](product-uart.html#linux-source)。
 每個 byte 的定義及色彩縮放見 [USB 協定參考](usb-protocol.html)。
 
-後兩章說明板卡確認方法與整合契約。Flash 寫入參數需由實際板卡、映像大小、U-Boot environment 與備份共同確認；本文不提供可套用所有版本的燒錄位址。
+從空白 Flash 開始時，先完成第 1～3 章的 BSP／toolchain 準備，再依第 6 章產生及安裝完整產品映像。
+第 4 章提供 UART、開機與 USB 查詢方法；已有可開機產品映像時，可直接用第 6 章驗證控制命令。
+
+本範例的產品 Kernel 分區為 **16 MiB**，位址由 `board/chili/layout.json` 定義。
+映像、environment、DTB 與 Flash 配置需成套使用；其他板卡或原廠預設配置另行核對。
 
 <a id="roles"></a>
 
@@ -61,7 +77,8 @@ flowchart TD
 ```
 
 - Ubuntu VM 負責建置，在 x86_64 上產生 ARM 程式。
-- NUC980 執行 Linux，依 pattern duration 送出 LED frame。
+- NUC980 執行 libusb 控制程式，傳送靜態色、亮度與內建效果參數。
+- M032 持續產生選定效果；檔案逐幀播放的現有入口及範圍見 [libusb 章節](libusb.html#playback)。
 - M032 負責微秒等級的 LED 訊號時序。
 - Windows PC tool 與 NUC980 是不同 USB host 使用情境；同一個 M032 USB device port 每次連接一個 host。
 

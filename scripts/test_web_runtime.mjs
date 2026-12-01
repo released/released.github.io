@@ -170,6 +170,21 @@ try {
    assert.ok(state.images===0||state.lazy===state.images-1,'lazy image hints '+path);
     if(guidesOnly || topicOnly)await verifyGuidePage(path);
     if(topicOnly) {
+     if(topicOnly==='slide_NUC980_Chili_Linux_6_6') {
+      const displayed=await evaluate('document.getElementById("content").innerText');
+      assert.ok(!/\bRD\b/.test(displayed),'Neutral visible audience wording '+path);
+      assert.ok(!/12\s*MiB\s*(?:Kernel\s*)?(?:分區|partition|layout)/i.test(displayed),'Only current partition instructions '+path);
+      if(page.html===topicOnly+'/index.html'||page.html===topicOnly+'/product-uart.html') {
+       const links=await evaluate('[...document.querySelectorAll("#content a[href]")].map(a=>a.href)');
+       for(const url of ['https://github.com/released/NUC980_Linux_USB_RGB_UART_Update','https://forum.nuvoton.com/zh/mcu-nudeveloper-ecosystem/bsp-example-code/12502','https://github.com/released/M031BSP_RGBLED_SPI_PDMA_USB','https://github.com/released/simple_rgb_led_tool'])
+        assert.ok(links.includes(url),'Rendered example/tool link '+path+' '+url);
+       state.exampleLinks=links.filter(url=>/github\.com\/released\/|forum\.nuvoton\.com/.test(url));
+      }
+      if(page.html===topicOnly+'/board.html'||page.html===topicOnly+'/libusb.html') {
+       const {data}=await call('Page.captureScreenshot',{format:'png'});
+       await writeFile(join(out,page.html.endsWith('/board.html')?'topic-board.png':'topic-libusb.png'),Buffer.from(data,'base64'));
+      }
+     }
      const missing=await evaluate('[...document.querySelectorAll("#content a[href^=\\"#\\"]")].map(a=>decodeURIComponent(a.hash.slice(1))).filter(id=>id&&!document.getElementById(id))');
      assert.deepEqual(missing,[],'Actual local anchor targets '+path);
      assert.equal(await evaluate('document.querySelectorAll(".guide-chapters [aria-current=page]").length'),1,'Current chapter '+path);
@@ -197,6 +212,14 @@ try {
        await writeFile(join(out,'topic-product-'+name+'.png'),Buffer.from(data,'base64'));
       }
       state.commandImages=images;
+      const macros=await evaluate('[...document.querySelectorAll("pre code")].map(n=>n.textContent).find(t=>t.includes("DATA_FLASH_BASE"))');
+      assert.ok(macros && /^#define\s+DATA_FLASH_BASE\s+0x1F800/m.test(macros),'Rendered SE Data Flash macro');
+      assert.equal(macros.split('\n').filter(line=>/^#define\s+DATA_FLASH_BASE/.test(line)).length,1,'One rendered active Data Flash selection');
+      for(const [anchor,name] of [['firmware-examples','resources'],['flash-partition-tutorial','partitions'],['vendor-data-flash','data-flash']]) {
+       await evaluate('document.getElementById('+JSON.stringify(anchor)+').scrollIntoView({block:"start"})');await pause(150);
+       const {data}=await call('Page.captureScreenshot',{format:'png'});
+       await writeFile(join(out,'topic-'+name+'-desktop.png'),Buffer.from(data,'base64'));
+      }
      }
      if(topicOnly==='slide_NUC980_Chili_Linux_6_6' && page.html===topicOnly+'/usb-protocol.html') {
       for(const anchor of ['custom-frame','custom-payloads','custom-example','vendor-format','vendor-stripe','vendor-mode','vendor-extensions','rgb-brightness','protocol-source-map'])
@@ -225,6 +248,11 @@ try {
     await writeFile(join(out,'topic-protocol-narrow.png'),Buffer.from(data,'base64'));
    }
    if(topicOnly==='slide_NUC980_Chili_Linux_6_6' && page.html===topicOnly+'/product-uart.html') {
+    for(const [anchor,name] of [['flash-partition-tutorial','partitions'],['vendor-data-flash','data-flash']]) {
+     await evaluate('document.getElementById('+JSON.stringify(anchor)+').scrollIntoView({block:"start"})');await pause(150);
+     const {data}=await call('Page.captureScreenshot',{format:'png'});
+     await writeFile(join(out,'topic-'+name+'-narrow.png'),Buffer.from(data,'base64'));
+    }
     await evaluate('document.getElementById("rgb-flow-log").scrollIntoView({block:"start"})');await pause(150);
     const {data}=await call('Page.captureScreenshot',{format:'png'});
     await writeFile(join(out,'topic-product-narrow.png'),Buffer.from(data,'base64'));
