@@ -38,6 +38,7 @@ for(const topic of topics) {
 // Discover new entry-owned pages explicitly; topic declarations remain authoritative.
 async function walk(folder) {
  for(const item of await readdir(folder,{withFileTypes:true})) {
+    if(item.name==='internal' && folder.split(/[\\/]/).at(-1)==='docs')continue;
   if(['.git','node_modules','output','scripts','tests','data',...topics].includes(item.name))continue;
   const path=join(folder,item.name);
   if(item.isDirectory()){await walk(path);continue;}

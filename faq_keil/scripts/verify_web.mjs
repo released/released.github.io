@@ -13,6 +13,7 @@ const exists=async p=>{try{return (await stat(p)).isFile();}catch{return false;}
 const shells=[];
 async function walk(dir) {
   for(const item of await readdir(dir,{withFileTypes:true})) {
+    if(item.name==='internal' && dir.split(/[\\/]/).at(-1)==='docs')continue;
     if(['.git','output','node_modules','tests','scripts','data'].includes(item.name))continue;
     const path=join(dir,item.name);
     if(item.isDirectory())await walk(path);

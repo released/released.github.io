@@ -1,0 +1,16 @@
+[繁體中文](README.md) | [English](README.en.md)
+
+# RA6 Bootloader
+
+[Web guide](https://released.github.io/slide_boot_loader_for_RA6/?lang=en)
+
+EVM: EK-RA6M3 v1. MCU: R7FA6M3AH3CFC.
+
+- [ISP architecture and Boot/App handoff](https://released.github.io/slide_boot_loader_for_RA6/architecture.html?lang=en)
+- [Packet-format index](https://released.github.io/slide_boot_loader_for_RA6/protocols.html?lang=en)
+- [Projects and EVM wiring](https://released.github.io/slide_boot_loader_for_RA6/examples.html?lang=en)
+- [Experiments and confirmation scope](https://released.github.io/slide_boot_loader_for_RA6/experiments.html?lang=en)
+- [Chinese PDF](RA6_BOOTLOADER_zh-Hant.pdf) / [English PDF](RA6_BOOTLOADER_en.pdf)
+
+UART, I2C and Xmodem each have Transfer/Boot/App project documentation. Shared wire definitions link to RL78; Tool operation links to the ISP Tool guide.
+No physical transfer/update reports are available for this RA6M3 project set. Project scope, software checks and board acceptance are separate.

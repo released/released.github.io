@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "evm": "EK-RA6M3 v1",
+  "mcu": "R7FA6M3AH3CFC",
+  "interfaces": [
+    {"id": "i2c", "name": "I2C", "board_validated": false, "updates": [], "transfer": null},
+    {"id": "uart", "name": "UART", "board_validated": false, "updates": [], "transfer": null},
+    {"id": "xmodem", "name": "Xmodem", "board_validated": false, "updates": [], "transfer": null}
+  ]
+}

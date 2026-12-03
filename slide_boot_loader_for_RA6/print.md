@@ -1,0 +1,952 @@
+<a id="article_top"></a>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="index__article_top"></a>
+
+# RA6 Bootloader
+
+- [使用的 EVM 與範圍](#index__ra6-evm)
+- [依閱讀目的進入](#index__reader-tasks)
+- [依介面選擇](#index__boot-interfaces)
+
+<a id="index__ra6-evm"></a>
+
+## 使用的 EVM 與範圍
+
+使用的 EVM：**Renesas EK-RA6M3 v1**。MCU：**R7FA6M3AH3CFC，LQFP176**。
+
+- RA6M3 Device 範例使用 e² studio 與 FSP 6.7.0。
+- UART、I2C、Xmodem 各有獨立 Transfer／Boot／App 工程。
+- [EVM 接線、電壓與短路帽](#serial-device__ra6m3-evm-wiring)。
+- [工程、實板驗證與量測範圍](#experiments__experiment-scope)。
+
+<a id="index__reader-tasks"></a>
+
+## 依閱讀目的進入
+
+| 閱讀目的 | 直接入口 |
+| --- | --- |
+| 只了解 ISP 流程 | [架構與 Boot／App 交接](#architecture__article_top) |
+| 只查 command packet 格式 | [ISP 封包格式](#protocols__article_top) |
+| 操作 ISP Tool | [Tool 操作入口](#tool-guides__article_top) |
+| 移植到自己的工程 | [移植起步與 Flash](#porting__porting-start) |
+| 找 MCU、介面與角色範例 | [RA6M3 工程索引](#examples__article_top) |
+| 查 pin assignment | [EK-RA6M3 接線](#serial-device__ra6m3-evm-wiring) |
+| 查更新耗時與來源報告 | [各介面實驗資料](#experiments__article_top) |
+
+<a id="index__boot-interfaces"></a>
+
+## 依介面選擇
+
+| 介面 | 範例範圍 | 直接入口 |
+| --- | --- | --- |
+| CAN | 此套 RA6M3 工程未提供 | [範圍與共用協定](#can-device__article_top) |
+| CAN FD | 此套 RA6M3 工程未提供 | [範圍與共用協定](#can-fd-device__article_top) |
+| I2C | Transfer／Boot／App | [工程、流程與格式](#i2c-device__article_top) |
+| UART | Transfer／Boot／App | [工程、流程與格式](#uart-device__article_top) |
+| Xmodem | Transfer／Boot／App | [工程、流程與格式](#xmodem-device__article_top) |
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="architecture__article_top"></a>
+
+# Bootloader 整體架構
+
+- [Boot、App 與 Host 的責任](#architecture__boot-architecture)
+- [啟動、更新與交接](#architecture__boot-app-handoff)
+- [平台差異](#architecture__platform-differences)
+- [接收 raw data、驗證與燒錄](#architecture__ra6m3-update-flow)
+
+<a id="architecture__boot-architecture"></a>
+
+## Boot、App 與 Host 的責任
+
+[共用責任分工與生命週期](../slide_boot_loader_for_RL78/architecture.html#boot-architecture)由 RL78 指南維護。PC Tool、MCU Host Bridge、Device Boot 與 App 的責任沿用相同分層。
+
+- Boot 驗證映像，提供受保護的更新入口與 Flash backend。
+- App 執行功能，處理 INFO／metadata readback，並以 ENTER 返回 Boot。
+- Transfer 使用獨立 programmer 映像，診斷路徑不連結 Flash erase／program。
+- RA6M3 使用 Cortex-M 的 VTOR／MSP／Thumb entry。固定值見 [A3V1 參考](#reference__article_top)。
+
+<a id="architecture__boot-app-handoff"></a>
+
+## 啟動、更新與交接
+
+RAM 交接區為 `0x2007FFE0–0x2007FFFF`，排除於 stack／data 配置。
+
+- ENTER cookie 檢查簽章、反碼與 software-reset source，並只消費一次。
+- 冷啟動或外部重置不信任舊 RAM request。
+- Boot 驗證 Metadata、完整向量與整份映像 CRC，再停止周邊與 IRQ 並進入 App。
+- App 驗證 Boot 所提供的 entry marker。直接跳到 App `main()` 不符合此交接契約。
+- 已透過 ENTER 停留 Boot 時，有效且未開始寫入的 App 在 30 秒無活動後可恢復。寫入後保留更新／復原狀態。
+
+
+<div class="flow-start"></div>
+
+### RA6M3 Boot startup and App handoff
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 Boot startup and App handoff
+    accDescr: Boot consumes a software-reset request once, checks the installed image, stays in Boot for ENTER or invalid images, and otherwise starts the App through its Cortex-M vector table.
+A[FSP startup and hardware_init] --> B[Consume reset source and one-shot cookie]
+    B --> C{Metadata, vectors and whole-image CRC valid?}
+    C -->|No| E[Initialize resident Boot and data link]
+    C -->|Yes| D{ENTER request?}
+    D -->|Yes| E
+    D -->|No| F[Stop peripherals, NVIC and SysTick]
+    F --> G[Set App marker, VTOR and MSP]
+    G --> H[Branch to Thumb reset entry]
+    E --> I[Foreground IspProjectPoll]
+```
+
+<a id="architecture__platform-differences"></a>
+
+## 平台差異
+
+| 項目 | RL78／RH850 對照 | RA6M3 |
+| --- | --- | --- |
+| 通訊封包 | [共用格式來源](#protocols__article_top) | 沿用相同命令與 CRC 契約 |
+| Flash driver | 各型號 FSL／RFD／RFSP／FCL | FSP Flash HP<br>128-byte program／32-KiB App erase |
+| IRQ | RL78 dispatcher／RH850 R8V1 | A3V1、112 vectors、VTOR／MSP |
+| App 起點與保護 | 依平台配置 | 64-KiB Boot<br>尾端 32 KiB 保留 |
+| IDE 與周邊 | CS+／各系列周邊 | e² studio／FSP<br>SCI8 data、SCI7 Log、IIC2 |
+
+<a id="architecture__ra6m3-update-flow"></a>
+
+## 接收 raw data、驗證與燒錄
+
+相同的 wire commands 經各介面的前景 parser 進入 Device engine。寫入前先完整驗證 Metadata，結尾再核對整份映像。Flash 與 cookie 的平台保護仍由 RA6M3 adapters 負責。
+
+<div class="flow-start"></div>
+
+### RA6M3 receive, validate and program
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 receive, validate and program
+    accDescr: Complete requests pass frame CRC and metadata policy before programming. The first write in each block erases it, four-byte input is accumulated into 128-byte pages, and reset requires full-image validation and a complete physical reply.
+A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
+    B -->|No| X[Reject request, preserve confirmed state]
+    B -->|Yes| C[Stage and validate all metadata]
+    C --> D{START policy and geometry match?}
+    D -->|No| X
+    D -->|Yes| E[First WRITE in block erases 32 KiB]
+    E --> F[Accumulate ordered input into 128-byte pages]
+    F --> G{END or EOT, full image valid?}
+    G -->|No| X
+    G -->|Yes| H[Send complete reply]
+    H --> I{Physical completion confirmed?}
+    I -->|No| Y[Cancel pending reset, retain unknown result]
+    I -->|Yes| J[Software reset, Boot validates and starts App]
+```
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="protocols__article_top"></a>
+
+# ISP 封包格式入口
+
+- [通訊層與映像格式](#protocols__packet-layers)
+- [依介面查格式](#protocols__device-wire-formats)
+
+<a id="protocols__packet-layers"></a>
+
+## 通訊層與映像格式
+
+- PC ↔ Host Bridge 使用 Host Link v2。Bridge command number 與 Device command number 分屬不同層。
+- Device UART／I2C／Xmodem control 使用既有 framed ISP。
+- Xmodem data 使用 XMODEM-CRC128。
+- App BIN 使用 Metadata format 6、UPD1 policy 與完整映像 CRC32。RA6M3 的 IRQ ABI 為 A3V1。
+
+[共用 frame、command、INFO 與 Status](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-5)。
+
+<a id="protocols__device-wire-formats"></a>
+
+## 依介面查格式
+
+| 介面 | 完整格式的固定來源 | RA6M3 實作 |
+| --- | --- | --- |
+| CAN | [CAN control／raw data](../slide_boot_loader_for_RL78/reference.html#guide-reference-10) | 此套工程未提供 |
+| CAN FD | [FD+BRS 與 raw blocks](../slide_boot_loader_for_RL78/can-fd-device.html) | 此套工程未提供 |
+| I2C | [STOP／reply window](../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol) | [IIC2 adapter](#i2c-device__article_top) |
+| UART | [Framed ISP](../slide_boot_loader_for_RL78/uart-device.html#uart-protocol) | [SCI8 adapter](#uart-device__article_top) |
+| Xmodem | [CRC128／EOT／ACK](../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol) | [串流與 page writer](#xmodem-device__article_top) |
+
+完整 byte offset、endianness、命令 payload 與 CRC 覆蓋範圍保留在上述來源，平台頁不另定一份封包格式。
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="examples__article_top"></a>
+
+# MCU 範例與接線索引
+
+- [依 EVM 與介面選擇](#examples__device-upgrade-paths)
+- [Transfer、Boot 與 App](#examples__example-roles)
+- [獨立工程名稱](#examples__project-catalog)
+
+<a id="examples__device-upgrade-paths"></a>
+
+## 依 EVM 與介面選擇
+
+使用的 EVM 為 **EK-RA6M3 v1／R7FA6M3AH3CFC**。
+
+| 介面 | 配置與機制 | 接線 | 實板紀錄 |
+| --- | --- | --- | --- |
+| I2C | [IIC2](#i2c-device__upgrade-ra6m3-i2c) | [接點表](#serial-device__ra6m3-evm-wiring) | [I2C](#experiments__ra6m3-i2c-update-measurements) |
+| UART | [SCI8](#uart-device__upgrade-ra6m3-uart) | [接點表](#serial-device__ra6m3-evm-wiring) | [UART](#experiments__ra6m3-uart-update-measurements) |
+| Xmodem | [CRC128](#xmodem-device__upgrade-ra6m3-xmodem) | [接點表](#serial-device__ra6m3-evm-wiring) | [Xmodem](#experiments__ra6m3-xmodem-update-measurements) |
+
+工程名稱是角色與配對識別。可取得的下載資源以正式發布入口為準，此處不推測尚未提供的 GitHub repository 網址。
+
+<a id="examples__example-roles"></a>
+
+## Transfer、Boot 與 App
+
+| 角色 | 安裝／輸入 | 責任 |
+| --- | --- | --- |
+| Transfer | 自己的 ELF／HEX | PING／ECHO／counter<br>不需要 App BIN，不擦寫 Flash |
+| Boot | 配對 Boot 的 ELF／HEX | 常駐更新、映像驗證、Flash backend |
+| App | 配對 `_update.bin` | App 功能、INFO／readback、ENTER |
+
+UART_printf 為 Log／timer／LED 起點。各 ISP 工程獨立擁有來源、FSP 設定與建置工具。
+
+<a id="examples__project-catalog"></a>
+
+## 獨立工程名稱
+
+### I2C
+
+- Transfer：`Sample_Project_RA6M3_I2C_Slave_Transfer`
+- Boot：`Sample_Project_RA6M3_ISP_Boot_loader_I2C`
+- App：`Sample_Project_RA6M3_ISP_Boot_loader_I2C_app`
+
+### UART
+
+- Transfer：`Sample_Project_RA6M3_UART_Transfer`
+- Boot：`Sample_Project_RA6M3_ISP_Boot_loader_UART`
+- App：`Sample_Project_RA6M3_ISP_Boot_loader_UART_app`
+
+### Xmodem
+
+- Transfer：`Sample_Project_RA6M3_Xmodem_Transfer`
+- Boot：`Sample_Project_RA6M3_ISP_Boot_loader_Xmodem`
+- App：`Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app`
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="can-device__article_top"></a>
+
+# CAN 範圍與共用協定
+
+- [RA6M3 範例範圍](#can-device__interface-scope)
+
+<a id="can-device__interface-scope"></a>
+
+## RA6M3 範例範圍
+
+此套 RA6M3 工程目前提供 I2C、UART、Xmodem 的 Transfer／Boot／App，未提供 CAN 範例。此狀態描述工程範圍，不推定其他 RA MCU 或 EVM 的硬體能力。
+
+- [共用 CAN 工程與格式](../slide_boot_loader_for_RL78/can-device.html)。
+- [RH850 CAN 對照](../slide_boot_loader_for_RH850/can-device.html)。
+- [RA6M3 可用工程索引](#examples__article_top)。
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="can-fd-device__article_top"></a>
+
+# CAN FD 範圍與共用協定
+
+- [RA6M3 範例範圍](#can-fd-device__interface-scope)
+
+<a id="can-fd-device__interface-scope"></a>
+
+## RA6M3 範例範圍
+
+此套 RA6M3 工程目前提供 I2C、UART、Xmodem 的 Transfer／Boot／App，未提供 CAN FD 範例。此狀態描述工程範圍，不推定其他 RA MCU 或 EVM 的硬體能力。
+
+- [共用 CAN FD 工程與格式](../slide_boot_loader_for_RL78/can-fd-device.html)。
+- [RH850 CAN FD 對照](../slide_boot_loader_for_RH850/can-fd-device.html)。
+- [RA6M3 可用工程索引](#examples__article_top)。
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="i2c-device__article_top"></a>
+
+# I2C Bootloader 與協定格式
+
+- [工程與接線](#i2c-device__upgrade-ra6m3-i2c)
+- [通訊設定](#i2c-device__i2c-settings)
+- [Boot 收包與回覆機制](#i2c-device__i2c-boot-flow)
+- [Protocol Format](#i2c-device__i2c-protocol)
+- [異常、完成與程式對照](#i2c-device__i2c-completion)
+
+<a id="i2c-device__upgrade-ra6m3-i2c"></a>
+
+## 工程與接線
+
+| EVM／MCU | 介面 | 工程 | 接線 | 實驗紀錄 |
+| --- | --- | --- | --- | --- |
+| EK-RA6M3 v1<br>R7FA6M3AH3CFC | IIC2 | [Transfer／Boot／App](#examples__project-catalog) | [EVM 接點](#serial-device__ra6m3-evm-wiring) | [I2C](#experiments__ra6m3-i2c-update-measurements) |
+
+<a id="i2c-device__i2c-settings"></a>
+
+## 通訊設定
+
+預設為 100 kHz，7-bit address `0x20`。這是範例設定。修改時同步 `configuration.xml`、`isp_project_config.h` 與配對映像，再核對 live INFO／metadata。
+
+[IDE 與建置](#serial-device__guide-serial-device-2) · [Tool 操作](#tool-guides__tool-links)。
+
+<a id="i2c-device__i2c-boot-flow"></a>
+
+## Boot 收包與回覆機制
+
+- STOP 邊界形成完整 request candidate，額外尾隨 bytes 使該 request 被拒絕。
+- 回覆視窗沿用 111 bytes。Driver 額外預留兩個 FF look-ahead bytes，維持 FSP prefetch 計數邊界。
+- ISR wrapper 先擷取 NACK／STOP，再交由 FSP 清旗標。
+- 只有完整讀取 111 bytes、master NACK 與 STOP 一致時，才確認實體回覆完成。
+- 預載、短讀、restart、未讀與逾時不觸發 pending reset。
+
+
+<div class="flow-start"></div>
+
+### RA6M3 IIC2 STOP and reply completion
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 IIC2 STOP and reply completion
+    accDescr: IIC2 latches a STOP-delimited request for foreground decoding. Driver preload is not completion; only a full 111-byte read with master NACK and STOP permits a pending reset.
+A[IIC2 RX events] --> B[Latch complete STOP candidate]
+    B --> C[Foreground frame validation and dispatch]
+    C --> D[Snapshot encoded reply]
+    D --> E[Driver preload with two FF look-ahead bytes]
+    E --> F{111 wire bytes, master NACK and STOP?}
+    F -->|Yes| G[Confirm reply completion]
+    F -->|No| H[Short or abandoned reply cancels pending reset]
+```
+
+[完整 Flash 更新流程](#architecture__ra6m3-update-flow) · [App ENTER 流程](#app-development__app-enter-boot)。
+
+<a id="i2c-device__i2c-protocol"></a>
+
+## Protocol Format
+
+完整格式使用 [RL78 共用來源](../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol)。RA6M3 不改 command number、payload 定義與既有 CRC 契約。
+
+[Status 與錯誤定義](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes)。
+
+<a id="i2c-device__i2c-completion"></a>
+
+## 異常、完成與程式對照
+
+END／EOT 成功後，Tool 仍須確認 APP_READY 與 256-byte installed metadata。取消或未知結果不自動重做擦除／END／RUN。
+
+- `src/custom_func.c`：前景 dispatch、timer flags、LED／Log。
+- `ra6m3_isp_runtime.c`：角色、framing、pending action。
+- `ra6m3_i2c.c`／`ra6m3_uart.c`：資料 bus adapter。
+- `ra6m3_image.c`／`ra6m3_flash.c`：映像與 Boot Flash backend。
+- Boot 預設靜默。App／Transfer 的 SCI7 Log 與資料介面獨立。
+
+[結果與報告](#tool-guides__tool-links)。
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="uart-device__article_top"></a>
+
+# UART Bootloader 與協定格式
+
+- [工程與接線](#uart-device__upgrade-ra6m3-uart)
+- [通訊設定](#uart-device__uart-settings)
+- [Boot 收包與回覆機制](#uart-device__uart-boot-flow)
+- [Protocol Format](#uart-device__uart-protocol)
+- [異常、完成與程式對照](#uart-device__uart-completion)
+
+<a id="uart-device__upgrade-ra6m3-uart"></a>
+
+## 工程與接線
+
+| EVM／MCU | 介面 | 工程 | 接線 | 實驗紀錄 |
+| --- | --- | --- | --- | --- |
+| EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer／Boot／App](#examples__project-catalog) | [EVM 接點](#serial-device__ra6m3-evm-wiring) | [UART](#experiments__ra6m3-uart-update-measurements) |
+
+<a id="uart-device__uart-settings"></a>
+
+## 通訊設定
+
+預設為 115200 baud，8-N-1。這是範例設定。修改時同步 `configuration.xml`、`isp_project_config.h` 與配對映像，再核對 live INFO／metadata。
+
+[IDE 與建置](#serial-device__guide-serial-device-2) · [Tool 操作](#tool-guides__tool-links)。
+
+<a id="uart-device__uart-boot-flow"></a>
+
+## Boot 收包與回覆機制
+
+- RX ISR 僅寫入 bounded ring，queue 滿時丟棄新 byte 並記錄 drop。
+- 前景處理 framing／CRC／command 與回覆。
+- TX_DATA_EMPTY 不代表資料已送完，pending action 等待 TX_COMPLETE。
+- TX 使用有限 deadline 與失敗鎖定，無自動重送 Flash 指令。
+- App／Transfer 可提供唯讀 UART diagnostics，區分 Device lifetime 與 Bridge delta。
+
+
+<div class="flow-start"></div>
+
+### RA6M3 SCI8 framed ISP
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 SCI8 framed ISP
+    accDescr: RX interrupts enqueue bounded binary data. Foreground validates complete frames and CRC, dispatches commands and confirms TX_COMPLETE before consuming a pending reset. Overflow and failed TX remain observable.
+A[SCI8 RX IRQ] --> B[Bounded RX ring]
+    B --> C[Foreground complete-frame CRC check]
+    C --> D{Request valid?}
+    D -->|No| E[Reject or record RX error]
+    D -->|Yes| F[Dispatch and encode reply]
+    F --> G{Physical TX_COMPLETE?}
+    G -->|Yes| H[Release pending action]
+    G -->|Failure or deadline| I[Latch TX failure, cancel pending reset]
+```
+
+[完整 Flash 更新流程](#architecture__ra6m3-update-flow) · [App ENTER 流程](#app-development__app-enter-boot)。
+
+<a id="uart-device__uart-protocol"></a>
+
+## Protocol Format
+
+完整格式使用 [RL78 共用來源](../slide_boot_loader_for_RL78/uart-device.html#uart-protocol)。RA6M3 不改 command number、payload 定義與既有 CRC 契約。
+
+[Status 與錯誤定義](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes)。
+
+<a id="uart-device__uart-completion"></a>
+
+## 異常、完成與程式對照
+
+END／EOT 成功後，Tool 仍須確認 APP_READY 與 256-byte installed metadata。取消或未知結果不自動重做擦除／END／RUN。
+
+- `src/custom_func.c`：前景 dispatch、timer flags、LED／Log。
+- `ra6m3_isp_runtime.c`：角色、framing、pending action。
+- `ra6m3_i2c.c`／`ra6m3_uart.c`：資料 bus adapter。
+- `ra6m3_image.c`／`ra6m3_flash.c`：映像與 Boot Flash backend。
+- Boot 預設靜默。App／Transfer 的 SCI7 Log 與資料介面獨立。
+
+[結果與報告](#tool-guides__tool-links)。
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="xmodem-device__article_top"></a>
+
+# Xmodem Bootloader 與協定格式
+
+- [工程與接線](#xmodem-device__upgrade-ra6m3-xmodem)
+- [通訊設定](#xmodem-device__xmodem-settings)
+- [Boot 收包與回覆機制](#xmodem-device__xmodem-boot-flow)
+- [Protocol Format](#xmodem-device__xmodem-protocol)
+- [異常、完成與程式對照](#xmodem-device__xmodem-completion)
+
+<a id="xmodem-device__upgrade-ra6m3-xmodem"></a>
+
+## 工程與接線
+
+| EVM／MCU | 介面 | 工程 | 接線 | 實驗紀錄 |
+| --- | --- | --- | --- | --- |
+| EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer／Boot／App](#examples__project-catalog) | [EVM 接點](#serial-device__ra6m3-evm-wiring) | [Xmodem](#experiments__ra6m3-xmodem-update-measurements) |
+
+<a id="xmodem-device__xmodem-settings"></a>
+
+## 通訊設定
+
+預設為 115200 baud，8-N-1，XMODEM-CRC128。這是範例設定。修改時同步 `configuration.xml`、`isp_project_config.h` 與配對映像，再核對 live INFO／metadata。
+
+[IDE 與建置](#serial-device__guide-serial-device-2) · [Tool 操作](#tool-guides__tool-links)。
+
+<a id="xmodem-device__xmodem-boot-flow"></a>
+
+## Boot 收包與回覆機制
+
+- Control 保留 framed ISP。Data 使用現有 128-byte Xmodem blocks、CRC16 與 EOT／ACK。
+- Boot 將有效資料交給 128-byte Flash page adapter，END／EOT 仍驗證整份 App CRC32。
+- App／Transfer 的 command `0x24` 使用 RAM sink，不擦寫 Flash。
+- Control-TX 失敗會清除 streaming 與 pending reset，避免遺留重置動作。
+
+
+<div class="flow-start"></div>
+
+### RA6M3 XMODEM-CRC128 data path
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 XMODEM-CRC128 data path
+    accDescr: Framed control starts a CRC128 stream. Valid blocks feed the Boot page writer or the App/Transfer RAM sink; invalid or duplicate blocks follow existing CRC128 rules. A failed control TX clears streaming and pending reset.
+A[Framed control selects stream] --> B[Receive CRC128 block]
+    B --> C{Block CRC and sequence valid?}
+    C -->|No| D[Reject according to CRC128 rules]
+    C -->|Yes| E{Role}
+    E -->|Boot| F[Ordered page writer and Flash]
+    E -->|App or Transfer| G[RAM diagnostic sink]
+    F --> H[ACK or final EOT validation]
+    G --> H
+    H --> I{Control TX complete?}
+    I -->|No| J[Clear streaming and pending reset]
+    I -->|Yes| K[Continue or complete stream]
+```
+
+[完整 Flash 更新流程](#architecture__ra6m3-update-flow) · [App ENTER 流程](#app-development__app-enter-boot)。
+
+<a id="xmodem-device__xmodem-protocol"></a>
+
+## Protocol Format
+
+完整格式使用 [RL78 共用來源](../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol)。RA6M3 不改 command number、payload 定義與既有 CRC 契約。
+
+[Status 與錯誤定義](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes)。
+
+<a id="xmodem-device__xmodem-completion"></a>
+
+## 異常、完成與程式對照
+
+END／EOT 成功後，Tool 仍須確認 APP_READY 與 256-byte installed metadata。取消或未知結果不自動重做擦除／END／RUN。
+
+- `src/custom_func.c`：前景 dispatch、timer flags、LED／Log。
+- `ra6m3_isp_runtime.c`：角色、framing、pending action。
+- `ra6m3_i2c.c`／`ra6m3_uart.c`：資料 bus adapter。
+- `ra6m3_image.c`／`ra6m3_flash.c`：映像與 Boot Flash backend。
+- Boot 預設靜默。App／Transfer 的 SCI7 Log 與資料介面獨立。
+
+[結果與報告](#tool-guides__tool-links)。
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="app-development__article_top"></a>
+
+# App Metadata 與 IRQ
+
+- [App 設定與產物](#app-development__app-settings)
+- [新增 IRQ 與向量驗證](#app-development__app-vectors)
+- [App 命令與返回 Boot](#app-development__app-enter-boot)
+
+<a id="app-development__app-settings"></a>
+
+## App 設定與產物
+
+- 在所選 App 的 `app_image_config.h` 編輯版本與更新政策。
+- `isp_project_config.h` 與 FSP 設定共同決定資料介面，須與配對 Boot 一致。
+- `package_image.ps1` 為 IDE 建置 hook，從真實 ELF 產生 Metadata、完整 CRC 與更新 BIN。
+- App HEX／BIN 僅涵蓋 App 區域。App-only 建置不修改配對 Boot。
+- [逐 byte 欄位與位址換算](#reference__ra6m3-metadata)。
+
+<a id="app-development__app-vectors"></a>
+
+## 新增 IRQ 與向量驗證
+
+1. 在 App `configuration.xml` 設定 FSP 周邊與 IRQ callback。
+2. Generate Project Content 後檢查 `ra_gen/vector_data.*` 與 `hal_data.*`。
+3. 保留 112-entry A3V1 table 與 512-byte alignment。
+4. 建置後檢查 entry prefix、descriptor 與全部 vectors。
+
+有效 handler 必須為 App 程式區內的 Thumb address，不能指向 Metadata、RAM、FF gap 或 CRC trailer。未使用的 ICU entries 為零。Boot 執行 Code Flash PE 時使用自己的 RAM IRQ closure。
+
+<a id="app-development__app-enter-boot"></a>
+
+## App 命令與返回 Boot
+
+INFO／metadata readback 回傳目前安裝映像。ENTER 的重置動作只在完整實體回覆成功後執行。回覆失敗、逾時或被放棄時，取消 pending reset。
+
+App 也保留 PING／ECHO／counters。Xmodem App 的診斷串流使用 RAM sink，不寫入 Flash。下圖集中於 INFO 與 ENTER 交接路徑。
+
+完整命令與 Status 見 [共用協定來源](#protocols__article_top)。
+
+
+<div class="flow-start"></div>
+
+### RA6M3 App ENTER and one-shot Boot request
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 App ENTER and one-shot Boot request
+    accDescr: The App verifies its Boot-supplied entry marker and image, serves read-only commands, and resets into resident Boot only after completing the ENTER acknowledgement. Abandoned replies cancel the pending reset.
+A[Boot-supplied marker and App reset entry] --> B[Check marker and installed image]
+    B --> C[Initialize data link and foreground loop]
+    C --> D{CRC-valid command}
+    D -->|INFO or readback| E[Return live state and metadata]
+    D -->|ENTER| F[Prepare acknowledgement]
+    F --> G{Complete physical reply confirmed?}
+    G -->|No| H[Cancel pending reset]
+    G -->|Yes| I[Write one-shot ENTER cookie]
+    I --> J[Software reset, Boot waits for update]
+```
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="serial-device__article_top"></a>
+
+# 串列工程、EVM 與接線
+
+- [EK-RA6M3 接線速查](#serial-device__ra6m3-evm-wiring)
+- [J-Link、J15 與 J16](#serial-device__ra6m3-debug-boot)
+- [配置與資料來源](#serial-device__guide-serial-device-1)
+- [e² studio 建置與產物](#serial-device__guide-serial-device-2)
+
+<a id="serial-device__ra6m3-evm-wiring"></a>
+
+## EK-RA6M3 接線速查
+
+EVM：**EK-RA6M3 v1**。MCU：**R7FA6M3AH3CFC，LQFP176**。資料線接 MCU Host Bridge，SCI7 Log 另接 USB-UART。
+
+| 用途 | MCU 訊號 | EVM 接點 |
+| --- | --- | --- |
+| UART／Xmodem TX | SCI8／P105 | PMOD2 J25-2 |
+| UART／Xmodem RX | SCI8／P104 | PMOD2 J25-3 |
+| I2C SCL | IIC2／P512 | J24-10 |
+| I2C SDA | IIC2／P511 | J24-9 |
+| Log TX | SCI7／P613 | J23-2 |
+| Log RX | SCI7／P614 | J23-1 |
+| 共地 | GND | 例如 J25-5／J25-11 |
+| LED1 | P403，active-high | 藍色 LED，E27 保持連通 |
+
+- UART TX 接對端 RX，RX 接對端 TX。
+- I/O 使用相容的 3.3 V 訊號，各裝置共地。
+- I2C 的 R11／R41 為 1.5 kΩ 上拉至 3.3 V。其他模組的上拉須一併評估。
+- PMOD／mikroBUS／shield 的共享腳位須避免其他輸出占用。
+- Tool 文件中的 Device UART0 Log，在此對應 SCI7。SCI8 通道號不等於 Bridge port 編號。
+
+來源：[EK-RA6M3 v1 手冊](https://www.renesas.com/en/document/mat/ek-ra6m3-v1-users-manual)，connector tables 與 schematics。
+
+<a id="serial-device__ra6m3-debug-boot"></a>
+
+## J-Link、J15 與 J16
+
+- J10 DEBUG USB 提供版載 SEGGER J-Link。下載／除錯介面選 SWD。
+- J8 使用 1–2，J9 開路，J29 四組保持接上。
+- J16 開路時從使用者 Flash 啟動，適用此套 Boot／App。
+- J16 短路後重置會進入 MCU ROM SCI／USB loader。
+- P201／MD 保留為硬體 boot-mode strap，不設為 GPIO 輸出。
+- J15 預設 1–2，負責 USB FS 電源路徑。
+- SCI7 Log 從 J23 引出，與 J-Link debug USB 分開。
+
+<a id="serial-device__guide-serial-device-1"></a>
+
+## 配置與資料來源
+
+| 可編輯輸入 | 作用 |
+| --- | --- |
+| `configuration.xml` | FSP Stack／Pins／Clock |
+| `src/isp_project_config.h` | bus rate、I2C address、Log enable |
+| `src/app_image_config.h` | App version、build、version policy |
+| `src/custom_func.c/.h` | hardware_init／loop、timer flags、LED／Log |
+| `src/hal/` | ISP、bus、image、Flash adapters |
+
+預設 24-MHz crystal、PLL 240 MHz、CPU／PCLKA／PCLKD 120 MHz、PCLKB／FCLK 60 MHz。GPT0 每 1 ms 計數並舉旗標，前景執行 LED／Log。
+
+<a id="serial-device__guide-serial-device-2"></a>
+
+## e² studio 建置與產物
+
+1. 以 Existing Projects into Workspace 匯入所選工程。
+2. 確認 R7FA6M3AH3CFC、FSP 6.7.0 與 LLVM22.1.0。
+3. 在 `configuration.xml` 檢視 Stack、Pins 與 Clock。
+4. 修改 FSP 設定後執行 Generate Project Content。
+5. 執行 Project → Build Project。
+
+- `Debug/*.elf`：J-Link 下載與除錯。
+- `Debug/*.hex`：該角色的 programmer 映像。
+- App `Debug/*_update.bin`：ISP 更新映像。
+- App `test_bins/auto/`：保留真實程式的 64／128／256／512／1024／1952-KiB 測試映像。
+- 一般建置檢查既有 FSP 產物，不自動重設使用者設定。
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="porting__article_top"></a>
+
+# Boot／App 移植與 Flash
+
+- [移植起步路徑](#porting__porting-start)
+- [Flash 與 RAM 執行](#porting__flash-ram)
+- [Startup 與使用者入口](#porting__startup-porting)
+
+<a id="porting__porting-start"></a>
+
+## 移植起步路徑
+
+1. 從 `Sample_Project_RA6M3_UART_printf` 確認獨立 Log、1-ms GPT0 與 LED。
+2. 選擇一組介面的 Transfer，確認二進位收送與 diagnostic counters。
+3. 配置配對 Boot／App 的 Flash、RAM、向量與 Metadata 契約。
+4. 導入 Flash adapter，檢查所有 busy-time IRQ／helper／constant 的 RAM closure。
+5. 以 Boot programmer 映像初次安裝，再由 Tool 更新 App BIN。
+6. 依 [實驗紀錄](#experiments__article_top) 分別保存 default／大容量 BIN、重啟與錯誤情境的證據。
+
+<a id="porting__flash-ram"></a>
+
+## Flash 與 RAM 執行
+
+- FSP Flash HP 擁有 Code Flash PE chain，Boot adapter 提供範圍與順序檢查。
+- START 僅驗證／建立 session。每個 32-KiB App block 在第一次 WRITE 才擦除。
+- 既有 4-byte 寫入介面由 page writer 合併為 128 bytes，最後不足頁補 FF。
+- Flash 錯誤鎖定 session，不自動重試可能已執行的寫入。
+- busy-time SCI／IIC／GPT、callbacks、相關 constants 與 helper 必須可在 RAM 執行。
+- SRAM 執行程式尾端保留至少 12 個已初始化 bytes，並檢查實際 ELF。
+- [固定區域與尾端保護](#reference__ra6m3-memory-map)。
+
+<a id="porting__startup-porting"></a>
+
+## Startup 與使用者入口
+
+- 保留 FSP startup、warm-start、clock 與 reset-source 邏輯。
+- 使用 BSP soft-reset clock 設定，不以 `BSP_CFG_SKIP_INIT` 略過必要初始化。
+- RAM cookie 排除於 stack／BSS／data 初始化，並驗證 reset source。
+- 保留 `hardware_init()`／`loop()`／`tmr_1ms_IRQ()`／`SendChar()`。
+- Timer ISR 計數與舉旗標，前景進行 LED、Log 與 ISP dispatch。
+- FSP 重產生後檢查資料／Log pin、IRQ binding 與 linker；一般建置不重設 FSP 設定。
+
+[RAM cookie 與 Cortex-M 交接流程](#architecture__boot-app-handoff)。
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="reference__article_top"></a>
+
+# Flash、Metadata 與 A3V1 參考
+
+- [Flash 與 RAM 配置](#reference__ra6m3-memory-map)
+- [Metadata 與 offset decode](#reference__ra6m3-metadata)
+- [參考來源](#reference__reference-sources)
+
+<a id="reference__ra6m3-memory-map"></a>
+
+## Flash 與 RAM 配置
+
+| 區域 | 位址／大小 |
+| --- | --- |
+| Code Flash | `0x00000000–0x001FFFFF`，2 MiB |
+| Boot | `0x00000000–0x0000FFFF`，64 KiB |
+| App | `0x00010000–0x001F7FFF`，1,998,848 bytes／1952 KiB |
+| 尾端保留區 | `0x001F8000–0x001FFFFF`，32 KiB，不由 ISP 擦寫 |
+| RAM | `0x1FFE0000–0x2007FFFF`，640 KiB |
+| RAM handoff | `0x2007FFE0–0x2007FFFF`，32 bytes |
+| App erase／program | 32 KiB／128 bytes |
+
+更新 BIN 最小長度 `0x608`。完整映像 CRC32 位於最後四個 bytes。
+
+<a id="reference__ra6m3-metadata"></a>
+
+## Metadata 與 offset decode
+
+| App BIN offset | 內容 |
+| --- | --- |
+| `+0x000` | SP／Thumb reset entry，與完整向量前兩項一致 |
+| `+0x100..0x1FF` | Metadata format 6，128-byte core＋128-byte reserved FF |
+| `+0x200..0x21F` | A3V1 descriptor，八個 LE32 words |
+| `+0x400..0x5BF` | 112 vectors，512-byte alignment |
+| `+0x600` | 執行程式起點 |
+
+Flash address = `0x10000 + BIN offset`。Metadata 欄位 offset 的基準為 `0x10100`。
+
+- Target ID：`0xA603`。IRQ ABI：`0x31563341`（A3V1）。
+- descriptor：`A3V1, 0x400, 112, 0x600, 0x1FFE0000, 0x2007FFE0, 0, 0`。
+- [共用逐 byte Metadata 與 UPD1](../slide_boot_loader_for_RL78/reference.html#guide-reference-5)保留欄位定義。
+- [CRC 類型與覆蓋範圍](../slide_boot_loader_for_RL78/reference.html#guide-reference-3)保留共用定義。
+
+<a id="reference__reference-sources"></a>
+
+## 參考來源
+
+- [RL78 Bootloader](../slide_boot_loader_for_RL78/)：共用 wire／Metadata／CRC。
+- [RH850 Bootloader](../slide_boot_loader_for_RH850/)：平行章節與平台差異對照。
+- [EK-RA6M3 v1 使用手冊](https://www.renesas.com/en/document/mat/ek-ra6m3-v1-users-manual)：EVM 接線與 boot/debug straps。
+- [FSP 6.7.0](https://github.com/renesas/fsp/releases/tag/v6.7.0)：SDK 與 e² studio 相容條件。
+- 工程 `ra_gen/pin_data.c`、`hal_data.c` 與 `ra_cfg/`：實際產生的腳位、IRQ、時鐘與 driver 設定。
+- 工程 `ra6m3_image_layout.h`、`ra6m3_image_contract.h`：映像固定值與向量驗證。
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="experiments__article_top"></a>
+
+# 各介面實驗資料
+
+- [實驗資料與確認範圍](#experiments__experiment-scope)
+- [量測條件與來源](#experiments__measurement-method)
+- [I2C ISP 實板量測](#experiments__ra6m3-i2c-update-measurements)
+- [UART ISP 實板量測](#experiments__ra6m3-uart-update-measurements)
+- [Xmodem ISP 實板量測](#experiments__ra6m3-xmodem-update-measurements)
+
+<a id="experiments__experiment-scope"></a>
+
+## 實驗資料與確認範圍
+
+使用的 EVM：**EK-RA6M3 v1／R7FA6M3AH3CFC**。
+
+工程存在、編譯結果與實板驗證分別判讀。目前尚無此套 RA6M3 工程的實板傳輸／更新量測報告。
+
+| 介面 | 更新紀錄 | Transfer 紀錄 |
+| --- | --- | --- |
+| I2C | [量測表](#experiments__ra6m3-i2c-update-measurements) | 尚無實板紀錄 |
+| UART | [量測表](#experiments__ra6m3-uart-update-measurements) | 尚無實板紀錄 |
+| Xmodem | [量測表](#experiments__ra6m3-xmodem-update-measurements) | 尚無實板紀錄 |
+
+「—」表示沒有對應數據，不代表 0 ms、更新失敗或該工程未實作。
+
+<a id="experiments__measurement-method"></a>
+
+## 量測條件與來源
+
+- 各介面使用相同欄位：App BIN、Bytes、CRC32、寫入、App 確認、總耗時、量測摘要、來源報告。
+- 耗時使用 ms，定義沿用 [RL78](../slide_boot_loader_for_RL78/experiments.html)／[RH850](../slide_boot_loader_for_RH850/experiments.html) 的報告口徑。
+- 每筆資料須有 EVM／MCU、Tool 與韌體版本、Host／Device 設定、映像識別及報告來源。
+- default BIN 與各尺寸測試 BIN 分列。Transfer 與實際 Flash 更新分列。
+- COMPLETE／WARNING／FAIL／CANCELED 與 counters 保留原報告語意。
+- 無對應實板證據時不以 baud、BIN 大小或模型時間推算量測值。
+
+<a id="experiments__ra6m3-i2c-update-measurements"></a>
+
+## I2C ISP 實板量測
+
+| App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 尚無實板紀錄 | — | — | — | — | — | 尚無量測摘要 | 尚無來源報告 |
+
+[工程與接線](#i2c-device__upgrade-ra6m3-i2c)。
+
+<a id="experiments__ra6m3-uart-update-measurements"></a>
+
+## UART ISP 實板量測
+
+| App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 尚無實板紀錄 | — | — | — | — | — | 尚無量測摘要 | 尚無來源報告 |
+
+[工程與接線](#uart-device__upgrade-ra6m3-uart)。
+
+<a id="experiments__ra6m3-xmodem-update-measurements"></a>
+
+## Xmodem ISP 實板量測
+
+| App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 尚無實板紀錄 | — | — | — | — | — | 尚無量測摘要 | 尚無來源報告 |
+
+[工程與接線](#xmodem-device__upgrade-ra6m3-xmodem)。
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="tool-guides__article_top"></a>
+
+# Tool 操作與通訊驗證入口
+
+- [Tool 操作的固定位置](#tool-guides__tool-links)
+
+<a id="tool-guides__tool-links"></a>
+
+## Tool 操作的固定位置
+
+Tool 操作由 [Simple Renesas ISP Tool 指南](../slide_simple_renesas_isp_tool/)維護。RA6M3 使用支援 A3V1 的 Tool，PC ↔ MCU Host Bridge 仍使用 Host Link v2。
+
+| 操作目的 | 直接入口 |
+| --- | --- |
+| 連線、Host probe 與更新順序 | [共用操作](../slide_simple_renesas_isp_tool/operation.html) |
+| I2C ISP／Custom Transfer | [I2C 操作](../slide_simple_renesas_isp_tool/i2c.html) |
+| UART ISP／Custom Transfer | [UART 操作](../slide_simple_renesas_isp_tool/uart.html) |
+| XMODEM-CRC／Xmodem Transfer | [Xmodem 操作](../slide_simple_renesas_isp_tool/xmodem.html) |
+| 完成、取消、未知結果與報告 | [結果判讀](../slide_simple_renesas_isp_tool/status-and-reports.html) |
+| EVM 接線 | [EK-RA6M3 接點](#serial-device__ra6m3-evm-wiring) |
+
+已安裝 App 時，使用一次 ENTER 並確認 live Boot。END CRC 成功、APP_READY 與全部 256 installed metadata bytes 相符後才代表 App 已確認。未知結果先保留報告，再以唯讀資訊核對。
+
+---
+
+[RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)

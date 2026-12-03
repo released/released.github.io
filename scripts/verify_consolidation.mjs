@@ -12,6 +12,7 @@ assert.deepEqual(manifest.publication,{owner:'released',repository:'released.git
 let links=0;
 async function walk(folder) {
  for(const item of await readdir(folder,{withFileTypes:true})) {
+    if(item.name==='internal' && folder.split(/[\\/]/).at(-1)==='docs')continue;
   const path=join(folder,item.name);
   if(item.name==='.git'){assert.equal(folder,root,'Nested Git metadata: '+path);continue;}
   if(['output','node_modules'].includes(item.name))continue;

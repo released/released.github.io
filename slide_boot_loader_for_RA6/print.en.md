@@ -1,0 +1,952 @@
+<a id="article_top"></a>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="index__article_top"></a>
+
+# RA6 Bootloader
+
+- [EVM and scope](#index__ra6-evm)
+- [Choose a reading task](#index__reader-tasks)
+- [Choose an interface](#index__boot-interfaces)
+
+<a id="index__ra6-evm"></a>
+
+## EVM and scope
+
+EVM: **Renesas EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**.
+
+- RA6M3 Device examples use e² studio and FSP 6.7.0.
+- UART, I2C and Xmodem each have independent Transfer, Boot and App projects.
+- [EVM wiring, voltage and jumpers](#serial-device__ra6m3-evm-wiring).
+- [Project, board-evidence and measurement scope](#experiments__experiment-scope).
+
+<a id="index__reader-tasks"></a>
+
+## Choose a reading task
+
+| Reading task | Direct entry |
+| --- | --- |
+| Understand ISP flow | [Architecture and Boot/App handoff](#architecture__article_top) |
+| Look up command packets | [ISP packet formats](#protocols__article_top) |
+| Operate the ISP Tool | [Tool operation entries](#tool-guides__article_top) |
+| Port to another project | [Porting and Flash](#porting__porting-start) |
+| Find MCU/interface/role examples | [RA6M3 project index](#examples__article_top) |
+| Find pin assignments | [EK-RA6M3 wiring](#serial-device__ra6m3-evm-wiring) |
+| Find update timings and reports | [Experiments by interface](#experiments__article_top) |
+
+<a id="index__boot-interfaces"></a>
+
+## Choose an interface
+
+| Interface | Example scope | Direct entry |
+| --- | --- | --- |
+| CAN | Not provided by this RA6M3 project set | [Scope and shared protocol](#can-device__article_top) |
+| CAN FD | Not provided by this RA6M3 project set | [Scope and shared protocol](#can-fd-device__article_top) |
+| I2C | Transfer / Boot / App | [Projects, flow and format](#i2c-device__article_top) |
+| UART | Transfer / Boot / App | [Projects, flow and format](#uart-device__article_top) |
+| Xmodem | Transfer / Boot / App | [Projects, flow and format](#xmodem-device__article_top) |
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="architecture__article_top"></a>
+
+# Bootloader architecture
+
+- [Boot, App and Host responsibilities](#architecture__boot-architecture)
+- [Startup, update and handoff](#architecture__boot-app-handoff)
+- [Platform differences](#architecture__platform-differences)
+- [Receive raw data, validate and program](#architecture__ra6m3-update-flow)
+
+<a id="architecture__boot-architecture"></a>
+
+## Boot, App and Host responsibilities
+
+The RL78 guide owns the [shared responsibilities and lifecycle](../slide_boot_loader_for_RL78/architecture.html?lang=en#boot-architecture). PC Tool, MCU Host Bridge, Device Boot and App retain the same layers.
+
+- Boot validates images and owns the protected update entry and Flash backend.
+- App serves INFO and metadata readback, then uses ENTER to return to Boot.
+- Transfer is a standalone programmer image with no Flash erase/program callbacks.
+- RA6M3 uses Cortex-M VTOR, MSP and a Thumb entry. See the [A3V1 reference](#reference__article_top).
+
+<a id="architecture__boot-app-handoff"></a>
+
+## Startup, update and handoff
+
+The handoff area is `0x2007FFE0–0x2007FFFF`, excluded from stack/data allocation.
+
+- ENTER cookies validate signature, inverse words and software-reset source, and are consumed once.
+- Cold or external reset does not trust a stale RAM request.
+- Boot validates Metadata, all vectors and whole-image CRC, then stops peripherals and IRQs before entering App.
+- App checks the Boot-supplied entry marker. Jumping directly to App `main()` does not implement this contract.
+- After ENTER, an intact idle App can resume after 30 seconds. Once writing starts, Boot retains update/recovery state.
+
+
+<div class="flow-start"></div>
+
+### RA6M3 Boot startup and App handoff
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 Boot startup and App handoff
+    accDescr: Boot consumes a software-reset request once, checks the installed image, stays in Boot for ENTER or invalid images, and otherwise starts the App through its Cortex-M vector table.
+A[FSP startup and hardware_init] --> B[Consume reset source and one-shot cookie]
+    B --> C{Metadata, vectors and whole-image CRC valid?}
+    C -->|No| E[Initialize resident Boot and data link]
+    C -->|Yes| D{ENTER request?}
+    D -->|Yes| E
+    D -->|No| F[Stop peripherals, NVIC and SysTick]
+    F --> G[Set App marker, VTOR and MSP]
+    G --> H[Branch to Thumb reset entry]
+    E --> I[Foreground IspProjectPoll]
+```
+
+<a id="architecture__platform-differences"></a>
+
+## Platform differences
+
+| Topic | RL78 / RH850 reference | RA6M3 |
+| --- | --- | --- |
+| Packets | [Shared format owner](#protocols__article_top) | Same commands and CRC contracts |
+| Flash driver | Device-specific FSL / RFD / RFSP / FCL | FSP Flash HP<br>128-byte program / 32-KiB App erase |
+| IRQ | RL78 dispatcher / RH850 R8V1 | A3V1, 112 vectors, VTOR/MSP |
+| App boundary | Platform-specific | 64-KiB Boot<br>Final 32 KiB reserved |
+| IDE and peripherals | CS+ / family-specific peripherals | e² studio / FSP<br>SCI8 data, SCI7 Log, IIC2 |
+
+<a id="architecture__ra6m3-update-flow"></a>
+
+## Receive raw data, validate and program
+
+The same wire commands reach the Device engine through each interface's foreground parser. Metadata is fully validated before writes, and the whole image is checked at completion. RA6M3 adapters retain platform-specific Flash and cookie protection.
+
+<div class="flow-start"></div>
+
+### RA6M3 receive, validate and program
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 receive, validate and program
+    accDescr: Complete requests pass frame CRC and metadata policy before programming. The first write in each block erases it, four-byte input is accumulated into 128-byte pages, and reset requires full-image validation and a complete physical reply.
+A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
+    B -->|No| X[Reject request, preserve confirmed state]
+    B -->|Yes| C[Stage and validate all metadata]
+    C --> D{START policy and geometry match?}
+    D -->|No| X
+    D -->|Yes| E[First WRITE in block erases 32 KiB]
+    E --> F[Accumulate ordered input into 128-byte pages]
+    F --> G{END or EOT, full image valid?}
+    G -->|No| X
+    G -->|Yes| H[Send complete reply]
+    H --> I{Physical completion confirmed?}
+    I -->|No| Y[Cancel pending reset, retain unknown result]
+    I -->|Yes| J[Software reset, Boot validates and starts App]
+```
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="protocols__article_top"></a>
+
+# ISP packet formats
+
+- [Transport and image layers](#protocols__packet-layers)
+- [Formats by interface](#protocols__device-wire-formats)
+
+<a id="protocols__packet-layers"></a>
+
+## Transport and image layers
+
+- PC to Host Bridge uses Host Link v2. Bridge and Device command numbers belong to different layers.
+- Device UART, I2C and Xmodem control retain framed ISP.
+- Xmodem data uses XMODEM-CRC128.
+- App BIN uses Metadata format 6, UPD1 policy and whole-image CRC32. RA6M3 uses A3V1 as its IRQ ABI.
+
+[Shared frame, command, INFO and Status](../slide_boot_loader_for_RL78/serial-device.html?lang=en#guide-serial-device-5).
+
+<a id="protocols__device-wire-formats"></a>
+
+## Formats by interface
+
+| Interface | Canonical complete format | RA6M3 implementation |
+| --- | --- | --- |
+| CAN | [CAN control / raw data](../slide_boot_loader_for_RL78/reference.html?lang=en#guide-reference-10) | Not provided by this set |
+| CAN FD | [FD+BRS and raw blocks](../slide_boot_loader_for_RL78/can-fd-device.html?lang=en) | Not provided by this set |
+| I2C | [STOP / reply window](../slide_boot_loader_for_RL78/i2c-device.html?lang=en#i2c-protocol) | [IIC2 adapter](#i2c-device__article_top) |
+| UART | [Framed ISP](../slide_boot_loader_for_RL78/uart-device.html?lang=en#uart-protocol) | [SCI8 adapter](#uart-device__article_top) |
+| Xmodem | [CRC128 / EOT / ACK](../slide_boot_loader_for_RL78/xmodem-device.html?lang=en#xmodem-protocol) | [Stream and page writer](#xmodem-device__article_top) |
+
+Byte offsets, endianness, command payloads and CRC coverage stay in those owners. Platform pages do not define another wire format.
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="examples__article_top"></a>
+
+# MCU examples and wiring index
+
+- [Select EVM and interface](#examples__device-upgrade-paths)
+- [Transfer, Boot and App](#examples__example-roles)
+- [Independent project names](#examples__project-catalog)
+
+<a id="examples__device-upgrade-paths"></a>
+
+## Select EVM and interface
+
+EVM: **EK-RA6M3 v1 / R7FA6M3AH3CFC**.
+
+| Interface | Configuration and mechanism | Wiring | Board evidence |
+| --- | --- | --- | --- |
+| I2C | [IIC2](#i2c-device__upgrade-ra6m3-i2c) | [Connectors](#serial-device__ra6m3-evm-wiring) | [I2C](#experiments__ra6m3-i2c-update-measurements) |
+| UART | [SCI8](#uart-device__upgrade-ra6m3-uart) | [Connectors](#serial-device__ra6m3-evm-wiring) | [UART](#experiments__ra6m3-uart-update-measurements) |
+| Xmodem | [CRC128](#xmodem-device__upgrade-ra6m3-xmodem) | [Connectors](#serial-device__ra6m3-evm-wiring) | [Xmodem](#experiments__ra6m3-xmodem-update-measurements) |
+
+Project names identify roles and pairs. Downloads depend on the formal release entry; no repository URL is inferred for an unavailable resource.
+
+<a id="examples__example-roles"></a>
+
+## Transfer, Boot and App
+
+| Role | Installation / input | Responsibility |
+| --- | --- | --- |
+| Transfer | Its own ELF / HEX | PING / ECHO / counters<br>No App BIN or Flash erase/program |
+| Boot | Paired Boot ELF / HEX | Resident update, image validation and Flash backend |
+| App | Paired `_update.bin` | App behavior, INFO / readback and ENTER |
+
+UART_printf is the Log/timer/LED starting point. Each ISP project owns its sources, FSP configuration and build tools independently.
+
+<a id="examples__project-catalog"></a>
+
+## Independent project names
+
+### I2C
+
+- Transfer: `Sample_Project_RA6M3_I2C_Slave_Transfer`
+- Boot: `Sample_Project_RA6M3_ISP_Boot_loader_I2C`
+- App: `Sample_Project_RA6M3_ISP_Boot_loader_I2C_app`
+
+### UART
+
+- Transfer: `Sample_Project_RA6M3_UART_Transfer`
+- Boot: `Sample_Project_RA6M3_ISP_Boot_loader_UART`
+- App: `Sample_Project_RA6M3_ISP_Boot_loader_UART_app`
+
+### Xmodem
+
+- Transfer: `Sample_Project_RA6M3_Xmodem_Transfer`
+- Boot: `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem`
+- App: `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app`
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="can-device__article_top"></a>
+
+# CAN scope and shared protocol
+
+- [RA6M3 example scope](#can-device__interface-scope)
+
+<a id="can-device__interface-scope"></a>
+
+## RA6M3 example scope
+
+This RA6M3 project set provides I2C, UART and Xmodem Transfer/Boot/App, without a CAN example. This describes project scope rather than the hardware capabilities of other RA MCUs or EVMs.
+
+- [Shared CAN engineering and format](../slide_boot_loader_for_RL78/can-device.html?lang=en).
+- [RH850 CAN comparison](../slide_boot_loader_for_RH850/can-device.html?lang=en).
+- [RA6M3 project index](#examples__article_top).
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="can-fd-device__article_top"></a>
+
+# CAN FD scope and shared protocol
+
+- [RA6M3 example scope](#can-fd-device__interface-scope)
+
+<a id="can-fd-device__interface-scope"></a>
+
+## RA6M3 example scope
+
+This RA6M3 project set provides I2C, UART and Xmodem Transfer/Boot/App, without a CAN FD example. This describes project scope rather than the hardware capabilities of other RA MCUs or EVMs.
+
+- [Shared CAN FD engineering and format](../slide_boot_loader_for_RL78/can-fd-device.html?lang=en).
+- [RH850 CAN FD comparison](../slide_boot_loader_for_RH850/can-fd-device.html?lang=en).
+- [RA6M3 project index](#examples__article_top).
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="i2c-device__article_top"></a>
+
+# I2C Bootloader and protocol format
+
+- [Projects and wiring](#i2c-device__upgrade-ra6m3-i2c)
+- [Communication settings](#i2c-device__i2c-settings)
+- [Boot receive and reply mechanism](#i2c-device__i2c-boot-flow)
+- [Protocol Format](#i2c-device__i2c-protocol)
+- [Errors, completion and source mapping](#i2c-device__i2c-completion)
+
+<a id="i2c-device__upgrade-ra6m3-i2c"></a>
+
+## Projects and wiring
+
+| EVM / MCU | Interface | Projects | Wiring | Experiments |
+| --- | --- | --- | --- | --- |
+| EK-RA6M3 v1<br>R7FA6M3AH3CFC | IIC2 | [Transfer / Boot / App](#examples__project-catalog) | [EVM connectors](#serial-device__ra6m3-evm-wiring) | [I2C](#experiments__ra6m3-i2c-update-measurements) |
+
+<a id="i2c-device__i2c-settings"></a>
+
+## Communication settings
+
+Default: 100 kHz, 7-bit address `0x20`. This is an example configuration. Align `configuration.xml`, `isp_project_config.h` and paired images after changes, then compare live INFO/metadata.
+
+[IDE and build](#serial-device__guide-serial-device-2) · [Tool operation](#tool-guides__tool-links).
+
+<a id="i2c-device__i2c-boot-flow"></a>
+
+## Boot receive and reply mechanism
+
+- A STOP boundary forms one complete request candidate. Trailing bytes reject the request.
+- The wire reply window remains 111 bytes. Two driver-only FF look-ahead bytes preserve FSP prefetch accounting.
+- The ISR wrapper captures NACK/STOP before FSP clears flags.
+- Exactly 111 read bytes, master NACK and STOP must agree before reply completion.
+- Preloading, short reads, restart, unread replies and expiry do not trigger a pending reset.
+
+
+<div class="flow-start"></div>
+
+### RA6M3 IIC2 STOP and reply completion
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 IIC2 STOP and reply completion
+    accDescr: IIC2 latches a STOP-delimited request for foreground decoding. Driver preload is not completion; only a full 111-byte read with master NACK and STOP permits a pending reset.
+A[IIC2 RX events] --> B[Latch complete STOP candidate]
+    B --> C[Foreground frame validation and dispatch]
+    C --> D[Snapshot encoded reply]
+    D --> E[Driver preload with two FF look-ahead bytes]
+    E --> F{111 wire bytes, master NACK and STOP?}
+    F -->|Yes| G[Confirm reply completion]
+    F -->|No| H[Short or abandoned reply cancels pending reset]
+```
+
+[Complete Flash update flow](#architecture__ra6m3-update-flow) · [App ENTER flow](#app-development__app-enter-boot).
+
+<a id="i2c-device__i2c-protocol"></a>
+
+## Protocol Format
+
+The [RL78 shared source](../slide_boot_loader_for_RL78/i2c-device.html?lang=en#i2c-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
+
+[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html?lang=en#serial-status-codes).
+
+<a id="i2c-device__i2c-completion"></a>
+
+## Errors, completion and source mapping
+
+After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed metadata. Cancellation or an unknown result does not automatically replay erase/END/RUN.
+
+- `src/custom_func.c`: foreground dispatch, timer flags, LED/Log.
+- `ra6m3_isp_runtime.c`: roles, framing and pending actions.
+- `ra6m3_i2c.c` / `ra6m3_uart.c`: data bus adapters.
+- `ra6m3_image.c` / `ra6m3_flash.c`: image and Boot Flash backend.
+- Boot is silent by default. App/Transfer SCI7 Log is independent of the data interface.
+
+[Results and reports](#tool-guides__tool-links).
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="uart-device__article_top"></a>
+
+# UART Bootloader and protocol format
+
+- [Projects and wiring](#uart-device__upgrade-ra6m3-uart)
+- [Communication settings](#uart-device__uart-settings)
+- [Boot receive and reply mechanism](#uart-device__uart-boot-flow)
+- [Protocol Format](#uart-device__uart-protocol)
+- [Errors, completion and source mapping](#uart-device__uart-completion)
+
+<a id="uart-device__upgrade-ra6m3-uart"></a>
+
+## Projects and wiring
+
+| EVM / MCU | Interface | Projects | Wiring | Experiments |
+| --- | --- | --- | --- | --- |
+| EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer / Boot / App](#examples__project-catalog) | [EVM connectors](#serial-device__ra6m3-evm-wiring) | [UART](#experiments__ra6m3-uart-update-measurements) |
+
+<a id="uart-device__uart-settings"></a>
+
+## Communication settings
+
+Default: 115200 baud, 8-N-1. This is an example configuration. Align `configuration.xml`, `isp_project_config.h` and paired images after changes, then compare live INFO/metadata.
+
+[IDE and build](#serial-device__guide-serial-device-2) · [Tool operation](#tool-guides__tool-links).
+
+<a id="uart-device__uart-boot-flow"></a>
+
+## Boot receive and reply mechanism
+
+- RX ISR only enqueues into a bounded ring. A full queue drops the newest byte and records it.
+- Foreground handles framing, CRC, commands and replies.
+- TX_DATA_EMPTY is not completion; pending actions wait for TX_COMPLETE.
+- TX has a finite deadline and failure latch, without automatic Flash-command replay.
+- App/Transfer can expose read-only UART diagnostics, separating Device lifetime values from Bridge deltas.
+
+
+<div class="flow-start"></div>
+
+### RA6M3 SCI8 framed ISP
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 SCI8 framed ISP
+    accDescr: RX interrupts enqueue bounded binary data. Foreground validates complete frames and CRC, dispatches commands and confirms TX_COMPLETE before consuming a pending reset. Overflow and failed TX remain observable.
+A[SCI8 RX IRQ] --> B[Bounded RX ring]
+    B --> C[Foreground complete-frame CRC check]
+    C --> D{Request valid?}
+    D -->|No| E[Reject or record RX error]
+    D -->|Yes| F[Dispatch and encode reply]
+    F --> G{Physical TX_COMPLETE?}
+    G -->|Yes| H[Release pending action]
+    G -->|Failure or deadline| I[Latch TX failure, cancel pending reset]
+```
+
+[Complete Flash update flow](#architecture__ra6m3-update-flow) · [App ENTER flow](#app-development__app-enter-boot).
+
+<a id="uart-device__uart-protocol"></a>
+
+## Protocol Format
+
+The [RL78 shared source](../slide_boot_loader_for_RL78/uart-device.html?lang=en#uart-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
+
+[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html?lang=en#serial-status-codes).
+
+<a id="uart-device__uart-completion"></a>
+
+## Errors, completion and source mapping
+
+After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed metadata. Cancellation or an unknown result does not automatically replay erase/END/RUN.
+
+- `src/custom_func.c`: foreground dispatch, timer flags, LED/Log.
+- `ra6m3_isp_runtime.c`: roles, framing and pending actions.
+- `ra6m3_i2c.c` / `ra6m3_uart.c`: data bus adapters.
+- `ra6m3_image.c` / `ra6m3_flash.c`: image and Boot Flash backend.
+- Boot is silent by default. App/Transfer SCI7 Log is independent of the data interface.
+
+[Results and reports](#tool-guides__tool-links).
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="xmodem-device__article_top"></a>
+
+# Xmodem Bootloader and protocol format
+
+- [Projects and wiring](#xmodem-device__upgrade-ra6m3-xmodem)
+- [Communication settings](#xmodem-device__xmodem-settings)
+- [Boot receive and reply mechanism](#xmodem-device__xmodem-boot-flow)
+- [Protocol Format](#xmodem-device__xmodem-protocol)
+- [Errors, completion and source mapping](#xmodem-device__xmodem-completion)
+
+<a id="xmodem-device__upgrade-ra6m3-xmodem"></a>
+
+## Projects and wiring
+
+| EVM / MCU | Interface | Projects | Wiring | Experiments |
+| --- | --- | --- | --- | --- |
+| EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer / Boot / App](#examples__project-catalog) | [EVM connectors](#serial-device__ra6m3-evm-wiring) | [Xmodem](#experiments__ra6m3-xmodem-update-measurements) |
+
+<a id="xmodem-device__xmodem-settings"></a>
+
+## Communication settings
+
+Default: 115200 baud, 8-N-1, XMODEM-CRC128. This is an example configuration. Align `configuration.xml`, `isp_project_config.h` and paired images after changes, then compare live INFO/metadata.
+
+[IDE and build](#serial-device__guide-serial-device-2) · [Tool operation](#tool-guides__tool-links).
+
+<a id="xmodem-device__xmodem-boot-flow"></a>
+
+## Boot receive and reply mechanism
+
+- Control retains framed ISP. Data uses the existing 128-byte Xmodem blocks, CRC16 and EOT/ACK.
+- Boot feeds valid data into its 128-byte Flash page adapter. END/EOT still validates whole-App CRC32.
+- App/Transfer command `0x24` streams into a RAM sink without Flash writes.
+- Control-TX failure clears streaming and pending reset so a stale reset cannot execute.
+
+
+<div class="flow-start"></div>
+
+### RA6M3 XMODEM-CRC128 data path
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 XMODEM-CRC128 data path
+    accDescr: Framed control starts a CRC128 stream. Valid blocks feed the Boot page writer or the App/Transfer RAM sink; invalid or duplicate blocks follow existing CRC128 rules. A failed control TX clears streaming and pending reset.
+A[Framed control selects stream] --> B[Receive CRC128 block]
+    B --> C{Block CRC and sequence valid?}
+    C -->|No| D[Reject according to CRC128 rules]
+    C -->|Yes| E{Role}
+    E -->|Boot| F[Ordered page writer and Flash]
+    E -->|App or Transfer| G[RAM diagnostic sink]
+    F --> H[ACK or final EOT validation]
+    G --> H
+    H --> I{Control TX complete?}
+    I -->|No| J[Clear streaming and pending reset]
+    I -->|Yes| K[Continue or complete stream]
+```
+
+[Complete Flash update flow](#architecture__ra6m3-update-flow) · [App ENTER flow](#app-development__app-enter-boot).
+
+<a id="xmodem-device__xmodem-protocol"></a>
+
+## Protocol Format
+
+The [RL78 shared source](../slide_boot_loader_for_RL78/xmodem-device.html?lang=en#xmodem-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
+
+[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html?lang=en#serial-status-codes).
+
+<a id="xmodem-device__xmodem-completion"></a>
+
+## Errors, completion and source mapping
+
+After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed metadata. Cancellation or an unknown result does not automatically replay erase/END/RUN.
+
+- `src/custom_func.c`: foreground dispatch, timer flags, LED/Log.
+- `ra6m3_isp_runtime.c`: roles, framing and pending actions.
+- `ra6m3_i2c.c` / `ra6m3_uart.c`: data bus adapters.
+- `ra6m3_image.c` / `ra6m3_flash.c`: image and Boot Flash backend.
+- Boot is silent by default. App/Transfer SCI7 Log is independent of the data interface.
+
+[Results and reports](#tool-guides__tool-links).
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="app-development__article_top"></a>
+
+# App Metadata and IRQ
+
+- [App settings and outputs](#app-development__app-settings)
+- [Adding IRQs and validating vectors](#app-development__app-vectors)
+- [App commands and return to Boot](#app-development__app-enter-boot)
+
+<a id="app-development__app-settings"></a>
+
+## App settings and outputs
+
+- Edit versions and update policy in the selected App's `app_image_config.h`.
+- `isp_project_config.h` and FSP settings define the data interface and must match the paired Boot.
+- The IDE build hook `package_image.ps1` produces Metadata, whole-image CRC and update BIN from the actual ELF.
+- App HEX/BIN contain only the App region. App-only builds preserve the paired Boot.
+- [Byte-level fields and address conversion](#reference__ra6m3-metadata).
+
+<a id="app-development__app-vectors"></a>
+
+## Adding IRQs and validating vectors
+
+1. Configure the App peripheral and IRQ callback in `configuration.xml`.
+2. After Generate Project Content, inspect `ra_gen/vector_data.*` and `hal_data.*`.
+3. Preserve the 112-entry A3V1 table and 512-byte alignment.
+4. Build and inspect the entry prefix, descriptor and every vector.
+
+A present handler must be a Thumb address in App code, outside Metadata, RAM, FF gaps and the CRC trailer. Unused ICU entries are zero. Boot uses its own RAM IRQ closure during Code Flash PE.
+
+<a id="app-development__app-enter-boot"></a>
+
+## App commands and return to Boot
+
+INFO and metadata readback report the installed image. ENTER resets only after a complete physical reply. Failure, expiry or abandonment cancels the pending reset.
+
+App also retains PING, ECHO and counters. Xmodem App diagnostic streams use a RAM sink without Flash writes. The diagram focuses on the INFO and ENTER handoff paths.
+
+See the [shared protocol owner](#protocols__article_top) for complete commands and Status.
+
+
+<div class="flow-start"></div>
+
+### RA6M3 App ENTER and one-shot Boot request
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 App ENTER and one-shot Boot request
+    accDescr: The App verifies its Boot-supplied entry marker and image, serves read-only commands, and resets into resident Boot only after completing the ENTER acknowledgement. Abandoned replies cancel the pending reset.
+A[Boot-supplied marker and App reset entry] --> B[Check marker and installed image]
+    B --> C[Initialize data link and foreground loop]
+    C --> D{CRC-valid command}
+    D -->|INFO or readback| E[Return live state and metadata]
+    D -->|ENTER| F[Prepare acknowledgement]
+    F --> G{Complete physical reply confirmed?}
+    G -->|No| H[Cancel pending reset]
+    G -->|Yes| I[Write one-shot ENTER cookie]
+    I --> J[Software reset, Boot waits for update]
+```
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="serial-device__article_top"></a>
+
+# Serial projects, EVM and wiring
+
+- [EK-RA6M3 wiring](#serial-device__ra6m3-evm-wiring)
+- [J-Link, J15 and J16](#serial-device__ra6m3-debug-boot)
+- [Configuration and sources](#serial-device__guide-serial-device-1)
+- [e² studio build and outputs](#serial-device__guide-serial-device-2)
+
+<a id="serial-device__ra6m3-evm-wiring"></a>
+
+## EK-RA6M3 wiring
+
+EVM: **EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**. Data connects to the MCU Host Bridge; SCI7 Log uses a separate USB-UART.
+
+| Purpose | MCU signal | EVM connector |
+| --- | --- | --- |
+| UART / Xmodem TX | SCI8 / P105 | PMOD2 J25-2 |
+| UART / Xmodem RX | SCI8 / P104 | PMOD2 J25-3 |
+| I2C SCL | IIC2 / P512 | J24-10 |
+| I2C SDA | IIC2 / P511 | J24-9 |
+| Log TX | SCI7 / P613 | J23-2 |
+| Log RX | SCI7 / P614 | J23-1 |
+| Common ground | GND | For example J25-5 / J25-11 |
+| LED1 | P403, active-high | Blue LED, E27 connected |
+
+- Cross UART TX to peer RX, and RX to peer TX.
+- Use compatible 3.3 V signals and a common ground.
+- R11/R41 provide 1.5 kΩ I2C pull-ups to 3.3 V. Account for pull-ups on other modules.
+- Avoid competing outputs on shared PMOD, mikroBUS and shield signals.
+- Device UART0 Log in the Tool guide maps to SCI7 here. SCI8 is not a Bridge port number.
+
+Source: [EK-RA6M3 v1 manual](https://www.renesas.com/en/document/mat/ek-ra6m3-v1-users-manual), connector tables and schematics.
+
+<a id="serial-device__ra6m3-debug-boot"></a>
+
+## J-Link, J15 and J16
+
+- J10 DEBUG USB provides the onboard SEGGER J-Link. Select SWD for download/debug.
+- Use J8 pins 1–2, J9 open, and all four J29 pairs fitted.
+- Keep J16 open for user Flash and this Boot/App pair.
+- Closing J16 and resetting selects the MCU ROM SCI/USB loader.
+- Reserve P201/MD as the hardware boot-mode strap, without a GPIO output assignment.
+- J15 defaults to pins 1–2 and selects the USB FS power path.
+- SCI7 Log is routed from J23 separately from J-Link debug USB.
+
+<a id="serial-device__guide-serial-device-1"></a>
+
+## Configuration and sources
+
+| Editable input | Responsibility |
+| --- | --- |
+| `configuration.xml` | FSP Stacks / Pins / Clocks |
+| `src/isp_project_config.h` | Bus rate, I2C address, Log enable |
+| `src/app_image_config.h` | App version, build, version policy |
+| `src/custom_func.c/.h` | hardware_init / loop, timer flags, LED / Log |
+| `src/hal/` | ISP, bus, image and Flash adapters |
+
+Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at 60 MHz. GPT0 counts every 1 ms and raises flags; foreground services LED/Log.
+
+<a id="serial-device__guide-serial-device-2"></a>
+
+## e² studio build and outputs
+
+1. Import the selected project with Existing Projects into Workspace.
+2. Select R7FA6M3AH3CFC, FSP 6.7.0 and LLVM22.1.0.
+3. Inspect Stacks, Pins and Clocks in `configuration.xml`.
+4. Run Generate Project Content after editing FSP configuration.
+5. Use Project → Build Project.
+
+- `Debug/*.elf`: J-Link download/debug.
+- `Debug/*.hex`: programmer image for the selected role.
+- App `Debug/*_update.bin`: ISP update image.
+- App `test_bins/auto/`: code-preserving 64/128/256/512/1024/1952-KiB test images.
+- Normal builds validate existing FSP output without resetting editable settings.
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="porting__article_top"></a>
+
+# Boot/App porting and Flash
+
+- [Porting starting point](#porting__porting-start)
+- [Flash and RAM execution](#porting__flash-ram)
+- [Startup and application entry](#porting__startup-porting)
+
+<a id="porting__porting-start"></a>
+
+## Porting starting point
+
+1. Start with `Sample_Project_RA6M3_UART_printf` for independent Log, 1-ms GPT0 and LED.
+2. Select a Transfer interface and check binary RX/TX and diagnostic counters.
+3. Define matching Boot/App Flash, RAM, vectors and Metadata contracts.
+4. Integrate the Flash adapter and inspect the RAM closure of all busy-time IRQs, helpers and constants.
+5. Install the Boot programmer image, then update App BIN through the Tool.
+6. Record default/large BIN, reset and fault evidence separately in [experiments](#experiments__article_top).
+
+<a id="porting__flash-ram"></a>
+
+## Flash and RAM execution
+
+- FSP Flash HP owns the Code Flash PE chain; the Boot adapter checks ranges and ordering.
+- START validates/opens the session. Each 32-KiB App block is erased on its first WRITE.
+- The page writer combines ordered 4-byte input into 128-byte pages and FF-pads the final page.
+- Flash failure latches the session without replaying a possibly executed write.
+- Busy-time SCI/IIC/GPT code, callbacks, relevant constants and helpers must execute from RAM.
+- Retain at least 12 initialized bytes after SRAM-executed code and inspect the actual ELF.
+- [Fixed regions and tail protection](#reference__ra6m3-memory-map).
+
+<a id="porting__startup-porting"></a>
+
+## Startup and application entry
+
+- Preserve FSP startup, warm-start, clock and reset-source logic.
+- Use the BSP soft-reset clock setting without skipping required initialization through `BSP_CFG_SKIP_INIT`.
+- Exclude the RAM cookie from stack/BSS/data initialization and validate its reset source.
+- Retain `hardware_init()`, `loop()`, `tmr_1ms_IRQ()` and `SendChar()`.
+- Timer ISR counts and raises flags; foreground handles LED, Log and ISP dispatch.
+- After FSP generation, inspect data/Log pins, IRQ bindings and linker placement. Normal builds preserve FSP settings.
+
+[RAM cookie and Cortex-M handoff](#architecture__boot-app-handoff).
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="reference__article_top"></a>
+
+# Flash, Metadata and A3V1 reference
+
+- [Flash and RAM layout](#reference__ra6m3-memory-map)
+- [Metadata and offset decoding](#reference__ra6m3-metadata)
+- [References](#reference__reference-sources)
+
+<a id="reference__ra6m3-memory-map"></a>
+
+## Flash and RAM layout
+
+| Region | Address / size |
+| --- | --- |
+| Code Flash | `0x00000000–0x001FFFFF`, 2 MiB |
+| Boot | `0x00000000–0x0000FFFF`, 64 KiB |
+| App | `0x00010000–0x001F7FFF`, 1,998,848 bytes / 1952 KiB |
+| Reserved tail | `0x001F8000–0x001FFFFF`, 32 KiB, excluded from ISP erase/program |
+| RAM | `0x1FFE0000–0x2007FFFF`, 640 KiB |
+| RAM handoff | `0x2007FFE0–0x2007FFFF`, 32 bytes |
+| App erase / program | 32 KiB / 128 bytes |
+
+Minimum update BIN length is `0x608`. Whole-image CRC32 occupies the final four bytes.
+
+<a id="reference__ra6m3-metadata"></a>
+
+## Metadata and offset decoding
+
+| App BIN offset | Content |
+| --- | --- |
+| `+0x000` | SP / Thumb reset entry, matching the first two full vectors |
+| `+0x100..0x1FF` | Metadata format 6, 128-byte core + 128 reserved FF bytes |
+| `+0x200..0x21F` | A3V1 descriptor, eight LE32 words |
+| `+0x400..0x5BF` | 112 vectors, 512-byte alignment |
+| `+0x600` | Start of executable code |
+
+Flash address = `0x10000 + BIN offset`. Metadata-relative offsets start at `0x10100`.
+
+- Target ID: `0xA603`. IRQ ABI: `0x31563341` (A3V1).
+- Descriptor: `A3V1, 0x400, 112, 0x600, 0x1FFE0000, 0x2007FFE0, 0, 0`.
+- [Shared byte-level Metadata and UPD1](../slide_boot_loader_for_RL78/reference.html?lang=en#guide-reference-5) owns field definitions.
+- [CRC types and coverage](../slide_boot_loader_for_RL78/reference.html?lang=en#guide-reference-3) owns the shared definitions.
+
+<a id="reference__reference-sources"></a>
+
+## References
+
+- [RL78 Bootloader](../slide_boot_loader_for_RL78/): shared wire, Metadata and CRC.
+- [RH850 Bootloader](../slide_boot_loader_for_RH850/): parallel chapters and platform comparisons.
+- [EK-RA6M3 v1 manual](https://www.renesas.com/en/document/mat/ek-ra6m3-v1-users-manual): EVM wiring and boot/debug straps.
+- [FSP 6.7.0](https://github.com/renesas/fsp/releases/tag/v6.7.0): SDK and e² studio compatibility.
+- Project `ra_gen/pin_data.c`, `hal_data.c` and `ra_cfg/`: generated pins, IRQs, clocks and driver settings.
+- Project `ra6m3_image_layout.h` and `ra6m3_image_contract.h`: fixed image values and vector validation.
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="experiments__article_top"></a>
+
+# Experiments by interface
+
+- [Evidence and confirmation scope](#experiments__experiment-scope)
+- [Measurement conditions and sources](#experiments__measurement-method)
+- [I2C ISP board measurements](#experiments__ra6m3-i2c-update-measurements)
+- [UART ISP board measurements](#experiments__ra6m3-uart-update-measurements)
+- [Xmodem ISP board measurements](#experiments__ra6m3-xmodem-update-measurements)
+
+<a id="experiments__experiment-scope"></a>
+
+## Evidence and confirmation scope
+
+EVM: **EK-RA6M3 v1 / R7FA6M3AH3CFC**.
+
+Project existence, compilation and board acceptance are separate. No physical transfer/update measurement reports are available for this RA6M3 project set.
+
+| Interface | Update records | Transfer records |
+| --- | --- | --- |
+| I2C | [Measurements](#experiments__ra6m3-i2c-update-measurements) | No board record |
+| UART | [Measurements](#experiments__ra6m3-uart-update-measurements) | No board record |
+| Xmodem | [Measurements](#experiments__ra6m3-xmodem-update-measurements) | No board record |
+
+An em dash means unavailable data, rather than 0 ms, a failed update or an unimplemented project.
+
+<a id="experiments__measurement-method"></a>
+
+## Measurement conditions and sources
+
+- Every interface uses the same fields: App BIN, Bytes, CRC32, write, App confirmation, total, measurement summary and source report.
+- Timings use ms and the report definitions used by [RL78](../slide_boot_loader_for_RL78/experiments.html?lang=en) and [RH850](../slide_boot_loader_for_RH850/experiments.html?lang=en).
+- Each record identifies EVM/MCU, Tool/firmware versions, Host/Device settings, image and report provenance.
+- Separate default and sized BINs, and separate Transfer from physical Flash updates.
+- Preserve COMPLETE/WARNING/FAIL/CANCELED and counter semantics from the report.
+- Without board evidence, baud, image size and model timing are not measurement values.
+
+<a id="experiments__ra6m3-i2c-update-measurements"></a>
+
+## I2C ISP board measurements
+
+| App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| No board record | — | — | — | — | — | No summary | No source report |
+
+[Projects and wiring](#i2c-device__upgrade-ra6m3-i2c).
+
+<a id="experiments__ra6m3-uart-update-measurements"></a>
+
+## UART ISP board measurements
+
+| App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| No board record | — | — | — | — | — | No summary | No source report |
+
+[Projects and wiring](#uart-device__upgrade-ra6m3-uart).
+
+<a id="experiments__ra6m3-xmodem-update-measurements"></a>
+
+## Xmodem ISP board measurements
+
+| App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| No board record | — | — | — | — | — | No summary | No source report |
+
+[Projects and wiring](#xmodem-device__upgrade-ra6m3-xmodem).
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<div class="chapter-start"></div>
+
+[RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="tool-guides__article_top"></a>
+
+# Tool operation and transfer-test entries
+
+- [Canonical Tool operation](#tool-guides__tool-links)
+
+<a id="tool-guides__tool-links"></a>
+
+## Canonical Tool operation
+
+The [Simple Renesas ISP Tool guide](../slide_simple_renesas_isp_tool/) owns Tool operation. RA6M3 requires A3V1 image support; PC to MCU Host Bridge retains Host Link v2.
+
+| Task | Direct entry |
+| --- | --- |
+| Connect, probe Host and update | [Shared operation](../slide_simple_renesas_isp_tool/operation.html?lang=en) |
+| I2C ISP / Custom Transfer | [I2C operation](../slide_simple_renesas_isp_tool/i2c.html?lang=en) |
+| UART ISP / Custom Transfer | [UART operation](../slide_simple_renesas_isp_tool/uart.html?lang=en) |
+| XMODEM-CRC / Xmodem Transfer | [Xmodem operation](../slide_simple_renesas_isp_tool/xmodem.html?lang=en) |
+| Completion, cancellation, unknown result and reports | [Result interpretation](../slide_simple_renesas_isp_tool/status-and-reports.html?lang=en) |
+| EVM wiring | [EK-RA6M3 connectors](#serial-device__ra6m3-evm-wiring) |
+
+For an installed App, send ENTER once and confirm live Boot. App confirmation requires successful END CRC, APP_READY and all 256 matching installed metadata bytes. Preserve reports for an unknown result, then reconcile through read-only information.
+
+---
+
+[RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)

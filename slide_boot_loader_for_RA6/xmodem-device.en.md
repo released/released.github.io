@@ -1,0 +1,86 @@
+[RA6 Bootloader](index.html?lang=en) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="article_top"></a>
+
+# Xmodem Bootloader and protocol format
+
+- [Projects and wiring](#upgrade-ra6m3-xmodem)
+- [Communication settings](#xmodem-settings)
+- [Boot receive and reply mechanism](#xmodem-boot-flow)
+- [Protocol Format](#xmodem-protocol)
+- [Errors, completion and source mapping](#xmodem-completion)
+
+<a id="upgrade-ra6m3-xmodem"></a>
+
+## Projects and wiring
+
+| EVM / MCU | Interface | Projects | Wiring | Experiments |
+| --- | --- | --- | --- | --- |
+| EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer / Boot / App](examples.html?lang=en#project-catalog) | [EVM connectors](serial-device.html?lang=en#ra6m3-evm-wiring) | [Xmodem](experiments.html?lang=en#ra6m3-xmodem-update-measurements) |
+
+<a id="xmodem-settings"></a>
+
+## Communication settings
+
+Default: 115200 baud, 8-N-1, XMODEM-CRC128. This is an example configuration. Align `configuration.xml`, `isp_project_config.h` and paired images after changes, then compare live INFO/metadata.
+
+[IDE and build](serial-device.html?lang=en#guide-serial-device-2) · [Tool operation](tool-guides.html?lang=en#tool-links).
+
+<a id="xmodem-boot-flow"></a>
+
+## Boot receive and reply mechanism
+
+- Control retains framed ISP. Data uses the existing 128-byte Xmodem blocks, CRC16 and EOT/ACK.
+- Boot feeds valid data into its 128-byte Flash page adapter. END/EOT still validates whole-App CRC32.
+- App/Transfer command `0x24` streams into a RAM sink without Flash writes.
+- Control-TX failure clears streaming and pending reset so a stale reset cannot execute.
+
+
+<div class="flow-start"></div>
+
+### RA6M3 XMODEM-CRC128 data path
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 XMODEM-CRC128 data path
+    accDescr: Framed control starts a CRC128 stream. Valid blocks feed the Boot page writer or the App/Transfer RAM sink; invalid or duplicate blocks follow existing CRC128 rules. A failed control TX clears streaming and pending reset.
+A[Framed control selects stream] --> B[Receive CRC128 block]
+    B --> C{Block CRC and sequence valid?}
+    C -->|No| D[Reject according to CRC128 rules]
+    C -->|Yes| E{Role}
+    E -->|Boot| F[Ordered page writer and Flash]
+    E -->|App or Transfer| G[RAM diagnostic sink]
+    F --> H[ACK or final EOT validation]
+    G --> H
+    H --> I{Control TX complete?}
+    I -->|No| J[Clear streaming and pending reset]
+    I -->|Yes| K[Continue or complete stream]
+```
+
+[Complete Flash update flow](architecture.html?lang=en#ra6m3-update-flow) · [App ENTER flow](app-development.html?lang=en#app-enter-boot).
+
+<a id="xmodem-protocol"></a>
+
+## Protocol Format
+
+The [RL78 shared source](../slide_boot_loader_for_RL78/xmodem-device.html?lang=en#xmodem-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
+
+[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html?lang=en#serial-status-codes).
+
+<a id="xmodem-completion"></a>
+
+## Errors, completion and source mapping
+
+After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed metadata. Cancellation or an unknown result does not automatically replay erase/END/RUN.
+
+- `src/custom_func.c`: foreground dispatch, timer flags, LED/Log.
+- `ra6m3_isp_runtime.c`: roles, framing and pending actions.
+- `ra6m3_i2c.c` / `ra6m3_uart.c`: data bus adapters.
+- `ra6m3_image.c` / `ra6m3_flash.c`: image and Boot Flash backend.
+- Boot is silent by default. App/Transfer SCI7 Log is independent of the data interface.
+
+[Results and reports](tool-guides.html?lang=en#tool-links).
+
+---
+
+[RA6 Bootloader](index.html?lang=en) · [Chapters](index.html?lang=en#reader-tasks)

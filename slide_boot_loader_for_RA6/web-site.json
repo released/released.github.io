@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "site": "slide_boot_loader_for_RA6",
+  "runtime": "2.0",
+  "pages": [
+    {
+      "html": "index.html",
+      "source": "index.md"
+    },
+    {
+      "html": "architecture.html",
+      "source": "architecture.md"
+    },
+    {
+      "html": "protocols.html",
+      "source": "protocols.md"
+    },
+    {
+      "html": "examples.html",
+      "source": "examples.md"
+    },
+    {
+      "html": "can-device.html",
+      "source": "can-device.md"
+    },
+    {
+      "html": "can-fd-device.html",
+      "source": "can-fd-device.md"
+    },
+    {
+      "html": "i2c-device.html",
+      "source": "i2c-device.md"
+    },
+    {
+      "html": "uart-device.html",
+      "source": "uart-device.md"
+    },
+    {
+      "html": "xmodem-device.html",
+      "source": "xmodem-device.md"
+    },
+    {
+      "html": "app-development.html",
+      "source": "app-development.md"
+    },
+    {
+      "html": "serial-device.html",
+      "source": "serial-device.md"
+    },
+    {
+      "html": "porting.html",
+      "source": "porting.md"
+    },
+    {
+      "html": "reference.html",
+      "source": "reference.md"
+    },
+    {
+      "html": "experiments.html",
+      "source": "experiments.md"
+    },
+    {
+      "html": "tool-guides.html",
+      "source": "tool-guides.md"
+    },
+    {
+      "html": "print.html",
+      "source": "print.md"
+    }
+  ],
+  "runtimeFiles": {
+    "guide-routes.js": "0fab1dd9038b67f420c64bb41698a4579051096bd0806ec83431e77d09434b29",
+    "guide-languages.js": "49e517801478fe63d64867a55d00f0e7bc7428baa981c041900140839912f178",
+    "ra6-language-links.js": "5172e49b65fd8fd8a987c21869958cb0a62c845c55a2f3dc24389f94d1de9636"
+  },
+  "dependencies": [
+    {
+      "path": "assets/app.js",
+      "sha256": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980"
+    },
+    {
+      "path": "assets/style.css",
+      "sha256": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710"
+    },
+    {
+      "path": "assets/guide-language.js",
+      "sha256": "10a854886c34556d7563069641c16c3eb7f00bb1dcac8845005734a8d448410e"
+    }
+  ],
+  "localizedReaders": [
+    {
+      "source": "index.md",
+      "english": "index.en.md",
+      "source_sha256": "8b03efa12ffa6473ebbfca3a6e98c394569cf4855c54770c2222eefae9608450"
+    },
+    {
+      "source": "architecture.md",
+      "english": "architecture.en.md",
+      "source_sha256": "990e39075af4b00b46b71ec1a0db82e14874a9c70acf793f8b5a11e29a5eb475"
+    },
+    {
+      "source": "protocols.md",
+      "english": "protocols.en.md",
+      "source_sha256": "aca397d13a71473539356ba49b976e06cf4e6151119d98c7c4896fc37f83f254"
+    },
+    {
+      "source": "examples.md",
+      "english": "examples.en.md",
+      "source_sha256": "adbed4154869babcfc89b48f71c3fcf63653be2e09e8f2619f63b5ab2432974c"
+    },
+    {
+      "source": "can-device.md",
+      "english": "can-device.en.md",
+      "source_sha256": "3505c1e98e1b367353abe27e27e0b78383b16480696fbe81577ebf79016724b1"
+    },
+    {
+      "source": "can-fd-device.md",
+      "english": "can-fd-device.en.md",
+      "source_sha256": "c79334a21d808a8c04b7c19d266eeb0234eaf29bd80c759d920ac253f12639ac"
+    },
+    {
+      "source": "i2c-device.md",
+      "english": "i2c-device.en.md",
+      "source_sha256": "5a27689d2075ecdcc92d2219ca26ac92758ea2845556df3c27cdf9a49d277894"
+    },
+    {
+      "source": "uart-device.md",
+      "english": "uart-device.en.md",
+      "source_sha256": "9733dbff947e255eb9fc213dabe571c6987e48cb56942434b2041b850dcacf02"
+    },
+    {
+      "source": "xmodem-device.md",
+      "english": "xmodem-device.en.md",
+      "source_sha256": "65b9365bf2aa1da1060de5faaef85db0f97d2d924ada60391b1b9c9fb05e4df2"
+    },
+    {
+      "source": "app-development.md",
+      "english": "app-development.en.md",
+      "source_sha256": "04e2e53a11cfca3c597305f727c8e2deeb07400a104b54f0a0af2d6cf83110c0"
+    },
+    {
+      "source": "serial-device.md",
+      "english": "serial-device.en.md",
+      "source_sha256": "bebdbd70e3369a5be9b61cad236f5aba6003f26244da4f1dc1b5d3e15b4bdf61"
+    },
+    {
+      "source": "porting.md",
+      "english": "porting.en.md",
+      "source_sha256": "fb2c4f802d2502ef59ad0f625d543473a51028c89cac2891064e6af82cefee68"
+    },
+    {
+      "source": "reference.md",
+      "english": "reference.en.md",
+      "source_sha256": "2749ed1fb011eca960e01e3eb697659ea59926c0a2e17d00d56ed02a1f789e99"
+    },
+    {
+      "source": "experiments.md",
+      "english": "experiments.en.md",
+      "source_sha256": "4451b644cb33a81be8d487ba8af7e12e80fdea130cce4f8dd277794018d0c1c8"
+    },
+    {
+      "source": "tool-guides.md",
+      "english": "tool-guides.en.md",
+      "source_sha256": "c1e21bc04a706b393e03abdf2d861892d59ad04d3ba396da8010d2b98dc70d79"
+    },
+    {
+      "source": "print.md",
+      "english": "print.en.md",
+      "source_sha256": "9bdeeb436a8381e1702e631410f498bbc50d988f8a714fc656e549e8b344b1c3"
+    },
+    {
+      "source": "README.md",
+      "english": "README.en.md",
+      "source_sha256": "99e79baacceda6a89c9278cb3d43a492f742ceb34be6226425357aa89e835d3e"
+    }
+  ],
+  "sections": [],
+  "routeMaps": []
+}

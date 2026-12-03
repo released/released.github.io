@@ -52,7 +52,9 @@ flowchart LR
 
 ## Renesas 平台專題
 
-Renesas 內容涵蓋 CS+、Smart Configurator、Renesas Flash Programmer，以及 RL78 / RH850 的啟動、記憶體與周邊資料流。
+Renesas 內容涵蓋 CS+、e² studio／FSP、Smart Configurator 與 Renesas Flash Programmer。
+
+Bootloader 主題包含 RL78、RH850 與 RA6 的啟動、記憶體與周邊資料流。
 
 | 項目 | 內容說明 |
 |---|---|
@@ -62,6 +64,7 @@ Renesas 內容涵蓋 CS+、Smart Configurator、Renesas Flash Programmer，以�
 | [RH850 Option Byte Calculator](https://released.github.io/option_byte_calculator/rh850/ "RH850 Option Byte Calculator") | 依型號雙向轉換 OPBT0／OPBT1、bit、欄位行為與保留位警告 |
 | [RL78 Bootloader](https://released.github.io/slide_boot_loader_for_RL78/ "boot_loader_for_RL78") | MCU device 開發主題索引：[CAN／CAN FD 工程](https://released.github.io/slide_boot_loader_for_RL78/can-device.html)、[App Metadata／IRQ](https://released.github.io/slide_boot_loader_for_RL78/app-development.html)、[更新耗時比較](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-update-timing)、[移植與 Flash](https://released.github.io/slide_boot_loader_for_RL78/porting.html)；另含串列工程與格式參考 |
 | [RH850 Bootloader](https://released.github.io/slide_boot_loader_for_RH850/ "RH850 Bootloader") | RH850 device 開發主題索引：[CAN／CAN FD 工程](https://released.github.io/slide_boot_loader_for_RH850/can-device.html)、[App Metadata／IRQ](https://released.github.io/slide_boot_loader_for_RH850/app-development.html)、[更新耗時比較](https://released.github.io/slide_boot_loader_for_RH850/app-development.html#rh850-update-timing)、[移植與 Flash](https://released.github.io/slide_boot_loader_for_RH850/porting.html)；另含串列工程與格式參考 |
+| [RA6 Bootloader](https://released.github.io/slide_boot_loader_for_RA6/ "RA6 Bootloader") | EK-RA6M3 v1／R7FA6M3AH3CFC<br>[ISP 架構](https://released.github.io/slide_boot_loader_for_RA6/architecture.html)／[EVM 接線](https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) |
 | [Simple Renesas ISP Tool](https://released.github.io/slide_simple_renesas_isp_tool/ "Simple Renesas ISP Tool 操作指南") | 操作主題索引：[Tool 與韌體下載](https://released.github.io/slide_simple_renesas_isp_tool/downloads.html)、[連線與操作](https://released.github.io/slide_simple_renesas_isp_tool/operation.html)、[欄位與更新報告](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html)；另含 CAN／串列 ISP、Custom Transfer 與 Host App 更新 |
 | [RH850 UART DMA 流程](https://released.github.io/slide_RH850_UART_DMA/ "RH850 UART DMA flow") | UART、DMA 與中斷之間的資料搬移關係 |
 | [RH850 F1KM Memory Map](https://released.github.io/slide_RH850_F1KM_Memory_map/ "RH850 F1KM Memory map") | 記憶體區域、位址配置與 linker 設定 |

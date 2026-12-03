@@ -1,0 +1,98 @@
+[RA6 Bootloader](index.html) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="article_top"></a>
+
+# Bootloader 整體架構
+
+- [Boot、App 與 Host 的責任](#boot-architecture)
+- [啟動、更新與交接](#boot-app-handoff)
+- [平台差異](#platform-differences)
+- [接收 raw data、驗證與燒錄](#ra6m3-update-flow)
+
+<a id="boot-architecture"></a>
+
+## Boot、App 與 Host 的責任
+
+[共用責任分工與生命週期](../slide_boot_loader_for_RL78/architecture.html#boot-architecture)由 RL78 指南維護。PC Tool、MCU Host Bridge、Device Boot 與 App 的責任沿用相同分層。
+
+- Boot 驗證映像，提供受保護的更新入口與 Flash backend。
+- App 執行功能，處理 INFO／metadata readback，並以 ENTER 返回 Boot。
+- Transfer 使用獨立 programmer 映像，診斷路徑不連結 Flash erase／program。
+- RA6M3 使用 Cortex-M 的 VTOR／MSP／Thumb entry。固定值見 [A3V1 參考](reference.html)。
+
+<a id="boot-app-handoff"></a>
+
+## 啟動、更新與交接
+
+RAM 交接區為 `0x2007FFE0–0x2007FFFF`，排除於 stack／data 配置。
+
+- ENTER cookie 檢查簽章、反碼與 software-reset source，並只消費一次。
+- 冷啟動或外部重置不信任舊 RAM request。
+- Boot 驗證 Metadata、完整向量與整份映像 CRC，再停止周邊與 IRQ 並進入 App。
+- App 驗證 Boot 所提供的 entry marker。直接跳到 App `main()` 不符合此交接契約。
+- 已透過 ENTER 停留 Boot 時，有效且未開始寫入的 App 在 30 秒無活動後可恢復。寫入後保留更新／復原狀態。
+
+
+<div class="flow-start"></div>
+
+### RA6M3 Boot startup and App handoff
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 Boot startup and App handoff
+    accDescr: Boot consumes a software-reset request once, checks the installed image, stays in Boot for ENTER or invalid images, and otherwise starts the App through its Cortex-M vector table.
+A[FSP startup and hardware_init] --> B[Consume reset source and one-shot cookie]
+    B --> C{Metadata, vectors and whole-image CRC valid?}
+    C -->|No| E[Initialize resident Boot and data link]
+    C -->|Yes| D{ENTER request?}
+    D -->|Yes| E
+    D -->|No| F[Stop peripherals, NVIC and SysTick]
+    F --> G[Set App marker, VTOR and MSP]
+    G --> H[Branch to Thumb reset entry]
+    E --> I[Foreground IspProjectPoll]
+```
+
+<a id="platform-differences"></a>
+
+## 平台差異
+
+| 項目 | RL78／RH850 對照 | RA6M3 |
+| --- | --- | --- |
+| 通訊封包 | [共用格式來源](protocols.html) | 沿用相同命令與 CRC 契約 |
+| Flash driver | 各型號 FSL／RFD／RFSP／FCL | FSP Flash HP<br>128-byte program／32-KiB App erase |
+| IRQ | RL78 dispatcher／RH850 R8V1 | A3V1、112 vectors、VTOR／MSP |
+| App 起點與保護 | 依平台配置 | 64-KiB Boot<br>尾端 32 KiB 保留 |
+| IDE 與周邊 | CS+／各系列周邊 | e² studio／FSP<br>SCI8 data、SCI7 Log、IIC2 |
+
+<a id="ra6m3-update-flow"></a>
+
+## 接收 raw data、驗證與燒錄
+
+相同的 wire commands 經各介面的前景 parser 進入 Device engine。寫入前先完整驗證 Metadata，結尾再核對整份映像。Flash 與 cookie 的平台保護仍由 RA6M3 adapters 負責。
+
+<div class="flow-start"></div>
+
+### RA6M3 receive, validate and program
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 receive, validate and program
+    accDescr: Complete requests pass frame CRC and metadata policy before programming. The first write in each block erases it, four-byte input is accumulated into 128-byte pages, and reset requires full-image validation and a complete physical reply.
+A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
+    B -->|No| X[Reject request, preserve confirmed state]
+    B -->|Yes| C[Stage and validate all metadata]
+    C --> D{START policy and geometry match?}
+    D -->|No| X
+    D -->|Yes| E[First WRITE in block erases 32 KiB]
+    E --> F[Accumulate ordered input into 128-byte pages]
+    F --> G{END or EOT, full image valid?}
+    G -->|No| X
+    G -->|Yes| H[Send complete reply]
+    H --> I{Physical completion confirmed?}
+    I -->|No| Y[Cancel pending reset, retain unknown result]
+    I -->|Yes| J[Software reset, Boot validates and starts App]
+```
+
+---
+
+[RA6 Bootloader](index.html) · [章節索引](index.html#reader-tasks)

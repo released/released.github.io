@@ -1,0 +1,64 @@
+[RA6 Bootloader](index.html) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+
+<a id="article_top"></a>
+
+# App Metadata 與 IRQ
+
+- [App 設定與產物](#app-settings)
+- [新增 IRQ 與向量驗證](#app-vectors)
+- [App 命令與返回 Boot](#app-enter-boot)
+
+<a id="app-settings"></a>
+
+## App 設定與產物
+
+- 在所選 App 的 `app_image_config.h` 編輯版本與更新政策。
+- `isp_project_config.h` 與 FSP 設定共同決定資料介面，須與配對 Boot 一致。
+- `package_image.ps1` 為 IDE 建置 hook，從真實 ELF 產生 Metadata、完整 CRC 與更新 BIN。
+- App HEX／BIN 僅涵蓋 App 區域。App-only 建置不修改配對 Boot。
+- [逐 byte 欄位與位址換算](reference.html#ra6m3-metadata)。
+
+<a id="app-vectors"></a>
+
+## 新增 IRQ 與向量驗證
+
+1. 在 App `configuration.xml` 設定 FSP 周邊與 IRQ callback。
+2. Generate Project Content 後檢查 `ra_gen/vector_data.*` 與 `hal_data.*`。
+3. 保留 112-entry A3V1 table 與 512-byte alignment。
+4. 建置後檢查 entry prefix、descriptor 與全部 vectors。
+
+有效 handler 必須為 App 程式區內的 Thumb address，不能指向 Metadata、RAM、FF gap 或 CRC trailer。未使用的 ICU entries 為零。Boot 執行 Code Flash PE 時使用自己的 RAM IRQ closure。
+
+<a id="app-enter-boot"></a>
+
+## App 命令與返回 Boot
+
+INFO／metadata readback 回傳目前安裝映像。ENTER 的重置動作只在完整實體回覆成功後執行。回覆失敗、逾時或被放棄時，取消 pending reset。
+
+App 也保留 PING／ECHO／counters。Xmodem App 的診斷串流使用 RAM sink，不寫入 Flash。下圖集中於 INFO 與 ENTER 交接路徑。
+
+完整命令與 Status 見 [共用協定來源](protocols.html)。
+
+
+<div class="flow-start"></div>
+
+### RA6M3 App ENTER and one-shot Boot request
+
+```mermaid
+flowchart TD
+    accTitle: RA6M3 App ENTER and one-shot Boot request
+    accDescr: The App verifies its Boot-supplied entry marker and image, serves read-only commands, and resets into resident Boot only after completing the ENTER acknowledgement. Abandoned replies cancel the pending reset.
+A[Boot-supplied marker and App reset entry] --> B[Check marker and installed image]
+    B --> C[Initialize data link and foreground loop]
+    C --> D{CRC-valid command}
+    D -->|INFO or readback| E[Return live state and metadata]
+    D -->|ENTER| F[Prepare acknowledgement]
+    F --> G{Complete physical reply confirmed?}
+    G -->|No| H[Cancel pending reset]
+    G -->|Yes| I[Write one-shot ENTER cookie]
+    I --> J[Software reset, Boot waits for update]
+```
+
+---
+
+[RA6 Bootloader](index.html) · [章節索引](index.html#reader-tasks)
