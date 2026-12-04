@@ -132,6 +132,14 @@ Boot／App／Transfer 各自包含來源碼、設定與建置工具，可獨立�
 - active 更新期間不套用這個閒置跳轉。
 
 
+- Enter Boot 每次只送出一次 ENTER。ACK 未確認時，Tool 保留原始錯誤，釋放 Bridge 交易並恢復原 port／baud 或 I2C speed 設定，再以有時間上限的唯讀 INFO 查詢確認狀態。
+- 確認同一目標、通訊與映像契約、Boot 模式及全部已安裝 Metadata 相符後，才啟用 Start Device Update。原 ACK 未確認的警告保留於 Log。
+- 明確拒絕、目標改變、Metadata 不符、取消或確認逾時，會保留失敗結果並要求重新 Discover Target。
+
+- UART／Xmodem 更新在全部映像資料已 ACK、END／EOT 已 ACK 兩個時點，額外讀取 Bridge UART1 計數。最終 UART1 observations 則涵蓋至 App 確認完成。
+- Bridge UART1 phase 記錄於 Log 與更新報告 details，差值均相對於該次更新開始前的快照。可用來確認 RX error 首次出現在寫入期間、END／EOT 至重啟期間，或後續 App 確認期間。
+- 分段查詢失敗會標示 unavailable，原有更新結果與錯誤計數仍依完整更新檢查判定。
+
 <a id="serial-update-requirements"></a>
 
 #### 通訊設定與更新必要條件

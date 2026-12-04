@@ -567,7 +567,7 @@
     "slide_boot_loader_for_RA6/ra6-language-links.js": "5172e49b65fd8fd8a987c21869958cb0a62c845c55a2f3dc24389f94d1de9636",
     "slide_boot_loader_for_RH850/guide-languages.js": "91d1e8c934f00b12d2d33ecb109ad4bcc4082435793876c59b0773ceed2bca04",
     "slide_boot_loader_for_RL78/guide-languages.js": "ef49349a860e68a6737eada4238a6bd5b3e42f08d560cae9a3b7d42db9eb389e",
-    "slide_simple_renesas_isp_tool/guide-languages.js": "fc5d68b0edf2ba072478a212626a35256d1f72d4f6911bdea5767bef82cbd489"
+    "slide_simple_renesas_isp_tool/guide-languages.js": "33c82860d91f70c50ee08f41b3b9fbf4d76d8c09b0623ed6fdbe5886c1afc5bc"
   },
   "dependencies": [],
   "sections": [
@@ -1183,7 +1183,7 @@
     {
       "source": "slide_simple_renesas_isp_tool/serial-isp.md",
       "english": "slide_simple_renesas_isp_tool/serial-isp.en.md",
-      "source_sha256": "c0d8aceafc36f4c962e7ad5353943397f5ce2233ff94837ea0f35898c06d08da"
+      "source_sha256": "316a98418a910bc1ae9faded17724ddff771e4bd558a23f8d361c7ed07379ff4"
     },
     {
       "source": "slide_simple_renesas_isp_tool/status-and-reports.md",

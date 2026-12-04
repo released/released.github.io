@@ -61,7 +61,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "fc5d68b0edf2ba072478a212626a35256d1f72d4f6911bdea5767bef82cbd489"
+    "guide-languages.js": "33c82860d91f70c50ee08f41b3b9fbf4d76d8c09b0623ed6fdbe5886c1afc5bc"
   },
   "dependencies": [
     {
@@ -136,7 +136,7 @@
     {
       "source": "serial-isp.md",
       "english": "serial-isp.en.md",
-      "source_sha256": "c0d8aceafc36f4c962e7ad5353943397f5ce2233ff94837ea0f35898c06d08da"
+      "source_sha256": "316a98418a910bc1ae9faded17724ddff771e4bd558a23f8d361c7ed07379ff4"
     },
     {
       "source": "status-and-reports.md",

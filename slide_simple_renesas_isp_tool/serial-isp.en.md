@@ -132,6 +132,14 @@ For initial Boot installation and Flash tail reservations, see [Boot installatio
 - This idle transition does not apply during an active update.
 
 
+- Each Enter Boot operation sends ENTER only once. If its ACK is not confirmed, the Tool preserves the original error, releases the Bridge transaction and restores the original port / baud or I2C speed settings before checking device state with time-bounded, read-only INFO queries.
+- Start Device Update is enabled only after the same target, matching communication and image contracts, Boot mode and matching values for all installed Metadata have been confirmed. The warning about the unconfirmed original ACK remains in Log.
+- An explicit rejection, target change, Metadata mismatch, cancellation or confirmation timeout retains the failed result and requires Discover Target again.
+
+- UART / Xmodem updates take additional Bridge UART1 counter snapshots at two points: after all image data is confirmed by ACK, and after END / EOT is confirmed by ACK. Final UART1 observations also cover the subsequent App confirmation.
+- Bridge UART1 phase observations are recorded in Log and update-report details; every delta is relative to the snapshot taken before that update. They help identify whether an RX error was first observed during data writing, between END / EOT and restart, or during subsequent App confirmation.
+- A failed phase counter query is marked unavailable. The update result and error counters are still evaluated by the complete update checks.
+
 <a id="serial-update-requirements"></a>
 
 #### Communication settings and update requirements
