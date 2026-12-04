@@ -13,4 +13,4 @@
 - [中文 PDF](RA6_BOOTLOADER_zh-Hant.pdf)／[English PDF](RA6_BOOTLOADER_en.pdf)
 
 UART、I2C、Xmodem 各有 Transfer／Boot／App 工程說明。共用 wire 定義連至 RL78，Tool 操作連至 ISP Tool 指南。
-目前沒有此套 RA6M3 工程的實板傳輸／更新報告。工程、軟體檢查與實板驗證分別判讀。
+UART 的 Transfer 與 App 更新紀錄見實驗章節。1952 KiB 保留 counter warning；I2C／Xmodem 尚無對應實板紀錄。

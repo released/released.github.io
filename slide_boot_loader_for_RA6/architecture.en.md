@@ -8,6 +8,7 @@
 - [Startup, update and handoff](#boot-app-handoff)
 - [Platform differences](#platform-differences)
 - [Receive raw data, validate and program](#ra6m3-update-flow)
+- [Model-specific Boot flows](#model-boot-flows)
 
 <a id="boot-architecture"></a>
 
@@ -29,6 +30,9 @@ The handoff area is `0x2007FFE0–0x2007FFFF`, excluded from stack/data allocati
 - ENTER cookies validate signature, inverse words and software-reset source, and are consumed once.
 - Cold or external reset does not trust a stale RAM request.
 - Boot validates Metadata, all vectors and whole-image CRC, then stops peripherals and IRQs before entering App.
+- Boot first loads executable RAM using Flash-resident `Ra6m3BootCopyWords()`, then calls FSP `SystemInit()`. Flash-busy libc/IRQ functions must be initialized before first use.
+- Handoff releases the Boot MSP/PSP Stack Pointer Monitor before selecting the App VTOR/MSP and Thumb Reset Handler.
+- The App's FSP `SystemInit()` installs and enables its own stack monitor. Boot and App own independent stack ranges; masking ordinary IRQs does not replace this handoff.
 - App checks the Boot-supplied entry marker. Jumping directly to App `main()` does not implement this contract.
 - After ENTER, an intact idle App can resume after 30 seconds. Once writing starts, Boot retains update/recovery state.
 
@@ -41,15 +45,22 @@ The handoff area is `0x2007FFE0–0x2007FFFF`, excluded from stack/data allocati
 flowchart TD
     accTitle: RA6M3 Boot startup and App handoff
     accDescr: Boot consumes a software-reset request once, checks the installed image, stays in Boot for ENTER or invalid images, and otherwise starts the App through its Cortex-M vector table.
-A[FSP startup and hardware_init] --> B[Consume reset source and one-shot cookie]
+PRE[Boot Flash copies executable RAM without libc] --> A[FSP SystemInit and hardware_init]
+    A --> B[Consume reset source and one-shot cookie]
     B --> C{Metadata, vectors and whole-image CRC valid?}
     C -->|No| E[Initialize resident Boot and data link]
     C -->|Yes| D{ENTER request?}
     D -->|Yes| E
     D -->|No| F[Stop peripherals, NVIC and SysTick]
-    F --> G[Set App marker, VTOR and MSP]
+    F --> MON[Unlock and disable Boot MSP and PSP monitors]
+    MON --> G[Set App marker, VTOR and MSP]
     G --> H[Branch to Thumb reset entry]
+    H --> APPINIT[App FSP installs its own stack monitor and initializes C data]
+    APPINIT --> APPLOOP[Validate App marker and image, then foreground service]
     E --> I[Foreground IspProjectPoll]
+    I --> IDLE{Valid intact App and 30 seconds idle?}
+    IDLE -->|Yes| F
+    IDLE -->|No| I
 ```
 
 <a id="platform-differences"></a>
@@ -92,6 +103,21 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
     I -->|No| Y[Cancel pending reset, retain unknown result]
     I -->|Yes| J[Software reset, Boot validates and starts App]
 ```
+
+<a id="model-boot-flows"></a>
+
+## Model-specific Boot flows
+
+- The lifecycle is shared.
+- Startup order, stay conditions and the CPU handoff remain project-specific.
+
+| Model / interface | Startup | Stay / return | App handoff |
+| --- | --- | --- | --- |
+| <a id="boot-flow-ra6m3-i2c"></a>RA6M3 / I2C | Load executable RAM before FSP initialization and image validation. | Start a valid App when no ENTER request is present.<br>An intact idle App can resume after 30 seconds before writing starts. | Stop peripherals and IRQs, release MSP/PSP monitors, then hand off VTOR/MSP.<br>App FSP reenables its own stack monitor. |
+| <a id="boot-flow-ra6m3-uart"></a>RA6M3 / UART | Load executable RAM before FSP initialization and image validation. | Start a valid App when no ENTER request is present.<br>An intact idle App can resume after 30 seconds before writing starts. | Stop peripherals and IRQs, release MSP/PSP monitors, then hand off VTOR/MSP.<br>App FSP reenables its own stack monitor. |
+| <a id="boot-flow-ra6m3-xmodem"></a>RA6M3 / Xmodem | Load executable RAM before FSP initialization and image validation. | Start a valid App when no ENTER request is present.<br>An intact idle App can resume after 30 seconds before writing starts. | Stop peripherals and IRQs, release MSP/PSP monitors, then hand off VTOR/MSP.<br>App FSP reenables its own stack monitor. |
+
+Source entry: each project's `custom_func.c` (`src/custom_func.c` on RA6M3), startup adapter and local handoff/Flash modules. Transfer never enters this Boot/App path.
 
 ---
 

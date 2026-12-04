@@ -52,6 +52,26 @@ Boot/App/Host responsibilities, startup validation, update workflow, and RAM han
 
 Interface flows explain reception, CRC, complete replies and failure states: [CAN / CAN FD startup and update](can-device.html#guide-can-device-4) / [I2C](i2c-device.html#i2c-boot-flow) / [UART](uart-device.html#uart-boot-flow) / [Xmodem](xmodem-device.html#xmodem-boot-flow).
 
+<!-- MODEL_BOOT_FLOWS_BEGIN -->
+<a id="model-boot-flows"></a>
+
+## Model-specific Boot flows
+
+- The lifecycle is shared.
+- Startup order, stay conditions and the CPU handoff remain project-specific.
+
+| Model / interface | Startup | Stay / return | App handoff |
+| --- | --- | --- | --- |
+| <a id="boot-flow-rh850-can"></a>RH850 / CAN | Keep the handoff area outside ECC/RAM initialization.<br>Read the cookie, initialize peripherals and validate the image. | Start a valid App unless ENTER was requested.<br>Idle exit after ENTER is limited to sessions that have not started updating. | Stop this project's CAN/RLIN31/RIIC1 peripherals and set the App owner.<br>Hand off EBASE/INTBP and App entry under R8V1. |
+| <a id="boot-flow-rh850-can-fd"></a>RH850 / CAN FD | Keep the handoff area outside ECC/RAM initialization.<br>Read the cookie, initialize peripherals and validate the image. | Start a valid App unless ENTER was requested.<br>Idle exit after ENTER is limited to sessions that have not started updating. | Stop this project's CAN/RLIN31/RIIC1 peripherals and set the App owner.<br>Hand off EBASE/INTBP and App entry under R8V1. |
+| <a id="boot-flow-rh850-uart"></a>RH850 / UART | Keep the handoff area outside ECC/RAM initialization.<br>Read the cookie, initialize peripherals and validate the image. | Start a valid App unless ENTER was requested.<br>Idle exit additionally requires a valid image, not dirty and not active. | Stop this project's CAN/RLIN31/RIIC1 peripherals and set the App owner.<br>Hand off EBASE/INTBP and App entry under R8V1. |
+| <a id="boot-flow-rh850-i2c"></a>RH850 / I2C | Keep the handoff area outside ECC/RAM initialization.<br>Read the cookie, initialize peripherals and validate the image. | Start a valid App unless ENTER was requested.<br>Idle exit additionally requires a valid image, not dirty and not active. | Stop this project's CAN/RLIN31/RIIC1 peripherals and set the App owner.<br>Hand off EBASE/INTBP and App entry under R8V1. |
+| <a id="boot-flow-rh850-xmodem"></a>RH850 / Xmodem | Keep the handoff area outside ECC/RAM initialization.<br>Read the cookie, initialize peripherals and validate the image. | Start a valid App unless ENTER was requested.<br>Idle exit additionally requires a valid image, not dirty and not active. | Stop this project's CAN/RLIN31/RIIC1 peripherals and set the App owner.<br>Hand off EBASE/INTBP and App entry under R8V1. |
+
+Source entry: each project's `custom_func.c` (`src/custom_func.c` on RA6M3), startup adapter and local handoff/Flash modules. Transfer never enters this Boot/App path.
+
+<!-- MODEL_BOOT_FLOWS_END -->
+
 ---
 
 [Guide home](index.html) · [Next: ISP packet format index](protocols.html)

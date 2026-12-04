@@ -70,7 +70,7 @@
   ],
   "runtimeFiles": {
     "guide-routes.js": "0fab1dd9038b67f420c64bb41698a4579051096bd0806ec83431e77d09434b29",
-    "guide-languages.js": "49e517801478fe63d64867a55d00f0e7bc7428baa981c041900140839912f178",
+    "guide-languages.js": "148a2607c9ebe8e68f5143fbdb138c2ba5c02d48d5ce029b2bf4fd51b04a88dc",
     "ra6-language-links.js": "5172e49b65fd8fd8a987c21869958cb0a62c845c55a2f3dc24389f94d1de9636"
   },
   "dependencies": [
@@ -96,7 +96,7 @@
     {
       "source": "architecture.md",
       "english": "architecture.en.md",
-      "source_sha256": "990e39075af4b00b46b71ec1a0db82e14874a9c70acf793f8b5a11e29a5eb475"
+      "source_sha256": "cd0d4e0139986acf00db656d26c3d8388fb90376c61ac351094e74d92aec60d3"
     },
     {
       "source": "protocols.md",
@@ -156,7 +156,7 @@
     {
       "source": "experiments.md",
       "english": "experiments.en.md",
-      "source_sha256": "4451b644cb33a81be8d487ba8af7e12e80fdea130cce4f8dd277794018d0c1c8"
+      "source_sha256": "b09030d5e7c5b3f2a30f0b0268de031f20e4d521a4a14cc6a2c2f07d0bc145ac"
     },
     {
       "source": "tool-guides.md",
@@ -166,12 +166,12 @@
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "9bdeeb436a8381e1702e631410f498bbc50d988f8a714fc656e549e8b344b1c3"
+      "source_sha256": "705d76a6710459b71e7f49515a866da843b2790f942bc5c1bb5890eacfd1a279"
     },
     {
       "source": "README.md",
       "english": "README.en.md",
-      "source_sha256": "99e79baacceda6a89c9278cb3d43a492f742ceb34be6226425357aa89e835d3e"
+      "source_sha256": "dd6f7b95503f7b427362a05553e68fd9c4f71dd9ce74ab97542a721e5553ad43"
     }
   ],
   "sections": [],

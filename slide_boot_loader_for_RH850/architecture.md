@@ -52,6 +52,26 @@ Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。
 
 各介面的收包、CRC、完整回覆與失敗狀態由介面流程說明：[CAN／CAN FD 啟動與更新](can-device.html#guide-can-device-4)／[I2C](i2c-device.html#i2c-boot-flow)／[UART](uart-device.html#uart-boot-flow)／[Xmodem](xmodem-device.html#xmodem-boot-flow)。
 
+<!-- MODEL_BOOT_FLOWS_BEGIN -->
+<a id="model-boot-flows"></a>
+
+## 依型號與介面確認 Boot 流程
+
+- 更新生命週期相同。
+- 初始化順序、停留條件與 CPU 交接仍以所選工程為準。
+
+| 型號／介面 | 啟動順序 | 停留／退出條件 | App 交接 |
+| --- | --- | --- | --- |
+| <a id="boot-flow-rh850-can"></a>RH850 / CAN | ECC/RAM 初始化避開交接區。<br>讀取 cookie，初始化周邊後驗證映像。 | 有效 App 且非 ENTER 要求時啟動。<br>ENTER 的閒置退出受尚未開始更新條件限制。 | 停止 CAN／RLIN31／RIIC1 等本工程周邊，設定 App owner。<br>依 R8V1 交接 EBASE/INTBP 與 App entry。 |
+| <a id="boot-flow-rh850-can-fd"></a>RH850 / CAN FD | ECC/RAM 初始化避開交接區。<br>讀取 cookie，初始化周邊後驗證映像。 | 有效 App 且非 ENTER 要求時啟動。<br>ENTER 的閒置退出受尚未開始更新條件限制。 | 停止 CAN／RLIN31／RIIC1 等本工程周邊，設定 App owner。<br>依 R8V1 交接 EBASE/INTBP 與 App entry。 |
+| <a id="boot-flow-rh850-uart"></a>RH850 / UART | ECC/RAM 初始化避開交接區。<br>讀取 cookie，初始化周邊後驗證映像。 | 有效 App 且非 ENTER 要求時啟動。<br>閒置退出還須映像有效、未 dirty、未 active。 | 停止 CAN／RLIN31／RIIC1 等本工程周邊，設定 App owner。<br>依 R8V1 交接 EBASE/INTBP 與 App entry。 |
+| <a id="boot-flow-rh850-i2c"></a>RH850 / I2C | ECC/RAM 初始化避開交接區。<br>讀取 cookie，初始化周邊後驗證映像。 | 有效 App 且非 ENTER 要求時啟動。<br>閒置退出還須映像有效、未 dirty、未 active。 | 停止 CAN／RLIN31／RIIC1 等本工程周邊，設定 App owner。<br>依 R8V1 交接 EBASE/INTBP 與 App entry。 |
+| <a id="boot-flow-rh850-xmodem"></a>RH850 / Xmodem | ECC/RAM 初始化避開交接區。<br>讀取 cookie，初始化周邊後驗證映像。 | 有效 App 且非 ENTER 要求時啟動。<br>閒置退出還須映像有效、未 dirty、未 active。 | 停止 CAN／RLIN31／RIIC1 等本工程周邊，設定 App owner。<br>依 R8V1 交接 EBASE/INTBP 與 App entry。 |
+
+原始碼入口為各工程的 `custom_func.c`（RA6M3 為 `src/custom_func.c`）、啟動 adapter 與本機 handoff／Flash 模組。Transfer 不進入這條 Boot／App 交接路徑。
+
+<!-- MODEL_BOOT_FLOWS_END -->
+
 ---
 
 [指南入口](index.html) · [下一主題：ISP 封包格式入口](protocols.html)

@@ -931,6 +931,30 @@
     "rh850-command-build": {
       "page": "app-development.html",
       "anchor": "rh850-command-build"
+    },
+    "model-boot-flows": {
+      "page": "architecture.html",
+      "anchor": "model-boot-flows"
+    },
+    "boot-flow-rh850-can": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-rh850-can"
+    },
+    "boot-flow-rh850-can-fd": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-rh850-can-fd"
+    },
+    "boot-flow-rh850-uart": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-rh850-uart"
+    },
+    "boot-flow-rh850-i2c": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-rh850-i2c"
+    },
+    "boot-flow-rh850-xmodem": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-rh850-xmodem"
     }
   }
 }

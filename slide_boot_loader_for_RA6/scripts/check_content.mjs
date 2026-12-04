@@ -4,7 +4,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
+const root=process.argv[2]?resolve(process.argv[2]):resolve(fileURLToPath(new URL('../',import.meta.url)));
 const web=resolve(root,'..');
 const source=await readFile(join(root,'index.md'),'utf8');
 assert.ok(source.includes('# RA6 Bootloader')&&source.includes('EK-RA6M3 v1')&&source.includes('R7FA6M3AH3CFC'));
@@ -15,9 +15,33 @@ assert.ok(catalog.topics.includes('slide_boot_loader_for_RA6'));
 const status=JSON.parse(await readFile(join(root,'data/evidence-status.json'),'utf8'));
 assert.equal(status.evm,'EK-RA6M3 v1');assert.equal(status.mcu,'R7FA6M3AH3CFC');
 assert.deepEqual(status.interfaces.map(e=>e.id),['i2c','uart','xmodem']);
-assert.ok(status.interfaces.every(e=>e.board_validated===false&&e.updates.length===0&&e.transfer===null),'No board acceptance or timing is implied');
+const [i2c,uart,xmodem]=status.interfaces;
+for(const pending of [i2c,xmodem])assert.ok(!pending.board_validated&&pending.updates.length===0&&pending.transfer===null,'No inferred board evidence');
+assert.ok(uart.board_validated);
+assert.deepEqual(uart.updates.map(r=>r.input_bytes),[21508,65536,131072,262144,524288,1048576,1998848]);
+assert.deepEqual(uart.updates.map(r=>r.result),['PASS','PASS','PASS','PASS','PASS','PASS','PASS_WITH_WARNINGS']);
+assert.deepEqual(uart.updates.map(r=>r.bridge_uart_rx_errors),[0,0,0,0,0,0,26]);
+for(const record of uart.updates){
+ assert.equal(record.installed_metadata_bytes_match,256);
+ assert.equal(record.last_confirmed,'app_confirmed');
+ assert.equal(record.host_counter_assessment,'UNAVAILABLE');
+ assert.equal(record.bridge_uart_rx_drops,0);
+ assert.match(record.image_crc32,/^0x[0-9A-F]{8}$/);
+ assert.match(record.source_report,/^update_\d{8}_\d{6}_\d+_\d+_\d+_\d+\.json$/);
+ for(const key of ['source_report_sha256','image_sha256'])assert.match(record[key],/^[a-f0-9]{64}$/);
+ assert.ok(record.phases_ms.write>0&&record.phases_ms.app_confirmation>0&&record.elapsed_ms>record.phases_ms.write);
+ const stem='data/ra6m3_uart_'+record.input_bytes+'b';
+ assert.deepEqual(JSON.parse(await readFile(join(root,stem+'.json'),'utf8')),record,'Portable source binding');
+ const html=await readFile(join(root,stem+'.html'),'utf8');
+ assert.ok(html.includes(record.source_report_sha256)&&html.includes(record.result)&&html.includes(String(record.elapsed_ms)));
+}
+assert.ok(uart.transfer.result==='PASS'&&uart.transfer.cases===3&&uart.transfer.flash_written===false);
+assert.deepEqual(JSON.parse(await readFile(join(root,'data/ra6m3_uart_transfer.json'),'utf8')),uart.transfer);
 const experiments=await readFile(join(root,'experiments.md'),'utf8');
-assert.equal((experiments.match(/\| 尚無實板紀錄 \| — \| — \| — \| — \| — \|/g)||[]).length,3);
+assert.equal((experiments.match(/\| 尚無實板紀錄 \| — \|/g)||[]).length,2);
+assert.equal((experiments.match(/\| App BIN \| Bytes \| CRC32 \|/g)||[]).length,3);
+assert.ok(experiments.includes('PASS_WITH_WARNINGS')&&experiments.includes('Bridge RX errors +26'));
+for(const record of uart.updates)assert.ok(experiments.includes('data/ra6m3_uart_'+record.input_bytes+'b.json'));
 const hash=text=>createHash('sha256').update(text.replace(/\r\n/g,'\n')).digest('hex');
 for(const reader of contract.localizedReaders){
  const zh=await readFile(join(root,reader.source),'utf8'),en=await readFile(join(root,reader.english),'utf8');
@@ -32,6 +56,11 @@ for(const bus of ['i2c','uart','xmodem']){
  const text=await readFile(join(root,bus+'-device.md'),'utf8');
  assert.ok(text.includes('EK-RA6M3 v1')&&text.includes('R7FA6M3AH3CFC'));
  assert.ok(text.includes('../slide_boot_loader_for_RL78/'+bus+'-device.html#'+bus+'-protocol'));
+ for(const suffix of ['.md','.en.md'])assert.ok((await readFile(join(root,'architecture'+suffix),'utf8')).includes('id="boot-flow-ra6m3-'+bus+'"'));
+}
+for(const suffix of ['.md','.en.md']){
+ const text=await readFile(join(root,'architecture'+suffix),'utf8');
+ assert.ok(text.includes('MSP/PSP')&&text.includes('VTOR/MSP')&&text.includes('FSP'));
 }
 for(const name of ['RA6_BOOTLOADER_zh-Hant.pdf','RA6_BOOTLOADER_en.pdf']){
  const bytes=await readFile(join(root,name));assert.equal(bytes.subarray(0,5).toString(),'%PDF-');assert.ok(bytes.length>10000);
@@ -39,4 +68,4 @@ for(const name of ['RA6_BOOTLOADER_zh-Hant.pdf','RA6_BOOTLOADER_en.pdf']){
 const entries=await readdir(root);assert.ok(!entries.some(n=>/\.(hex|bin|elf|exe|pyc)$/i.test(n)||n==='draft-guide.json'));
 const home=await readFile(join(web,'README.md'),'utf8');
 assert.equal((home.match(/\[RA6 Bootloader\]\(/g)||[]).length,1,'One requested root entry');
-console.log('PASS RA6 documents: bilingual sources, EVM, shared wire owners, empty board-evidence tables and root entry');
+console.log('PASS RA6 documents: bilingual sources, model flows, seven UART reports including warning, pending I2C/Xmodem and root entry');

@@ -67,6 +67,36 @@ flowchart TD
 - The [RL78 and RH850 platform differences](../slide_boot_loader_for_RH850/architecture.html#platform-differences) compare Flash, IRQ, RAM/ECC, and peripherals in one location.
 - The [packet index](protocols.html) groups content by communication layer and interface.
 
+<!-- MODEL_BOOT_FLOWS_BEGIN -->
+<a id="model-boot-flows"></a>
+
+## Model-specific Boot flows
+
+- The lifecycle is shared.
+- Startup order, stay conditions and the CPU handoff remain project-specific.
+
+| Model / interface | Startup | Stay / return | App handoff |
+| --- | --- | --- | --- |
+| <a id="boot-flow-f13-can"></a>F13 / CAN | Initialize clocks and CAN peripherals; read and consume the return request.<br>Startup checks Metadata and image CRC. | A return request or invalid App keeps Boot resident.<br>Update waiting enables timeout only with a valid installed App. | Close FSL when needed and hand off the App table through the existing Boot adapter.<br>Keep IRQ owner and no-init RAM contracts paired. |
+| <a id="boot-flow-f13-uart"></a>F13 / UART | Consume the return marker, initialize the board, then check Metadata, CRC and the App table. | Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid. | Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch. |
+| <a id="boot-flow-f13-i2c"></a>F13 / I2C | Consume the return marker, initialize the board, then check Metadata, CRC and the App table. | Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid. | Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch. |
+| <a id="boot-flow-f13-xmodem"></a>F13 / Xmodem | Consume the return marker, initialize the board, then check Metadata, CRC and the App table. | Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid. | Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch. |
+| <a id="boot-flow-f24-can"></a>F24 / CAN | Initialize the Device board, then check Metadata, CRC and the App table. | Start directly only with a valid App, no return request and P137 high.<br>Distinguish update requests from hardware stay conditions. | Device_Jump performs handoff.<br>Successful END resets before revalidation.<br>Failure or an invalid image retains recovery state. |
+| <a id="boot-flow-f24-can-fd"></a>F24 / CAN FD | Initialize the Device board, then check Metadata, CRC and the App table. | Start directly only with a valid App, no return request and P137 high.<br>Distinguish update requests from hardware stay conditions. | Device_Jump performs handoff.<br>Successful END resets before revalidation.<br>Failure or an invalid image retains recovery state. |
+| <a id="boot-flow-f24-uart"></a>F24 / UART | Consume the return marker, initialize the board, then check Metadata, CRC and the App table. | Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid. | Stop the data interface and timer before switching the IRQ owner.<br>F24 uses Device_Jump directly. |
+| <a id="boot-flow-f24-i2c"></a>F24 / I2C | Consume the return marker, initialize the board, then check Metadata, CRC and the App table. | Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid. | Stop the data interface and timer before switching the IRQ owner.<br>F24 uses Device_Jump directly. |
+| <a id="boot-flow-f24-xmodem"></a>F24 / Xmodem | Consume the return marker, initialize the board, then check Metadata, CRC and the App table. | Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid. | Stop the data interface and timer before switching the IRQ owner.<br>F24 uses Device_Jump directly. |
+| <a id="boot-flow-g16-uart"></a>G16 / UART | Consume the return marker, initialize the board, then check Metadata, CRC and the App table. | Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid. | Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch. |
+| <a id="boot-flow-g16-i2c"></a>G16 / I2C | Consume the return marker, initialize the board, then check Metadata, CRC and the App table. | Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid. | Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch. |
+| <a id="boot-flow-g16-xmodem"></a>G16 / Xmodem | Consume the return marker, initialize the board, then check Metadata, CRC and the App table. | Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid. | Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch. |
+| <a id="boot-flow-g22-uart"></a>G22 / UART | Consume the return marker, initialize the board, then check Metadata, CRC and the App table. | Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid. | Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch. |
+| <a id="boot-flow-g22-i2c"></a>G22 / I2C | Consume the return marker, initialize the board, then check Metadata, CRC and the App table. | Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid. | Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch. |
+| <a id="boot-flow-g22-xmodem"></a>G22 / Xmodem | Consume the return marker, initialize the board, then check Metadata, CRC and the App table. | Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid. | Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch. |
+
+Source entry: each project's `custom_func.c` (`src/custom_func.c` on RA6M3), startup adapter and local handoff/Flash modules. Transfer never enters this Boot/App path.
+
+<!-- MODEL_BOOT_FLOWS_END -->
+
 ---
 
 [Guide home](index.html) · [Next: ISP packet format index](protocols.html)

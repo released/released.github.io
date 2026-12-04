@@ -64,6 +64,7 @@ EVM: **Renesas EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**.
 - [Startup, update and handoff](#architecture__boot-app-handoff)
 - [Platform differences](#architecture__platform-differences)
 - [Receive raw data, validate and program](#architecture__ra6m3-update-flow)
+- [Model-specific Boot flows](#architecture__model-boot-flows)
 
 <a id="architecture__boot-architecture"></a>
 
@@ -85,6 +86,9 @@ The handoff area is `0x2007FFE0–0x2007FFFF`, excluded from stack/data allocati
 - ENTER cookies validate signature, inverse words and software-reset source, and are consumed once.
 - Cold or external reset does not trust a stale RAM request.
 - Boot validates Metadata, all vectors and whole-image CRC, then stops peripherals and IRQs before entering App.
+- Boot first loads executable RAM using Flash-resident `Ra6m3BootCopyWords()`, then calls FSP `SystemInit()`. Flash-busy libc/IRQ functions must be initialized before first use.
+- Handoff releases the Boot MSP/PSP Stack Pointer Monitor before selecting the App VTOR/MSP and Thumb Reset Handler.
+- The App's FSP `SystemInit()` installs and enables its own stack monitor. Boot and App own independent stack ranges; masking ordinary IRQs does not replace this handoff.
 - App checks the Boot-supplied entry marker. Jumping directly to App `main()` does not implement this contract.
 - After ENTER, an intact idle App can resume after 30 seconds. Once writing starts, Boot retains update/recovery state.
 
@@ -97,15 +101,22 @@ The handoff area is `0x2007FFE0–0x2007FFFF`, excluded from stack/data allocati
 flowchart TD
     accTitle: RA6M3 Boot startup and App handoff
     accDescr: Boot consumes a software-reset request once, checks the installed image, stays in Boot for ENTER or invalid images, and otherwise starts the App through its Cortex-M vector table.
-A[FSP startup and hardware_init] --> B[Consume reset source and one-shot cookie]
+PRE[Boot Flash copies executable RAM without libc] --> A[FSP SystemInit and hardware_init]
+    A --> B[Consume reset source and one-shot cookie]
     B --> C{Metadata, vectors and whole-image CRC valid?}
     C -->|No| E[Initialize resident Boot and data link]
     C -->|Yes| D{ENTER request?}
     D -->|Yes| E
     D -->|No| F[Stop peripherals, NVIC and SysTick]
-    F --> G[Set App marker, VTOR and MSP]
+    F --> MON[Unlock and disable Boot MSP and PSP monitors]
+    MON --> G[Set App marker, VTOR and MSP]
     G --> H[Branch to Thumb reset entry]
+    H --> APPINIT[App FSP installs its own stack monitor and initializes C data]
+    APPINIT --> APPLOOP[Validate App marker and image, then foreground service]
     E --> I[Foreground IspProjectPoll]
+    I --> IDLE{Valid intact App and 30 seconds idle?}
+    IDLE -->|Yes| F
+    IDLE -->|No| I
 ```
 
 <a id="architecture__platform-differences"></a>
@@ -148,6 +159,21 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
     I -->|No| Y[Cancel pending reset, retain unknown result]
     I -->|Yes| J[Software reset, Boot validates and starts App]
 ```
+
+<a id="architecture__model-boot-flows"></a>
+
+## Model-specific Boot flows
+
+- The lifecycle is shared.
+- Startup order, stay conditions and the CPU handoff remain project-specific.
+
+| Model / interface | Startup | Stay / return | App handoff |
+| --- | --- | --- | --- |
+| <a id="architecture__boot-flow-ra6m3-i2c"></a>RA6M3 / I2C | Load executable RAM before FSP initialization and image validation. | Start a valid App when no ENTER request is present.<br>An intact idle App can resume after 30 seconds before writing starts. | Stop peripherals and IRQs, release MSP/PSP monitors, then hand off VTOR/MSP.<br>App FSP reenables its own stack monitor. |
+| <a id="architecture__boot-flow-ra6m3-uart"></a>RA6M3 / UART | Load executable RAM before FSP initialization and image validation. | Start a valid App when no ENTER request is present.<br>An intact idle App can resume after 30 seconds before writing starts. | Stop peripherals and IRQs, release MSP/PSP monitors, then hand off VTOR/MSP.<br>App FSP reenables its own stack monitor. |
+| <a id="architecture__boot-flow-ra6m3-xmodem"></a>RA6M3 / Xmodem | Load executable RAM before FSP initialization and image validation. | Start a valid App when no ENTER request is present.<br>An intact idle App can resume after 30 seconds before writing starts. | Stop peripherals and IRQs, release MSP/PSP monitors, then hand off VTOR/MSP.<br>App FSP reenables its own stack monitor. |
+
+Source entry: each project's `custom_func.c` (`src/custom_func.c` on RA6M3), startup adapter and local handoff/Flash modules. Transfer never enters this Boot/App path.
 
 ---
 
@@ -856,6 +882,7 @@ Flash address = `0x10000 + BIN offset`. Metadata-relative offsets start at `0x10
 - [Measurement conditions and sources](#experiments__measurement-method)
 - [I2C ISP board measurements](#experiments__ra6m3-i2c-update-measurements)
 - [UART ISP board measurements](#experiments__ra6m3-uart-update-measurements)
+- [UART Custom Transfer board record](#experiments__ra6m3-uart-transfer-measurements)
 - [Xmodem ISP board measurements](#experiments__ra6m3-xmodem-update-measurements)
 
 <a id="experiments__experiment-scope"></a>
@@ -864,12 +891,12 @@ Flash address = `0x10000 + BIN offset`. Metadata-relative offsets start at `0x10
 
 EVM: **EK-RA6M3 v1 / R7FA6M3AH3CFC**.
 
-Project existence, compilation and board acceptance are separate. No physical transfer/update measurement reports are available for this RA6M3 project set.
+Project existence, compilation and board acceptance are separate. Use each interface's measurement table and source records; UART results do not establish acceptance of another interface.
 
 | Interface | Update records | Transfer records |
 | --- | --- | --- |
 | I2C | [Measurements](#experiments__ra6m3-i2c-update-measurements) | No board record |
-| UART | [Measurements](#experiments__ra6m3-uart-update-measurements) | No board record |
+| UART | [Measurements and limits](#experiments__ra6m3-uart-update-measurements) | [Standalone Transfer record](#experiments__ra6m3-uart-transfer-measurements) |
 | Xmodem | [Measurements](#experiments__ra6m3-xmodem-update-measurements) | No board record |
 
 An em dash means unavailable data, rather than 0 ms, a failed update or an unimplemented project.
@@ -901,9 +928,29 @@ An em dash means unavailable data, rather than 0 ms, a failed update or an unimp
 
 | App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| No board record | — | — | — | — | — | No summary | No source report |
+| Formal App | 21,508 | 0xEB51EA52 | 32,264 | 1,896 | 35,288 | [Summary](data/ra6m3_uart_21508b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_21508b.json) |
+| 64 KiB | 65,536 | 0x72615DDB | 98,263 | 1,880 | 101,286 | [Summary](data/ra6m3_uart_65536b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_65536b.json) |
+| 128 KiB | 131,072 | 0xE24882B4 | 196,669 | 2,392 | 200,252 | [Summary](data/ra6m3_uart_131072b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_131072b.json) |
+| 256 KiB | 262,144 | 0x5EAF8A4A | 393,276 | 3,496 | 398,045 | [Summary](data/ra6m3_uart_262144b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_262144b.json) |
+| 512 KiB | 524,288 | 0xAF64D217 | 787,390 | 5,465 | 794,286 | [Summary](data/ra6m3_uart_524288b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_524288b.json) |
+| 1024 KiB | 1,048,576 | 0x5C4C463C | 1,573,260 | 6,937 | 1,581,950 | [Summary](data/ra6m3_uart_1048576b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_1048576b.json) |
+| 1952 KiB | 1,998,848 | 0x9FE53D1C | 2,998,873 | 6,953 | 3,008,154 | [Summary](data/ra6m3_uart_1998848b.html?lang=en)<br>PASS_WITH_WARNINGS<br>Bridge RX errors +26 | [JSON](data/ra6m3_uart_1998848b.json) |
 
 [Projects and wiring](#uart-device__upgrade-ra6m3-uart).
+
+- Conditions: EK-RA6M3 v1, UART ISP, 115200 / 8-N-1.
+- Every record confirms END CRC, APP_READY and all 256 installed metadata bytes.
+- The 1952 KiB case remains PASS_WITH_WARNINGS with 26 Bridge RX errors; the other six are PASS.
+- Host counter assessment is UNAVAILABLE and does not establish a clean bus.
+- Diagnostic LOG_DROP and binary UART RX drops have separate meanings.
+
+<a id="experiments__ra6m3-uart-transfer-measurements"></a>
+
+## UART Custom Transfer board record
+
+- Three PING / 96-byte ECHO / counters tests passed.
+- Standalone Transfer loads no App BIN and writes no Flash.
+- [Source identity and SHA256](data/ra6m3_uart_transfer.json).
 
 <a id="experiments__ra6m3-xmodem-update-measurements"></a>
 

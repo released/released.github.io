@@ -67,6 +67,36 @@ flowchart TD
 - [RL78 與 RH850 的平台差異](../slide_boot_loader_for_RH850/architecture.html#platform-differences)集中對照 Flash、IRQ、RAM／ECC 與周邊。
 - [封包入口](protocols.html)依通訊層與介面分類。
 
+<!-- MODEL_BOOT_FLOWS_BEGIN -->
+<a id="model-boot-flows"></a>
+
+## 依型號與介面確認 Boot 流程
+
+- 更新生命週期相同。
+- 初始化順序、停留條件與 CPU 交接仍以所選工程為準。
+
+| 型號／介面 | 啟動順序 | 停留／退出條件 | App 交接 |
+| --- | --- | --- | --- |
+| <a id="boot-flow-f13-can"></a>F13 / CAN | 初始化時脈與 CAN 周邊，讀取並消費返回要求。<br>啟動判斷使用 Metadata 與映像 CRC。 | 返回要求或無效 App 會停留 Boot。<br>有效舊 App 的更新等待才啟用 timeout。 | 必要時關閉 FSL，經既有 Boot adapter 交接 App table。<br>IRQ owner 與 no-init RAM 契約保持配對。 |
+| <a id="boot-flow-f13-uart"></a>F13 / UART | 先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。 | 有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。 | 先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。 |
+| <a id="boot-flow-f13-i2c"></a>F13 / I2C | 先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。 | 有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。 | 先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。 |
+| <a id="boot-flow-f13-xmodem"></a>F13 / Xmodem | 先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。 | 有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。 | 先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。 |
+| <a id="boot-flow-f24-can"></a>F24 / CAN | 初始化 Device board，再檢查 Metadata、CRC 與 App table。 | 有效 App、沒有返回要求，且 P137 為高時才直接啟動。<br>更新要求與硬體停留條件分開判讀。 | 由 Device_Jump 交接。<br>END 成功後先 reset 再重新驗證。<br>失敗或無效映像保持復原狀態。 |
+| <a id="boot-flow-f24-can-fd"></a>F24 / CAN FD | 初始化 Device board，再檢查 Metadata、CRC 與 App table。 | 有效 App、沒有返回要求，且 P137 為高時才直接啟動。<br>更新要求與硬體停留條件分開判讀。 | 由 Device_Jump 交接。<br>END 成功後先 reset 再重新驗證。<br>失敗或無效映像保持復原狀態。 |
+| <a id="boot-flow-f24-uart"></a>F24 / UART | 先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。 | 有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。 | 先停止資料介面與 timer，再切換 IRQ owner。<br>F24 直接使用 Device_Jump。 |
+| <a id="boot-flow-f24-i2c"></a>F24 / I2C | 先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。 | 有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。 | 先停止資料介面與 timer，再切換 IRQ owner。<br>F24 直接使用 Device_Jump。 |
+| <a id="boot-flow-f24-xmodem"></a>F24 / Xmodem | 先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。 | 有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。 | 先停止資料介面與 timer，再切換 IRQ owner。<br>F24 直接使用 Device_Jump。 |
+| <a id="boot-flow-g16-uart"></a>G16 / UART | 先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。 | 有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。 | 先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。 |
+| <a id="boot-flow-g16-i2c"></a>G16 / I2C | 先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。 | 有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。 | 先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。 |
+| <a id="boot-flow-g16-xmodem"></a>G16 / Xmodem | 先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。 | 有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。 | 先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。 |
+| <a id="boot-flow-g22-uart"></a>G22 / UART | 先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。 | 有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。 | 先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。 |
+| <a id="boot-flow-g22-i2c"></a>G22 / I2C | 先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。 | 有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。 | 先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。 |
+| <a id="boot-flow-g22-xmodem"></a>G22 / Xmodem | 先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。 | 有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。 | 先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。 |
+
+原始碼入口為各工程的 `custom_func.c`（RA6M3 為 `src/custom_func.c`）、啟動 adapter 與本機 handoff／Flash 模組。Transfer 不進入這條 Boot／App 交接路徑。
+
+<!-- MODEL_BOOT_FLOWS_END -->
+
 ---
 
 [指南入口](index.html) · [下一主題：ISP 封包格式入口](protocols.html)

@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "source_log": "firmware_upgrade_tool_20261204_163455_600_10104_2.log",
+  "source_log_sha256": "1ffef6148da5898e9d7d8bc5686c433235d7485624699c978691be3eb30eaaeb",
+  "cases": 3,
+  "flash_written": false
+}

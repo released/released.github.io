@@ -1302,6 +1302,70 @@
     "d2-f24-device": {
       "page": "app-development.html",
       "anchor": "d2-f24-device"
+    },
+    "model-boot-flows": {
+      "page": "architecture.html",
+      "anchor": "model-boot-flows"
+    },
+    "boot-flow-f13-can": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-f13-can"
+    },
+    "boot-flow-f13-uart": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-f13-uart"
+    },
+    "boot-flow-f13-i2c": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-f13-i2c"
+    },
+    "boot-flow-f13-xmodem": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-f13-xmodem"
+    },
+    "boot-flow-f24-can": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-f24-can"
+    },
+    "boot-flow-f24-can-fd": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-f24-can-fd"
+    },
+    "boot-flow-f24-uart": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-f24-uart"
+    },
+    "boot-flow-f24-i2c": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-f24-i2c"
+    },
+    "boot-flow-f24-xmodem": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-f24-xmodem"
+    },
+    "boot-flow-g16-uart": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-g16-uart"
+    },
+    "boot-flow-g16-i2c": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-g16-i2c"
+    },
+    "boot-flow-g16-xmodem": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-g16-xmodem"
+    },
+    "boot-flow-g22-uart": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-g22-uart"
+    },
+    "boot-flow-g22-i2c": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-g22-i2c"
+    },
+    "boot-flow-g22-xmodem": {
+      "page": "architecture.html",
+      "anchor": "boot-flow-g22-xmodem"
     }
   }
 }

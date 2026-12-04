@@ -562,11 +562,11 @@
     "notices_can/assets/style.css": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710",
     "notices_can_uds/assets/app.js": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980",
     "notices_can_uds/assets/style.css": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710",
-    "slide_boot_loader_for_RA6/guide-languages.js": "49e517801478fe63d64867a55d00f0e7bc7428baa981c041900140839912f178",
+    "slide_boot_loader_for_RA6/guide-languages.js": "148a2607c9ebe8e68f5143fbdb138c2ba5c02d48d5ce029b2bf4fd51b04a88dc",
     "slide_boot_loader_for_RA6/guide-routes.js": "0fab1dd9038b67f420c64bb41698a4579051096bd0806ec83431e77d09434b29",
     "slide_boot_loader_for_RA6/ra6-language-links.js": "5172e49b65fd8fd8a987c21869958cb0a62c845c55a2f3dc24389f94d1de9636",
-    "slide_boot_loader_for_RH850/guide-languages.js": "65c2ea982c0d3eabdf9bce0c29e1470467062947e1fbc0a4484074bacce75d29",
-    "slide_boot_loader_for_RL78/guide-languages.js": "d1b8ef62161215a16aced87e35c105732154876c8ce9b531dc6a5e4fee3fa3f4",
+    "slide_boot_loader_for_RH850/guide-languages.js": "91d1e8c934f00b12d2d33ecb109ad4bcc4082435793876c59b0773ceed2bca04",
+    "slide_boot_loader_for_RL78/guide-languages.js": "ef49349a860e68a6737eada4238a6bd5b3e42f08d560cae9a3b7d42db9eb389e",
     "slide_simple_renesas_isp_tool/guide-languages.js": "fc5d68b0edf2ba072478a212626a35256d1f72d4f6911bdea5767bef82cbd489"
   },
   "dependencies": [],
@@ -828,7 +828,7 @@
     {
       "source": "slide_boot_loader_for_RA6/architecture.md",
       "english": "slide_boot_loader_for_RA6/architecture.en.md",
-      "source_sha256": "990e39075af4b00b46b71ec1a0db82e14874a9c70acf793f8b5a11e29a5eb475"
+      "source_sha256": "cd0d4e0139986acf00db656d26c3d8388fb90376c61ac351094e74d92aec60d3"
     },
     {
       "source": "slide_boot_loader_for_RA6/protocols.md",
@@ -888,7 +888,7 @@
     {
       "source": "slide_boot_loader_for_RA6/experiments.md",
       "english": "slide_boot_loader_for_RA6/experiments.en.md",
-      "source_sha256": "4451b644cb33a81be8d487ba8af7e12e80fdea130cce4f8dd277794018d0c1c8"
+      "source_sha256": "b09030d5e7c5b3f2a30f0b0268de031f20e4d521a4a14cc6a2c2f07d0bc145ac"
     },
     {
       "source": "slide_boot_loader_for_RA6/tool-guides.md",
@@ -898,12 +898,12 @@
     {
       "source": "slide_boot_loader_for_RA6/print.md",
       "english": "slide_boot_loader_for_RA6/print.en.md",
-      "source_sha256": "9bdeeb436a8381e1702e631410f498bbc50d988f8a714fc656e549e8b344b1c3"
+      "source_sha256": "705d76a6710459b71e7f49515a866da843b2790f942bc5c1bb5890eacfd1a279"
     },
     {
       "source": "slide_boot_loader_for_RA6/README.md",
       "english": "slide_boot_loader_for_RA6/README.en.md",
-      "source_sha256": "99e79baacceda6a89c9278cb3d43a492f742ceb34be6226425357aa89e835d3e"
+      "source_sha256": "dd6f7b95503f7b427362a05553e68fd9c4f71dd9ce74ab97542a721e5553ad43"
     },
     {
       "source": "slide_boot_loader_for_RH850/README.md",
@@ -918,7 +918,7 @@
     {
       "source": "slide_boot_loader_for_RH850/architecture.md",
       "english": "slide_boot_loader_for_RH850/architecture.en.md",
-      "source_sha256": "2948d91e68483d575305f393afabbcd8ffc3897ca011cd71c0e5ad5c00334f29"
+      "source_sha256": "4be66b2cec445a254bcbb7194d0fef9a91df04ca420d11b9af20c81c0121e703"
     },
     {
       "source": "slide_boot_loader_for_RH850/can-device.md",
@@ -998,7 +998,7 @@
     {
       "source": "slide_boot_loader_for_RL78/architecture.md",
       "english": "slide_boot_loader_for_RL78/architecture.en.md",
-      "source_sha256": "1e7a03b210841afaf16a35b92a44a2d1ebba865a27a2e439900cb60e83892419"
+      "source_sha256": "7f22ddc802bb7ebed4ea7834a1706f9c2996690572e283c83908474b2b7760c4"
     },
     {
       "source": "slide_boot_loader_for_RL78/basic_uart_i2c/app-build.md",

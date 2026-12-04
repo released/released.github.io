@@ -8,6 +8,7 @@
 - [量測條件與來源](#measurement-method)
 - [I2C ISP 實板量測](#ra6m3-i2c-update-measurements)
 - [UART ISP 實板量測](#ra6m3-uart-update-measurements)
+- [UART Custom Transfer 實板紀錄](#ra6m3-uart-transfer-measurements)
 - [Xmodem ISP 實板量測](#ra6m3-xmodem-update-measurements)
 
 <a id="experiment-scope"></a>
@@ -16,12 +17,12 @@
 
 使用的 EVM：**EK-RA6M3 v1／R7FA6M3AH3CFC**。
 
-工程存在、編譯結果與實板驗證分別判讀。目前尚無此套 RA6M3 工程的實板傳輸／更新量測報告。
+工程存在、編譯結果與實板驗證分別判讀。各介面依下列量測表與來源紀錄確認，不由 UART 的結果推定其他介面已驗證。
 
 | 介面 | 更新紀錄 | Transfer 紀錄 |
 | --- | --- | --- |
 | I2C | [量測表](#ra6m3-i2c-update-measurements) | 尚無實板紀錄 |
-| UART | [量測表](#ra6m3-uart-update-measurements) | 尚無實板紀錄 |
+| UART | [量測表與結果限制](#ra6m3-uart-update-measurements) | [獨立 Transfer 紀錄](#ra6m3-uart-transfer-measurements) |
 | Xmodem | [量測表](#ra6m3-xmodem-update-measurements) | 尚無實板紀錄 |
 
 「—」表示沒有對應數據，不代表 0 ms、更新失敗或該工程未實作。
@@ -45,7 +46,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 尚無實板紀錄 | — | — | — | — | — | 尚無量測摘要 | 尚無來源報告 |
 
-[工程與接線](i2c-device.html#upgrade-ra6m3-i2c)。
+[工程與接線](i2c-device.html#upgrade-ra6m3-i2c).
 
 <a id="ra6m3-uart-update-measurements"></a>
 
@@ -53,9 +54,29 @@
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 尚無實板紀錄 | — | — | — | — | — | 尚無量測摘要 | 尚無來源報告 |
+| 正式 App | 21,508 | 0xEB51EA52 | 32,264 | 1,896 | 35,288 | [摘要](data/ra6m3_uart_21508b.html)<br>PASS | [JSON](data/ra6m3_uart_21508b.json) |
+| 64 KiB | 65,536 | 0x72615DDB | 98,263 | 1,880 | 101,286 | [摘要](data/ra6m3_uart_65536b.html)<br>PASS | [JSON](data/ra6m3_uart_65536b.json) |
+| 128 KiB | 131,072 | 0xE24882B4 | 196,669 | 2,392 | 200,252 | [摘要](data/ra6m3_uart_131072b.html)<br>PASS | [JSON](data/ra6m3_uart_131072b.json) |
+| 256 KiB | 262,144 | 0x5EAF8A4A | 393,276 | 3,496 | 398,045 | [摘要](data/ra6m3_uart_262144b.html)<br>PASS | [JSON](data/ra6m3_uart_262144b.json) |
+| 512 KiB | 524,288 | 0xAF64D217 | 787,390 | 5,465 | 794,286 | [摘要](data/ra6m3_uart_524288b.html)<br>PASS | [JSON](data/ra6m3_uart_524288b.json) |
+| 1024 KiB | 1,048,576 | 0x5C4C463C | 1,573,260 | 6,937 | 1,581,950 | [摘要](data/ra6m3_uart_1048576b.html)<br>PASS | [JSON](data/ra6m3_uart_1048576b.json) |
+| 1952 KiB | 1,998,848 | 0x9FE53D1C | 2,998,873 | 6,953 | 3,008,154 | [摘要](data/ra6m3_uart_1998848b.html)<br>PASS_WITH_WARNINGS<br>Bridge RX errors +26 | [JSON](data/ra6m3_uart_1998848b.json) |
 
-[工程與接線](uart-device.html#upgrade-ra6m3-uart)。
+[工程與接線](uart-device.html#upgrade-ra6m3-uart).
+
+- 條件：EK-RA6M3 v1、UART ISP、115200／8-N-1。
+- 每筆皆確認 END CRC、APP_READY 與完整 256-byte installed metadata。
+- 1952 KiB 保留 PASS_WITH_WARNINGS，Bridge RX errors 增加 26；其餘六筆為 PASS。
+- Host counter assessment 為 UNAVAILABLE，不代表整體 bus 已證明零錯誤。
+- 診斷文字 LOG_DROP 與二進位 UART RX drops 分開判讀。
+
+<a id="ra6m3-uart-transfer-measurements"></a>
+
+## UART Custom Transfer 實板紀錄
+
+- 三次 PING／96-byte ECHO／counters 測試通過。
+- Standalone Transfer 不載入 App BIN、不擦寫 Flash。
+- [來源紀錄識別與 SHA256](data/ra6m3_uart_transfer.json)。
 
 <a id="ra6m3-xmodem-update-measurements"></a>
 
@@ -65,7 +86,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 尚無實板紀錄 | — | — | — | — | — | 尚無量測摘要 | 尚無來源報告 |
 
-[工程與接線](xmodem-device.html#upgrade-ra6m3-xmodem)。
+[工程與接線](xmodem-device.html#upgrade-ra6m3-xmodem).
 
 ---
 

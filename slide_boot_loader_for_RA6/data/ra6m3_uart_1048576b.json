@@ -1,0 +1,29 @@
+{
+  "model": "RA6M3 / R7FA6M3AH3CFC",
+  "evm": "EK-RA6M3 v1",
+  "interface": "UART ISP",
+  "device_baud": 115200,
+  "framing": "8-N-1",
+  "tool": "0.1.0.151",
+  "bridge": "Bridge 0x0101  FW 1.8.1 build 20261023  Host Link v2 / 115200 baud",
+  "input_bytes": 1048576,
+  "image_crc32": "0x5C4C463C",
+  "image_sha256": "45247a4ac2266c81d4f045d5935c921a441aa6a7aacf7d18fe079e6eb1a276e6",
+  "result": "PASS",
+  "message": "[COMPLETE] App CRC and startup confirmed; device bus released; COM open.",
+  "last_confirmed": "app_confirmed",
+  "installed_metadata_bytes_match": 256,
+  "elapsed_ms": 1581950,
+  "phases_ms": {
+    "metadata": 384,
+    "start": 303,
+    "write": 1573260,
+    "end_crc": 719,
+    "app_confirmation": 6937
+  },
+  "bridge_uart_rx_errors": 0,
+  "bridge_uart_rx_drops": 0,
+  "host_counter_assessment": "UNAVAILABLE",
+  "source_report": "update_20261204_142041_795_10104_620682640_7.json",
+  "source_report_sha256": "eb2a19f34410bbb49ead48eb80a3ac65441030d3753442de55831c83ad35197a"
+}

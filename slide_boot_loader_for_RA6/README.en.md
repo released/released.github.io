@@ -13,4 +13,4 @@ EVM: EK-RA6M3 v1. MCU: R7FA6M3AH3CFC.
 - [Chinese PDF](RA6_BOOTLOADER_zh-Hant.pdf) / [English PDF](RA6_BOOTLOADER_en.pdf)
 
 UART, I2C and Xmodem each have Transfer/Boot/App project documentation. Shared wire definitions link to RL78; Tool operation links to the ISP Tool guide.
-No physical transfer/update reports are available for this RA6M3 project set. Project scope, software checks and board acceptance are separate.
+See experiments for UART Transfer and App update records. The 1952 KiB case retains its counter warning; I2C/Xmodem have no corresponding board records.

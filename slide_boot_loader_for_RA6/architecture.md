@@ -8,6 +8,7 @@
 - [啟動、更新與交接](#boot-app-handoff)
 - [平台差異](#platform-differences)
 - [接收 raw data、驗證與燒錄](#ra6m3-update-flow)
+- [依型號與介面確認 Boot 流程](#model-boot-flows)
 
 <a id="boot-architecture"></a>
 
@@ -29,6 +30,9 @@ RAM 交接區為 `0x2007FFE0–0x2007FFFF`，排除於 stack／data 配置。
 - ENTER cookie 檢查簽章、反碼與 software-reset source，並只消費一次。
 - 冷啟動或外部重置不信任舊 RAM request。
 - Boot 驗證 Metadata、完整向量與整份映像 CRC，再停止周邊與 IRQ 並進入 App。
+- Boot 先以 Flash 內的 `Ra6m3BootCopyWords()` 載入 RAM 執行區，再呼叫 FSP `SystemInit()`。Flash busy 所需的 libc／IRQ 函式不能等到第一次使用時才初始化。
+- 交接前解除 Boot 的 MSP／PSP Stack Pointer Monitor，再設定 App VTOR／MSP 並進入 Thumb Reset Handler。
+- App 的 FSP `SystemInit()` 重新設定並啟用自己的 stack monitor。Boot／App 的 stack 範圍各自獨立，不以停用一般 IRQ 代替這個交接步驟。
 - App 驗證 Boot 所提供的 entry marker。直接跳到 App `main()` 不符合此交接契約。
 - 已透過 ENTER 停留 Boot 時，有效且未開始寫入的 App 在 30 秒無活動後可恢復。寫入後保留更新／復原狀態。
 
@@ -41,15 +45,22 @@ RAM 交接區為 `0x2007FFE0–0x2007FFFF`，排除於 stack／data 配置。
 flowchart TD
     accTitle: RA6M3 Boot startup and App handoff
     accDescr: Boot consumes a software-reset request once, checks the installed image, stays in Boot for ENTER or invalid images, and otherwise starts the App through its Cortex-M vector table.
-A[FSP startup and hardware_init] --> B[Consume reset source and one-shot cookie]
+PRE[Boot Flash copies executable RAM without libc] --> A[FSP SystemInit and hardware_init]
+    A --> B[Consume reset source and one-shot cookie]
     B --> C{Metadata, vectors and whole-image CRC valid?}
     C -->|No| E[Initialize resident Boot and data link]
     C -->|Yes| D{ENTER request?}
     D -->|Yes| E
     D -->|No| F[Stop peripherals, NVIC and SysTick]
-    F --> G[Set App marker, VTOR and MSP]
+    F --> MON[Unlock and disable Boot MSP and PSP monitors]
+    MON --> G[Set App marker, VTOR and MSP]
     G --> H[Branch to Thumb reset entry]
+    H --> APPINIT[App FSP installs its own stack monitor and initializes C data]
+    APPINIT --> APPLOOP[Validate App marker and image, then foreground service]
     E --> I[Foreground IspProjectPoll]
+    I --> IDLE{Valid intact App and 30 seconds idle?}
+    IDLE -->|Yes| F
+    IDLE -->|No| I
 ```
 
 <a id="platform-differences"></a>
@@ -92,6 +103,21 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
     I -->|No| Y[Cancel pending reset, retain unknown result]
     I -->|Yes| J[Software reset, Boot validates and starts App]
 ```
+
+<a id="model-boot-flows"></a>
+
+## 依型號與介面確認 Boot 流程
+
+- 更新生命週期相同。
+- 初始化順序、停留條件與 CPU 交接仍以所選工程為準。
+
+| 型號／介面 | 啟動順序 | 停留／退出條件 | App 交接 |
+| --- | --- | --- | --- |
+| <a id="boot-flow-ra6m3-i2c"></a>RA6M3 / I2C | 先載入 RAM 執行區，再執行 FSP 初始化與映像檢查。 | 有效映像且沒有 ENTER 要求時進入 App。<br>未開始寫入且有效的 App 可在閒置 30 秒後恢復。 | 停止周邊與 IRQ，解除 MSP/PSP 監控，再交接 VTOR/MSP。<br>App 的 FSP 重新啟用自己的 stack monitor。 |
+| <a id="boot-flow-ra6m3-uart"></a>RA6M3 / UART | 先載入 RAM 執行區，再執行 FSP 初始化與映像檢查。 | 有效映像且沒有 ENTER 要求時進入 App。<br>未開始寫入且有效的 App 可在閒置 30 秒後恢復。 | 停止周邊與 IRQ，解除 MSP/PSP 監控，再交接 VTOR/MSP。<br>App 的 FSP 重新啟用自己的 stack monitor。 |
+| <a id="boot-flow-ra6m3-xmodem"></a>RA6M3 / Xmodem | 先載入 RAM 執行區，再執行 FSP 初始化與映像檢查。 | 有效映像且沒有 ENTER 要求時進入 App。<br>未開始寫入且有效的 App 可在閒置 30 秒後恢復。 | 停止周邊與 IRQ，解除 MSP/PSP 監控，再交接 VTOR/MSP。<br>App 的 FSP 重新啟用自己的 stack monitor。 |
+
+原始碼入口為各工程的 `custom_func.c`（RA6M3 為 `src/custom_func.c`）、啟動 adapter 與本機 handoff／Flash 模組。Transfer 不進入這條 Boot／App 交接路徑。
 
 ---
 

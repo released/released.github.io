@@ -109,7 +109,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "d1b8ef62161215a16aced87e35c105732154876c8ce9b531dc6a5e4fee3fa3f4"
+    "guide-languages.js": "ef49349a860e68a6737eada4238a6bd5b3e42f08d560cae9a3b7d42db9eb389e"
   },
   "dependencies": [
     {
@@ -142,7 +142,7 @@
     {
       "source": "architecture.md",
       "english": "architecture.en.md",
-      "source_sha256": "1e7a03b210841afaf16a35b92a44a2d1ebba865a27a2e439900cb60e83892419"
+      "source_sha256": "7f22ddc802bb7ebed4ea7834a1706f9c2996690572e283c83908474b2b7760c4"
     },
     {
       "source": "basic_uart_i2c/app-build.md",

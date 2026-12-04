@@ -65,7 +65,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "65c2ea982c0d3eabdf9bce0c29e1470467062947e1fbc0a4484074bacce75d29"
+    "guide-languages.js": "91d1e8c934f00b12d2d33ecb109ad4bcc4082435793876c59b0773ceed2bca04"
   },
   "dependencies": [
     {
@@ -95,7 +95,7 @@
     {
       "source": "architecture.md",
       "english": "architecture.en.md",
-      "source_sha256": "2948d91e68483d575305f393afabbcd8ffc3897ca011cd71c0e5ad5c00334f29"
+      "source_sha256": "4be66b2cec445a254bcbb7194d0fef9a91df04ca420d11b9af20c81c0121e703"
     },
     {
       "source": "can-device.md",
