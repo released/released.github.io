@@ -16,6 +16,7 @@
 | 想了解的內容 | 直接入口 |
 | --- | --- |
 | ISP 流程與平台差異 | [Boot／App 生命週期](architecture.html) |
+| App 返回 Boot 的機制 | [ENTER、回覆完成與重置](architecture.html#app-enter-boot) |
 | ISP 封包格式 | [Host Link／Device 協定／映像格式](protocols.html) |
 | ISP Tool 操作 | [選擇操作介面](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
 | 導入自己的專案 | [移植起步路徑](porting.html#porting-start) |

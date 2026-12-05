@@ -35,6 +35,17 @@
 
 INFO／metadata readback 回傳目前安裝映像。ENTER 的重置動作只在完整實體回覆成功後執行。回覆失敗、逾時或被放棄時，取消 pending reset。
 
+1. `src/custom_func.c` 的 `loop()` 持續呼叫 `IspProjectPoll()`，處理資料介面的命令。
+2. App 收到有效 ENTER 後先回覆。UART／Xmodem 確認完整傳送，I2C 確認完整 READY 回覆及最後 NACK／STOP。
+3. 回覆完成後，`PerformAction()` 才呼叫 `Ra6m3RequestReset(RA6M3_RESET_ENTER)`，寫入一次性 cookie 並執行軟體重置。
+4. Boot 的 `Ra6m3TakeBootRequest()` 核對 cookie、反向值與軟體重置來源，消費返回要求並停留於更新服務。
+
+- `src/hal/isp/ra6m3_isp_runtime.c` 擁有命令與回覆完成的動作閘門。
+- `src/hal/device/ra6m3_handoff.c` 擁有 cookie、重置與 App 交接。
+- 保留 RAM 為 `0x2007FFE0..0x2007FFFF`，不納入 stack／data 配置。
+- ENTER 不擦寫 App Flash。UART Log 的 z/Z／x/X 是正常重置，與 ENTER 的停留要求分開。
+- Tool 確認同一目標已進入 Boot 後才開放更新。回覆不明時的唯讀確認見[共用操作流程](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)。
+
 App 也保留 PING／ECHO／counters。Xmodem App 的診斷串流使用 RAM sink，不寫入 Flash。下圖集中於 INFO 與 ENTER 交接路徑。
 
 完整命令與 Status 見 [共用協定來源](protocols.html)。

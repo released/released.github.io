@@ -65,7 +65,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "20ab3dd6f23216f0d9fefc339d65820f00a53df7b5476af07d779c976e9b178e"
+    "guide-languages.js": "669941a8b7bb07b99b2540c4991628a95ee93a002ef37fea6b472e85a8e034ea"
   },
   "dependencies": [
     {
@@ -95,7 +95,7 @@
     {
       "source": "architecture.md",
       "english": "architecture.en.md",
-      "source_sha256": "0d45f9eda0109f3998c46098bb411f42365c06e2d875e82184068efa6cd691df"
+      "source_sha256": "31426ecb3a20ca932fa1fc08563b66e5c1906c3e18c30e35e5691c60d9b5a3dd"
     },
     {
       "source": "can-device.md",
@@ -125,7 +125,7 @@
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "80c46cf3e0138e23f105ae5f86a2c60b127ea394c630edaa67eb06d8c0da5c3d"
+      "source_sha256": "ca7cb983b40fddc020d2531535afb8d89f3c9fc6fe9115c647a91fd24a0de56d"
     },
     {
       "source": "porting.md",

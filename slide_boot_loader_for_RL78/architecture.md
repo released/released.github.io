@@ -67,6 +67,33 @@ flowchart TD
 - [RL78 與 RH850 的平台差異](../slide_boot_loader_for_RH850/architecture.html#platform-differences)集中對照 Flash、IRQ、RAM／ECC 與周邊。
 - [封包入口](protocols.html)依通訊層與介面分類。
 
+<!-- APP_ENTER_MECHANISM_BEGIN -->
+<a id="app-enter-boot"></a>
+
+## App 返回 Boot 的機制
+
+已安裝的 App 需要保留 ISP 命令服務，才能回應 Tool 的 **Enter Boot**。這項功能由 App 與配對 Boot 共同實作。
+
+1. App 的前景迴圈持續處理資料介面的封包，回覆 INFO 與目前安裝映像的資料。
+2. Tool 發送 ENTER。App 驗證請求後回覆，將返回 Boot 動作保留為待執行狀態。
+3. 回覆完成後才執行返回動作。UART 必須確認完整傳送，I2C 必須確認完整 READY 回覆已被讀取，並以 NACK 與 STOP 結束。
+4. App 寫入保留 RAM 的返回要求，再執行 MCU reset。這一步沒有擦寫 App Flash。
+5. Boot 的啟動程式讀取並消費返回要求，驗證安裝映像，再依要求停留於更新服務。
+6. Tool 確認同一目標已在 Boot，並核對通訊與映像契約，才開放後續更新。
+
+### 導入位置與平台條件
+
+- `custom_func.c` 的 `hardware_init()` 與 `loop()` 保留所選介面的初始化及前景服務。
+- 各工程的 `boot_app_handoff.h` 定義保留 RAM 與返回要求。Linker、startup、stack 與資料清除範圍須使用同一份契約。
+- F13、F24、G16、G22 的保留位址及啟動 adapter 依工程而異，見[型號與介面流程](#model-boot-flows)。
+- CAN／CAN FD 的控制命令與串列封包分別定義於[封包入口](protocols.html)。回覆完成的判斷使用所選介面的實作。
+- UART／I2C／Xmodem 的回覆失敗、逾時或放棄會取消待執行的返回動作。
+- UART0 的 z/Z 是正常重置，未建立 ENTER 的停留要求。Standalone Transfer 也不屬於配對 App 的返回流程。
+- ENTER 回覆不明時，Tool 保留原始錯誤並使用有時間上限的唯讀查詢確認狀態，不自動重送 ENTER 或擦寫命令。詳[操作與確認條件](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)。
+
+[RH850 實作](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot) · [RA6M3 實作](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)
+<!-- APP_ENTER_MECHANISM_END -->
+
 <!-- MODEL_BOOT_FLOWS_BEGIN -->
 <a id="model-boot-flows"></a>
 

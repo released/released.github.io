@@ -959,6 +959,10 @@
     "boot-flash-usage": {
       "page": "architecture.html",
       "anchor": "boot-flash-usage"
+    },
+    "app-enter-boot": {
+      "page": "architecture.html",
+      "anchor": "app-enter-boot"
     }
   }
 }

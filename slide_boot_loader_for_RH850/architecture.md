@@ -38,6 +38,26 @@ Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。
 - [RH850 startup、FCL RAM 與 Flash 移植](porting.html)
 - [512-entry IRQ table 與 App 設定](app-development.html)
 
+<!-- APP_ENTER_MECHANISM_BEGIN -->
+<a id="app-enter-boot"></a>
+
+## App 返回 Boot 的機制
+
+[共用返回流程](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)說明 ENTER、回覆完成與重置的順序。RH850 使用自己的保留 RAM 與啟動契約。
+
+1. App 的 `custom_func.c` 持續呼叫所選介面的前景服務。串列工程由 `IspProjectPoll()` 處理命令及待執行動作。
+2. 串列回覆完成後，`Action()` 呼叫 `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`，寫入返回要求並觸發 reset。
+3. Boot 讀取返回要求，驗證映像並停留於更新服務。正常啟動及後續交接仍使用 R8V1 的 EBASE／INTBP 契約。
+
+- 保留區為 `0xFEDFFFF0..0xFEDFFFFF`。Linker、startup 與 RAM／ECC 初始化均須避開此區。
+- UART／Xmodem 的資料介面是 RLIN31，Log 使用獨立 RLIN30。I2C 使用 RIIC1。
+- I2C 的完整回覆還需要最後 NACK／STOP 與預取資料計數，不能以放入傳送暫存器當作完成。
+- 回覆失敗、逾時或放棄會取消串列待執行動作。UART0 的 z/Z 是獨立正常重置。
+- CAN／CAN FD 保留各自的控制命令與回覆路徑，見[介面流程](can-device.html#guide-can-device-4)。
+
+[Tool 操作與狀態確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [啟動與移植](porting.html)
+<!-- APP_ENTER_MECHANISM_END -->
+
 <a id="platform-differences"></a>
 
 ## RL78 與 RH850 的實作差異

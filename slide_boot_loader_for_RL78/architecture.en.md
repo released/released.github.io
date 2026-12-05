@@ -67,6 +67,33 @@ flowchart TD
 - The [RL78 and RH850 platform differences](../slide_boot_loader_for_RH850/architecture.html#platform-differences) compare Flash, IRQ, RAM/ECC, and peripherals in one location.
 - The [packet index](protocols.html) groups content by communication layer and interface.
 
+<!-- APP_ENTER_MECHANISM_BEGIN -->
+<a id="app-enter-boot"></a>
+
+## App-to-Boot return mechanism
+
+The installed App retains an ISP command service to respond to the Tool's **Enter Boot** action. App and its paired Boot implement this mechanism together.
+
+1. The App foreground loop keeps processing data-interface packets and returns INFO and installed-image data.
+2. The Tool sends ENTER. App validates and replies to the request, leaving the return-to-Boot action pending.
+3. The return action runs only after reply completion. UART confirms complete transmission; I2C confirms that the full READY reply was read and ended with NACK and STOP.
+4. App writes the return request to reserved RAM, then requests an MCU reset. This step does not erase or program App Flash.
+5. Boot startup reads and consumes the return request, validates the installed image and remains in the update service as requested.
+6. The Tool confirms that the same target is in Boot and checks the communication and image contracts before enabling updates.
+
+### Integration points and platform conditions
+
+- In `custom_func.c`, `hardware_init()` and `loop()` retain initialization and foreground services for the selected interface.
+- Each project's `boot_app_handoff.h` defines reserved RAM and return requests. Linker, startup, stack and data-clearing ranges must share that contract.
+- F13, F24, G16 and G22 use project-specific reserved addresses and startup adapter implementations. See [flows by model and interface](#model-boot-flows).
+- CAN/CAN FD control commands and serial packets have separate definitions in the [packet index](protocols.html). Reply completion uses the selected interface implementation.
+- UART/I2C/Xmodem reply failure, expiry or abandonment cancels the pending return action.
+- UART0 z/Z requests a normal reset without creating an ENTER stay request. Standalone Transfer is also outside the paired App return flow.
+- For an unconfirmed ENTER reply, the Tool preserves the original error and uses bounded read-only queries to confirm state. It does not automatically resend ENTER or erase/program commands. See [operation and confirmation conditions](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update).
+
+[RH850 implementation](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot) · [RA6M3 implementation](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)
+<!-- APP_ENTER_MECHANISM_END -->
+
 <!-- MODEL_BOOT_FLOWS_BEGIN -->
 <a id="model-boot-flows"></a>
 

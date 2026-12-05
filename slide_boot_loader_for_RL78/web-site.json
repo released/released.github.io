@@ -109,7 +109,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "14b7006e25624f71e17b1d0c36c2d5b3bfce48a629d98f36bca6d2b665069464"
+    "guide-languages.js": "1c40c32bc9dd6d2247e7dc832902cf339405362d7e6c8f3d7509832bbb9eb8cf"
   },
   "dependencies": [
     {
@@ -142,7 +142,7 @@
     {
       "source": "architecture.md",
       "english": "architecture.en.md",
-      "source_sha256": "0addec895ed561a6c422748e6b9652e299d7b76f0eea62934f7e10c85909aae9"
+      "source_sha256": "a183ab29ebbb2715b1572fa5f8e17d4a085187c9843b9ab6e7efd96ed7c2cb08"
     },
     {
       "source": "basic_uart_i2c/app-build.md",
@@ -227,7 +227,7 @@
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "df1ccb88678413c5a1f154913c38043b3031f14fb983bfd04725af0707dc21d5"
+      "source_sha256": "be37c74f993f4b175ccad48df9a90248863a5bd439f7272b85e5134bcc66e9d2"
     },
     {
       "source": "porting.md",

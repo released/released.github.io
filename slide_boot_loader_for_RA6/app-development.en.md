@@ -35,6 +35,17 @@ A present handler must be a Thumb address in App code, outside Metadata, RAM, FF
 
 INFO and metadata readback report the installed image. ENTER resets only after a complete physical reply. Failure, expiry or abandonment cancels the pending reset.
 
+1. The `loop()` in `src/custom_func.c` keeps calling `IspProjectPoll()` to process data-interface commands.
+2. App replies to a valid ENTER first. UART/Xmodem confirms complete transmission; I2C confirms the full READY reply and final NACK/STOP.
+3. Only after reply completion does `PerformAction()` call `Ra6m3RequestReset(RA6M3_RESET_ENTER)`, write a one-shot cookie and request a software reset.
+4. Boot uses `Ra6m3TakeBootRequest()` to check the cookie, inverse words and software-reset source, consume the request and remain in the update service.
+
+- `src/hal/isp/ra6m3_isp_runtime.c` owns command handling and the reply-completion action gate.
+- `src/hal/device/ra6m3_handoff.c` owns the cookie, reset and App handoff.
+- Reserved RAM is `0x2007FFE0..0x2007FFFF`, excluded from stack/data allocation.
+- ENTER does not erase or program App Flash. UART Log z/Z and x/X request a normal reset, separately from the ENTER stay request.
+- The Tool enables updates only after confirming the same target is in Boot. See the [shared operation flow](../slide_simple_renesas_isp_tool/serial-isp.html?lang=en#serial-app-update) for read-only reconciliation of an unconfirmed reply.
+
 App also retains PING, ECHO and counters. Xmodem App diagnostic streams use a RAM sink without Flash writes. The diagram focuses on the INFO and ENTER handoff paths.
 
 See the [shared protocol owner](protocols.html?lang=en) for complete commands and Status.

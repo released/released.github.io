@@ -26,6 +26,7 @@ EVM: **Renesas EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**.
 | Reading task | Direct entry |
 | --- | --- |
 | Understand ISP flow | [Architecture and Boot/App handoff](architecture.html?lang=en) |
+| App-to-Boot return mechanism | [ENTER, reply completion and reset](app-development.html?lang=en#app-enter-boot) |
 | Look up command packets | [ISP packet formats](protocols.html?lang=en) |
 | Operate the ISP Tool | [Tool operation entries](tool-guides.html?lang=en) |
 | Port to another project | [Porting and Flash](porting.html?lang=en#porting-start) |

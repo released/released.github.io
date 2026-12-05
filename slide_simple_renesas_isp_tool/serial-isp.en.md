@@ -127,6 +127,8 @@ For initial Boot installation and Flash tail reservations, see [Boot installatio
 | 7 | After **Compare Metadata / Preflight**, press **Start Device Update** and confirm |
 | 8 | Show completion after full image CRC and App confirmation pass<br>**Open Last Report** opens HTML; UART0 exposes counter |
 
+**App-to-Boot return mechanism:** [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot) / [RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot) / [RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot).
+
 - After a valid App enters Boot, 30 seconds without a complete ISP request returns to App if updating has not begun.
 - Discover Target → Enter Boot again in that case.
 - This idle transition does not apply during an active update.

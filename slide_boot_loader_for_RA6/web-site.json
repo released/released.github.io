@@ -70,7 +70,7 @@
   ],
   "runtimeFiles": {
     "guide-routes.js": "0fab1dd9038b67f420c64bb41698a4579051096bd0806ec83431e77d09434b29",
-    "guide-languages.js": "478599262af355db56a91d84b7c105f03ccce97274e9229d99a5e0b31310177d",
+    "guide-languages.js": "820c35910356c30137fba394be160cb04a7af4f92fb912b92a3b4f2e9066b133",
     "ra6-language-links.js": "5172e49b65fd8fd8a987c21869958cb0a62c845c55a2f3dc24389f94d1de9636"
   },
   "dependencies": [
@@ -91,7 +91,7 @@
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "8b03efa12ffa6473ebbfca3a6e98c394569cf4855c54770c2222eefae9608450"
+      "source_sha256": "94e97878525048b4943fd7cacee2f3b4bb5edc9c04ca86da339b32b96aacd141"
     },
     {
       "source": "architecture.md",
@@ -136,7 +136,7 @@
     {
       "source": "app-development.md",
       "english": "app-development.en.md",
-      "source_sha256": "04e2e53a11cfca3c597305f727c8e2deeb07400a104b54f0a0af2d6cf83110c0"
+      "source_sha256": "63e47f3f8da5d493ed465080dcd65bb66e695dcc04469a3f36482fdfe2994aba"
     },
     {
       "source": "serial-device.md",
@@ -166,7 +166,7 @@
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "6ec55ae50306e498a3a72307ba9dea458b4805c270d232342c52ec33b52fbdba"
+      "source_sha256": "8854bd0ff9947b9386ff81e2944c0c5484a314f3b985536331be07aac7bf6687"
     },
     {
       "source": "README.md",

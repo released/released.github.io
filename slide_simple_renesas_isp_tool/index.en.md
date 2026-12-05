@@ -18,6 +18,7 @@ Update Device App through an MCU bridge using CAN, CAN FD, I2C, UART or Xmodem, 
 | Subject of interest | Direct entry |
 | --- | --- |
 | ISP workflow and platform differences | [RL78](../slide_boot_loader_for_RL78/architecture.html)／[RH850](../slide_boot_loader_for_RH850/architecture.html) |
+| App-to-Boot return mechanism | [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot) |
 | ISP packet formats | [RL78](../slide_boot_loader_for_RL78/protocols.html)／[RH850](../slide_boot_loader_for_RH850/protocols.html) |
 | ISP Tool operation | [Select an operation interface](#tool-interfaces) |
 | Implement in an existing project | [RL78](../slide_boot_loader_for_RL78/porting.html#porting-start)／[RH850](../slide_boot_loader_for_RH850/porting.html#porting-start) |

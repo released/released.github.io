@@ -61,7 +61,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "3a8f8e76496a88a6d78015fc3bd2069b295efff7d40129a0b33650b54d1e7d8a"
+    "guide-languages.js": "3d95ed733ee39969fa3d3414ece9338e17fefca982c76e802d117a337e88b1e4"
   },
   "dependencies": [
     {
@@ -126,7 +126,7 @@
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "50b17f82c5641018855c5e6f1abb05434ed81fe657f31ec5a41f4bf92a445952"
+      "source_sha256": "e52e5011cfa402fc265019888f20c4ccdc367d6cc35d78d6559c4e1489a13b29"
     },
     {
       "source": "operation.md",
@@ -136,7 +136,7 @@
     {
       "source": "serial-isp.md",
       "english": "serial-isp.en.md",
-      "source_sha256": "316a98418a910bc1ae9faded17724ddff771e4bd558a23f8d361c7ed07379ff4"
+      "source_sha256": "be366d552d43a23b096a2bc20f8eb7e8383211bf88b131941b306964b05e7dda"
     },
     {
       "source": "status-and-reports.md",

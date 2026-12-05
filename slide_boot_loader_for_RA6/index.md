@@ -26,6 +26,7 @@
 | 閱讀目的 | 直接入口 |
 | --- | --- |
 | 只了解 ISP 流程 | [架構與 Boot／App 交接](architecture.html) |
+| App 返回 Boot 的機制 | [ENTER、回覆完成與重置](app-development.html#app-enter-boot) |
 | 只查 command packet 格式 | [ISP 封包格式](protocols.html) |
 | 操作 ISP Tool | [Tool 操作入口](tool-guides.html) |
 | 移植到自己的工程 | [移植起步與 Flash](porting.html#porting-start) |

@@ -16,6 +16,7 @@ This guide explains Device Boot/App architecture, communication mechanisms, imag
 | Subject of interest | Direct entry |
 | --- | --- |
 | ISP workflow and platform differences | [Boot/App lifecycle](architecture.html) |
+| App-to-Boot return mechanism | [ENTER, reply completion and reset](architecture.html#app-enter-boot) |
 | ISP packet formats | [Host Link/Device protocols/image formats](protocols.html) |
 | ISP Tool operation | [Select an operation interface](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
 | Implement in an existing project | [Porting starting path](porting.html#porting-start) |

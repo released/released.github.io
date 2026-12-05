@@ -127,6 +127,8 @@ Boot／App／Transfer 各自包含來源碼、設定與建置工具，可獨立�
 | 7 | **Compare Metadata／Preflight** 核對後，按 **Start Device Update** 並確認 |
 | 8 | 完整映像 CRC與 App 確認通過後顯示完成<br>**Open Last Report** 可開啟 HTML，UART0 可觀察 counter |
 
+**App 返回 Boot 的機制：** [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)。
+
 - 有效 App 進入 Boot 後，若30秒沒有完整 ISP request、且更新尚未開始，會回到 App。
 - 此時重新 Discover Target → Enter Boot。
 - active 更新期間不套用這個閒置跳轉。

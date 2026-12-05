@@ -18,6 +18,7 @@
 | 想了解的內容 | 直接入口 |
 | --- | --- |
 | ISP 流程與平台差異 | [RL78](../slide_boot_loader_for_RL78/architecture.html)／[RH850](../slide_boot_loader_for_RH850/architecture.html) |
+| App 返回 Boot 的機制 | [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot) |
 | ISP 封包格式 | [RL78](../slide_boot_loader_for_RL78/protocols.html)／[RH850](../slide_boot_loader_for_RH850/protocols.html) |
 | ISP Tool 操作 | [選擇操作介面](#tool-interfaces) |
 | 導入自己的專案 | [RL78](../slide_boot_loader_for_RL78/porting.html#porting-start)／[RH850](../slide_boot_loader_for_RH850/porting.html#porting-start) |

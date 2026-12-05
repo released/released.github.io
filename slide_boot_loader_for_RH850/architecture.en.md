@@ -38,6 +38,26 @@ Boot/App/Host responsibilities, startup validation, update workflow, and RAM han
 - [RH850 startup, FCL RAM and Flash porting](porting.html)
 - [512-entry IRQ table and App configuration](app-development.html)
 
+<!-- APP_ENTER_MECHANISM_BEGIN -->
+<a id="app-enter-boot"></a>
+
+## App-to-Boot return mechanism
+
+The [shared return flow](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot) explains ENTER, reply completion and reset ordering. RH850 uses its own reserved RAM and startup contract.
+
+1. The App's `custom_func.c` keeps calling the selected interface's foreground service. Serial projects use `IspProjectPoll()` for commands and pending actions.
+2. After serial reply completion, `Action()` calls `Device_RequestReset(BOOT_APP_ENTER_REQUEST)` to write the request and trigger reset.
+3. Boot reads the return request, validates the image and remains in the update service. Normal startup and subsequent handoff retain the R8V1 EBASE/INTBP contract.
+
+- The reserved area is `0xFEDFFFF0..0xFEDFFFFF`. Linker, startup and RAM/ECC initialization must exclude this area.
+- UART/Xmodem data uses RLIN31; Log uses independent RLIN30. I2C uses RIIC1.
+- I2C reply completion also requires final NACK/STOP and accounting for prefetched bytes. Loading the transmit register alone is insufficient.
+- Reply failure, expiry or abandonment cancels the pending serial action. UART0 z/Z is an independent normal reset.
+- CAN/CAN FD retain their own control commands and reply paths. See the [interface flow](can-device.html#guide-can-device-4).
+
+[Tool operation and state confirmation](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [Startup and porting](porting.html)
+<!-- APP_ENTER_MECHANISM_END -->
+
 <a id="platform-differences"></a>
 
 ## Implementation differences between RL78 and RH850
