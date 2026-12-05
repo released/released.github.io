@@ -1366,6 +1366,10 @@
     "boot-flow-g22-xmodem": {
       "page": "architecture.html",
       "anchor": "boot-flow-g22-xmodem"
+    },
+    "boot-flash-usage": {
+      "page": "architecture.html",
+      "anchor": "boot-flash-usage"
     }
   }
 }

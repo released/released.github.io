@@ -215,6 +215,7 @@ Tool operations and reports are maintained in [Serial operations](https://releas
 | --- | --- |
 | Device／target | R5F10BMG／`0xF13B` |
 | Boot project | `RL78_F13_ISP_Boot_loader_Xmodem` |
+| Boot Flash usage | Allocated sections: `7,257` bytes<br>Address span: `7,332` / `8,192` bytes<br>Contiguous tail: `860` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_F13_ISP_Boot_loader_Xmodem_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_F13_ISP_Boot_loader_Xmodem_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |
@@ -238,6 +239,7 @@ Tool operations and reports are maintained in [Serial operations](https://releas
 | --- | --- |
 | Device／target | R7F124FPJ5xFB／`0xF24B` |
 | Boot project | `RL78_F24_ISP_Boot_loader_Xmodem` |
+| Boot Flash usage | Allocated sections: `7,547` bytes<br>Address span: `7,612` / `8,192` bytes<br>Contiguous tail: `580` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_F24_ISP_Boot_loader_Xmodem_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_F24_ISP_Boot_loader_Xmodem_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |
@@ -261,6 +263,7 @@ Tool operations and reports are maintained in [Serial operations](https://releas
 | --- | --- |
 | Device／target | R5F121BCAFP／`0x016B` |
 | Boot project | `RL78_G16_ISP_Boot_loader_Xmodem` |
+| Boot Flash usage | Allocated sections: `7,342` bytes<br>Address span: `7,406` / `8,192` bytes<br>Contiguous tail: `786` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_G16_ISP_Boot_loader_Xmodem_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_G16_ISP_Boot_loader_Xmodem_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |
@@ -287,6 +290,7 @@ Tool operations and reports are maintained in [Serial operations](https://releas
 | --- | --- |
 | Device／target | R7F102GGE2DFB／`0x022B` |
 | Boot project | `RL78_G22_ISP_Boot_loader_Xmodem` |
+| Boot Flash usage | Allocated sections: `7,602` bytes<br>Address span: `7,667` / `8,192` bytes<br>Contiguous tail: `525` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_G22_ISP_Boot_loader_Xmodem_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_G22_ISP_Boot_loader_Xmodem_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |

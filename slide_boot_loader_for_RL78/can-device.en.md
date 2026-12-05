@@ -276,6 +276,7 @@ Directory responsibilities are described in [project directories and code entry 
 | --- | --- |
 | Device／target | R5F10BMG／`0xF13B` |
 | Boot project | `RL78_F13_Boot_loader_CAN` |
+| Boot Flash usage | Allocated sections: `7,310` bytes<br>Address span: `7,386` / `8,192` bytes<br>Contiguous tail: `806` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_F13_Boot_loader_CAN_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_F13_Boot_loader_CAN_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |
@@ -299,6 +300,7 @@ Directory responsibilities are described in [project directories and code entry 
 | --- | --- |
 | Device／target | R7F124FPJ5xFB／`0xF24B` |
 | Boot project | `RL78_F24_Boot_loader_CAN` |
+| Boot Flash usage | Allocated sections: `7,609` bytes<br>Address span: `7,674` / `8,192` bytes<br>Contiguous tail: `518` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_F24_Boot_loader_CAN_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_F24_Boot_loader_CAN_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |

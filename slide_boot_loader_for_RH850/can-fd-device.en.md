@@ -117,6 +117,7 @@ flowchart TD
 | --- | --- |
 | Device／target | R7F701684／`0x8501` |
 | Boot project | `Sample_Project_RH850_S1_Boot_loader_CAN_FD` |
+| Boot Flash usage | Allocated sections: `46,704` bytes<br>Address span: `48,252` / `65,536` bytes<br>Contiguous tail: `17,284` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `Sample_Project_RH850_S1_Boot_loader_CAN_FD_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_FFFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/Sample_Project_RH850_S1_Boot_loader_CAN_FD_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |

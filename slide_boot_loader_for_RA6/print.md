@@ -175,6 +175,25 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 
 原始碼入口為各工程的 `custom_func.c`（RA6M3 為 `src/custom_func.c`）、啟動 adapter 與本機 handoff／Flash 模組。Transfer 不進入這條 Boot／App 交接路徑。
 
+<a id="architecture__boot-flash-usage"></a>
+
+## Boot Flash 保留與實際用量
+
+- 數值取自各工程的 DefaultBuild linker map 或 Debug ELF 載入區段。
+- 位址占用從 Boot 起點計至最後使用位址，包含間隙與對齊。
+- 尾端連續餘裕為保留空間減去位址占用。
+- RAM 執行程式的 Flash 初始化資料計入用量，BSS 與 Boot 外的 monitor／option 區域不計入。
+- HEX 文字檔長度與補滿分區的填充 bytes 不代表程式用量。
+- 編譯器與建置選項會影響數值，原有工程的容量保護條件仍適用。
+
+單位：bytes。[建置來源識別](data/boot_flash_usage.json)。
+
+| 型號／介面 | Boot 保留 | 區段合計 | 位址占用 | 尾端連續餘裕 |
+| --- | ---: | ---: | ---: | ---: |
+| RA6M3 / I2C | `65,536` | `17,726` | `18,542` | `46,994` |
+| RA6M3 / UART | `65,536` | `15,886` | `16,702` | `48,834` |
+| RA6M3 / Xmodem | `65,536` | `16,662` | `17,478` | `48,058` |
+
 ---
 
 [RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
@@ -345,6 +364,7 @@ UART_printf 為 Log／timer／LED 起點。各 ISP 工程獨立擁有來源、FS
 # I2C Bootloader 與協定格式
 
 - [工程與接線](#i2c-device__upgrade-ra6m3-i2c)
+- [Boot Flash 保留與用量](#i2c-device__boot-flash-usage-ra6m3-i2c)
 - [通訊設定](#i2c-device__i2c-settings)
 - [Boot 收包與回覆機制](#i2c-device__i2c-boot-flow)
 - [Protocol Format](#i2c-device__i2c-protocol)
@@ -357,6 +377,14 @@ UART_printf 為 Log／timer／LED 起點。各 ISP 工程獨立擁有來源、FS
 | EVM／MCU | 介面 | 工程 | 接線 | 實驗紀錄 |
 | --- | --- | --- | --- | --- |
 | EK-RA6M3 v1<br>R7FA6M3AH3CFC | IIC2 | [Transfer／Boot／App](#examples__project-catalog) | [EVM 接點](#serial-device__ra6m3-evm-wiring) | [I2C](#experiments__ra6m3-i2c-update-measurements) |
+
+<a id="i2c-device__boot-flash-usage-ra6m3-i2c"></a>
+
+## Boot Flash 保留與用量
+
+| 項目 | 數值 |
+| --- | --- |
+| Boot Flash 用量 | 區段合計：`17,726` bytes<br>位址占用：`18,542`／`65,536` bytes<br>尾端連續餘裕：`46,994` bytes<br>[計算方式](#architecture__boot-flash-usage) |
 
 <a id="i2c-device__i2c-settings"></a>
 
@@ -432,6 +460,7 @@ END／EOT 成功後，Tool 仍須確認 APP_READY 與 256-byte installed metadat
 # UART Bootloader 與協定格式
 
 - [工程與接線](#uart-device__upgrade-ra6m3-uart)
+- [Boot Flash 保留與用量](#uart-device__boot-flash-usage-ra6m3-uart)
 - [通訊設定](#uart-device__uart-settings)
 - [Boot 收包與回覆機制](#uart-device__uart-boot-flow)
 - [Protocol Format](#uart-device__uart-protocol)
@@ -444,6 +473,14 @@ END／EOT 成功後，Tool 仍須確認 APP_READY 與 256-byte installed metadat
 | EVM／MCU | 介面 | 工程 | 接線 | 實驗紀錄 |
 | --- | --- | --- | --- | --- |
 | EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer／Boot／App](#examples__project-catalog) | [EVM 接點](#serial-device__ra6m3-evm-wiring) | [UART](#experiments__ra6m3-uart-update-measurements) |
+
+<a id="uart-device__boot-flash-usage-ra6m3-uart"></a>
+
+## Boot Flash 保留與用量
+
+| 項目 | 數值 |
+| --- | --- |
+| Boot Flash 用量 | 區段合計：`15,886` bytes<br>位址占用：`16,702`／`65,536` bytes<br>尾端連續餘裕：`48,834` bytes<br>[計算方式](#architecture__boot-flash-usage) |
 
 <a id="uart-device__uart-settings"></a>
 
@@ -520,6 +557,7 @@ END／EOT 成功後，Tool 仍須確認 APP_READY 與 256-byte installed metadat
 # Xmodem Bootloader 與協定格式
 
 - [工程與接線](#xmodem-device__upgrade-ra6m3-xmodem)
+- [Boot Flash 保留與用量](#xmodem-device__boot-flash-usage-ra6m3-xmodem)
 - [通訊設定](#xmodem-device__xmodem-settings)
 - [Boot 收包與回覆機制](#xmodem-device__xmodem-boot-flow)
 - [Protocol Format](#xmodem-device__xmodem-protocol)
@@ -532,6 +570,14 @@ END／EOT 成功後，Tool 仍須確認 APP_READY 與 256-byte installed metadat
 | EVM／MCU | 介面 | 工程 | 接線 | 實驗紀錄 |
 | --- | --- | --- | --- | --- |
 | EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer／Boot／App](#examples__project-catalog) | [EVM 接點](#serial-device__ra6m3-evm-wiring) | [Xmodem](#experiments__ra6m3-xmodem-update-measurements) |
+
+<a id="xmodem-device__boot-flash-usage-ra6m3-xmodem"></a>
+
+## Boot Flash 保留與用量
+
+| 項目 | 數值 |
+| --- | --- |
+| Boot Flash 用量 | 區段合計：`16,662` bytes<br>位址占用：`17,478`／`65,536` bytes<br>尾端連續餘裕：`48,058` bytes<br>[計算方式](#architecture__boot-flash-usage) |
 
 <a id="xmodem-device__xmodem-settings"></a>
 

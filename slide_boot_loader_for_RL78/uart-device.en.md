@@ -250,6 +250,7 @@ Platform and board-validation coverage is described in [validation scope](serial
 | --- | --- |
 | Device／target | R5F10BMG／`0xF13B` |
 | Boot project | `RL78_F13_ISP_Boot_loader_UART` |
+| Boot Flash usage | Allocated sections: `6,761` bytes<br>Address span: `6,836` / `8,192` bytes<br>Contiguous tail: `1,356` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_F13_ISP_Boot_loader_UART_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_F13_ISP_Boot_loader_UART_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |
@@ -273,6 +274,7 @@ Platform and board-validation coverage is described in [validation scope](serial
 | --- | --- |
 | Device／target | R7F124FPJ5xFB／`0xF24B` |
 | Boot project | `RL78_F24_ISP_Boot_loader_UART` |
+| Boot Flash usage | Allocated sections: `7,051` bytes<br>Address span: `7,116` / `8,192` bytes<br>Contiguous tail: `1,076` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_F24_ISP_Boot_loader_UART_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_F24_ISP_Boot_loader_UART_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |
@@ -296,6 +298,7 @@ Platform and board-validation coverage is described in [validation scope](serial
 | --- | --- |
 | Device／target | R5F121BCAFP／`0x016B` |
 | Boot project | `RL78_G16_ISP_Boot_loader_UART` |
+| Boot Flash usage | Allocated sections: `6,854` bytes<br>Address span: `6,918` / `8,192` bytes<br>Contiguous tail: `1,274` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_G16_ISP_Boot_loader_UART_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_G16_ISP_Boot_loader_UART_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |
@@ -322,6 +325,7 @@ Platform and board-validation coverage is described in [validation scope](serial
 | --- | --- |
 | Device／target | R7F102GGE2DFB／`0x022B` |
 | Boot project | `RL78_G22_ISP_Boot_loader_UART` |
+| Boot Flash usage | Allocated sections: `7,203` bytes<br>Address span: `7,267` / `8,192` bytes<br>Contiguous tail: `925` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_G22_ISP_Boot_loader_UART_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_G22_ISP_Boot_loader_UART_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |

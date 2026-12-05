@@ -70,6 +70,26 @@ Interface flows explain reception, CRC, complete replies and failure states: [CA
 
 Source entry: each project's `custom_func.c` (`src/custom_func.c` on RA6M3), startup adapter and local handoff/Flash modules. Transfer never enters this Boot/App path.
 
+<a id="boot-flash-usage"></a>
+
+## Boot Flash usage
+
+- Figures come from each project's DefaultBuild linker map or Debug ELF load sections.
+- Address span includes gaps and alignment from Boot start to its final used address.
+- Contiguous tail is reserved space minus address span.
+- Flash initializers for RAM execution are included. BSS and monitor / option regions outside Boot are excluded.
+- HEX text length and partition-filling bytes do not represent code usage.
+- Compiler and build options can change these figures. Existing project budget guards still apply.
+
+Unit: bytes. [Build-source identities](data/boot_flash_usage.json).
+
+| Model / interface | Boot reserve | Allocated sections | Address span | Contiguous tail |
+| --- | ---: | ---: | ---: | ---: |
+| RH850 / CAN | `65,536` | `46,724` | `48,272` | `17,264` |
+| RH850 / CAN FD | `65,536` | `46,704` | `48,252` | `17,284` |
+| RH850 / UART | `65,536` | `32,042` | `33,592` | `31,944` |
+| RH850 / I2C | `65,536` | `33,670` | `35,220` | `30,316` |
+| RH850 / Xmodem | `65,536` | `33,002` | `34,552` | `30,984` |
 <!-- MODEL_BOOT_FLOWS_END -->
 
 ---

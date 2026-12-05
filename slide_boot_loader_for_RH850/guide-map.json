@@ -955,6 +955,10 @@
     "boot-flow-rh850-xmodem": {
       "page": "architecture.html",
       "anchor": "boot-flow-rh850-xmodem"
+    },
+    "boot-flash-usage": {
+      "page": "architecture.html",
+      "anchor": "boot-flash-usage"
     }
   }
 }

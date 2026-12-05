@@ -5,6 +5,7 @@
 # UART Bootloader and protocol format
 
 - [Projects and wiring](#upgrade-ra6m3-uart)
+- [Boot Flash reserve and usage](#boot-flash-usage-ra6m3-uart)
 - [Communication settings](#uart-settings)
 - [Boot receive and reply mechanism](#uart-boot-flow)
 - [Protocol Format](#uart-protocol)
@@ -17,6 +18,14 @@
 | EVM / MCU | Interface | Projects | Wiring | Experiments |
 | --- | --- | --- | --- | --- |
 | EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer / Boot / App](examples.html?lang=en#project-catalog) | [EVM connectors](serial-device.html?lang=en#ra6m3-evm-wiring) | [UART](experiments.html?lang=en#ra6m3-uart-update-measurements) |
+
+<a id="boot-flash-usage-ra6m3-uart"></a>
+
+## Boot Flash reserve and usage
+
+| Item | Value |
+| --- | --- |
+| Boot Flash usage | Allocated sections: `15,886` bytes<br>Address span: `16,702` / `65,536` bytes<br>Contiguous tail: `48,834` bytes<br>[Calculation basis](architecture.html?lang=en#boot-flash-usage) |
 
 <a id="uart-settings"></a>
 

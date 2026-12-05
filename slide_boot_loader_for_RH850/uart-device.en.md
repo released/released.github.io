@@ -115,6 +115,7 @@ Data UART, receive interrupts, framed ISP updates, packet examples and diagnosti
 | --- | --- |
 | Device／target | R7F701684／`0x8501` |
 | Boot project | [`Sample_Project_RH850_S1_ISP_Boot_loader_UART`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART) |
+| Boot Flash usage | Allocated sections: `32,042` bytes<br>Address span: `33,592` / `65,536` bytes<br>Contiguous tail: `31,944` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | [`Sample_Project_RH850_S1_ISP_Boot_loader_UART_app`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART_app) |
 | Standalone Transfer | [`Sample_Project_RH850_S1_UART_Transfer`](https://github.com/released/Sample_Project_RH850_S1_UART_Transfer)<br>Uses its own HEX; PING / ECHO / counter tests neither load an App BIN nor erase / write Flash |
 | Initial installation | `DefaultBuild/boot0000_FFFF.hex` from the Boot project, installed with a programmer<br>MCU and image role must match |

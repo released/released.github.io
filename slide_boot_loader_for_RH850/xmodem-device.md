@@ -108,6 +108,7 @@ Framed control、XMODEM-CRC128、串流寫入、重送與最終 ACK。
 | --- | --- |
 | Device／target | R7F701684／`0x8501` |
 | Boot 工程 | [`Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem) |
+| Boot Flash 用量 | 區段合計：`33,002` bytes<br>位址占用：`34,552`／`65,536` bytes<br>尾端連續餘裕：`30,984` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | [`Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app) |
 | Standalone Transfer | [`Sample_Project_RH850_S1_Xmodem_Transfer`](https://github.com/released/Sample_Project_RH850_S1_Xmodem_Transfer)<br>使用自己的 HEX，RAM 串流測試不載入 App BIN、不擦寫 Flash |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_FFFF.hex`，以 programmer 安裝<br>MCU 與映像角色須相符 |

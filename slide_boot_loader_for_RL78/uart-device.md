@@ -250,6 +250,7 @@ Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
 | --- | --- |
 | Device／target | R5F10BMG／`0xF13B` |
 | Boot 工程 | `RL78_F13_ISP_Boot_loader_UART` |
+| Boot Flash 用量 | 區段合計：`6,761` bytes<br>位址占用：`6,836`／`8,192` bytes<br>尾端連續餘裕：`1,356` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | `RL78_F13_ISP_Boot_loader_UART_app` |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
 | Tool 更新檔 | App 工程的 `DefaultBuild/RL78_F13_ISP_Boot_loader_UART_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
@@ -273,6 +274,7 @@ Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
 | --- | --- |
 | Device／target | R7F124FPJ5xFB／`0xF24B` |
 | Boot 工程 | `RL78_F24_ISP_Boot_loader_UART` |
+| Boot Flash 用量 | 區段合計：`7,051` bytes<br>位址占用：`7,116`／`8,192` bytes<br>尾端連續餘裕：`1,076` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | `RL78_F24_ISP_Boot_loader_UART_app` |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
 | Tool 更新檔 | App 工程的 `DefaultBuild/RL78_F24_ISP_Boot_loader_UART_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
@@ -296,6 +298,7 @@ Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
 | --- | --- |
 | Device／target | R5F121BCAFP／`0x016B` |
 | Boot 工程 | `RL78_G16_ISP_Boot_loader_UART` |
+| Boot Flash 用量 | 區段合計：`6,854` bytes<br>位址占用：`6,918`／`8,192` bytes<br>尾端連續餘裕：`1,274` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | `RL78_G16_ISP_Boot_loader_UART_app` |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
 | Tool 更新檔 | App 工程的 `DefaultBuild/RL78_G16_ISP_Boot_loader_UART_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
@@ -322,6 +325,7 @@ Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
 | --- | --- |
 | Device／target | R7F102GGE2DFB／`0x022B` |
 | Boot 工程 | `RL78_G22_ISP_Boot_loader_UART` |
+| Boot Flash 用量 | 區段合計：`7,203` bytes<br>位址占用：`7,267`／`8,192` bytes<br>尾端連續餘裕：`925` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | `RL78_G22_ISP_Boot_loader_UART_app` |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
 | Tool 更新檔 | App 工程的 `DefaultBuild/RL78_G22_ISP_Boot_loader_UART_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |

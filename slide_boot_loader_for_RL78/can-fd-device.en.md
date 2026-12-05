@@ -243,6 +243,7 @@ After regenerating SC, check project settings and run Rebuild in CS+.
 | --- | --- |
 | Device／target | R7F124FPJ5xFB／`0xF24B` |
 | Boot project | `RL78_F24_Boot_loader_CAN_FD` |
+| Boot Flash usage | Allocated sections: `7,570` bytes<br>Address span: `7,636` / `8,192` bytes<br>Contiguous tail: `556` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_F24_Boot_loader_CAN_FD_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_F24_Boot_loader_CAN_FD_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |

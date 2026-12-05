@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "units": "bytes",
+  "platform": "RH850",
+  "rows": [
+    {
+      "key": "rh850-can",
+      "platform": "RH850",
+      "model": "RH850",
+      "interface": "CAN",
+      "project": "Sample_Project_RH850_S1_Boot_loader_CAN",
+      "reserved_bytes": 65536,
+      "load_section_bytes": 46724,
+      "occupied_address_span_bytes": 48272,
+      "contiguous_tail_free_bytes": 17264,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/Sample_Project_RH850_S1_Boot_loader_CAN.map",
+        "sha256": "0387c0ec0a74755c4473989bd798a415256c95ea23b0230136d9c2e51d83438f",
+        "programmer_image": "DefaultBuild/boot0000_FFFF.hex",
+        "programmer_image_sha256": "efbc1c9e9663bd18e5531f5c178eddf9b603ce12fb738cb3e569c75c381b7dcd"
+      }
+    },
+    {
+      "key": "rh850-can-fd",
+      "platform": "RH850",
+      "model": "RH850",
+      "interface": "CAN FD",
+      "project": "Sample_Project_RH850_S1_Boot_loader_CAN_FD",
+      "reserved_bytes": 65536,
+      "load_section_bytes": 46704,
+      "occupied_address_span_bytes": 48252,
+      "contiguous_tail_free_bytes": 17284,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/Sample_Project_RH850_S1_Boot_loader_CAN_FD.map",
+        "sha256": "f4d3cac165e05e0d97d5e7527a85f67a181cd38eca706ff228400312fee36dc0",
+        "programmer_image": "DefaultBuild/boot0000_FFFF.hex",
+        "programmer_image_sha256": "c97b1a14d3ee9c4c3658485b70fca206b2f7aaa4bff52cdc219705c9cc6dc245"
+      }
+    },
+    {
+      "key": "rh850-uart",
+      "platform": "RH850",
+      "model": "RH850",
+      "interface": "UART",
+      "project": "Sample_Project_RH850_S1_ISP_Boot_loader_UART",
+      "reserved_bytes": 65536,
+      "load_section_bytes": 32042,
+      "occupied_address_span_bytes": 33592,
+      "contiguous_tail_free_bytes": 31944,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/Sample_Project_RH850_S1_ISP_Boot_loader_UART.map",
+        "sha256": "3642fb055bd5efb2780afdc28862f13a5a841c5e60fbf79b05e022aa792e9e9e",
+        "programmer_image": "DefaultBuild/boot0000_FFFF.hex",
+        "programmer_image_sha256": "9d7dac536b0919514e41f10dd3718659043b24b1beec8fe7e07434cfd3dfcb96"
+      }
+    },
+    {
+      "key": "rh850-i2c",
+      "platform": "RH850",
+      "model": "RH850",
+      "interface": "I2C",
+      "project": "Sample_Project_RH850_S1_ISP_Boot_loader_I2C",
+      "reserved_bytes": 65536,
+      "load_section_bytes": 33670,
+      "occupied_address_span_bytes": 35220,
+      "contiguous_tail_free_bytes": 30316,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/Sample_Project_RH850_S1_ISP_Boot_loader_I2C.map",
+        "sha256": "e8047a6a63ee8b7b6b260026723b8c1b7cb71689f26fcf5bc3516c5d47c20369",
+        "programmer_image": "DefaultBuild/boot0000_FFFF.hex",
+        "programmer_image_sha256": "293ab55312ba77fa9ad79d065c1dbb9ec416888bed7fa80455fbf972e0a0addd"
+      }
+    },
+    {
+      "key": "rh850-xmodem",
+      "platform": "RH850",
+      "model": "RH850",
+      "interface": "Xmodem",
+      "project": "Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem",
+      "reserved_bytes": 65536,
+      "load_section_bytes": 33002,
+      "occupied_address_span_bytes": 34552,
+      "contiguous_tail_free_bytes": 30984,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem.map",
+        "sha256": "38a18498d80cb42deb64a335ad44aa08dc2507d01fabb7e49bc39e0660e49b33",
+        "programmer_image": "DefaultBuild/boot0000_FFFF.hex",
+        "programmer_image_sha256": "0bf816fcd1e4d7a2817955b89c2c781b5f8d3658d94c3dd79c48d26aeda0b976"
+      }
+    }
+  ]
+}

@@ -109,7 +109,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "ef49349a860e68a6737eada4238a6bd5b3e42f08d560cae9a3b7d42db9eb389e"
+    "guide-languages.js": "14b7006e25624f71e17b1d0c36c2d5b3bfce48a629d98f36bca6d2b665069464"
   },
   "dependencies": [
     {
@@ -142,7 +142,7 @@
     {
       "source": "architecture.md",
       "english": "architecture.en.md",
-      "source_sha256": "7f22ddc802bb7ebed4ea7834a1706f9c2996690572e283c83908474b2b7760c4"
+      "source_sha256": "0addec895ed561a6c422748e6b9652e299d7b76f0eea62934f7e10c85909aae9"
     },
     {
       "source": "basic_uart_i2c/app-build.md",
@@ -202,12 +202,12 @@
     {
       "source": "can-device.md",
       "english": "can-device.en.md",
-      "source_sha256": "515ffc6940853c43093cdf99c7a47d3cd5eccc514555795d3845128253945432"
+      "source_sha256": "d15b62ce92d7e08a82cb0c94f9655c9bff4a94063980df48004e11e4d219c426"
     },
     {
       "source": "can-fd-device.md",
       "english": "can-fd-device.en.md",
-      "source_sha256": "a2bce197e2e89fb08ea2e5ef17d86d5de3ae464e8251416c37ecfbb26eda6b42"
+      "source_sha256": "c206b237df5b38d1f8f9055167b8e71b7559550e750794dd99dc947c7b73bd40"
     },
     {
       "source": "examples.md",
@@ -222,7 +222,7 @@
     {
       "source": "i2c-device.md",
       "english": "i2c-device.en.md",
-      "source_sha256": "8ba8030c3863e37bed6de4f008c48913100f2d325096bee6c1b0361470b1ce7d"
+      "source_sha256": "e0b96e64c1c06685d0327cc31b363e19fcbe3eec18ae1762abd4ba2df776f5ab"
     },
     {
       "source": "index.md",
@@ -257,7 +257,7 @@
     {
       "source": "uart-device.md",
       "english": "uart-device.en.md",
-      "source_sha256": "f5af20a42be9b79c77f0b5368de34b8e6ab74ef917188a1d78e90f85335e5601"
+      "source_sha256": "7e65e24f2f336133ffc380af577b27d1132e19d4001f89adf9f82480ab509e50"
     },
     {
       "source": "uart_i2c/index.md",
@@ -267,7 +267,7 @@
     {
       "source": "xmodem-device.md",
       "english": "xmodem-device.en.md",
-      "source_sha256": "17b3f18b15ec0bba1caf092493adb09c806fce7d17dfcb72d3c3a3439a50f22a"
+      "source_sha256": "b3c86327760486237a0912aec56d994aff91989d9ba89cacd9163072568c6c41"
     }
   ]
 }

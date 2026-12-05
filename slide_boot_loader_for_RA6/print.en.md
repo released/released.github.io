@@ -175,6 +175,25 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 
 Source entry: each project's `custom_func.c` (`src/custom_func.c` on RA6M3), startup adapter and local handoff/Flash modules. Transfer never enters this Boot/App path.
 
+<a id="architecture__boot-flash-usage"></a>
+
+## Boot Flash usage
+
+- Figures come from each project's DefaultBuild linker map or Debug ELF load sections.
+- Address span includes gaps and alignment from Boot start to its final used address.
+- Contiguous tail is reserved space minus address span.
+- Flash initializers for RAM execution are included. BSS and monitor/option regions outside Boot are excluded.
+- HEX text length and partition-filling bytes do not represent code usage.
+- Compiler and build options can change these figures. Existing project budget guards still apply.
+
+Unit: bytes. [Build-source identities](data/boot_flash_usage.json).
+
+| Model / interface | Boot reserve | Allocated sections | Address span | Contiguous tail |
+| --- | ---: | ---: | ---: | ---: |
+| RA6M3 / I2C | `65,536` | `17,726` | `18,542` | `46,994` |
+| RA6M3 / UART | `65,536` | `15,886` | `16,702` | `48,834` |
+| RA6M3 / Xmodem | `65,536` | `16,662` | `17,478` | `48,058` |
+
 ---
 
 [RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
@@ -345,6 +364,7 @@ This RA6M3 project set provides I2C, UART and Xmodem Transfer/Boot/App, without 
 # I2C Bootloader and protocol format
 
 - [Projects and wiring](#i2c-device__upgrade-ra6m3-i2c)
+- [Boot Flash reserve and usage](#i2c-device__boot-flash-usage-ra6m3-i2c)
 - [Communication settings](#i2c-device__i2c-settings)
 - [Boot receive and reply mechanism](#i2c-device__i2c-boot-flow)
 - [Protocol Format](#i2c-device__i2c-protocol)
@@ -357,6 +377,14 @@ This RA6M3 project set provides I2C, UART and Xmodem Transfer/Boot/App, without 
 | EVM / MCU | Interface | Projects | Wiring | Experiments |
 | --- | --- | --- | --- | --- |
 | EK-RA6M3 v1<br>R7FA6M3AH3CFC | IIC2 | [Transfer / Boot / App](#examples__project-catalog) | [EVM connectors](#serial-device__ra6m3-evm-wiring) | [I2C](#experiments__ra6m3-i2c-update-measurements) |
+
+<a id="i2c-device__boot-flash-usage-ra6m3-i2c"></a>
+
+## Boot Flash reserve and usage
+
+| Item | Value |
+| --- | --- |
+| Boot Flash usage | Allocated sections: `17,726` bytes<br>Address span: `18,542` / `65,536` bytes<br>Contiguous tail: `46,994` bytes<br>[Calculation basis](#architecture__boot-flash-usage) |
 
 <a id="i2c-device__i2c-settings"></a>
 
@@ -432,6 +460,7 @@ After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed
 # UART Bootloader and protocol format
 
 - [Projects and wiring](#uart-device__upgrade-ra6m3-uart)
+- [Boot Flash reserve and usage](#uart-device__boot-flash-usage-ra6m3-uart)
 - [Communication settings](#uart-device__uart-settings)
 - [Boot receive and reply mechanism](#uart-device__uart-boot-flow)
 - [Protocol Format](#uart-device__uart-protocol)
@@ -444,6 +473,14 @@ After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed
 | EVM / MCU | Interface | Projects | Wiring | Experiments |
 | --- | --- | --- | --- | --- |
 | EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer / Boot / App](#examples__project-catalog) | [EVM connectors](#serial-device__ra6m3-evm-wiring) | [UART](#experiments__ra6m3-uart-update-measurements) |
+
+<a id="uart-device__boot-flash-usage-ra6m3-uart"></a>
+
+## Boot Flash reserve and usage
+
+| Item | Value |
+| --- | --- |
+| Boot Flash usage | Allocated sections: `15,886` bytes<br>Address span: `16,702` / `65,536` bytes<br>Contiguous tail: `48,834` bytes<br>[Calculation basis](#architecture__boot-flash-usage) |
 
 <a id="uart-device__uart-settings"></a>
 
@@ -520,6 +557,7 @@ After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed
 # Xmodem Bootloader and protocol format
 
 - [Projects and wiring](#xmodem-device__upgrade-ra6m3-xmodem)
+- [Boot Flash reserve and usage](#xmodem-device__boot-flash-usage-ra6m3-xmodem)
 - [Communication settings](#xmodem-device__xmodem-settings)
 - [Boot receive and reply mechanism](#xmodem-device__xmodem-boot-flow)
 - [Protocol Format](#xmodem-device__xmodem-protocol)
@@ -532,6 +570,14 @@ After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed
 | EVM / MCU | Interface | Projects | Wiring | Experiments |
 | --- | --- | --- | --- | --- |
 | EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer / Boot / App](#examples__project-catalog) | [EVM connectors](#serial-device__ra6m3-evm-wiring) | [Xmodem](#experiments__ra6m3-xmodem-update-measurements) |
+
+<a id="xmodem-device__boot-flash-usage-ra6m3-xmodem"></a>
+
+## Boot Flash reserve and usage
+
+| Item | Value |
+| --- | --- |
+| Boot Flash usage | Allocated sections: `16,662` bytes<br>Address span: `17,478` / `65,536` bytes<br>Contiguous tail: `48,058` bytes<br>[Calculation basis](#architecture__boot-flash-usage) |
 
 <a id="xmodem-device__xmodem-settings"></a>
 

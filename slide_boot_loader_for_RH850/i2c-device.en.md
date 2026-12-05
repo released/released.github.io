@@ -108,6 +108,7 @@ I2C Slave, STOP mailbox, the 111-byte reply window, and update completion condit
 | --- | --- |
 | Device／target | R7F701684／`0x8501` |
 | Boot project | [`Sample_Project_RH850_S1_ISP_Boot_loader_I2C`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_I2C) |
+| Boot Flash usage | Allocated sections: `33,670` bytes<br>Address span: `35,220` / `65,536` bytes<br>Contiguous tail: `30,316` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | [`Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app) |
 | Transfer project | [`Sample_Project_RH850_S1_I2C_Slave_Transfer`](https://github.com/released/Sample_Project_RH850_S1_I2C_Slave_Transfer) uses its own HEX for PING / ECHO / counter tests |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_FFFF.hex`, installed by a programmer<br>Check the MCU and erase range |

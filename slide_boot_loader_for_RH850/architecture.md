@@ -70,6 +70,26 @@ Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。
 
 原始碼入口為各工程的 `custom_func.c`（RA6M3 為 `src/custom_func.c`）、啟動 adapter 與本機 handoff／Flash 模組。Transfer 不進入這條 Boot／App 交接路徑。
 
+<a id="boot-flash-usage"></a>
+
+## Boot Flash 保留與實際用量
+
+- 數值取自各工程的 DefaultBuild linker map 或 Debug ELF 載入區段。
+- 位址占用從 Boot 起點計至最後使用位址，包含間隙與對齊。
+- 尾端連續餘裕為保留空間減去位址占用。
+- RAM 執行程式的 Flash 初始化資料計入用量，BSS 與 Boot 外的 monitor／option 區域不計入。
+- HEX 文字檔長度與補滿分區的填充 bytes 不代表程式用量。
+- 編譯器與建置選項會影響數值，原有工程的容量保護條件仍適用。
+
+單位：bytes。[建置來源識別](data/boot_flash_usage.json)。
+
+| 型號／介面 | Boot 保留 | 區段合計 | 位址占用 | 尾端連續餘裕 |
+| --- | ---: | ---: | ---: | ---: |
+| RH850 / CAN | `65,536` | `46,724` | `48,272` | `17,264` |
+| RH850 / CAN FD | `65,536` | `46,704` | `48,252` | `17,284` |
+| RH850 / UART | `65,536` | `32,042` | `33,592` | `31,944` |
+| RH850 / I2C | `65,536` | `33,670` | `35,220` | `30,316` |
+| RH850 / Xmodem | `65,536` | `33,002` | `34,552` | `30,984` |
 <!-- MODEL_BOOT_FLOWS_END -->
 
 ---

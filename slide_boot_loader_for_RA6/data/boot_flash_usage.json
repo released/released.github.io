@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "units": "bytes",
+  "platform": "RA6",
+  "rows": [
+    {
+      "key": "ra6m3-i2c",
+      "platform": "RA6",
+      "model": "RA6M3",
+      "interface": "I2C",
+      "project": "Sample_Project_RA6M3_ISP_Boot_loader_I2C",
+      "reserved_bytes": 65536,
+      "load_section_bytes": 17726,
+      "occupied_address_span_bytes": 18542,
+      "contiguous_tail_free_bytes": 46994,
+      "source": {
+        "configuration": "Debug",
+        "artifact": "Debug/Sample_Project_RA6M3_ISP_Boot_loader_I2C.elf",
+        "sha256": "50eac448025fd4ee482a50c4dd63618571e78e30546d6e1f5eca78b87a2a8a51",
+        "programmer_image": "Debug/Sample_Project_RA6M3_ISP_Boot_loader_I2C.hex",
+        "programmer_image_sha256": "37caee33f8dc8548e5ae7055136149fdba237af4f05756208fe8d3b099a8fa66"
+      }
+    },
+    {
+      "key": "ra6m3-uart",
+      "platform": "RA6",
+      "model": "RA6M3",
+      "interface": "UART",
+      "project": "Sample_Project_RA6M3_ISP_Boot_loader_UART",
+      "reserved_bytes": 65536,
+      "load_section_bytes": 15886,
+      "occupied_address_span_bytes": 16702,
+      "contiguous_tail_free_bytes": 48834,
+      "source": {
+        "configuration": "Debug",
+        "artifact": "Debug/Sample_Project_RA6M3_ISP_Boot_loader_UART.elf",
+        "sha256": "32eaac5b15e4e268c55ff579558a3ce883318c8ecbd9c30f622dd6372ce6f006",
+        "programmer_image": "Debug/Sample_Project_RA6M3_ISP_Boot_loader_UART.hex",
+        "programmer_image_sha256": "c4b8c5e4c663e717d3c46f6103d53660c46a0141699b88b57b08758b723fba41"
+      }
+    },
+    {
+      "key": "ra6m3-xmodem",
+      "platform": "RA6",
+      "model": "RA6M3",
+      "interface": "Xmodem",
+      "project": "Sample_Project_RA6M3_ISP_Boot_loader_Xmodem",
+      "reserved_bytes": 65536,
+      "load_section_bytes": 16662,
+      "occupied_address_span_bytes": 17478,
+      "contiguous_tail_free_bytes": 48058,
+      "source": {
+        "configuration": "Debug",
+        "artifact": "Debug/Sample_Project_RA6M3_ISP_Boot_loader_Xmodem.elf",
+        "sha256": "d6acb58dd720ce0e7cb6d59c8e07b022ffe83360955970e84c91d98368499d78",
+        "programmer_image": "Debug/Sample_Project_RA6M3_ISP_Boot_loader_Xmodem.hex",
+        "programmer_image_sha256": "2f1e32488f49adbdb6e67d9f842217879aff02d07982b1200d1a01624e706042"
+      }
+    }
+  ]
+}

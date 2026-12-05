@@ -224,6 +224,7 @@ Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。
 | --- | --- |
 | Device／target | R5F10BMG／`0xF13B` |
 | Boot 工程 | `RL78_F13_ISP_Boot_loader_I2C` |
+| Boot Flash 用量 | 區段合計：`7,146` bytes<br>位址占用：`7,222`／`8,192` bytes<br>尾端連續餘裕：`970` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | `RL78_F13_ISP_Boot_loader_I2C_app` |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
 | Tool 更新檔 | App 工程的 `DefaultBuild/RL78_F13_ISP_Boot_loader_I2C_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
@@ -247,6 +248,7 @@ Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。
 | --- | --- |
 | Device／target | R7F124FPJ5xFB／`0xF24B` |
 | Boot 工程 | `RL78_F24_ISP_Boot_loader_I2C` |
+| Boot Flash 用量 | 區段合計：`7,459` bytes<br>位址占用：`7,524`／`8,192` bytes<br>尾端連續餘裕：`668` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | `RL78_F24_ISP_Boot_loader_I2C_app` |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
 | Tool 更新檔 | App 工程的 `DefaultBuild/RL78_F24_ISP_Boot_loader_I2C_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
@@ -270,6 +272,7 @@ Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。
 | --- | --- |
 | Device／target | R5F121BCAFP／`0x016B` |
 | Boot 工程 | `RL78_G16_ISP_Boot_loader_I2C` |
+| Boot Flash 用量 | 區段合計：`6,530` bytes<br>位址占用：`6,594`／`8,192` bytes<br>尾端連續餘裕：`1,598` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | `RL78_G16_ISP_Boot_loader_I2C_app` |
 | CC-RL option bytes | User `EEF7F9`／OCD `85`<br>停用 WDT，G16 OCD 低 7 位固定為 `0000101` |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
@@ -294,6 +297,7 @@ Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。
 | --- | --- |
 | Device／target | R7F102GGE2DFB／`0x022B` |
 | Boot 工程 | [`RL78_G22_ISP_Boot_loader_I2C`](https://github.com/released/RL78_G22_ISP_Boot_loader_I2C) |
+| Boot Flash 用量 | 區段合計：`6,885` bytes<br>位址占用：`6,949`／`8,192` bytes<br>尾端連續餘裕：`1,243` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | [`RL78_G22_ISP_Boot_loader_I2C_app`](https://github.com/released/RL78_G22_ISP_Boot_loader_I2C_app) |
 | Transfer 工程 | [`RL78_G22_I2C_Slave_Transfer`](https://github.com/released/RL78_G22_I2C_Slave_Transfer)，用於 PING／ECHO／計數器測試 |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |

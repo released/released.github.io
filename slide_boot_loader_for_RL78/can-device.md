@@ -276,6 +276,7 @@ flowchart TD
 | --- | --- |
 | Device／target | R5F10BMG／`0xF13B` |
 | Boot 工程 | `RL78_F13_Boot_loader_CAN` |
+| Boot Flash 用量 | 區段合計：`7,310` bytes<br>位址占用：`7,386`／`8,192` bytes<br>尾端連續餘裕：`806` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | `RL78_F13_Boot_loader_CAN_app` |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
 | Tool 更新檔 | App 工程的 `DefaultBuild/RL78_F13_Boot_loader_CAN_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |
@@ -299,6 +300,7 @@ flowchart TD
 | --- | --- |
 | Device／target | R7F124FPJ5xFB／`0xF24B` |
 | Boot 工程 | `RL78_F24_Boot_loader_CAN` |
+| Boot Flash 用量 | 區段合計：`7,609` bytes<br>位址占用：`7,674`／`8,192` bytes<br>尾端連續餘裕：`518` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | `RL78_F24_Boot_loader_CAN_app` |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_1FFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
 | Tool 更新檔 | App 工程的 `DefaultBuild/RL78_F24_Boot_loader_CAN_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |

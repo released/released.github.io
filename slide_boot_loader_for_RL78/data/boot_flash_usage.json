@@ -1,0 +1,277 @@
+{
+  "schema": 1,
+  "units": "bytes",
+  "platform": "RL78",
+  "rows": [
+    {
+      "key": "f13-can",
+      "platform": "RL78",
+      "model": "F13",
+      "interface": "CAN",
+      "project": "RL78_F13_Boot_loader_CAN",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 7310,
+      "occupied_address_span_bytes": 7386,
+      "contiguous_tail_free_bytes": 806,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_F13_Boot_loader_CAN.map",
+        "sha256": "4a77fc28a420474c8314db962da9fdf0098c096d4544984e80969077614f772a",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "93cf7eee7c8a8d513f287044e360ac0b4a17e2428386ae999741c25cc4d40b39"
+      }
+    },
+    {
+      "key": "f13-uart",
+      "platform": "RL78",
+      "model": "F13",
+      "interface": "UART",
+      "project": "RL78_F13_ISP_Boot_loader_UART",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 6761,
+      "occupied_address_span_bytes": 6836,
+      "contiguous_tail_free_bytes": 1356,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_F13_ISP_Boot_loader_UART.map",
+        "sha256": "2822e1e68cd18bd60725562c70b3a409e1594dbd5d278434575f7cee8c7f7cee",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "4467045d2cf3401ca1ce5707184b862b4acca6d7c2fadf98472ed8530ac448b7"
+      }
+    },
+    {
+      "key": "f13-i2c",
+      "platform": "RL78",
+      "model": "F13",
+      "interface": "I2C",
+      "project": "RL78_F13_ISP_Boot_loader_I2C",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 7146,
+      "occupied_address_span_bytes": 7222,
+      "contiguous_tail_free_bytes": 970,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_F13_ISP_Boot_loader_I2C.map",
+        "sha256": "67ed09186859791e1833e5abf6e83541fa8a415ef2312a37be6a627769bdc0bd",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "b5a5314febfcb324da4adc281f99dce68f29e33dc803ec9be3f3371a747e2019"
+      }
+    },
+    {
+      "key": "f13-xmodem",
+      "platform": "RL78",
+      "model": "F13",
+      "interface": "Xmodem",
+      "project": "RL78_F13_ISP_Boot_loader_Xmodem",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 7257,
+      "occupied_address_span_bytes": 7332,
+      "contiguous_tail_free_bytes": 860,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_F13_ISP_Boot_loader_Xmodem.map",
+        "sha256": "f44e525af4d0be6dd44f384b29dc0149baec370fc2ad465943ce659cd29f8132",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "ea623678c40452ddf09004b01b1f45a3fa6ee5ff807d31115fd6afb6416977db"
+      }
+    },
+    {
+      "key": "f24-can",
+      "platform": "RL78",
+      "model": "F24",
+      "interface": "CAN",
+      "project": "RL78_F24_Boot_loader_CAN",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 7609,
+      "occupied_address_span_bytes": 7674,
+      "contiguous_tail_free_bytes": 518,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_F24_Boot_loader_CAN.map",
+        "sha256": "edb741747354e5b6bd5d059c11e60a8d067634a07eb6d6844398951589477b5b",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "b5d481259afa2631f2007a7798b33b8506b55f8b2e02872da01f53f5d792cf31"
+      }
+    },
+    {
+      "key": "f24-can-fd",
+      "platform": "RL78",
+      "model": "F24",
+      "interface": "CAN FD",
+      "project": "RL78_F24_Boot_loader_CAN_FD",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 7570,
+      "occupied_address_span_bytes": 7636,
+      "contiguous_tail_free_bytes": 556,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_F24_Boot_loader_CAN_FD.map",
+        "sha256": "426616e2bfa97714dbc10453763650198fff84cfc05186435aa8578ec288c53e",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "750d2a8c7da6abac68d4a0e86c95b052e87388d686b315e68ed1a503bf053242"
+      }
+    },
+    {
+      "key": "f24-uart",
+      "platform": "RL78",
+      "model": "F24",
+      "interface": "UART",
+      "project": "RL78_F24_ISP_Boot_loader_UART",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 7051,
+      "occupied_address_span_bytes": 7116,
+      "contiguous_tail_free_bytes": 1076,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_F24_ISP_Boot_loader_UART.map",
+        "sha256": "3c807bf26efe94cf83718209625d1873625f38f638f52045b1e114e7586a99f2",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "6b3b516ccb8d0306d836544b0bb90f5fd2a618ec127c48b4d80aa9f898a25b5f"
+      }
+    },
+    {
+      "key": "f24-i2c",
+      "platform": "RL78",
+      "model": "F24",
+      "interface": "I2C",
+      "project": "RL78_F24_ISP_Boot_loader_I2C",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 7459,
+      "occupied_address_span_bytes": 7524,
+      "contiguous_tail_free_bytes": 668,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_F24_ISP_Boot_loader_I2C.map",
+        "sha256": "2afe90053f7731ea368e06d7357016df82dbdaa29f9a2cf27d37327ee0853e95",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "3e3e335ca89118be6136362e9fecc4755983ead2202608d8281fe5840a7d59c2"
+      }
+    },
+    {
+      "key": "f24-xmodem",
+      "platform": "RL78",
+      "model": "F24",
+      "interface": "Xmodem",
+      "project": "RL78_F24_ISP_Boot_loader_Xmodem",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 7547,
+      "occupied_address_span_bytes": 7612,
+      "contiguous_tail_free_bytes": 580,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_F24_ISP_Boot_loader_Xmodem.map",
+        "sha256": "21021f638e7a562a448330de5ca6661377b538de25a33b44df63dfebd15ed5ee",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "2a30c84b89f670bc8a128298b45679faba3910cc68f70dab17685751a6a172e9"
+      }
+    },
+    {
+      "key": "g16-uart",
+      "platform": "RL78",
+      "model": "G16",
+      "interface": "UART",
+      "project": "RL78_G16_ISP_Boot_loader_UART",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 6854,
+      "occupied_address_span_bytes": 6918,
+      "contiguous_tail_free_bytes": 1274,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_G16_ISP_Boot_loader_UART.map",
+        "sha256": "d805ab00d45741db0fb710364cdb206b9b2e074ece3e6372a40f086fff933b07",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "59c50d5d03388563fe12fe96168d9b953e96be9e081247af0ae97e6f76e90fe4"
+      }
+    },
+    {
+      "key": "g16-i2c",
+      "platform": "RL78",
+      "model": "G16",
+      "interface": "I2C",
+      "project": "RL78_G16_ISP_Boot_loader_I2C",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 6530,
+      "occupied_address_span_bytes": 6594,
+      "contiguous_tail_free_bytes": 1598,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_G16_ISP_Boot_loader_I2C.map",
+        "sha256": "6272d56aa0c0cec8544ae94d6d6410c318a9864ab4ac1e9325ab886a33a58cfd",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "9cc158c0d61690e9cfca9e54ed6575a0d6b6905660003834aa8be7c735bba890"
+      }
+    },
+    {
+      "key": "g16-xmodem",
+      "platform": "RL78",
+      "model": "G16",
+      "interface": "Xmodem",
+      "project": "RL78_G16_ISP_Boot_loader_Xmodem",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 7342,
+      "occupied_address_span_bytes": 7406,
+      "contiguous_tail_free_bytes": 786,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_G16_ISP_Boot_loader_Xmodem.map",
+        "sha256": "7e0b925caeda3bcee5477c52b78c5501f53f812d8de805cb401bda755dc08fc7",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "27839da73c87769db2eba28019f1fa1fd2521107db9fcfc7e2cc1b84bdbfbe58"
+      }
+    },
+    {
+      "key": "g22-uart",
+      "platform": "RL78",
+      "model": "G22",
+      "interface": "UART",
+      "project": "RL78_G22_ISP_Boot_loader_UART",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 7203,
+      "occupied_address_span_bytes": 7267,
+      "contiguous_tail_free_bytes": 925,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_G22_ISP_Boot_loader_UART.map",
+        "sha256": "5e843e0e62adc41443499df6ea44a5419923a328a753bec072d5a58c8d699b03",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "f7ef2e812872784dfc99e30749a1acc3dbd6ce46381e85a437bff0d08b672b0f"
+      }
+    },
+    {
+      "key": "g22-i2c",
+      "platform": "RL78",
+      "model": "G22",
+      "interface": "I2C",
+      "project": "RL78_G22_ISP_Boot_loader_I2C",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 6885,
+      "occupied_address_span_bytes": 6949,
+      "contiguous_tail_free_bytes": 1243,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_G22_ISP_Boot_loader_I2C.map",
+        "sha256": "863607290a9daf36bacf14095d0cd9212b981d188f6fbc308c9b45ae553da605",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "23bfe81d1933514402c44273ba77bfc783dc5b59efc1db2ef98c14ae6e2f14f1"
+      }
+    },
+    {
+      "key": "g22-xmodem",
+      "platform": "RL78",
+      "model": "G22",
+      "interface": "Xmodem",
+      "project": "RL78_G22_ISP_Boot_loader_Xmodem",
+      "reserved_bytes": 8192,
+      "load_section_bytes": 7602,
+      "occupied_address_span_bytes": 7667,
+      "contiguous_tail_free_bytes": 525,
+      "source": {
+        "configuration": "DefaultBuild",
+        "artifact": "DefaultBuild/RL78_G22_ISP_Boot_loader_Xmodem.map",
+        "sha256": "ce00b73db5b85665bb001d12bc24216f94927c70aba23ca51374f4103c4558a1",
+        "programmer_image": "DefaultBuild/boot0000_1FFF.hex",
+        "programmer_image_sha256": "19b7ffcd81967a617c38bfd42ae9e6bb00f611c925638ba8393d49cbab756692"
+      }
+    }
+  ]
+}

@@ -95,6 +95,36 @@ flowchart TD
 
 Source entry: each project's `custom_func.c` (`src/custom_func.c` on RA6M3), startup adapter and local handoff/Flash modules. Transfer never enters this Boot/App path.
 
+<a id="boot-flash-usage"></a>
+
+## Boot Flash usage
+
+- Figures come from each project's DefaultBuild linker map or Debug ELF load sections.
+- Address span includes gaps and alignment from Boot start to its final used address.
+- Contiguous tail is reserved space minus address span.
+- Flash initializers for RAM execution are included. BSS and monitor / option regions outside Boot are excluded.
+- HEX text length and partition-filling bytes do not represent code usage.
+- Compiler and build options can change these figures. Existing project budget guards still apply.
+
+Unit: bytes. [Build-source identities](data/boot_flash_usage.json).
+
+| Model / interface | Boot reserve | Allocated sections | Address span | Contiguous tail |
+| --- | ---: | ---: | ---: | ---: |
+| F13 / CAN | `8,192` | `7,310` | `7,386` | `806` |
+| F13 / UART | `8,192` | `6,761` | `6,836` | `1,356` |
+| F13 / I2C | `8,192` | `7,146` | `7,222` | `970` |
+| F13 / Xmodem | `8,192` | `7,257` | `7,332` | `860` |
+| F24 / CAN | `8,192` | `7,609` | `7,674` | `518` |
+| F24 / CAN FD | `8,192` | `7,570` | `7,636` | `556` |
+| F24 / UART | `8,192` | `7,051` | `7,116` | `1,076` |
+| F24 / I2C | `8,192` | `7,459` | `7,524` | `668` |
+| F24 / Xmodem | `8,192` | `7,547` | `7,612` | `580` |
+| G16 / UART | `8,192` | `6,854` | `6,918` | `1,274` |
+| G16 / I2C | `8,192` | `6,530` | `6,594` | `1,598` |
+| G16 / Xmodem | `8,192` | `7,342` | `7,406` | `786` |
+| G22 / UART | `8,192` | `7,203` | `7,267` | `925` |
+| G22 / I2C | `8,192` | `6,885` | `6,949` | `1,243` |
+| G22 / Xmodem | `8,192` | `7,602` | `7,667` | `525` |
 <!-- MODEL_BOOT_FLOWS_END -->
 
 ---

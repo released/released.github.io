@@ -5,6 +5,7 @@
 # Xmodem Bootloader 與協定格式
 
 - [工程與接線](#upgrade-ra6m3-xmodem)
+- [Boot Flash 保留與用量](#boot-flash-usage-ra6m3-xmodem)
 - [通訊設定](#xmodem-settings)
 - [Boot 收包與回覆機制](#xmodem-boot-flow)
 - [Protocol Format](#xmodem-protocol)
@@ -17,6 +18,14 @@
 | EVM／MCU | 介面 | 工程 | 接線 | 實驗紀錄 |
 | --- | --- | --- | --- | --- |
 | EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer／Boot／App](examples.html#project-catalog) | [EVM 接點](serial-device.html#ra6m3-evm-wiring) | [Xmodem](experiments.html#ra6m3-xmodem-update-measurements) |
+
+<a id="boot-flash-usage-ra6m3-xmodem"></a>
+
+## Boot Flash 保留與用量
+
+| 項目 | 數值 |
+| --- | --- |
+| Boot Flash 用量 | 區段合計：`16,662` bytes<br>位址占用：`17,478`／`65,536` bytes<br>尾端連續餘裕：`48,058` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 
 <a id="xmodem-settings"></a>
 

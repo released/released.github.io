@@ -108,6 +108,7 @@ Framed control, XMODEM-CRC128, streaming writes, retries and final ACK.
 | --- | --- |
 | Device／target | R7F701684／`0x8501` |
 | Boot project | [`Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem) |
+| Boot Flash usage | Allocated sections: `33,002` bytes<br>Address span: `34,552` / `65,536` bytes<br>Contiguous tail: `30,984` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | [`Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app) |
 | Standalone Transfer | [`Sample_Project_RH850_S1_Xmodem_Transfer`](https://github.com/released/Sample_Project_RH850_S1_Xmodem_Transfer)<br>Uses its own HEX. RAM streaming tests load no App BIN and do not erase/program Flash |
 | Initial installation | `DefaultBuild/boot0000_FFFF.hex` from the Boot project, installed with a programmer<br>MCU and image role must match |

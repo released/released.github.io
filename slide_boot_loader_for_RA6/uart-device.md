@@ -5,6 +5,7 @@
 # UART Bootloader 與協定格式
 
 - [工程與接線](#upgrade-ra6m3-uart)
+- [Boot Flash 保留與用量](#boot-flash-usage-ra6m3-uart)
 - [通訊設定](#uart-settings)
 - [Boot 收包與回覆機制](#uart-boot-flow)
 - [Protocol Format](#uart-protocol)
@@ -17,6 +18,14 @@
 | EVM／MCU | 介面 | 工程 | 接線 | 實驗紀錄 |
 | --- | --- | --- | --- | --- |
 | EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer／Boot／App](examples.html#project-catalog) | [EVM 接點](serial-device.html#ra6m3-evm-wiring) | [UART](experiments.html#ra6m3-uart-update-measurements) |
+
+<a id="boot-flash-usage-ra6m3-uart"></a>
+
+## Boot Flash 保留與用量
+
+| 項目 | 數值 |
+| --- | --- |
+| Boot Flash 用量 | 區段合計：`15,886` bytes<br>位址占用：`16,702`／`65,536` bytes<br>尾端連續餘裕：`48,834` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 
 <a id="uart-settings"></a>
 

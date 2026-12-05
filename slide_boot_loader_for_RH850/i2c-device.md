@@ -108,6 +108,7 @@ I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。
 | --- | --- |
 | Device／target | R7F701684／`0x8501` |
 | Boot 工程 | [`Sample_Project_RH850_S1_ISP_Boot_loader_I2C`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_I2C) |
+| Boot Flash 用量 | 區段合計：`33,670` bytes<br>位址占用：`35,220`／`65,536` bytes<br>尾端連續餘裕：`30,316` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | [`Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app) |
 | Transfer 工程 | [`Sample_Project_RH850_S1_I2C_Slave_Transfer`](https://github.com/released/Sample_Project_RH850_S1_I2C_Slave_Transfer)，使用自己的 HEX 執行 PING／ECHO／計數器測試 |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_FFFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |

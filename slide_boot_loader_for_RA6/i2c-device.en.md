@@ -5,6 +5,7 @@
 # I2C Bootloader and protocol format
 
 - [Projects and wiring](#upgrade-ra6m3-i2c)
+- [Boot Flash reserve and usage](#boot-flash-usage-ra6m3-i2c)
 - [Communication settings](#i2c-settings)
 - [Boot receive and reply mechanism](#i2c-boot-flow)
 - [Protocol Format](#i2c-protocol)
@@ -17,6 +18,14 @@
 | EVM / MCU | Interface | Projects | Wiring | Experiments |
 | --- | --- | --- | --- | --- |
 | EK-RA6M3 v1<br>R7FA6M3AH3CFC | IIC2 | [Transfer / Boot / App](examples.html?lang=en#project-catalog) | [EVM connectors](serial-device.html?lang=en#ra6m3-evm-wiring) | [I2C](experiments.html?lang=en#ra6m3-i2c-update-measurements) |
+
+<a id="boot-flash-usage-ra6m3-i2c"></a>
+
+## Boot Flash reserve and usage
+
+| Item | Value |
+| --- | --- |
+| Boot Flash usage | Allocated sections: `17,726` bytes<br>Address span: `18,542` / `65,536` bytes<br>Contiguous tail: `46,994` bytes<br>[Calculation basis](architecture.html?lang=en#boot-flash-usage) |
 
 <a id="i2c-settings"></a>
 

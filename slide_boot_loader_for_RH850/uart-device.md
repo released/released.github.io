@@ -115,6 +115,7 @@
 | --- | --- |
 | Device／target | R7F701684／`0x8501` |
 | Boot 工程 | [`Sample_Project_RH850_S1_ISP_Boot_loader_UART`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART) |
+| Boot Flash 用量 | 區段合計：`32,042` bytes<br>位址占用：`33,592`／`65,536` bytes<br>尾端連續餘裕：`31,944` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | [`Sample_Project_RH850_S1_ISP_Boot_loader_UART_app`](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART_app) |
 | Standalone Transfer | [`Sample_Project_RH850_S1_UART_Transfer`](https://github.com/released/Sample_Project_RH850_S1_UART_Transfer)<br>使用自己的 HEX，PING／ECHO／counter 測試不載入 App BIN、不擦寫 Flash |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_FFFF.hex`，以 programmer 安裝<br>MCU 與映像角色須相符 |

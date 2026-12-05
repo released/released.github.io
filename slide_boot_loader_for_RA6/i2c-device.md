@@ -5,6 +5,7 @@
 # I2C Bootloader 與協定格式
 
 - [工程與接線](#upgrade-ra6m3-i2c)
+- [Boot Flash 保留與用量](#boot-flash-usage-ra6m3-i2c)
 - [通訊設定](#i2c-settings)
 - [Boot 收包與回覆機制](#i2c-boot-flow)
 - [Protocol Format](#i2c-protocol)
@@ -17,6 +18,14 @@
 | EVM／MCU | 介面 | 工程 | 接線 | 實驗紀錄 |
 | --- | --- | --- | --- | --- |
 | EK-RA6M3 v1<br>R7FA6M3AH3CFC | IIC2 | [Transfer／Boot／App](examples.html#project-catalog) | [EVM 接點](serial-device.html#ra6m3-evm-wiring) | [I2C](experiments.html#ra6m3-i2c-update-measurements) |
+
+<a id="boot-flash-usage-ra6m3-i2c"></a>
+
+## Boot Flash 保留與用量
+
+| 項目 | 數值 |
+| --- | --- |
+| Boot Flash 用量 | 區段合計：`17,726` bytes<br>位址占用：`18,542`／`65,536` bytes<br>尾端連續餘裕：`46,994` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 
 <a id="i2c-settings"></a>
 

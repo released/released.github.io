@@ -117,6 +117,7 @@ flowchart TD
 | --- | --- |
 | Device／target | R7F701684／`0x8501` |
 | Boot 工程 | `Sample_Project_RH850_S1_Boot_loader_CAN_FD` |
+| Boot Flash 用量 | 區段合計：`46,704` bytes<br>位址占用：`48,252`／`65,536` bytes<br>尾端連續餘裕：`17,284` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 | App 工程 | `Sample_Project_RH850_S1_Boot_loader_CAN_FD_app` |
 | 初次安裝 | Boot 工程的 `DefaultBuild/boot0000_FFFF.hex`，由 programmer 安裝<br>確認 MCU 與擦除範圍 |
 | Tool 更新檔 | App 工程的 `DefaultBuild/Sample_Project_RH850_S1_Boot_loader_CAN_FD_app_update.bin`<br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄 |

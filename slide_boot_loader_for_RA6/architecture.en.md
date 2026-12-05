@@ -119,6 +119,25 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 
 Source entry: each project's `custom_func.c` (`src/custom_func.c` on RA6M3), startup adapter and local handoff/Flash modules. Transfer never enters this Boot/App path.
 
+<a id="boot-flash-usage"></a>
+
+## Boot Flash usage
+
+- Figures come from each project's DefaultBuild linker map or Debug ELF load sections.
+- Address span includes gaps and alignment from Boot start to its final used address.
+- Contiguous tail is reserved space minus address span.
+- Flash initializers for RAM execution are included. BSS and monitor/option regions outside Boot are excluded.
+- HEX text length and partition-filling bytes do not represent code usage.
+- Compiler and build options can change these figures. Existing project budget guards still apply.
+
+Unit: bytes. [Build-source identities](data/boot_flash_usage.json).
+
+| Model / interface | Boot reserve | Allocated sections | Address span | Contiguous tail |
+| --- | ---: | ---: | ---: | ---: |
+| RA6M3 / I2C | `65,536` | `17,726` | `18,542` | `46,994` |
+| RA6M3 / UART | `65,536` | `15,886` | `16,702` | `48,834` |
+| RA6M3 / Xmodem | `65,536` | `16,662` | `17,478` | `48,058` |
+
 ---
 
 [RA6 Bootloader](index.html?lang=en) · [Chapters](index.html?lang=en#reader-tasks)

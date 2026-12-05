@@ -5,6 +5,7 @@
 # Xmodem Bootloader and protocol format
 
 - [Projects and wiring](#upgrade-ra6m3-xmodem)
+- [Boot Flash reserve and usage](#boot-flash-usage-ra6m3-xmodem)
 - [Communication settings](#xmodem-settings)
 - [Boot receive and reply mechanism](#xmodem-boot-flow)
 - [Protocol Format](#xmodem-protocol)
@@ -17,6 +18,14 @@
 | EVM / MCU | Interface | Projects | Wiring | Experiments |
 | --- | --- | --- | --- | --- |
 | EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer / Boot / App](examples.html?lang=en#project-catalog) | [EVM connectors](serial-device.html?lang=en#ra6m3-evm-wiring) | [Xmodem](experiments.html?lang=en#ra6m3-xmodem-update-measurements) |
+
+<a id="boot-flash-usage-ra6m3-xmodem"></a>
+
+## Boot Flash reserve and usage
+
+| Item | Value |
+| --- | --- |
+| Boot Flash usage | Allocated sections: `16,662` bytes<br>Address span: `17,478` / `65,536` bytes<br>Contiguous tail: `48,058` bytes<br>[Calculation basis](architecture.html?lang=en#boot-flash-usage) |
 
 <a id="xmodem-settings"></a>
 

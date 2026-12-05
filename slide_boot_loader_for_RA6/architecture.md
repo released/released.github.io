@@ -119,6 +119,25 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 
 原始碼入口為各工程的 `custom_func.c`（RA6M3 為 `src/custom_func.c`）、啟動 adapter 與本機 handoff／Flash 模組。Transfer 不進入這條 Boot／App 交接路徑。
 
+<a id="boot-flash-usage"></a>
+
+## Boot Flash 保留與實際用量
+
+- 數值取自各工程的 DefaultBuild linker map 或 Debug ELF 載入區段。
+- 位址占用從 Boot 起點計至最後使用位址，包含間隙與對齊。
+- 尾端連續餘裕為保留空間減去位址占用。
+- RAM 執行程式的 Flash 初始化資料計入用量，BSS 與 Boot 外的 monitor／option 區域不計入。
+- HEX 文字檔長度與補滿分區的填充 bytes 不代表程式用量。
+- 編譯器與建置選項會影響數值，原有工程的容量保護條件仍適用。
+
+單位：bytes。[建置來源識別](data/boot_flash_usage.json)。
+
+| 型號／介面 | Boot 保留 | 區段合計 | 位址占用 | 尾端連續餘裕 |
+| --- | ---: | ---: | ---: | ---: |
+| RA6M3 / I2C | `65,536` | `17,726` | `18,542` | `46,994` |
+| RA6M3 / UART | `65,536` | `15,886` | `16,702` | `48,834` |
+| RA6M3 / Xmodem | `65,536` | `16,662` | `17,478` | `48,058` |
+
 ---
 
 [RA6 Bootloader](index.html) · [章節索引](index.html#reader-tasks)

@@ -224,6 +224,7 @@ Metadata, IRQ, and Flash validation retain each platform project's contract.
 | --- | --- |
 | Device／target | R5F10BMG／`0xF13B` |
 | Boot project | `RL78_F13_ISP_Boot_loader_I2C` |
+| Boot Flash usage | Allocated sections: `7,146` bytes<br>Address span: `7,222` / `8,192` bytes<br>Contiguous tail: `970` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_F13_ISP_Boot_loader_I2C_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_F13_ISP_Boot_loader_I2C_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |
@@ -247,6 +248,7 @@ Metadata, IRQ, and Flash validation retain each platform project's contract.
 | --- | --- |
 | Device／target | R7F124FPJ5xFB／`0xF24B` |
 | Boot project | `RL78_F24_ISP_Boot_loader_I2C` |
+| Boot Flash usage | Allocated sections: `7,459` bytes<br>Address span: `7,524` / `8,192` bytes<br>Contiguous tail: `668` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_F24_ISP_Boot_loader_I2C_app` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
 | Tool update file | The App project's `DefaultBuild/RL78_F24_ISP_Boot_loader_I2C_app_update.bin`<br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field |
@@ -270,6 +272,7 @@ Metadata, IRQ, and Flash validation retain each platform project's contract.
 | --- | --- |
 | Device／target | R5F121BCAFP／`0x016B` |
 | Boot project | `RL78_G16_ISP_Boot_loader_I2C` |
+| Boot Flash usage | Allocated sections: `6,530` bytes<br>Address span: `6,594` / `8,192` bytes<br>Contiguous tail: `1,598` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `RL78_G16_ISP_Boot_loader_I2C_app` |
 | CC-RL option bytes | User `EEF7F9` / OCD `85`<br>WDT disabled; the low 7 bits of G16 OCD are fixed at `0000101` |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
@@ -294,6 +297,7 @@ Metadata, IRQ, and Flash validation retain each platform project's contract.
 | --- | --- |
 | Device／target | R7F102GGE2DFB／`0x022B` |
 | Boot project | [`RL78_G22_ISP_Boot_loader_I2C`](https://github.com/released/RL78_G22_ISP_Boot_loader_I2C) |
+| Boot Flash usage | Allocated sections: `6,885` bytes<br>Address span: `6,949` / `8,192` bytes<br>Contiguous tail: `1,243` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | [`RL78_G22_ISP_Boot_loader_I2C_app`](https://github.com/released/RL78_G22_ISP_Boot_loader_I2C_app) |
 | Transfer project | [`RL78_G22_I2C_Slave_Transfer`](https://github.com/released/RL78_G22_I2C_Slave_Transfer) for PING/ECHO/counter tests |
 | Initial installation | The Boot project's `DefaultBuild/boot0000_1FFF.hex`, installed by a programmer<br>Check the MCU and erase range |
