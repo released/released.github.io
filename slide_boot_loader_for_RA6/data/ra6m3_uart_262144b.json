@@ -7,23 +7,23 @@
   "tool": "0.1.0.151",
   "bridge": "Bridge 0x0101  FW 1.8.1 build 20261023  Host Link v2 / 115200 baud",
   "input_bytes": 262144,
-  "image_crc32": "0x5EAF8A4A",
-  "image_sha256": "ce2c4f0a857dff19267abeff385de6fef82bb6143228367e93d648dfd21e9b51",
+  "image_crc32": "0xC1B93D70",
+  "image_sha256": "98158a85d8df676ac32c6343e493c5c8b25490ebce9932aecf401e159c393a2d",
   "result": "PASS",
   "message": "[COMPLETE] App CRC and startup confirmed; device bus released; COM open.",
   "last_confirmed": "app_confirmed",
   "installed_metadata_bytes_match": 256,
-  "elapsed_ms": 398045,
+  "elapsed_ms": 397576,
   "phases_ms": {
-    "metadata": 379,
+    "metadata": 349,
     "start": 304,
-    "write": 393276,
+    "write": 392838,
     "end_crc": 255,
-    "app_confirmation": 3496
+    "app_confirmation": 3498
   },
   "bridge_uart_rx_errors": 0,
   "bridge_uart_rx_drops": 0,
   "host_counter_assessment": "UNAVAILABLE",
-  "source_report": "update_20261204_134004_945_10104_618245796_5.json",
-  "source_report_sha256": "1d0224d52563db89301707e29c5c34fbf010dedb3854e6e7e41ccf372a8bf63e"
+  "source_report": "update_20261205_035511_854_10104_669552703_15.json",
+  "source_report_sha256": "8d3c93df77c4a4a21bdeb05fb8ae8c6bf811b046fb9c9e7be34fdc5a5ae7b149"
 }

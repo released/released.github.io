@@ -19,8 +19,10 @@ const [i2c,uart,xmodem]=status.interfaces;
 for(const pending of [i2c,xmodem])assert.ok(!pending.board_validated&&pending.updates.length===0&&pending.transfer===null,'No inferred board evidence');
 assert.ok(uart.board_validated);
 assert.deepEqual(uart.updates.map(r=>r.input_bytes),[21508,65536,131072,262144,524288,1048576,1998848]);
-assert.deepEqual(uart.updates.map(r=>r.result),['PASS','PASS','PASS','PASS','PASS','PASS','PASS_WITH_WARNINGS']);
-assert.deepEqual(uart.updates.map(r=>r.bridge_uart_rx_errors),[0,0,0,0,0,0,26]);
+assert.ok(uart.updates.every(r=>r.result==='PASS'&&r.bridge_uart_rx_errors===0));
+assert.equal(uart.previous_warnings.length,1);
+assert.equal(uart.previous_warnings[0].result,'PASS_WITH_WARNINGS');
+assert.equal(uart.previous_warnings[0].bridge_uart_rx_errors,26);
 for(const record of uart.updates){
  assert.equal(record.installed_metadata_bytes_match,256);
  assert.equal(record.last_confirmed,'app_confirmed');
@@ -68,4 +70,4 @@ for(const name of ['RA6_BOOTLOADER_zh-Hant.pdf','RA6_BOOTLOADER_en.pdf']){
 const entries=await readdir(root);assert.ok(!entries.some(n=>/\.(hex|bin|elf|exe|pyc)$/i.test(n)||n==='draft-guide.json'));
 const home=await readFile(join(web,'README.md'),'utf8');
 assert.equal((home.match(/\[RA6 Bootloader\]\(/g)||[]).length,1,'One requested root entry');
-console.log('PASS RA6 documents: bilingual sources, model flows, seven UART reports including warning, pending I2C/Xmodem and root entry');
+console.log('PASS RA6 documents: bilingual sources, model flows, seven current UART passes, independent previous warning, pending I2C/Xmodem and root entry');

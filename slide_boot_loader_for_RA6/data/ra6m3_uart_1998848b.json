@@ -7,23 +7,23 @@
   "tool": "0.1.0.151",
   "bridge": "Bridge 0x0101  FW 1.8.1 build 20261023  Host Link v2 / 115200 baud",
   "input_bytes": 1998848,
-  "image_crc32": "0x9FE53D1C",
-  "image_sha256": "4563d876eb1e6a9dc8c66bed75ef38d4748f83cc54c77b65562b8d90b1dac396",
-  "result": "PASS_WITH_WARNINGS",
-  "message": "[COMPLETE / WARNING] App CRC and startup confirmed; UART1 RX error/drop counters increased.",
+  "image_crc32": "0xFC4E4E56",
+  "image_sha256": "d78c13b236d835641f4276a691515cb77f49401623c01aa932c663f20d230ac7",
+  "result": "PASS",
+  "message": "[COMPLETE] App CRC and startup confirmed; device bus released; COM open.",
   "last_confirmed": "app_confirmed",
   "installed_metadata_bytes_match": 256,
-  "elapsed_ms": 3008154,
+  "elapsed_ms": 3008372,
   "phases_ms": {
-    "metadata": 377,
-    "start": 303,
-    "write": 2998873,
+    "metadata": 375,
+    "start": 304,
+    "write": 2999119,
     "end_crc": 1280,
-    "app_confirmation": 6953
+    "app_confirmation": 6925
   },
-  "bridge_uart_rx_errors": 26,
+  "bridge_uart_rx_errors": 0,
   "bridge_uart_rx_drops": 0,
   "host_counter_assessment": "UNAVAILABLE",
-  "source_report": "update_20261204_151134_195_10104_623735046_8.json",
-  "source_report_sha256": "9a4b6a332921f0bcb06e4c957319fba7da66dc4fe649570276998b798f666c52"
+  "source_report": "update_20261205_030308_896_10104_666429750_12.json",
+  "source_report_sha256": "409d63fda65c235f91ee74c81a8e629ce6dd98165083246c1f6e6c8fee1931fb"
 }

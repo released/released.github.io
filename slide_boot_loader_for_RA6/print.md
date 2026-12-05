@@ -974,21 +974,23 @@ Flash address = `0x10000 + BIN offset`。Metadata 欄位 offset 的基準為 `0x
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 正式 App | 21,508 | 0xEB51EA52 | 32,264 | 1,896 | 35,288 | [摘要](data/ra6m3_uart_21508b.html)<br>PASS | [JSON](data/ra6m3_uart_21508b.json) |
-| 64 KiB | 65,536 | 0x72615DDB | 98,263 | 1,880 | 101,286 | [摘要](data/ra6m3_uart_65536b.html)<br>PASS | [JSON](data/ra6m3_uart_65536b.json) |
-| 128 KiB | 131,072 | 0xE24882B4 | 196,669 | 2,392 | 200,252 | [摘要](data/ra6m3_uart_131072b.html)<br>PASS | [JSON](data/ra6m3_uart_131072b.json) |
-| 256 KiB | 262,144 | 0x5EAF8A4A | 393,276 | 3,496 | 398,045 | [摘要](data/ra6m3_uart_262144b.html)<br>PASS | [JSON](data/ra6m3_uart_262144b.json) |
-| 512 KiB | 524,288 | 0xAF64D217 | 787,390 | 5,465 | 794,286 | [摘要](data/ra6m3_uart_524288b.html)<br>PASS | [JSON](data/ra6m3_uart_524288b.json) |
-| 1024 KiB | 1,048,576 | 0x5C4C463C | 1,573,260 | 6,937 | 1,581,950 | [摘要](data/ra6m3_uart_1048576b.html)<br>PASS | [JSON](data/ra6m3_uart_1048576b.json) |
-| 1952 KiB | 1,998,848 | 0x9FE53D1C | 2,998,873 | 6,953 | 3,008,154 | [摘要](data/ra6m3_uart_1998848b.html)<br>PASS_WITH_WARNINGS<br>Bridge RX errors +26 | [JSON](data/ra6m3_uart_1998848b.json) |
+| 正式 App | 21,508 | 0x63DEEB13 | 32,247 | 1,897 | 35,240 | [摘要](data/ra6m3_uart_21508b.html)<br>PASS | [JSON](data/ra6m3_uart_21508b.json) |
+| 64 KiB | 65,536 | 0x27EE7C6D | 98,229 | 1,929 | 101,315 | [摘要](data/ra6m3_uart_65536b.html)<br>PASS | [JSON](data/ra6m3_uart_65536b.json) |
+| 128 KiB | 131,072 | 0xB56C86BF | 196,474 | 2,425 | 200,091 | [摘要](data/ra6m3_uart_131072b.html)<br>PASS | [JSON](data/ra6m3_uart_131072b.json) |
+| 256 KiB | 262,144 | 0xC1B93D70 | 392,838 | 3,498 | 397,576 | [摘要](data/ra6m3_uart_262144b.html)<br>PASS | [JSON](data/ra6m3_uart_262144b.json) |
+| 512 KiB | 524,288 | 0xDF9C25FC | 785,917 | 5,547 | 792,899 | [摘要](data/ra6m3_uart_524288b.html)<br>PASS | [JSON](data/ra6m3_uart_524288b.json) |
+| 1024 KiB | 1,048,576 | 0x4B84C660 | 1,572,192 | 6,892 | 1,580,821 | [摘要](data/ra6m3_uart_1048576b.html)<br>PASS | [JSON](data/ra6m3_uart_1048576b.json) |
+| 1952 KiB | 1,998,848 | 0xFC4E4E56 | 2,999,119 | 6,925 | 3,008,372 | [摘要](data/ra6m3_uart_1998848b.html)<br>PASS | [JSON](data/ra6m3_uart_1998848b.json) |
 
 [工程與接線](#uart-device__upgrade-ra6m3-uart).
 
 - 條件：EK-RA6M3 v1、UART ISP、115200／8-N-1。
 - 每筆皆確認 END CRC、APP_READY 與完整 256-byte installed metadata。
-- 1952 KiB 保留 PASS_WITH_WARNINGS，Bridge RX errors 增加 26；其餘六筆為 PASS。
+- 本表各容量均為 PASS，Bridge UART RX errors／drops 均為 0。
 - Host counter assessment 為 UNAVAILABLE，不代表整體 bus 已證明零錯誤。
 - 診斷文字 LOG_DROP 與二進位 UART RX drops 分開判讀。
+
+先前量測（獨立於上表）：1952 KiB / PASS_WITH_WARNINGS / Bridge RX errors +26。[JSON](data/ra6m3_uart_1998848b_previous_warning_9a4b6a33.json) / [HTML](data/ra6m3_uart_1998848b_previous_warning_9a4b6a33.html)
 
 <a id="experiments__ra6m3-uart-transfer-measurements"></a>
 
