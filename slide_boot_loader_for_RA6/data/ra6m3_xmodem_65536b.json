@@ -1,0 +1,30 @@
+{
+  "model": "RA6M3 / R7FA6M3AH3CFC",
+  "evm": "EK-RA6M3 v1",
+  "interface": "XMODEM-CRC128",
+  "device_baud": 115200,
+  "framing": "8-N-1",
+  "tool": "0.1.0.151",
+  "bridge": "Bridge 0x0101  FW 1.8.1 build 20261023  Host Link v2 / 115200 baud",
+  "input_bytes": 65536,
+  "image_crc32": "0xAFB8AF5F",
+  "image_sha256": "0054e6c16b5231aeeec129e47f40b925f7625b29758229a56bf193c365920757",
+  "result": "PASS",
+  "message": "[COMPLETE] App CRC and startup confirmed; device bus released; COM open.",
+  "last_confirmed": "app_confirmed",
+  "installed_metadata_bytes_match": 256,
+  "elapsed_ms": 61496,
+  "phases_ms": {
+    "metadata": 335,
+    "start": 1313,
+    "write": 57463,
+    "end_crc": 128,
+    "app_confirmation": 1928
+  },
+  "bridge_uart_rx_errors": 0,
+  "bridge_uart_rx_drops": 0,
+  "host_counter_assessment": "UNAVAILABLE",
+  "source_report": "update_20261205_122315_575_10104_700036421_31.json",
+  "source_report_sha256": "0075c94c5fa48e7d65ac65b282915489ac288787dc62b52eecfd50677bfcf5a1",
+  "boot_profile": "faci_atomic1_per_page_log"
+}

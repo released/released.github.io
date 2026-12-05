@@ -64,6 +64,7 @@
 - [啟動、更新與交接](#architecture__boot-app-handoff)
 - [平台差異](#architecture__platform-differences)
 - [接收 raw data、驗證與燒錄](#architecture__ra6m3-update-flow)
+- [Xmodem Boot 的 FACI 指令與 Log](#architecture__ra6m3-xmodem-faci)
 - [依型號與介面確認 Boot 流程](#architecture__model-boot-flows)
 
 <a id="architecture__boot-architecture"></a>
@@ -160,6 +161,19 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
     I -->|Yes| J[Software reset, Boot validates and starts App]
 ```
 
+<a id="architecture__ra6m3-xmodem-faci"></a>
+
+## Xmodem Boot 的 FACI 指令與 Log
+
+- Code Flash 以 128 bytes 為 program 單位。
+- `E8 → 字數 → 64 個 halfword → D0` 送出期間保存並遮蔽可遮蔽中斷。
+- D0 與同步屏障完成後，還原原中斷狀態，再等待 FRDY。Erase 與完整 program 等待期間維持既有中斷服務。
+- Busy chain、IRQ／callback／設定與首次錯誤快照位於 RAM。SCI7 文字在離開 PE mode 後輸出。
+- 開機標記包含 `faci=atomic1`。每個成功 page 輸出地址、耗時及 Device UART counters，然後才回覆該 Xmodem block 的 ACK。
+- `FLASH_CMD`／`FLASH_CURSOR` 保留首次觀察到的階段、FCMDR、FSADDR 與驅動游標。階段 255 表示沒有較早指令階段的觀察值。
+- Log 失敗不會重試 Flash 或改變更新結果。Boot 不處理 terminal reset 指令。
+- [更新耗時與來源報告](#experiments__ra6m3-xmodem-update-measurements)包含逐頁 Log 的成本。
+
 <a id="architecture__model-boot-flows"></a>
 
 ## 依型號與介面確認 Boot 流程
@@ -192,7 +206,7 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 | --- | ---: | ---: | ---: | ---: |
 | RA6M3 / I2C | `65,536` | `17,726` | `18,542` | `46,994` |
 | RA6M3 / UART | `65,536` | `15,886` | `16,702` | `48,834` |
-| RA6M3 / Xmodem | `65,536` | `16,662` | `17,478` | `48,058` |
+| RA6M3 / Xmodem | `65,536` | `25,990` | `26,806` | `38,730` |
 
 ---
 
@@ -579,7 +593,7 @@ END／EOT 成功後，Tool 仍須確認 APP_READY 與 256-byte installed metadat
 
 | 項目 | 數值 |
 | --- | --- |
-| Boot Flash 用量 | 區段合計：`16,662` bytes<br>位址占用：`17,478`／`65,536` bytes<br>尾端連續餘裕：`48,058` bytes<br>[計算方式](#architecture__boot-flash-usage) |
+| Boot Flash 用量 | 區段合計：`25,990` bytes<br>位址占用：`26,806`／`65,536` bytes<br>尾端連續餘裕：`38,730` bytes<br>[計算方式](#architecture__boot-flash-usage) |
 
 <a id="xmodem-device__xmodem-settings"></a>
 
@@ -932,6 +946,7 @@ Flash address = `0x10000 + BIN offset`。Metadata 欄位 offset 的基準為 `0x
 - [UART ISP 實板量測](#experiments__ra6m3-uart-update-measurements)
 - [UART Custom Transfer 實板紀錄](#experiments__ra6m3-uart-transfer-measurements)
 - [Xmodem ISP 實板量測](#experiments__ra6m3-xmodem-update-measurements)
+- [Xmodem Custom Transfer 實板紀錄](#experiments__ra6m3-xmodem-transfer-measurements)
 
 <a id="experiments__experiment-scope"></a>
 
@@ -945,7 +960,7 @@ Flash address = `0x10000 + BIN offset`。Metadata 欄位 offset 的基準為 `0x
 | --- | --- | --- |
 | I2C | [量測表](#experiments__ra6m3-i2c-update-measurements) | 尚無實板紀錄 |
 | UART | [量測表與結果限制](#experiments__ra6m3-uart-update-measurements) | [獨立 Transfer 紀錄](#experiments__ra6m3-uart-transfer-measurements) |
-| Xmodem | [量測表](#experiments__ra6m3-xmodem-update-measurements) | 尚無實板紀錄 |
+| Xmodem | [量測表與結果限制](#experiments__ra6m3-xmodem-update-measurements) | [獨立 Transfer 紀錄](#experiments__ra6m3-xmodem-transfer-measurements) |
 
 「—」表示沒有對應數據，不代表 0 ms、更新失敗或該工程未實作。
 
@@ -1008,9 +1023,32 @@ Flash address = `0x10000 + BIN offset`。Metadata 欄位 offset 的基準為 `0x
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 尚無實板紀錄 | — | — | — | — | — | 尚無量測摘要 | 尚無來源報告 |
+| 64 KiB | 65,536 | 0xAFB8AF5F | 57,463 | 1,928 | 61,496 | [摘要](data/ra6m3_xmodem_65536b.html)<br>PASS | [JSON](data/ra6m3_xmodem_65536b.json) |
+| 128 KiB | 131,072 | 0xEB105964 | 115,023 | 2,473 | 119,698 | [摘要](data/ra6m3_xmodem_131072b.html)<br>PASS | [JSON](data/ra6m3_xmodem_131072b.json) |
+| 256 KiB | 262,144 | 0x877B49A2 | 230,212 | 3,450 | 235,928 | [摘要](data/ra6m3_xmodem_262144b.html)<br>PASS | [JSON](data/ra6m3_xmodem_262144b.json) |
+| 512 KiB | 524,288 | 0xE3B1B79D | 460,513 | 5,435 | 468,374 | [摘要](data/ra6m3_xmodem_524288b.html)<br>PASS | [JSON](data/ra6m3_xmodem_524288b.json) |
+| 1024 KiB | 1,048,576 | 0x9793C633 | 922,089 | 6,908 | 931,758 | [摘要](data/ra6m3_xmodem_1048576b.html)<br>PASS | [JSON](data/ra6m3_xmodem_1048576b.json) |
+| 1952 KiB | 1,998,848 | 0x83503740 | 1,756,865 | 6,940 | 1,767,140 | [摘要](data/ra6m3_xmodem_1998848b.html)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b.json) |
 
 [工程與接線](#xmodem-device__upgrade-ra6m3-xmodem).
+
+- 條件：EK-RA6M3 v1、XMODEM-CRC128、115200／8-N-1。
+- 每筆皆確認 END CRC、APP_READY 與完整 256-byte installed metadata。
+- 本表各容量均為 PASS，Bridge UART RX errors／drops 均為 0。
+- Host counter assessment 為 UNAVAILABLE，不代表整體 bus 已證明零錯誤。
+- 診斷文字 LOG_DROP 與二進位 UART RX drops 分開判讀。
+- Boot 使用 `faci=atomic1`，每個 128-byte program 後輸出 Log。表中耗時包含逐頁文字輸出。
+
+先前正式 App 量測：22,532 bytes，21,470 ms，PASS。使用較早、未啟用逐頁 Log 的 Boot，與上表分開判讀。 [JSON](data/ra6m3_xmodem_22532b_previous_default_3e851280.json) / [HTML](data/ra6m3_xmodem_22532b_previous_default_3e851280.html)
+
+<a id="experiments__ra6m3-xmodem-transfer-measurements"></a>
+
+## Xmodem Custom Transfer 實板紀錄
+
+- 三次 PING／96-byte ECHO／counters 測試通過。
+- Standalone Transfer 不載入 App BIN、不擦寫 Flash。
+- [來源紀錄識別與 SHA256](data/ra6m3_xmodem_transfer.json)。
+- 三次 XMODEM-CRC128 RAM sink 串流皆通過。
 
 ---
 

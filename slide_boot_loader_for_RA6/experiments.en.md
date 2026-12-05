@@ -10,6 +10,7 @@
 - [UART ISP board measurements](#ra6m3-uart-update-measurements)
 - [UART Custom Transfer board record](#ra6m3-uart-transfer-measurements)
 - [Xmodem ISP board measurements](#ra6m3-xmodem-update-measurements)
+- [Xmodem Custom Transfer board record](#ra6m3-xmodem-transfer-measurements)
 
 <a id="experiment-scope"></a>
 
@@ -23,7 +24,7 @@ Project existence, compilation and board acceptance are separate. Use each inter
 | --- | --- | --- |
 | I2C | [Measurements](#ra6m3-i2c-update-measurements) | No board record |
 | UART | [Measurements and limits](#ra6m3-uart-update-measurements) | [Standalone Transfer record](#ra6m3-uart-transfer-measurements) |
-| Xmodem | [Measurements](#ra6m3-xmodem-update-measurements) | No board record |
+| Xmodem | [Measurements and limits](#ra6m3-xmodem-update-measurements) | [Standalone Transfer record](#ra6m3-xmodem-transfer-measurements) |
 
 An em dash means unavailable data, rather than 0 ms, a failed update or an unimplemented project.
 
@@ -86,9 +87,32 @@ Previous measurement (separate from the table above): 1952 KiB / PASS_WITH_WARNI
 
 | App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| No board record | — | — | — | — | — | No summary | No source report |
+| 64 KiB | 65,536 | 0xAFB8AF5F | 57,463 | 1,928 | 61,496 | [Summary](data/ra6m3_xmodem_65536b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_65536b.json) |
+| 128 KiB | 131,072 | 0xEB105964 | 115,023 | 2,473 | 119,698 | [Summary](data/ra6m3_xmodem_131072b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_131072b.json) |
+| 256 KiB | 262,144 | 0x877B49A2 | 230,212 | 3,450 | 235,928 | [Summary](data/ra6m3_xmodem_262144b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_262144b.json) |
+| 512 KiB | 524,288 | 0xE3B1B79D | 460,513 | 5,435 | 468,374 | [Summary](data/ra6m3_xmodem_524288b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_524288b.json) |
+| 1024 KiB | 1,048,576 | 0x9793C633 | 922,089 | 6,908 | 931,758 | [Summary](data/ra6m3_xmodem_1048576b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_1048576b.json) |
+| 1952 KiB | 1,998,848 | 0x83503740 | 1,756,865 | 6,940 | 1,767,140 | [Summary](data/ra6m3_xmodem_1998848b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b.json) |
 
 [Projects and wiring](xmodem-device.html?lang=en#upgrade-ra6m3-xmodem).
+
+- Conditions: EK-RA6M3 v1, XMODEM-CRC128, 115200 / 8-N-1.
+- Every record confirms END CRC, APP_READY and all 256 installed metadata bytes.
+- Every size in this table is PASS, with zero Bridge UART RX errors and drops.
+- Host counter assessment is UNAVAILABLE and does not establish a clean bus.
+- Diagnostic LOG_DROP and binary UART RX drops have separate meanings.
+- Boot uses `faci=atomic1` and logs each successful 128-byte program. These timings include per-page text output.
+
+Earlier formal App measurement: 22,532 bytes, 21,470 ms, PASS. It used the earlier Boot without per-page Log and is separate from the current table. [JSON](data/ra6m3_xmodem_22532b_previous_default_3e851280.json) / [HTML](data/ra6m3_xmodem_22532b_previous_default_3e851280.html?lang=en)
+
+<a id="ra6m3-xmodem-transfer-measurements"></a>
+
+## Xmodem Custom Transfer board record
+
+- Three PING / 96-byte ECHO / counters tests passed.
+- Standalone Transfer loads no App BIN and writes no Flash.
+- [Source identity and SHA256](data/ra6m3_xmodem_transfer.json).
+- All three XMODEM-CRC128 RAM-sink streams passed.
 
 ---
 

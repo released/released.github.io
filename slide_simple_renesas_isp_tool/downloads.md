@@ -109,6 +109,7 @@ Tool、Host 與 Device 原始碼、安裝檔及更新 BIN。
 | 介面 | Custom Transfer | Boot | App | 工程與接線 |
 | --- | --- | --- | --- | --- |
 | UART | [Transfer](https://github.com/released/Sample_Project_RA6M3_UART_Transfer) | [Boot](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART) | [App](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART_app) | [設定與接線](https://released.github.io/slide_boot_loader_for_RA6/uart-device.html#upgrade-ra6m3-uart) |
+| Xmodem | [Transfer](https://github.com/released/Sample_Project_RA6M3_Xmodem_Transfer) | [Boot](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_Xmodem) | [App](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app) | [設定與接線](https://released.github.io/slide_boot_loader_for_RA6/xmodem-device.html#upgrade-ra6m3-xmodem) |
 
 <!-- SAMPLE_REPOSITORIES_END -->
 

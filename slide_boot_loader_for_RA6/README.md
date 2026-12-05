@@ -13,4 +13,4 @@
 - [中文 PDF](RA6_BOOTLOADER_zh-Hant.pdf)／[English PDF](RA6_BOOTLOADER_en.pdf)
 
 UART、I2C、Xmodem 各有 Transfer／Boot／App 工程說明。共用 wire 定義連至 RL78，Tool 操作連至 ISP Tool 指南。
-UART Transfer 與正式 App／64–1952 KiB 更新紀錄見實驗章節，各容量均為 PASS。先前 counter warning 另列，I2C／Xmodem 尚無對應實板紀錄。
+UART 與 Xmodem 的 Transfer／App 更新紀錄見實驗章節。Xmodem 的 64–1952 KiB 量測包含 Boot 逐頁 Log。先前 UART counter warning 另列，I2C 尚無對應實板紀錄。

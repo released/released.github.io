@@ -16,14 +16,17 @@ const status=JSON.parse(await readFile(join(root,'data/evidence-status.json'),'u
 assert.equal(status.evm,'EK-RA6M3 v1');assert.equal(status.mcu,'R7FA6M3AH3CFC');
 assert.deepEqual(status.interfaces.map(e=>e.id),['i2c','uart','xmodem']);
 const [i2c,uart,xmodem]=status.interfaces;
-for(const pending of [i2c,xmodem])assert.ok(!pending.board_validated&&pending.updates.length===0&&pending.transfer===null,'No inferred board evidence');
+assert.ok(!i2c.board_validated&&i2c.updates.length===0&&i2c.transfer===null,'No inferred I2C board evidence');
 assert.ok(uart.board_validated);
 assert.deepEqual(uart.updates.map(r=>r.input_bytes),[21508,65536,131072,262144,524288,1048576,1998848]);
 assert.ok(uart.updates.every(r=>r.result==='PASS'&&r.bridge_uart_rx_errors===0));
 assert.equal(uart.previous_warnings.length,1);
 assert.equal(uart.previous_warnings[0].result,'PASS_WITH_WARNINGS');
 assert.equal(uart.previous_warnings[0].bridge_uart_rx_errors,26);
-for(const record of uart.updates){
+assert.ok(xmodem.board_validated);
+assert.deepEqual(xmodem.updates.map(r=>r.input_bytes),[65536,131072,262144,524288,1048576,1998848]);
+assert.equal(xmodem.previous_baselines[0].boot_profile,'earlier_boot_without_per_page_log');
+for(const record of [...uart.updates,...xmodem.updates]){
  assert.equal(record.installed_metadata_bytes_match,256);
  assert.equal(record.last_confirmed,'app_confirmed');
  assert.equal(record.host_counter_assessment,'UNAVAILABLE');
@@ -32,18 +35,23 @@ for(const record of uart.updates){
  assert.match(record.source_report,/^update_\d{8}_\d{6}_\d+_\d+_\d+_\d+\.json$/);
  for(const key of ['source_report_sha256','image_sha256'])assert.match(record[key],/^[a-f0-9]{64}$/);
  assert.ok(record.phases_ms.write>0&&record.phases_ms.app_confirmation>0&&record.elapsed_ms>record.phases_ms.write);
- const stem='data/ra6m3_uart_'+record.input_bytes+'b';
+ const slug=record.interface==='XMODEM-CRC128'?'xmodem':'uart';
+ const stem='data/ra6m3_'+slug+'_'+record.input_bytes+'b';
  assert.deepEqual(JSON.parse(await readFile(join(root,stem+'.json'),'utf8')),record,'Portable source binding');
  const html=await readFile(join(root,stem+'.html'),'utf8');
  assert.ok(html.includes(record.source_report_sha256)&&html.includes(record.result)&&html.includes(String(record.elapsed_ms)));
 }
 assert.ok(uart.transfer.result==='PASS'&&uart.transfer.cases===3&&uart.transfer.flash_written===false);
 assert.deepEqual(JSON.parse(await readFile(join(root,'data/ra6m3_uart_transfer.json'),'utf8')),uart.transfer);
+assert.ok(xmodem.transfer.result==='PASS'&&xmodem.transfer.cases===3&&xmodem.transfer.crc128_streams===3&&!xmodem.transfer.flash_written);
+assert.deepEqual(JSON.parse(await readFile(join(root,'data/ra6m3_xmodem_transfer.json'),'utf8')),xmodem.transfer);
 const experiments=await readFile(join(root,'experiments.md'),'utf8');
-assert.equal((experiments.match(/\| 尚無實板紀錄 \| — \|/g)||[]).length,2);
+assert.equal((experiments.match(/\| 尚無實板紀錄 \| — \|/g)||[]).length,1);
 assert.equal((experiments.match(/\| App BIN \| Bytes \| CRC32 \|/g)||[]).length,3);
 assert.ok(experiments.includes('PASS_WITH_WARNINGS')&&experiments.includes('Bridge RX errors +26'));
 for(const record of uart.updates)assert.ok(experiments.includes('data/ra6m3_uart_'+record.input_bytes+'b.json'));
+for(const record of xmodem.updates)assert.ok(experiments.includes('data/ra6m3_xmodem_'+record.input_bytes+'b.json'));
+assert.ok(experiments.includes('faci=atomic1')&&experiments.includes('逐頁文字輸出'));
 const hash=text=>createHash('sha256').update(text.replace(/\r\n/g,'\n')).digest('hex');
 for(const reader of contract.localizedReaders){
  const zh=await readFile(join(root,reader.source),'utf8'),en=await readFile(join(root,reader.english),'utf8');
@@ -70,4 +78,4 @@ for(const name of ['RA6_BOOTLOADER_zh-Hant.pdf','RA6_BOOTLOADER_en.pdf']){
 const entries=await readdir(root);assert.ok(!entries.some(n=>/\.(hex|bin|elf|exe|pyc)$/i.test(n)||n==='draft-guide.json'));
 const home=await readFile(join(web,'README.md'),'utf8');
 assert.equal((home.match(/\[RA6 Bootloader\]\(/g)||[]).length,1,'One requested root entry');
-console.log('PASS RA6 documents: bilingual sources, model flows, seven current UART passes, independent previous warning, pending I2C/Xmodem and root entry');
+console.log('PASS RA6 documents: bilingual sources, model flows, UART and Xmodem passes/Transfer, independent earlier measurements, pending I2C and root entry');

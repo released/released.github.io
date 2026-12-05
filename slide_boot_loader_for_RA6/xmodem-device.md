@@ -25,7 +25,7 @@
 
 | 項目 | 數值 |
 | --- | --- |
-| Boot Flash 用量 | 區段合計：`16,662` bytes<br>位址占用：`17,478`／`65,536` bytes<br>尾端連續餘裕：`48,058` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
+| Boot Flash 用量 | 區段合計：`25,990` bytes<br>位址占用：`26,806`／`65,536` bytes<br>尾端連續餘裕：`38,730` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
 
 <a id="xmodem-settings"></a>
 

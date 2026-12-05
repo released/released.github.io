@@ -25,7 +25,7 @@
 
 | Item | Value |
 | --- | --- |
-| Boot Flash usage | Allocated sections: `16,662` bytes<br>Address span: `17,478` / `65,536` bytes<br>Contiguous tail: `48,058` bytes<br>[Calculation basis](architecture.html?lang=en#boot-flash-usage) |
+| Boot Flash usage | Allocated sections: `25,990` bytes<br>Address span: `26,806` / `65,536` bytes<br>Contiguous tail: `38,730` bytes<br>[Calculation basis](architecture.html?lang=en#boot-flash-usage) |
 
 <a id="xmodem-settings"></a>
 

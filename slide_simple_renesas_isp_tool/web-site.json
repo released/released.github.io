@@ -61,7 +61,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "7fcd3388883c9f29d18637611a7d30ab78aa8874204d66c12cfa28f47406c866"
+    "guide-languages.js": "3a8f8e76496a88a6d78015fc3bd2069b295efff7d40129a0b33650b54d1e7d8a"
   },
   "dependencies": [
     {
@@ -111,7 +111,7 @@
     {
       "source": "downloads.md",
       "english": "downloads.en.md",
-      "source_sha256": "08b895384a3a897f81e80da833d20cb9ec3604d6fdb595f917d1c48c9c68b1a1"
+      "source_sha256": "c4f1bee83d2f9909b14c93f051a34b3cd758867e48d855b7598fe687c0b7f9a3"
     },
     {
       "source": "host-firmware.md",

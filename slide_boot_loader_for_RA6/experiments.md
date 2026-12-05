@@ -10,6 +10,7 @@
 - [UART ISP 實板量測](#ra6m3-uart-update-measurements)
 - [UART Custom Transfer 實板紀錄](#ra6m3-uart-transfer-measurements)
 - [Xmodem ISP 實板量測](#ra6m3-xmodem-update-measurements)
+- [Xmodem Custom Transfer 實板紀錄](#ra6m3-xmodem-transfer-measurements)
 
 <a id="experiment-scope"></a>
 
@@ -23,7 +24,7 @@
 | --- | --- | --- |
 | I2C | [量測表](#ra6m3-i2c-update-measurements) | 尚無實板紀錄 |
 | UART | [量測表與結果限制](#ra6m3-uart-update-measurements) | [獨立 Transfer 紀錄](#ra6m3-uart-transfer-measurements) |
-| Xmodem | [量測表](#ra6m3-xmodem-update-measurements) | 尚無實板紀錄 |
+| Xmodem | [量測表與結果限制](#ra6m3-xmodem-update-measurements) | [獨立 Transfer 紀錄](#ra6m3-xmodem-transfer-measurements) |
 
 「—」表示沒有對應數據，不代表 0 ms、更新失敗或該工程未實作。
 
@@ -86,9 +87,32 @@
 
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 尚無實板紀錄 | — | — | — | — | — | 尚無量測摘要 | 尚無來源報告 |
+| 64 KiB | 65,536 | 0xAFB8AF5F | 57,463 | 1,928 | 61,496 | [摘要](data/ra6m3_xmodem_65536b.html)<br>PASS | [JSON](data/ra6m3_xmodem_65536b.json) |
+| 128 KiB | 131,072 | 0xEB105964 | 115,023 | 2,473 | 119,698 | [摘要](data/ra6m3_xmodem_131072b.html)<br>PASS | [JSON](data/ra6m3_xmodem_131072b.json) |
+| 256 KiB | 262,144 | 0x877B49A2 | 230,212 | 3,450 | 235,928 | [摘要](data/ra6m3_xmodem_262144b.html)<br>PASS | [JSON](data/ra6m3_xmodem_262144b.json) |
+| 512 KiB | 524,288 | 0xE3B1B79D | 460,513 | 5,435 | 468,374 | [摘要](data/ra6m3_xmodem_524288b.html)<br>PASS | [JSON](data/ra6m3_xmodem_524288b.json) |
+| 1024 KiB | 1,048,576 | 0x9793C633 | 922,089 | 6,908 | 931,758 | [摘要](data/ra6m3_xmodem_1048576b.html)<br>PASS | [JSON](data/ra6m3_xmodem_1048576b.json) |
+| 1952 KiB | 1,998,848 | 0x83503740 | 1,756,865 | 6,940 | 1,767,140 | [摘要](data/ra6m3_xmodem_1998848b.html)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b.json) |
 
 [工程與接線](xmodem-device.html#upgrade-ra6m3-xmodem).
+
+- 條件：EK-RA6M3 v1、XMODEM-CRC128、115200／8-N-1。
+- 每筆皆確認 END CRC、APP_READY 與完整 256-byte installed metadata。
+- 本表各容量均為 PASS，Bridge UART RX errors／drops 均為 0。
+- Host counter assessment 為 UNAVAILABLE，不代表整體 bus 已證明零錯誤。
+- 診斷文字 LOG_DROP 與二進位 UART RX drops 分開判讀。
+- Boot 使用 `faci=atomic1`，每個 128-byte program 後輸出 Log。表中耗時包含逐頁文字輸出。
+
+先前正式 App 量測：22,532 bytes，21,470 ms，PASS。使用較早、未啟用逐頁 Log 的 Boot，與上表分開判讀。 [JSON](data/ra6m3_xmodem_22532b_previous_default_3e851280.json) / [HTML](data/ra6m3_xmodem_22532b_previous_default_3e851280.html)
+
+<a id="ra6m3-xmodem-transfer-measurements"></a>
+
+## Xmodem Custom Transfer 實板紀錄
+
+- 三次 PING／96-byte ECHO／counters 測試通過。
+- Standalone Transfer 不載入 App BIN、不擦寫 Flash。
+- [來源紀錄識別與 SHA256](data/ra6m3_xmodem_transfer.json)。
+- 三次 XMODEM-CRC128 RAM sink 串流皆通過。
 
 ---
 
