@@ -20,7 +20,9 @@ EVM: **EK-RA6M3 v1 / R7FA6M3AH3CFC**.
 | UART | [SCI8](uart-device.html?lang=en#upgrade-ra6m3-uart) | [Connectors](serial-device.html?lang=en#ra6m3-evm-wiring) | [UART](experiments.html?lang=en#ra6m3-uart-update-measurements) |
 | Xmodem | [CRC128](xmodem-device.html?lang=en#upgrade-ra6m3-xmodem) | [Connectors](serial-device.html?lang=en#ra6m3-evm-wiring) | [Xmodem](experiments.html?lang=en#ra6m3-xmodem-update-measurements) |
 
-Project names identify roles and pairs. Downloads depend on the formal release entry; no repository URL is inferred for an unavailable resource.
+Project names identify roles and pairs.
+
+The [GitHub sample catalog](../slide_simple_renesas_isp_tool/downloads.html?lang=en#sample-repositories-ra6) lists the available Transfer, Boot and App projects.
 
 <a id="example-roles"></a>
 

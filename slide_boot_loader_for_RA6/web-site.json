@@ -70,7 +70,7 @@
   ],
   "runtimeFiles": {
     "guide-routes.js": "0fab1dd9038b67f420c64bb41698a4579051096bd0806ec83431e77d09434b29",
-    "guide-languages.js": "545e6702d4dd7683f45eb303e95e59a3d9473f81bae49f4f8725e80416a1be0a",
+    "guide-languages.js": "7c456b33ba19933c8a64d59c6d19e9d5c137ca6abc203022fec38117c3f24a58",
     "ra6-language-links.js": "5172e49b65fd8fd8a987c21869958cb0a62c845c55a2f3dc24389f94d1de9636"
   },
   "dependencies": [
@@ -106,7 +106,7 @@
     {
       "source": "examples.md",
       "english": "examples.en.md",
-      "source_sha256": "adbed4154869babcfc89b48f71c3fcf63653be2e09e8f2619f63b5ab2432974c"
+      "source_sha256": "042ab09f95890fbb9d393eda647fa004ed6736b1285a97ecac69e5b3bc0081ce"
     },
     {
       "source": "can-device.md",
@@ -166,7 +166,7 @@
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "b28773a8aeb3931eafd436dee7b6fd64e254a7433f2e722c136c9800b80070f4"
+      "source_sha256": "2df819678be7c239126434569124271faaf3107cc1efa6612c9db61e236d2535"
     },
     {
       "source": "README.md",

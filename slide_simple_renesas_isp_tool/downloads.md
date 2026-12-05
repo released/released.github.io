@@ -38,6 +38,7 @@ Tool、Host 與 Device 原始碼、安裝檔及更新 BIN。
 
 - [RL78](#sample-repositories-rl78)：[F13](#sample-repositories-f13)／[F24](#sample-repositories-f24)／[G16](#sample-repositories-g16)／[G22](#sample-repositories-g22)
 - [RH850](#sample-repositories-rh850)
+- [RA6M3](#sample-repositories-ra6)
 
 - Custom Transfer 使用自己的燒錄器映像，執行通訊測試。
 - Boot 使用燒錄器初次安裝。
@@ -100,6 +101,14 @@ Tool、Host 與 Device 原始碼、安裝檔及更新 BIN。
 | UART | [Transfer](https://github.com/released/Sample_Project_RH850_S1_UART_Transfer) | [Boot](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART) | [App](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART_app) | [設定與接線](https://released.github.io/slide_boot_loader_for_RH850/uart-device.html#upgrade-rh850-uart) |
 | I2C | [Transfer](https://github.com/released/Sample_Project_RH850_S1_I2C_Slave_Transfer) | [Boot](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_I2C) | [App](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app) | [設定與接線](https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html#upgrade-rh850-i2c) |
 | Xmodem | [Transfer](https://github.com/released/Sample_Project_RH850_S1_Xmodem_Transfer) | [Boot](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem) | [App](https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app) | [設定與接線](https://released.github.io/slide_boot_loader_for_RH850/xmodem-device.html#upgrade-rh850-xmodem) |
+
+<a id="sample-repositories-ra6"></a>
+
+#### RA6M3
+
+| 介面 | Custom Transfer | Boot | App | 工程與接線 |
+| --- | --- | --- | --- | --- |
+| UART | [Transfer](https://github.com/released/Sample_Project_RA6M3_UART_Transfer) | [Boot](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART) | [App](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART_app) | [設定與接線](https://released.github.io/slide_boot_loader_for_RA6/uart-device.html#upgrade-ra6m3-uart) |
 
 <!-- SAMPLE_REPOSITORIES_END -->
 

@@ -596,6 +596,10 @@
     "sample-repositories-rh850": {
       "page": "downloads.html",
       "anchor": "sample-repositories-rh850"
+    },
+    "sample-repositories-ra6": {
+      "page": "downloads.html",
+      "anchor": "sample-repositories-ra6"
     }
   }
 }

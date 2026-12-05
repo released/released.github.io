@@ -264,7 +264,9 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 | UART | [SCI8](#uart-device__upgrade-ra6m3-uart) | [接點表](#serial-device__ra6m3-evm-wiring) | [UART](#experiments__ra6m3-uart-update-measurements) |
 | Xmodem | [CRC128](#xmodem-device__upgrade-ra6m3-xmodem) | [接點表](#serial-device__ra6m3-evm-wiring) | [Xmodem](#experiments__ra6m3-xmodem-update-measurements) |
 
-工程名稱是角色與配對識別。可取得的下載資源以正式發布入口為準，此處不推測尚未提供的 GitHub repository 網址。
+工程名稱是角色與配對識別。
+
+[GitHub 範例入口](../slide_simple_renesas_isp_tool/downloads.html#sample-repositories-ra6)集中列出已提供的 Transfer、Boot 與 App。
 
 <a id="examples__example-roles"></a>
 
