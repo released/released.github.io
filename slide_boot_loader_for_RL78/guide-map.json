@@ -1374,6 +1374,14 @@
     "app-enter-boot": {
       "page": "architecture.html",
       "anchor": "app-enter-boot"
+    },
+    "boot-partition-resize": {
+      "page": "porting.html",
+      "anchor": "boot-partition-resize"
+    },
+    "boot-partition-checks": {
+      "page": "porting.html",
+      "anchor": "boot-partition-checks"
     }
   }
 }

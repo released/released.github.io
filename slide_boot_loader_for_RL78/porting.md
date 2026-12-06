@@ -35,6 +35,8 @@
 
 ## 移植起步路徑
 
+[Boot Flash 分區調整範例](#boot-partition-resize)
+
 - 起點由變更範圍決定。
 - 各介面使用自己的獨立工程，不把 CAN 專用設定套到串列工程。
 
@@ -53,6 +55,108 @@
 4. 依[Metadata／IRQ](app-development.html)設定相容契約，建置並核對實際 HEX／BIN、CRC 與 app_build_report.html。
 5. 以 programmer 初次安裝 Boot，再依[Tool 操作](../slide_simple_renesas_isp_tool/index.html#tool-interfaces)更新配對 App BIN。
 6. 確認完整映像、APP_READY、installed identity 與報告<br>冷啟動、返回 Boot 及中斷更新恢復依各自測試結果判讀。
+
+<!-- BOOT_PARTITION_RESIZE_BEGIN -->
+<a id="boot-partition-resize"></a>
+
+## 調整 Boot Flash 分區
+
+Boot 預留量是分區上限，實際占用量由 linker map 決定。變更分區會同時影響 App 起點、向量轉送、Metadata、擦寫保護與映像封裝，不能只改一個長度。
+
+- 以下主範例使用 G22 UART Boot／App：現行 8 KiB，改為 16／32 KiB。
+- 兩個新分區是移植設計範例，尚未代表已通過編譯或實板驗證。
+- F13／F24／G16 使用相同檢查流程，容量依實際型號計算。
+- Basic 範例的固定分區、手動 table 與校驗流程有自己的設定，不直接套用本節 ISP Metadata 工程的檔名或數值。
+
+### 檔案與設定位置
+
+路徑相對於所選 `RL78_G22_ISP_Boot_loader_UART` 與其 `_app` 工程。每個介面的 Boot／App 都要保持一致，各自生成自己的產物。
+
+| 檔案 | 角色 | 調整內容 |
+| --- | --- | --- |
+| `image_metadata_config.h` | Boot／App | `IMAGE_APPLICATION_START`、`IMAGE_APPLICATION_CAPACITY`、`IMAGE_RESERVED_SIZE`<br>實體 Flash 與 erase size 依 MCU 保持正確 |
+| `generate_irq_contract.ps1` | F13／G16／G22 配對 | 現行固定 `0x2000` 的 IRQ ABI 檢查<br>dispatcher 的 App table 基底及各 Boot ISR 比較位址 |
+| App `.mtpj` 的 `LinkOptionStart-0` | App | 程式區由 App 起點加 `0x200` 開始<br>同步 HEX 分割輸出範圍 |
+| `ftable.inc`、`app_metadata.generated.asm` 及 Boot vector ASM | 產生檔 | 由設定重新生成<br>不手動修改後等待下一次 build 覆寫 |
+| `generate_update_image.ps1`、`generate_test_bins.ps1` | App | 輸入 HEX／輸出名稱、容量、Boot 保護路徑與 CRC32<br>不得將舊 App BIN 改 padding 後當成新分區映像 |
+| `verify_boot_budget.ps1`、`post_build.ps1` | Boot／App | 新 Boot 上限及至少 512-byte spare<br>維持 ROM／RAM 與封裝檢查 |
+| `hal/device/user_def.h`、`hal/flash/device_flash.c` | Boot | 核對 `APP_FLASH_START`／`FLASH_UPDATE_MAX_SIZE` 來源<br>保留本 MCU 的 library、擦除單位及尾端保護 |
+| F24：`tools/prepare_projects.ps1`、`device_common.ps1`、`package_images.ps1` | F24 配對 | F24 使用這組 owner 產生 table／metadata／映像<br>同步固定 8-KiB guard、dispatcher 與輸出範圍 |
+| Tool：`src/core/image_vectors.h`、`can_image_contract.h` | PC | 核對 IRQ ABI 是否仍被辨識<br>BIN 與 live Boot 必須採相同分區 |
+
+F13／F24 CAN、CAN FD 的同名工具內容可能與 UART 工程不同。以所選 `.mtpj` 的 pre/post-build 命令確認 owner，不跨工程套用生成檔。
+
+### 兩種分區範例
+
+G22 此例為 64-KiB Code Flash，保護最後完整 2-KiB erase block：`0xF800–0xFFFF`。App 容量為保護區起點減去 App 起點，包含向量、Metadata、程式、填充與最後四個 CRC32 bytes。
+
+| 項目 | Boot 16 KiB | Boot 32 KiB |
+| --- | --- | --- |
+| Boot 範圍 | `0x0000–0x3FFF` | `0x0000–0x7FFF` |
+| App 起點／`IMAGE_RESERVED_SIZE` | `0x4000` | `0x8000` |
+| `IMAGE_APPLICATION_CAPACITY` | `0xB800`，47,104 bytes／46 KiB | `0x7800`，30,720 bytes／30 KiB |
+| Metadata／程式區起點 | `0x4100`／`0x4200` | `0x8100`／`0x8200` |
+| Boot 最高使用位址 guard | `< 0x3E00`，保留 512 bytes | `< 0x7E00`，保留 512 bytes |
+| 建議安裝 HEX 範圍名稱 | `boot0000_3FFF.hex` | `boot0000_7FFF.hex` |
+
+16 KiB 的 header 修改範例：
+
+```c
+#define IMAGE_APPLICATION_START (0x04000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x0B800UL)
+#define IMAGE_RESERVED_SIZE (0x04000UL)
+```
+
+32 KiB 的 header 修改範例：
+
+```c
+#define IMAGE_APPLICATION_START (0x08000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x07800UL)
+#define IMAGE_RESERVED_SIZE (0x08000UL)
+```
+
+G22 的 `IMAGE_ERASE_BLOCK_SIZE` 仍為 `0x800`。Boot 的 `IMAGE_RESERVED_SIZE` 與 Flash 尾端保護量是不同概念，不能把兩者混用。
+
+| 現行 UART 範例 | Code Flash／尾端保護 | 16-KiB Boot 的 App 容量 | 32-KiB Boot 的 App 容量 |
+| --- | --- | --- | --- |
+| F13 | 128 KiB／1 KiB | 111 KiB | 95 KiB |
+| F24 | 256 KiB／1 KiB | 239 KiB | 223 KiB |
+| G16 | 32 KiB／1 KiB | 15 KiB | 無有效 App 空間，不適用 |
+| G22 | 64 KiB／2 KiB | 46 KiB | 30 KiB |
+
+表格只是區域算術，不保證目前 Boot／App 可以放入新容量。G16 若需要第二個有效範例，可使用 12-KiB Boot：App 起點 `0x3000`、容量 `0x4C00`／19 KiB，Metadata `0x3100`、程式 `0x3200`。
+
+### IDE 修改、重建與安裝流程
+
+1. 保留原配對與恢復映像。由同一 MCU／介面建立移植配對，確認新的 App 完整容量足夠，Boot 實際占用另保留至少 512 bytes。
+2. 同步兩邊的三個分區巨集。維持 `App+0x100` 的完整 256-byte Metadata、`App+0x200` 的程式起點及 MCU 的尾端完整 erase block。
+3. 更新 IRQ 產生器中固定 App 在 `0x2000` 的限制，使其驗證選定的新分區。同步 dispatcher 的所有絕對比較位址，不直接刪除檢查。例：G22 UART 的 `0x204C` 隨兩個範例改為 `0x404C`／`0x804C`。
+4. 在 CS+ 的 linker 設定搬移 App 程式區及分割輸出範圍。由生成器更新 table／metadata／vector，核對跳轉目標與 startup，不手改生成檔。
+5. 同步 Boot budget guard、封裝器、HEX 名稱、配對 Boot 保護清單及 test BIN 上限。若原腳本仍只接受 8-KiB Boot，先修改對應的範圍契約，保留 spare、RAM、CRC 與 IRQ 檢查。
+6. 在 CS+ 分別 Rebuild 所選 Boot、App。核對 map、向量反組譯、HEX 位址、metadata 起點／容量及 App BIN CRC32。App-only build 必須保留已建立的新 Boot。
+7. 以適用燒錄器重新安裝新 Boot，再由 Tool Discover 確認分區。新 Boot 只接受相容的新 App BIN，原先 `0x2000` 的 App 不能直接沿用。
+
+若改變 IRQ table 結構、offset 或 dispatcher 語意，需重新定義並支援相應 ABI。單改 ABI 常數不會自動生成新向量，也不能跳過 Tool 的已知 ABI 檢查。
+
+<a id="boot-partition-checks"></a>
+
+### 分區變更驗收
+
+以下流程亦適用 [RH850](../slide_boot_loader_for_RH850/porting.html#boot-partition-resize)及 [RA6](../slide_boot_loader_for_RA6/porting.html#boot-partition-resize)，實際地址以各平台範例為準。
+
+| 階段 | 核對內容 | 不符合時 |
+| --- | --- | --- |
+| 分區設計 | Boot／App 邊界對齊擦除單位<br>扣除該 MCU 的完整尾端保護，無重疊 | 修正幾何與容量，不縮小實體保護區 |
+| 建置產物 | Boot map／RAM 載入來源符合分區與 spare<br>App entry、Metadata、IRQ、程式及 CRC32 位址一致 | 回查輸入、生成器與 linker，不放寬 guard |
+| 安裝與探索 | Programmer 安裝／compare 新 Boot<br>Tool live 與 BIN 的 start、capacity、Boot reserve、erase／ABI 一致 | 保留恢復映像，修正配對或 PC profile |
+| 更新與執行 | default／接近新上限／新上限 BIN<br>END、APP_READY、256-byte installed Metadata、冷啟動及 ENTER | 保存結果與最後確認階段，不自動重送 erase／END |
+| 負向與保護 | 舊分區 BIN、超限及不對齊輸入被拒絕<br>App-only build／更新不改 Boot，尾端保護不被擦寫 | 停止發布，回查範圍與拒絕路徑 |
+
+擴大 Boot 可能覆蓋舊 App，縮小 Boot 則讓 App 搬到更前方。兩種情況都需要重新規劃初次安裝範圍，不能把分區變更當成既有 App 的一般版本更新。
+
+---
+
+<!-- BOOT_PARTITION_RESIZE_END -->
 
 <a id="boot-app-porting"></a>
 

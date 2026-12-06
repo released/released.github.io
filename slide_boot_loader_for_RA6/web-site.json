@@ -69,8 +69,8 @@
     }
   ],
   "runtimeFiles": {
-    "guide-routes.js": "385df6728fa7ef1c992c6c402e5a605f00c47933778f7eaa8d2c97fbcfe71a8b",
-    "guide-languages.js": "f9a4822b941943d933e14ff6e620d813299f774d603d3d78d865c8cc7ddeb19e"
+    "guide-routes.js": "c74b3aa6492b2813302be65415afadd9dcf26e223d685ee06db146ec1c1c9237",
+    "guide-languages.js": "49f32d86dae37075ccf65d6f0768a6a0ba2c6dc9ae0e80b9a1527b82e2df81e3"
   },
   "dependencies": [
     {
@@ -135,12 +135,12 @@
     {
       "source": "porting.md",
       "english": "porting.en.md",
-      "source_sha256": "11aff47dd3682c087aac9e66f2b6f9155f10e958356c211aba2ce33e73567452"
+      "source_sha256": "56b6d81002a3490ee61a5307067ec31f8d637c9dabd4f46e2bc150db3461cc83"
     },
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "1fe0096a8c27fcea1c731ed16ce885db766d5bcbc1841fc404a6bc5067e2f748"
+      "source_sha256": "32bd34df21f5551a82ac4061f02370e59977bc919a7091ec6fee3fb8129063f5"
     },
     {
       "source": "protocols.md",

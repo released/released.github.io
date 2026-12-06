@@ -590,6 +590,14 @@
     "tool-guides__tool-links": {
       "page": "print.html",
       "anchor": "tool-guides__tool-links"
+    },
+    "boot-partition-resize": {
+      "page": "porting.html",
+      "anchor": "boot-partition-resize"
+    },
+    "porting__boot-partition-resize": {
+      "page": "print.html",
+      "anchor": "porting__boot-partition-resize"
     }
   }
 }
