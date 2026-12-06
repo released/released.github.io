@@ -111,7 +111,7 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 
 - Code Flash 以 128 bytes 為 program 單位。
 - `src/isp_project_config.h` 的 `RA6M3_BOOT_LOG_ENABLE` 預設為 `0`，關閉 Boot 開機、START、逐頁與錯誤文字。設為 `1` 並重新建置同一個 e² studio 工程可啟用診斷。
-- `E8 → 字數 → 64 個 halfword → D0` 送出期間保存並遮蔽可遮蔽中斷。
+- `E8`、字數、64 個 halfword 與 `D0` 送出期間保存並遮蔽可遮蔽中斷。
 - D0 與同步屏障完成後，還原原中斷狀態，再等待 FRDY。Erase 與完整 program 等待期間維持既有中斷服務。
 - Busy chain、IRQ／callback／設定與首次錯誤快照位於 RAM。啟用 Log 時，SCI7 文字在離開 PE mode 後輸出。
 - 啟用 Log 時，開機標記包含 `faci=atomic1`，每個成功 page 輸出地址、耗時及 Device UART counters，然後才回覆該 Xmodem block 的 ACK。

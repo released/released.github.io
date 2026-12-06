@@ -65,6 +65,15 @@ pre code { padding: 0; background: transparent; font-size: .9em; }
 table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; }
 th, td { padding: 7px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
 th { color: #000; background: #f2f2f2; white-space: nowrap; }
+@media print {
+  body[data-guide-print] .chapter-start, body[data-guide-print] .flow-start { break-before: page; }
+  body[data-guide-print] h2, body[data-guide-print] h3 { break-after: avoid-page; }
+  body[data-guide-print] .mermaid { break-inside: avoid-page; }
+  body[data-guide-print] .mermaid svg { max-height: 210mm; }
+  body[data-guide-print] table { display: table; width: 100%; table-layout: fixed; overflow: visible; font-size: 11px; }
+  body[data-guide-print] th, body[data-guide-print] td { white-space: normal; overflow-wrap: anywhere; padding: 5px; }
+  body[data-guide-print] tr { break-inside: avoid-page; }
+}
 tbody tr:nth-child(even) { background: #fafafa; }
 .mermaid { margin: 1.2em 0 2em; padding: 1em; overflow-x: auto; text-align: center; border: 1px solid #e5e5e5; background: #fffdf7; }
 .loading, .render-error { margin-top: 3em; padding: 1em; background: var(--soft); border-left: 4px solid var(--accent); }

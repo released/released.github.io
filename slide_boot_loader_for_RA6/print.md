@@ -171,7 +171,7 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 
 - Code Flash 以 128 bytes 為 program 單位。
 - `src/isp_project_config.h` 的 `RA6M3_BOOT_LOG_ENABLE` 預設為 `0`，關閉 Boot 開機、START、逐頁與錯誤文字。設為 `1` 並重新建置同一個 e² studio 工程可啟用診斷。
-- `E8 → 字數 → 64 個 halfword → D0` 送出期間保存並遮蔽可遮蔽中斷。
+- `E8`、字數、64 個 halfword 與 `D0` 送出期間保存並遮蔽可遮蔽中斷。
 - D0 與同步屏障完成後，還原原中斷狀態，再等待 FRDY。Erase 與完整 program 等待期間維持既有中斷服務。
 - Busy chain、IRQ／callback／設定與首次錯誤快照位於 RAM。啟用 Log 時，SCI7 文字在離開 PE mode 後輸出。
 - 啟用 Log 時，開機標記包含 `faci=atomic1`，每個成功 page 輸出地址、耗時及 Device UART counters，然後才回覆該 Xmodem block 的 ACK。
@@ -876,7 +876,8 @@ EVM：**EK-RA6M3 v1**。MCU：**R7FA6M3AH3CFC，LQFP176**。資料線接 MCU Hos
 - RAM cookie 排除於 stack／BSS／data 初始化，並驗證 reset source。
 - 保留 `hardware_init()`／`loop()`／`tmr_1ms_IRQ()`／`SendChar()`。
 - Timer ISR 計數與舉旗標，前景進行 LED、Log 與 ISP dispatch。
-- FSP 重產生後檢查資料／Log pin、IRQ binding 與 linker；一般建置不重設 FSP 設定。
+- FSP 重產生後檢查資料／Log pin、IRQ binding 與 linker。
+- 一般建置不重設 FSP 設定。
 
 [RAM cookie 與 Cortex-M 交接流程](#architecture__boot-app-handoff)。
 
@@ -1128,3 +1129,8 @@ Tool 操作由 [Simple Renesas ISP Tool 指南](../slide_simple_renesas_isp_tool
 ---
 
 [RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+---
+
+[RA6 Bootloader](index.html)

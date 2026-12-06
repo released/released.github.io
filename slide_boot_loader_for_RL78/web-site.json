@@ -109,7 +109,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "211f6f9806acf6e36ee8ce3d11bad6a161efdcb27dd52a8461bd97dca956ddae"
+    "guide-languages.js": "c430270dff45031ea24f1d32c909f5b0d455a984d64b7a94c7a5474ce8b00605"
   },
   "dependencies": [
     {
@@ -118,11 +118,11 @@
     },
     {
       "path": "notices_can/assets/style.css",
-      "sha256": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710"
+      "sha256": "d71f5894eec01e29e17a2bc1bd219d48122c5578f1c5ee1e1cfdd83ece238864"
     },
     {
       "path": "assets/guide-language.js",
-      "sha256": "10a854886c34556d7563069641c16c3eb7f00bb1dcac8845005734a8d448410e"
+      "sha256": "fabc8b0a4989636f5a8fa8a2cee264c1db6fe527eeb36d45a1024feeaf1e863b"
     }
   ],
   "routeMaps": [

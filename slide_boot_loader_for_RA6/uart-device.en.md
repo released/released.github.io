@@ -1,4 +1,4 @@
-[RA6 Bootloader](index.html?lang=en) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+[RA6 Bootloader](index.html) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
 
 <a id="article_top"></a>
 
@@ -15,9 +15,9 @@
 
 ## Projects and wiring
 
-| EVM / MCU | Interface | Projects | Wiring | Experiments |
+| EVM／MCU | Interface | Project | Wiring | Experiments |
 | --- | --- | --- | --- | --- |
-| EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer / Boot / App](examples.html?lang=en#project-catalog) | [EVM connectors](serial-device.html?lang=en#ra6m3-evm-wiring) | [UART](experiments.html?lang=en#ra6m3-uart-update-measurements) |
+| EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer／Boot／App](examples.html#project-catalog) | [EVM connectors](serial-device.html#ra6m3-evm-wiring) | [UART](experiments.html#ra6m3-uart-update-measurements) |
 
 <a id="boot-flash-usage-ra6m3-uart"></a>
 
@@ -25,7 +25,7 @@
 
 | Item | Value |
 | --- | --- |
-| Boot Flash usage | Allocated sections: `15,886` bytes<br>Address span: `16,702` / `65,536` bytes<br>Contiguous tail: `48,834` bytes<br>[Calculation basis](architecture.html?lang=en#boot-flash-usage) |
+| Boot Flash usage | Allocated sections: `15,886` bytes<br>Address span: `16,702` / `65,536` bytes<br>Contiguous tail: `48,834` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 
 <a id="uart-settings"></a>
 
@@ -33,7 +33,7 @@
 
 Default: 115200 baud, 8-N-1. This is an example configuration. Align `configuration.xml`, `isp_project_config.h` and paired images after changes, then compare live INFO/metadata.
 
-[IDE and build](serial-device.html?lang=en#guide-serial-device-2) · [Tool operation](tool-guides.html?lang=en#tool-links).
+[IDE and build](serial-device.html#guide-serial-device-2) · [Tool operation](tool-guides.html#tool-links).
 
 <a id="uart-boot-flow"></a>
 
@@ -64,15 +64,15 @@ A[SCI8 RX IRQ] --> B[Bounded RX ring]
     G -->|Failure or deadline| I[Latch TX failure, cancel pending reset]
 ```
 
-[Complete Flash update flow](architecture.html?lang=en#ra6m3-update-flow) · [App ENTER flow](app-development.html?lang=en#app-enter-boot).
+[Complete Flash update flow](architecture.html#ra6m3-update-flow) · [App ENTER flow](app-development.html#app-enter-boot).
 
 <a id="uart-protocol"></a>
 
 ## Protocol Format
 
-The [RL78 shared source](../slide_boot_loader_for_RL78/uart-device.html?lang=en#uart-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
+The [RL78 shared source](../slide_boot_loader_for_RL78/uart-device.html#uart-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
 
-[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html?lang=en#serial-status-codes).
+[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes).
 
 <a id="uart-completion"></a>
 
@@ -86,8 +86,8 @@ After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed
 - `ra6m3_image.c` / `ra6m3_flash.c`: image and Boot Flash backend.
 - Boot is silent by default. App/Transfer SCI7 Log is independent of the data interface.
 
-[Results and reports](tool-guides.html?lang=en#tool-links).
+[Results and reports](tool-guides.html#tool-links).
 
 ---
 
-[RA6 Bootloader](index.html?lang=en) · [Chapters](index.html?lang=en#reader-tasks)
+[RA6 Bootloader](index.html) · [Chapters](index.html#reader-tasks)

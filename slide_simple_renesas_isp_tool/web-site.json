@@ -61,7 +61,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "c6803dc8651f73efedf5e9906888341eb5ec694527a96170a7f8d34a4853da39"
+    "guide-languages.js": "af546805c138cfc7005e3c7ee124158031133a8018a7fd48201962dc473823bf"
   },
   "dependencies": [
     {
@@ -70,11 +70,11 @@
     },
     {
       "path": "notices_can/assets/style.css",
-      "sha256": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710"
+      "sha256": "d71f5894eec01e29e17a2bc1bd219d48122c5578f1c5ee1e1cfdd83ece238864"
     },
     {
       "path": "assets/guide-language.js",
-      "sha256": "10a854886c34556d7563069641c16c3eb7f00bb1dcac8845005734a8d448410e"
+      "sha256": "fabc8b0a4989636f5a8fa8a2cee264c1db6fe527eeb36d45a1024feeaf1e863b"
     }
   ],
   "localizedReaders": [
@@ -106,7 +106,7 @@
     {
       "source": "device-guides.md",
       "english": "device-guides.en.md",
-      "source_sha256": "4f83b3a774ef1e0f2335103415a364b3f723d093e5c34fa00a767fd592f93231"
+      "source_sha256": "3d5e818a3b2617250e51086d60707d61646dde452badd6b826f71d15240c8757"
     },
     {
       "source": "downloads.md",
@@ -121,7 +121,7 @@
     {
       "source": "i2c.md",
       "english": "i2c.en.md",
-      "source_sha256": "35315071721a86a963fc9f8ca2c014a186290a107e5e977bd1a71f7ba4bb6e1f"
+      "source_sha256": "f1860d75f58f5a6ba2dfe993ff20593bcdb38699cd1d8a89f2cd7435b735278d"
     },
     {
       "source": "index.md",
@@ -146,12 +146,12 @@
     {
       "source": "uart.md",
       "english": "uart.en.md",
-      "source_sha256": "f48670405dfc024ad22d9f6eb5e84cca0383acfba26acd4ab2046329aba2b75d"
+      "source_sha256": "3e6b7b5c055c8cd764083a46524b494a1dbdbcd0b2eec6ce2501fe456d107908"
     },
     {
       "source": "xmodem.md",
       "english": "xmodem.en.md",
-      "source_sha256": "b3e1ecfea91b0a45a154f77cbbe2077caf23445a0bb37c557e1e61cc732338fb"
+      "source_sha256": "4844c4feb69a186c5a1d7873af438d3a957fbcf07bbf7d872e2c752bc68c987a"
     }
   ]
 }

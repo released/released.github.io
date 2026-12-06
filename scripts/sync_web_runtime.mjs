@@ -27,7 +27,7 @@ for(const topic of catalog.topics) {
   }
  }
  for(const dep of manifest.dependencies||[]) {
-  if(/^notices_can(?:_uds)?\/assets\/(app\.js|style\.css)$/.test(dep.path)) {
+  if(/^(?:notices_can(?:_uds)?\/)?assets\/(app\.js|style\.css)$/.test(dep.path)) {
    dep.sha256=hashes[dep.path.split('/').at(-1)];
   }
  }

@@ -9,13 +9,14 @@ Device baud、UART ISP 更新與 Custom Transfer。
 <a id="uart-operation"></a>
 
 
-1. 依 [RL78 接線](serial-isp.html#serial-wiring)或 [RH850 UART 接線](../slide_boot_loader_for_RH850/serial-device.html#rh850-uart-wiring)交叉連接資料 TX／RX，診斷 UART0 另接 terminal，再完成 [Open + Probe Host](operation.html#tool-operation)。
+1. 依下表 MCU／EVM 接線交叉連接資料 TX／RX，獨立診斷 Log 另接 terminal，再完成 [Open + Probe Host](operation.html#tool-operation)。
 2. 選 **UART / Xmodem** tab、實接 **Bridge port** 與 **Device baud**，Workflow 選 **UART ISP**。Host Baud 與 Device baud 分開設定<br>Device 使用 8-N-1，範例預設 115200。
 3. 依[共用更新流程](serial-isp.html#serial-app-update)更新配對 App BIN<br>測試獨立 UART Transfer 時改選 **Custom Transfer → Discover Test Target → Transfer Test**，不擦寫 Flash。
 
 | 需要查閱的資料 | 直接入口 |
 | --- | --- |
-| MCU 工程、Boot／App 機制、實驗資料 | [RL78 UART](../slide_boot_loader_for_RL78/uart-device.html)／[RH850 UART](../slide_boot_loader_for_RH850/uart-device.html) |
+| MCU 工程、Boot／App 機制、實驗資料 | [RL78 UART](../slide_boot_loader_for_RL78/uart-device.html)／[RH850 UART](../slide_boot_loader_for_RH850/uart-device.html)／[RA6 UART](../slide_boot_loader_for_RA6/uart-device.html) |
+| MCU／EVM 資料與獨立 Log 接線 | [RL78](../slide_boot_loader_for_RL78/examples.html#example-wiring)／[RH850](../slide_boot_loader_for_RH850/examples.html#example-wiring)／[RA6](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) |
 | 可選 baud 與映像條件 | [通訊設定與更新必要條件](serial-isp.html#serial-update-requirements) |
 | 獨立 Log、RX／TX 診斷及 z/Z | [Device 串列診斷](serial-isp.html#serial-device-diagnostics) |
 

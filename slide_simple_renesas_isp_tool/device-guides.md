@@ -8,6 +8,8 @@ Boot／App、Metadata、IRQ 與移植的主題連結。
 
 ## Device firmware 與工程說明
 
+**MCU 系列入口：** [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/) · [RA6](../slide_boot_loader_for_RA6/)
+
 | 閱讀目的 | RL78 | RH850 | RA6 |
 | --- | --- | --- | --- |
 | ISP 架構與更新流程 | [Boot／App 生命週期](../slide_boot_loader_for_RL78/architecture.html) | [Boot／App 生命週期](../slide_boot_loader_for_RH850/architecture.html) | [Boot／App 生命週期](../slide_boot_loader_for_RA6/architecture.html) |

@@ -141,6 +141,33 @@ function Assert-WebRepository($Target,[switch]$PushOnly) {
     }
 }
 
+function Get-WebPublicationCheckScope {
+    param([string]$Root,[string]$BaseCommit='',[string]$CandidateCommit='',[string]$Branch='main')
+    $empty='0'*40
+    $head=Get-WebHead $Root
+    if(!$CandidateCommit){$CandidateCommit=if($head){$head}else{$empty}}
+    if($CandidateCommit -cne $(if($head){$head}else{$empty})){throw 'Publication checks must target the current candidate HEAD.'}
+    if(!$BaseCommit){
+        $remote=Invoke-WebGit $Root @('ls-remote','--exit-code','origin',('refs/heads/'+$Branch)) @(0,2)
+        $BaseCommit=if($remote.Code -eq 2){$empty}else{($remote.Text -split '\s+')[0]}
+    }
+    foreach($sha in @($BaseCommit,$CandidateCommit)){
+        if($sha -cnotmatch '^(?:[a-f0-9]{40}|[a-f0-9]{64})$'){throw 'Invalid publication commit identity.'}
+        if($sha -cne $empty){[void](Invoke-WebGit $Root @('cat-file','-e',($sha+'^{commit}')))}
+    }
+    $paths=@()
+    if($head){
+        if($BaseCommit -ceq $empty){$paths+=@((Invoke-WebGit $Root @('ls-tree','-r','--name-only','-z',$CandidateCommit)).Text.Split([char]0))}
+        else{
+            [void](Invoke-WebGit $Root @('merge-base','--is-ancestor',$BaseCommit,$CandidateCommit))
+            $paths+=@((Invoke-WebGit $Root @('diff','--name-only','-z',$BaseCommit,$CandidateCommit,'--')).Text.Split([char]0))
+        }
+        $paths+=@((Invoke-WebGit $Root @('diff','--name-only','-z',$CandidateCommit,'--')).Text.Split([char]0))
+    }else{$paths+=@((Invoke-WebGit $Root @('ls-files','--cached','-z')).Text.Split([char]0))}
+    $paths+=@((Invoke-WebGit $Root @('ls-files','--others','--exclude-standard','-z')).Text.Split([char]0))
+    return [pscustomobject]@{BaseCommit=$BaseCommit;CandidateCommit=$CandidateCommit;Paths=@($paths|Where-Object {$_}|Sort-Object -Unique)}
+}
+
 function Invoke-WebPublishChecks($Targets,[string]$ReferenceRoot) {
     foreach($target in $Targets) {
         $hook=Join-Path $target.Path 'scripts\verify_publish.ps1'
@@ -152,6 +179,9 @@ function Invoke-WebPublishChecks($Targets,[string]$ReferenceRoot) {
             Write-Host "Checking publication content: $($target.Name)"
             $hookArguments=@('-NoProfile','-ExecutionPolicy','Bypass','-File',$hook)
             if($ReferenceRoot) { $hookArguments+=@('-ReferenceRoot',$ReferenceRoot) }
+            $scope=Get-WebPublicationCheckScope -Root $target.Path -Branch $target.Branch
+            $target.CheckedBaseCommit=$scope.BaseCommit
+            $hookArguments+=@('-BaseCommit',$scope.BaseCommit,'-CandidateCommit',$scope.CandidateCommit)
             & powershell.exe @hookArguments
             if($LASTEXITCODE) { throw "Publication content checks failed: $($target.Name)" }
         }
@@ -162,6 +192,8 @@ function Assert-WebRemoteAncestry($Targets) {
     foreach($target in $Targets) {
         $ref='refs/heads/'+$target.Branch
         $remote=Invoke-WebGit $target.Path @('ls-remote','--exit-code','origin',$ref) @(0,2)
+        $actualBase=if($remote.Code -eq 2){'0'*40}else{($remote.Text -split '\s+')[0]}
+        if($target.ContainsKey('CheckedBaseCommit') -and $target.CheckedBaseCommit -cne $actualBase){throw 'Remote changed after the candidate source checks; preserve the candidate and review again.'}
         if($remote.Code -eq 2) {
             if((Invoke-WebGit $target.Path @('ls-remote','origin')).Text) { throw "Nonempty remote lacks $ref in $($target.Name)" }
         } else {

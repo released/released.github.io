@@ -33,7 +33,7 @@ EVM: **Renesas EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**.
 | App-to-Boot return mechanism | [ENTER, reply completion and reset](#app-development__app-enter-boot) |
 | App Metadata and IRQ | [Image and interrupt configuration](#app-development__article_top) |
 | ISP packet formats by interface | [Communication layers and packet formats](#protocols__article_top) |
-| ISP Tool operation | [Settings, updates, transfer tests and results](../slide_simple_renesas_isp_tool/index.html?lang=en#tool-interfaces) |
+| ISP Tool operation | [Settings, updates, transfer tests and results](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
 | Project integration and Flash porting | [Porting starting point](#porting__porting-start) |
 | MCU, interface and role examples | [Project and example index](#examples__device-upgrade-paths) |
 | MCU/EVM configuration and wiring | [Data, Log and board settings](#serial-device__ra6m3-evm-wiring) |
@@ -47,9 +47,9 @@ EVM: **Renesas EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**.
 | --- | --- | --- |
 | CAN | Not provided by this RA6M3 project set | [Scope and shared protocol](#can-device__article_top) |
 | CAN FD | Not provided by this RA6M3 project set | [Scope and shared protocol](#can-fd-device__article_top) |
-| I2C | Transfer / Boot / App | [Projects, flow and format](#i2c-device__article_top) |
-| UART | Transfer / Boot / App | [Projects, flow and format](#uart-device__article_top) |
-| Xmodem | Transfer / Boot / App | [Projects, flow and format](#xmodem-device__article_top) |
+| I2C | Transfer／Boot／App | [Projects, flow and format](#i2c-device__article_top) |
+| UART | Transfer／Boot／App | [Projects, flow and format](#uart-device__article_top) |
+| Xmodem | Transfer／Boot／App | [Projects, flow and format](#xmodem-device__article_top) |
 
 ---
 
@@ -73,9 +73,9 @@ EVM: **Renesas EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**.
 
 <a id="architecture__boot-architecture"></a>
 
-## Boot, App and Host responsibilities
+## Boot, App, and Host responsibilities
 
-The RL78 guide owns the [shared responsibilities and lifecycle](../slide_boot_loader_for_RL78/architecture.html?lang=en#boot-architecture). PC Tool, MCU Host Bridge, Device Boot and App retain the same layers.
+The RL78 guide owns the [shared responsibilities and lifecycle](../slide_boot_loader_for_RL78/architecture.html#boot-architecture). PC Tool, MCU Host Bridge, Device Boot and App retain the same layers.
 
 - Boot validates images and owns the protected update entry and Flash backend.
 - App serves INFO and metadata readback, then uses ENTER to return to Boot.
@@ -84,9 +84,9 @@ The RL78 guide owns the [shared responsibilities and lifecycle](../slide_boot_lo
 
 <a id="architecture__boot-app-handoff"></a>
 
-## Startup, update and handoff
+## Startup, update, and handoff
 
-The handoff area is `0x2007FFE0–0x2007FFFF`, excluded from stack/data allocation.
+The RAM handoff area is `0x2007FFE0–0x2007FFFF`, excluded from stack/data allocation.
 
 - ENTER cookies validate signature, inverse words and software-reset source, and are consumed once.
 - Cold or external reset does not trust a stale RAM request.
@@ -128,13 +128,13 @@ PRE[Boot Flash copies executable RAM without libc] --> A[FSP SystemInit and hard
 
 ## Platform differences
 
-| Topic | RL78 / RH850 reference | RA6M3 |
+| Item | RL78 / RH850 reference | RA6M3 |
 | --- | --- | --- |
 | Packets | [Shared format owner](#protocols__article_top) | Same commands and CRC contracts |
-| Flash driver | Device-specific FSL / RFD / RFSP / FCL | FSP Flash HP<br>128-byte program / 32-KiB App erase |
-| IRQ | RL78 dispatcher / RH850 R8V1 | A3V1, 112 vectors, VTOR/MSP |
+| Flash driver | Device-specific FSL / RFD / RFSP / FCL | FSP Flash HP<br>128-byte program／32-KiB App erase |
+| IRQ | RL78 dispatcher／RH850 R8V1 | A3V1、112 vectors、VTOR／MSP |
 | App boundary | Platform-specific | 64-KiB Boot<br>Final 32 KiB reserved |
-| IDE and peripherals | CS+ / family-specific peripherals | e² studio / FSP<br>SCI8 data, SCI7 Log, IIC2 |
+| IDE and peripherals | CS+ / family-specific peripherals | e² studio／FSP<br>SCI8 data、SCI7 Log、IIC2 |
 
 <a id="architecture__ra6m3-update-flow"></a>
 
@@ -169,11 +169,11 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 
 ## Xmodem Boot FACI commands and Log
 
-- Code Flash programming uses 128-byte units.
+- Code Flash program units contain 128 bytes.
 - `RA6M3_BOOT_LOG_ENABLE` in `src/isp_project_config.h` defaults to `0`, disabling Boot startup, START, page and error text. Set it to `1` and rebuild the same e² studio project to enable diagnostics.
-- Maskable interrupts are saved and masked while issuing `E8 → word count → 64 halfwords → D0`.
+- Save and mask maskable interrupts while issuing `E8`, the word count, 64 halfword values and `D0`.
 - The original interrupt state is restored after D0 and the barrier, before waiting for FRDY. Erase and full program-completion waits retain existing IRQ service.
-- The busy chain, IRQ/callback/configuration closure and first-fault snapshot reside in RAM. When Log is enabled, SCI7 text is emitted after leaving PE mode.
+- The Busy chain, IRQ/callback/configuration closure and first-fault snapshot reside in RAM. With Log enabled, SCI7 text is emitted after leaving PE mode.
 - With Log enabled, startup includes `faci=atomic1` and each successful page logs its address, duration and Device UART counters before the corresponding Xmodem block ACK.
 - `FLASH_CMD`/`FLASH_CURSOR` retain the first observed stage, FCMDR, FSADDR and driver cursors. Stage 255 means no earlier command stage was observed.
 - Log failure does not retry Flash or change the update result. Boot has no terminal reset command handler.
@@ -201,7 +201,7 @@ Source entry: each project's `custom_func.c` (`src/custom_func.c` on RA6M3), sta
 - Figures come from each project's DefaultBuild linker map or Debug ELF load sections.
 - Address span includes gaps and alignment from Boot start to its final used address.
 - Contiguous tail is reserved space minus address span.
-- Flash initializers for RAM execution are included. BSS and monitor/option regions outside Boot are excluded.
+- Flash initializers for RAM execution are included. BSS and monitor / option regions outside Boot are excluded.
 - HEX text length and partition-filling bytes do not represent code usage.
 - Compiler and build options can change these figures. Existing project budget guards still apply.
 
@@ -224,21 +224,21 @@ Unit: bytes. [Build-source identities](data/boot_flash_usage.json).
 
 <a id="protocols__article_top"></a>
 
-# ISP packet formats
+# ISP packet format index
 
 - [Transport and image layers](#protocols__packet-layers)
 - [Formats by interface](#protocols__device-wire-formats)
 
 <a id="protocols__packet-layers"></a>
 
-## Transport and image layers
+## Communication layers and image formats
 
-- PC to Host Bridge uses Host Link v2. Bridge and Device command numbers belong to different layers.
+- PC to Host Bridge uses Host Link v2. The Bridge command number and Device command number belong to different layers.
 - Device UART, I2C and Xmodem control retain framed ISP.
 - Xmodem data uses XMODEM-CRC128.
 - App BIN uses Metadata format 6, UPD1 policy and whole-image CRC32. RA6M3 uses A3V1 as its IRQ ABI.
 
-[Shared frame, command, INFO and Status](../slide_boot_loader_for_RL78/serial-device.html?lang=en#guide-serial-device-5).
+[Shared frame, command, INFO and Status](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-5).
 
 <a id="protocols__device-wire-formats"></a>
 
@@ -246,13 +246,13 @@ Unit: bytes. [Build-source identities](data/boot_flash_usage.json).
 
 | Interface | Canonical complete format | RA6M3 implementation |
 | --- | --- | --- |
-| CAN | [CAN control / raw data](../slide_boot_loader_for_RL78/reference.html?lang=en#guide-reference-10) | Not provided by this set |
-| CAN FD | [FD+BRS and raw blocks](../slide_boot_loader_for_RL78/can-fd-device.html?lang=en) | Not provided by this set |
-| I2C | [STOP / reply window](../slide_boot_loader_for_RL78/i2c-device.html?lang=en#i2c-protocol) | [IIC2 adapter](#i2c-device__article_top) |
-| UART | [Framed ISP](../slide_boot_loader_for_RL78/uart-device.html?lang=en#uart-protocol) | [SCI8 adapter](#uart-device__article_top) |
-| Xmodem | [CRC128 / EOT / ACK](../slide_boot_loader_for_RL78/xmodem-device.html?lang=en#xmodem-protocol) | [Stream and page writer](#xmodem-device__article_top) |
+| CAN | [CAN control／raw data](../slide_boot_loader_for_RL78/reference.html#guide-reference-10) | Not provided by this set |
+| CAN FD | [FD+BRS and raw blocks](../slide_boot_loader_for_RL78/can-fd-device.html) | Not provided by this set |
+| I2C | [STOP／reply window](../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol) | [IIC2 adapter](#i2c-device__article_top) |
+| UART | [Framed ISP](../slide_boot_loader_for_RL78/uart-device.html#uart-protocol) | [SCI8 adapter](#uart-device__article_top) |
+| Xmodem | [CRC128／EOT／ACK](../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol) | [Stream and page writer](#xmodem-device__article_top) |
 
-Byte offsets, endianness, command payloads and CRC coverage stay in those owners. Platform pages do not define another wire format.
+Complete byte offset, endianness, command payload and CRC coverage definitions remain in those owners. Platform pages do not define another wire format.
 
 ---
 
@@ -285,11 +285,11 @@ EVM: **EK-RA6M3 v1 / R7FA6M3AH3CFC**.
 
 Project names identify roles and pairs.
 
-The [GitHub sample catalog](../slide_simple_renesas_isp_tool/downloads.html?lang=en#sample-repositories-ra6) lists the available Transfer, Boot and App projects.
+The [GitHub sample catalog](../slide_simple_renesas_isp_tool/downloads.html#sample-repositories-ra6) lists the available Transfer, Boot and App projects.
 
 <a id="examples__example-roles"></a>
 
-## Transfer, Boot and App
+## Transfer, Boot, and App
 
 | Role | Installation / input | Responsibility |
 | --- | --- | --- |
@@ -305,21 +305,21 @@ UART_printf is the Log/timer/LED starting point. Each ISP project owns its sourc
 
 ### I2C
 
-- Transfer: `Sample_Project_RA6M3_I2C_Slave_Transfer`
-- Boot: `Sample_Project_RA6M3_ISP_Boot_loader_I2C`
-- App: `Sample_Project_RA6M3_ISP_Boot_loader_I2C_app`
+- Transfer：`Sample_Project_RA6M3_I2C_Slave_Transfer`
+- Boot：`Sample_Project_RA6M3_ISP_Boot_loader_I2C`
+- App：`Sample_Project_RA6M3_ISP_Boot_loader_I2C_app`
 
 ### UART
 
-- Transfer: `Sample_Project_RA6M3_UART_Transfer`
-- Boot: `Sample_Project_RA6M3_ISP_Boot_loader_UART`
-- App: `Sample_Project_RA6M3_ISP_Boot_loader_UART_app`
+- Transfer：`Sample_Project_RA6M3_UART_Transfer`
+- Boot：`Sample_Project_RA6M3_ISP_Boot_loader_UART`
+- App：`Sample_Project_RA6M3_ISP_Boot_loader_UART_app`
 
 ### Xmodem
 
-- Transfer: `Sample_Project_RA6M3_Xmodem_Transfer`
-- Boot: `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem`
-- App: `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app`
+- Transfer：`Sample_Project_RA6M3_Xmodem_Transfer`
+- Boot：`Sample_Project_RA6M3_ISP_Boot_loader_Xmodem`
+- App：`Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app`
 
 ---
 
@@ -342,8 +342,8 @@ UART_printf is the Log/timer/LED starting point. Each ISP project owns its sourc
 
 This RA6M3 project set provides I2C, UART and Xmodem Transfer/Boot/App, without a CAN example. This describes project scope rather than the hardware capabilities of other RA MCUs or EVMs.
 
-- [Shared CAN engineering and format](../slide_boot_loader_for_RL78/can-device.html?lang=en).
-- [RH850 CAN comparison](../slide_boot_loader_for_RH850/can-device.html?lang=en).
+- [Shared CAN engineering and format](../slide_boot_loader_for_RL78/can-device.html).
+- [RH850 CAN comparison](../slide_boot_loader_for_RH850/can-device.html).
 - [RA6M3 project index](#examples__article_top).
 
 ---
@@ -367,8 +367,8 @@ This RA6M3 project set provides I2C, UART and Xmodem Transfer/Boot/App, without 
 
 This RA6M3 project set provides I2C, UART and Xmodem Transfer/Boot/App, without a CAN FD example. This describes project scope rather than the hardware capabilities of other RA MCUs or EVMs.
 
-- [Shared CAN FD engineering and format](../slide_boot_loader_for_RL78/can-fd-device.html?lang=en).
-- [RH850 CAN FD comparison](../slide_boot_loader_for_RH850/can-fd-device.html?lang=en).
+- [Shared CAN FD engineering and format](../slide_boot_loader_for_RL78/can-fd-device.html).
+- [RH850 CAN FD comparison](../slide_boot_loader_for_RH850/can-fd-device.html).
 - [RA6M3 project index](#examples__article_top).
 
 ---
@@ -395,9 +395,9 @@ This RA6M3 project set provides I2C, UART and Xmodem Transfer/Boot/App, without 
 
 ## Projects and wiring
 
-| EVM / MCU | Interface | Projects | Wiring | Experiments |
+| EVM／MCU | Interface | Project | Wiring | Experiments |
 | --- | --- | --- | --- | --- |
-| EK-RA6M3 v1<br>R7FA6M3AH3CFC | IIC2 | [Transfer / Boot / App](#examples__project-catalog) | [EVM connectors](#serial-device__ra6m3-evm-wiring) | [I2C](#experiments__ra6m3-i2c-update-measurements) |
+| EK-RA6M3 v1<br>R7FA6M3AH3CFC | IIC2 | [Transfer／Boot／App](#examples__project-catalog) | [EVM connectors](#serial-device__ra6m3-evm-wiring) | [I2C](#experiments__ra6m3-i2c-update-measurements) |
 
 <a id="i2c-device__boot-flash-usage-ra6m3-i2c"></a>
 
@@ -420,7 +420,7 @@ Default: 100 kHz, 7-bit address `0x20`. This is an example configuration. Align 
 ## Boot receive and reply mechanism
 
 - A STOP boundary forms one complete request candidate. Trailing bytes reject the request.
-- The wire reply window remains 111 bytes. Two driver-only FF look-ahead bytes preserve FSP prefetch accounting.
+- The reply window remains 111 bytes. The Driver reserves two additional FF look-ahead bytes to preserve FSP prefetch accounting.
 - The ISR wrapper captures NACK/STOP before FSP clears flags.
 - Exactly 111 read bytes, master NACK and STOP must agree before reply completion.
 - Preloading, short reads, restart, unread replies and expiry do not trigger a pending reset.
@@ -449,9 +449,9 @@ A[IIC2 RX events] --> B[Latch complete STOP candidate]
 
 ## Protocol Format
 
-The [RL78 shared source](../slide_boot_loader_for_RL78/i2c-device.html?lang=en#i2c-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
+The [RL78 shared source](../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
 
-[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html?lang=en#serial-status-codes).
+[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes).
 
 <a id="i2c-device__i2c-completion"></a>
 
@@ -491,9 +491,9 @@ After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed
 
 ## Projects and wiring
 
-| EVM / MCU | Interface | Projects | Wiring | Experiments |
+| EVM／MCU | Interface | Project | Wiring | Experiments |
 | --- | --- | --- | --- | --- |
-| EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer / Boot / App](#examples__project-catalog) | [EVM connectors](#serial-device__ra6m3-evm-wiring) | [UART](#experiments__ra6m3-uart-update-measurements) |
+| EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer／Boot／App](#examples__project-catalog) | [EVM connectors](#serial-device__ra6m3-evm-wiring) | [UART](#experiments__ra6m3-uart-update-measurements) |
 
 <a id="uart-device__boot-flash-usage-ra6m3-uart"></a>
 
@@ -546,9 +546,9 @@ A[SCI8 RX IRQ] --> B[Bounded RX ring]
 
 ## Protocol Format
 
-The [RL78 shared source](../slide_boot_loader_for_RL78/uart-device.html?lang=en#uart-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
+The [RL78 shared source](../slide_boot_loader_for_RL78/uart-device.html#uart-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
 
-[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html?lang=en#serial-status-codes).
+[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes).
 
 <a id="uart-device__uart-completion"></a>
 
@@ -588,9 +588,9 @@ After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed
 
 ## Projects and wiring
 
-| EVM / MCU | Interface | Projects | Wiring | Experiments |
+| EVM／MCU | Interface | Project | Wiring | Experiments |
 | --- | --- | --- | --- | --- |
-| EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer / Boot / App](#examples__project-catalog) | [EVM connectors](#serial-device__ra6m3-evm-wiring) | [Xmodem](#experiments__ra6m3-xmodem-update-measurements) |
+| EK-RA6M3 v1<br>R7FA6M3AH3CFC | SCI8 | [Transfer／Boot／App](#examples__project-catalog) | [EVM connectors](#serial-device__ra6m3-evm-wiring) | [Xmodem](#experiments__ra6m3-xmodem-update-measurements) |
 
 <a id="xmodem-device__boot-flash-usage-ra6m3-xmodem"></a>
 
@@ -645,9 +645,9 @@ A[Framed control selects stream] --> B[Receive CRC128 block]
 
 ## Protocol Format
 
-The [RL78 shared source](../slide_boot_loader_for_RL78/xmodem-device.html?lang=en#xmodem-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
+The [RL78 shared source](../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
 
-[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html?lang=en#serial-status-codes).
+[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes).
 
 <a id="xmodem-device__xmodem-completion"></a>
 
@@ -688,16 +688,16 @@ After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed
 - `isp_project_config.h` and FSP settings define the data interface and must match the paired Boot.
 - The IDE build hook `package_image.ps1` produces Metadata, whole-image CRC and update BIN from the actual ELF.
 - App HEX/BIN contain only the App region. App-only builds preserve the paired Boot.
-- [Byte-level fields and address conversion](#reference__ra6m3-metadata).
+- [Fields by byte and address conversion](#reference__ra6m3-metadata).
 
 <a id="app-development__app-vectors"></a>
 
 ## Adding IRQs and validating vectors
 
-1. Configure the App peripheral and IRQ callback in `configuration.xml`.
+1. Configure the App FSP peripheral and IRQ callback in `configuration.xml`.
 2. After Generate Project Content, inspect `ra_gen/vector_data.*` and `hal_data.*`.
 3. Preserve the 112-entry A3V1 table and 512-byte alignment.
-4. Build and inspect the entry prefix, descriptor and every vector.
+4. Build and inspect the entry prefix, descriptor and all vectors.
 
 A present handler must be a Thumb address in App code, outside Metadata, RAM, FF gaps and the CRC trailer. Unused ICU entries are zero. Boot uses its own RAM IRQ closure during Code Flash PE.
 
@@ -716,7 +716,7 @@ INFO and metadata readback report the installed image. ENTER resets only after a
 - `src/hal/device/ra6m3_handoff.c` owns the cookie, reset and App handoff.
 - Reserved RAM is `0x2007FFE0..0x2007FFFF`, excluded from stack/data allocation.
 - ENTER does not erase or program App Flash. UART Log z/Z and x/X request a normal reset, separately from the ENTER stay request.
-- The Tool enables updates only after confirming the same target is in Boot. See the [shared operation flow](../slide_simple_renesas_isp_tool/serial-isp.html?lang=en#serial-app-update) for read-only reconciliation of an unconfirmed reply.
+- The Tool enables updates only after confirming the same target is in Boot. See the [shared operation flow](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) for read-only reconciliation of an unconfirmed reply.
 
 App also retains PING, ECHO and counters. Xmodem App diagnostic streams use a RAM sink without Flash writes. The diagram focuses on the INFO and ENTER handoff paths.
 
@@ -762,23 +762,23 @@ A[Boot-supplied marker and App reset entry] --> B[Check marker and installed ima
 
 <a id="serial-device__ra6m3-evm-wiring"></a>
 
-## EK-RA6M3 wiring
+## EK-RA6M3 wiring quick reference
 
 EVM: **EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**. Data connects to the MCU Host Bridge; SCI7 Log uses a separate USB-UART.
 
 | Purpose | MCU signal | EVM connector |
 | --- | --- | --- |
-| UART / Xmodem TX | SCI8 / P105 | PMOD2 J25-2 |
-| UART / Xmodem RX | SCI8 / P104 | PMOD2 J25-3 |
-| I2C SCL | IIC2 / P512 | J24-10 |
-| I2C SDA | IIC2 / P511 | J24-9 |
-| Log TX | SCI7 / P613 | J23-2 |
-| Log RX | SCI7 / P614 | J23-1 |
+| UART／Xmodem TX | SCI8／P105 | PMOD2 J25-2 |
+| UART／Xmodem RX | SCI8／P104 | PMOD2 J25-3 |
+| I2C SCL | IIC2／P512 | J24-10 |
+| I2C SDA | IIC2／P511 | J24-9 |
+| Log TX | SCI7／P613 | J23-2 |
+| Log RX | SCI7／P614 | J23-1 |
 | Common ground | GND | For example J25-5 / J25-11 |
-| LED1 | P403, active-high | Blue LED, E27 connected |
+| LED1 | P403，active-high | Blue LED, E27 connected |
 
 - Cross UART TX to peer RX, and RX to peer TX.
-- Use compatible 3.3 V signals and a common ground.
+- Use compatible 3.3 V I/O signals and a common ground.
 - R11/R41 provide 1.5 kΩ I2C pull-ups to 3.3 V. Account for pull-ups on other modules.
 - Avoid competing outputs on shared PMOD, mikroBUS and shield signals.
 - Device UART0 Log in the Tool guide maps to SCI7 here. SCI8 is not a Bridge port number.
@@ -787,7 +787,7 @@ Source: [EK-RA6M3 v1 manual](https://www.renesas.com/en/document/mat/ek-ra6m3-v1
 
 <a id="serial-device__ra6m3-debug-boot"></a>
 
-## J-Link, J15 and J16
+## J-Link, J15, and J16
 
 - J10 DEBUG USB provides the onboard SEGGER J-Link. Select SWD for download/debug.
 - Use J8 pins 1–2, J9 open, and all four J29 pairs fitted.
@@ -799,15 +799,15 @@ Source: [EK-RA6M3 v1 manual](https://www.renesas.com/en/document/mat/ek-ra6m3-v1
 
 <a id="serial-device__guide-serial-device-1"></a>
 
-## Configuration and sources
+## Configuration and data sources
 
-| Editable input | Responsibility |
+| Editable input | Purpose |
 | --- | --- |
-| `configuration.xml` | FSP Stacks / Pins / Clocks |
-| `src/isp_project_config.h` | Bus rate, I2C address, Log enable |
-| `src/app_image_config.h` | App version, build, version policy |
-| `src/custom_func.c/.h` | hardware_init / loop, timer flags, LED / Log |
-| `src/hal/` | ISP, bus, image and Flash adapters |
+| `configuration.xml` | FSP Stack／Pins／Clock |
+| `src/isp_project_config.h` | bus rate、I2C address、Log enable |
+| `src/app_image_config.h` | App version、build、version policy |
+| `src/custom_func.c/.h` | hardware_init／loop、timer flags、LED／Log |
+| `src/hal/` | ISP、bus、image、Flash adapters |
 
 Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at 60 MHz. GPT0 counts every 1 ms and raises flags; foreground services LED/Log.
 
@@ -846,7 +846,7 @@ Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at
 
 <a id="porting__porting-start"></a>
 
-## Porting starting point
+## Porting starting path
 
 1. Start with `Sample_Project_RA6M3_UART_printf` for independent Log, 1-ms GPT0 and LED.
 2. Select a Transfer interface and check binary RX/TX and diagnostic counters.
@@ -861,9 +861,9 @@ Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at
 
 - FSP Flash HP owns the Code Flash PE chain; the Boot adapter checks ranges and ordering.
 - START validates/opens the session. Each 32-KiB App block is erased on its first WRITE.
-- The page writer combines ordered 4-byte input into 128-byte pages and FF-pads the final page.
+- The page writer combines ordered 4-byte input into 128 bytes and pads the final partial page with FF.
 - Flash failure latches the session without replaying a possibly executed write.
-- Busy-time SCI/IIC/GPT code, callbacks, relevant constants and helpers must execute from RAM.
+- The busy-time SCI/IIC/GPT code, callbacks, relevant constants and helper functions must execute from RAM.
 - Retain at least 12 initialized bytes after SRAM-executed code and inspect the actual ELF.
 - [Fixed regions and tail protection](#reference__ra6m3-memory-map).
 
@@ -876,7 +876,8 @@ Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at
 - Exclude the RAM cookie from stack/BSS/data initialization and validate its reset source.
 - Retain `hardware_init()`, `loop()`, `tmr_1ms_IRQ()` and `SendChar()`.
 - Timer ISR counts and raises flags; foreground handles LED, Log and ISP dispatch.
-- After FSP generation, inspect data/Log pins, IRQ bindings and linker placement. Normal builds preserve FSP settings.
+- After FSP generation, inspect data/Log pin assignments, IRQ binding and the linker.
+- Normal builds preserve FSP settings.
 
 [RAM cookie and Cortex-M handoff](#architecture__boot-app-handoff).
 
@@ -894,7 +895,7 @@ Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at
 # Flash, Metadata and A3V1 reference
 
 - [Flash and RAM layout](#reference__ra6m3-memory-map)
-- [Metadata and offset decoding](#reference__ra6m3-metadata)
+- [Metadata and offset decode](#reference__ra6m3-metadata)
 - [References](#reference__reference-sources)
 
 <a id="reference__ra6m3-memory-map"></a>
@@ -903,34 +904,34 @@ Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at
 
 | Region | Address / size |
 | --- | --- |
-| Code Flash | `0x00000000–0x001FFFFF`, 2 MiB |
-| Boot | `0x00000000–0x0000FFFF`, 64 KiB |
-| App | `0x00010000–0x001F7FFF`, 1,998,848 bytes / 1952 KiB |
+| Code Flash | `0x00000000–0x001FFFFF`，2 MiB |
+| Boot | `0x00000000–0x0000FFFF`，64 KiB |
+| App | `0x00010000–0x001F7FFF`，1,998,848 bytes／1952 KiB |
 | Reserved tail | `0x001F8000–0x001FFFFF`, 32 KiB, excluded from ISP erase/program |
-| RAM | `0x1FFE0000–0x2007FFFF`, 640 KiB |
-| RAM handoff | `0x2007FFE0–0x2007FFFF`, 32 bytes |
-| App erase / program | 32 KiB / 128 bytes |
+| RAM | `0x1FFE0000–0x2007FFFF`，640 KiB |
+| RAM handoff | `0x2007FFE0–0x2007FFFF`，32 bytes |
+| App erase／program | 32 KiB／128 bytes |
 
 Minimum update BIN length is `0x608`. Whole-image CRC32 occupies the final four bytes.
 
 <a id="reference__ra6m3-metadata"></a>
 
-## Metadata and offset decoding
+## Metadata and offset decode
 
-| App BIN offset | Content |
+| App BIN offset | Contents |
 | --- | --- |
 | `+0x000` | SP / Thumb reset entry, matching the first two full vectors |
-| `+0x100..0x1FF` | Metadata format 6, 128-byte core + 128 reserved FF bytes |
+| `+0x100..0x1FF` | Metadata format 6，128-byte core＋128-byte reserved FF |
 | `+0x200..0x21F` | A3V1 descriptor, eight LE32 words |
-| `+0x400..0x5BF` | 112 vectors, 512-byte alignment |
+| `+0x400..0x5BF` | 112 vectors，512-byte alignment |
 | `+0x600` | Start of executable code |
 
 Flash address = `0x10000 + BIN offset`. Metadata-relative offsets start at `0x10100`.
 
-- Target ID: `0xA603`. IRQ ABI: `0x31563341` (A3V1).
-- Descriptor: `A3V1, 0x400, 112, 0x600, 0x1FFE0000, 0x2007FFE0, 0, 0`.
-- [Shared byte-level Metadata and UPD1](../slide_boot_loader_for_RL78/reference.html?lang=en#guide-reference-5) owns field definitions.
-- [CRC types and coverage](../slide_boot_loader_for_RL78/reference.html?lang=en#guide-reference-3) owns the shared definitions.
+- Target ID：`0xA603`。IRQ ABI：`0x31563341`（A3V1）。
+- descriptor：`A3V1, 0x400, 112, 0x600, 0x1FFE0000, 0x2007FFE0, 0, 0`。
+- [Shared byte-level Metadata and UPD1](../slide_boot_loader_for_RL78/reference.html#guide-reference-5) owns field definitions.
+- [CRC types and coverage](../slide_boot_loader_for_RL78/reference.html#guide-reference-3) owns the shared definitions.
 
 <a id="reference__reference-sources"></a>
 
@@ -954,7 +955,7 @@ Flash address = `0x10000 + BIN offset`. Metadata-relative offsets start at `0x10
 
 <a id="experiments__article_top"></a>
 
-# Experiments by interface
+# Experiment data by interface
 
 - [Evidence and confirmation scope](#experiments__experiment-scope)
 - [Measurement conditions and sources](#experiments__measurement-method)
@@ -966,7 +967,7 @@ Flash address = `0x10000 + BIN offset`. Metadata-relative offsets start at `0x10
 
 <a id="experiments__experiment-scope"></a>
 
-## Evidence and confirmation scope
+## Experiment data and confirmed scope
 
 EVM: **EK-RA6M3 v1 / R7FA6M3AH3CFC**.
 
@@ -985,17 +986,17 @@ An em dash means unavailable data, rather than 0 ms, a failed update or an unimp
 ## Measurement conditions and sources
 
 - Every interface uses the same fields: App BIN, Bytes, CRC32, write, App confirmation, total, measurement summary and source report.
-- Timings use ms and the report definitions used by [RL78](../slide_boot_loader_for_RL78/experiments.html?lang=en) and [RH850](../slide_boot_loader_for_RH850/experiments.html?lang=en).
+- Timings use ms and the report definitions used by [RL78](../slide_boot_loader_for_RL78/experiments.html) and [RH850](../slide_boot_loader_for_RH850/experiments.html).
 - Each record identifies EVM/MCU, Tool/firmware versions, Host/Device settings, image and report provenance.
-- Separate default and sized BINs, and separate Transfer from physical Flash updates.
-- Preserve COMPLETE/WARNING/FAIL/CANCELED and counter semantics from the report.
-- Without board evidence, baud, image size and model timing are not measurement values.
+- List default BIN and sized test BIN separately. List Transfer and physical Flash updates separately.
+- Preserve COMPLETE/WARNING/FAIL/CANCELED and counters semantics from the report.
+- Without board evidence, baud, BIN size and model timing do not establish measured values.
 
 <a id="experiments__ra6m3-i2c-update-measurements"></a>
 
 ## I2C ISP board measurements
 
-| App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
+| App BIN | Bytes | CRC32 | Programming (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | No board record | — | — | — | — | — | No summary | No source report |
 
@@ -1005,25 +1006,25 @@ An em dash means unavailable data, rather than 0 ms, a failed update or an unimp
 
 ## UART ISP board measurements
 
-| App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
+| App BIN | Bytes | CRC32 | Programming (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Formal App | 21,508 | 0x63DEEB13 | 32,247 | 1,897 | 35,240 | [Summary](data/ra6m3_uart_21508b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_21508b.json) |
-| 64 KiB | 65,536 | 0x27EE7C6D | 98,229 | 1,929 | 101,315 | [Summary](data/ra6m3_uart_65536b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_65536b.json) |
-| 128 KiB | 131,072 | 0xB56C86BF | 196,474 | 2,425 | 200,091 | [Summary](data/ra6m3_uart_131072b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_131072b.json) |
-| 256 KiB | 262,144 | 0xC1B93D70 | 392,838 | 3,498 | 397,576 | [Summary](data/ra6m3_uart_262144b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_262144b.json) |
-| 512 KiB | 524,288 | 0xDF9C25FC | 785,917 | 5,547 | 792,899 | [Summary](data/ra6m3_uart_524288b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_524288b.json) |
-| 1024 KiB | 1,048,576 | 0x4B84C660 | 1,572,192 | 6,892 | 1,580,821 | [Summary](data/ra6m3_uart_1048576b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_1048576b.json) |
-| 1952 KiB | 1,998,848 | 0xFC4E4E56 | 2,999,119 | 6,925 | 3,008,372 | [Summary](data/ra6m3_uart_1998848b.html?lang=en)<br>PASS | [JSON](data/ra6m3_uart_1998848b.json) |
+| Production App | 21,508 | 0x63DEEB13 | 32,247 | 1,897 | 35,240 | [Summary](data/ra6m3_uart_21508b.html)<br>PASS | [JSON](data/ra6m3_uart_21508b.json) |
+| 64 KiB | 65,536 | 0x27EE7C6D | 98,229 | 1,929 | 101,315 | [Summary](data/ra6m3_uart_65536b.html)<br>PASS | [JSON](data/ra6m3_uart_65536b.json) |
+| 128 KiB | 131,072 | 0xB56C86BF | 196,474 | 2,425 | 200,091 | [Summary](data/ra6m3_uart_131072b.html)<br>PASS | [JSON](data/ra6m3_uart_131072b.json) |
+| 256 KiB | 262,144 | 0xC1B93D70 | 392,838 | 3,498 | 397,576 | [Summary](data/ra6m3_uart_262144b.html)<br>PASS | [JSON](data/ra6m3_uart_262144b.json) |
+| 512 KiB | 524,288 | 0xDF9C25FC | 785,917 | 5,547 | 792,899 | [Summary](data/ra6m3_uart_524288b.html)<br>PASS | [JSON](data/ra6m3_uart_524288b.json) |
+| 1024 KiB | 1,048,576 | 0x4B84C660 | 1,572,192 | 6,892 | 1,580,821 | [Summary](data/ra6m3_uart_1048576b.html)<br>PASS | [JSON](data/ra6m3_uart_1048576b.json) |
+| 1952 KiB | 1,998,848 | 0xFC4E4E56 | 2,999,119 | 6,925 | 3,008,372 | [Summary](data/ra6m3_uart_1998848b.html)<br>PASS | [JSON](data/ra6m3_uart_1998848b.json) |
 
 [Projects and wiring](#uart-device__upgrade-ra6m3-uart).
 
 - Conditions: EK-RA6M3 v1, UART ISP, 115200 / 8-N-1.
-- Every record confirms END CRC, APP_READY and all 256 installed metadata bytes.
-- Every size in this table is PASS, with zero Bridge UART RX errors and drops.
+- Every record confirms END CRC, APP_READY and complete 256-byte installed metadata.
+- Every size in this table is PASS, with zero Bridge UART RX errors/drops and a value of 0 for both counters.
 - Host counter assessment is UNAVAILABLE and does not establish a clean bus.
 - Diagnostic LOG_DROP and binary UART RX drops have separate meanings.
 
-Previous measurement (separate from the table above): 1952 KiB / PASS_WITH_WARNINGS / Bridge RX errors +26. [JSON](data/ra6m3_uart_1998848b_previous_warning_9a4b6a33.json) / [HTML](data/ra6m3_uart_1998848b_previous_warning_9a4b6a33.html?lang=en)
+Previous measurement (separate from the table above): 1952 KiB / PASS_WITH_WARNINGS / Bridge RX errors +26. [JSON](data/ra6m3_uart_1998848b_previous_warning_9a4b6a33.json) / [HTML](data/ra6m3_uart_1998848b_previous_warning_9a4b6a33.html)
 
 <a id="experiments__ra6m3-uart-transfer-measurements"></a>
 
@@ -1039,21 +1040,21 @@ Previous measurement (separate from the table above): 1952 KiB / PASS_WITH_WARNI
 
 Current measurement configuration: `RA6M3_BOOT_LOG_ENABLE=0`.
 
-| App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
+| App BIN | Bytes | CRC32 | Programming (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Formal App | 22,532 | 0x457A8D3C | 35,800 | 3,217 | 42,509 | [Summary](data/ra6m3_xmodem_22532b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_22532b_log_off.json) |
-| 64 KiB | 65,536 | 0xAFB8AF5F | 53,938 | 1,959 | 58,048 | [Summary](data/ra6m3_xmodem_65536b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_65536b_log_off.json) |
-| 128 KiB | 131,072 | 0xEB105964 | 104,673 | 2,472 | 109,344 | [Summary](data/ra6m3_xmodem_131072b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_131072b_log_off.json) |
-| 256 KiB | 262,144 | 0x877B49A2 | 210,503 | 3,496 | 216,262 | [Summary](data/ra6m3_xmodem_262144b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_262144b_log_off.json) |
-| 512 KiB | 524,288 | 0xE3B1B79D | 416,448 | 5,543 | 424,415 | [Summary](data/ra6m3_xmodem_524288b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_524288b_log_off.json) |
-| 1024 KiB | 1,048,576 | 0x9793C633 | 836,341 | 6,904 | 845,956 | [Summary](data/ra6m3_xmodem_1048576b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_1048576b_log_off.json) |
-| 1952 KiB | 1,998,848 | 0x83503740 | 1,581,809 | 6,936 | 1,592,083 | [Summary](data/ra6m3_xmodem_1998848b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b_log_off.json) |
+| Production App | 22,532 | 0x457A8D3C | 35,800 | 3,217 | 42,509 | [Summary](data/ra6m3_xmodem_22532b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_22532b_log_off.json) |
+| 64 KiB | 65,536 | 0xAFB8AF5F | 53,938 | 1,959 | 58,048 | [Summary](data/ra6m3_xmodem_65536b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_65536b_log_off.json) |
+| 128 KiB | 131,072 | 0xEB105964 | 104,673 | 2,472 | 109,344 | [Summary](data/ra6m3_xmodem_131072b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_131072b_log_off.json) |
+| 256 KiB | 262,144 | 0x877B49A2 | 210,503 | 3,496 | 216,262 | [Summary](data/ra6m3_xmodem_262144b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_262144b_log_off.json) |
+| 512 KiB | 524,288 | 0xE3B1B79D | 416,448 | 5,543 | 424,415 | [Summary](data/ra6m3_xmodem_524288b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_524288b_log_off.json) |
+| 1024 KiB | 1,048,576 | 0x9793C633 | 836,341 | 6,904 | 845,956 | [Summary](data/ra6m3_xmodem_1048576b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_1048576b_log_off.json) |
+| 1952 KiB | 1,998,848 | 0x83503740 | 1,581,809 | 6,936 | 1,592,083 | [Summary](data/ra6m3_xmodem_1998848b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b_log_off.json) |
 
 [Projects and wiring](#xmodem-device__upgrade-ra6m3-xmodem).
 
 - Conditions: EK-RA6M3 v1, XMODEM-CRC128, 115200 / 8-N-1.
-- Every record confirms END CRC, APP_READY and all 256 installed metadata bytes.
-- Every size in this table is PASS, with zero Bridge UART RX errors and drops.
+- Every record confirms END CRC, APP_READY and complete 256-byte installed metadata.
+- Every size in this table is PASS, with zero Bridge UART RX errors/drops and a value of 0 for both counters.
 - Host counter assessment is UNAVAILABLE and does not establish a clean bus.
 - Diagnostic LOG_DROP and binary UART RX drops have separate meanings.
 - This table uses `RA6M3_BOOT_LOG_ENABLE=0`, with Boot startup, START, page and error text disabled.
@@ -1062,27 +1063,27 @@ Current measurement configuration: `RA6M3_BOOT_LOG_ENABLE=0`.
 
 ### Independent measurements with per-page Boot Log enabled
 
-| App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
+| App BIN | Bytes | CRC32 | Programming (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 64 KiB | 65,536 | 0xAFB8AF5F | 57,463 | 1,928 | 61,496 | [Summary](data/ra6m3_xmodem_65536b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_65536b.json) |
-| 128 KiB | 131,072 | 0xEB105964 | 115,023 | 2,473 | 119,698 | [Summary](data/ra6m3_xmodem_131072b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_131072b.json) |
-| 256 KiB | 262,144 | 0x877B49A2 | 230,212 | 3,450 | 235,928 | [Summary](data/ra6m3_xmodem_262144b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_262144b.json) |
-| 512 KiB | 524,288 | 0xE3B1B79D | 460,513 | 5,435 | 468,374 | [Summary](data/ra6m3_xmodem_524288b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_524288b.json) |
-| 1024 KiB | 1,048,576 | 0x9793C633 | 922,089 | 6,908 | 931,758 | [Summary](data/ra6m3_xmodem_1048576b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_1048576b.json) |
-| 1952 KiB | 1,998,848 | 0x83503740 | 1,756,865 | 6,940 | 1,767,140 | [Summary](data/ra6m3_xmodem_1998848b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b.json) |
+| 64 KiB | 65,536 | 0xAFB8AF5F | 57,463 | 1,928 | 61,496 | [Summary](data/ra6m3_xmodem_65536b.html)<br>PASS | [JSON](data/ra6m3_xmodem_65536b.json) |
+| 128 KiB | 131,072 | 0xEB105964 | 115,023 | 2,473 | 119,698 | [Summary](data/ra6m3_xmodem_131072b.html)<br>PASS | [JSON](data/ra6m3_xmodem_131072b.json) |
+| 256 KiB | 262,144 | 0x877B49A2 | 230,212 | 3,450 | 235,928 | [Summary](data/ra6m3_xmodem_262144b.html)<br>PASS | [JSON](data/ra6m3_xmodem_262144b.json) |
+| 512 KiB | 524,288 | 0xE3B1B79D | 460,513 | 5,435 | 468,374 | [Summary](data/ra6m3_xmodem_524288b.html)<br>PASS | [JSON](data/ra6m3_xmodem_524288b.json) |
+| 1024 KiB | 1,048,576 | 0x9793C633 | 922,089 | 6,908 | 931,758 | [Summary](data/ra6m3_xmodem_1048576b.html)<br>PASS | [JSON](data/ra6m3_xmodem_1048576b.json) |
+| 1952 KiB | 1,998,848 | 0x83503740 | 1,756,865 | 6,940 | 1,767,140 | [Summary](data/ra6m3_xmodem_1998848b.html)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b.json) |
 
 - These timings include per-page text output and remain separate from current Boot-Log-off measurements.
 
 ### Other confirmed updates (Boot Log setting not independently observed)
 
-| App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
+| App BIN | Bytes | CRC32 | Programming (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1952 KiB | 1,998,848 | 0x83503740 | 3,226,331 | 6,956 | 3,238,491 | [Summary](data/ra6m3_xmodem_1998848b_additional_05bae1ee.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b_additional_05bae1ee.json) |
+| 1952 KiB | 1,998,848 | 0x83503740 | 3,226,331 | 6,956 | 3,238,491 | [Summary](data/ra6m3_xmodem_1998848b_additional_05bae1ee.html)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b_additional_05bae1ee.json) |
 
 - 1952 KiB / 3,238,491 ms / Tool `link_retries=1`.
 - `link_retries` is not a Device XMODEM retransmission count and does not establish the cause of timing differences.
 
-Earlier formal App measurement: 22,532 bytes, 21,470 ms, PASS. It used the earlier Boot without per-page Log and is separate from the current table. [JSON](data/ra6m3_xmodem_22532b_previous_default_3e851280.json) / [HTML](data/ra6m3_xmodem_22532b_previous_default_3e851280.html?lang=en)
+Earlier formal App measurement: 22,532 bytes, 21,470 ms, PASS. It used the earlier Boot without per-page Log and is separate from the current table. [JSON](data/ra6m3_xmodem_22532b_previous_default_3e851280.json) / [HTML](data/ra6m3_xmodem_22532b_previous_default_3e851280.html)
 
 <a id="experiments__ra6m3-xmodem-transfer-measurements"></a>
 
@@ -1104,7 +1105,7 @@ Earlier formal App measurement: 22,532 bytes, 21,470 ms, PASS. It used the earli
 
 <a id="tool-guides__article_top"></a>
 
-# Tool operation and transfer-test entries
+# Tool operation and communication-test entries
 
 - [Canonical Tool operation](#tool-guides__tool-links)
 
@@ -1112,15 +1113,15 @@ Earlier formal App measurement: 22,532 bytes, 21,470 ms, PASS. It used the earli
 
 ## Canonical Tool operation
 
-The [Simple Renesas ISP Tool guide](../slide_simple_renesas_isp_tool/) owns Tool operation. RA6M3 requires A3V1 image support; PC to MCU Host Bridge retains Host Link v2.
+The [Simple Renesas ISP Tool guide](../slide_simple_renesas_isp_tool/) owns Tool operation. RA6M3 uses Tool support for A3V1 images. PC to MCU Host Bridge still uses Host Link v2.
 
-| Task | Direct entry |
+| Operation goal | Direct entry |
 | --- | --- |
-| Connect, probe Host and update | [Shared operation](../slide_simple_renesas_isp_tool/operation.html?lang=en) |
-| I2C ISP / Custom Transfer | [I2C operation](../slide_simple_renesas_isp_tool/i2c.html?lang=en) |
-| UART ISP / Custom Transfer | [UART operation](../slide_simple_renesas_isp_tool/uart.html?lang=en) |
-| XMODEM-CRC / Xmodem Transfer | [Xmodem operation](../slide_simple_renesas_isp_tool/xmodem.html?lang=en) |
-| Completion, cancellation, unknown result and reports | [Result interpretation](../slide_simple_renesas_isp_tool/status-and-reports.html?lang=en) |
+| Connect, probe Host and update | [Shared operation](../slide_simple_renesas_isp_tool/operation.html) |
+| I2C ISP／Custom Transfer | [I2C operation](../slide_simple_renesas_isp_tool/i2c.html) |
+| UART ISP／Custom Transfer | [UART operation](../slide_simple_renesas_isp_tool/uart.html) |
+| XMODEM-CRC／Xmodem Transfer | [Xmodem operation](../slide_simple_renesas_isp_tool/xmodem.html) |
+| Completion, cancellation, unknown result and reports | [Result interpretation](../slide_simple_renesas_isp_tool/status-and-reports.html) |
 | EVM wiring | [EK-RA6M3 connectors](#serial-device__ra6m3-evm-wiring) |
 
 For an installed App, send ENTER once and confirm live Boot. App confirmation requires successful END CRC, APP_READY and all 256 matching installed metadata bytes. Preserve reports for an unknown result, then reconcile through read-only information.
@@ -1128,3 +1129,8 @@ For an installed App, send ENTER once and confirm live Boot. App confirmation re
 ---
 
 [RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+---
+
+[RA6 Bootloader](index.html)

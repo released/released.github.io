@@ -1,4 +1,4 @@
-[RA6 Bootloader](index.html?lang=en) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+[RA6 Bootloader](index.html) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
 
 <a id="article_top"></a>
 
@@ -16,16 +16,16 @@
 - `isp_project_config.h` and FSP settings define the data interface and must match the paired Boot.
 - The IDE build hook `package_image.ps1` produces Metadata, whole-image CRC and update BIN from the actual ELF.
 - App HEX/BIN contain only the App region. App-only builds preserve the paired Boot.
-- [Byte-level fields and address conversion](reference.html?lang=en#ra6m3-metadata).
+- [Fields by byte and address conversion](reference.html#ra6m3-metadata).
 
 <a id="app-vectors"></a>
 
 ## Adding IRQs and validating vectors
 
-1. Configure the App peripheral and IRQ callback in `configuration.xml`.
+1. Configure the App FSP peripheral and IRQ callback in `configuration.xml`.
 2. After Generate Project Content, inspect `ra_gen/vector_data.*` and `hal_data.*`.
 3. Preserve the 112-entry A3V1 table and 512-byte alignment.
-4. Build and inspect the entry prefix, descriptor and every vector.
+4. Build and inspect the entry prefix, descriptor and all vectors.
 
 A present handler must be a Thumb address in App code, outside Metadata, RAM, FF gaps and the CRC trailer. Unused ICU entries are zero. Boot uses its own RAM IRQ closure during Code Flash PE.
 
@@ -44,11 +44,11 @@ INFO and metadata readback report the installed image. ENTER resets only after a
 - `src/hal/device/ra6m3_handoff.c` owns the cookie, reset and App handoff.
 - Reserved RAM is `0x2007FFE0..0x2007FFFF`, excluded from stack/data allocation.
 - ENTER does not erase or program App Flash. UART Log z/Z and x/X request a normal reset, separately from the ENTER stay request.
-- The Tool enables updates only after confirming the same target is in Boot. See the [shared operation flow](../slide_simple_renesas_isp_tool/serial-isp.html?lang=en#serial-app-update) for read-only reconciliation of an unconfirmed reply.
+- The Tool enables updates only after confirming the same target is in Boot. See the [shared operation flow](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) for read-only reconciliation of an unconfirmed reply.
 
 App also retains PING, ECHO and counters. Xmodem App diagnostic streams use a RAM sink without Flash writes. The diagram focuses on the INFO and ENTER handoff paths.
 
-See the [shared protocol owner](protocols.html?lang=en) for complete commands and Status.
+See the [shared protocol owner](protocols.html) for complete commands and Status.
 
 
 <div class="flow-start"></div>
@@ -72,4 +72,4 @@ A[Boot-supplied marker and App reset entry] --> B[Check marker and installed ima
 
 ---
 
-[RA6 Bootloader](index.html?lang=en) · [Chapters](index.html?lang=en#reader-tasks)
+[RA6 Bootloader](index.html) · [Chapters](index.html#reader-tasks)

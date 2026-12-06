@@ -42,6 +42,10 @@ node scripts/deploy_web_contracts.mjs
 Tool／Bootloader 部分章節由對應 Tool repository 的文件同步產生。原稿與同步入口仍由該專案管理，網站上的同步產物集中在此 repository。
 
 - 這些主題有變動時，發布檢查會比對 canonical 文件；不會自動同步或略過失敗。
+- RL78、RH850、RA6 共用 Tool 的 `scripts/sync_bootloader_guides.mjs`，以 Markdown 與 JavaScript 維護章節、雙語和頁面投影。
+- 檢查範圍包含遠端版本到待推送版本的差異，以及工作區修改。
+  已提交且工作區乾淨的候選版本，仍須通過受影響主題的來源檢查。
+- RA6 與其他 MCU 一樣，需要來源 checkout 供唯讀比對。
 - Tool checkout 位置由 `WEB_PUBLISH_REFERENCE_ROOT` 或忽略的 `github_push.local.psd1` 中 `ReferenceRoot` 提供。
 - 其他主題的更新不要求無關的 Tool checkout。
 - 個人設定、工程紀錄與測試產物不屬於公開網站內容。

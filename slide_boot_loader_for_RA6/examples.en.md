@@ -1,4 +1,4 @@
-[RA6 Bootloader](index.html?lang=en) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+[RA6 Bootloader](index.html) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
 
 <a id="article_top"></a>
 
@@ -16,17 +16,17 @@ EVM: **EK-RA6M3 v1 / R7FA6M3AH3CFC**.
 
 | Interface | Configuration and mechanism | Wiring | Board evidence |
 | --- | --- | --- | --- |
-| I2C | [IIC2](i2c-device.html?lang=en#upgrade-ra6m3-i2c) | [Connectors](serial-device.html?lang=en#ra6m3-evm-wiring) | [I2C](experiments.html?lang=en#ra6m3-i2c-update-measurements) |
-| UART | [SCI8](uart-device.html?lang=en#upgrade-ra6m3-uart) | [Connectors](serial-device.html?lang=en#ra6m3-evm-wiring) | [UART](experiments.html?lang=en#ra6m3-uart-update-measurements) |
-| Xmodem | [CRC128](xmodem-device.html?lang=en#upgrade-ra6m3-xmodem) | [Connectors](serial-device.html?lang=en#ra6m3-evm-wiring) | [Xmodem](experiments.html?lang=en#ra6m3-xmodem-update-measurements) |
+| I2C | [IIC2](i2c-device.html#upgrade-ra6m3-i2c) | [Connectors](serial-device.html#ra6m3-evm-wiring) | [I2C](experiments.html#ra6m3-i2c-update-measurements) |
+| UART | [SCI8](uart-device.html#upgrade-ra6m3-uart) | [Connectors](serial-device.html#ra6m3-evm-wiring) | [UART](experiments.html#ra6m3-uart-update-measurements) |
+| Xmodem | [CRC128](xmodem-device.html#upgrade-ra6m3-xmodem) | [Connectors](serial-device.html#ra6m3-evm-wiring) | [Xmodem](experiments.html#ra6m3-xmodem-update-measurements) |
 
 Project names identify roles and pairs.
 
-The [GitHub sample catalog](../slide_simple_renesas_isp_tool/downloads.html?lang=en#sample-repositories-ra6) lists the available Transfer, Boot and App projects.
+The [GitHub sample catalog](../slide_simple_renesas_isp_tool/downloads.html#sample-repositories-ra6) lists the available Transfer, Boot and App projects.
 
 <a id="example-roles"></a>
 
-## Transfer, Boot and App
+## Transfer, Boot, and App
 
 | Role | Installation / input | Responsibility |
 | --- | --- | --- |
@@ -42,22 +42,22 @@ UART_printf is the Log/timer/LED starting point. Each ISP project owns its sourc
 
 ### I2C
 
-- Transfer: `Sample_Project_RA6M3_I2C_Slave_Transfer`
-- Boot: `Sample_Project_RA6M3_ISP_Boot_loader_I2C`
-- App: `Sample_Project_RA6M3_ISP_Boot_loader_I2C_app`
+- Transfer：`Sample_Project_RA6M3_I2C_Slave_Transfer`
+- Boot：`Sample_Project_RA6M3_ISP_Boot_loader_I2C`
+- App：`Sample_Project_RA6M3_ISP_Boot_loader_I2C_app`
 
 ### UART
 
-- Transfer: `Sample_Project_RA6M3_UART_Transfer`
-- Boot: `Sample_Project_RA6M3_ISP_Boot_loader_UART`
-- App: `Sample_Project_RA6M3_ISP_Boot_loader_UART_app`
+- Transfer：`Sample_Project_RA6M3_UART_Transfer`
+- Boot：`Sample_Project_RA6M3_ISP_Boot_loader_UART`
+- App：`Sample_Project_RA6M3_ISP_Boot_loader_UART_app`
 
 ### Xmodem
 
-- Transfer: `Sample_Project_RA6M3_Xmodem_Transfer`
-- Boot: `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem`
-- App: `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app`
+- Transfer：`Sample_Project_RA6M3_Xmodem_Transfer`
+- Boot：`Sample_Project_RA6M3_ISP_Boot_loader_Xmodem`
+- App：`Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app`
 
 ---
 
-[RA6 Bootloader](index.html?lang=en) · [Chapters](index.html?lang=en#reader-tasks)
+[RA6 Bootloader](index.html) · [Chapters](index.html#reader-tasks)

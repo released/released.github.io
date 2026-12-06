@@ -1,4 +1,4 @@
-[RA6 Bootloader](index.html?lang=en) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+[RA6 Bootloader](index.html) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
 
 <a id="article_top"></a>
 
@@ -13,20 +13,20 @@
 
 <a id="boot-architecture"></a>
 
-## Boot, App and Host responsibilities
+## Boot, App, and Host responsibilities
 
-The RL78 guide owns the [shared responsibilities and lifecycle](../slide_boot_loader_for_RL78/architecture.html?lang=en#boot-architecture). PC Tool, MCU Host Bridge, Device Boot and App retain the same layers.
+The RL78 guide owns the [shared responsibilities and lifecycle](../slide_boot_loader_for_RL78/architecture.html#boot-architecture). PC Tool, MCU Host Bridge, Device Boot and App retain the same layers.
 
 - Boot validates images and owns the protected update entry and Flash backend.
 - App serves INFO and metadata readback, then uses ENTER to return to Boot.
 - Transfer is a standalone programmer image with no Flash erase/program callbacks.
-- RA6M3 uses Cortex-M VTOR, MSP and a Thumb entry. See the [A3V1 reference](reference.html?lang=en).
+- RA6M3 uses Cortex-M VTOR, MSP and a Thumb entry. See the [A3V1 reference](reference.html).
 
 <a id="boot-app-handoff"></a>
 
-## Startup, update and handoff
+## Startup, update, and handoff
 
-The handoff area is `0x2007FFE0–0x2007FFFF`, excluded from stack/data allocation.
+The RAM handoff area is `0x2007FFE0–0x2007FFFF`, excluded from stack/data allocation.
 
 - ENTER cookies validate signature, inverse words and software-reset source, and are consumed once.
 - Cold or external reset does not trust a stale RAM request.
@@ -68,13 +68,13 @@ PRE[Boot Flash copies executable RAM without libc] --> A[FSP SystemInit and hard
 
 ## Platform differences
 
-| Topic | RL78 / RH850 reference | RA6M3 |
+| Item | RL78 / RH850 reference | RA6M3 |
 | --- | --- | --- |
-| Packets | [Shared format owner](protocols.html?lang=en) | Same commands and CRC contracts |
-| Flash driver | Device-specific FSL / RFD / RFSP / FCL | FSP Flash HP<br>128-byte program / 32-KiB App erase |
-| IRQ | RL78 dispatcher / RH850 R8V1 | A3V1, 112 vectors, VTOR/MSP |
+| Packets | [Shared format owner](protocols.html) | Same commands and CRC contracts |
+| Flash driver | Device-specific FSL / RFD / RFSP / FCL | FSP Flash HP<br>128-byte program／32-KiB App erase |
+| IRQ | RL78 dispatcher／RH850 R8V1 | A3V1、112 vectors、VTOR／MSP |
 | App boundary | Platform-specific | 64-KiB Boot<br>Final 32 KiB reserved |
-| IDE and peripherals | CS+ / family-specific peripherals | e² studio / FSP<br>SCI8 data, SCI7 Log, IIC2 |
+| IDE and peripherals | CS+ / family-specific peripherals | e² studio／FSP<br>SCI8 data、SCI7 Log、IIC2 |
 
 <a id="ra6m3-update-flow"></a>
 
@@ -109,15 +109,15 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 
 ## Xmodem Boot FACI commands and Log
 
-- Code Flash programming uses 128-byte units.
+- Code Flash program units contain 128 bytes.
 - `RA6M3_BOOT_LOG_ENABLE` in `src/isp_project_config.h` defaults to `0`, disabling Boot startup, START, page and error text. Set it to `1` and rebuild the same e² studio project to enable diagnostics.
-- Maskable interrupts are saved and masked while issuing `E8 → word count → 64 halfwords → D0`.
+- Save and mask maskable interrupts while issuing `E8`, the word count, 64 halfword values and `D0`.
 - The original interrupt state is restored after D0 and the barrier, before waiting for FRDY. Erase and full program-completion waits retain existing IRQ service.
-- The busy chain, IRQ/callback/configuration closure and first-fault snapshot reside in RAM. When Log is enabled, SCI7 text is emitted after leaving PE mode.
+- The Busy chain, IRQ/callback/configuration closure and first-fault snapshot reside in RAM. With Log enabled, SCI7 text is emitted after leaving PE mode.
 - With Log enabled, startup includes `faci=atomic1` and each successful page logs its address, duration and Device UART counters before the corresponding Xmodem block ACK.
 - `FLASH_CMD`/`FLASH_CURSOR` retain the first observed stage, FCMDR, FSADDR and driver cursors. Stage 255 means no earlier command stage was observed.
 - Log failure does not retry Flash or change the update result. Boot has no terminal reset command handler.
-- [Update timings and source reports](experiments.html?lang=en#ra6m3-xmodem-update-measurements) separate Boot-Log-off measurements from runs with per-page Log enabled.
+- [Update timings and source reports](experiments.html#ra6m3-xmodem-update-measurements) separate Boot-Log-off measurements from runs with per-page Log enabled.
 
 <a id="model-boot-flows"></a>
 
@@ -141,7 +141,7 @@ Source entry: each project's `custom_func.c` (`src/custom_func.c` on RA6M3), sta
 - Figures come from each project's DefaultBuild linker map or Debug ELF load sections.
 - Address span includes gaps and alignment from Boot start to its final used address.
 - Contiguous tail is reserved space minus address span.
-- Flash initializers for RAM execution are included. BSS and monitor/option regions outside Boot are excluded.
+- Flash initializers for RAM execution are included. BSS and monitor / option regions outside Boot are excluded.
 - HEX text length and partition-filling bytes do not represent code usage.
 - Compiler and build options can change these figures. Existing project budget guards still apply.
 
@@ -155,4 +155,4 @@ Unit: bytes. [Build-source identities](data/boot_flash_usage.json).
 
 ---
 
-[RA6 Bootloader](index.html?lang=en) · [Chapters](index.html?lang=en#reader-tasks)
+[RA6 Bootloader](index.html) · [Chapters](index.html#reader-tasks)

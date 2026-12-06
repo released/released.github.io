@@ -1,4 +1,4 @@
-[RA6 Bootloader](index.html?lang=en) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+[RA6 Bootloader](index.html) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
 
 <a id="article_top"></a>
 
@@ -11,23 +11,23 @@
 
 <a id="ra6m3-evm-wiring"></a>
 
-## EK-RA6M3 wiring
+## EK-RA6M3 wiring quick reference
 
 EVM: **EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**. Data connects to the MCU Host Bridge; SCI7 Log uses a separate USB-UART.
 
 | Purpose | MCU signal | EVM connector |
 | --- | --- | --- |
-| UART / Xmodem TX | SCI8 / P105 | PMOD2 J25-2 |
-| UART / Xmodem RX | SCI8 / P104 | PMOD2 J25-3 |
-| I2C SCL | IIC2 / P512 | J24-10 |
-| I2C SDA | IIC2 / P511 | J24-9 |
-| Log TX | SCI7 / P613 | J23-2 |
-| Log RX | SCI7 / P614 | J23-1 |
+| UART／Xmodem TX | SCI8／P105 | PMOD2 J25-2 |
+| UART／Xmodem RX | SCI8／P104 | PMOD2 J25-3 |
+| I2C SCL | IIC2／P512 | J24-10 |
+| I2C SDA | IIC2／P511 | J24-9 |
+| Log TX | SCI7／P613 | J23-2 |
+| Log RX | SCI7／P614 | J23-1 |
 | Common ground | GND | For example J25-5 / J25-11 |
-| LED1 | P403, active-high | Blue LED, E27 connected |
+| LED1 | P403，active-high | Blue LED, E27 connected |
 
 - Cross UART TX to peer RX, and RX to peer TX.
-- Use compatible 3.3 V signals and a common ground.
+- Use compatible 3.3 V I/O signals and a common ground.
 - R11/R41 provide 1.5 kΩ I2C pull-ups to 3.3 V. Account for pull-ups on other modules.
 - Avoid competing outputs on shared PMOD, mikroBUS and shield signals.
 - Device UART0 Log in the Tool guide maps to SCI7 here. SCI8 is not a Bridge port number.
@@ -36,7 +36,7 @@ Source: [EK-RA6M3 v1 manual](https://www.renesas.com/en/document/mat/ek-ra6m3-v1
 
 <a id="ra6m3-debug-boot"></a>
 
-## J-Link, J15 and J16
+## J-Link, J15, and J16
 
 - J10 DEBUG USB provides the onboard SEGGER J-Link. Select SWD for download/debug.
 - Use J8 pins 1–2, J9 open, and all four J29 pairs fitted.
@@ -48,15 +48,15 @@ Source: [EK-RA6M3 v1 manual](https://www.renesas.com/en/document/mat/ek-ra6m3-v1
 
 <a id="guide-serial-device-1"></a>
 
-## Configuration and sources
+## Configuration and data sources
 
-| Editable input | Responsibility |
+| Editable input | Purpose |
 | --- | --- |
-| `configuration.xml` | FSP Stacks / Pins / Clocks |
-| `src/isp_project_config.h` | Bus rate, I2C address, Log enable |
-| `src/app_image_config.h` | App version, build, version policy |
-| `src/custom_func.c/.h` | hardware_init / loop, timer flags, LED / Log |
-| `src/hal/` | ISP, bus, image and Flash adapters |
+| `configuration.xml` | FSP Stack／Pins／Clock |
+| `src/isp_project_config.h` | bus rate、I2C address、Log enable |
+| `src/app_image_config.h` | App version、build、version policy |
+| `src/custom_func.c/.h` | hardware_init／loop、timer flags、LED／Log |
+| `src/hal/` | ISP、bus、image、Flash adapters |
 
 Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at 60 MHz. GPT0 counts every 1 ms and raises flags; foreground services LED/Log.
 
@@ -78,4 +78,4 @@ Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at
 
 ---
 
-[RA6 Bootloader](index.html?lang=en) · [Chapters](index.html?lang=en#reader-tasks)
+[RA6 Bootloader](index.html) · [Chapters](index.html#reader-tasks)

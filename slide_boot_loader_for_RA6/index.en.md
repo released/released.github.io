@@ -1,4 +1,4 @@
-[RA6 Bootloader](index.html?lang=en) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+[RA6 Bootloader](index.html) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
 
 <a id="article_top"></a>
 
@@ -18,8 +18,8 @@ EVM: **Renesas EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**.
 
 - RA6M3 Device examples use e² studio and FSP 6.7.0.
 - UART, I2C and Xmodem each have independent Transfer, Boot and App projects.
-- [EVM wiring, voltage and jumpers](serial-device.html?lang=en#ra6m3-evm-wiring).
-- [Project, board-evidence and measurement scope](experiments.html?lang=en#experiment-scope).
+- [EVM wiring, voltage and jumpers](serial-device.html#ra6m3-evm-wiring).
+- [Project, board-evidence and measurement scope](experiments.html#experiment-scope).
 
 <a id="reader-tasks"></a>
 
@@ -27,15 +27,15 @@ EVM: **Renesas EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**.
 
 | Reading task | Direct entry |
 | --- | --- |
-| ISP architecture and update flow | [Boot/App lifecycle](architecture.html?lang=en) |
-| App-to-Boot return mechanism | [ENTER, reply completion and reset](app-development.html?lang=en#app-enter-boot) |
-| App Metadata and IRQ | [Image and interrupt configuration](app-development.html?lang=en) |
-| ISP packet formats by interface | [Communication layers and packet formats](protocols.html?lang=en) |
-| ISP Tool operation | [Settings, updates, transfer tests and results](../slide_simple_renesas_isp_tool/index.html?lang=en#tool-interfaces) |
-| Project integration and Flash porting | [Porting starting point](porting.html?lang=en#porting-start) |
-| MCU, interface and role examples | [Project and example index](examples.html?lang=en#device-upgrade-paths) |
-| MCU/EVM configuration and wiring | [Data, Log and board settings](serial-device.html?lang=en#ra6m3-evm-wiring) |
-| Update timings, measurements and source reports | [Experiments by interface](experiments.html?lang=en#experiment-scope) |
+| ISP architecture and update flow | [Boot/App lifecycle](architecture.html) |
+| App-to-Boot return mechanism | [ENTER, reply completion and reset](app-development.html#app-enter-boot) |
+| App Metadata and IRQ | [Image and interrupt configuration](app-development.html) |
+| ISP packet formats by interface | [Communication layers and packet formats](protocols.html) |
+| ISP Tool operation | [Settings, updates, transfer tests and results](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
+| Project integration and Flash porting | [Porting starting point](porting.html#porting-start) |
+| MCU, interface and role examples | [Project and example index](examples.html#device-upgrade-paths) |
+| MCU/EVM configuration and wiring | [Data, Log and board settings](serial-device.html#ra6m3-evm-wiring) |
+| Update timings, measurements and source reports | [Experiments by interface](experiments.html#experiment-scope) |
 
 <a id="boot-interfaces"></a>
 
@@ -43,12 +43,12 @@ EVM: **Renesas EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**.
 
 | Interface | Example scope | Direct entry |
 | --- | --- | --- |
-| CAN | Not provided by this RA6M3 project set | [Scope and shared protocol](can-device.html?lang=en) |
-| CAN FD | Not provided by this RA6M3 project set | [Scope and shared protocol](can-fd-device.html?lang=en) |
-| I2C | Transfer / Boot / App | [Projects, flow and format](i2c-device.html?lang=en) |
-| UART | Transfer / Boot / App | [Projects, flow and format](uart-device.html?lang=en) |
-| Xmodem | Transfer / Boot / App | [Projects, flow and format](xmodem-device.html?lang=en) |
+| CAN | Not provided by this RA6M3 project set | [Scope and shared protocol](can-device.html) |
+| CAN FD | Not provided by this RA6M3 project set | [Scope and shared protocol](can-fd-device.html) |
+| I2C | Transfer／Boot／App | [Projects, flow and format](i2c-device.html) |
+| UART | Transfer／Boot／App | [Projects, flow and format](uart-device.html) |
+| Xmodem | Transfer／Boot／App | [Projects, flow and format](xmodem-device.html) |
 
 ---
 
-[RA6 Bootloader](index.html?lang=en) · [Chapters](index.html?lang=en#reader-tasks)
+[RA6 Bootloader](index.html) · [Chapters](index.html#reader-tasks)

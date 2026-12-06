@@ -40,7 +40,8 @@
 - RAM cookie 排除於 stack／BSS／data 初始化，並驗證 reset source。
 - 保留 `hardware_init()`／`loop()`／`tmr_1ms_IRQ()`／`SendChar()`。
 - Timer ISR 計數與舉旗標，前景進行 LED、Log 與 ISP dispatch。
-- FSP 重產生後檢查資料／Log pin、IRQ binding 與 linker；一般建置不重設 FSP 設定。
+- FSP 重產生後檢查資料／Log pin、IRQ binding 與 linker。
+- 一般建置不重設 FSP 設定。
 
 [RAM cookie 與 Cortex-M 交接流程](architecture.html#boot-app-handoff)。
 

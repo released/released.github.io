@@ -74,7 +74,7 @@
       var destination;
       try { destination = new URL(raw, location.href); } catch (error) { return; }
       if ((destination.origin !== location.origin && destination.origin !== "https://released.github.io") ||
-          !/^\/(slide_boot_loader_for_RL78|slide_boot_loader_for_RH850|slide_simple_renesas_isp_tool)\//.test(destination.pathname) ||
+          !(config.guideRoots || ['/slide_boot_loader_for_RL78/','/slide_boot_loader_for_RH850/','/slide_boot_loader_for_RA6/','/slide_simple_renesas_isp_tool/']).some(function (root) { return destination.pathname.indexOf(root) === 0; }) ||
           /\/data\//.test(destination.pathname) ||
           !/(?:\/|\.html)$/.test(destination.pathname)) { return; }
       destination.searchParams.set("lang", language);

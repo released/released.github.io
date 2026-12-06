@@ -556,18 +556,17 @@
   ],
   "runtimeFiles": {
     "assets/app.js": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980",
-    "assets/guide-language.js": "10a854886c34556d7563069641c16c3eb7f00bb1dcac8845005734a8d448410e",
-    "assets/style.css": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710",
+    "assets/guide-language.js": "fabc8b0a4989636f5a8fa8a2cee264c1db6fe527eeb36d45a1024feeaf1e863b",
+    "assets/style.css": "d71f5894eec01e29e17a2bc1bd219d48122c5578f1c5ee1e1cfdd83ece238864",
     "notices_can/assets/app.js": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980",
-    "notices_can/assets/style.css": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710",
+    "notices_can/assets/style.css": "d71f5894eec01e29e17a2bc1bd219d48122c5578f1c5ee1e1cfdd83ece238864",
     "notices_can_uds/assets/app.js": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980",
-    "notices_can_uds/assets/style.css": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710",
-    "slide_boot_loader_for_RA6/guide-languages.js": "4f76981a2c2d852d5200cb46c6800b2386e3a6e71d11708a4eb04e5b21102ecb",
-    "slide_boot_loader_for_RA6/guide-routes.js": "0fab1dd9038b67f420c64bb41698a4579051096bd0806ec83431e77d09434b29",
-    "slide_boot_loader_for_RA6/ra6-language-links.js": "5172e49b65fd8fd8a987c21869958cb0a62c845c55a2f3dc24389f94d1de9636",
-    "slide_boot_loader_for_RH850/guide-languages.js": "2f73a7a024bc64718123e216751a594c9e9e7fc6feb5ea001ed5674c95aa6c68",
-    "slide_boot_loader_for_RL78/guide-languages.js": "211f6f9806acf6e36ee8ce3d11bad6a161efdcb27dd52a8461bd97dca956ddae",
-    "slide_simple_renesas_isp_tool/guide-languages.js": "c6803dc8651f73efedf5e9906888341eb5ec694527a96170a7f8d34a4853da39"
+    "notices_can_uds/assets/style.css": "d71f5894eec01e29e17a2bc1bd219d48122c5578f1c5ee1e1cfdd83ece238864",
+    "slide_boot_loader_for_RA6/guide-languages.js": "f9a4822b941943d933e14ff6e620d813299f774d603d3d78d865c8cc7ddeb19e",
+    "slide_boot_loader_for_RA6/guide-routes.js": "385df6728fa7ef1c992c6c402e5a605f00c47933778f7eaa8d2c97fbcfe71a8b",
+    "slide_boot_loader_for_RH850/guide-languages.js": "2d4e7ca8c4e694b0314c86049b2a539ab3a3585f05d9bc9e260899fb55fb5252",
+    "slide_boot_loader_for_RL78/guide-languages.js": "c430270dff45031ea24f1d32c909f5b0d455a984d64b7a94c7a5474ce8b00605",
+    "slide_simple_renesas_isp_tool/guide-languages.js": "af546805c138cfc7005e3c7ee124158031133a8018a7fd48201962dc473823bf"
   },
   "dependencies": [],
   "sections": [
@@ -821,24 +820,19 @@
   ],
   "localizedReaders": [
     {
-      "source": "slide_boot_loader_for_RA6/index.md",
-      "english": "slide_boot_loader_for_RA6/index.en.md",
-      "source_sha256": "2915e918a4753ec29ca3c7c0399eafec5cb71067b506931bc4f64db06dbb6a9c"
+      "source": "slide_boot_loader_for_RA6/README.md",
+      "english": "slide_boot_loader_for_RA6/README.en.md",
+      "source_sha256": "d064a6f69a9b81db92fb883de34b3ecca77a28b14918974265222c3295eff465"
+    },
+    {
+      "source": "slide_boot_loader_for_RA6/app-development.md",
+      "english": "slide_boot_loader_for_RA6/app-development.en.md",
+      "source_sha256": "63e47f3f8da5d493ed465080dcd65bb66e695dcc04469a3f36482fdfe2994aba"
     },
     {
       "source": "slide_boot_loader_for_RA6/architecture.md",
       "english": "slide_boot_loader_for_RA6/architecture.en.md",
-      "source_sha256": "844ab82eaf6ca7889980e6975cd46036082b38965df1d1faef56276adde89199"
-    },
-    {
-      "source": "slide_boot_loader_for_RA6/protocols.md",
-      "english": "slide_boot_loader_for_RA6/protocols.en.md",
-      "source_sha256": "aca397d13a71473539356ba49b976e06cf4e6151119d98c7c4896fc37f83f254"
-    },
-    {
-      "source": "slide_boot_loader_for_RA6/examples.md",
-      "english": "slide_boot_loader_for_RA6/examples.en.md",
-      "source_sha256": "042ab09f95890fbb9d393eda647fa004ed6736b1285a97ecac69e5b3bc0081ce"
+      "source_sha256": "f9bf956b05255255551104cbc4bb374f4d1095e94408a95dfad149118e7600c1"
     },
     {
       "source": "slide_boot_loader_for_RA6/can-device.md",
@@ -851,9 +845,54 @@
       "source_sha256": "c79334a21d808a8c04b7c19d266eeb0234eaf29bd80c759d920ac253f12639ac"
     },
     {
+      "source": "slide_boot_loader_for_RA6/examples.md",
+      "english": "slide_boot_loader_for_RA6/examples.en.md",
+      "source_sha256": "042ab09f95890fbb9d393eda647fa004ed6736b1285a97ecac69e5b3bc0081ce"
+    },
+    {
+      "source": "slide_boot_loader_for_RA6/experiments.md",
+      "english": "slide_boot_loader_for_RA6/experiments.en.md",
+      "source_sha256": "ab2b69ec7034b05a6aa61054f2e89675d1ffa0256d6e613a8d7046059b2606f3"
+    },
+    {
       "source": "slide_boot_loader_for_RA6/i2c-device.md",
       "english": "slide_boot_loader_for_RA6/i2c-device.en.md",
       "source_sha256": "4e0114d3215628b1e050c2d92b1ea788c19784d1424bd7d281b33600b19a8915"
+    },
+    {
+      "source": "slide_boot_loader_for_RA6/index.md",
+      "english": "slide_boot_loader_for_RA6/index.en.md",
+      "source_sha256": "2915e918a4753ec29ca3c7c0399eafec5cb71067b506931bc4f64db06dbb6a9c"
+    },
+    {
+      "source": "slide_boot_loader_for_RA6/porting.md",
+      "english": "slide_boot_loader_for_RA6/porting.en.md",
+      "source_sha256": "11aff47dd3682c087aac9e66f2b6f9155f10e958356c211aba2ce33e73567452"
+    },
+    {
+      "source": "slide_boot_loader_for_RA6/print.md",
+      "english": "slide_boot_loader_for_RA6/print.en.md",
+      "source_sha256": "1fe0096a8c27fcea1c731ed16ce885db766d5bcbc1841fc404a6bc5067e2f748"
+    },
+    {
+      "source": "slide_boot_loader_for_RA6/protocols.md",
+      "english": "slide_boot_loader_for_RA6/protocols.en.md",
+      "source_sha256": "aca397d13a71473539356ba49b976e06cf4e6151119d98c7c4896fc37f83f254"
+    },
+    {
+      "source": "slide_boot_loader_for_RA6/reference.md",
+      "english": "slide_boot_loader_for_RA6/reference.en.md",
+      "source_sha256": "2749ed1fb011eca960e01e3eb697659ea59926c0a2e17d00d56ed02a1f789e99"
+    },
+    {
+      "source": "slide_boot_loader_for_RA6/serial-device.md",
+      "english": "slide_boot_loader_for_RA6/serial-device.en.md",
+      "source_sha256": "bebdbd70e3369a5be9b61cad236f5aba6003f26244da4f1dc1b5d3e15b4bdf61"
+    },
+    {
+      "source": "slide_boot_loader_for_RA6/tool-guides.md",
+      "english": "slide_boot_loader_for_RA6/tool-guides.en.md",
+      "source_sha256": "c1e21bc04a706b393e03abdf2d861892d59ad04d3ba396da8010d2b98dc70d79"
     },
     {
       "source": "slide_boot_loader_for_RA6/uart-device.md",
@@ -864,46 +903,6 @@
       "source": "slide_boot_loader_for_RA6/xmodem-device.md",
       "english": "slide_boot_loader_for_RA6/xmodem-device.en.md",
       "source_sha256": "08725b9d38046640211fa3fae8cb8b0e2a1ecba2dfc6bbc161a4b8337fd4a403"
-    },
-    {
-      "source": "slide_boot_loader_for_RA6/app-development.md",
-      "english": "slide_boot_loader_for_RA6/app-development.en.md",
-      "source_sha256": "63e47f3f8da5d493ed465080dcd65bb66e695dcc04469a3f36482fdfe2994aba"
-    },
-    {
-      "source": "slide_boot_loader_for_RA6/serial-device.md",
-      "english": "slide_boot_loader_for_RA6/serial-device.en.md",
-      "source_sha256": "bebdbd70e3369a5be9b61cad236f5aba6003f26244da4f1dc1b5d3e15b4bdf61"
-    },
-    {
-      "source": "slide_boot_loader_for_RA6/porting.md",
-      "english": "slide_boot_loader_for_RA6/porting.en.md",
-      "source_sha256": "fb2c4f802d2502ef59ad0f625d543473a51028c89cac2891064e6af82cefee68"
-    },
-    {
-      "source": "slide_boot_loader_for_RA6/reference.md",
-      "english": "slide_boot_loader_for_RA6/reference.en.md",
-      "source_sha256": "2749ed1fb011eca960e01e3eb697659ea59926c0a2e17d00d56ed02a1f789e99"
-    },
-    {
-      "source": "slide_boot_loader_for_RA6/experiments.md",
-      "english": "slide_boot_loader_for_RA6/experiments.en.md",
-      "source_sha256": "ab2b69ec7034b05a6aa61054f2e89675d1ffa0256d6e613a8d7046059b2606f3"
-    },
-    {
-      "source": "slide_boot_loader_for_RA6/tool-guides.md",
-      "english": "slide_boot_loader_for_RA6/tool-guides.en.md",
-      "source_sha256": "c1e21bc04a706b393e03abdf2d861892d59ad04d3ba396da8010d2b98dc70d79"
-    },
-    {
-      "source": "slide_boot_loader_for_RA6/print.md",
-      "english": "slide_boot_loader_for_RA6/print.en.md",
-      "source_sha256": "140e6b1cd63f329be1c3177a58e3fddc6e7b88d420c6d76ed2c8e4648cece90a"
-    },
-    {
-      "source": "slide_boot_loader_for_RA6/README.md",
-      "english": "slide_boot_loader_for_RA6/README.en.md",
-      "source_sha256": "d73a3736b23cda8879d1e9812579743c16e3079b447f1bddf120f0dc6fb79844"
     },
     {
       "source": "slide_boot_loader_for_RH850/README.md",
@@ -1153,7 +1152,7 @@
     {
       "source": "slide_simple_renesas_isp_tool/device-guides.md",
       "english": "slide_simple_renesas_isp_tool/device-guides.en.md",
-      "source_sha256": "4f83b3a774ef1e0f2335103415a364b3f723d093e5c34fa00a767fd592f93231"
+      "source_sha256": "3d5e818a3b2617250e51086d60707d61646dde452badd6b826f71d15240c8757"
     },
     {
       "source": "slide_simple_renesas_isp_tool/downloads.md",
@@ -1168,7 +1167,7 @@
     {
       "source": "slide_simple_renesas_isp_tool/i2c.md",
       "english": "slide_simple_renesas_isp_tool/i2c.en.md",
-      "source_sha256": "35315071721a86a963fc9f8ca2c014a186290a107e5e977bd1a71f7ba4bb6e1f"
+      "source_sha256": "f1860d75f58f5a6ba2dfe993ff20593bcdb38699cd1d8a89f2cd7435b735278d"
     },
     {
       "source": "slide_simple_renesas_isp_tool/index.md",
@@ -1193,12 +1192,12 @@
     {
       "source": "slide_simple_renesas_isp_tool/uart.md",
       "english": "slide_simple_renesas_isp_tool/uart.en.md",
-      "source_sha256": "f48670405dfc024ad22d9f6eb5e84cca0383acfba26acd4ab2046329aba2b75d"
+      "source_sha256": "3e6b7b5c055c8cd764083a46524b494a1dbdbcd0b2eec6ce2501fe456d107908"
     },
     {
       "source": "slide_simple_renesas_isp_tool/xmodem.md",
       "english": "slide_simple_renesas_isp_tool/xmodem.en.md",
-      "source_sha256": "b3e1ecfea91b0a45a154f77cbbe2077caf23445a0bb37c557e1e61cc732338fb"
+      "source_sha256": "4844c4feb69a186c5a1d7873af438d3a957fbcf07bbf7d872e2c752bc68c987a"
     }
   ]
 }

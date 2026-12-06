@@ -78,7 +78,8 @@ assert.ok(experiments.includes('Boot 逐頁 Log 開啟的獨立量測')&&experim
 const hash=text=>createHash('sha256').update(text.replace(/\r\n/g,'\n')).digest('hex');
 for(const reader of contract.localizedReaders){
  const zh=await readFile(join(root,reader.source),'utf8'),en=await readFile(join(root,reader.english),'utf8');
- assert.equal(hash(zh),reader.source_sha256,'English source binding '+reader.source);
+ const source=zh.replace(/<!-- GUIDE_LANGUAGE_LINKS_BEGIN -->[^]*?<!-- GUIDE_LANGUAGE_LINKS_END -->\s*/g,'');
+ assert.equal(hash(source),reader.source_sha256,'English source binding '+reader.source);
  assert.equal((zh.match(/^#{1,6} /gm)||[]).length,(en.match(/^#{1,6} /gm)||[]).length,'Heading parity '+reader.source);
  for(const text of [zh,en]){
   assert.ok(!/(?<![A-Za-z])[A-Za-z]:[\\/]|file:\/\/|localhost|127\.0\.0\.1/.test(text));

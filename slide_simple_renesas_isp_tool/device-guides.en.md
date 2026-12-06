@@ -8,6 +8,8 @@ Topic links for Boot / App, Metadata, IRQ and porting.
 
 ## Device firmware and project documentation
 
+**MCU family shortcuts:** [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/) · [RA6](../slide_boot_loader_for_RA6/)
+
 | Reading task | RL78 | RH850 | RA6 |
 | --- | --- | --- | --- |
 | ISP architecture and update flow | [Boot/App lifecycle](../slide_boot_loader_for_RL78/architecture.html) | [Boot/App lifecycle](../slide_boot_loader_for_RH850/architecture.html) | [Boot/App lifecycle](../slide_boot_loader_for_RA6/architecture.html) |
