@@ -13,4 +13,4 @@ EVM: EK-RA6M3 v1. MCU: R7FA6M3AH3CFC.
 - [Chinese PDF](RA6_BOOTLOADER_zh-Hant.pdf) / [English PDF](RA6_BOOTLOADER_en.pdf)
 
 UART, I2C and Xmodem each have Transfer/Boot/App project documentation. Shared wire definitions link to RL78; Tool operation links to the ISP Tool guide.
-See experiments for UART and Xmodem Transfer/App update records. Xmodem timings for 64–1952 KiB include per-page Boot Log. The earlier UART counter warning is separate; I2C has no corresponding board records.
+See experiments for UART and Xmodem Transfer/App update records. Current Xmodem measurements cover the formal App and 64–1952 KiB with Boot Log disabled. Per-page-Log measurements remain separate. The earlier UART counter warning is separate; I2C has no corresponding board records.

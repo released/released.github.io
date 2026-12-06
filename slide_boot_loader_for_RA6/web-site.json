@@ -70,7 +70,7 @@
   ],
   "runtimeFiles": {
     "guide-routes.js": "0fab1dd9038b67f420c64bb41698a4579051096bd0806ec83431e77d09434b29",
-    "guide-languages.js": "820c35910356c30137fba394be160cb04a7af4f92fb912b92a3b4f2e9066b133",
+    "guide-languages.js": "a324936c538232ef0f2d7c7b2ec29fbb263eeea929e6d567283e9d19362e961c",
     "ra6-language-links.js": "5172e49b65fd8fd8a987c21869958cb0a62c845c55a2f3dc24389f94d1de9636"
   },
   "dependencies": [
@@ -96,7 +96,7 @@
     {
       "source": "architecture.md",
       "english": "architecture.en.md",
-      "source_sha256": "611c22fd1b24fe50aeaa93113698fb7c04b1a2eaa88c2263baeabd4fb0faa4a3"
+      "source_sha256": "844ab82eaf6ca7889980e6975cd46036082b38965df1d1faef56276adde89199"
     },
     {
       "source": "protocols.md",
@@ -131,7 +131,7 @@
     {
       "source": "xmodem-device.md",
       "english": "xmodem-device.en.md",
-      "source_sha256": "9b835bb7afe8c6bbed2d4c5aecda6bbabd4c5969b309e848216e327288b53f84"
+      "source_sha256": "08725b9d38046640211fa3fae8cb8b0e2a1ecba2dfc6bbc161a4b8337fd4a403"
     },
     {
       "source": "app-development.md",
@@ -156,7 +156,7 @@
     {
       "source": "experiments.md",
       "english": "experiments.en.md",
-      "source_sha256": "dd1f57ed130a2bbae984aec123aa56642156c9156bb556c7c065832532c1893b"
+      "source_sha256": "ab2b69ec7034b05a6aa61054f2e89675d1ffa0256d6e613a8d7046059b2606f3"
     },
     {
       "source": "tool-guides.md",
@@ -166,12 +166,12 @@
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "8854bd0ff9947b9386ff81e2944c0c5484a314f3b985536331be07aac7bf6687"
+      "source_sha256": "a842d5afc23eeeec75b05c16b2b88fab2b9528e03200d4fd739f527d935a5082"
     },
     {
       "source": "README.md",
       "english": "README.en.md",
-      "source_sha256": "510f5f4eac0aa8fe377a7dd26d967a79cbc4b5be9ed7f06e7964b6dc797d8e30"
+      "source_sha256": "d73a3736b23cda8879d1e9812579743c16e3079b447f1bddf120f0dc6fb79844"
     }
   ],
   "sections": [],

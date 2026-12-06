@@ -562,7 +562,7 @@
     "notices_can/assets/style.css": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710",
     "notices_can_uds/assets/app.js": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980",
     "notices_can_uds/assets/style.css": "4fa6253c6614d0a70ef61ffa6bf54d7dfdf2035819deb92f258b6da7d9f31710",
-    "slide_boot_loader_for_RA6/guide-languages.js": "820c35910356c30137fba394be160cb04a7af4f92fb912b92a3b4f2e9066b133",
+    "slide_boot_loader_for_RA6/guide-languages.js": "a324936c538232ef0f2d7c7b2ec29fbb263eeea929e6d567283e9d19362e961c",
     "slide_boot_loader_for_RA6/guide-routes.js": "0fab1dd9038b67f420c64bb41698a4579051096bd0806ec83431e77d09434b29",
     "slide_boot_loader_for_RA6/ra6-language-links.js": "5172e49b65fd8fd8a987c21869958cb0a62c845c55a2f3dc24389f94d1de9636",
     "slide_boot_loader_for_RH850/guide-languages.js": "669941a8b7bb07b99b2540c4991628a95ee93a002ef37fea6b472e85a8e034ea",
@@ -828,7 +828,7 @@
     {
       "source": "slide_boot_loader_for_RA6/architecture.md",
       "english": "slide_boot_loader_for_RA6/architecture.en.md",
-      "source_sha256": "611c22fd1b24fe50aeaa93113698fb7c04b1a2eaa88c2263baeabd4fb0faa4a3"
+      "source_sha256": "844ab82eaf6ca7889980e6975cd46036082b38965df1d1faef56276adde89199"
     },
     {
       "source": "slide_boot_loader_for_RA6/protocols.md",
@@ -863,7 +863,7 @@
     {
       "source": "slide_boot_loader_for_RA6/xmodem-device.md",
       "english": "slide_boot_loader_for_RA6/xmodem-device.en.md",
-      "source_sha256": "9b835bb7afe8c6bbed2d4c5aecda6bbabd4c5969b309e848216e327288b53f84"
+      "source_sha256": "08725b9d38046640211fa3fae8cb8b0e2a1ecba2dfc6bbc161a4b8337fd4a403"
     },
     {
       "source": "slide_boot_loader_for_RA6/app-development.md",
@@ -888,7 +888,7 @@
     {
       "source": "slide_boot_loader_for_RA6/experiments.md",
       "english": "slide_boot_loader_for_RA6/experiments.en.md",
-      "source_sha256": "dd1f57ed130a2bbae984aec123aa56642156c9156bb556c7c065832532c1893b"
+      "source_sha256": "ab2b69ec7034b05a6aa61054f2e89675d1ffa0256d6e613a8d7046059b2606f3"
     },
     {
       "source": "slide_boot_loader_for_RA6/tool-guides.md",
@@ -898,12 +898,12 @@
     {
       "source": "slide_boot_loader_for_RA6/print.md",
       "english": "slide_boot_loader_for_RA6/print.en.md",
-      "source_sha256": "8854bd0ff9947b9386ff81e2944c0c5484a314f3b985536331be07aac7bf6687"
+      "source_sha256": "a842d5afc23eeeec75b05c16b2b88fab2b9528e03200d4fd739f527d935a5082"
     },
     {
       "source": "slide_boot_loader_for_RA6/README.md",
       "english": "slide_boot_loader_for_RA6/README.en.md",
-      "source_sha256": "510f5f4eac0aa8fe377a7dd26d967a79cbc4b5be9ed7f06e7964b6dc797d8e30"
+      "source_sha256": "d73a3736b23cda8879d1e9812579743c16e3079b447f1bddf120f0dc6fb79844"
     },
     {
       "source": "slide_boot_loader_for_RH850/README.md",

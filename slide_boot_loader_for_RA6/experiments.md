@@ -85,6 +85,31 @@
 
 ## Xmodem ISP 實板量測
 
+目前量測設定：`RA6M3_BOOT_LOG_ENABLE=0`。
+
+| App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 正式 App | 22,532 | 0x457A8D3C | 35,800 | 3,217 | 42,509 | [摘要](data/ra6m3_xmodem_22532b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_22532b_log_off.json) |
+| 64 KiB | 65,536 | 0xAFB8AF5F | 53,938 | 1,959 | 58,048 | [摘要](data/ra6m3_xmodem_65536b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_65536b_log_off.json) |
+| 128 KiB | 131,072 | 0xEB105964 | 104,673 | 2,472 | 109,344 | [摘要](data/ra6m3_xmodem_131072b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_131072b_log_off.json) |
+| 256 KiB | 262,144 | 0x877B49A2 | 210,503 | 3,496 | 216,262 | [摘要](data/ra6m3_xmodem_262144b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_262144b_log_off.json) |
+| 512 KiB | 524,288 | 0xE3B1B79D | 416,448 | 5,543 | 424,415 | [摘要](data/ra6m3_xmodem_524288b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_524288b_log_off.json) |
+| 1024 KiB | 1,048,576 | 0x9793C633 | 836,341 | 6,904 | 845,956 | [摘要](data/ra6m3_xmodem_1048576b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_1048576b_log_off.json) |
+| 1952 KiB | 1,998,848 | 0x83503740 | 1,581,809 | 6,936 | 1,592,083 | [摘要](data/ra6m3_xmodem_1998848b_log_off.html)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b_log_off.json) |
+
+[工程與接線](xmodem-device.html#upgrade-ra6m3-xmodem).
+
+- 條件：EK-RA6M3 v1、XMODEM-CRC128、115200／8-N-1。
+- 每筆皆確認 END CRC、APP_READY 與完整 256-byte installed metadata。
+- 本表各容量均為 PASS，Bridge UART RX errors／drops 均為 0。
+- Host counter assessment 為 UNAVAILABLE，不代表整體 bus 已證明零錯誤。
+- 診斷文字 LOG_DROP 與二進位 UART RX drops 分開判讀。
+- 本表使用 `RA6M3_BOOT_LOG_ENABLE=0`，Boot 開機、START、逐頁與錯誤文字均關閉。
+- FACI 指令保護與完整回覆／重置條件保持啟用。
+- 正式 App 與容量測試來自各自列出的測試 session，耗時是觀測值。
+
+### Boot 逐頁 Log 開啟的獨立量測
+
 | App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 64 KiB | 65,536 | 0xAFB8AF5F | 57,463 | 1,928 | 61,496 | [摘要](data/ra6m3_xmodem_65536b.html)<br>PASS | [JSON](data/ra6m3_xmodem_65536b.json) |
@@ -94,14 +119,16 @@
 | 1024 KiB | 1,048,576 | 0x9793C633 | 922,089 | 6,908 | 931,758 | [摘要](data/ra6m3_xmodem_1048576b.html)<br>PASS | [JSON](data/ra6m3_xmodem_1048576b.json) |
 | 1952 KiB | 1,998,848 | 0x83503740 | 1,756,865 | 6,940 | 1,767,140 | [摘要](data/ra6m3_xmodem_1998848b.html)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b.json) |
 
-[工程與接線](xmodem-device.html#upgrade-ra6m3-xmodem).
+- 此表包含逐頁文字輸出，與目前關閉 Boot Log 的量測分開判讀。
 
-- 條件：EK-RA6M3 v1、XMODEM-CRC128、115200／8-N-1。
-- 每筆皆確認 END CRC、APP_READY 與完整 256-byte installed metadata。
-- 本表各容量均為 PASS，Bridge UART RX errors／drops 均為 0。
-- Host counter assessment 為 UNAVAILABLE，不代表整體 bus 已證明零錯誤。
-- 診斷文字 LOG_DROP 與二進位 UART RX drops 分開判讀。
-- Boot 使用 `faci=atomic1`，每個 128-byte program 後輸出 Log。表中耗時包含逐頁文字輸出。
+### 其他已確認更新（未獨立核對 Boot Log 設定）
+
+| App BIN | Bytes | CRC32 | 寫入（ms） | App 確認（ms） | 總耗時（ms） | 量測摘要 | 來源報告 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1952 KiB | 1,998,848 | 0x83503740 | 3,226,331 | 6,956 | 3,238,491 | [摘要](data/ra6m3_xmodem_1998848b_additional_05bae1ee.html)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b_additional_05bae1ee.json) |
+
+- 1952 KiB / 3,238,491 ms / Tool `link_retries=1`.
+- `link_retries` 不能代替 Device XMODEM 重送計數，也不足以確認耗時差異的原因。
 
 先前正式 App 量測：22,532 bytes，21,470 ms，PASS。使用較早、未啟用逐頁 Log 的 Boot，與上表分開判讀。 [JSON](data/ra6m3_xmodem_22532b_previous_default_3e851280.json) / [HTML](data/ra6m3_xmodem_22532b_previous_default_3e851280.html)
 

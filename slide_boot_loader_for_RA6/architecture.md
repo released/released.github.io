@@ -110,13 +110,14 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 ## Xmodem Boot 的 FACI 指令與 Log
 
 - Code Flash 以 128 bytes 為 program 單位。
+- `src/isp_project_config.h` 的 `RA6M3_BOOT_LOG_ENABLE` 預設為 `0`，關閉 Boot 開機、START、逐頁與錯誤文字。設為 `1` 並重新建置同一個 e² studio 工程可啟用診斷。
 - `E8 → 字數 → 64 個 halfword → D0` 送出期間保存並遮蔽可遮蔽中斷。
 - D0 與同步屏障完成後，還原原中斷狀態，再等待 FRDY。Erase 與完整 program 等待期間維持既有中斷服務。
-- Busy chain、IRQ／callback／設定與首次錯誤快照位於 RAM。SCI7 文字在離開 PE mode 後輸出。
-- 開機標記包含 `faci=atomic1`。每個成功 page 輸出地址、耗時及 Device UART counters，然後才回覆該 Xmodem block 的 ACK。
+- Busy chain、IRQ／callback／設定與首次錯誤快照位於 RAM。啟用 Log 時，SCI7 文字在離開 PE mode 後輸出。
+- 啟用 Log 時，開機標記包含 `faci=atomic1`，每個成功 page 輸出地址、耗時及 Device UART counters，然後才回覆該 Xmodem block 的 ACK。
 - `FLASH_CMD`／`FLASH_CURSOR` 保留首次觀察到的階段、FCMDR、FSADDR 與驅動游標。階段 255 表示沒有較早指令階段的觀察值。
 - Log 失敗不會重試 Flash 或改變更新結果。Boot 不處理 terminal reset 指令。
-- [更新耗時與來源報告](experiments.html#ra6m3-xmodem-update-measurements)包含逐頁 Log 的成本。
+- [更新耗時與來源報告](experiments.html#ra6m3-xmodem-update-measurements)分別列出 Boot Log 關閉與逐頁 Log 開啟的量測。
 
 <a id="model-boot-flows"></a>
 
@@ -150,7 +151,7 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 | --- | ---: | ---: | ---: | ---: |
 | RA6M3 / I2C | `65,536` | `17,726` | `18,542` | `46,994` |
 | RA6M3 / UART | `65,536` | `15,886` | `16,702` | `48,834` |
-| RA6M3 / Xmodem | `65,536` | `25,990` | `26,806` | `38,730` |
+| RA6M3 / Xmodem | `65,536` | `17,586` | `18,402` | `47,134` |
 
 ---
 

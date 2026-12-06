@@ -85,6 +85,31 @@ Previous measurement (separate from the table above): 1952 KiB / PASS_WITH_WARNI
 
 ## Xmodem ISP board measurements
 
+Current measurement configuration: `RA6M3_BOOT_LOG_ENABLE=0`.
+
+| App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Formal App | 22,532 | 0x457A8D3C | 35,800 | 3,217 | 42,509 | [Summary](data/ra6m3_xmodem_22532b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_22532b_log_off.json) |
+| 64 KiB | 65,536 | 0xAFB8AF5F | 53,938 | 1,959 | 58,048 | [Summary](data/ra6m3_xmodem_65536b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_65536b_log_off.json) |
+| 128 KiB | 131,072 | 0xEB105964 | 104,673 | 2,472 | 109,344 | [Summary](data/ra6m3_xmodem_131072b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_131072b_log_off.json) |
+| 256 KiB | 262,144 | 0x877B49A2 | 210,503 | 3,496 | 216,262 | [Summary](data/ra6m3_xmodem_262144b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_262144b_log_off.json) |
+| 512 KiB | 524,288 | 0xE3B1B79D | 416,448 | 5,543 | 424,415 | [Summary](data/ra6m3_xmodem_524288b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_524288b_log_off.json) |
+| 1024 KiB | 1,048,576 | 0x9793C633 | 836,341 | 6,904 | 845,956 | [Summary](data/ra6m3_xmodem_1048576b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_1048576b_log_off.json) |
+| 1952 KiB | 1,998,848 | 0x83503740 | 1,581,809 | 6,936 | 1,592,083 | [Summary](data/ra6m3_xmodem_1998848b_log_off.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b_log_off.json) |
+
+[Projects and wiring](xmodem-device.html?lang=en#upgrade-ra6m3-xmodem).
+
+- Conditions: EK-RA6M3 v1, XMODEM-CRC128, 115200 / 8-N-1.
+- Every record confirms END CRC, APP_READY and all 256 installed metadata bytes.
+- Every size in this table is PASS, with zero Bridge UART RX errors and drops.
+- Host counter assessment is UNAVAILABLE and does not establish a clean bus.
+- Diagnostic LOG_DROP and binary UART RX drops have separate meanings.
+- This table uses `RA6M3_BOOT_LOG_ENABLE=0`, with Boot startup, START, page and error text disabled.
+- FACI command protection and complete-reply/reset gates remain enabled.
+- Formal App and size tests come from the individually identified sessions. Timings are observations.
+
+### Independent measurements with per-page Boot Log enabled
+
 | App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 64 KiB | 65,536 | 0xAFB8AF5F | 57,463 | 1,928 | 61,496 | [Summary](data/ra6m3_xmodem_65536b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_65536b.json) |
@@ -94,14 +119,16 @@ Previous measurement (separate from the table above): 1952 KiB / PASS_WITH_WARNI
 | 1024 KiB | 1,048,576 | 0x9793C633 | 922,089 | 6,908 | 931,758 | [Summary](data/ra6m3_xmodem_1048576b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_1048576b.json) |
 | 1952 KiB | 1,998,848 | 0x83503740 | 1,756,865 | 6,940 | 1,767,140 | [Summary](data/ra6m3_xmodem_1998848b.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b.json) |
 
-[Projects and wiring](xmodem-device.html?lang=en#upgrade-ra6m3-xmodem).
+- These timings include per-page text output and remain separate from current Boot-Log-off measurements.
 
-- Conditions: EK-RA6M3 v1, XMODEM-CRC128, 115200 / 8-N-1.
-- Every record confirms END CRC, APP_READY and all 256 installed metadata bytes.
-- Every size in this table is PASS, with zero Bridge UART RX errors and drops.
-- Host counter assessment is UNAVAILABLE and does not establish a clean bus.
-- Diagnostic LOG_DROP and binary UART RX drops have separate meanings.
-- Boot uses `faci=atomic1` and logs each successful 128-byte program. These timings include per-page text output.
+### Other confirmed updates (Boot Log setting not independently observed)
+
+| App BIN | Bytes | CRC32 | Write (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1952 KiB | 1,998,848 | 0x83503740 | 3,226,331 | 6,956 | 3,238,491 | [Summary](data/ra6m3_xmodem_1998848b_additional_05bae1ee.html?lang=en)<br>PASS | [JSON](data/ra6m3_xmodem_1998848b_additional_05bae1ee.json) |
+
+- 1952 KiB / 3,238,491 ms / Tool `link_retries=1`.
+- `link_retries` is not a Device XMODEM retransmission count and does not establish the cause of timing differences.
 
 Earlier formal App measurement: 22,532 bytes, 21,470 ms, PASS. It used the earlier Boot without per-page Log and is separate from the current table. [JSON](data/ra6m3_xmodem_22532b_previous_default_3e851280.json) / [HTML](data/ra6m3_xmodem_22532b_previous_default_3e851280.html?lang=en)
 

@@ -110,13 +110,14 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 ## Xmodem Boot FACI commands and Log
 
 - Code Flash programming uses 128-byte units.
+- `RA6M3_BOOT_LOG_ENABLE` in `src/isp_project_config.h` defaults to `0`, disabling Boot startup, START, page and error text. Set it to `1` and rebuild the same e² studio project to enable diagnostics.
 - Maskable interrupts are saved and masked while issuing `E8 → word count → 64 halfwords → D0`.
 - The original interrupt state is restored after D0 and the barrier, before waiting for FRDY. Erase and full program-completion waits retain existing IRQ service.
-- The busy chain, IRQ/callback/configuration closure and first-fault snapshot reside in RAM. SCI7 text is emitted after leaving PE mode.
-- Startup includes `faci=atomic1`. Each successful page logs its address, duration and Device UART counters before the corresponding Xmodem block ACK.
+- The busy chain, IRQ/callback/configuration closure and first-fault snapshot reside in RAM. When Log is enabled, SCI7 text is emitted after leaving PE mode.
+- With Log enabled, startup includes `faci=atomic1` and each successful page logs its address, duration and Device UART counters before the corresponding Xmodem block ACK.
 - `FLASH_CMD`/`FLASH_CURSOR` retain the first observed stage, FCMDR, FSADDR and driver cursors. Stage 255 means no earlier command stage was observed.
 - Log failure does not retry Flash or change the update result. Boot has no terminal reset command handler.
-- [Update timings and source reports](experiments.html?lang=en#ra6m3-xmodem-update-measurements) include the per-page Log cost.
+- [Update timings and source reports](experiments.html?lang=en#ra6m3-xmodem-update-measurements) separate Boot-Log-off measurements from runs with per-page Log enabled.
 
 <a id="model-boot-flows"></a>
 
@@ -150,7 +151,7 @@ Unit: bytes. [Build-source identities](data/boot_flash_usage.json).
 | --- | ---: | ---: | ---: | ---: |
 | RA6M3 / I2C | `65,536` | `17,726` | `18,542` | `46,994` |
 | RA6M3 / UART | `65,536` | `15,886` | `16,702` | `48,834` |
-| RA6M3 / Xmodem | `65,536` | `25,990` | `26,806` | `38,730` |
+| RA6M3 / Xmodem | `65,536` | `17,586` | `18,402` | `47,134` |
 
 ---
 
