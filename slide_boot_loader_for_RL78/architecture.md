@@ -92,6 +92,24 @@ flowchart TD
 - ENTER 回覆不明時，Tool 保留原始錯誤並使用有時間上限的唯讀查詢確認狀態，不自動重送 ENTER 或擦寫命令。詳[操作與確認條件](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)。
 
 [RH850 實作](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot) · [RA6M3 實作](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)
+<!-- APP_ENTER_SOURCE_BINDINGS_BEGIN -->
+### UART App 的實際保留點
+
+下表對應各型號的 UART App。每組本機 `custom_func.c` 都保留服務實作與狀態，不只保留呼叫名稱。其他介面依自己的完整回覆條件處理，不能把 UART 的完成判斷套到 I2C 或 CAN。
+
+| 型號 | App 初始化／前景服務 | 回覆完成後的返回程式 |
+| --- | --- | --- |
+| F13 | `IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()` 呼叫 `IspRuntimePoll()` | `IspUartSend` 成功後，ENTER 動作寫入 `BOOT_APP_RESET_TO_BOOT_SIGNATURE`<br>接著呼叫 `IspBoardReset()` |
+| F24 | `IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()` 呼叫 `IspRuntimePoll()` | `IspUartSend` 成功後，ENTER 動作寫入 `BOOT_APP_RESET_TO_BOOT_SIGNATURE`<br>接著呼叫 `IspBoardReset()` |
+| G16 | `IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()` 呼叫 `IspRuntimePoll()` | `IspUartSend` 成功後，ENTER 動作寫入 `BOOT_APP_RESET_TO_BOOT_SIGNATURE`<br>接著呼叫 `IspBoardReset()` |
+| G22 | `IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()` 呼叫 `IspRuntimePoll()` | `IspUartSend` 成功後，ENTER 動作寫入 `BOOT_APP_RESET_TO_BOOT_SIGNATURE`<br>接著呼叫 `IspBoardReset()` |
+
+Boot 的 `hardware_init()` 讀取 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker，清除一次性要求，再依映像與返回要求判斷停留。保留 RAM 地址使用所選工程的 header，不跨型號複製地址。
+
+刪掉前景服務、阻塞 `loop()`、改寫保留 RAM 或省略回覆完成閘門，都會改變返回行為。[逐步導入與檢查點](porting.html#project-integration-walkthrough)列出加入自有功能時的保留項目。
+
+
+<!-- APP_ENTER_SOURCE_BINDINGS_END -->
 <!-- APP_ENTER_MECHANISM_END -->
 
 <!-- MODEL_BOOT_FLOWS_BEGIN -->

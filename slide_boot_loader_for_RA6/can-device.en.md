@@ -4,6 +4,14 @@
 
 # CAN scope and shared protocol
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App is running:** [Enter Boot mechanism and App integration requirements](app-development.html#app-enter-boot)
+
+**Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
+
+**Partition resize examples by MCU:** [RA6M3](porting.html#boot-partition-resize)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 - [RA6M3 example scope](#interface-scope)
 
 <a id="interface-scope"></a>

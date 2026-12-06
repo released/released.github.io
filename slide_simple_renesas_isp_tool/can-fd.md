@@ -6,6 +6,14 @@
 
 FD+BRS、速率、App 更新與通訊測試。
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App 已在執行時：** [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)
+
+**導入自己的應用：** [RL78](../slide_boot_loader_for_RL78/porting.html#project-integration-walkthrough)／[RH850](../slide_boot_loader_for_RH850/porting.html#project-integration-walkthrough)／[RA6](../slide_boot_loader_for_RA6/porting.html#project-integration-walkthrough)
+
+**依 MCU 查分區修改範例：** [RL78/F13](../slide_boot_loader_for_RL78/porting.html#boot-partition-f13) · [RL78/F24](../slide_boot_loader_for_RL78/porting.html#boot-partition-f24) · [RL78/G16](../slide_boot_loader_for_RL78/porting.html#boot-partition-g16) · [RL78/G22](../slide_boot_loader_for_RL78/porting.html#boot-partition-g22) · [RH850/F1KM-S1](../slide_boot_loader_for_RH850/porting.html#boot-partition-resize) · [RA6M3](../slide_boot_loader_for_RA6/porting.html#boot-partition-resize)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 <!-- FD_UPDATE_BEGIN -->
 <a id="can-fd-update"></a>
 

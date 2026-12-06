@@ -967,6 +967,10 @@
     "boot-partition-resize": {
       "page": "porting.html",
       "anchor": "boot-partition-resize"
+    },
+    "project-integration-walkthrough": {
+      "page": "porting.html",
+      "anchor": "project-integration-walkthrough"
     }
   }
 }

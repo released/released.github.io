@@ -11,6 +11,14 @@
 
 **接線速查：** [RL78：F13／F24／G16／G22](../slide_simple_renesas_isp_tool/serial-isp.html#serial-rl78-wiring) · [RH850](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App 已在執行時：** [Enter Boot 為何有效、App 要保留哪些程式](architecture.html#app-enter-boot)
+
+**導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
+
+**依 MCU 查分區修改範例：** [RL78/F13](porting.html#boot-partition-f13) · [RL78/F24](porting.html#boot-partition-f24) · [RL78/G16](porting.html#boot-partition-g16) · [RL78/G22](porting.html#boot-partition-g22)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 <a id="reader-tasks"></a>
 
 ## 依目的開始

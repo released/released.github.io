@@ -45,7 +45,7 @@ Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。
 
 [共用返回流程](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)說明 ENTER、回覆完成與重置的順序。RH850 使用自己的保留 RAM 與啟動契約。
 
-1. App 的 `custom_func.c` 持續呼叫所選介面的前景服務。串列工程由 `IspProjectPoll()` 處理命令及待執行動作。
+1. 串列 App 的 `custom_func.c` 在 `hardware_init()` 執行 `RuntimeStart()`，並由 `loop()` 持續呼叫 `RuntimePoll()`，處理串列命令與待執行動作。
 2. 串列回覆完成後，`Action()` 呼叫 `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`，寫入返回要求並觸發 reset。
 3. Boot 讀取返回要求，驗證映像並停留於更新服務。正常啟動及後續交接仍使用 R8V1 的 EBASE／INTBP 契約。
 

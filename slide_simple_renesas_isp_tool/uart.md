@@ -6,6 +6,14 @@
 
 Device baud、UART ISP 更新與 Custom Transfer。
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App 已在執行時：** [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)
+
+**導入自己的應用：** [RL78](../slide_boot_loader_for_RL78/porting.html#project-integration-walkthrough)／[RH850](../slide_boot_loader_for_RH850/porting.html#project-integration-walkthrough)／[RA6](../slide_boot_loader_for_RA6/porting.html#project-integration-walkthrough)
+
+**依 MCU 查分區修改範例：** [RL78/F13](../slide_boot_loader_for_RL78/porting.html#boot-partition-f13) · [RL78/F24](../slide_boot_loader_for_RL78/porting.html#boot-partition-f24) · [RL78/G16](../slide_boot_loader_for_RL78/porting.html#boot-partition-g16) · [RL78/G22](../slide_boot_loader_for_RL78/porting.html#boot-partition-g22) · [RH850/F1KM-S1](../slide_boot_loader_for_RH850/porting.html#boot-partition-resize) · [RA6M3](../slide_boot_loader_for_RA6/porting.html#boot-partition-resize)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 <a id="uart-operation"></a>
 
 
@@ -17,6 +25,8 @@ Device baud、UART ISP 更新與 Custom Transfer。
 | --- | --- |
 | MCU 工程、Boot／App 機制、實驗資料 | [RL78 UART](../slide_boot_loader_for_RL78/uart-device.html)／[RH850 UART](../slide_boot_loader_for_RH850/uart-device.html)／[RA6 UART](../slide_boot_loader_for_RA6/uart-device.html) |
 | MCU／EVM 資料與獨立 Log 接線 | [RL78](../slide_boot_loader_for_RL78/examples.html#example-wiring)／[RH850](../slide_boot_loader_for_RH850/examples.html#example-wiring)／[RA6](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) |
+| App 如何回到 Boot、需保留哪些程式 | [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot) |
+| 導入自己的 App：逐步移植 | [RL78](../slide_boot_loader_for_RL78/porting.html#project-integration-walkthrough)／[RH850](../slide_boot_loader_for_RH850/porting.html#project-integration-walkthrough)／[RA6](../slide_boot_loader_for_RA6/porting.html#project-integration-walkthrough) |
 | 可選 baud 與映像條件 | [通訊設定與更新必要條件](serial-isp.html#serial-update-requirements) |
 | 獨立 Log、RX／TX 診斷及 z/Z | [Device 串列診斷](serial-isp.html#serial-device-diagnostics) |
 

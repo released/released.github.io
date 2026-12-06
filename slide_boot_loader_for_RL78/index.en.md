@@ -11,6 +11,14 @@ Use Tool to update App. See [ISP Tool operation](../slide_simple_renesas_isp_too
 
 **Wiring quick reference:** [RL78: F13/F24/G16/G22](../slide_simple_renesas_isp_tool/serial-isp.html#serial-rl78-wiring) · [RH850](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App is running:** [Enter Boot mechanism and App integration requirements](architecture.html#app-enter-boot)
+
+**Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
+
+**Partition resize examples by MCU:** [RL78/F13](porting.html#boot-partition-f13) · [RL78/F24](porting.html#boot-partition-f24) · [RL78/G16](porting.html#boot-partition-g16) · [RL78/G22](porting.html#boot-partition-g22)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 <a id="reader-tasks"></a>
 
 ## Start by goal

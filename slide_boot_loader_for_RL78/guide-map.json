@@ -1382,6 +1382,26 @@
     "boot-partition-checks": {
       "page": "porting.html",
       "anchor": "boot-partition-checks"
+    },
+    "project-integration-walkthrough": {
+      "page": "porting.html",
+      "anchor": "project-integration-walkthrough"
+    },
+    "boot-partition-g22": {
+      "page": "porting.html",
+      "anchor": "boot-partition-g22"
+    },
+    "boot-partition-f13": {
+      "page": "porting.html",
+      "anchor": "boot-partition-f13"
+    },
+    "boot-partition-f24": {
+      "page": "porting.html",
+      "anchor": "boot-partition-f24"
+    },
+    "boot-partition-g16": {
+      "page": "porting.html",
+      "anchor": "boot-partition-g16"
     }
   }
 }

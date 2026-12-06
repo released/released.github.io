@@ -4,6 +4,14 @@
 
 # I2C Bootloader and protocol format
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App is running:** [Enter Boot mechanism and App integration requirements](app-development.html#app-enter-boot)
+
+**Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
+
+**Partition resize examples by MCU:** [RA6M3](porting.html#boot-partition-resize)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 - [Projects and wiring](#upgrade-ra6m3-i2c)
 - [Boot Flash reserve and usage](#boot-flash-usage-ra6m3-i2c)
 - [Communication settings](#i2c-settings)

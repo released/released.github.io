@@ -4,6 +4,14 @@
 
 # App Metadata and IRQ
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App is running:** [Enter Boot mechanism and App integration requirements](app-development.html#app-enter-boot)
+
+**Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
+
+**Partition resize examples by MCU:** [RA6M3](porting.html#boot-partition-resize)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 - [App settings and outputs](#app-settings)
 - [Adding IRQs and validating vectors](#app-vectors)
 - [App commands and return to Boot](#app-enter-boot)

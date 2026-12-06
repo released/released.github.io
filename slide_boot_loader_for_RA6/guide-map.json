@@ -598,6 +598,14 @@
     "porting__boot-partition-resize": {
       "page": "print.html",
       "anchor": "porting__boot-partition-resize"
+    },
+    "project-integration-walkthrough": {
+      "page": "porting.html",
+      "anchor": "project-integration-walkthrough"
+    },
+    "porting__project-integration-walkthrough": {
+      "page": "print.html",
+      "anchor": "porting__project-integration-walkthrough"
     }
   }
 }

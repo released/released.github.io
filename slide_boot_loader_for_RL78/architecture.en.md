@@ -92,6 +92,24 @@ The installed App retains an ISP command service to respond to the Tool's **Ente
 - For an unconfirmed ENTER reply, the Tool preserves the original error and uses bounded read-only queries to confirm state. It does not automatically resend ENTER or erase/program commands. See [operation and confirmation conditions](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update).
 
 [RH850 implementation](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot) · [RA6M3 implementation](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)
+<!-- APP_ENTER_SOURCE_BINDINGS_BEGIN -->
+### Actual retention points in UART App
+
+This table covers each part's UART App. Every local `custom_func.c` retains service implementation/state, not only call names. Other interfaces use their own complete-reply conditions rather than applying UART completion checks to I2C or CAN.
+
+| Model | App initialization/foreground service | Return after reply completion |
+| --- | --- | --- |
+| F13 | `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()` calls `IspRuntimePoll()` | After successful `IspUartSend`, ENTER writes `BOOT_APP_RESET_TO_BOOT_SIGNATURE`<br>Then calls `IspBoardReset()` |
+| F24 | `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()` calls `IspRuntimePoll()` | After successful `IspUartSend`, ENTER writes `BOOT_APP_RESET_TO_BOOT_SIGNATURE`<br>Then calls `IspBoardReset()` |
+| G16 | `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()` calls `IspRuntimePoll()` | After successful `IspUartSend`, ENTER writes `BOOT_APP_RESET_TO_BOOT_SIGNATURE`<br>Then calls `IspBoardReset()` |
+| G22 | `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()` calls `IspRuntimePoll()` | After successful `IspUartSend`, ENTER writes `BOOT_APP_RESET_TO_BOOT_SIGNATURE`<br>Then calls `IspBoardReset()` |
+
+Boot `hardware_init()` reads the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12`, clears the one-shot request and decides whether to stay based on the image/request. Use the selected project's retained RAM header rather than copying addresses between parts.
+
+Removing foreground service, blocking `loop()`, overwriting retained RAM or omitting reply-completion gates changes return behavior. [Integration steps and checkpoints](porting.html#project-integration-walkthrough) identify the retained pieces when adding application functions.
+
+
+<!-- APP_ENTER_SOURCE_BINDINGS_END -->
 <!-- APP_ENTER_MECHANISM_END -->
 
 <!-- MODEL_BOOT_FLOWS_BEGIN -->

@@ -6,6 +6,14 @@
 
 XMODEM-CRC128 updates and no-Flash streaming tests.
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App is running:** [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)
+
+**Integrate an application:** [RL78](../slide_boot_loader_for_RL78/porting.html#project-integration-walkthrough)／[RH850](../slide_boot_loader_for_RH850/porting.html#project-integration-walkthrough)／[RA6](../slide_boot_loader_for_RA6/porting.html#project-integration-walkthrough)
+
+**Partition resize examples by MCU:** [RL78/F13](../slide_boot_loader_for_RL78/porting.html#boot-partition-f13) · [RL78/F24](../slide_boot_loader_for_RL78/porting.html#boot-partition-f24) · [RL78/G16](../slide_boot_loader_for_RL78/porting.html#boot-partition-g16) · [RL78/G22](../slide_boot_loader_for_RL78/porting.html#boot-partition-g22) · [RH850/F1KM-S1](../slide_boot_loader_for_RH850/porting.html#boot-partition-resize) · [RA6M3](../slide_boot_loader_for_RA6/porting.html#boot-partition-resize)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 <a id="xmodem-operation"></a>
 
 
@@ -17,6 +25,8 @@ XMODEM-CRC128 updates and no-Flash streaming tests.
 | --- | --- |
 | MCU projects, Boot / App mechanisms and experiment data | [RL78 Xmodem](../slide_boot_loader_for_RL78/xmodem-device.html)／[RH850 Xmodem](../slide_boot_loader_for_RH850/xmodem-device.html)／[RA6 Xmodem](../slide_boot_loader_for_RA6/xmodem-device.html) |
 | MCU/EVM data and independent Log wiring | [RL78](../slide_boot_loader_for_RL78/examples.html#example-wiring)／[RH850](../slide_boot_loader_for_RH850/examples.html#example-wiring)／[RA6](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) |
+| How App returns to Boot and retained programs | [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot) |
+| Step-by-step App integration | [RL78](../slide_boot_loader_for_RL78/porting.html#project-integration-walkthrough)／[RH850](../slide_boot_loader_for_RH850/porting.html#project-integration-walkthrough)／[RA6](../slide_boot_loader_for_RA6/porting.html#project-integration-walkthrough) |
 | CRC16, block, EOT and ACK | [Xmodem protocol format](../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol) |
 | Completion, cancellation and unknown results | [Shared reports and result interpretation](status-and-reports.html) |
 

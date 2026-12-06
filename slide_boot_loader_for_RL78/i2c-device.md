@@ -6,6 +6,14 @@
 
 I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App 已在執行時：** [Enter Boot 為何有效、App 要保留哪些程式](architecture.html#app-enter-boot)
+
+**導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
+
+**依 MCU 查分區修改範例：** [RL78/F13](porting.html#boot-partition-f13) · [RL78/F24](porting.html#boot-partition-f24) · [RL78/G16](porting.html#boot-partition-g16) · [RL78/G22](porting.html#boot-partition-g22)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
 <summary>章節與另一平台對照</summary>

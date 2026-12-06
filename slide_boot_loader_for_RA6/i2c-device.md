@@ -4,6 +4,14 @@
 
 # I2C Bootloader 與協定格式
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App 已在執行時：** [Enter Boot 為何有效、App 要保留哪些程式](app-development.html#app-enter-boot)
+
+**導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
+
+**依 MCU 查分區修改範例：** [RA6M3](porting.html#boot-partition-resize)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 - [工程與接線](#upgrade-ra6m3-i2c)
 - [Boot Flash 保留與用量](#boot-flash-usage-ra6m3-i2c)
 - [通訊設定](#i2c-settings)

@@ -45,7 +45,7 @@ Boot/App/Host responsibilities, startup validation, update workflow, and RAM han
 
 The [shared return flow](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot) explains ENTER, reply completion and reset ordering. RH850 uses its own reserved RAM and startup contract.
 
-1. The App's `custom_func.c` keeps calling the selected interface's foreground service. Serial projects use `IspProjectPoll()` for commands and pending actions.
+1. Serial App `custom_func.c` runs `RuntimeStart()` in `hardware_init()` and repeatedly calls `RuntimePoll()` from `loop()` to handle serial commands and pending actions.
 2. After serial reply completion, `Action()` calls `Device_RequestReset(BOOT_APP_ENTER_REQUEST)` to write the request and trigger reset.
 3. Boot reads the return request, validates the image and remains in the update service. Normal startup and subsequent handoff retain the R8V1 EBASE/INTBP contract.
 

@@ -6,6 +6,14 @@
 
 EVM, CAN port, receive resources, update owner and Boot startup flow.
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App is running:** [Enter Boot mechanism and App integration requirements](architecture.html#app-enter-boot)
+
+**Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
+
+**Partition resize examples by MCU:** [RH850/F1KM-S1](porting.html#boot-partition-resize)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
 <summary>Chapter and platform comparison</summary>

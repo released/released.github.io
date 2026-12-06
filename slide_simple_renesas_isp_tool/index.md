@@ -11,6 +11,14 @@
 
 **接線速查：** [RL78：F13／F24／G16／G22](serial-isp.html#serial-rl78-wiring) · [RH850：UART／Xmodem、I2C 與 Log](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring) · [RA6：EK-RA6M3](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring)
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App 已在執行時：** [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)
+
+**導入自己的應用：** [RL78](../slide_boot_loader_for_RL78/porting.html#project-integration-walkthrough)／[RH850](../slide_boot_loader_for_RH850/porting.html#project-integration-walkthrough)／[RA6](../slide_boot_loader_for_RA6/porting.html#project-integration-walkthrough)
+
+**依 MCU 查分區修改範例：** [RL78/F13](../slide_boot_loader_for_RL78/porting.html#boot-partition-f13) · [RL78/F24](../slide_boot_loader_for_RL78/porting.html#boot-partition-f24) · [RL78/G16](../slide_boot_loader_for_RL78/porting.html#boot-partition-g16) · [RL78/G22](../slide_boot_loader_for_RL78/porting.html#boot-partition-g22) · [RH850/F1KM-S1](../slide_boot_loader_for_RH850/porting.html#boot-partition-resize) · [RA6M3](../slide_boot_loader_for_RA6/porting.html#boot-partition-resize)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 <a id="reader-tasks"></a>
 
 ## 依目的開始
@@ -50,7 +58,7 @@
 | CAN 通訊測試 | [Custom Transfer](custom-transfer.html) |
 | Tool、Host、Device 的資料流 | [CAN 協定逐層導讀](can-protocol.html) |
 | 更新 bridge 自己的 Host App | [Misc／Host 自身更新](host-firmware.html) |
-| Bootloader 架構、Metadata、IRQ 與移植 | [RL78](../slide_boot_loader_for_RL78/)／[RH850](../slide_boot_loader_for_RH850/) |
+| Bootloader 架構、Metadata、IRQ 與移植 | [RL78](../slide_boot_loader_for_RL78/)／[RH850](../slide_boot_loader_for_RH850/)／[RA6](../slide_boot_loader_for_RA6/) |
 
 - 工程存在、支援的更新介面與實板驗證範圍分開判讀。
 - 各型號的配置與紀錄由 MCU 指南集中說明。

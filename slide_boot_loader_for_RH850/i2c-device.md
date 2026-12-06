@@ -6,6 +6,14 @@
 
 I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App 已在執行時：** [Enter Boot 為何有效、App 要保留哪些程式](architecture.html#app-enter-boot)
+
+**導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
+
+**依 MCU 查分區修改範例：** [RH850/F1KM-S1](porting.html#boot-partition-resize)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 **接線速查：** [I2C 資料腳位](serial-device.html#rh850-i2c-wiring) · [UART0 Log](serial-device.html#rh850-uart0-wiring)
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->

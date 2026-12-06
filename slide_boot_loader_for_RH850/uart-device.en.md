@@ -6,6 +6,14 @@
 
 Data UART, receive interrupts, framed ISP updates, packet examples and diagnostics.
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App is running:** [Enter Boot mechanism and App integration requirements](architecture.html#app-enter-boot)
+
+**Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
+
+**Partition resize examples by MCU:** [RH850/F1KM-S1](porting.html#boot-partition-resize)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 **Wiring quick reference:** [UART / Xmodem data pins](serial-device.html#rh850-uart-wiring) · [UART0 Log](serial-device.html#rh850-uart0-wiring)
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->

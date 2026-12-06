@@ -6,6 +6,14 @@
 
 I2C Slave, STOP mailbox, the 111-byte reply window, and update completion conditions.
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App is running:** [Enter Boot mechanism and App integration requirements](architecture.html#app-enter-boot)
+
+**Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
+
+**Partition resize examples by MCU:** [RL78/F13](porting.html#boot-partition-f13) · [RL78/F24](porting.html#boot-partition-f24) · [RL78/G16](porting.html#boot-partition-g16) · [RL78/G22](porting.html#boot-partition-g22)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
 <summary>Chapter and platform comparison</summary>

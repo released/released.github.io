@@ -6,6 +6,14 @@
 
 分區、Boot 安裝、debug monitor、Flash RAM 執行與 CRC 後端。
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App 已在執行時：** [Enter Boot 為何有效、App 要保留哪些程式](architecture.html#app-enter-boot)
+
+**導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
+
+**依 MCU 查分區修改範例：** [RL78/F13](porting.html#boot-partition-f13) · [RL78/F24](porting.html#boot-partition-f24) · [RL78/G16](porting.html#boot-partition-g16) · [RL78/G22](porting.html#boot-partition-g22)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
 <summary>章節與另一平台對照</summary>
@@ -35,6 +43,8 @@
 
 ## 移植起步路徑
 
+[從配對範例導入自己的應用](#project-integration-walkthrough)
+
 [Boot Flash 分區調整範例](#boot-partition-resize)
 
 - 起點由變更範圍決定。
@@ -55,6 +65,83 @@
 4. 依[Metadata／IRQ](app-development.html)設定相容契約，建置並核對實際 HEX／BIN、CRC 與 app_build_report.html。
 5. 以 programmer 初次安裝 Boot，再依[Tool 操作](../slide_simple_renesas_isp_tool/index.html#tool-interfaces)更新配對 App BIN。
 6. 確認完整映像、APP_READY、installed identity 與報告<br>冷啟動、返回 Boot 及中斷更新恢復依各自測試結果判讀。
+
+<!-- PROJECT_INTEGRATION_BEGIN -->
+<a id="project-integration-walkthrough"></a>
+
+## 從配對範例導入自己的應用
+
+本流程以目前列出的 MCU 與已驗證 UART 配對為起點。建議先沿用範例的 Boot／App 架構與預設分區，把自己的應用功能加入 App，再分別調整板卡、介面或分區。
+
+### 工程角色與檔案用途
+
+| 名稱 | 負責工作 | 使用方式 |
+| --- | --- | --- |
+| Host／Bridge | PC 與 Device 之間的通訊橋接 | 使用既有 Host<br>F24 Host App 與 F24 Device App 是不同工程 |
+| Device Transfer | 獨立通訊測試，確認資料接線與收送 | 以 programmer 安裝自己的 HEX<br>不接收 App 更新 BIN、不擦寫 App 區 |
+| Device Boot | 上電啟動、驗證 App、接收更新及交接 | 以 programmer 初次安裝 Boot HEX<br>改分區或平台契約時重新安裝 |
+| Device App | 自有功能與 ISP 查詢／ENTER 服務 | 由配對工程產生 update BIN<br>由 ISP Tool 更新，保留與 Boot 相同的契約 |
+| Metadata／linker | 映像身分、範圍、IRQ 與實際配置位址 | Metadata、生成器、linker、封裝與 Boot 驗證須一致 |
+
+| MCU | Boot 工程 | App 工程 | 配置與接線 |
+| --- | --- | --- | --- |
+| RL78/F13 | `RL78_F13_ISP_Boot_loader_UART` | `RL78_F13_ISP_Boot_loader_UART_app` | [UART 配對入口](uart-device.html#upgrade-f13-uart) |
+| RL78/F24 | `RL78_F24_ISP_Boot_loader_UART` | `RL78_F24_ISP_Boot_loader_UART_app` | [UART 配對入口](uart-device.html#upgrade-f24-uart) |
+| RL78/G16 | `RL78_G16_ISP_Boot_loader_UART` | `RL78_G16_ISP_Boot_loader_UART_app` | [UART 配對入口](uart-device.html#upgrade-g16-uart) |
+| RL78/G22 | `RL78_G22_ISP_Boot_loader_UART` | `RL78_G22_ISP_Boot_loader_UART_app` | [UART 配對入口](uart-device.html#upgrade-g22-uart) |
+
+其他資料介面由[MCU／介面範例](examples.html#device-upgrade-paths)選取自己的配對。UART 的檔名、IRQ 及資料服務不直接替換 CAN／CAN FD／I2C／Xmodem 的既有實作。
+
+### 逐步操作與通過條件
+
+| 步驟 | 操作位置與工作 | 通過條件／下一步 |
+| --- | --- | --- |
+| 1．選定配對 | 核對 MCU 完整型號、板卡、資料介面與獨立 Log<br>以 CS+ 開啟各自的 `.mtpj`，選 CC-RL 工具 | Boot 與 App 都是同一 MCU／介面的工程<br>保留原始配對及可恢復映像 |
+| 2．先完成原範例 | 依[接線入口](examples.html#example-wiring)接資料與 Log<br>先用 Transfer 檢查，再安裝原 Boot、更新原 App | 原 App 可啟動、回覆 INFO 及進入 Boot<br>操作依[Tool 流程](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
+| 3．加入自有功能 | 把自己的 C／H 檔與相依來源加入 App 工程<br>將應用初始化與週期工作併入既有 `hardware_init()`／`loop()` | 先沿用原分區與硬體<br>不新增第二份 main、startup、vector 或 retarget 實作 |
+| 4．保留 ISP 服務 | 保留 `IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)` 與 `IspRuntimePoll()`<br>每次前景迴圈都讓命令與回覆動作有機會執行 | App 持續回覆 INFO／metadata，Enter Boot 有效<br>長時間阻塞工作改成分段或旗標驅動 |
+| 5．更換板卡與 IRQ | 在本工程的原廠配置輸入修改 clock、pin、timer、資料與 Log 周邊<br>重新生成後檢查實際 callback／IRQ 與手寫 adapter | 初始化時鐘、資料腳位與 metadata 通訊參數一致<br>Timer ISR 保留計數／舉旗標，前景處理工作 |
+| 6．建立 App 映像 | 版本／政策在 `app_image_config.h`，IRQ 依平台表設定<br>分區變更另依[逐型號範例](#boot-partition-resize)同步 Boot／App | IDE Rebuild 後檢查 map／ELF 或 MOT、metadata、完整向量及 CRC32<br>使用本次產生的 update BIN |
+| 7．安裝與更新 | 契約變更時先以 programmer 裝新 Boot<br>App 已執行時，先 Discover，再 Enter Boot，確認後更新 App | live Boot 與 BIN 的 MCU、介面、分區與 ABI 相符<br>等待 APP_READY 及完整 installed metadata 確認 |
+| 8．驗收與恢復 | 依[分區與更新驗收](../slide_boot_loader_for_RL78/porting.html#boot-partition-checks)測試<br>記錄自有功能、冷啟動、返回 Boot 及保護範圍 | 超限／錯配映像被拒絕，Boot 保持可恢復<br>結果不明時保存報告，不自動重送 erase／END |
+
+同型號同板卡只加入一般 App 功能時，步驟 5 可沿用已核對設定。更換 MCU／板卡時，GPIO 能閃爍仍不足以證明 Flash library、RAM／IRQ 交接或更新配置正確。
+
+### App 需要留下哪些程式
+
+| 位置 | 保留內容 | 放入自有功能時 |
+| --- | --- | --- |
+| `custom_func.c` | `hardware_init()`：`IspBoardInit() → IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` | 保留原先初始化／錯誤處理<br>把自己的工作加入既有服務之後 |
+| `hal/isp`、`hal/image` | 收包、解析、狀態、INFO／ENTER、metadata 與回覆完成閘門 | 保留本介面的實作<br>不只複製一個 poll 呼叫 |
+| `hal/device`、周邊生成檔 | UART／I2C／timer、reset、IRQ 與平台交接 | 更換硬體時改本平台 adapter<br>核對生成與手寫來源的實際綁定 |
+| image／handoff header、linker／startup | Flash／RAM、entry、metadata、IRQ 與保留要求 | 一般 App 功能先保留原契約<br>容量或平台變更再完整同步 |
+
+- `custom_func.c` 已經有 `hardware_init()`／`loop()`。自有程式若有同名函式，合併其中的應用工作，保留範例的初始化、命令服務及返回處理。
+- 保留本介面的 parser、protocol、runtime、driver、timer、metadata 與 handoff 來源，以及專案內的 include／pre/post-build 綁定。
+- Flash erase／program 的 owner 是 Boot。App 使用既有查詢與 ENTER 路徑，不把整份 Boot main／Flash 更新流程搬入 App。
+- `boot_app_handoff.h` 或平台 handoff 設定、linker、startup、stack 與清除範圍使用同一份保留 RAM 契約。
+- 一般 App IRQ 依既有完整轉送契約新增。改 table 結構、分區或交接語意時，再同步 Boot 與驗證器。
+
+### App 為什麼能返回 Boot
+
+**App 必須保留命令服務。** Tool 無法把任意正在執行、沒有 ISP 服務的程式送回 Boot。既有範例已整合處理命令、確認回覆、保存返回要求及 reset 的程式。
+
+完整順序為：接收 ENTER、驗證與準備回覆、確認完整回覆完成、記錄保留 RAM 要求、MCU reset、Boot 消費要求並停留。這不是單純從 App 呼叫 Boot 的某個固定位址。
+
+[實際函式、保留 RAM 與完整回覆條件](architecture.html#app-enter-boot)集中說明此機制。移植時先完成一次 INFO → ENTER → Boot INFO 的檢查，再進行 Flash 更新。
+
+### 常見停點與回查位置
+
+| 現象 | 回查位置 | 處理方向 |
+| --- | --- | --- |
+| App 可執行但不回覆 INFO | 初始化與 `loop()` 的資料服務、資料腳位與通訊設定 | 核對前景服務仍被呼叫<br>獨立 Log 正常不代表資料介面已就緒 |
+| INFO 正常但 ENTER 不成功 | ENTER handler、完整回覆閘門、保留 RAM／reset 與 Boot 啟動讀取 | 保存原始錯誤並查 live 狀態<br>不移除回覆完成條件來強行 reset |
+| App Rebuild 後仍使用舊映像 | IDE 選取工程、post-build 與實際 BIN 路徑 | 核對本次 ELF／MOT、metadata 版本、CRC32 與載入路徑 |
+| 原範例正常，加入應用後異常 | 新增 IRQ、阻塞迴圈、重複 driver／startup、RAM 與 stack | 一次加入一項功能並重新核對 INFO／ENTER<br>保留最後可運行配對 |
+
+---
+
+<!-- PROJECT_INTEGRATION_END -->
 
 <!-- BOOT_PARTITION_RESIZE_BEGIN -->
 <a id="boot-partition-resize"></a>
@@ -85,6 +172,8 @@ Boot 預留量是分區上限，實際占用量由 linker map 決定。變更分
 | Tool：`src/core/image_vectors.h`、`can_image_contract.h` | PC | 核對 IRQ ABI 是否仍被辨識<br>BIN 與 live Boot 必須採相同分區 |
 
 F13／F24 CAN、CAN FD 的同名工具內容可能與 UART 工程不同。以所選 `.mtpj` 的 pre/post-build 命令確認 owner，不跨工程套用生成檔。
+
+<a id="boot-partition-g22"></a>
 
 ### 兩種分區範例
 
@@ -137,6 +226,169 @@ G22 的 `IMAGE_ERASE_BLOCK_SIZE` 仍為 `0x800`。Boot 的 `IMAGE_RESERVED_SIZE`
 7. 以適用燒錄器重新安裝新 Boot，再由 Tool Discover 確認分區。新 Boot 只接受相容的新 App BIN，原先 `0x2000` 的 App 不能直接沿用。
 
 若改變 IRQ table 結構、offset 或 dispatcher 語意，需重新定義並支援相應 ABI。單改 ABI 常數不會自動生成新向量，也不能跳過 Tool 的已知 ABI 檢查。
+
+<!-- MODEL_PARTITION_EXAMPLES_BEGIN -->
+<a id="boot-partition-f13"></a>
+
+### RL78/F13：逐步修改範例
+
+配對工程為 `RL78_F13_ISP_Boot_loader_UART` 與 `RL78_F13_ISP_Boot_loader_UART_app`。先保留原本可正常更新的 8-KiB 配對，再建立自己的移植配對。
+
+以下兩例都需要同步修改 Boot／App、生成器、linker 與封裝。數值是修改範例，沒有宣稱新分區已完成編譯或實板驗證。
+
+| 項目 | Boot 16 KiB | Boot 32 KiB |
+| --- | --- | --- |
+| Boot 範圍 | `0x0–0x3FFF` | `0x0–0x7FFF` |
+| App 起點／Boot 預留量 | `0x4000` | `0x8000` |
+| App 完整容量 | `0x1BC00`，113,664 bytes／111 KiB | `0x17C00`，97,280 bytes／95 KiB |
+| Metadata／程式起點 | `0x4100`／`0x4200` | `0x8100`／`0x8200` |
+| UART ISR 比較位址 | `0x4080` | `0x8080` |
+| 最高使用位址 guard | `< 0x3E00` | `< 0x7E00` |
+| Boot 安裝檔範圍名稱 | `boot0000_3FFF.hex` | `boot0000_7FFF.hex` |
+| App HEX 分割範圍 | `0x4000–0x1FBFF` | `0x8000–0x1FBFF` |
+
+#### 16 KiB：修改兩份 header
+
+```c
+#define IMAGE_APPLICATION_START (0x4000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x1BC00UL)
+#define IMAGE_RESERVED_SIZE (0x4000UL)
+```
+
+#### 32 KiB：修改兩份 header
+
+```c
+#define IMAGE_APPLICATION_START (0x8000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x17C00UL)
+#define IMAGE_RESERVED_SIZE (0x8000UL)
+```
+
+| 編輯位置 | 修改與核對 |
+| --- | --- |
+| Boot／App 的 `image_metadata_config.h` | 使用上面選定的一組三個數值<br>實體 Flash、erase size、RAM 與協定設定維持本型號 |
+| 兩邊 `generate_irq_contract.ps1` | 固定 `0x2000` 的判斷改為驗證所選新起點<br>UART 比較位址與 timer 比較式都指向新 table |
+| App `.mtpj`、`ftable.inc`、`ftable_RL78_F13.asm` | `.mtpj` 的程式區搬到表中位置<br>table／metadata 由 pre-build 生成，不能只手改 `ftable.inc` |
+| `verify_boot_budget.ps1`、`generate_update_image.ps1` | Boot 上限改為新起點減 512 bytes<br>封裝輸入 HEX、Boot 名稱／保護路徑及 App 上限同步修改 |
+
+#### IDE 操作與預期結果
+
+1. 在 CS+ 分別開啟 `RL78_F13_ISP_Boot_loader_UART.mtpj` 與 `RL78_F13_ISP_Boot_loader_UART_app.mtpj`，確認正在編輯所選配對的本地檔案。
+2. 依上面檔案表完成 header 與生成／檢查程式修改，保留本型號的 Flash library 及完整尾端保護區。
+3. 在 App 的 CC-RL 建置工具屬性中，使用 **Link Options → Section → Section start address** 修改程式區。儲存後核對 `.mtpj` 的 `LinkOptionStart-0`，以及 HEX 輸出的 App 範圍。
+4. 先 Rebuild Boot，再 Rebuild App。核對 Boot 最高使用位址低於表中 guard、App 起點／Metadata／程式位址一致，且完整 BIN 未超過新容量。
+5. 用 programmer 安裝這次新 Boot，重新 Discover 後核對 live 分區，再選新 App 的 update BIN。原起點為 `0x2000` 的 BIN 不適用此配對。
+6. 更新成功後驗證 App 執行、冷啟動及 Enter Boot。依[分區變更驗收](#boot-partition-checks)保存 CRC／metadata／Boot 保護結果。
+
+`IMAGE_RESERVED_SIZE` 是 Boot 預留量。最後保護區維持 `0x1FC00–0x1FFFF`，不納入 App 可寫容量。
+
+<a id="boot-partition-f24"></a>
+
+### RL78/F24：逐步修改範例
+
+配對工程為 `RL78_F24_ISP_Boot_loader_UART` 與 `RL78_F24_ISP_Boot_loader_UART_app`。先保留原本可正常更新的 8-KiB 配對，再建立自己的移植配對。
+
+以下兩例都需要同步修改 Boot／App、生成器、linker 與封裝。數值是修改範例，沒有宣稱新分區已完成編譯或實板驗證。
+
+| 項目 | Boot 16 KiB | Boot 32 KiB |
+| --- | --- | --- |
+| Boot 範圍 | `0x0–0x3FFF` | `0x0–0x7FFF` |
+| App 起點／Boot 預留量 | `0x4000` | `0x8000` |
+| App 完整容量 | `0x3BC00`，244,736 bytes／239 KiB | `0x37C00`，228,352 bytes／223 KiB |
+| Metadata／程式起點 | `0x4100`／`0x4200` | `0x8100`／`0x8200` |
+| UART ISR 比較位址 | `0x4080` | `0x8080` |
+| 最高使用位址 guard | `< 0x3E00` | `< 0x7E00` |
+| Boot 安裝檔範圍名稱 | `boot0000_3FFF.hex` | `boot0000_7FFF.hex` |
+| App HEX 分割範圍 | `0x4000–0x3FBFF` | `0x8000–0x3FBFF` |
+
+#### 16 KiB：修改兩份 header
+
+```c
+#define IMAGE_APPLICATION_START (0x4000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x3BC00UL)
+#define IMAGE_RESERVED_SIZE (0x4000UL)
+```
+
+#### 32 KiB：修改兩份 header
+
+```c
+#define IMAGE_APPLICATION_START (0x8000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x37C00UL)
+#define IMAGE_RESERVED_SIZE (0x8000UL)
+```
+
+| 編輯位置 | 修改與核對 |
+| --- | --- |
+| Boot／App 的 `image_metadata_config.h` | 使用上面選定的一組三個數值<br>實體 Flash、erase size、RAM 與協定設定維持本型號 |
+| 兩邊 `tools/prepare_projects.ps1` | 核對 dispatcher 使用新的 table 基底<br>UART 比較值從 `0x2080` 改為表中的新值 |
+| 兩邊 `tools/package_images.ps1` | `Test-DeviceBoot` 的固定 `8192` 分區判斷同步新起點<br>保留 `$start-512`、RAM／IRQ 檢查及真實映像驗證 |
+| App `.mtpj`、`tools/device_common.ps1` | `.app_vectors` 位於 App 起點，程式區位於 App+0x200<br>由本機 header 重新生成 metadata／table，核對保存的 linker 設定 |
+| `tools/package_images.ps1`、`generate_test_bins.ps1` | 更新 `boot0000_1FFF.hex` 名稱與其配對保護引用<br>App 輸出範圍及 test BIN 使用新的容量 |
+
+#### IDE 操作與預期結果
+
+1. 在 CS+ 分別開啟 `RL78_F24_ISP_Boot_loader_UART.mtpj` 與 `RL78_F24_ISP_Boot_loader_UART_app.mtpj`，確認正在編輯所選配對的本地檔案。
+2. 依上面檔案表完成 header 與生成／檢查程式修改，保留本型號的 Flash library 及完整尾端保護區。
+3. 在 App 的 CC-RL 建置工具屬性中，使用 **Link Options → Section → Section start address** 修改程式區。儲存後核對 `.mtpj` 的 `LinkOptionStart-0`，以及 HEX 輸出的 App 範圍。
+4. 先 Rebuild Boot，再 Rebuild App。核對 Boot 最高使用位址低於表中 guard、App 起點／Metadata／程式位址一致，且完整 BIN 未超過新容量。
+5. 用 programmer 安裝這次新 Boot，重新 Discover 後核對 live 分區，再選新 App 的 update BIN。原起點為 `0x2000` 的 BIN 不適用此配對。
+6. 更新成功後驗證 App 執行、冷啟動及 Enter Boot。依[分區變更驗收](#boot-partition-checks)保存 CRC／metadata／Boot 保護結果。
+
+`IMAGE_RESERVED_SIZE` 是 Boot 預留量。最後保護區維持 `0x3FC00–0x3FFFF`，不納入 App 可寫容量。
+
+<a id="boot-partition-g16"></a>
+
+### RL78/G16：逐步修改範例
+
+配對工程為 `RL78_G16_ISP_Boot_loader_UART` 與 `RL78_G16_ISP_Boot_loader_UART_app`。先保留原本可正常更新的 8-KiB 配對，再建立自己的移植配對。
+
+以下兩例都需要同步修改 Boot／App、生成器、linker 與封裝。數值是修改範例，沒有宣稱新分區已完成編譯或實板驗證。
+
+| 項目 | Boot 12 KiB | Boot 16 KiB |
+| --- | --- | --- |
+| Boot 範圍 | `0x0–0x2FFF` | `0x0–0x3FFF` |
+| App 起點／Boot 預留量 | `0x3000` | `0x4000` |
+| App 完整容量 | `0x4C00`，19,456 bytes／19 KiB | `0x3C00`，15,360 bytes／15 KiB |
+| Metadata／程式起點 | `0x3100`／`0x3200` | `0x4100`／`0x4200` |
+| UART ISR 比較位址 | `0x3040` | `0x4040` |
+| 最高使用位址 guard | `< 0x2E00` | `< 0x3E00` |
+| Boot 安裝檔範圍名稱 | `boot0000_2FFF.hex` | `boot0000_3FFF.hex` |
+| App HEX 分割範圍 | `0x3000–0x7BFF` | `0x4000–0x7BFF` |
+
+#### 12 KiB：修改兩份 header
+
+```c
+#define IMAGE_APPLICATION_START (0x3000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x4C00UL)
+#define IMAGE_RESERVED_SIZE (0x3000UL)
+```
+
+#### 16 KiB：修改兩份 header
+
+```c
+#define IMAGE_APPLICATION_START (0x4000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x3C00UL)
+#define IMAGE_RESERVED_SIZE (0x4000UL)
+```
+
+| 編輯位置 | 修改與核對 |
+| --- | --- |
+| Boot／App 的 `image_metadata_config.h` | 使用上面選定的一組三個數值<br>實體 Flash、erase size、RAM 與協定設定維持本型號 |
+| 兩邊 `generate_irq_contract.ps1` | 固定 `0x2000` 的判斷改為驗證所選新起點<br>UART 比較位址與 timer 比較式都指向新 table |
+| App `.mtpj`、`ftable.inc`、`ftable_RL78_G16.asm` | `.mtpj` 的程式區搬到表中位置<br>table／metadata 由 pre-build 生成，不能只手改 `ftable.inc` |
+| `verify_boot_budget.ps1`、`generate_update_image.ps1` | Boot 上限改為新起點減 512 bytes<br>封裝輸入 HEX、Boot 名稱／保護路徑及 App 上限同步修改 |
+
+#### IDE 操作與預期結果
+
+1. 在 CS+ 分別開啟 `RL78_G16_ISP_Boot_loader_UART.mtpj` 與 `RL78_G16_ISP_Boot_loader_UART_app.mtpj`，確認正在編輯所選配對的本地檔案。
+2. 依上面檔案表完成 header 與生成／檢查程式修改，保留本型號的 Flash library 及完整尾端保護區。
+3. 在 App 的 CC-RL 建置工具屬性中，使用 **Link Options → Section → Section start address** 修改程式區。儲存後核對 `.mtpj` 的 `LinkOptionStart-0`，以及 HEX 輸出的 App 範圍。
+4. 先 Rebuild Boot，再 Rebuild App。核對 Boot 最高使用位址低於表中 guard、App 起點／Metadata／程式位址一致，且完整 BIN 未超過新容量。
+5. 用 programmer 安裝這次新 Boot，重新 Discover 後核對 live 分區，再選新 App 的 update BIN。原起點為 `0x2000` 的 BIN 不適用此配對。
+6. 更新成功後驗證 App 執行、冷啟動及 Enter Boot。依[分區變更驗收](#boot-partition-checks)保存 CRC／metadata／Boot 保護結果。
+
+`IMAGE_RESERVED_SIZE` 是 Boot 預留量。最後保護區維持 `0x7C00–0x7FFF`，不納入 App 可寫容量。
+
+<!-- MODEL_PARTITION_EXAMPLES_END -->
 
 <a id="boot-partition-checks"></a>
 

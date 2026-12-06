@@ -6,6 +6,14 @@
 
 Partitions, Boot installation, the debug monitor, Flash RAM execution, and CRC backends.
 
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+**App is running:** [Enter Boot mechanism and App integration requirements](architecture.html#app-enter-boot)
+
+**Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
+
+**Partition resize examples by MCU:** [RL78/F13](porting.html#boot-partition-f13) · [RL78/F24](porting.html#boot-partition-f24) · [RL78/G16](porting.html#boot-partition-g16) · [RL78/G22](porting.html#boot-partition-g22)
+<!-- GUIDE_ENTRY_HINTS_END -->
+
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
 <summary>Chapter and platform comparison</summary>
@@ -35,6 +43,8 @@ Partitions, Boot installation, the debug monitor, Flash RAM execution, and CRC b
 
 ## Porting starting path
 
+[Integrate an application from the paired example](#project-integration-walkthrough)
+
 [Boot Flash partition resize examples](#boot-partition-resize)
 
 - The change scope determines the starting point.
@@ -55,6 +65,83 @@ Partitions, Boot installation, the debug monitor, Flash RAM execution, and CRC b
 4. Configure compatible contracts through [Metadata/IRQ](app-development.html), build, and inspect the actual HEX/BIN, CRC, and app_build_report.html.
 5. Initially install the Boot with a programmer, then follow [Tool operation](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) to update the matching App BIN.
 6. Confirm the complete image, APP_READY, installed identity, and report<br>Assess cold startup, return to the Boot, and interrupted-update recovery against their own test results.
+
+<!-- PROJECT_INTEGRATION_BEGIN -->
+<a id="project-integration-walkthrough"></a>
+
+## Integrate an application from the paired example
+
+This process starts with the listed MCU and a board-validated UART pair. Keep the sample Boot/App architecture and default partition first, add application functions to App, then change the board, interface or partition separately.
+
+### Project roles and file purposes
+
+| Name | Responsibility | Usage |
+| --- | --- | --- |
+| Host／Bridge | Connects the PC to the Device | Use the existing Host<br>F24 Host App and F24 Device App are separate projects |
+| Device Transfer | Standalone data-link/wiring test | Install its own HEX with a programmer<br>No App update BIN and no App-region erase |
+| Device Boot | Reset entry, App validation, updates and handoff | Initially install Boot HEX with a programmer<br>Reinstall when the partition or platform contract changes |
+| Device App | Application functions and ISP query/ENTER service | Generate the update BIN from its paired project<br>Update through ISP Tool with a contract matching Boot |
+| Metadata／linker | Image identity, bounds, IRQ and actual placement | Metadata, generators, linker, packaging and Boot validation must agree |
+
+| MCU | Boot project | App project | Configuration/wiring |
+| --- | --- | --- | --- |
+| RL78/F13 | `RL78_F13_ISP_Boot_loader_UART` | `RL78_F13_ISP_Boot_loader_UART_app` | [UART pair](uart-device.html#upgrade-f13-uart) |
+| RL78/F24 | `RL78_F24_ISP_Boot_loader_UART` | `RL78_F24_ISP_Boot_loader_UART_app` | [UART pair](uart-device.html#upgrade-f24-uart) |
+| RL78/G16 | `RL78_G16_ISP_Boot_loader_UART` | `RL78_G16_ISP_Boot_loader_UART_app` | [UART pair](uart-device.html#upgrade-g16-uart) |
+| RL78/G22 | `RL78_G22_ISP_Boot_loader_UART` | `RL78_G22_ISP_Boot_loader_UART_app` | [UART pair](uart-device.html#upgrade-g22-uart) |
+
+Select other data interfaces from the [MCU/interface examples](examples.html#device-upgrade-paths). UART filenames, IRQ and data service do not replace the existing CAN/CAN FD/I2C/Xmodem implementation.
+
+### Steps and acceptance checkpoints
+
+| Step | Location and action | Checkpoint/next action |
+| --- | --- | --- |
+| 1. Select the pair | Check the exact MCU, board, data interface and independent Log<br>Open each `.mtpj` in CS+ with CC-RL | Boot and App belong to the same MCU/interface<br>Preserve the original pair and recovery image |
+| 2. Establish the original example | Wire data and Log through the [wiring entry](examples.html#example-wiring)<br>Check Transfer first, then install original Boot and update original App | Original App starts, answers INFO and enters Boot<br>Follow the [Tool workflow](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
+| 3. Add application functions | Add application C/H files and dependent sources to App<br>Merge application initialization/work into existing `hardware_init()`/`loop()` | Keep the original partition/hardware first<br>Do not add a second main, startup, vector or retarget implementation |
+| 4. Retain ISP service | Retain `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)` and `IspRuntimePoll()`<br>Allow commands and deferred reply actions to run on each foreground iteration | App continues answering INFO/metadata and Enter Boot works<br>Split blocking work into bounded stages or flags |
+| 5. Adapt the board and IRQ | Change clock, pin, timer, data and Log peripherals through this project's vendor inputs<br>After generation, check actual callback/IRQ and handwritten adapters | Initialized clocks, data pins and metadata link settings agree<br>Timer ISR counts/raises flags, with work in the foreground |
+| 6. Create the App image | Set version/policy in `app_image_config.h` and configure IRQ by the platform table<br>Partition edits coordinate Boot/App through the [model examples](#boot-partition-resize) | After IDE Rebuild, check map/ELF or MOT, metadata, full vectors and CRC32<br>Use the newly generated update BIN |
+| 7. Install and update | If the contract changes, install new Boot with a programmer first<br>For a running App, Discover, Enter Boot and confirm before updating App | live Boot and BIN agree on MCU, interface, partition and ABI<br>Wait for APP_READY and complete installed metadata confirmation |
+| 8. Accept and recover | Follow [partition/update acceptance](../slide_boot_loader_for_RL78/porting.html#boot-partition-checks)<br>Record application functions, cold start, return to Boot and protected ranges | Oversized/mismatched images reject and Boot remains recoverable<br>Save reports on unknown outcomes without automatic erase/END replay |
+
+For ordinary App changes on the same part/board, step 5 can retain checked settings. When replacing the MCU/board, a blinking GPIO does not validate the Flash library, RAM/IRQ handoff or update configuration.
+
+### Programs retained in App
+
+| Location | Retain | Adding application work |
+| --- | --- | --- |
+| `custom_func.c` | `hardware_init()`：`IspBoardInit() → IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` | Keep original initialization/error handling<br>Add bounded application work after existing service |
+| `hal/isp`、`hal/image` | Reception, parser, state, INFO/ENTER, metadata and reply-completion gates | Keep the selected interface implementation<br>Copying a poll call alone is insufficient |
+| `hal/device`, generated peripherals | UART/I2C/timer, reset, IRQ and platform handoff | Change this platform adapter when hardware changes<br>Check actual generated/handwritten source bindings |
+| image／handoff header、linker／startup | Flash/RAM, entry, metadata, IRQ and retained requests | Keep the original contract for ordinary App work<br>Coordinate the full change for capacity/platform edits |
+
+- `custom_func.c` already owns `hardware_init()`/`loop()`. If the application has functions with the same names, merge its application work while preserving sample initialization, command service and return handling.
+- Keep the selected interface's parser, protocol, runtime, driver, timer, metadata and handoff sources, together with project-local include/pre/post-build bindings.
+- Boot is the owner of Flash erase/program. App keeps its existing query/ENTER path rather than importing the entire Boot main/Flash update flow into App.
+- `boot_app_handoff.h` or the platform handoff settings, linker, startup, stack and initialization ranges share the same retained-RAM contract.
+- Add ordinary App IRQ within the existing complete dispatch contract. Changes to table structure, partition or handoff-semantic changes also update Boot and validators.
+
+### Why App can return to Boot
+
+**App must retain command service.** Tool cannot send an arbitrary running program without ISP service back to Boot. The samples already integrate command handling, reply confirmation, retained return requests and reset.
+
+The full sequence is ENTER reception, validation/reply preparation, complete-reply confirmation, retained RAM request, MCU reset and Boot consumption/stay. It is not simply an App call to a fixed Boot address.
+
+[Actual functions, retained RAM and complete-reply conditions](architecture.html#app-enter-boot) own this mechanism. Check INFO → ENTER → Boot INFO once before performing Flash updates during integration.
+
+### Common stopping points
+
+| Symptom | Inspect | Action |
+| --- | --- | --- |
+| App runs but does not answer INFO | Initialization, data service in `loop()`, pins and link settings | Confirm foreground service is still called<br>Working independent Log does not establish a ready data interface |
+| INFO works but ENTER fails | ENTER handler, complete-reply gate, retained RAM/reset and Boot startup read | Preserve the original error and check live state<br>Keep the complete-reply condition before reset |
+| An old image is used after App Rebuild | Selected IDE project, post-build and actual BIN path | Check the current ELF/MOT, metadata version, CRC32 and loaded path |
+| Original sample works but application integration fails | Added IRQs, blocking loops, duplicate driver/startup, RAM and stack | Add one function at a time and recheck INFO/ENTER<br>Preserve the last working pair |
+
+---
+
+<!-- PROJECT_INTEGRATION_END -->
 
 <!-- BOOT_PARTITION_RESIZE_BEGIN -->
 <a id="boot-partition-resize"></a>
@@ -85,6 +172,8 @@ Paths are relative to the selected `RL78_G22_ISP_Boot_loader_UART` and its `_app
 | Tool：`src/core/image_vectors.h`、`can_image_contract.h` | PC | Check that the IRQ ABI remains recognized<br>BIN and live Boot must use the same partition |
 
 F13/F24 CAN and CAN FD tools with the same names may differ from the UART projects. Follow the selected `.mtpj` pre/post-build commands to the owner rather than sharing generated files across projects.
+
+<a id="boot-partition-g22"></a>
 
 ### Two partition examples
 
@@ -137,6 +226,169 @@ This table is partition arithmetic, not a guarantee that the current Boot/App fi
 7. Reinstall the new Boot with a suitable programmer, then confirm the partition through Tool Discover. The new Boot accepts only compatible new App BINs. An App linked at the old `0x2000` cannot be reused directly.
 
 Changing IRQ table structure, offset or dispatcher semantics requires defining and supporting the corresponding ABI. Changing the ABI constant alone does not generate vectors or bypass the Tool's known-ABI check.
+
+<!-- MODEL_PARTITION_EXAMPLES_BEGIN -->
+<a id="boot-partition-f13"></a>
+
+### RL78/F13: step-by-step resize examples
+
+The pair is `RL78_F13_ISP_Boot_loader_UART` and `RL78_F13_ISP_Boot_loader_UART_app`. Preserve the working 8-KiB pair before creating the porting pair.
+
+Both examples require coordinated Boot/App, generator, linker and packaging changes. They describe edits and do not claim compilation or board acceptance of the new partitions.
+
+| Item | Boot 16 KiB | Boot 32 KiB |
+| --- | --- | --- |
+| Boot range | `0x0–0x3FFF` | `0x0–0x7FFF` |
+| App start/Boot reservation | `0x4000` | `0x8000` |
+| Complete App capacity | `0x1BC00`，113,664 bytes／111 KiB | `0x17C00`，97,280 bytes／95 KiB |
+| Metadata/code start | `0x4100`／`0x4200` | `0x8100`／`0x8200` |
+| UART ISR comparison address | `0x4080` | `0x8080` |
+| High-address guard | `< 0x3E00` | `< 0x7E00` |
+| Boot installation range name | `boot0000_3FFF.hex` | `boot0000_7FFF.hex` |
+| App HEX split range | `0x4000–0x1FBFF` | `0x8000–0x1FBFF` |
+
+#### 16 KiB: update both headers
+
+```c
+#define IMAGE_APPLICATION_START (0x4000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x1BC00UL)
+#define IMAGE_RESERVED_SIZE (0x4000UL)
+```
+
+#### 32 KiB: update both headers
+
+```c
+#define IMAGE_APPLICATION_START (0x8000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x17C00UL)
+#define IMAGE_RESERVED_SIZE (0x8000UL)
+```
+
+| Edit location | Changes and checks |
+| --- | --- |
+| Boot/App `image_metadata_config.h` | Use one selected set of the three values above<br>Keep this part's physical Flash, erase size, RAM and protocol configuration |
+| Both `generate_irq_contract.ps1` copies | Change the fixed `0x2000` check to validate the selected new base<br>Point the UART comparison and timer expression at the new table |
+| App `.mtpj`、`ftable.inc`、`ftable_RL78_F13.asm` | Move the `.mtpj` code region to the table address<br>Generate table/metadata in pre-build rather than only editing `ftable.inc` |
+| `verify_boot_budget.ps1`、`generate_update_image.ps1` | Set the Boot limit to the new base minus 512 bytes<br>Update input HEX, Boot name/preservation paths and App capacity together |
+
+#### IDE actions and expected results
+
+1. Open `RL78_F13_ISP_Boot_loader_UART.mtpj` and `RL78_F13_ISP_Boot_loader_UART_app.mtpj` separately in CS+ and confirm edits belong to this selected pair.
+2. Apply the header and generation/check edits listed above, retaining this part's Flash library and complete protected tail.
+3. In the App CC-RL build-tool properties, set code placement through **Link Options → Section → Section start address**. Save and check `.mtpj` `LinkOptionStart-0` and the App HEX output range.
+4. Rebuild Boot, then Rebuild App. Check the Boot high address against the table guard, matching App/Metadata/code addresses and a complete BIN within the new capacity.
+5. Install this new Boot with a programmer, Discover again to confirm the live partition, then select the new App update BIN. A BIN linked at the original `0x2000` does not match this pair.
+6. After updating, check App execution, cold start and Enter Boot. Record CRC/metadata/Boot-protection results following [partition-change acceptance](#boot-partition-checks).
+
+`IMAGE_RESERVED_SIZE` is the Boot reservation. Keep `0x1FC00–0x1FFFF` protected and outside writable App capacity.
+
+<a id="boot-partition-f24"></a>
+
+### RL78/F24: step-by-step resize examples
+
+The pair is `RL78_F24_ISP_Boot_loader_UART` and `RL78_F24_ISP_Boot_loader_UART_app`. Preserve the working 8-KiB pair before creating the porting pair.
+
+Both examples require coordinated Boot/App, generator, linker and packaging changes. They describe edits and do not claim compilation or board acceptance of the new partitions.
+
+| Item | Boot 16 KiB | Boot 32 KiB |
+| --- | --- | --- |
+| Boot range | `0x0–0x3FFF` | `0x0–0x7FFF` |
+| App start/Boot reservation | `0x4000` | `0x8000` |
+| Complete App capacity | `0x3BC00`，244,736 bytes／239 KiB | `0x37C00`，228,352 bytes／223 KiB |
+| Metadata/code start | `0x4100`／`0x4200` | `0x8100`／`0x8200` |
+| UART ISR comparison address | `0x4080` | `0x8080` |
+| High-address guard | `< 0x3E00` | `< 0x7E00` |
+| Boot installation range name | `boot0000_3FFF.hex` | `boot0000_7FFF.hex` |
+| App HEX split range | `0x4000–0x3FBFF` | `0x8000–0x3FBFF` |
+
+#### 16 KiB: update both headers
+
+```c
+#define IMAGE_APPLICATION_START (0x4000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x3BC00UL)
+#define IMAGE_RESERVED_SIZE (0x4000UL)
+```
+
+#### 32 KiB: update both headers
+
+```c
+#define IMAGE_APPLICATION_START (0x8000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x37C00UL)
+#define IMAGE_RESERVED_SIZE (0x8000UL)
+```
+
+| Edit location | Changes and checks |
+| --- | --- |
+| Boot/App `image_metadata_config.h` | Use one selected set of the three values above<br>Keep this part's physical Flash, erase size, RAM and protocol configuration |
+| Both `tools/prepare_projects.ps1` copies | Check the dispatcher uses the new table base<br>Move the UART comparison from `0x2080` to the new table value |
+| Both `tools/package_images.ps1` copies | Update the fixed `8192` partition check in `Test-DeviceBoot` for the new base<br>Keep `$start-512`, RAM/IRQ checks and actual-image validation |
+| App `.mtpj`、`tools/device_common.ps1` | `.app_vectors` starts at the App base, with code at App+0x200<br>Regenerate metadata/table from local headers and check saved linker settings |
+| `tools/package_images.ps1`、`generate_test_bins.ps1` | Update the `boot0000_1FFF.hex` name and paired preservation references<br>Use the new capacity for App output ranges and test BIN files |
+
+#### IDE actions and expected results
+
+1. Open `RL78_F24_ISP_Boot_loader_UART.mtpj` and `RL78_F24_ISP_Boot_loader_UART_app.mtpj` separately in CS+ and confirm edits belong to this selected pair.
+2. Apply the header and generation/check edits listed above, retaining this part's Flash library and complete protected tail.
+3. In the App CC-RL build-tool properties, set code placement through **Link Options → Section → Section start address**. Save and check `.mtpj` `LinkOptionStart-0` and the App HEX output range.
+4. Rebuild Boot, then Rebuild App. Check the Boot high address against the table guard, matching App/Metadata/code addresses and a complete BIN within the new capacity.
+5. Install this new Boot with a programmer, Discover again to confirm the live partition, then select the new App update BIN. A BIN linked at the original `0x2000` does not match this pair.
+6. After updating, check App execution, cold start and Enter Boot. Record CRC/metadata/Boot-protection results following [partition-change acceptance](#boot-partition-checks).
+
+`IMAGE_RESERVED_SIZE` is the Boot reservation. Keep `0x3FC00–0x3FFFF` protected and outside writable App capacity.
+
+<a id="boot-partition-g16"></a>
+
+### RL78/G16: step-by-step resize examples
+
+The pair is `RL78_G16_ISP_Boot_loader_UART` and `RL78_G16_ISP_Boot_loader_UART_app`. Preserve the working 8-KiB pair before creating the porting pair.
+
+Both examples require coordinated Boot/App, generator, linker and packaging changes. They describe edits and do not claim compilation or board acceptance of the new partitions.
+
+| Item | Boot 12 KiB | Boot 16 KiB |
+| --- | --- | --- |
+| Boot range | `0x0–0x2FFF` | `0x0–0x3FFF` |
+| App start/Boot reservation | `0x3000` | `0x4000` |
+| Complete App capacity | `0x4C00`，19,456 bytes／19 KiB | `0x3C00`，15,360 bytes／15 KiB |
+| Metadata/code start | `0x3100`／`0x3200` | `0x4100`／`0x4200` |
+| UART ISR comparison address | `0x3040` | `0x4040` |
+| High-address guard | `< 0x2E00` | `< 0x3E00` |
+| Boot installation range name | `boot0000_2FFF.hex` | `boot0000_3FFF.hex` |
+| App HEX split range | `0x3000–0x7BFF` | `0x4000–0x7BFF` |
+
+#### 12 KiB: update both headers
+
+```c
+#define IMAGE_APPLICATION_START (0x3000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x4C00UL)
+#define IMAGE_RESERVED_SIZE (0x3000UL)
+```
+
+#### 16 KiB: update both headers
+
+```c
+#define IMAGE_APPLICATION_START (0x4000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x3C00UL)
+#define IMAGE_RESERVED_SIZE (0x4000UL)
+```
+
+| Edit location | Changes and checks |
+| --- | --- |
+| Boot/App `image_metadata_config.h` | Use one selected set of the three values above<br>Keep this part's physical Flash, erase size, RAM and protocol configuration |
+| Both `generate_irq_contract.ps1` copies | Change the fixed `0x2000` check to validate the selected new base<br>Point the UART comparison and timer expression at the new table |
+| App `.mtpj`、`ftable.inc`、`ftable_RL78_G16.asm` | Move the `.mtpj` code region to the table address<br>Generate table/metadata in pre-build rather than only editing `ftable.inc` |
+| `verify_boot_budget.ps1`、`generate_update_image.ps1` | Set the Boot limit to the new base minus 512 bytes<br>Update input HEX, Boot name/preservation paths and App capacity together |
+
+#### IDE actions and expected results
+
+1. Open `RL78_G16_ISP_Boot_loader_UART.mtpj` and `RL78_G16_ISP_Boot_loader_UART_app.mtpj` separately in CS+ and confirm edits belong to this selected pair.
+2. Apply the header and generation/check edits listed above, retaining this part's Flash library and complete protected tail.
+3. In the App CC-RL build-tool properties, set code placement through **Link Options → Section → Section start address**. Save and check `.mtpj` `LinkOptionStart-0` and the App HEX output range.
+4. Rebuild Boot, then Rebuild App. Check the Boot high address against the table guard, matching App/Metadata/code addresses and a complete BIN within the new capacity.
+5. Install this new Boot with a programmer, Discover again to confirm the live partition, then select the new App update BIN. A BIN linked at the original `0x2000` does not match this pair.
+6. After updating, check App execution, cold start and Enter Boot. Record CRC/metadata/Boot-protection results following [partition-change acceptance](#boot-partition-checks).
+
+`IMAGE_RESERVED_SIZE` is the Boot reservation. Keep `0x7C00–0x7FFF` protected and outside writable App capacity.
+
+<!-- MODEL_PARTITION_EXAMPLES_END -->
 
 <a id="boot-partition-checks"></a>
 
