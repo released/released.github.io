@@ -46,15 +46,15 @@
       "interface": "Xmodem",
       "project": "Sample_Project_RA6M3_ISP_Boot_loader_Xmodem",
       "reserved_bytes": 65536,
-      "load_section_bytes": 25990,
-      "occupied_address_span_bytes": 26806,
-      "contiguous_tail_free_bytes": 38730,
+      "load_section_bytes": 17586,
+      "occupied_address_span_bytes": 18402,
+      "contiguous_tail_free_bytes": 47134,
       "source": {
         "configuration": "Debug",
         "artifact": "Debug/Sample_Project_RA6M3_ISP_Boot_loader_Xmodem.elf",
-        "sha256": "2aab40a0b715e43e3915a8c1a89e339ae8ae8b641f1b5c79145a364d5b58636b",
+        "sha256": "8a9dc5f9ef6e0822ab027caedba166d5cbfbf6a9ed3756a826ccb02463d58256",
         "programmer_image": "Debug/Sample_Project_RA6M3_ISP_Boot_loader_Xmodem.hex",
-        "programmer_image_sha256": "6cc1971576d61817dfedab62487957238435bcf55fc6aaae5af2957b9e7ff4d3"
+        "programmer_image_sha256": "e363e73c0884c9ef01c4ca059dd33510875cd51bd2469332363bc727f6433cae"
       }
     }
   ]

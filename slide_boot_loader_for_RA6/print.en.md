@@ -10,6 +10,8 @@
 - [Choose a reading task](#index__reader-tasks)
 - [Choose an interface](#index__boot-interfaces)
 
+This guide covers Boot/App architecture and update flow, Metadata/IRQ, packet formats, MCU configuration, Flash porting and experiments.
+
 <a id="index__ra6-evm"></a>
 
 ## EVM and scope
@@ -27,14 +29,15 @@ EVM: **Renesas EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**.
 
 | Reading task | Direct entry |
 | --- | --- |
-| Understand ISP flow | [Architecture and Boot/App handoff](#architecture__article_top) |
+| ISP architecture and update flow | [Boot/App lifecycle](#architecture__article_top) |
 | App-to-Boot return mechanism | [ENTER, reply completion and reset](#app-development__app-enter-boot) |
-| Look up command packets | [ISP packet formats](#protocols__article_top) |
-| Operate the ISP Tool | [Tool operation entries](#tool-guides__article_top) |
-| Port to another project | [Porting and Flash](#porting__porting-start) |
-| Find MCU/interface/role examples | [RA6M3 project index](#examples__article_top) |
-| Find pin assignments | [EK-RA6M3 wiring](#serial-device__ra6m3-evm-wiring) |
-| Find update timings and reports | [Experiments by interface](#experiments__article_top) |
+| App Metadata and IRQ | [Image and interrupt configuration](#app-development__article_top) |
+| ISP packet formats by interface | [Communication layers and packet formats](#protocols__article_top) |
+| ISP Tool operation | [Settings, updates, transfer tests and results](../slide_simple_renesas_isp_tool/index.html?lang=en#tool-interfaces) |
+| Project integration and Flash porting | [Porting starting point](#porting__porting-start) |
+| MCU, interface and role examples | [Project and example index](#examples__device-upgrade-paths) |
+| MCU/EVM configuration and wiring | [Data, Log and board settings](#serial-device__ra6m3-evm-wiring) |
+| Update timings, measurements and source reports | [Experiments by interface](#experiments__experiment-scope) |
 
 <a id="index__boot-interfaces"></a>
 

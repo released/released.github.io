@@ -1,5 +1,5 @@
 <!-- GUIDE_OVERVIEW -->
-[Knowledge base home](https://released.github.io/) · [RL78 Bootloader](../slide_boot_loader_for_RL78/) · [RH850 Bootloader](../slide_boot_loader_for_RH850/)
+[Knowledge base home](https://released.github.io/) · [RL78 Bootloader](../slide_boot_loader_for_RL78/) · [RH850 Bootloader](../slide_boot_loader_for_RH850/) · [RA6 Bootloader](../slide_boot_loader_for_RA6/)
 
 <a id="article_top"></a>
 
@@ -9,21 +9,23 @@ Update Device App through an MCU bridge using CAN, CAN FD, I2C, UART or Xmodem, 
 
 [First use: Download](downloads.html) → [Connect and identify Host](operation.html#tool-operation) → select an interface below.
 
-**Wiring quick reference:** [RL78: F13 / F24 / G16 / G22](serial-isp.html#serial-rl78-wiring) · [RH850: UART / Xmodem, I2C and Log](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)
+**Wiring quick links:** [RL78: F13/F24/G16/G22](serial-isp.html#serial-rl78-wiring) · [RH850: UART/Xmodem, I2C and Log](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring) · [RA6: EK-RA6M3](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring)
 
 <a id="reader-tasks"></a>
 
 ## Start by goal
 
-| Subject of interest | Direct entry |
+| Reading task | Direct entry |
 | --- | --- |
-| ISP workflow and platform differences | [RL78](../slide_boot_loader_for_RL78/architecture.html)／[RH850](../slide_boot_loader_for_RH850/architecture.html) |
+| ISP architecture and update flow | [RL78](../slide_boot_loader_for_RL78/architecture.html)／[RH850](../slide_boot_loader_for_RH850/architecture.html)／[RA6](../slide_boot_loader_for_RA6/architecture.html) |
 | App-to-Boot return mechanism | [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot) |
-| ISP packet formats | [RL78](../slide_boot_loader_for_RL78/protocols.html)／[RH850](../slide_boot_loader_for_RH850/protocols.html) |
-| ISP Tool operation | [Select an operation interface](#tool-interfaces) |
-| Implement in an existing project | [RL78](../slide_boot_loader_for_RL78/porting.html#porting-start)／[RH850](../slide_boot_loader_for_RH850/porting.html#porting-start) |
-| MCU and peripheral examples | [RL78](../slide_boot_loader_for_RL78/examples.html#device-upgrade-paths)／[RH850](../slide_boot_loader_for_RH850/examples.html#device-upgrade-paths) |
-| MCU/board wiring | [RL78](../slide_boot_loader_for_RL78/examples.html#example-wiring)／[RH850](../slide_boot_loader_for_RH850/examples.html#example-wiring) |
+| App Metadata and IRQ | [RL78](../slide_boot_loader_for_RL78/app-development.html)／[RH850](../slide_boot_loader_for_RH850/app-development.html)／[RA6](../slide_boot_loader_for_RA6/app-development.html) |
+| ISP packet formats by interface | [RL78](../slide_boot_loader_for_RL78/protocols.html)／[RH850](../slide_boot_loader_for_RH850/protocols.html)／[RA6](../slide_boot_loader_for_RA6/protocols.html) |
+| ISP Tool operation | [Settings, updates, transfer tests and results](#tool-interfaces) |
+| Project integration and Flash porting | [RL78](../slide_boot_loader_for_RL78/porting.html#porting-start)／[RH850](../slide_boot_loader_for_RH850/porting.html#porting-start)／[RA6](../slide_boot_loader_for_RA6/porting.html#porting-start) |
+| MCU, interface and role examples | [RL78](../slide_boot_loader_for_RL78/examples.html#device-upgrade-paths)／[RH850](../slide_boot_loader_for_RH850/examples.html#device-upgrade-paths)／[RA6](../slide_boot_loader_for_RA6/examples.html#device-upgrade-paths) |
+| MCU/EVM configuration and wiring | [RL78](../slide_boot_loader_for_RL78/examples.html#example-wiring)／[RH850](../slide_boot_loader_for_RH850/examples.html#example-wiring)／[RA6](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) |
+| Update timings, measurements and source reports | [RL78](../slide_boot_loader_for_RL78/experiments.html#experiment-scope)／[RH850](../slide_boot_loader_for_RH850/experiments.html#experiment-scope)／[RA6](../slide_boot_loader_for_RA6/experiments.html#experiment-scope) |
 
 <a id="tool-interfaces"></a>
 
@@ -32,11 +34,11 @@ Update Device App through an MCU bridge using CAN, CAN FD, I2C, UART or Xmodem, 
 <!-- ISP_MODE_NAV_BEGIN -->
 | Interface | Tool operation | MCU projects and experiments |
 | --- | --- | --- |
-| CAN | [Settings, updates and communication tests](can-update.html) | [RL78](../slide_boot_loader_for_RL78/can-device.html)／[RH850](../slide_boot_loader_for_RH850/can-device.html) |
-| CAN FD | [Settings, updates and communication tests](can-fd.html) | [RL78](../slide_boot_loader_for_RL78/can-fd-device.html)／[RH850](../slide_boot_loader_for_RH850/can-fd-device.html) |
-| I2C | [Settings, updates and communication tests](i2c.html) | [RL78](../slide_boot_loader_for_RL78/i2c-device.html)／[RH850](../slide_boot_loader_for_RH850/i2c-device.html) |
-| UART | [Settings, updates and communication tests](uart.html) | [RL78](../slide_boot_loader_for_RL78/uart-device.html)／[RH850](../slide_boot_loader_for_RH850/uart-device.html) |
-| Xmodem | [Settings, updates and communication tests](xmodem.html) | [RL78](../slide_boot_loader_for_RL78/xmodem-device.html)／[RH850](../slide_boot_loader_for_RH850/xmodem-device.html) |
+| CAN | [Settings, updates and communication tests](can-update.html) | [RL78](../slide_boot_loader_for_RL78/can-device.html)／[RH850](../slide_boot_loader_for_RH850/can-device.html)／[RA6](../slide_boot_loader_for_RA6/can-device.html) |
+| CAN FD | [Settings, updates and communication tests](can-fd.html) | [RL78](../slide_boot_loader_for_RL78/can-fd-device.html)／[RH850](../slide_boot_loader_for_RH850/can-fd-device.html)／[RA6](../slide_boot_loader_for_RA6/can-fd-device.html) |
+| I2C | [Settings, updates and communication tests](i2c.html) | [RL78](../slide_boot_loader_for_RL78/i2c-device.html)／[RH850](../slide_boot_loader_for_RH850/i2c-device.html)／[RA6](../slide_boot_loader_for_RA6/i2c-device.html) |
+| UART | [Settings, updates and communication tests](uart.html) | [RL78](../slide_boot_loader_for_RL78/uart-device.html)／[RH850](../slide_boot_loader_for_RH850/uart-device.html)／[RA6](../slide_boot_loader_for_RA6/uart-device.html) |
+| Xmodem | [Settings, updates and communication tests](xmodem.html) | [RL78](../slide_boot_loader_for_RL78/xmodem-device.html)／[RH850](../slide_boot_loader_for_RH850/xmodem-device.html)／[RA6](../slide_boot_loader_for_RA6/xmodem-device.html) |
 <!-- ISP_MODE_NAV_END -->
 
 ## Shared functions

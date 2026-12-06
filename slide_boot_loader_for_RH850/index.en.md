@@ -1,11 +1,13 @@
 <!-- GUIDE_OVERVIEW -->
-[Knowledge base](https://released.github.io/) · [RL78 Bootloader](../slide_boot_loader_for_RL78/)
+[Knowledge base home](https://released.github.io/) · [RL78 Bootloader](../slide_boot_loader_for_RL78/) · [RA6 Bootloader](../slide_boot_loader_for_RA6/)
 
 <a id="article_top"></a>
 
 # RH850 Bootloader implementation guide
 
-This guide explains Device Boot/App architecture, communication mechanisms, images, and porting. Updating the App with the Tool is described in [ISP Tool operation](../slide_simple_renesas_isp_tool/).
+This guide covers Boot/App architecture and update flow, Metadata/IRQ, packet formats, MCU configuration, Flash porting and experiments.
+
+Use Tool to update App. See [ISP Tool operation](../slide_simple_renesas_isp_tool/).
 
 **Wiring quick reference:** [UART / Xmodem](serial-device.html#rh850-uart-wiring) · [I2C](serial-device.html#rh850-i2c-wiring) · [UART0 Log](serial-device.html#rh850-uart0-wiring) · [CAN / CAN FD](can-device.html#rh850-evm-can-ports)
 
@@ -13,15 +15,17 @@ This guide explains Device Boot/App architecture, communication mechanisms, imag
 
 ## Start by goal
 
-| Subject of interest | Direct entry |
+| Reading task | Direct entry |
 | --- | --- |
-| ISP workflow and platform differences | [Boot/App lifecycle](architecture.html) |
+| ISP architecture and update flow | [Boot/App lifecycle](architecture.html) |
 | App-to-Boot return mechanism | [ENTER, reply completion and reset](architecture.html#app-enter-boot) |
-| ISP packet formats | [Host Link/Device protocols/image formats](protocols.html) |
-| ISP Tool operation | [Select an operation interface](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
-| Implement in an existing project | [Porting starting path](porting.html#porting-start) |
-| MCU and peripheral examples | [Select an interface by model](examples.html#device-upgrade-paths) |
-| MCU/board wiring | [Data, Log, and board settings](examples.html#example-wiring) |
+| App Metadata and IRQ | [Image and interrupt configuration](app-development.html) |
+| ISP packet formats by interface | [Communication layers and packet formats](protocols.html) |
+| ISP Tool operation | [Settings, updates, transfer tests and results](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
+| Project integration and Flash porting | [Porting starting point](porting.html#porting-start) |
+| MCU, interface and role examples | [Project and example index](examples.html#device-upgrade-paths) |
+| MCU/EVM configuration and wiring | [Data, Log and board settings](examples.html#example-wiring) |
+| Update timings, measurements and source reports | [Experiments by interface](experiments.html#experiment-scope) |
 
 <a id="boot-interfaces"></a>
 
@@ -46,5 +50,5 @@ This guide explains Device Boot/App architecture, communication mechanisms, imag
 | Goal | Direct entry |
 | --- | --- |
 | Edit image information or add an IRQ | [Metadata and IRQ](app-development.html) |
-| Inspect experiment conditions, durations, and reports | [Experiment data by interface](experiments.html) |
+| Inspect experiment conditions, durations, and reports | [Experiments by interface](experiments.html) |
 | Use the Tool, install images, or confirm outcomes | [Tool operation entry](tool-guides.html) |

@@ -8,13 +8,16 @@ Topic links for Boot / App, Metadata, IRQ and porting.
 
 ## Device firmware and project documentation
 
-| Topic | RL78 | RH850 |
-| --- | --- | --- |
-| CAN / CAN FD projects and wiring | [Project configuration](../slide_boot_loader_for_RL78/can-device.html) | [EVM and CAN port](../slide_boot_loader_for_RH850/can-device.html) |
-| Edit Metadata, add IRQ and build App | [App development](../slide_boot_loader_for_RL78/app-development.html) | [App development](../slide_boot_loader_for_RH850/app-development.html) |
-| Flash and platform porting | [Porting configuration](../slide_boot_loader_for_RL78/porting.html) | [Porting configuration](../slide_boot_loader_for_RH850/porting.html) |
-| UART / I2C / Xmodem flow and format | [Serial guide](../slide_boot_loader_for_RL78/serial-device.html) | [Serial guide](../slide_boot_loader_for_RH850/serial-device.html) |
-| App BIN update duration | [F13 / F24 timing table](../slide_boot_loader_for_RL78/app-development.html#device-update-timing) | [RH850 CAN FD timing table](../slide_boot_loader_for_RH850/app-development.html#rh850-update-timing) |
+| Reading task | RL78 | RH850 | RA6 |
+| --- | --- | --- | --- |
+| ISP architecture and update flow | [Boot/App lifecycle](../slide_boot_loader_for_RL78/architecture.html) | [Boot/App lifecycle](../slide_boot_loader_for_RH850/architecture.html) | [Boot/App lifecycle](../slide_boot_loader_for_RA6/architecture.html) |
+| App-to-Boot return mechanism | [ENTER, reply completion and reset](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot) | [ENTER, reply completion and reset](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot) | [ENTER, reply completion and reset](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot) |
+| App Metadata and IRQ | [Image and interrupt configuration](../slide_boot_loader_for_RL78/app-development.html) | [Image and interrupt configuration](../slide_boot_loader_for_RH850/app-development.html) | [Image and interrupt configuration](../slide_boot_loader_for_RA6/app-development.html) |
+| ISP packet formats by interface | [Communication layers and packet formats](../slide_boot_loader_for_RL78/protocols.html) | [Communication layers and packet formats](../slide_boot_loader_for_RH850/protocols.html) | [Communication layers and packet formats](../slide_boot_loader_for_RA6/protocols.html) |
+| Project integration and Flash porting | [Porting starting point](../slide_boot_loader_for_RL78/porting.html#porting-start) | [Porting starting point](../slide_boot_loader_for_RH850/porting.html#porting-start) | [Porting starting point](../slide_boot_loader_for_RA6/porting.html#porting-start) |
+| MCU, interface and role examples | [Project and example index](../slide_boot_loader_for_RL78/examples.html#device-upgrade-paths) | [Project and example index](../slide_boot_loader_for_RH850/examples.html#device-upgrade-paths) | [Project and example index](../slide_boot_loader_for_RA6/examples.html#device-upgrade-paths) |
+| MCU/EVM configuration and wiring | [Data, Log and board settings](../slide_boot_loader_for_RL78/examples.html#example-wiring) | [Data, Log and board settings](../slide_boot_loader_for_RH850/examples.html#example-wiring) | [Data, Log and board settings](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) |
+| Update timings, measurements and source reports | [Experiments by interface](../slide_boot_loader_for_RL78/experiments.html#experiment-scope) | [Experiments by interface](../slide_boot_loader_for_RH850/experiments.html#experiment-scope) | [Experiments by interface](../slide_boot_loader_for_RA6/experiments.html#experiment-scope) |
 
 - The links below preserve topic bookmarks.
 - Full explanations are maintained in the corresponding platform chapters.

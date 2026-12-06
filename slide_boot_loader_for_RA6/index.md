@@ -8,6 +8,8 @@
 - [依閱讀目的進入](#reader-tasks)
 - [依介面選擇](#boot-interfaces)
 
+本指南說明 Boot／App 架構與更新流程、Metadata／IRQ、封包格式、MCU 配置、Flash 移植及實驗資料。
+
 <a id="ra6-evm"></a>
 
 ## 使用的 EVM 與範圍
@@ -25,14 +27,15 @@
 
 | 閱讀目的 | 直接入口 |
 | --- | --- |
-| 只了解 ISP 流程 | [架構與 Boot／App 交接](architecture.html) |
+| ISP 架構與更新流程 | [Boot／App 生命週期](architecture.html) |
 | App 返回 Boot 的機制 | [ENTER、回覆完成與重置](app-development.html#app-enter-boot) |
-| 只查 command packet 格式 | [ISP 封包格式](protocols.html) |
-| 操作 ISP Tool | [Tool 操作入口](tool-guides.html) |
-| 移植到自己的工程 | [移植起步與 Flash](porting.html#porting-start) |
-| 找 MCU、介面與角色範例 | [RA6M3 工程索引](examples.html) |
-| 查 pin assignment | [EK-RA6M3 接線](serial-device.html#ra6m3-evm-wiring) |
-| 查更新耗時與來源報告 | [各介面實驗資料](experiments.html) |
+| App Metadata 與 IRQ | [映像與中斷設定](app-development.html) |
+| 各介面 ISP 封包格式 | [通訊層與封包格式](protocols.html) |
+| ISP Tool 操作 | [設定、更新、通訊測試與結果](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
+| 導入自己的專案與 Flash 移植 | [移植起步路徑](porting.html#porting-start) |
+| MCU、介面與角色範例 | [工程與範例索引](examples.html#device-upgrade-paths) |
+| MCU／EVM 配置與接線 | [資料、Log 與板卡設定](serial-device.html#ra6m3-evm-wiring) |
+| 更新耗時、量測與來源報告 | [各介面實驗資料](experiments.html#experiment-scope) |
 
 <a id="boot-interfaces"></a>
 

@@ -13,6 +13,17 @@ assert.equal(contract.pages.length,16);assert.equal(contract.localizedReaders.le
 const catalog=JSON.parse(await readFile(join(web,'site-catalog.json'),'utf8'));
 assert.ok(catalog.topics.includes('slide_boot_loader_for_RA6'));
 const status=JSON.parse(await readFile(join(root,'data/evidence-status.json'),'utf8'));
+const footprint=JSON.parse(await readFile(join(root,'data/boot_flash_usage.json'),'utf8'));
+assert.equal(footprint.platform,'RA6');
+for(const row of footprint.rows){
+ for(const suffix of ['.md','.en.md']){
+  const body=await readFile(join(root,row.interface.toLowerCase()+'-device'+suffix),'utf8');
+  const line=body.split('\n').find(line=>line.startsWith('| Boot Flash '));
+  assert.ok(line,'Boot footprint table '+row.interface);
+  assert.deepEqual([...line.matchAll(/`([\d,]+)`/g)].map(m=>Number(m[1].replaceAll(',',''))),
+   ['load_section_bytes','occupied_address_span_bytes','reserved_bytes','contiguous_tail_free_bytes'].map(key=>row[key]),'Portable footprint matches the visible table');
+ }
+}
 assert.equal(status.evm,'EK-RA6M3 v1');assert.equal(status.mcu,'R7FA6M3AH3CFC');
 assert.deepEqual(status.interfaces.map(e=>e.id),['i2c','uart','xmodem']);
 const [i2c,uart,xmodem]=status.interfaces;
@@ -89,5 +100,5 @@ for(const name of ['RA6_BOOTLOADER_zh-Hant.pdf','RA6_BOOTLOADER_en.pdf']){
 }
 const entries=await readdir(root);assert.ok(!entries.some(n=>/\.(hex|bin|elf|exe|pyc)$/i.test(n)||n==='draft-guide.json'));
 const home=await readFile(join(web,'README.md'),'utf8');
-assert.equal((home.match(/\[RA6 Bootloader\]\(/g)||[]).length,1,'One requested root entry');
+assert.equal(home.split('\n').filter(line=>line.startsWith('| [RA6 Bootloader](')).length,1,'One primary RA6 platform row; task shortcuts may link it too');
 console.log('PASS RA6 documents: bilingual sources, model flows, UART and Xmodem passes/Transfer, independent earlier measurements, pending I2C and root entry');

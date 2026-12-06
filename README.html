@@ -132,16 +132,16 @@
 <td>依型號雙向轉換 OPBT0／OPBT1、bit、欄位行為與保留位警告</td>
 </tr>
 <tr>
-<td><a href="https://released.github.io/slide_boot_loader_for_RL78/" title="boot_loader_for_RL78">RL78 Bootloader</a></td>
-<td>MCU device 開發主題索引：<a href="https://released.github.io/slide_boot_loader_for_RL78/can-device.html">CAN／CAN FD 工程</a>、<a href="https://released.github.io/slide_boot_loader_for_RL78/app-development.html">App Metadata／IRQ</a>、<a href="https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-update-timing">更新耗時比較</a>、<a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">移植與 Flash</a>；另含串列工程與格式參考</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/" title="RL78 Bootloader">RL78 Bootloader</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html">架構與流程</a><br><a href="https://released.github.io/slide_boot_loader_for_RL78/app-development.html">Metadata／IRQ</a> · <a href="https://released.github.io/slide_boot_loader_for_RL78/protocols.html">封包格式</a><br><a href="https://released.github.io/slide_boot_loader_for_RL78/examples.html">MCU／EVM 與範例</a> · <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Flash 移植</a><br><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html">耗時與來源報告</a></td>
 </tr>
 <tr>
 <td><a href="https://released.github.io/slide_boot_loader_for_RH850/" title="RH850 Bootloader">RH850 Bootloader</a></td>
-<td>RH850 device 開發主題索引：<a href="https://released.github.io/slide_boot_loader_for_RH850/can-device.html">CAN／CAN FD 工程</a>、<a href="https://released.github.io/slide_boot_loader_for_RH850/app-development.html">App Metadata／IRQ</a>、<a href="https://released.github.io/slide_boot_loader_for_RH850/app-development.html#rh850-update-timing">更新耗時比較</a>、<a href="https://released.github.io/slide_boot_loader_for_RH850/porting.html">移植與 Flash</a>；另含串列工程與格式參考</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/architecture.html">架構與流程</a><br><a href="https://released.github.io/slide_boot_loader_for_RH850/app-development.html">Metadata／IRQ</a> · <a href="https://released.github.io/slide_boot_loader_for_RH850/protocols.html">封包格式</a><br><a href="https://released.github.io/slide_boot_loader_for_RH850/examples.html">MCU／EVM 與範例</a> · <a href="https://released.github.io/slide_boot_loader_for_RH850/porting.html">Flash 移植</a><br><a href="https://released.github.io/slide_boot_loader_for_RH850/experiments.html">耗時與來源報告</a></td>
 </tr>
 <tr>
 <td><a href="https://released.github.io/slide_boot_loader_for_RA6/" title="RA6 Bootloader">RA6 Bootloader</a></td>
-<td>EK-RA6M3 v1／R7FA6M3AH3CFC<br><a href="https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">EVM 接線</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RA6/architecture.html">架構與流程</a><br><a href="https://released.github.io/slide_boot_loader_for_RA6/app-development.html">Metadata／IRQ</a> · <a href="https://released.github.io/slide_boot_loader_for_RA6/protocols.html">封包格式</a><br><a href="https://released.github.io/slide_boot_loader_for_RA6/examples.html">MCU／EVM 與範例</a> · <a href="https://released.github.io/slide_boot_loader_for_RA6/porting.html">Flash 移植</a><br><a href="https://released.github.io/slide_boot_loader_for_RA6/experiments.html">耗時與來源報告</a></td>
 </tr>
 <tr>
 <td><a href="https://released.github.io/slide_simple_renesas_isp_tool/" title="Simple Renesas ISP Tool 操作指南">Simple Renesas ISP Tool</a></td>
@@ -160,11 +160,10 @@
 <!-- RL78_CAN_ENTRY_BEGIN -->
 <p><a id="rl78-can-examples"></a></p>
 <h3 id="rl78-can-範例分類">ISP 與 Bootloader 指南</h3>
-<p>CAN、CAN FD、I2C、UART、Xmodem 均可由下列指南的介面索引進入。</p>
+<p>各系列指南使用相同的閱讀主題。MCU、EVM、交接方式與介面支援範圍見各系列的配置說明。</p>
 <table><thead><tr><th>閱讀目的</th><th>指南入口</th></tr></thead><tbody>
 <tr><td>連線、各介面更新、通訊測試及結果判讀</td><td><a href="https://released.github.io/slide_simple_renesas_isp_tool/">ISP Tool 操作</a></td></tr>
-<tr><td>架構、流程、Metadata／IRQ、MCU 配置與實驗資料</td><td><a href="https://released.github.io/slide_boot_loader_for_RL78/">RL78 Bootloader</a></td></tr>
-<tr><td>RH850 工程、交接、Flash 移植與實驗資料</td><td><a href="https://released.github.io/slide_boot_loader_for_RH850/">RH850 Bootloader</a></td></tr>
+<tr><td>Boot／App 架構、流程、Metadata／IRQ 與封包<br>MCU／EVM 配置、接線與範例<br>Flash 移植、更新耗時與來源報告</td><td><a href="https://released.github.io/slide_boot_loader_for_RL78/">RL78 Bootloader</a><br><a href="https://released.github.io/slide_boot_loader_for_RH850/">RH850 Bootloader</a><br><a href="https://released.github.io/slide_boot_loader_for_RA6/">RA6 Bootloader</a></td></tr>
 </tbody></table>
 <!-- RL78_CAN_ENTRY_END -->
 <blockquote>

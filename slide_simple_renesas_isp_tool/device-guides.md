@@ -8,13 +8,16 @@ Boot／App、Metadata、IRQ 與移植的主題連結。
 
 ## Device firmware 與工程說明
 
-| 想查閱的內容 | RL78 | RH850 |
-| --- | --- | --- |
-| CAN／CAN FD工程與接線 | [工程配置](../slide_boot_loader_for_RL78/can-device.html) | [EVM與CAN port](../slide_boot_loader_for_RH850/can-device.html) |
-| 修改Metadata、增加IRQ、建置App | [App開發](../slide_boot_loader_for_RL78/app-development.html) | [App開發](../slide_boot_loader_for_RH850/app-development.html) |
-| Flash與平台移植 | [移植配置](../slide_boot_loader_for_RL78/porting.html) | [移植配置](../slide_boot_loader_for_RH850/porting.html) |
-| UART／I2C／Xmodem流程與格式 | [串列指南](../slide_boot_loader_for_RL78/serial-device.html) | [串列指南](../slide_boot_loader_for_RH850/serial-device.html) |
-| App BIN更新耗時 | [F13／F24耗時表](../slide_boot_loader_for_RL78/app-development.html#device-update-timing) | [RH850 CAN FD耗時表](../slide_boot_loader_for_RH850/app-development.html#rh850-update-timing) |
+| 閱讀目的 | RL78 | RH850 | RA6 |
+| --- | --- | --- | --- |
+| ISP 架構與更新流程 | [Boot／App 生命週期](../slide_boot_loader_for_RL78/architecture.html) | [Boot／App 生命週期](../slide_boot_loader_for_RH850/architecture.html) | [Boot／App 生命週期](../slide_boot_loader_for_RA6/architecture.html) |
+| App 返回 Boot 的機制 | [ENTER、回覆完成與重置](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot) | [ENTER、回覆完成與重置](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot) | [ENTER、回覆完成與重置](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot) |
+| App Metadata 與 IRQ | [映像與中斷設定](../slide_boot_loader_for_RL78/app-development.html) | [映像與中斷設定](../slide_boot_loader_for_RH850/app-development.html) | [映像與中斷設定](../slide_boot_loader_for_RA6/app-development.html) |
+| 各介面 ISP 封包格式 | [通訊層與封包格式](../slide_boot_loader_for_RL78/protocols.html) | [通訊層與封包格式](../slide_boot_loader_for_RH850/protocols.html) | [通訊層與封包格式](../slide_boot_loader_for_RA6/protocols.html) |
+| 導入自己的專案與 Flash 移植 | [移植起步路徑](../slide_boot_loader_for_RL78/porting.html#porting-start) | [移植起步路徑](../slide_boot_loader_for_RH850/porting.html#porting-start) | [移植起步路徑](../slide_boot_loader_for_RA6/porting.html#porting-start) |
+| MCU、介面與角色範例 | [工程與範例索引](../slide_boot_loader_for_RL78/examples.html#device-upgrade-paths) | [工程與範例索引](../slide_boot_loader_for_RH850/examples.html#device-upgrade-paths) | [工程與範例索引](../slide_boot_loader_for_RA6/examples.html#device-upgrade-paths) |
+| MCU／EVM 配置與接線 | [資料、Log 與板卡設定](../slide_boot_loader_for_RL78/examples.html#example-wiring) | [資料、Log 與板卡設定](../slide_boot_loader_for_RH850/examples.html#example-wiring) | [資料、Log 與板卡設定](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) |
+| 更新耗時、量測與來源報告 | [各介面實驗資料](../slide_boot_loader_for_RL78/experiments.html#experiment-scope) | [各介面實驗資料](../slide_boot_loader_for_RH850/experiments.html#experiment-scope) | [各介面實驗資料](../slide_boot_loader_for_RA6/experiments.html#experiment-scope) |
 
 - 下列連結保留各主題書籤。
 - 完整說明集中於對應平台章節。

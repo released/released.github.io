@@ -8,6 +8,8 @@
 - [Choose a reading task](#reader-tasks)
 - [Choose an interface](#boot-interfaces)
 
+This guide covers Boot/App architecture and update flow, Metadata/IRQ, packet formats, MCU configuration, Flash porting and experiments.
+
 <a id="ra6-evm"></a>
 
 ## EVM and scope
@@ -25,14 +27,15 @@ EVM: **Renesas EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**.
 
 | Reading task | Direct entry |
 | --- | --- |
-| Understand ISP flow | [Architecture and Boot/App handoff](architecture.html?lang=en) |
+| ISP architecture and update flow | [Boot/App lifecycle](architecture.html?lang=en) |
 | App-to-Boot return mechanism | [ENTER, reply completion and reset](app-development.html?lang=en#app-enter-boot) |
-| Look up command packets | [ISP packet formats](protocols.html?lang=en) |
-| Operate the ISP Tool | [Tool operation entries](tool-guides.html?lang=en) |
-| Port to another project | [Porting and Flash](porting.html?lang=en#porting-start) |
-| Find MCU/interface/role examples | [RA6M3 project index](examples.html?lang=en) |
-| Find pin assignments | [EK-RA6M3 wiring](serial-device.html?lang=en#ra6m3-evm-wiring) |
-| Find update timings and reports | [Experiments by interface](experiments.html?lang=en) |
+| App Metadata and IRQ | [Image and interrupt configuration](app-development.html?lang=en) |
+| ISP packet formats by interface | [Communication layers and packet formats](protocols.html?lang=en) |
+| ISP Tool operation | [Settings, updates, transfer tests and results](../slide_simple_renesas_isp_tool/index.html?lang=en#tool-interfaces) |
+| Project integration and Flash porting | [Porting starting point](porting.html?lang=en#porting-start) |
+| MCU, interface and role examples | [Project and example index](examples.html?lang=en#device-upgrade-paths) |
+| MCU/EVM configuration and wiring | [Data, Log and board settings](serial-device.html?lang=en#ra6m3-evm-wiring) |
+| Update timings, measurements and source reports | [Experiments by interface](experiments.html?lang=en#experiment-scope) |
 
 <a id="boot-interfaces"></a>
 

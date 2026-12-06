@@ -1,11 +1,13 @@
 <!-- GUIDE_OVERVIEW -->
-[知識庫首頁](https://released.github.io/) · [RH850 Bootloader](../slide_boot_loader_for_RH850/)
+[知識庫首頁](https://released.github.io/) · [RH850 Bootloader](../slide_boot_loader_for_RH850/) · [RA6 Bootloader](../slide_boot_loader_for_RA6/)
 
 <a id="article_top"></a>
 
 # RL78 Bootloader 實作指南
 
-本指南說明 Device Boot／App 的架構、通訊機制、映像與移植。使用 Tool 更新 App 見 [ISP Tool 操作](../slide_simple_renesas_isp_tool/)。
+本指南說明 Boot／App 架構與更新流程、Metadata／IRQ、封包格式、MCU 配置、Flash 移植及實驗資料。
+
+使用 Tool 更新 App 見 [ISP Tool 操作](../slide_simple_renesas_isp_tool/)。
 
 **接線速查：** [RL78：F13／F24／G16／G22](../slide_simple_renesas_isp_tool/serial-isp.html#serial-rl78-wiring) · [RH850](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)
 
@@ -13,15 +15,17 @@
 
 ## 依目的開始
 
-| 想了解的內容 | 直接入口 |
+| 閱讀目的 | 直接入口 |
 | --- | --- |
-| ISP 流程與平台差異 | [Boot／App 生命週期](architecture.html) |
+| ISP 架構與更新流程 | [Boot／App 生命週期](architecture.html) |
 | App 返回 Boot 的機制 | [ENTER、回覆完成與重置](architecture.html#app-enter-boot) |
-| ISP 封包格式 | [Host Link／Device 協定／映像格式](protocols.html) |
-| ISP Tool 操作 | [選擇操作介面](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
-| 導入自己的專案 | [移植起步路徑](porting.html#porting-start) |
-| MCU 與周邊範例 | [依型號選擇介面](examples.html#device-upgrade-paths) |
-| MCU／板卡接線 | [資料、Log 與板卡設定](examples.html#example-wiring) |
+| App Metadata 與 IRQ | [映像與中斷設定](app-development.html) |
+| 各介面 ISP 封包格式 | [通訊層與封包格式](protocols.html) |
+| ISP Tool 操作 | [設定、更新、通訊測試與結果](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
+| 導入自己的專案與 Flash 移植 | [移植起步路徑](porting.html#porting-start) |
+| MCU、介面與角色範例 | [工程與範例索引](examples.html#device-upgrade-paths) |
+| MCU／EVM 配置與接線 | [資料、Log 與板卡設定](examples.html#example-wiring) |
+| 更新耗時、量測與來源報告 | [各介面實驗資料](experiments.html#experiment-scope) |
 
 <a id="boot-interfaces"></a>
 

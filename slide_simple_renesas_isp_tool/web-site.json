@@ -61,7 +61,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "3d95ed733ee39969fa3d3414ece9338e17fefca982c76e802d117a337e88b1e4"
+    "guide-languages.js": "c6803dc8651f73efedf5e9906888341eb5ec694527a96170a7f8d34a4853da39"
   },
   "dependencies": [
     {
@@ -106,7 +106,7 @@
     {
       "source": "device-guides.md",
       "english": "device-guides.en.md",
-      "source_sha256": "d26411b795da408a1063c0bdbcf2c99a63bec6b4e1734abe9b1b033865a1d0dd"
+      "source_sha256": "4f83b3a774ef1e0f2335103415a364b3f723d093e5c34fa00a767fd592f93231"
     },
     {
       "source": "downloads.md",
@@ -126,7 +126,7 @@
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "e52e5011cfa402fc265019888f20c4ccdc367d6cc35d78d6559c4e1489a13b29"
+      "source_sha256": "304eabde02893415ca32a0f111f7e2fc494739c7acf5d6c525d926498d551ccc"
     },
     {
       "source": "operation.md",

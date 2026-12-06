@@ -1,5 +1,5 @@
 <!-- GUIDE_OVERVIEW -->
-[知識庫首頁](https://released.github.io/) · [RL78 Bootloader](../slide_boot_loader_for_RL78/) · [RH850 Bootloader](../slide_boot_loader_for_RH850/)
+[知識庫首頁](https://released.github.io/) · [RL78 Bootloader](../slide_boot_loader_for_RL78/) · [RH850 Bootloader](../slide_boot_loader_for_RH850/) · [RA6 Bootloader](../slide_boot_loader_for_RA6/)
 
 <a id="article_top"></a>
 
@@ -9,21 +9,23 @@
 
 [第一次使用：下載](downloads.html) → [連接並識別 Host](operation.html#tool-operation) → 選擇下列介面。
 
-**接線速查：** [RL78：F13／F24／G16／G22](serial-isp.html#serial-rl78-wiring) · [RH850：UART／Xmodem、I2C 與 Log](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)
+**接線速查：** [RL78：F13／F24／G16／G22](serial-isp.html#serial-rl78-wiring) · [RH850：UART／Xmodem、I2C 與 Log](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring) · [RA6：EK-RA6M3](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring)
 
 <a id="reader-tasks"></a>
 
 ## 依目的開始
 
-| 想了解的內容 | 直接入口 |
+| 閱讀目的 | 直接入口 |
 | --- | --- |
-| ISP 流程與平台差異 | [RL78](../slide_boot_loader_for_RL78/architecture.html)／[RH850](../slide_boot_loader_for_RH850/architecture.html) |
+| ISP 架構與更新流程 | [RL78](../slide_boot_loader_for_RL78/architecture.html)／[RH850](../slide_boot_loader_for_RH850/architecture.html)／[RA6](../slide_boot_loader_for_RA6/architecture.html) |
 | App 返回 Boot 的機制 | [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot) |
-| ISP 封包格式 | [RL78](../slide_boot_loader_for_RL78/protocols.html)／[RH850](../slide_boot_loader_for_RH850/protocols.html) |
-| ISP Tool 操作 | [選擇操作介面](#tool-interfaces) |
-| 導入自己的專案 | [RL78](../slide_boot_loader_for_RL78/porting.html#porting-start)／[RH850](../slide_boot_loader_for_RH850/porting.html#porting-start) |
-| MCU 與周邊範例 | [RL78](../slide_boot_loader_for_RL78/examples.html#device-upgrade-paths)／[RH850](../slide_boot_loader_for_RH850/examples.html#device-upgrade-paths) |
-| MCU／板卡接線 | [RL78](../slide_boot_loader_for_RL78/examples.html#example-wiring)／[RH850](../slide_boot_loader_for_RH850/examples.html#example-wiring) |
+| App Metadata 與 IRQ | [RL78](../slide_boot_loader_for_RL78/app-development.html)／[RH850](../slide_boot_loader_for_RH850/app-development.html)／[RA6](../slide_boot_loader_for_RA6/app-development.html) |
+| 各介面 ISP 封包格式 | [RL78](../slide_boot_loader_for_RL78/protocols.html)／[RH850](../slide_boot_loader_for_RH850/protocols.html)／[RA6](../slide_boot_loader_for_RA6/protocols.html) |
+| ISP Tool 操作 | [設定、更新、通訊測試與結果](#tool-interfaces) |
+| 導入自己的專案與 Flash 移植 | [RL78](../slide_boot_loader_for_RL78/porting.html#porting-start)／[RH850](../slide_boot_loader_for_RH850/porting.html#porting-start)／[RA6](../slide_boot_loader_for_RA6/porting.html#porting-start) |
+| MCU、介面與角色範例 | [RL78](../slide_boot_loader_for_RL78/examples.html#device-upgrade-paths)／[RH850](../slide_boot_loader_for_RH850/examples.html#device-upgrade-paths)／[RA6](../slide_boot_loader_for_RA6/examples.html#device-upgrade-paths) |
+| MCU／EVM 配置與接線 | [RL78](../slide_boot_loader_for_RL78/examples.html#example-wiring)／[RH850](../slide_boot_loader_for_RH850/examples.html#example-wiring)／[RA6](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) |
+| 更新耗時、量測與來源報告 | [RL78](../slide_boot_loader_for_RL78/experiments.html#experiment-scope)／[RH850](../slide_boot_loader_for_RH850/experiments.html#experiment-scope)／[RA6](../slide_boot_loader_for_RA6/experiments.html#experiment-scope) |
 
 <a id="tool-interfaces"></a>
 
@@ -32,11 +34,11 @@
 <!-- ISP_MODE_NAV_BEGIN -->
 | 介面 | Tool 操作 | MCU 工程與實驗資料 |
 | --- | --- | --- |
-| CAN | [設定、更新與通訊測試](can-update.html) | [RL78](../slide_boot_loader_for_RL78/can-device.html)／[RH850](../slide_boot_loader_for_RH850/can-device.html) |
-| CAN FD | [設定、更新與通訊測試](can-fd.html) | [RL78](../slide_boot_loader_for_RL78/can-fd-device.html)／[RH850](../slide_boot_loader_for_RH850/can-fd-device.html) |
-| I2C | [設定、更新與通訊測試](i2c.html) | [RL78](../slide_boot_loader_for_RL78/i2c-device.html)／[RH850](../slide_boot_loader_for_RH850/i2c-device.html) |
-| UART | [設定、更新與通訊測試](uart.html) | [RL78](../slide_boot_loader_for_RL78/uart-device.html)／[RH850](../slide_boot_loader_for_RH850/uart-device.html) |
-| Xmodem | [設定、更新與通訊測試](xmodem.html) | [RL78](../slide_boot_loader_for_RL78/xmodem-device.html)／[RH850](../slide_boot_loader_for_RH850/xmodem-device.html) |
+| CAN | [設定、更新與通訊測試](can-update.html) | [RL78](../slide_boot_loader_for_RL78/can-device.html)／[RH850](../slide_boot_loader_for_RH850/can-device.html)／[RA6](../slide_boot_loader_for_RA6/can-device.html) |
+| CAN FD | [設定、更新與通訊測試](can-fd.html) | [RL78](../slide_boot_loader_for_RL78/can-fd-device.html)／[RH850](../slide_boot_loader_for_RH850/can-fd-device.html)／[RA6](../slide_boot_loader_for_RA6/can-fd-device.html) |
+| I2C | [設定、更新與通訊測試](i2c.html) | [RL78](../slide_boot_loader_for_RL78/i2c-device.html)／[RH850](../slide_boot_loader_for_RH850/i2c-device.html)／[RA6](../slide_boot_loader_for_RA6/i2c-device.html) |
+| UART | [設定、更新與通訊測試](uart.html) | [RL78](../slide_boot_loader_for_RL78/uart-device.html)／[RH850](../slide_boot_loader_for_RH850/uart-device.html)／[RA6](../slide_boot_loader_for_RA6/uart-device.html) |
+| Xmodem | [設定、更新與通訊測試](xmodem.html) | [RL78](../slide_boot_loader_for_RL78/xmodem-device.html)／[RH850](../slide_boot_loader_for_RH850/xmodem-device.html)／[RA6](../slide_boot_loader_for_RA6/xmodem-device.html) |
 <!-- ISP_MODE_NAV_END -->
 
 ## 共用功能
