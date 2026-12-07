@@ -129,6 +129,27 @@
     return slug || "section-" + index;
   }
 
+  function verifyLocalizedContent(markdown) {
+    if (!language) { return Promise.resolve(markdown); }
+    if (!/^[a-f0-9]{64}$/.test(language.contentHash || "")) {
+      return Promise.reject(new Error(text("指南內容與語言資料版本不一致，請重新載入")));
+    }
+    if (!window.crypto || !window.crypto.subtle) {
+      return Promise.reject(new Error(text("無法核對指南內容版本")));
+    }
+    var normalized = markdown.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")
+      .replace(/<!-- GUIDE_LANGUAGE_LINKS_BEGIN -->[^]*?<!-- GUIDE_LANGUAGE_LINKS_END -->\s*/g, "");
+    return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalized)).then(function (bytes) {
+      var actual = Array.from(new Uint8Array(bytes)).map(function (value) {
+        return value.toString(16).padStart(2, "0");
+      }).join("");
+      if (actual !== language.contentHash) {
+        throw new Error(text("指南內容與語言資料版本不一致，請重新載入"));
+      }
+      return markdown;
+    });
+  }
+
   function prepareHeadings() {
     var used = Object.create(null);
     // Allocate existing heading IDs first, so new deep links cannot rename them.
@@ -333,17 +354,25 @@
     }
   }
 
-  function toggleSidebar(force) {
+  function toggleSidebar(force, moveFocus) {
     var open = typeof force === "boolean" ? force : !document.body.hasAttribute("html-show-sidebar-toc");
     document.body.toggleAttribute("html-show-sidebar-toc", open);
     sidebarButton.setAttribute("aria-expanded", String(open));
+    if (open && moveFocus && window.innerWidth <= 760) {
+      var first = document.getElementById("sidebar").querySelector("a[href], summary, button");
+      if (first) { first.focus(); }
+    }
   }
 
-  sidebarButton.addEventListener("click", function () { toggleSidebar(); });
+  sidebarButton.addEventListener("click", function (event) { toggleSidebar(undefined, event.detail === 0); });
   sidebarButton.textContent = "≡";
   sidebarButton.setAttribute("aria-controls", "sidebar");
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && window.innerWidth <= 760) { toggleSidebar(false); sidebarButton.focus(); }
+    if (event.key === "Escape" && !event.defaultPrevented && window.innerWidth <= 760 &&
+        document.body.hasAttribute("html-show-sidebar-toc") && !event.target.closest("dialog")) {
+      toggleSidebar(false);
+      sidebarButton.focus();
+    }
   });
   document.addEventListener("click", function (event) {
     var link = event.target.closest("#sidebar a");
@@ -366,8 +395,15 @@
       toggleSidebar(false);
     }
   });
+  function updateBackToTop() {
+    var visible = window.scrollY > 700;
+    backToTop.classList.toggle("visible", visible);
+    backToTop.tabIndex = visible ? 0 : -1;
+    backToTop.setAttribute("aria-hidden", String(!visible));
+  }
+  updateBackToTop();
   window.addEventListener("scroll", function () {
-    backToTop.classList.toggle("visible", window.scrollY > 700);
+    updateBackToTop();
     observeSections();
   }, { passive: true });
   var desktopSidebar = window.matchMedia("(min-width: 761px)");
@@ -395,6 +431,7 @@
       if (!response.ok) { throw new Error("HTTP " + response.status); }
       return response.text();
     })
+    .then(verifyLocalizedContent)
     .then(function (markdown) {
       // Set loading hints before DOM insertion, so offscreen images stay deferred.
       var template = document.createElement("template");

@@ -2,8 +2,7 @@
   "use strict";
   var config = window.webGuideLocales;
   var key = document.body.getAttribute("data-language-page");
-  var page = config && config.pages[key];
-  if (!page) { return; }
+  var page = config && config.pages && config.pages[key];
   var requested = new URL(location.href).searchParams.get("lang");
   var language = requested === "en" ? "en" : "zh-Hant";
   var english = language === "en";
@@ -22,6 +21,8 @@
     "。原稿：": ". Source: ",
     "Markdown renderer 載入失敗": "The Markdown renderer could not be loaded",
     "無法載入知識庫": "The guide could not be loaded",
+    "指南內容與語言資料版本不一致，請重新載入": "Guide content and language metadata have different versions. Reload the page",
+    "無法核對指南內容版本": "The guide content version could not be checked",
     "流程圖元件未載入": "The diagram component is unavailable",
     "流程圖元件載入失敗": "The diagram component could not be loaded",
     "流程圖元件載入逾時": "The diagram component timed out",
@@ -30,6 +31,13 @@
   };
   function text(value) { return english && words[value] ? words[value] : value; }
   document.documentElement.lang = language;
+  if (!page) {
+    window.webGuideLanguage = {
+      language: language, text: text, contentHash: null,
+      ready: function () {}, updateSection: function () {}
+    };
+    return;
+  }
   if (english) {
     document.body.setAttribute("data-markdown", page.english);
     document.title = page.title;
@@ -106,6 +114,7 @@
     language: language,
     text: text,
     headings: english ? page.headings : null,
+    contentHash: english ? page.english_sha256 : page.source_sha256,
     updateSection: updateSwitch,
     ready: ready
   };

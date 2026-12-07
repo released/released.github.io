@@ -38,7 +38,7 @@
 
 [依型號與介面選擇工程及保留程式](#profile-porting-paths)
 
-本流程以目前列出的 MCU 與已驗證 UART 配對為起點。建議先沿用範例的 Boot／App 架構與預設分區，把自己的應用功能加入 App，再分別調整板卡、介面或分區。
+本流程沿用所選型號與資料介面的 Boot／App 配對及預設分區。先把應用功能加入 App，再分別調整板卡、介面或分區。
 
 ### 工程角色與檔案用途
 
@@ -50,11 +50,11 @@
 | Device App | 自有功能與 ISP 查詢／ENTER 服務 | 由配對工程產生 update BIN<br>由 ISP Tool 更新，保留與 Boot 相同的契約 |
 | Metadata／linker | 映像身分、範圍、IRQ 與實際配置位址 | Metadata、生成器、linker、封裝與 Boot 驗證須一致 |
 
-| MCU | Boot 工程 | App 工程 | 配置與接線 |
-| --- | --- | --- | --- |
-| RA6M3 | `Sample_Project_RA6M3_ISP_Boot_loader_UART` | `Sample_Project_RA6M3_ISP_Boot_loader_UART_app` | [UART 配對入口](uart-device.html#upgrade-ra6m3-uart) |
+| MCU | 依介面選擇配對與保留服務 |
+| --- | --- |
+| RA6M3 | [UART](#porting-profile-ra6m3-uart)／[I2C](#porting-profile-ra6m3-i2c)／[Xmodem](#porting-profile-ra6m3-xmodem) |
 
-其他資料介面由[MCU／介面範例](examples.html#device-upgrade-paths)選取自己的配對。UART 的檔名、IRQ 及資料服務不直接替換 CAN／CAN FD／I2C／Xmodem 的既有實作。
+工程名稱、初始化與前景服務均使用所選介面表的內容。下列八步適用各介面，實際函式、IRQ 與映像設定回查同一張表。
 
 ### 逐步操作與通過條件
 
@@ -63,7 +63,7 @@
 | 1．選定配對 | 核對 MCU 完整型號、板卡、資料介面與獨立 Log<br>在 e² studio 用 File → Import → Existing Projects into Workspace 匯入各工程，核對 FSP 6.7.0 | Boot 與 App 都是同一 MCU／介面的工程<br>保留原始配對及可恢復映像 |
 | 2．先完成原範例 | 依[接線入口](examples.html#example-wiring)接資料與 Log<br>先用 Transfer 檢查，再安裝原 Boot、更新原 App | 原 App 可啟動、回覆 INFO 及進入 Boot<br>操作依[Tool 流程](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
 | 3．加入自有功能 | 把自己的 C／H 檔與相依來源加入 App 工程<br>將應用初始化與週期工作併入既有 `hardware_init()`／`loop()` | 先沿用原分區與硬體<br>不新增第二份 main、startup、vector 或 retarget 實作 |
-| 4．保留 ISP 服務 | 保留 `Ra6m3BoardInit()`、`IspProjectInit()` 與 `IspProjectPoll()`<br>每次前景迴圈都讓命令與回覆動作有機會執行 | App 持續回覆 INFO／metadata，Enter Boot 有效<br>長時間阻塞工作改成分段或旗標驅動 |
+| 4．保留 ISP 服務 | 依所選介面表的「App 保留服務」，保留初始化、命令解析與回覆完成處理<br>每次前景迴圈都讓命令與回覆動作有機會執行 | App 持續回覆 INFO／metadata，Enter Boot 有效<br>長時間阻塞工作改成分段或旗標驅動 |
 | 5．更換板卡與 IRQ | 在本工程的原廠配置輸入修改 clock、pin、timer、資料與 Log 周邊<br>重新生成後檢查實際 callback／IRQ 與手寫 adapter | 初始化時鐘、資料腳位與 metadata 通訊參數一致<br>Timer ISR 保留計數／舉旗標，前景處理工作 |
 | 6．建立 App 映像 | 版本／政策在 `app_image_config.h`，IRQ 依平台表設定<br>分區變更另依[逐型號範例](#boot-partition-resize)同步 Boot／App | IDE Rebuild 後檢查 map／ELF 或 MOT、metadata、完整向量及 CRC32<br>使用本次產生的 update BIN |
 | 7．安裝與更新 | 契約變更時先以 programmer 裝新 Boot<br>App 已執行時，先 Discover，再 Enter Boot，確認後更新 App | live Boot 與 BIN 的 MCU、介面、分區與 ABI 相符<br>等待 APP_READY 及完整 installed metadata 確認 |
@@ -75,9 +75,9 @@
 
 | 位置 | 保留內容 | 放入自有功能時 |
 | --- | --- | --- |
-| `src/custom_func.c` | `hardware_init()`：`Ra6m3BoardInit() → IspProjectInit()`<br>`loop()`：`IspProjectPoll()` | 保留原先初始化／錯誤處理<br>把自己的工作加入既有服務之後 |
+| `src/custom_func.c` | `hardware_init()` 與 `loop()` 保留所選介面表列出的服務<br>實際初始化與前景函式見[介面配對](#profile-porting-paths) | 保留原先初始化／錯誤處理<br>把自己的工作加入既有服務之後 |
 | `src/hal/isp`、`src/hal/image` | 收包、解析、狀態、INFO／ENTER、metadata 與回覆完成閘門 | 保留本介面的實作<br>不只複製一個 poll 呼叫 |
-| `src/hal/device`、周邊生成檔 | UART／I2C／timer、reset、IRQ 與平台交接 | 更換硬體時改本平台 adapter<br>核對生成與手寫來源的實際綁定 |
+| `src/hal/device`、周邊生成檔 | 所選資料介面、timer、reset、IRQ 與平台交接 | 更換硬體時改本平台 adapter<br>核對生成與手寫來源的實際綁定 |
 | image／handoff header、linker／startup | Flash／RAM、entry、metadata、IRQ 與保留要求 | 一般 App 功能先保留原契約<br>容量或平台變更再完整同步 |
 
 - `custom_func.c` 已經有 `hardware_init()`／`loop()`。自有程式若有同名函式，合併其中的應用工作，保留範例的初始化、命令服務及返回處理。

@@ -70,12 +70,12 @@
   ],
   "runtimeFiles": {
     "guide-routes.js": "51c2ce3f5881950c26fdf3439f6af0a41f0920a01b837c6e56f736e9eb6f9a70",
-    "guide-languages.js": "b7b1b39fb8cdba36519f7942c58d7cfb611e823b1efa6d1515f1bb3f0f1b3431"
+    "guide-languages.js": "3cb991bd4b22589453cbb4bc75e1363fb6fd12a9e5eec33f26283bab6c10eae5"
   },
   "dependencies": [
     {
       "path": "assets/app.js",
-      "sha256": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980"
+      "sha256": "f755c29efddc2885611f9b4c10e66671db8ec9f7307240c163247e3ebdd2aef3"
     },
     {
       "path": "assets/style.css",
@@ -83,7 +83,7 @@
     },
     {
       "path": "assets/guide-language.js",
-      "sha256": "fabc8b0a4989636f5a8fa8a2cee264c1db6fe527eeb36d45a1024feeaf1e863b"
+      "sha256": "8748b3b3a796ee51eee2cedbe933dd30880598167f04887179eeef9d166a53ff"
     }
   ],
   "localizedReaders": [
@@ -135,12 +135,12 @@
     {
       "source": "porting.md",
       "english": "porting.en.md",
-      "source_sha256": "120613da44d1c706a8105a0d5d6ccab05c259e95e8979512ad479a0b044e2ea7"
+      "source_sha256": "a8d78b5589b612f33745f9b00ae7380b5b2b98c2d0e6e4990afc6b1560931978"
     },
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "0ff3fa4af0ea244dae8b798dfcc0ecb88cf3e164915bcdd02c611c67ea1694b7"
+      "source_sha256": "3468b15671a9a31739b0bcef87acfe7cc06093776f3baacff3b5721eecec7479"
     },
     {
       "source": "protocols.md",

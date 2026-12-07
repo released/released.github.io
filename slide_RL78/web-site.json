@@ -60,7 +60,7 @@
   "dependencies": [
     {
       "path": "notices_can/assets/app.js",
-      "sha256": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980"
+      "sha256": "f755c29efddc2885611f9b4c10e66671db8ec9f7307240c163247e3ebdd2aef3"
     },
     {
       "path": "notices_can/assets/style.css",

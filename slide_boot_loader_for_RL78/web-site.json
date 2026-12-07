@@ -109,12 +109,12 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "bb5989ba28be62692de7a3b660cfd1dbf190bc08badc3784fa766e44460b8234"
+    "guide-languages.js": "8a8671d19d1e01ed6e7a92d021ea0fb37756ae36ba93d20253cb0b18c46d02a5"
   },
   "dependencies": [
     {
       "path": "notices_can/assets/app.js",
-      "sha256": "82c20720c8b08ebbd1e8db880441aaa5f8f2dcb3e4d37975cf92785dfb742980"
+      "sha256": "f755c29efddc2885611f9b4c10e66671db8ec9f7307240c163247e3ebdd2aef3"
     },
     {
       "path": "notices_can/assets/style.css",
@@ -122,7 +122,7 @@
     },
     {
       "path": "assets/guide-language.js",
-      "sha256": "fabc8b0a4989636f5a8fa8a2cee264c1db6fe527eeb36d45a1024feeaf1e863b"
+      "sha256": "8748b3b3a796ee51eee2cedbe933dd30880598167f04887179eeef9d166a53ff"
     }
   ],
   "routeMaps": [
@@ -232,7 +232,7 @@
     {
       "source": "porting.md",
       "english": "porting.en.md",
-      "source_sha256": "dee39663790f9b340a81eac10e3d7a2ed66fcfdc290fb55a0ae73f29a3a9ff1f"
+      "source_sha256": "1e6ce9161a998be1ec63b7fb65ec5d4ae23d37101b0d6fae39da1e9ee7650606"
     },
     {
       "source": "protocols.md",

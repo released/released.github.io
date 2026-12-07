@@ -65,7 +65,7 @@ Addresses, HAL entry points, FCL RAM execution, startup and image handoff.
 
 [Select projects and retained programs by MCU/interface](#profile-porting-paths)
 
-This process starts with the listed MCU and a board-validated UART pair. Keep the sample Boot/App architecture and default partition first, add application functions to App, then change the board, interface or partition separately.
+Use the Boot/App pair and default partition for the selected model and data interface. Add application features to App before changing the board, interface or partition.
 
 ### Project roles and file purposes
 
@@ -77,11 +77,11 @@ This process starts with the listed MCU and a board-validated UART pair. Keep th
 | Device App | Application functions and ISP query/ENTER service | Generate the update BIN from its paired project<br>Update through ISP Tool with a contract matching Boot |
 | Metadata／linker | Image identity, bounds, IRQ and actual placement | Metadata, generators, linker, packaging and Boot validation must agree |
 
-| MCU | Boot project | App project | Configuration/wiring |
-| --- | --- | --- | --- |
-| RH850/F1KM-S1 | `Sample_Project_RH850_S1_ISP_Boot_loader_UART` | `Sample_Project_RH850_S1_ISP_Boot_loader_UART_app` | [UART pair](uart-device.html#upgrade-rh850-uart) |
+| MCU | Select the pair and retained services by interface |
+| --- | --- |
+| RH850 | [CAN](#porting-profile-rh850-can)／[CAN FD](#porting-profile-rh850-can-fd)／[UART](#porting-profile-rh850-uart)／[I2C](#porting-profile-rh850-i2c)／[Xmodem](#porting-profile-rh850-xmodem) |
 
-Select other data interfaces from the [MCU/interface examples](examples.html#device-upgrade-paths). UART filenames, IRQ and data service do not replace the existing CAN/CAN FD/I2C/Xmodem implementation.
+Use the project names, initialization and foreground services from the selected interface table. The eight steps apply to every interface. Refer to that same table for actual functions, IRQ and image settings.
 
 ### Steps and acceptance checkpoints
 
@@ -90,7 +90,7 @@ Select other data interfaces from the [MCU/interface examples](examples.html#dev
 | 1. Select the pair | Check the exact MCU, board, data interface and independent Log<br>Open each `.mtpj` in CS+ with CC-RH | Boot and App belong to the same MCU/interface<br>Preserve the original pair and recovery image |
 | 2. Establish the original example | Wire data and Log through the [wiring entry](examples.html#example-wiring)<br>Check Transfer first, then install original Boot and update original App | Original App starts, answers INFO and enters Boot<br>Follow the [Tool workflow](../slide_simple_renesas_isp_tool/index.html#tool-interfaces) |
 | 3. Add application functions | Add application C/H files and dependent sources to App<br>Merge application initialization/work into existing `hardware_init()`/`loop()` | Keep the original partition/hardware first<br>Do not add a second main, startup, vector or retarget implementation |
-| 4. Retain ISP service | Retain `RuntimeStart()` and `RuntimePoll()` together with their implementations/state in `custom_func.c`<br>Allow commands and deferred reply actions to run on each foreground iteration | App continues answering INFO/metadata and Enter Boot works<br>Split blocking work into bounded stages or flags |
+| 4. Retain ISP service | Retain initialization, command parsing and reply completion from the selected interface table’s retained App services<br>Allow command and reply processing on each foreground iteration | App continues answering INFO/metadata and Enter Boot works<br>Split blocking work into bounded stages or flags |
 | 5. Adapt the board and IRQ | Change clock, pin, timer, data and Log peripherals through this project's vendor inputs<br>After generation, check actual callback/IRQ and handwritten adapters | Initialized clocks, data pins and metadata link settings agree<br>Timer ISR counts/raises flags, with work in the foreground |
 | 6. Create the App image | Set version/policy in `app_image_config.h` and configure IRQ by the platform table<br>Partition edits coordinate Boot/App through the [model examples](#boot-partition-resize) | After IDE Rebuild, check map/ELF or MOT, metadata, full vectors and CRC32<br>Use the newly generated update BIN |
 | 7. Install and update | If the contract changes, install new Boot with a programmer first<br>For a running App, Discover, Enter Boot and confirm before updating App | live Boot and BIN agree on MCU, interface, partition and ABI<br>Wait for APP_READY and complete installed metadata confirmation |
@@ -102,9 +102,9 @@ For ordinary App changes on the same part/board, step 5 can retain checked setti
 
 | Location | Retain | Adding application work |
 | --- | --- | --- |
-| `custom_func.c` | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()` | Keep original initialization/error handling<br>Add bounded application work after existing service |
+| `custom_func.c` | Keep the services listed for the selected interface in `hardware_init()` and `loop()`<br>See [interface pairs](#profile-porting-paths) for actual initialization and foreground functions | Keep original initialization/error handling<br>Add bounded application work after existing service |
 | `hal/isp`、`hal/image` | Reception, parser, state, INFO/ENTER, metadata and reply-completion gates | Keep the selected interface implementation<br>Copying a poll call alone is insufficient |
-| `hal/device`, generated peripherals | UART/I2C/timer, reset, IRQ and platform handoff | Change this platform adapter when hardware changes<br>Check actual generated/handwritten source bindings |
+| `hal/device`, generated peripherals | Selected data interface, timer, reset, IRQ and platform handoff | Change this platform adapter when hardware changes<br>Check actual generated/handwritten source bindings |
 | image／handoff header、linker／startup | Flash/RAM, entry, metadata, IRQ and retained requests | Keep the original contract for ordinary App work<br>Coordinate the full change for capacity/platform edits |
 
 - `custom_func.c` already owns `hardware_init()`/`loop()`. If the application has functions with the same names, merge its application work while preserving sample initialization, command service and return handling.

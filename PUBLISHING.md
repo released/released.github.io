@@ -46,6 +46,11 @@ Tool／Bootloader 部分章節由對應 Tool repository 的文件同步產生。
 - 檢查範圍包含遠端版本到待推送版本的差異，以及工作區修改。
   已提交且工作區乾淨的候選版本，仍須通過受影響主題的來源檢查。
 - RA6 與其他 MCU 一樣，需要來源 checkout 供唯讀比對。
+- 共用指南同步先規劃章節、路由、入口及雙語輸出，完成檢查後才寫入。
+  翻譯缺漏或路由／入口驗證失敗時，保留原有輸出。檔案寫入本身的 I/O 失敗仍須檢查實際磁碟狀態。
+- 雙語頁面在建立標題與目錄前核對 Markdown 內容雜湊。
+  內容與語言資料版本不符時，提供原稿及重新載入入口。
+  版本核對使用瀏覽器 Web Crypto，預覽使用 HTTPS 或 loopback HTTP。
 - Tool checkout 位置由 `WEB_PUBLISH_REFERENCE_ROOT` 或忽略的 `github_push.local.psd1` 中 `ReferenceRoot` 提供。
 - 其他主題的更新不要求無關的 Tool checkout。
 - 個人設定、工程紀錄與測試產物不屬於公開網站內容。
