@@ -4,6 +4,15 @@
 
 # Serial projects, EVM and wiring
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/serial-device.html) · [RH850](../slide_boot_loader_for_RH850/serial-device.html) · [RA6](../slide_boot_loader_for_RA6/serial-device.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [EK-RA6M3 wiring](#ra6m3-evm-wiring)
 - [J-Link, J15 and J16](#ra6m3-debug-boot)
 - [Configuration and sources](#guide-serial-device-1)

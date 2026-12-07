@@ -4,6 +4,15 @@
 
 # MCU examples and wiring index
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/examples.html) · [RH850](../slide_boot_loader_for_RH850/examples.html) · [RA6](../slide_boot_loader_for_RA6/examples.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [Select EVM and interface](#device-upgrade-paths)
 - [Transfer, Boot and App](#example-roles)
 - [Independent project names](#project-catalog)

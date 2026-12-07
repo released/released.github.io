@@ -4,6 +4,15 @@
 
 # 各介面實驗資料
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/experiments.html) · [RH850](../slide_boot_loader_for_RH850/experiments.html) · [RA6](../slide_boot_loader_for_RA6/experiments.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [實驗資料與確認範圍](#experiment-scope)
 - [量測條件與來源](#measurement-method)
 - [I2C ISP 實板量測](#ra6m3-i2c-update-measurements)

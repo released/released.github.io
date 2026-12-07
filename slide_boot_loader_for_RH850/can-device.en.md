@@ -12,13 +12,17 @@ EVM, CAN port, receive resources, update owner and Boot startup flow.
 **Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
 
 **Partition resize examples by MCU:** [RH850/F1KM-S1](porting.html#boot-partition-resize)
+
+**Find by symptom:** [Connection/transaction errors](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Unconfirmed Enter Boot](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [Warning after update](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>Chapter and platform comparison</summary>
+<summary>Chapter and MCU family comparison</summary>
 
-| Chapter / specification | This page | Other platform |
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/can-device.html) · [RH850](../slide_boot_loader_for_RH850/can-device.html) · [RA6 (scope and shared protocol)](../slide_boot_loader_for_RA6/can-device.html)
+
+| Chapter / specification | This page | Corresponding section |
 | --- | --- | --- |
 | Projects and purposes | [Read](#guide-can-device-1) | [RL78](../slide_boot_loader_for_RL78/can-device.html#guide-can-device-1) |
 | Board and update settings | [Read](#guide-can-device-2) | [RL78](../slide_boot_loader_for_RL78/can-device.html#guide-can-device-2) |

@@ -8,9 +8,11 @@ Platform configuration, C header, builds, Metadata, SC, and shared Frame/command
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>Chapter and platform comparison</summary>
+<summary>Chapter and MCU family comparison</summary>
 
-| Chapter / specification | This page | Other platform |
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/serial-device.html) · [RH850](../slide_boot_loader_for_RH850/serial-device.html) · [RA6](../slide_boot_loader_for_RA6/serial-device.html)
+
+| Chapter / specification | This page | Corresponding section |
 | --- | --- | --- |
 | Configuration and data sources | [Read](#guide-serial-device-1) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-1) |
 | Editing, generation, and builds | [Read](#guide-serial-device-2) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-2) |

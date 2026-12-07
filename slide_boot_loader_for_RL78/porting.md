@@ -12,13 +12,17 @@
 **導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
 
 **依 MCU 查分區修改範例：** [RL78/F13](porting.html#boot-partition-f13) · [RL78/F24](porting.html#boot-partition-f24) · [RL78/G16](porting.html#boot-partition-g16) · [RL78/G22](porting.html#boot-partition-g22)
+
+**依現象查找：** [連線／交易錯誤](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [更新後 Warning](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>章節與另一平台對照</summary>
+<summary>章節與 MCU 系列對照</summary>
 
-| 章節／規格 | 本頁 | 另一平台 |
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/porting.html) · [RH850](../slide_boot_loader_for_RH850/porting.html) · [RA6](../slide_boot_loader_for_RA6/porting.html)
+
+| 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |
 | 移植起步路徑 | [閱讀](#porting-start) | [RH850](../slide_boot_loader_for_RH850/porting.html#porting-start) |
 | Basic 範例與 CAN golden sample | [閱讀](#guide-porting-1) | [RH850](../slide_boot_loader_for_RH850/porting.html#guide-porting-1) |

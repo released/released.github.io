@@ -8,9 +8,11 @@ Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>章節與另一平台對照</summary>
+<summary>章節與 MCU 系列對照</summary>
 
-| 章節／規格 | 本頁 | 另一平台 |
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/architecture.html) · [RH850](../slide_boot_loader_for_RH850/architecture.html) · [RA6](../slide_boot_loader_for_RA6/architecture.html)
+
+| 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |
 | Boot、App 與 Host 的責任 | [閱讀](#boot-architecture) | [RH850](../slide_boot_loader_for_RH850/architecture.html#boot-architecture) |
 | 啟動、更新與交接 | [閱讀](#boot-app-handoff) | [RH850](../slide_boot_loader_for_RH850/architecture.html#boot-app-handoff) |

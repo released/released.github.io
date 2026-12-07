@@ -4,6 +4,15 @@
 
 # 串列工程、EVM 與接線
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/serial-device.html) · [RH850](../slide_boot_loader_for_RH850/serial-device.html) · [RA6](../slide_boot_loader_for_RA6/serial-device.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [EK-RA6M3 接線速查](#ra6m3-evm-wiring)
 - [J-Link、J15 與 J16](#ra6m3-debug-boot)
 - [配置與資料來源](#guide-serial-device-1)

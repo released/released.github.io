@@ -4,6 +4,15 @@
 
 # Tool 操作與通訊驗證入口
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/tool-guides.html) · [RH850](../slide_boot_loader_for_RH850/tool-guides.html) · [RA6](../slide_boot_loader_for_RA6/tool-guides.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [Tool 操作的固定位置](#tool-links)
 
 <a id="tool-links"></a>

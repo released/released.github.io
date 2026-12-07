@@ -8,9 +8,11 @@ Find protocol layers and five interface formats by reading goal.
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>Chapter and platform comparison</summary>
+<summary>Chapter and MCU family comparison</summary>
 
-| Chapter / specification | This page | Other platform |
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/protocols.html) · [RH850](../slide_boot_loader_for_RH850/protocols.html) · [RA6](../slide_boot_loader_for_RA6/protocols.html)
+
+| Chapter / specification | This page | Corresponding section |
 | --- | --- | --- |
 | Communication layers and image formats | [Read](#packet-layers) | [RH850](../slide_boot_loader_for_RH850/protocols.html#packet-layers) |
 | Device packet formats | [Read](#device-wire-formats) | [RH850](../slide_boot_loader_for_RH850/protocols.html#device-wire-formats) |

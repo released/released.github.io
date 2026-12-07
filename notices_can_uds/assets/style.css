@@ -129,6 +129,19 @@ body[html-show-sidebar-toc] .markdown-preview { left: var(--sidebar-width); widt
 .guide-chapters { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .guide-chapters a { display: block; padding: 4px 6px; color: #444; }
 .guide-chapters [aria-current="page"] { color: var(--accent-dark); font-weight: 700; background: #fff9e9; }
+.guide-finder { margin: 1em 0; padding: .7em 1em; border: 1px solid var(--line); background: var(--soft); }
+.guide-finder summary { cursor: pointer; font-weight: 600; }
+.guide-finder-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7em 1em; margin-top: .8em; }
+.guide-finder-fields label { display: flex; flex-direction: column; gap: .2em; min-width: 0; }
+.guide-finder-fields select, .guide-finder-fields input, .guide-finder-fields button { width: 100%; min-width: 0; min-height: 44px; padding: .4em .5em; font: inherit; color: var(--text); background: white; border: 1px solid #888; border-radius: 3px; }
+.guide-finder-fields button { width: auto; justify-self: start; cursor: pointer; }
+.guide-finder-status { margin: .6em 0; }
+.guide-finder-results { margin: 0; padding-left: 1.3em; }
+.guide-finder-results li { margin: .5em 0; }
+.guide-finder-roles { display: flex; flex-wrap: wrap; gap: .25em 1em; margin-top: .25em; font-size: .92em; }
+.guide-reading-context { display: flex; flex-wrap: wrap; gap: .25em 1em; padding: .5em .7em; border-left: 3px solid var(--accent); background: var(--soft); }
+@media (max-width: 600px) { .guide-finder-fields { grid-template-columns: minmax(0, 1fr); } }
+@media print { .guide-finder, .guide-reading-context, .guide-finder-notice { display: none !important; } }
 .render-error button { margin-left: 1em; font: inherit; cursor: pointer; }
 #sidebar-toc-btn, #back-to-top {
   position: fixed;

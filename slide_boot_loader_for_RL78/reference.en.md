@@ -8,9 +8,11 @@ Addresses, all Metadata bytes, corresponding code, and CAN payload.
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>Chapter and platform comparison</summary>
+<summary>Chapter and MCU family comparison</summary>
 
-| Chapter / specification | This page | Other platform |
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/reference.html) · [RH850](../slide_boot_loader_for_RH850/reference.html) · [RA6](../slide_boot_loader_for_RA6/reference.html)
+
+| Chapter / specification | This page | Corresponding section |
 | --- | --- | --- |
 | 1. Applicable roles and reading approach | [Read](#guide-reference-1) | [RH850](../slide_boot_loader_for_RH850/reference.html#guide-reference-1) |
 | Absolute Flash addresses, BIN offset, and metadata offset | [Read](#guide-reference-2) | [RH850](../slide_boot_loader_for_RH850/reference.html#guide-reference-2) |

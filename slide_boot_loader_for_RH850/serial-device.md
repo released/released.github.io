@@ -8,9 +8,11 @@
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>章節與另一平台對照</summary>
+<summary>章節與 MCU 系列對照</summary>
 
-| 章節／規格 | 本頁 | 另一平台 |
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/serial-device.html) · [RH850](../slide_boot_loader_for_RH850/serial-device.html) · [RA6](../slide_boot_loader_for_RA6/serial-device.html)
+
+| 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |
 | 配置與資料來源 | [閱讀](#guide-serial-device-1) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-1) |
 | 編輯、產生與建置 | [閱讀](#guide-serial-device-2) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-2) |

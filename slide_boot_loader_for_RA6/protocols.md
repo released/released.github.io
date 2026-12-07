@@ -4,6 +4,15 @@
 
 # ISP 封包格式入口
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/protocols.html) · [RH850](../slide_boot_loader_for_RH850/protocols.html) · [RA6](../slide_boot_loader_for_RA6/protocols.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [通訊層與映像格式](#packet-layers)
 - [依介面查格式](#device-wire-formats)
 

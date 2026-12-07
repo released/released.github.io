@@ -8,9 +8,11 @@
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>章節與另一平台對照</summary>
+<summary>章節與 MCU 系列對照</summary>
 
-| 章節／規格 | 本頁 | 另一平台 |
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/reference.html) · [RH850](../slide_boot_loader_for_RH850/reference.html) · [RA6](../slide_boot_loader_for_RA6/reference.html)
+
+| 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |
 | 1. 適用角色與閱讀方式 | [閱讀](#guide-reference-1) | [RH850](../slide_boot_loader_for_RH850/reference.html#guide-reference-1) |
 | Flash絕對位址、BIN offset與metadata offset | [閱讀](#guide-reference-2) | [RH850](../slide_boot_loader_for_RH850/reference.html#guide-reference-2) |

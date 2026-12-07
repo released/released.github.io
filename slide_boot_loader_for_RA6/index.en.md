@@ -10,6 +10,8 @@
 **Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
 
 **Partition resize examples by MCU:** [RA6M3](porting.html#boot-partition-resize)
+
+**Find by symptom:** [Connection/transaction errors](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Unconfirmed Enter Boot](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [Warning after update](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 - [EVM and scope](#ra6-evm)

@@ -10,7 +10,18 @@
 **Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
 
 **Partition resize examples by MCU:** [RA6M3](porting.html#boot-partition-resize)
+
+**Find by symptom:** [Connection/transaction errors](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Unconfirmed Enter Boot](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [Warning after update](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
 <!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/i2c-device.html) · [RH850](../slide_boot_loader_for_RH850/i2c-device.html) · [RA6](../slide_boot_loader_for_RA6/i2c-device.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
 
 [Step-by-step integration and interface differences](porting.html#porting-profile-ra6m3-i2c) · [App return to Boot implementation](app-development.html#enter-profile-ra6m3-i2c)
 

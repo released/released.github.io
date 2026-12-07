@@ -8,9 +8,11 @@
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>章節與另一平台對照</summary>
+<summary>章節與 MCU 系列對照</summary>
 
-| 章節／規格 | 本頁 | 另一平台 |
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/protocols.html) · [RH850](../slide_boot_loader_for_RH850/protocols.html) · [RA6](../slide_boot_loader_for_RA6/protocols.html)
+
+| 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |
 | 通訊層與映像格式 | [閱讀](#packet-layers) | [RL78](../slide_boot_loader_for_RL78/protocols.html#packet-layers) |
 | Device 封包格式 | [閱讀](#device-wire-formats) | [RL78](../slide_boot_loader_for_RL78/protocols.html#device-wire-formats) |

@@ -8,9 +8,11 @@ Boot/App/Host responsibilities, startup validation, update workflow, and RAM han
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>Chapter and platform comparison</summary>
+<summary>Chapter and MCU family comparison</summary>
 
-| Chapter / specification | This page | Other platform |
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/architecture.html) · [RH850](../slide_boot_loader_for_RH850/architecture.html) · [RA6](../slide_boot_loader_for_RA6/architecture.html)
+
+| Chapter / specification | This page | Corresponding section |
 | --- | --- | --- |
 | Boot, App, and Host responsibilities | [Read](#boot-architecture) | [RL78](../slide_boot_loader_for_RL78/architecture.html#boot-architecture) |
 | Startup, update, and handoff | [Read](#boot-app-handoff) | [RL78](../slide_boot_loader_for_RL78/architecture.html#boot-app-handoff) |

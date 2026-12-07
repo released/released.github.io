@@ -4,6 +4,15 @@
 
 # Flash、Metadata 與 A3V1 參考
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/reference.html) · [RH850](../slide_boot_loader_for_RH850/reference.html) · [RA6](../slide_boot_loader_for_RA6/reference.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [Flash 與 RAM 配置](#ra6m3-memory-map)
 - [Metadata 與 offset decode](#ra6m3-metadata)
 - [參考來源](#reference-sources)

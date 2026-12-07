@@ -4,6 +4,15 @@
 
 # ISP packet format index
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/protocols.html) · [RH850](../slide_boot_loader_for_RH850/protocols.html) · [RA6](../slide_boot_loader_for_RA6/protocols.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [Transport and image layers](#packet-layers)
 - [Formats by interface](#device-wire-formats)
 

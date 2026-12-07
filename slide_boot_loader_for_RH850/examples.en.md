@@ -8,9 +8,11 @@ Select examples, roles, wiring, and board records by MCU and interface.
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>Chapter and platform comparison</summary>
+<summary>Chapter and MCU family comparison</summary>
 
-| Chapter / specification | This page | Other platform |
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/examples.html) · [RH850](../slide_boot_loader_for_RH850/examples.html) · [RA6](../slide_boot_loader_for_RA6/examples.html)
+
+| Chapter / specification | This page | Corresponding section |
 | --- | --- | --- |
 | Select an interface by model | [Read](#device-upgrade-paths) | [RL78](../slide_boot_loader_for_RL78/examples.html#device-upgrade-paths) |
 | Transfer, Boot, and App | [Read](#example-roles) | [RL78](../slide_boot_loader_for_RL78/examples.html#example-roles) |

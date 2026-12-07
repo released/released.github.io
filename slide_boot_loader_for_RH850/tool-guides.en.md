@@ -8,9 +8,11 @@ Links to the shared ISP Tool, update reports, Custom Transfer and operation chap
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>Chapter and platform comparison</summary>
+<summary>Chapter and MCU family comparison</summary>
 
-| Chapter / specification | This page | Other platform |
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/tool-guides.html) · [RH850](../slide_boot_loader_for_RH850/tool-guides.html) · [RA6](../slide_boot_loader_for_RA6/tool-guides.html)
+
+| Chapter / specification | This page | Corresponding section |
 | --- | --- | --- |
 | Tool and other operation entries | [Read](#tool-links) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#tool-links) |
 | Download and operation entries | [Read](#downloads) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#downloads) |

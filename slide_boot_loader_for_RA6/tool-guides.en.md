@@ -4,6 +4,15 @@
 
 # Tool operation and communication-test entries
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/tool-guides.html) · [RH850](../slide_boot_loader_for_RH850/tool-guides.html) · [RA6](../slide_boot_loader_for_RA6/tool-guides.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [Canonical Tool operation](#tool-links)
 
 <a id="tool-links"></a>

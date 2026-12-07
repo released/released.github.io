@@ -4,6 +4,15 @@
 
 # MCU 範例與接線索引
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/examples.html) · [RH850](../slide_boot_loader_for_RH850/examples.html) · [RA6](../slide_boot_loader_for_RA6/examples.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [依 EVM 與介面選擇](#device-upgrade-paths)
 - [Transfer、Boot 與 App](#example-roles)
 - [獨立工程名稱](#project-catalog)

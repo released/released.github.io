@@ -9,6 +9,7 @@ import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 import {optimizationResponse,verifyGuideOptimization,missingRuntimeResponse,verifyGuideMaintenance} from './guide_optimization_checks.mjs';
 import {verifyReportReaders} from './guide_report_checks.mjs';
+import {verifyFindability,findabilityResponse} from './guide_findability_checks.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const out=process.env.WEB_TEST_OUTPUT;
 assert.ok(out,'Use test_web_runtime.ps1 to allocate registered artifacts');
@@ -27,11 +28,13 @@ const optimization=process.argv.includes('--guide-optimization');
 const optimizationBaseline=process.argv.includes('--guide-optimization-baseline');
 const maintenance=process.argv.includes('--guide-maintenance');
 const reportReaders=process.argv.includes('--guide-reports');
+const findability=process.argv.includes('--guide-findability')||process.argv.includes('--guide-findability-baseline');
 const guidesOnly=process.argv.includes('--guide-review')||interactionsOnly;
 const types={'.html':'text/html','.md':'text/plain','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.wav':'audio/wav'};
 const server=createServer(async(req,res)=>{try {
  let path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(path==='/favicon.ico'){res.writeHead(204).end();return;}
+ if(findability){const fixture=await findabilityResponse(path,root);if(fixture){res.writeHead(200,{'Content-Type':fixture.type+'; charset=utf-8'}).end(fixture.body);return;}}
  if(optimization||optimizationBaseline){const fixture=await optimizationResponse(path,root);if(fixture){res.writeHead(200,{'Content-Type':fixture.type+'; charset=utf-8'}).end(fixture.body);return;}}
  if(path==='/__error.html'||path==='/__mermaid.html'||path==='/__missing.html') {
    let shell=await readFile(join(root,'slide_RL78/tools.html'),'utf8');
@@ -162,7 +165,9 @@ try {
  socket.addEventListener('message',({data})=>{const m=JSON.parse(data);if(pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);}});
  await call('Page.enable');await call('Runtime.enable');
  await call('Page.addScriptToEvaluateOnNewDocument',{source:'window.__webTestReady=false;addEventListener("guide:content-ready",()=>performance.mark("guide-content"));addEventListener("guide:ready",()=>{window.__webTestReady=true;performance.mark("guide-complete");});'});
- if(reportReaders){
+ if(findability){
+  await verifyFindability({root,call,evaluate,wait,navigate,base,out,baseline:process.argv.includes('--guide-findability-baseline')});
+ }else if(reportReaders){
   await verifyReportReaders({root,call,evaluate,wait,navigate,base,out});
  }else if(maintenance){
   await verifyGuideMaintenance({call,evaluate,wait,navigate,base,out});

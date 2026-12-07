@@ -4,6 +4,15 @@
 
 # Bootloader architecture
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/architecture.html) · [RH850](../slide_boot_loader_for_RH850/architecture.html) · [RA6](../slide_boot_loader_for_RA6/architecture.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [Boot, App and Host responsibilities](#boot-architecture)
 - [Startup, update and handoff](#boot-app-handoff)
 - [Platform differences](#platform-differences)

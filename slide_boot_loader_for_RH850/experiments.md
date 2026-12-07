@@ -8,9 +8,11 @@
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>章節與另一平台對照</summary>
+<summary>章節與 MCU 系列對照</summary>
 
-| 章節／規格 | 本頁 | 另一平台 |
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/experiments.html) · [RH850](../slide_boot_loader_for_RH850/experiments.html) · [RA6](../slide_boot_loader_for_RA6/experiments.html)
+
+| 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |
 | 實驗資料與確認範圍 | [閱讀](#experiment-scope) | [RL78](../slide_boot_loader_for_RL78/experiments.html#experiment-scope) |
 | App BIN 更新耗時參考 | [閱讀](#guide-app-development-8) | [RL78](../slide_boot_loader_for_RL78/experiments.html#guide-app-development-8) |

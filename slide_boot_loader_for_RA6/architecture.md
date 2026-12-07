@@ -4,6 +4,15 @@
 
 # Bootloader 整體架構
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/architecture.html) · [RH850](../slide_boot_loader_for_RH850/architecture.html) · [RA6](../slide_boot_loader_for_RA6/architecture.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [Boot、App 與 Host 的責任](#boot-architecture)
 - [啟動、更新與交接](#boot-app-handoff)
 - [平台差異](#platform-differences)

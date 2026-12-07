@@ -4,6 +4,15 @@
 
 # Flash, Metadata and A3V1 reference
 
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/reference.html) · [RH850](../slide_boot_loader_for_RH850/reference.html) · [RA6](../slide_boot_loader_for_RA6/reference.html)
+
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
 - [Flash and RAM layout](#ra6m3-memory-map)
 - [Metadata and offset decode](#ra6m3-metadata)
 - [References](#reference-sources)

@@ -10,6 +10,8 @@
 **導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
 
 **依 MCU 查分區修改範例：** [RA6M3](porting.html#boot-partition-resize)
+
+**依現象查找：** [連線／交易錯誤](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [更新後 Warning](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 - [使用的 EVM 與範圍](#ra6-evm)

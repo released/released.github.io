@@ -8,9 +8,11 @@
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>章節與另一平台對照</summary>
+<summary>章節與 MCU 系列對照</summary>
 
-| 章節／規格 | 本頁 | 另一平台 |
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/tool-guides.html) · [RH850](../slide_boot_loader_for_RH850/tool-guides.html) · [RA6](../slide_boot_loader_for_RA6/tool-guides.html)
+
+| 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |
 | Tool 與其他操作入口 | [閱讀](#tool-links) | [RH850](../slide_boot_loader_for_RH850/tool-guides.html#tool-links) |
 | 下載與操作入口 | [閱讀](#downloads) | [RH850](../slide_boot_loader_for_RH850/tool-guides.html#downloads) |

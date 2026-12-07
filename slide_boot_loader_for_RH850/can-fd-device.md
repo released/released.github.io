@@ -14,13 +14,17 @@
 **導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
 
 **依 MCU 查分區修改範例：** [RH850/F1KM-S1](porting.html#boot-partition-resize)
+
+**依現象查找：** [連線／交易錯誤](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [更新後 Warning](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>章節與另一平台對照</summary>
+<summary>章節與 MCU 系列對照</summary>
 
-| 章節／規格 | 本頁 | 另一平台 |
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/can-fd-device.html) · [RH850](../slide_boot_loader_for_RH850/can-fd-device.html) · [RA6（範圍與共用協定）](../slide_boot_loader_for_RA6/can-fd-device.html)
+
+| 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |
 | MCU CAN FD device 工程設定 | [閱讀](#guide-can-device-5) | [RL78](../slide_boot_loader_for_RL78/can-fd-device.html#guide-can-device-5) |
 | 設定來源 | [閱讀](#guide-can-device-6) | [RL78](../slide_boot_loader_for_RL78/can-fd-device.html#guide-can-device-6) |
