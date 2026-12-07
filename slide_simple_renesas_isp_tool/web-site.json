@@ -61,7 +61,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "07ab6545f87615b4474d94d78a3cb53177ba0bf93b7fef37ff3086f105f0c85c"
+    "guide-languages.js": "16f292b0a4443c82ad3b536cc553b0aed7149894536a2cd2046d70c3ec13fb95"
   },
   "dependencies": [
     {
@@ -70,7 +70,7 @@
     },
     {
       "path": "notices_can/assets/style.css",
-      "sha256": "6aeb582a71a78a0c3ce0de9a9a8514ef8a24da4df0184e6d60d2b39269f9625d"
+      "sha256": "122a3f456a8ab195701e12c9e363699ff3d1ff316ce5e70c30878e612036173c"
     },
     {
       "path": "assets/guide-language.js",
@@ -86,7 +86,7 @@
     {
       "source": "can-fd.md",
       "english": "can-fd.en.md",
-      "source_sha256": "35054706ac02bbac2a7aac2a3215bdae9b5036ae7ff509dedcb4f0f26eb64b03"
+      "source_sha256": "316fa39cf9b44f537d14f8e0aa0bdc2254fc48339a2bfaf3d2800dc53e62abd3"
     },
     {
       "source": "can-protocol.md",
@@ -96,7 +96,7 @@
     {
       "source": "can-update.md",
       "english": "can-update.en.md",
-      "source_sha256": "00fed84189988730753d8b4c004fa33e6324cd6f63d479ef2cceb2fe50d93b43"
+      "source_sha256": "825f9ef2fd1dbd4f30a623ca6d5cba51c7016e1c66f0fba3bd0dfcae16893a2a"
     },
     {
       "source": "custom-transfer.md",
@@ -121,12 +121,12 @@
     {
       "source": "i2c.md",
       "english": "i2c.en.md",
-      "source_sha256": "a820e497a1e9e85956a67993198c7b30cd86f910e16984c597ebdfd254a66add"
+      "source_sha256": "0cd5778c20d5d28e0595d091988ad472009c3827b4d0ddf5791893f8340441c9"
     },
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "8278569957ab1a1d2c6cb06c59489ee9c8be1223b6c2dc3dc06f5131e72cd895"
+      "source_sha256": "07ffddb5121af0da8ce9ac9f7b462dc99d3dac4fb374a890e11f81a73b4afeeb"
     },
     {
       "source": "operation.md",
@@ -146,12 +146,12 @@
     {
       "source": "uart.md",
       "english": "uart.en.md",
-      "source_sha256": "0ccd203cf262ef9026fe4485409eb3227c56f876e16b027b4e0c8fca5c20f67f"
+      "source_sha256": "30792b69ca82e702bced90d48648f716ae10f0d68d033c3d017ab4ba6acb1071"
     },
     {
       "source": "xmodem.md",
       "english": "xmodem.en.md",
-      "source_sha256": "d25e611fdaafb565b9d86b6bbab30355e1e34053af5297dfccb3d0b7e2ed69b9"
+      "source_sha256": "ffa207e94cfca2cf2b4dee2aa322a92f6033dfe3c84a908ec82c4a0e7cd48d40"
     }
   ]
 }

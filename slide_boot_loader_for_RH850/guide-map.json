@@ -1019,6 +1019,14 @@
     "porting-profile-rh850-xmodem": {
       "page": "porting.html",
       "anchor": "porting-profile-rh850-xmodem"
+    },
+    "flash-library-workshop": {
+      "page": "porting.html",
+      "anchor": "flash-library-workshop"
+    },
+    "flash-only-rh850": {
+      "page": "porting.html",
+      "anchor": "flash-only-rh850"
     }
   }
 }

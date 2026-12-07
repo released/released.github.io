@@ -36,6 +36,7 @@
     operation: "操作 operation tool isp 更新 update 燒錄",
     porting: "移植 導入 整合 porting integration custom_func.c",
     partition: "分區 flash size partition 32k 64k 128k",
+    flash: "flash library IDE CS+ e2 studio 自訂 協定 從零 新建 boot app custom protocol library",
     examples: "sample example github 範例 工程 transfer boot app",
     wiring: "接線 腳位 pin assignment wiring jumper evb evm",
     experiments: "耗時 量測 報告 timing measurement report log",
@@ -96,7 +97,7 @@
     chosen.forEach(function (profile) {
       var tasks = selection.task ? [selection.task] : query.length ? catalogue.tasks.map(function (task) { return task.id; }) : ["examples"];
       tasks.forEach(function (task) {
-        var search = normal(profile.label + " " + profile.part + " " + profile.busLabel + " " + taskName(task) + " " + aliases[task]);
+        var search = normal(profile.label + " " + profile.part + " " + profile.busLabel + " " + taskName(task) + " " + aliases[task] + (task === "flash" ? " " + profile.flashLibrary : ""));
         if (query.every(function (word) { return search.indexOf(word) >= 0; })) {
           rows.push({name: profile.label + " · " + profile.busLabel + " · " + taskName(task), url: profile.routes[task], task: task, profile: profile});
         }

@@ -1530,6 +1530,34 @@
     "porting-profile-g22-xmodem": {
       "page": "porting.html",
       "anchor": "porting-profile-g22-xmodem"
+    },
+    "flash-library-workshop": {
+      "page": "porting.html",
+      "anchor": "flash-library-workshop"
+    },
+    "flash-only-f13": {
+      "page": "porting.html",
+      "anchor": "flash-only-f13"
+    },
+    "flash-only-f24": {
+      "page": "porting.html",
+      "anchor": "flash-only-f24"
+    },
+    "flash-only-g16": {
+      "page": "porting.html",
+      "anchor": "flash-only-g16"
+    },
+    "flash-only-g22": {
+      "page": "porting.html",
+      "anchor": "flash-only-g22"
+    },
+    "flash-csplus": {
+      "page": "porting.html",
+      "anchor": "flash-csplus"
+    },
+    "flash-rl78-handoff": {
+      "page": "porting.html",
+      "anchor": "flash-rl78-handoff"
     }
   }
 }

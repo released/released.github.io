@@ -211,7 +211,7 @@ body.has-site-header h1, body.has-site-header h2, body.has-site-header h3 { scro
 @media print {
   .knowledge-home, .site-header, #image-viewer { display: none !important; }
   @page { size: A4 portrait; margin: 10mm; }
-  h1, h2, h3 { break-after: avoid-page; }
+  h1, h2, h3, h4, h5, h6 { break-after: avoid-page; }
   .mermaid, .mermaid svg { break-inside: avoid-page !important; page-break-inside: avoid !important; }
   .mermaid svg { max-width: 100% !important; max-height: 235mm !important; height: auto !important; }
 }

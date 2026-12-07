@@ -13,6 +13,8 @@ Framed control、XMODEM-CRC128、串流寫入、重送與最終 ACK。
 
 **依 MCU 查分區修改範例：** [RL78/F13](porting.html#boot-partition-f13) · [RL78/F24](porting.html#boot-partition-f24) · [RL78/G16](porting.html#boot-partition-g16) · [RL78/G22](porting.html#boot-partition-g22)
 
+**自訂協定，只導入 Flash／IDE：** [RL78/F13](porting.html#flash-only-f13) · [RL78/F24](porting.html#flash-only-f24) · [RL78/G16](porting.html#flash-only-g16) · [RL78/G22](porting.html#flash-only-g22)
+
 **依現象查找：** [連線／交易錯誤](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [更新後 Warning](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
 <!-- GUIDE_ENTRY_HINTS_END -->
 

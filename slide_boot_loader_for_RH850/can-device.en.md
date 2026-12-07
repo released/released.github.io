@@ -13,6 +13,8 @@ EVM, CAN port, receive resources, update owner and Boot startup flow.
 
 **Partition resize examples by MCU:** [RH850/F1KM-S1](porting.html#boot-partition-resize)
 
+**Custom protocol: Flash/IDE only：** [RH850/F1KM-S1](porting.html#flash-only-rh850)
+
 **Find by symptom:** [Connection/transaction errors](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Unconfirmed Enter Boot](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [Warning after update](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
 <!-- GUIDE_ENTRY_HINTS_END -->
 

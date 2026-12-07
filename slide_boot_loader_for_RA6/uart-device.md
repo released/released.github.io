@@ -11,6 +11,8 @@
 
 **依 MCU 查分區修改範例：** [RA6M3](porting.html#boot-partition-resize)
 
+**自訂協定，只導入 Flash／IDE：** [RA6M3](porting.html#flash-only-ra6m3)
+
 **依現象查找：** [連線／交易錯誤](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [更新後 Warning](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
 <!-- GUIDE_ENTRY_HINTS_END -->
 

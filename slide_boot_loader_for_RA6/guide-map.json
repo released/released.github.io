@@ -678,6 +678,22 @@
     "experiments__ra6m3-i2c-transfer-measurements": {
       "page": "print.html",
       "anchor": "experiments__ra6m3-i2c-transfer-measurements"
+    },
+    "flash-library-workshop": {
+      "page": "porting.html",
+      "anchor": "flash-library-workshop"
+    },
+    "flash-only-ra6m3": {
+      "page": "porting.html",
+      "anchor": "flash-only-ra6m3"
+    },
+    "porting__flash-library-workshop": {
+      "page": "print.html",
+      "anchor": "porting__flash-library-workshop"
+    },
+    "porting__flash-only-ra6m3": {
+      "page": "print.html",
+      "anchor": "porting__flash-only-ra6m3"
     }
   }
 }

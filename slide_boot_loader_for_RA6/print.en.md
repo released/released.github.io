@@ -1170,6 +1170,176 @@ See [partition-change acceptance](../slide_boot_loader_for_RL78/porting.html#boo
 [RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
 
 
+<!-- FLASH_LIBRARY_WORKSHOP_BEGIN -->
+<a id="porting__flash-library-workshop"></a>
+
+## Custom protocol: Flash library and IDE walkthrough
+
+This path covers Renesas Boot/App projects, Flash library integration and handoff for a design with an existing custom Host and production protocol.
+
+- The example Metadata, ISP Tool, INFO, ENTER and update packets are not prerequisites.
+- The retained platform mechanisms are CPU startup, Flash drivers, RAM execution, interrupts and handoff.
+- Addresses below retain the current serial examples' conservative partitions. Unused Metadata/descriptor areas can contain `0xFF`; those fields do not authorize startup.
+- These are project-creation and design examples. Existing board results do not establish acceptance of a new project, custom protocol or partition.
+
+### Reading order and deliverables
+
+1. Complete the common workflow, then follow the selected model's IDE, library and handoff steps below.
+2. Create independent `Boot` and `App` projects and a shared `boot_layout.h` contract.
+3. Complete Flash and handoff before connecting the custom protocol adapter.
+4. Produce the Boot installation HEX/MOT/ELF, the App installation image and a raw BIN for a fixed range.
+5. Validate on the selected board and Host in the acceptance order at the end of this section.
+
+### Common step 1: fix the memory contract
+
+Ranges below are half-open: the start is included and the end is excluded. Updates must not erase or program at/after `APP_LIMIT` or before `APP_BASE`.
+
+| Model | `APP_BASE` | `APP_LIMIT` | erase/program units | App entry/vectors in this walkthrough |
+| --- | --- | --- | --- | --- |
+| F13 | `0x02000` | `0x1FC00` | `1024`／`4` bytes | entry `0x02000`<br>software IRQ slots `APP_BASE + 2 * vector` |
+| F24 | `0x02000` | `0x3FC00` | `1024`／`4` bytes | entry `0x02000`<br>software IRQ slots `APP_BASE + 2 * vector` |
+| G16 | `0x02000` | `0x07C00` | `1024`／`4` bytes | entry `0x02000`<br>software IRQ slots `APP_BASE + 2 * vector` |
+| G22 | `0x02000` | `0x0F800` | `2048`／`4` bytes | entry `0x02000`<br>software IRQ slots `APP_BASE + 2 * vector` |
+| RH850/F1KM-S1 | `0x10000` | `0x100000` | App `32768`／`256` bytes | entry `0x10000`<br>EBASE `0x10200`<br>INTBP `0x10400` |
+| RA6M3 | `0x10000` | `0x1F8000` | App `32768`／`128` bytes | vectors `0x10400`<br>code `0x10600` |
+
+1. Put the selected row's `APP_BASE`, `APP_LIMIT` and erase/program units in `boot_layout.h`. Include this contract in both Boot and App.
+2. Set the same addresses and lengths in the linker. Source constants do not relocate linker sections automatically.
+3. Reserve the IRQ, library and handoff RAM specified by the model steps. Neither startup may clear the handoff area.
+4. Check the map: the highest Boot load address is below `APP_BASE`, and all App load addresses lie inside its range.
+5. For a partition change, complete the [partition changes and limits](#porting__boot-partition-resize) before continuing.
+
+### Common step 2: create projects independent of the example protocol
+
+1. Create two IDE projects using the model steps, with the same MCU, compiler, clock and board.
+2. First verify GPIO, timer and independent Log in each ordinary project. ISR code counts or raises flags; foreground code performs the work.
+3. Relocate App to the listed addresses and add the model's startup/IRQ/handoff mechanisms. First install Boot and App with a programmer to establish handoff.
+4. Add the Flash library and adapter to Boot. An ordinary App needs only the return request and reset, rather than the complete Flash library.
+5. Exclude the example `hal/isp` parser, `image_metadata.c`, `image_metadata_profile.c` and pre/post-build steps that generate update BINs.
+6. If the Flash adapter includes `user_def.h` or an image header, bind its geometry dependencies to equal constants in `boot_layout.h`. Preserve range checks and vendor types.
+7. Retain vendor startup, section copy, option bytes, BSP and Flash library source required by the IDE. After peripheral generation, check each vector/callback has one implementation.
+
+### Common step 3: fixed-length raw BIN and startup validation
+
+This walkthrough gives a concrete configuration without the example Metadata: fill the App range and store a little-endian CRC32 in its final four bytes. An existing product may substitute its own integrity format.
+
+1. Set the App linker's usable end to `APP_LIMIT - 4`, reserving the checksum footer.
+2. Extract addressed data for `[APP_BASE, APP_LIMIT - 4)` from the App HEX/MOT/ELF. Fill holes with `0xFF`; do not treat the whole programmer file as raw bytes.
+3. Use CRC32 with reflected polynomial `0xEDB88320`, initial `0xFFFFFFFF` and final XOR `0xFFFFFFFF`, excluding the final four bytes.
+4. Append that checksum to the BIN. Its total length must equal `APP_LIMIT - APP_BASE`. Host and Boot validate the same range.
+5. For first installation with a programmer, App HEX/MOT must also contain the same checksum at `APP_LIMIT - 4`. This walkthrough's Boot startup rejects an ordinary App output without that footer.
+6. At startup, Boot checks the entry/vectors and recomputes the checksum from Flash. A blank image, invalid entry or checksum mismatch keeps Boot active.
+7. Start an update by erasing the first App block to invalidate the old entry, then complete the remaining erase/program sequence. Launch only after page checks and the whole-image checksum succeed.
+
+A single App area permits recovery through Boot after an update failure; it does not provide old-App rollback or cryptographic validation. CRC is not firmware-origin authentication.
+
+### Common step 4: the custom protocol boundary
+
+The custom protocol adapter supplies four events below. These names describe software boundaries in the walkthrough, not required changes to existing wire commands.
+
+| Event | Complete Boot platform operation | Reply timing |
+| --- | --- | --- |
+| begin | Check update length and target range<br>Initialize library<br>Reject busy or mismatched state | May reject before erase/program<br>Accept data only on success |
+| data | Stage data in RAM buffer<br>Erase the block before complete program units<br>Compare readback | After program and readback complete |
+| finish | Pad the final program unit<br>Check total length and Flash checksum<br>Restore read mode | After all checks complete |
+| return | App finishes data/reply transmission<br>Record the one-shot Boot request and reset | Only reset after the complete reply leaves the peripheral |
+
+- Before each call, check `address >= APP_BASE`, `length <= APP_LIMIT - address` and alignment. Check the address upper bound before subtraction to prevent integer overflow.
+- Keep the buffer valid for the complete library call. Fill the last page with `0xFF` first and program each physical unit only once.
+- Apply the model-specific receive/reply strategy during Flash busy time. Continuous streaming that worked on another platform may lose data on this platform.
+- Do not automatically repeat erase/write after a library error, cancellation or timeout. Preserve the original status, establish read mode and actual affected range, then let the existing protocol control recovery.
+
+### Common step 5: Flash operations owned by App
+
+Boot normally programs App during firmware update. For App-owned parameter storage, do not use Boot's App-erase API on the currently executing program area.
+
+1. Reserve a complete erase block in the linker contract and subtract it from App capacity.
+2. Prefer Data Flash when supported by the device. Code Flash and Data Flash differ in APIs, units, BGO and read restrictions.
+3. For Code Flash, build a separately bounded adapter with the same model-specific RAM/IRQ/busy rules. Exclude executing App code and Boot from erase ranges.
+4. Allow one Flash owner at a time. Finish parameter writes or updates before transferring library ownership; do not call concurrently from an ISR or two tasks.
+
+### Acceptance and failure-check order
+
+1. Inspect partitions, startup, RAM copy ranges, stack, handoff RAM and IRQ in the IDE map before executing Flash operations.
+2. Install Boot and App with a programmer, close the debug session and power-cycle. Confirm Boot launches App and timer/data/Log interrupts work.
+3. Use the custom Host for discovery/status and return only. Confirm App returns to Boot after a complete reply. Without return support, use a hardware recovery condition to enter Boot.
+4. First test erase, blank check, one-page program and readback in the final allowed App block. Do not test on Boot or option areas.
+5. Update a small image, then a maximum-size image. Compare original Host bytes, Flash readback and whole-image checksum rather than relying on an ACK alone.
+6. After power interruption/cancellation during update, startup must remain in Boot. Test first/last pages, wrong addresses, overflow, duplicate/missing pages and incorrect checksum.
+7. For library initialization failure, inspect MCU, clock, voltage, library Type and work RAM. For post-write execution failure, inspect read mode, vectors, stack, entry and the actual downloaded image.
+
+When installing RL78 with CS+ Debug, retain the listed tail area for the debug monitor. To use that capacity, follow the partition chapter's RFP installation path; merely unplugging the debugger is insufficient.
+
+<a id="porting__flash-only-ra6m3"></a>
+
+### RA6M3: e² studio, FSP Flash HP and handoff steps
+
+[Complete the common workflow and acceptance setup first](#porting__flash-library-workshop)
+
+The board is EK-RA6M3 with device `R7FA6M3AH3CFC`, using project-matched FSP `6.7.0` and GCC.
+
+#### 1. Create e² studio Boot/App projects
+
+1. Select `File → New → Renesas C/C++ Project → Renesas RA` for independent Boot and App projects. Choose EK-RA6M3/`R7FA6M3AH3CFC`, FSP `6.7.0`, GCC and bare-metal.
+2. Open `configuration.xml`, configure clocks, GPIO, SCI Log and GPT tick, then select `Generate Project Content`. Confirm that MCU/board packages and FSP versions resolve.
+3. In Stacks, select `New Stack → Storage → Flash (r_flash_hp)` and name the instance `g_flash`. Enable Code Flash Programming; disable Data Flash Programming and Data Flash Background Operation.
+4. Regenerate and check `g_flash_ctrl`/`g_flash_cfg` in `hal_data.h` and Code Flash enable in `ra_cfg/fsp_cfg/r_flash_hp_cfg.h`. An ordinary App without Flash writes may omit this stack.
+5. In Project Properties → C/C++ Build → Settings linker settings, select the local linker script. Retain FSP `script/fsp.lld` section/copy-table structure and set addresses in a controlled local script rather than an output overwritten by generation.
+6. Boot FLASH is `[0, 0x10000)`. App retains a hole at `[0x10000, 0x10400)`, vectors at `0x10400`, code from `0x10600` and its final four-byte checksum at `0x1F7FFC`.
+7. SRAM origin is `0x1FFE0000`; ordinary sections/stack end at `0x2007FFE0`, followed by a `32`-byte handoff area. Check linker RAM length `0x9FFE0`.
+8. Reserve `112` words for App vectors: `16` core vectors followed by `96` ICU slots. Match FSP vector/ELC event tables to App's own generated configuration.
+
+Add the following values to the controlled linker configuration and preserve FSP fixed vectors/options:
+
+```text
+Boot:
+  FLASH_START = 0x440;
+  FLASH_LENGTH = 0xFBC0;
+App:
+  FLASH_START = 0x10600;
+  FLASH_LENGTH = 0x1E79FC;
+  FLASH_GAP_START = 0x10400;
+  FLASH_GAP_LENGTH = 0x200;
+Both:
+  RAM_START = 0x1FFE0000;
+  RAM_LENGTH = 0x9FFE0;
+```
+
+FSP retains Boot's low-address fixed vectors/options. App places `.fixed_vectors` followed by `.application_vectors` in `FLASH_GAP`, using `448` bytes padded to `512` bytes. Place BSP initialization tables from `__flash_readonly_gap$$` in `FLASH` so they do not occupy the vector area.
+
+Exclude `image_metadata_profile.c` from App, along with `.app_prefix`, `.app_metadata`, `.app_descriptor` and example image-descriptor validation. Retain standard `Reset_Handler`, FSP core/ICU vectors and startup checks for the App-entry cookie.
+9. Use `Build Project` on the selected project. In `Run → Debug Configurations`, verify Project and C/C++ Application identify its current ELF, preventing a stale ELF from another project being downloaded.
+
+The [existing Boot linker configuration reference](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART/blob/main/scripts/prepare_linker.ps1) shows RAM sections and boundary assertions. A custom project needs the platform placement, not example Metadata header/descriptor sections or packaging commands.
+
+#### 2. Flash HP initialization, erase and program
+
+1. Check APIs in the [FSP Flash HP documentation](https://renesas.github.io/fsp/group___f_l_a_s_h___h_p.html). Apply RA6M3 FCLK limits: the current adapter requires `20..60 MHz`, rather than another RA device's minimum clock.
+2. Call `R_FLASH_HP_Open(&g_flash_ctrl, &g_flash_cfg)` and require `FSP_SUCCESS`. Keep Data Flash BGO disabled; Code Flash operations in this path are blocking.
+3. Place Boot Code Flash P/E drivers, busy-time helpers, constants and required IRQ closures in RAM. Preserve FSP `.ram_from_flash`/`.ram_code_from_flash`, startup copy tables and linker placement.
+4. To service I2C/SCI or timer during Flash busy time, place ISR bodies, their full callees and data in RAM, with VTOR pointing to a `512`-byte-aligned RAM vector table.
+5. Use `Ra6m3FlashInit()` in the [complete Flash adapter](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART/blob/main/src/hal/flash/ra6m3_flash.c) to check RAM vector ranges. Marking only the API itself as RAM does not establish a safe IRQ call chain.
+6. Erase the first App block with `R_FLASH_HP_Erase(&g_flash_ctrl, 0x10000U, 1U)`. count `1` means one `32 KiB` block, not one byte.
+7. Program with `R_FLASH_HP_Write(&g_flash_ctrl, source, destination, 128U)`. source is a four-byte-aligned RAM buffer valid throughout the call; destination is `128`-byte aligned.
+8. Program each physical `128`-byte unit once. Accumulate smaller data in a RAM page and pad the final page with `0xFF` before programming, avoiding Flash error from repeated programming of a page.
+9. Perform readback after API success and read-mode restoration; verify the whole-image checksum after all data. Call `R_FLASH_HP_Close()` only when usage is complete and idle is confirmed.
+10. Validate updates in standalone operation. Terminate the debug session and power-cycle before assessing Host streaming; a debugger-stopped CPU is not a valid streaming test.
+
+#### 3. Boot-to-App and optional App-to-Boot
+
+1. raw-image checks in Boot require aligned MSP in allowed RAM, reset-vector Thumb bit `1`, and entry/nonblank IRQ handlers inside App bounds.
+2. Follow `Ra6m3LaunchApp()` in the [complete handoff source](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART/blob/main/src/hal/device/ra6m3_handoff.c), preserving CPU cleanup and the naked assembly branch.
+3. Stop data, GPT, Log and SysTick; disable/clear NVIC pending and clear PendSV/SysTick pending. App's own FSP startup rebuilds ICU event links.
+4. Disable Boot stack monitoring before changing MSP, preserving the source SPMON unlock/disable sequence. PRIMASK cannot block an NMI caused by incorrect stack bounds.
+5. Establish the App-entry cookie, set VTOR to `0x10400` and reset required FPU state. assembly sets MSP, CONTROL/BASEPRI/FAULTMASK and branches to App's reset handler.
+6. After a complete reply, App's return adapter calls `Ra6m3RequestReset(RA6M3_RESET_ENTER)` in foreground. Preserve magic/reason/complement, barriers and `NVIC_SystemReset()` rather than calling Boot main.
+7. Boot startup preserves the RAM request before ordinary BSS clearing and consumes it. `Ra6m3TakeBootRequest()` checks software reset/POR and clears the request and sticky reset flags to prevent unintended Boot retention.
+8. Without an App return service, Boot still needs an explicit hardware recovery condition and must remain updateable with an invalid App. A PC Tool cannot supply absent device functionality.
+
+[RA6M3 Boot project](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART) · [RA6M3 App project](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART_app)
+<!-- FLASH_LIBRARY_WORKSHOP_END -->
+
+
 <div class="chapter-start"></div>
 
 [RA6 Bootloader](#index__article_top) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)

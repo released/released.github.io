@@ -84,6 +84,30 @@ assert.ok(experiments.includes('RA6M3_BOOT_LOG_ENABLE=0'));
 assert.ok(experiments.includes('FACI 指令保護與完整回覆／重置條件保持啟用'));
 assert.ok(experiments.includes('Boot 逐頁 Log 開啟的獨立量測')&&experiments.includes('逐頁文字輸出'));
 const hash=text=>createHash('sha256').update(text.replace(/\r\n/g,'\n')).digest('hex');
+// Repository references use the reviewed navigation projection and real bus evidence.
+const finderPrefix='window.webGuideFinderCatalog = ';
+const finderText=await readFile(join(web,'assets/guide-finder-data.js'),'utf8');
+assert.ok(finderText.startsWith(finderPrefix));
+const finder=JSON.parse(finderText.slice(finderPrefix.length).trim().replace(/;$/,''));
+assert.equal(finder.schema,1);
+const ra6Profiles=finder.profiles.filter(profile=>profile.platform==='RA6');
+assert.equal(ra6Profiles.length,3);
+const repositoryUrls=new Set();
+for(const profile of ra6Profiles){
+ assert.ok(status.interfaces.some(bus=>bus.id===profile.bus&&bus.board_validated),'Selected interface board evidence');
+ assert.deepEqual(Object.keys(profile.repositories).sort(),['app','boot','transfer']);
+ for(const url of Object.values(profile.repositories))repositoryUrls.add(url);
+}
+assert.equal(repositoryUrls.size,9);
+function publicRa6Reference(value){
+ if(!/^https:\/\/github\.com\/released\/Sample_Project_RA6M3_[A-Za-z0-9_]+(?:\/blob\/main\/[A-Za-z0-9_.+/-]+)?$/.test(value)||value.includes('..'))return false;
+ const url=new URL(value),parts=url.pathname.split('/');
+ return repositoryUrls.has(url.origin+'/'+parts[1]+'/'+parts[2]);
+}
+for(const url of repositoryUrls)assert.ok(publicRa6Reference(url));
+assert.ok(!publicRa6Reference('https://github.com/released/Sample_Project_RA6M3_Unknown'));
+assert.ok(!publicRa6Reference('https://github.com/unknown/Sample_Project_RA6M3_UART_Transfer'));
+assert.ok(!publicRa6Reference([...repositoryUrls][0]+'/blob/main/../private.c'));
 for(const reader of contract.localizedReaders){
  const zh=await readFile(join(root,reader.source),'utf8'),en=await readFile(join(root,reader.english),'utf8');
  const source=zh.replace(/<!-- GUIDE_LANGUAGE_LINKS_BEGIN -->[^]*?<!-- GUIDE_LANGUAGE_LINKS_END -->\s*/g,'');
@@ -91,7 +115,7 @@ for(const reader of contract.localizedReaders){
  assert.equal((zh.match(/^#{1,6} /gm)||[]).length,(en.match(/^#{1,6} /gm)||[]).length,'Heading parity '+reader.source);
  for(const text of [zh,en]){
   assert.ok(!/(?<![A-Za-z])[A-Za-z]:[\\/]|file:\/\/|localhost|127\.0\.0\.1/.test(text));
-  assert.ok(!/github\.com\/released\/Sample_Project_RA6M3/.test(text),'No invented firmware repository links');
+  for(const url of text.matchAll(/https:\/\/github\.com\/released\/Sample_Project_RA6M3[^\s)<>"\]]*/g))assert.ok(publicRa6Reference(url[0]),'Reviewed public firmware repository reference: '+url[0]);
  }
 }
 for(const bus of ['i2c','uart','xmodem']){

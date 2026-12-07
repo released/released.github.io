@@ -18,6 +18,8 @@
 
 **依 MCU 查分區修改範例：** [RH850/F1KM-S1](porting.html#boot-partition-resize)
 
+**自訂協定，只導入 Flash／IDE：** [RH850/F1KM-S1](porting.html#flash-only-rh850)
+
 **依現象查找：** [連線／交易錯誤](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [更新後 Warning](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
 <!-- GUIDE_ENTRY_HINTS_END -->
 

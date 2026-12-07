@@ -11,6 +11,8 @@
 
 **依 MCU 查分區修改範例：** [RL78/F13](../slide_boot_loader_for_RL78/porting.html#boot-partition-f13) · [RL78/F24](../slide_boot_loader_for_RL78/porting.html#boot-partition-f24) · [RL78/G16](../slide_boot_loader_for_RL78/porting.html#boot-partition-g16) · [RL78/G22](../slide_boot_loader_for_RL78/porting.html#boot-partition-g22) · [RH850/F1KM-S1](../slide_boot_loader_for_RH850/porting.html#boot-partition-resize) · [RA6M3](../slide_boot_loader_for_RA6/porting.html#boot-partition-resize)
 
+**自訂協定，只導入 Flash／IDE：** [RL78/F13](../slide_boot_loader_for_RL78/porting.html#flash-only-f13) · [RL78/F24](../slide_boot_loader_for_RL78/porting.html#flash-only-f24) · [RL78/G16](../slide_boot_loader_for_RL78/porting.html#flash-only-g16) · [RL78/G22](../slide_boot_loader_for_RL78/porting.html#flash-only-g22) · [RH850/F1KM-S1](../slide_boot_loader_for_RH850/porting.html#flash-only-rh850) · [RA6M3](../slide_boot_loader_for_RA6/porting.html#flash-only-ra6m3)
+
 **依現象查找：** [連線／交易錯誤](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [更新後 Warning](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
 <!-- GUIDE_ENTRY_HINTS_END -->
 
