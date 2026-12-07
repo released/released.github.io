@@ -7,7 +7,7 @@ import {existsSync} from 'node:fs';
 import {resolve,join,sep,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
-import {optimizationResponse,verifyGuideOptimization} from './guide_optimization_checks.mjs';
+import {optimizationResponse,verifyGuideOptimization,missingRuntimeResponse,verifyGuideMaintenance} from './guide_optimization_checks.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const out=process.env.WEB_TEST_OUTPUT;
 assert.ok(out,'Use test_web_runtime.ps1 to allocate registered artifacts');
@@ -24,6 +24,7 @@ const calculatorsOnly=process.argv.includes('--calculators');
 const interactionsOnly=process.argv.includes('--guide-interactions');
 const optimization=process.argv.includes('--guide-optimization');
 const optimizationBaseline=process.argv.includes('--guide-optimization-baseline');
+const maintenance=process.argv.includes('--guide-maintenance');
 const guidesOnly=process.argv.includes('--guide-review')||interactionsOnly;
 const types={'.html':'text/html','.md':'text/plain','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.wav':'audio/wav'};
 const server=createServer(async(req,res)=>{try {
@@ -40,7 +41,8 @@ const server=createServer(async(req,res)=>{try {
  if(path==='/')path='/index.html';
  if(path.endsWith('/'))path+='index.html';
  const target=resolve(root,'.'+path);assert.ok(target.startsWith(root+sep));
- const bytes=await readFile(target);
+ const original=await readFile(target);
+ const bytes=maintenance&&extname(target)==='.html'?missingRuntimeResponse(new URL(req.url,base),original):original;
  res.writeHead(200,{'Content-Type':(types[extname(target)]||'application/octet-stream')+'; charset=utf-8'}).end(bytes);
  }catch{if(!res.headersSent)res.writeHead(404).end('Not found');else res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -158,7 +160,9 @@ try {
  socket.addEventListener('message',({data})=>{const m=JSON.parse(data);if(pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);}});
  await call('Page.enable');await call('Runtime.enable');
  await call('Page.addScriptToEvaluateOnNewDocument',{source:'window.__webTestReady=false;addEventListener("guide:content-ready",()=>performance.mark("guide-content"));addEventListener("guide:ready",()=>{window.__webTestReady=true;performance.mark("guide-complete");});'});
- if(optimization||optimizationBaseline){
+ if(maintenance){
+  await verifyGuideMaintenance({call,evaluate,wait,navigate,base,out});
+ }else if(optimization||optimizationBaseline){
   await verifyGuideOptimization({call,evaluate,wait,navigate,pause,base,out,baseline:optimizationBaseline});
  }else if(!calculatorsOnly) {
  for(const site of ['']) {

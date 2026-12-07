@@ -43,14 +43,23 @@ Tool／Bootloader 部分章節由對應 Tool repository 的文件同步產生。
 
 - 這些主題有變動時，發布檢查會比對 canonical 文件；不會自動同步或略過失敗。
 - RL78、RH850、RA6 共用 Tool 的 `scripts/sync_bootloader_guides.mjs`，以 Markdown 與 JavaScript 維護章節、雙語和頁面投影。
+- RL78 移植章節的完整內容由 Tool 的 `docs/RL78_BOOT_APP_PORTING_GUIDE_zh-TW.md` 維護。
+  共用入口套用既有公開範圍轉換後，同步中英兩版。
+  舊的 `sync_rl78_porting_guide.ps1` 轉交共用入口，`-CheckOnly` 保持唯讀。
 - 檢查範圍包含遠端版本到待推送版本的差異，以及工作區修改。
   已提交且工作區乾淨的候選版本，仍須通過受影響主題的來源檢查。
 - RA6 與其他 MCU 一樣，需要來源 checkout 供唯讀比對。
 - 共用指南同步先規劃章節、路由、入口及雙語輸出，完成檢查後才寫入。
   翻譯缺漏或路由／入口驗證失敗時，保留原有輸出。檔案寫入本身的 I/O 失敗仍須檢查實際磁碟狀態。
+- 共用入口在規劃前，以 `scripts/web_input_preflight.mjs` 檢查全站 catalog、內容宣告及必要輸入。
+  這包含各指南的 `guide-map.json` 與宣告中的頁面、原稿及共用資源。
+  宣告無法解析或必要檔案不存在時，不寫入指南。
+  這項前置檢查不提供多檔案寫入的交易保證。
 - 雙語頁面在建立標題與目錄前核對 Markdown 內容雜湊。
   內容與語言資料版本不符時，提供原稿及重新載入入口。
   版本核對使用瀏覽器 Web Crypto，預覽使用 HTTPS 或 loopback HTTP。
+- 雙語頁面的語言元件無法載入時，停止載入 Markdown，顯示錯誤、原稿及重新載入入口。
+  一般單語頁面維持原有讀取方式。
 - Tool checkout 位置由 `WEB_PUBLISH_REFERENCE_ROOT` 或忽略的 `github_push.local.psd1` 中 `ReferenceRoot` 提供。
 - 其他主題的更新不要求無關的 Tool checkout。
 - 個人設定、工程紀錄與測試產物不屬於公開網站內容。

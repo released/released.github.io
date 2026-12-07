@@ -11,6 +11,38 @@ const chinese='# 指南\n\n## 新增標題\n\n## 既有標題\n';
 const previousChinese='# 指南\n\n## 既有標題\n';
 const digest=text=>createHash('sha256').update(text).digest('hex');
 let recoveryRequests=0;
+const runtimeFailures=new Map();
+export function missingRuntimeResponse(url,bytes){
+ if(!url.searchParams.has('missing-runtime'))return bytes;
+ const source=bytes.toString('utf8');
+ if(!source.includes('data-language-page=')||!source.includes('src="/assets/guide-language.js"'))return bytes;
+ const key=url.pathname+'?'+url.searchParams.toString(),count=(runtimeFailures.get(key)||0)+1;
+ runtimeFailures.set(key,count);
+ return count===1?Buffer.from(source.replace('src="/assets/guide-language.js"','src="/__missing-guide-language.js"')):bytes;
+}
+
+export async function verifyGuideMaintenance({call,evaluate,wait,navigate,base,out}){
+ const records=[];
+ for(const path of ['/slide_boot_loader_for_RL78/index.html','/slide_boot_loader_for_RH850/index.html','/slide_boot_loader_for_RA6/index.html','/slide_simple_renesas_isp_tool/index.html','/slide_boot_loader_for_RL78/basic_uart_i2c/index.html'])for(const width of [1366,390])for(const lang of ['zh-Hant','en']){
+  await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<761});
+  await call('Page.navigate',{url:base+path+'?lang='+lang+'&missing-runtime='+width});
+  await wait(()=>evaluate('!!document.querySelector(".render-error button")'),'missing language runtime');
+  const state=await evaluate('({lang:document.documentElement.lang,text:document.querySelector(".render-error").textContent,button:document.querySelector(".render-error button").textContent,headings:document.querySelectorAll("#content h1").length,source:document.querySelector(".render-error a").href,md:performance.getEntriesByType("resource").filter(r=>new URL(r.name).pathname.endsWith(".md")).length,overflow:document.documentElement.scrollWidth>innerWidth+1})');
+  assert.equal(state.lang,lang);assert.equal(state.headings,0);assert.equal(state.md,0,'No unverified Markdown fetch');assert.equal(state.overflow,false);
+  assert.equal(state.button,lang==='en'?'Reload':'重新載入');assert.ok(state.source.endsWith('.md'));
+  assert.ok(state.text.includes(lang==='en'?'language component':'語言元件'));
+  if(path.includes('RA6')&&width===390){const {data}=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(out,'runtime-unavailable-'+lang+'.png'),Buffer.from(data,'base64'));}
+  await evaluate('document.querySelector(".render-error button").focus()');await key(call,'Enter');
+  await wait(()=>evaluate('window.__webTestReady&&!!document.querySelector("#content h1")&&!document.querySelector(".render-error")'),'explicit runtime reload recovery');
+  assert.equal(await evaluate('document.documentElement.lang'),lang);
+  records.push({path,width,lang,missing:'reported before Markdown fetch',reload:'PASS'});
+ }
+ await navigate('/index.html?lang=en&missing-runtime=1');
+ assert.equal(await evaluate('document.body.hasAttribute("data-language-page")'),false,'Generic reader control');
+ records.push({path:'/index.html',genericReader:'PASS'});
+ await writeFile(join(out,'results-maintenance.json'),JSON.stringify({records},null,2)+'\n');
+ console.log('PASS missing language runtime, explicit recovery and generic reader: '+records.length+' observations');
+}
 export async function verifyLanguageMetadataBoundary(){
  const source=await readFile(new URL('../assets/guide-language.js',import.meta.url),'utf8');
  for(const config of [undefined,{}, {pages:{}}]){

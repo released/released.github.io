@@ -16,7 +16,10 @@
   imageSizes = imageSizes ? JSON.parse(imageSizes.textContent) : {};
   var navigationHash = location.hash;
   var language = window.webGuideLanguage;
-  var text = language ? language.text : function (value) { return value; };
+  var requiresLanguage = document.body.hasAttribute("data-language-page");
+  var fallbackEnglish = requiresLanguage && !language && new URL(location.href).searchParams.get("lang") === "en";
+  var fallbackWords = { "。原稿：": ". Source: ", "重新載入": "Reload", "知識庫總索引": "Knowledge base", "指南章節": "Guide chapters" };
+  var text = language ? language.text : function (value) { return fallbackEnglish && fallbackWords[value] ? fallbackWords[value] : value; };
 
   function showError(message) {
     var notice = document.createElement("p");
@@ -419,6 +422,11 @@
   document.addEventListener("keydown", function () { navigationHash = null; });
   document.addEventListener("wheel", function () { navigationHash = null; }, { passive: true });
 
+  if (requiresLanguage && !language) {
+    document.documentElement.lang = fallbackEnglish ? "en" : "zh-Hant";
+    showError(fallbackEnglish ? "The language component could not be loaded. Reload the page" : "語言元件載入失敗，請重新載入");
+    return;
+  }
   if (!window.marked) {
     showError(text("Markdown renderer 載入失敗"));
     return;
