@@ -1,0 +1,30 @@
+{
+  "model": "RA6M3 / R7FA6M3AH3CFC",
+  "evm": "EK-RA6M3 v1",
+  "interface": "I2C ISP",
+  "i2c_speed_hz": 100000,
+  "i2c_address_7bit": "0x20",
+  "tool": "0.1.0.151",
+  "bridge": "Bridge 0x0101  FW 1.8.1 build 20261023  Host Link v2 / 115200 baud",
+  "input_bytes": 262144,
+  "image_crc32": "0xA909CBC4",
+  "image_sha256": "6236f419facd8b90c12bfa2cef6146b516597d8bb644bccc646b5a13c4adfe72",
+  "result": "PASS",
+  "message": "[COMPLETE] App CRC and startup confirmed; device bus released; COM open.",
+  "last_confirmed": "app_confirmed",
+  "installed_metadata_bytes_match": 256,
+  "elapsed_ms": 454879,
+  "phases_ms": {
+    "metadata": 435,
+    "start": 342,
+    "write": 450022,
+    "end_crc": 264,
+    "app_confirmation": 3586
+  },
+  "host_counter_assessment": "UNAVAILABLE",
+  "link_retries": 0,
+  "source_report": "update_20261207_134316_024_5584_877631296_11.json",
+  "source_report_sha256": "21990509d72e971de6b1b40888ca02e4a08274cfd2e831200892e6e390336d77",
+  "source_tool_log": "firmware_upgrade_tool_20261207_194403_578_5584_3.log",
+  "source_tool_log_sha256": "f9823f422b359adfd6198ff948cde75d679d046dd40ad087dcbbb3ec25382ebe"
+}

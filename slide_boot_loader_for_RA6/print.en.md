@@ -1244,6 +1244,7 @@ Flash address = `0x10000 + BIN offset`. Metadata-relative offsets start at `0x10
 - [Evidence and confirmation scope](#experiments__experiment-scope)
 - [Measurement conditions and sources](#experiments__measurement-method)
 - [I2C ISP board measurements](#experiments__ra6m3-i2c-update-measurements)
+- [I2C Custom Transfer board record](#experiments__ra6m3-i2c-transfer-measurements)
 - [UART ISP board measurements](#experiments__ra6m3-uart-update-measurements)
 - [UART Custom Transfer board record](#experiments__ra6m3-uart-transfer-measurements)
 - [Xmodem ISP board measurements](#experiments__ra6m3-xmodem-update-measurements)
@@ -1259,7 +1260,7 @@ Project existence, compilation and board acceptance are separate. Use each inter
 
 | Interface | Update records | Transfer records |
 | --- | --- | --- |
-| I2C | [Measurements](#experiments__ra6m3-i2c-update-measurements) | No board record |
+| I2C | [Measurements and limits](#experiments__ra6m3-i2c-update-measurements) | [Standalone Transfer record](#experiments__ra6m3-i2c-transfer-measurements) |
 | UART | [Measurements and limits](#experiments__ra6m3-uart-update-measurements) | [Standalone Transfer record](#experiments__ra6m3-uart-transfer-measurements) |
 | Xmodem | [Measurements and limits](#experiments__ra6m3-xmodem-update-measurements) | [Standalone Transfer record](#experiments__ra6m3-xmodem-transfer-measurements) |
 
@@ -1282,9 +1283,32 @@ An em dash means unavailable data, rather than 0 ms, a failed update or an unimp
 
 | App BIN | Bytes | CRC32 | Programming (ms) | App confirmation (ms) | Total (ms) | Measurement summary | Source report |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| No board record | — | — | — | — | — | No summary | No source report |
+| Production App | 23,044 | 0x284BD661 | 39,533 | 1,977 | 42,651 | [Summary](data/ra6m3_i2c_23044b.html)<br>PASS | [JSON](data/ra6m3_i2c_23044b.json) |
+| 64 KiB | 65,536 | 0xE7ABD0FE | 112,521 | 2,005 | 115,747 | [Summary](data/ra6m3_i2c_65536b.html)<br>PASS | [JSON](data/ra6m3_i2c_65536b.json) |
+| 128 KiB | 131,072 | 0x36E3855F | 224,891 | 2,519 | 228,633 | [Summary](data/ra6m3_i2c_131072b.html)<br>PASS | [JSON](data/ra6m3_i2c_131072b.json) |
+| 256 KiB | 262,144 | 0xA909CBC4 | 450,022 | 3,586 | 454,879 | [Summary](data/ra6m3_i2c_262144b.html)<br>PASS | [JSON](data/ra6m3_i2c_262144b.json) |
+| 512 KiB | 524,288 | 0x7963D4E3 | 903,792 | 5,590 | 910,873 | [Summary](data/ra6m3_i2c_524288b.html)<br>PASS | [JSON](data/ra6m3_i2c_524288b.json) |
+| 1024 KiB | 1,048,576 | 0x24872AF6 | 1,802,289 | 7,064 | 1,811,183 | [Summary](data/ra6m3_i2c_1048576b.html)<br>PASS | [JSON](data/ra6m3_i2c_1048576b.json) |
+| 1952 KiB | 1,998,848 | 0xF9B89CBA | 3,446,398 | 6,999 | 3,455,777 | [Summary](data/ra6m3_i2c_1998848b.html)<br>PASS | [JSON](data/ra6m3_i2c_1998848b.json) |
 
 [Projects and wiring](#i2c-device__upgrade-ra6m3-i2c).
+
+- Conditions: EK-RA6M3 v1, IIC2, 100 kHz and 7-bit address `0x20`.
+- The default App and 64 / 128 / 256 / 512 / 1024 / 1952 KiB test BIN images all report PASS.
+- Every record confirms END CRC, APP_READY and complete 256-byte installed metadata.
+- All six App → Boot transitions were confirmed by live Boot after a single ENTER.
+- Tool reports `link_retries=0`. Host counter assessment remains UNAVAILABLE; this does not establish an error-free bus.
+- Diagnostic text LOG_DROP on UART is separate from binary I2C packet loss. An incomplete trace cannot establish complete receive/transmit counts.
+- Timings use `elapsed_ms` and phase values from each update report, rather than the previous result shown before the next operation.
+
+<a id="experiments__ra6m3-i2c-transfer-measurements"></a>
+
+## I2C Custom Transfer board record
+
+- Three PING / 96-byte ECHO / counters tests passed, each followed by a successful final live INFO refresh.
+- Standalone Transfer loads no App BIN and writes no Flash.
+- [Source identity and SHA256](data/ra6m3_i2c_transfer.json).
+- The Transfer UART diagnostic capture contains six LOG_DROP notices. This observation limit is retained.
 
 <a id="experiments__ra6m3-uart-update-measurements"></a>
 

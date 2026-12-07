@@ -670,6 +670,14 @@
     "porting__porting-profile-ra6m3-xmodem": {
       "page": "print.html",
       "anchor": "porting__porting-profile-ra6m3-xmodem"
+    },
+    "ra6m3-i2c-transfer-measurements": {
+      "page": "experiments.html",
+      "anchor": "ra6m3-i2c-transfer-measurements"
+    },
+    "experiments__ra6m3-i2c-transfer-measurements": {
+      "page": "print.html",
+      "anchor": "experiments__ra6m3-i2c-transfer-measurements"
     }
   }
 }

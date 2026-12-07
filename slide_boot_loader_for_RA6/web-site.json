@@ -69,8 +69,8 @@
     }
   ],
   "runtimeFiles": {
-    "guide-routes.js": "51c2ce3f5881950c26fdf3439f6af0a41f0920a01b837c6e56f736e9eb6f9a70",
-    "guide-languages.js": "595833b2a18513c3c875cff32a65857a1c308a4a069997f16699a780a52a0bb6"
+    "guide-routes.js": "f07981952760d9fe8aa65a999617a722fc34ce5eb084913f267e86f37528765f",
+    "guide-languages.js": "cb3a099d4253f86fb33aa8abc1067fbe82f35ababbebdd8133f7a97d927025ea"
   },
   "dependencies": [
     {
@@ -120,7 +120,7 @@
     {
       "source": "experiments.md",
       "english": "experiments.en.md",
-      "source_sha256": "ab2b69ec7034b05a6aa61054f2e89675d1ffa0256d6e613a8d7046059b2606f3"
+      "source_sha256": "f5d95f28df044ca69cf3626380b2be981ed6537ba5712f06e6b7b74c21d3b722"
     },
     {
       "source": "i2c-device.md",
@@ -140,7 +140,7 @@
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "3468b15671a9a31739b0bcef87acfe7cc06093776f3baacff3b5721eecec7479"
+      "source_sha256": "52671b54668e78f16bf3044004c247d350078a2a3341ca9b206fcea4c30d6b9b"
     },
     {
       "source": "protocols.md",

@@ -16,7 +16,7 @@ export async function verifyReportReaders({root,call,evaluate,wait,navigate,base
   assert.ok(start>=0,'Actual experiment entry '+row.key);
   const remaining=source.slice(start+marker.length),next=remaining.search(/<a id="(?:rl78-|rh850-|ra6m3-|f13-|f24-|g16-|g22-)[^"]*update-measurements">/);
   const link=/\[Summary\]\(([^)]+\.html)\)/.exec(next<0?remaining:remaining.slice(0,next));
-  if(!link){assert.equal(row.key,'ra6m3-i2c','Only the pending measurement profile has no report');skipped.push({profile:row.key,reason:'No published update measurement'});continue;}
+  assert.ok(link,'Every current board-evidenced profile needs a report: '+row.key);
   const path=new URL(link[1],'https://released.github.io/'+site+'/experiments.html').pathname.slice(1);assert.ok(reports.includes(path),'Reviewed report '+row.key);
   for(const lang of ['zh-Hant','en']){
    const width=row.platform==='RA6'||model==='g16'?390:1366;await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<761});

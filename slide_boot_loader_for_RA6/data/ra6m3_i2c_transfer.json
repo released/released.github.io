@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "source_log": "firmware_upgrade_tool_20261207_194256_858_5584_2.log",
+  "source_log_sha256": "382d2ace0f04670311d1888621a4648ff4d96b27b65522d26f53e714ac4b28d2",
+  "cases": 3,
+  "live_info_refreshes": 3,
+  "flash_written": false,
+  "diagnostic_log": "20261207_194252.log",
+  "diagnostic_log_sha256": "fd6083160addded43809a183affb8f3a6a541711cf6d79dc3de7daeaa8fb358e",
+  "diagnostic_log_drop_notices": 6
+}
