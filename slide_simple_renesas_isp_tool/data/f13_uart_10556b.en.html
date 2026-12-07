@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F13 UART ISP measurement summary</title><link rel="stylesheet" href="/assets/style.css"><meta name="site-repository" content="released/released.github.io"></head>
+<body><main class="report-page"><nav class="guide-language-switch" aria-label="Page language"><a lang="zh-Hant" hreflang="zh-Hant" href="/slide_simple_renesas_isp_tool/data/f13_uart_10556b.html?lang=zh-Hant">繁體中文</a> | <a lang="en" hreflang="en" href="/slide_simple_renesas_isp_tool/data/f13_uart_10556b.en.html?lang=en" aria-current="true">English</a></nav>
+<!-- REPORT_BODY_BEGIN -->
+<h1>F13 UART ISP measurement summary</h1><p><a href="/slide_simple_renesas_isp_tool/serial-isp.html?lang=en#f13-uart-update-measurements">Operation, measurements and limits</a></p><p>Selected report fields. Successful operations and cumulative error snapshots are shown separately.</p><table><tr><th>schema</th><td><pre>1</pre></td></tr>
+<tr><th>result</th><td><pre>PASS</pre></td></tr>
+<tr><th>tool</th><td><pre>0.1.0.139</pre></td></tr>
+<tr><th>host</th><td><pre>Bridge 0x0101  FW 1.8.1 build 20261023  Host Link v2 / 115200 baud</pre></td></tr>
+<tr><th>interface</th><td><pre>{
+  &quot;protocol&quot;: &quot;UART ISP&quot;,
+  &quot;device_baud&quot;: 115200,
+  &quot;host_baud&quot;: 115200,
+  &quot;format&quot;: &quot;8-N-1&quot;
+}</pre></td></tr>
+<tr><th>image</th><td><pre>{
+  &quot;target&quot;: &quot;R5F10BMG&quot;,
+  &quot;bytes&quot;: 10556,
+  &quot;crc32&quot;: &quot;0x3B0DE7F8&quot;,
+  &quot;sha256&quot;: &quot;BA5E010528C5746DB68FED66D2025B6F8B77538ADB3E770D466E95AC408ADE5A&quot;
+}</pre></td></tr>
+<tr><th>elapsed_ms</th><td><pre>18761</pre></td></tr>
+<tr><th>phases_ms</th><td><pre>{
+  &quot;1/5 Metadata&quot;: 384,
+  &quot;2/5 Start&quot;: 176,
+  &quot;3/5 Write&quot;: 15750,
+  &quot;4/5 END CRC&quot;: 176,
+  &quot;5/5 Confirm App&quot;: 1944
+}</pre></td></tr>
+<tr><th>program</th><td><pre>{
+  &quot;last_confirmed&quot;: &quot;app_confirmed&quot;,
+  &quot;start&quot;: &quot;acknowledged&quot;,
+  &quot;end&quot;: &quot;acknowledged&quot;,
+  &quot;accepted_bytes&quot;: 10556,
+  &quot;end_elapsed_ms&quot;: 176
+}</pre></td></tr>
+<tr><th>installed_metadata_bytes_match</th><td><pre>256</pre></td></tr>
+<tr><th>mcu_app_boot_validated</th><td><pre>true</pre></td></tr>
+<tr><th>mcu_uart0_trace_pairs</th><td><pre>73</pre></td></tr>
+<tr><th>payload_bytes_per_row</th><td><pre>8</pre></td></tr>
+<tr><th>device_uart_errors</th><td><pre>0</pre></td></tr>
+<tr><th>device_uart_drops</th><td><pre>0</pre></td></tr>
+<tr><th>device_uart_tx_timeouts</th><td><pre>0</pre></td></tr>
+<tr><th>bridge_uart_rx_errors</th><td><pre>0</pre></td></tr>
+<tr><th>bridge_uart_rx_drops</th><td><pre>0</pre></td></tr>
+<tr><th>bridge_backend_aborts</th><td><pre>1</pre></td></tr>
+<tr><th>host_counter_assessment</th><td><pre>UNAVAILABLE</pre></td></tr>
+<tr><th>link_retries</th><td><pre>0</pre></td></tr>
+<tr><th>cold_start_verified</th><td><pre>false</pre></td></tr>
+<tr><th>uart0_z_reset_evidenced</th><td><pre>false</pre></td></tr>
+<tr><th>source_report_sha256</th><td><pre>3DFC51F4AB325445990C8C46959CEE327A86638AD70D89A38944E190D7626199</pre></td></tr></table>
+<!-- REPORT_BODY_END -->
+</main></body></html>

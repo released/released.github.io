@@ -18,7 +18,7 @@
   var language = window.webGuideLanguage;
   var requiresLanguage = document.body.hasAttribute("data-language-page");
   var fallbackEnglish = requiresLanguage && !language && new URL(location.href).searchParams.get("lang") === "en";
-  var fallbackWords = { "。原稿：": ". Source: ", "重新載入": "Reload", "知識庫總索引": "Knowledge base", "指南章節": "Guide chapters" };
+  var fallbackWords = { "。原稿：": ". Source: ", "重新載入": "Reload", "知識庫總索引": "Knowledge base", "指南章節": "Guide chapters", "跳至正文": "Skip to content" };
   var text = language ? language.text : function (value) { return fallbackEnglish && fallbackWords[value] ? fallbackWords[value] : value; };
 
   function showError(message) {
@@ -415,6 +415,16 @@
   if (desktopSidebar.addEventListener) { desktopSidebar.addEventListener("change", syncSidebar); }
   else { desktopSidebar.addListener(syncSidebar); }
   prepareNavigation();
+  var skipLink = document.querySelector(".skip-link");
+  if (skipLink) {
+    skipLink.textContent = text("跳至正文");
+    skipLink.addEventListener("click", function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) { return; }
+      event.preventDefault();
+      content.focus({ preventScroll: true });
+      content.scrollIntoView({ block: "start" });
+    });
+  }
   if (language) { language.ready(); }
   window.addEventListener("resize", observeSections);
   window.addEventListener("hashchange", function () { navigationHash = location.hash; });

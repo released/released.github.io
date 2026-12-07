@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RA6M3 UART update measurement</title><link rel="stylesheet" href="/assets/style.css"><meta name="site-repository" content="released/released.github.io"></head>
+<body><main class="report-page"><nav class="guide-language-switch" aria-label="Page language"><a lang="zh-Hant" hreflang="zh-Hant" href="/slide_boot_loader_for_RA6/data/ra6m3_uart_524288b.html?lang=zh-Hant">繁體中文</a> | <a lang="en" hreflang="en" href="/slide_boot_loader_for_RA6/data/ra6m3_uart_524288b.en.html?lang=en" aria-current="true">English</a></nav>
+<!-- REPORT_BODY_BEGIN -->
+<h1>RA6M3 UART update measurement</h1><p><a href="/slide_boot_loader_for_RA6/experiments.html?lang=en#ra6m3-uart-update-measurements">Experiments</a> · <a href="ra6m3_uart_524288b.json">JSON</a></p><table><tr><th>EVM / MCU</th><td>EK-RA6M3 v1 / RA6M3 / R7FA6M3AH3CFC</td></tr>
+<tr><th>Interface / baud</th><td>UART ISP / 115200 / 8-N-1</td></tr>
+<tr><th>App BIN bytes / CRC32</th><td>524288 / 0xDF9C25FC</td></tr>
+<tr><th>Write / App confirmation / Total (ms)</th><td>785917 / 5547 / 792899</td></tr>
+<tr><th>Result</th><td>PASS</td></tr>
+<tr><th>Bridge RX errors / drops</th><td>0 / 0</td></tr>
+<tr><th>Host counter assessment</th><td>UNAVAILABLE</td></tr>
+<tr><th>Report</th><td>update_20261205_034731_744_10104_669092593_14.json</td></tr>
+<tr><th>Report SHA256</th><td>e8176cb4e1ef63ff0f070a8e7549bccf631b83fd50a350845ac3d4e0c64f44ad</td></tr></table><p>APP_READY and all 256 metadata bytes confirmed. Host counter assessment remains UNAVAILABLE; this does not establish a clean bus. Diagnostic LOG_DROP is separate from binary UART RX drops.</p>
+<!-- REPORT_BODY_END -->
+</main></body></html>

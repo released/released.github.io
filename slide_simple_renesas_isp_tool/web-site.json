@@ -61,20 +61,20 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "5f1c0cb0003833e6dded95b47375ef7af4c89d07707f98be8d2e9baa04275f14"
+    "guide-languages.js": "6eb72682dff96f862d790f19e7425e588c36dd2732f6d77c3b024418b0e43f84"
   },
   "dependencies": [
     {
       "path": "notices_can/assets/app.js",
-      "sha256": "ec3d9e9803e0b76ee185d42f965b73bb02f45cc7a7cf6ab3e87a0fd92e70ccfc"
+      "sha256": "fae529784e4404493082427f9fa919c4c8f3ffe00ee3ed1c43f5dd48d6d80f9f"
     },
     {
       "path": "notices_can/assets/style.css",
-      "sha256": "d71f5894eec01e29e17a2bc1bd219d48122c5578f1c5ee1e1cfdd83ece238864"
+      "sha256": "5e88cdac3f32beb7498d9fa87f652fdf400439f6cbcd0f23e2c276118e978b03"
     },
     {
       "path": "assets/guide-language.js",
-      "sha256": "8748b3b3a796ee51eee2cedbe933dd30880598167f04887179eeef9d166a53ff"
+      "sha256": "450f3958be7c3bde0b68ae6149b6156f2854ca2a4736e57e23b545a0c9c67e8b"
     }
   ],
   "localizedReaders": [

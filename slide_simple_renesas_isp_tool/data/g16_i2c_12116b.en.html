@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>G16 I2C measurement summary</title><link rel="stylesheet" href="/assets/style.css"><meta name="site-repository" content="released/released.github.io"></head>
+<body><main class="report-page"><nav class="guide-language-switch" aria-label="Page language"><a lang="zh-Hant" hreflang="zh-Hant" href="/slide_simple_renesas_isp_tool/data/g16_i2c_12116b.html?lang=zh-Hant">繁體中文</a> | <a lang="en" hreflang="en" href="/slide_simple_renesas_isp_tool/data/g16_i2c_12116b.en.html?lang=en" aria-current="true">English</a></nav>
+<!-- REPORT_BODY_BEGIN -->
+<h1>G16 I2C measurement summary</h1><p><a href="/slide_simple_renesas_isp_tool/serial-isp.html?lang=en#g16-i2c-update-measurements">Operation, measurements and conditions</a></p><p>Selected report fields. Discovery, update and UART0 capture scopes are shown separately.</p><table><tr><th>schema</th><td><pre>1</pre></td></tr>
+<tr><th>result</th><td><pre>PASS</pre></td></tr>
+<tr><th>tool</th><td><pre>0.1.0.139</pre></td></tr>
+<tr><th>host</th><td><pre>Bridge 0x0101  FW 1.8.1 build 20261023  Host Link v2 / 115200 baud</pre></td></tr>
+<tr><th>interface</th><td><pre>{
+  &quot;protocol&quot;: &quot;I2C ISP&quot;,
+  &quot;rate_hz&quot;: 100000,
+  &quot;address_7bit&quot;: 32,
+  &quot;host_baud&quot;: 115200
+}</pre></td></tr>
+<tr><th>image</th><td><pre>{
+  &quot;target&quot;: &quot;R5F121BCAFP&quot;,
+  &quot;bytes&quot;: 12116,
+  &quot;crc32&quot;: &quot;0x275F9435&quot;,
+  &quot;sha256&quot;: &quot;E9470E07FD0DA37CA07B99D40477FBD247C7B4ACD94B9DA7A75B8D134DCF9147&quot;
+}</pre></td></tr>
+<tr><th>elapsed_ms</th><td><pre>23959</pre></td></tr>
+<tr><th>phases_ms</th><td><pre>{
+  &quot;1/5 Metadata&quot;: 435,
+  &quot;2/5 Start&quot;: 218,
+  &quot;3/5 Write&quot;: 20736,
+  &quot;4/5 END CRC&quot;: 356,
+  &quot;5/5 Confirm App&quot;: 1992
+}</pre></td></tr>
+<tr><th>program</th><td><pre>{
+  &quot;last_confirmed&quot;: &quot;app_confirmed&quot;,
+  &quot;start&quot;: &quot;acknowledged&quot;,
+  &quot;end&quot;: &quot;acknowledged&quot;,
+  &quot;accepted_bytes&quot;: 12116,
+  &quot;end_elapsed_ms&quot;: 356
+}</pre></td></tr>
+<tr><th>installed_metadata_bytes_match</th><td><pre>256</pre></td></tr>
+<tr><th>mcu_app_boot_validated</th><td><pre>true</pre></td></tr>
+<tr><th>payload_bytes_per_row</th><td><pre>8</pre></td></tr>
+<tr><th>host_counter_assessment</th><td><pre>UNAVAILABLE</pre></td></tr>
+<tr><th>link_retries</th><td><pre>0</pre></td></tr>
+<tr><th>app_confirmation_i2c_nack_observations</th><td><pre>0</pre></td></tr>
+<tr><th>cold_start_verified</th><td><pre>false</pre></td></tr>
+<tr><th>uart0_z_reset_evidenced</th><td><pre>false</pre></td></tr>
+<tr><th>uart0_enter_tx_trace_evidenced</th><td><pre>false</pre></td></tr>
+<tr><th>source_report_sha256</th><td><pre>ABDE9EE26D781EB0F3AD294C47C8F76E7F350ADEA546CAC1D837B2BF76E1A738</pre></td></tr></table>
+<!-- REPORT_BODY_END -->
+</main></body></html>

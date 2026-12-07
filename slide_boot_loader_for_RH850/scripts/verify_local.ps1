@@ -4,6 +4,14 @@ $root=Split-Path -Parent $PSScriptRoot
 $web=Split-Path -Parent $root
 $map=Get-Content -LiteralPath (Join-Path $root 'guide-map.json') -Raw -Encoding UTF8|ConvertFrom-Json
 $checked=0
+function Test-ReaderChromeAnchor($Reference,$Extension,$Text){
+    if($Reference -cne '#content' -or $Extension -cne 'html'){return $false}
+    if($Text -notmatch '<main\b[^>]*\bid="content"' -or
+       $Text -notmatch '<a\b[^>]*class="skip-link"[^>]*href="#content"'){
+        throw 'Invalid skip-to-content target.'
+    }
+    return $true
+}
 foreach($page in $map.pages.PSObject.Properties.Name){
     if($page -notmatch '^[a-z0-9-]+$'){throw 'Invalid chapter filename.'}
     foreach($extension in @('md','html')){
@@ -19,6 +27,7 @@ foreach($page in $map.pages.PSObject.Properties.Name){
             if($_.Groups[1].Success){$_.Groups[1].Value}else{$_.Groups[2].Value}
         })
         foreach($reference in $refs){
+            if(Test-ReaderChromeAnchor $reference $extension $text){continue}
             if($reference -match '^mailto:'){continue}
             $baseUri=[uri]('https://released.github.io/slide_boot_loader_for_RH850/'+$page+'.html')
             $url=[uri]::new($baseUri,$reference)

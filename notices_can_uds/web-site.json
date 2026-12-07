@@ -37,8 +37,8 @@
     }
   ],
   "runtimeFiles": {
-    "assets/app.js": "ec3d9e9803e0b76ee185d42f965b73bb02f45cc7a7cf6ab3e87a0fd92e70ccfc",
-    "assets/style.css": "d71f5894eec01e29e17a2bc1bd219d48122c5578f1c5ee1e1cfdd83ece238864"
+    "assets/app.js": "fae529784e4404493082427f9fa919c4c8f3ffe00ee3ed1c43f5dd48d6d80f9f",
+    "assets/style.css": "5e88cdac3f32beb7498d9fa87f652fdf400439f6cbcd0f23e2c276118e978b03"
   },
   "dependencies": []
 }

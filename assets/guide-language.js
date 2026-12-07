@@ -9,6 +9,7 @@
   var words = {
     "知識庫總索引": "Knowledge base",
     "指南章節": "Guide chapters",
+    "跳至正文": "Skip to content",
     "頁面目錄": "On this page",
     "開啟或關閉目錄": "Toggle contents",
     "回到頁首": "Back to top",
@@ -39,6 +40,8 @@
     return;
   }
   if (english) {
+    var skip = document.querySelector(".skip-link");
+    if (skip) { skip.textContent = text("跳至正文"); }
     document.body.setAttribute("data-markdown", page.english);
     document.title = page.title;
     var description = document.querySelector('meta[name="description"]');
@@ -81,6 +84,14 @@
       if (!raw || raw[0] === "#" || link.hasAttribute("download")) { return; }
       var destination;
       try { destination = new URL(raw, location.href); } catch (error) { return; }
+      if ((config.reportPages || []).indexOf(destination.pathname) >= 0) {
+        if (destination.origin === location.origin || destination.origin === "https://released.github.io") {
+          if (english) { destination.pathname = destination.pathname.replace(/\.html$/, ".en.html"); }
+          destination.searchParams.set("lang", language);
+          link.href = destination.href;
+        }
+        return;
+      }
       if ((destination.origin !== location.origin && destination.origin !== "https://released.github.io") ||
           !(config.guideRoots || ['/slide_boot_loader_for_RL78/','/slide_boot_loader_for_RH850/','/slide_boot_loader_for_RA6/','/slide_simple_renesas_isp_tool/']).some(function (root) { return destination.pathname.indexOf(root) === 0; }) ||
           /\/data\//.test(destination.pathname) ||

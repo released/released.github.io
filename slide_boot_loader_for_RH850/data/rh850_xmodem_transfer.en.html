@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RH850 Xmodem Transfer communication summary</title><link rel="stylesheet" href="/assets/style.css"><meta name="site-repository" content="released/released.github.io"></head>
+<body><main class="report-page"><nav class="guide-language-switch" aria-label="Page language"><a lang="zh-Hant" hreflang="zh-Hant" href="/slide_boot_loader_for_RH850/data/rh850_xmodem_transfer.html?lang=zh-Hant">繁體中文</a> | <a lang="en" hreflang="en" href="/slide_boot_loader_for_RH850/data/rh850_xmodem_transfer.en.html?lang=en" aria-current="true">English</a></nav>
+<!-- REPORT_BODY_BEGIN -->
+<h1>RH850 Xmodem Transfer communication summary</h1><p><a href="/slide_boot_loader_for_RH850/experiments.html?lang=en#rh850-xmodem-update-measurements">Board record</a> · <a href="rh850_xmodem_transfer.json">JSON excerpt</a></p><table><tr><th>model</th><td>RH850/F1KM-S1</td></tr>
+<tr><th>interface</th><td>XMODEM-CRC128</td></tr>
+<tr><th>result</th><td>PASS</td></tr>
+<tr><th>role</th><td>standalone Transfer</td></tr>
+<tr><th>recorded_date</th><td>2026-11-27</td></tr>
+<tr><th>current_hex_sha256</th><td>8996DBA994DA1B241561BCF5097107DFE04A482A909318E756CCFF4D61F947A9</td></tr>
+<tr><th>current_hex_board_confirmed</th><td>true</td></tr>
+<tr><th>current_hex_confirmation_recorded</th><td>2026-12-01</td></tr>
+<tr><th>current_hex_confirmation_basis</th><td>Physical Transfer Test confirmation for this exact standalone HEX is separate from the historical captures. No additional raw capture is associated with that confirmation; packet counts below describe the 2026-11-27 records only.</td></tr>
+<tr><th>transfer_test_rounds</th><td>3</td></tr>
+<tr><th>trace_rx_tx_pairs</th><td>23</td></tr>
+<tr><th>echo_bytes</th><td>96</td></tr>
+<tr><th>stream_bytes_per_round</th><td>389</td></tr>
+<tr><th>stream_crc32</th><td>0x815B903C</td></tr>
+<tr><th>stream_bytes_cumulative</th><td>389,778,1167</td></tr>
+<tr><th>payload_bytes_per_row</th><td>8</td></tr>
+<tr><th>flash_commands</th><td>false</td></tr>
+<tr><th>device_uart_errors</th><td>0</td></tr>
+<tr><th>device_uart_drops</th><td>0</td></tr>
+<tr><th>device_uart_tx_timeouts</th><td>0</td></tr>
+<tr><th>source_tool_log</th><td>firmware_upgrade_tool_20261127_180949_517_17984_2.log</td></tr>
+<tr><th>source_tool_log_sha256</th><td>6E011CFFF3FBB162DAC0D5673C7C304FCE96AC32350ED269CA9ECCA62EA68A8A</td></tr>
+<tr><th>source_uart_log</th><td>20261127_180919.log</td></tr>
+<tr><th>source_uart_log_sha256</th><td>DB2B043FC8D3FAD6E1E02861A52BCFD6AAAF0CB6F23FBFC2AFA6466DA980CE0F</td></tr>
+<tr><th>source_basis</th><td>Three successful Tool PING/ECHO/counter, CRC128 streaming and final INFO tests at 115200 8-N-1. UART0 has 23 complete sequence/command-matched RX/TX pairs and three matching 96-byte ECHO payloads. Each stream accepted 389 useful bytes with CRC32 0x815B903C. These records describe the 2026-11-27 test version; they do not establish board acceptance of later UART backend revisions.</td></tr></table>
+<!-- REPORT_BODY_END -->
+</main></body></html>

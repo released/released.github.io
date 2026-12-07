@@ -8,6 +8,7 @@ import {resolve,join,sep,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 import {optimizationResponse,verifyGuideOptimization,missingRuntimeResponse,verifyGuideMaintenance} from './guide_optimization_checks.mjs';
+import {verifyReportReaders} from './guide_report_checks.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const out=process.env.WEB_TEST_OUTPUT;
 assert.ok(out,'Use test_web_runtime.ps1 to allocate registered artifacts');
@@ -25,6 +26,7 @@ const interactionsOnly=process.argv.includes('--guide-interactions');
 const optimization=process.argv.includes('--guide-optimization');
 const optimizationBaseline=process.argv.includes('--guide-optimization-baseline');
 const maintenance=process.argv.includes('--guide-maintenance');
+const reportReaders=process.argv.includes('--guide-reports');
 const guidesOnly=process.argv.includes('--guide-review')||interactionsOnly;
 const types={'.html':'text/html','.md':'text/plain','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.wav':'audio/wav'};
 const server=createServer(async(req,res)=>{try {
@@ -160,7 +162,9 @@ try {
  socket.addEventListener('message',({data})=>{const m=JSON.parse(data);if(pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);}});
  await call('Page.enable');await call('Runtime.enable');
  await call('Page.addScriptToEvaluateOnNewDocument',{source:'window.__webTestReady=false;addEventListener("guide:content-ready",()=>performance.mark("guide-content"));addEventListener("guide:ready",()=>{window.__webTestReady=true;performance.mark("guide-complete");});'});
- if(maintenance){
+ if(reportReaders){
+  await verifyReportReaders({root,call,evaluate,wait,navigate,base,out});
+ }else if(maintenance){
   await verifyGuideMaintenance({call,evaluate,wait,navigate,base,out});
  }else if(optimization||optimizationBaseline){
   await verifyGuideOptimization({call,evaluate,wait,navigate,pause,base,out,baseline:optimizationBaseline});

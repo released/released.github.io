@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>G16 Xmodem measurement summary</title><link rel="stylesheet" href="/assets/style.css"><meta name="site-repository" content="released/released.github.io"></head>
+<body><main class="report-page"><nav class="guide-language-switch" aria-label="Page language"><a lang="zh-Hant" hreflang="zh-Hant" href="/slide_simple_renesas_isp_tool/data/g16_xmodem_23552b.html?lang=zh-Hant">繁體中文</a> | <a lang="en" hreflang="en" href="/slide_simple_renesas_isp_tool/data/g16_xmodem_23552b.en.html?lang=en" aria-current="true">English</a></nav>
+<!-- REPORT_BODY_BEGIN -->
+<h1>G16 Xmodem measurement summary</h1><p><a href="/slide_boot_loader_for_RL78/experiments.html?lang=en#g16-xmodem-update-measurements">Experiment conditions and limits</a></p><p>Selected report fields. Device lifetime snapshots, Bridge observations and update results are shown separately.</p><table><tr><th>schema</th><td><pre>1</pre></td></tr>
+<tr><th>result</th><td><pre>PASS</pre></td></tr>
+<tr><th>interface</th><td><pre>{
+  &quot;protocol&quot;: &quot;XMODEM-CRC128&quot;,
+  &quot;device_baud&quot;: 115200,
+  &quot;host_baud&quot;: 115200,
+  &quot;format&quot;: &quot;8-N-1&quot;
+}</pre></td></tr>
+<tr><th>image</th><td><pre>{
+  &quot;target&quot;: &quot;R5F121BCAFP&quot;,
+  &quot;bytes&quot;: 23552,
+  &quot;crc32&quot;: &quot;0x1BD99DE5&quot;,
+  &quot;sha256&quot;: &quot;0EF2C2BCCA058C9096C4D0F87E95283364AF758DD7EE7C504D7997FE315D421D&quot;
+}</pre></td></tr>
+<tr><th>recorded_at_utc</th><td><pre>2026-11-21T16:30:12.204Z</pre></td></tr>
+<tr><th>elapsed_ms</th><td><pre>24952</pre></td></tr>
+<tr><th>phases_ms</th><td><pre>{
+  &quot;1/5 Metadata&quot;: 383,
+  &quot;2/5 Start&quot;: 1200,
+  &quot;3/5 Write&quot;: 20616,
+  &quot;4/5 END CRC&quot;: 480,
+  &quot;5/5 Confirm App&quot;: 1944
+}</pre></td></tr>
+<tr><th>program</th><td><pre>{
+  &quot;last_confirmed&quot;: &quot;app_confirmed&quot;,
+  &quot;start&quot;: &quot;acknowledged&quot;,
+  &quot;end&quot;: &quot;acknowledged&quot;,
+  &quot;accepted_bytes&quot;: 23552,
+  &quot;end_elapsed_ms&quot;: 480
+}</pre></td></tr>
+<tr><th>installed_metadata_bytes_match</th><td><pre>256</pre></td></tr>
+<tr><th>uart0_matching_metadata_groups</th><td><pre>2</pre></td></tr>
+<tr><th>mcu_app_boot_validated</th><td><pre>true</pre></td></tr>
+<tr><th>payload_bytes_per_row</th><td><pre>8</pre></td></tr>
+<tr><th>device_uart_errors</th><td><pre>0</pre></td></tr>
+<tr><th>device_uart_drops</th><td><pre>0</pre></td></tr>
+<tr><th>device_uart_tx_timeouts</th><td><pre>0</pre></td></tr>
+<tr><th>bridge_uart_rx_errors</th><td><pre>0</pre></td></tr>
+<tr><th>bridge_uart_rx_drops</th><td><pre>0</pre></td></tr>
+<tr><th>bridge_backend_aborts</th><td><pre>1</pre></td></tr>
+<tr><th>host_counter_assessment</th><td><pre>UNAVAILABLE</pre></td></tr>
+<tr><th>link_retries</th><td><pre>0</pre></td></tr>
+<tr><th>cold_start_verified</th><td><pre>false</pre></td></tr>
+<tr><th>uart0_z_reset_evidenced</th><td><pre>false</pre></td></tr>
+<tr><th>source_report_sha256</th><td><pre>2F665881FD7AB9F9A21DF067C67E08AC77739BF42B0C3DE2D4BC0EFBC9CB89B6</pre></td></tr>
+<tr><th>source_tool_log_sha256</th><td><pre>5D52963EF4E09487A4EB66977A0D091DB4E88A8C9DE84D750B4014D0B5FD3A96</pre></td></tr>
+<tr><th>source_uart_log_sha256</th><td><pre>3145945499DB4E66ECAF32121C36AB5791DDEE8C2675FAC2A5470605664066C9</pre></td></tr></table>
+<!-- REPORT_BODY_END -->
+</main></body></html>

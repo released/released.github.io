@@ -63,3 +63,10 @@ Tool／Bootloader 部分章節由對應 Tool repository 的文件同步產生。
 - Tool checkout 位置由 `WEB_PUBLISH_REFERENCE_ROOT` 或忽略的 `github_push.local.psd1` 中 `ReferenceRoot` 提供。
 - 其他主題的更新不要求無關的 Tool checkout。
 - 個人設定、工程紀錄與測試產物不屬於公開網站內容。
+- 公開報告摘要由 Tool 的 `guide_report_shell.mjs` 維護共用外框。
+  `guide_report_catalog.json` 列出已審閱的摘要網址。
+  原網址保留繁中摘要，對應的 `.en.html` 提供英文摘要。
+  語言切換與返回指南使用靜態連結，保留語言及章節。
+  原始欄位摘錄與 JSON 保留來源內容。
+- 雙語指南外框提供鍵盤可用的「跳至正文」連結。
+  連結由共用投影產生，啟動後將焦點移至正文，列印時隱藏。
