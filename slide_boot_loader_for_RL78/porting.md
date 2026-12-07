@@ -390,6 +390,9 @@
 
 ## 調整 Boot Flash 分區
 
+- 以下參數以 UART 參考工程命名。
+- 其他介面將後續步驟的工程名稱換成[所選的 Boot／App 配對](#profile-porting-paths)<br>生成器與 IRQ 使用該介面表列的設定。
+
 Boot 預留量是分區上限，實際占用量由 linker map 決定。變更分區會同時影響 App 起點、向量轉送、Metadata、擦寫保護與映像封裝，不能只改一個長度。
 
 - 以下主範例使用 G22 UART Boot／App：現行 8 KiB，改為 16／32 KiB。

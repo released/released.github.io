@@ -228,6 +228,9 @@
 
 ## 調整 Boot Flash 分區
 
+- 以下參數以 UART 參考工程命名。
+- 其他介面將後續步驟的工程名稱換成[所選的 Boot／App 配對](#profile-porting-paths)<br>生成器與 IRQ 使用該介面表列的設定。
+
 以下以 R7F701684 的 `Sample_Project_RH850_S1_ISP_Boot_loader_UART` 與其 `_app` 為例。CAN／CAN FD／I2C／Xmodem 依自己的工程檔名與建置工具核對同一組契約。
 
 - 現行 Boot 預留 64 KiB，App 起點為 `0x10000`。

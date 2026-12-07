@@ -109,7 +109,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "9222884b7e45822fddb27ca2fd393a414ebe1f24c5b28dc39f37e3edbd24c0de"
+    "guide-languages.js": "bb5989ba28be62692de7a3b660cfd1dbf190bc08badc3784fa766e44460b8234"
   },
   "dependencies": [
     {
@@ -232,7 +232,7 @@
     {
       "source": "porting.md",
       "english": "porting.en.md",
-      "source_sha256": "227d137f018df3340f7bebcb5426afd5d7d776931beb9842aa0e6982232af3c1"
+      "source_sha256": "dee39663790f9b340a81eac10e3d7a2ed66fcfdc290fb55a0ae73f29a3a9ff1f"
     },
     {
       "source": "protocols.md",

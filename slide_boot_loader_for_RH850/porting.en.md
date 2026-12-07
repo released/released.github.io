@@ -228,6 +228,9 @@ Select the actual interface below, then follow the [eight integration steps](#pr
 
 ## Resize the Boot Flash partition
 
+- The parameters below use UART reference-project names.
+- For another interface, replace project names in subsequent steps with the [selected Boot/App pair](#profile-porting-paths)<br>Use that interface table's generator and IRQ settings.
+
 This example uses `Sample_Project_RH850_S1_ISP_Boot_loader_UART` and its `_app` on R7F701684. CAN/CAN FD/I2C/Xmodem check the same contracts through their own project names and build tools.
 
 - The current Boot reservation is 64 KiB and App starts at `0x10000`.

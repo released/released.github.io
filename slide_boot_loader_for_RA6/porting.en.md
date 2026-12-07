@@ -171,6 +171,9 @@ Select the actual interface below, then follow the [eight integration steps](#pr
 
 ## Resize the Boot Flash partition
 
+- The parameters below use UART reference-project names.
+- For another interface, replace project names in subsequent steps with the [selected Boot/App pair](#profile-porting-paths)<br>Use that interface table's generator and IRQ settings.
+
 This example uses the UART Boot/App pair on EK-RA6M3 v1/R7FA6M3AH3CFC. I2C and Xmodem use the same partition concepts, with settings owned by each project.
 
 - The current Boot reservation is 64 KiB, with App starting at `0x10000`.

@@ -390,6 +390,9 @@ Select the actual interface below, then follow the [eight integration steps](#pr
 
 ## Resize the Boot Flash partition
 
+- The parameters below use UART reference-project names.
+- For another interface, replace project names in subsequent steps with the [selected Boot/App pair](#profile-porting-paths)<br>Use that interface table's generator and IRQ settings.
+
 Boot reservation is a partition limit; actual usage comes from the linker map. A partition change affects the App start, vector dispatch, Metadata, erase/write protection and image packaging together. Changing a length alone is insufficient.
 
 - The main example uses G22 UART Boot/App, moving from the current 8 KiB to 16/32 KiB.

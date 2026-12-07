@@ -1053,6 +1053,9 @@ EVM：**EK-RA6M3 v1**。MCU：**R7FA6M3AH3CFC，LQFP176**。資料線接 MCU Hos
 
 ## 調整 Boot Flash 分區
 
+- 以下參數以 UART 參考工程命名。
+- 其他介面將後續步驟的工程名稱換成[所選的 Boot／App 配對](#porting__profile-porting-paths)<br>生成器與 IRQ 使用該介面表列的設定。
+
 以下以 EK-RA6M3 v1／R7FA6M3AH3CFC 的 UART Boot／App 為例。I2C、Xmodem 使用同一套分區概念，各工程持有自己的設定。
 
 - 現行 Boot 預留 64 KiB，App 從 `0x10000` 開始。
