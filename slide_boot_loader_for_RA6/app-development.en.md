@@ -39,6 +39,8 @@ A present handler must be a Thumb address in App code, outside Metadata, RAM, FF
 
 <a id="app-enter-boot"></a>
 
+[Actual App return programs by MCU/interface](#profile-enter-paths)
+
 ## App commands and return to Boot
 
 INFO and metadata readback report the installed image. ENTER resets only after a complete physical reply. Failure, expiry or abandonment cancels the pending reset.
@@ -81,3 +83,49 @@ A[Boot-supplied marker and App reset entry] --> B[Check marker and installed ima
 ---
 
 [RA6 Bootloader](index.html) · [Chapters](index.html#reader-tasks)
+
+
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+<a id="profile-enter-paths"></a>
+
+### App return programs by MCU and interface
+
+The entries below identify actual App foreground service, reply conditions and the paired Boot consumer. Retain them with their parser, driver, timer, metadata, IRQ and retained RAM contract.
+
+<a id="enter-profile-ra6m3-i2c"></a>
+
+#### RA6M3 / I2C
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `Sample_Project_RA6M3_ISP_Boot_loader_I2C_app` |
+| Initialization and foreground service | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
+| Reply/action condition | `src/hal/isp/ra6m3_isp_runtime.c`: `Ra6m3BusReplyComplete()` authorizes `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` or expiry clears pending |
+| Request, reset and Boot consumer | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`Ra6m3TakeBootRequest()` in `src/hal/device/ra6m3_handoff.c` consumes the one-shot cookie |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-ra6m3-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-ra6m3-uart"></a>
+
+#### RA6M3 / UART
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `Sample_Project_RA6M3_ISP_Boot_loader_UART_app` |
+| Initialization and foreground service | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
+| Reply/action condition | `src/hal/isp/ra6m3_isp_runtime.c`: `Ra6m3BusReplyComplete()` authorizes `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` or expiry clears pending |
+| Request, reset and Boot consumer | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`Ra6m3TakeBootRequest()` in `src/hal/device/ra6m3_handoff.c` consumes the one-shot cookie |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-ra6m3-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-ra6m3-xmodem"></a>
+
+#### RA6M3 / Xmodem
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app` |
+| Initialization and foreground service | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
+| Reply/action condition | `src/hal/isp/ra6m3_isp_runtime.c`: `Ra6m3BusReplyComplete()` authorizes `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` or expiry clears pending |
+| Request, reset and Boot consumer | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`Ra6m3TakeBootRequest()` in `src/hal/device/ra6m3_handoff.c` consumes the one-shot cookie |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-ra6m3-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<!-- PROFILE_ENTER_PATHS_END -->

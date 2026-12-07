@@ -63,6 +63,8 @@
 
 ## 從配對範例導入自己的應用
 
+[依型號與介面選擇工程及保留程式](#profile-porting-paths)
+
 本流程以目前列出的 MCU 與已驗證 UART 配對為起點。建議先沿用範例的 Boot／App 架構與預設分區，把自己的應用功能加入 App，再分別調整板卡、介面或分區。
 
 ### 工程角色與檔案用途
@@ -131,6 +133,95 @@
 ---
 
 <!-- PROJECT_INTEGRATION_END -->
+
+<!-- PROFILE_PORTING_PATHS_BEGIN -->
+<a id="profile-porting-paths"></a>
+
+## 依型號與介面完成移植
+
+先選下列實際介面，再沿用[八個移植步驟](#project-integration-walkthrough)。步驟 1、4、5、6 使用本介面的工程、服務、IRQ 與封裝設定。
+
+- 在 IDE 開啟所列 Boot／App，先核對預設配對可使用，再加入自己的應用。
+- 修改共用分區時，同步所選 Boot／App 的 header、生成器、linker、Flash guard 與封裝。正常 App 功能修改保留配對 Boot。
+- Transfer 使用自己的 programmer HEX。它不接受 App 更新 BIN，也不隨 Boot／App 分區搬移。
+- 建置使用 CS+ 或 e² studio。表內 `.ps1` 是工程建置設定的本地入口，正常操作從 IDE 執行。
+
+<a id="porting-profile-rh850-can"></a>
+
+### RH850/F1KM-S1 / CAN
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `Sample_Project_RH850_S1_Boot_loader_CAN`<br>`Sample_Project_RH850_S1_Boot_loader_CAN_app` |
+| Standalone Transfer | `Sample_Project_RH850_S1_CAN_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x10000` / `0xF0000` / `0x100000` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-resize)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 本機修改入口 | `image_metadata_config.h`、`.mtpj`、`hal/device/device_cpu.asm`、`tools/device_build.ps1`<br>`hal/flash/flash_geometry.c` 與 `hal/flash/device_flash.c` 核對實體 block |
+| 分區限制 | `B+0x200` 的 EBASE、`B+0x400` 的 INTBP 與 `B+0x1000` 的程式區一起移動<br>32 KiB 先核對[實際 Boot 用量](architecture.html#boot-flash-usage)與 spare，超限時縮減／重排再驗證 |
+| App 保留服務 | `hardware_init()`：`RuntimeStart()`、`Device_CanInit()`<br>`loop()`：`Device_CanRead()` 與控制命令處理<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-rh850-can) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](can-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/can-update.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-rh850-can-fd"></a>
+
+### RH850/F1KM-S1 / CAN FD
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `Sample_Project_RH850_S1_Boot_loader_CAN_FD`<br>`Sample_Project_RH850_S1_Boot_loader_CAN_FD_app` |
+| Standalone Transfer | `Sample_Project_RH850_S1_CAN_FD_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x10000` / `0xF0000` / `0x100000` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-resize)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 本機修改入口 | `image_metadata_config.h`、`.mtpj`、`hal/device/device_cpu.asm`、`tools/device_build.ps1`<br>`hal/flash/flash_geometry.c` 與 `hal/flash/device_flash.c` 核對實體 block |
+| 分區限制 | `B+0x200` 的 EBASE、`B+0x400` 的 INTBP 與 `B+0x1000` 的程式區一起移動<br>32 KiB 先核對[實際 Boot 用量](architecture.html#boot-flash-usage)與 spare，超限時縮減／重排再驗證 |
+| App 保留服務 | `hardware_init()`：`RuntimeStart()`、`Device_CanInit()`<br>`loop()`：`Device_CanRead()` 與控制命令處理<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-rh850-can-fd) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](can-fd-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/can-fd.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-rh850-uart"></a>
+
+### RH850/F1KM-S1 / UART
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `Sample_Project_RH850_S1_ISP_Boot_loader_UART`<br>`Sample_Project_RH850_S1_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `Sample_Project_RH850_S1_UART_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x10000` / `0xF0000` / `0x100000` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-resize)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 本機修改入口 | `image_metadata_config.h`、`.mtpj`、`hal/device/device_cpu.asm`、`tools/device_build.ps1`<br>`hal/flash/flash_geometry.c` 與 `hal/flash/device_flash.c` 核對實體 block |
+| 分區限制 | `B+0x200` 的 EBASE、`B+0x400` 的 INTBP 與 `B+0x1000` 的程式區一起移動<br>32 KiB 先核對[實際 Boot 用量](architecture.html#boot-flash-usage)與 spare，超限時縮減／重排再驗證 |
+| App 保留服務 | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-rh850-uart) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](uart-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/uart.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-rh850-i2c"></a>
+
+### RH850/F1KM-S1 / I2C
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `Sample_Project_RH850_S1_ISP_Boot_loader_I2C`<br>`Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `Sample_Project_RH850_S1_I2C_Slave_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x10000` / `0xF0000` / `0x100000` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-resize)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 本機修改入口 | `image_metadata_config.h`、`.mtpj`、`hal/device/device_cpu.asm`、`tools/device_build.ps1`<br>`hal/flash/flash_geometry.c` 與 `hal/flash/device_flash.c` 核對實體 block |
+| 分區限制 | `B+0x200` 的 EBASE、`B+0x400` 的 INTBP 與 `B+0x1000` 的程式區一起移動<br>32 KiB 先核對[實際 Boot 用量](architecture.html#boot-flash-usage)與 spare，超限時縮減／重排再驗證 |
+| App 保留服務 | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-rh850-i2c) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](i2c-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/i2c.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-rh850-xmodem"></a>
+
+### RH850/F1KM-S1 / Xmodem
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem`<br>`Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `Sample_Project_RH850_S1_Xmodem_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x10000` / `0xF0000` / `0x100000` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-resize)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 本機修改入口 | `image_metadata_config.h`、`.mtpj`、`hal/device/device_cpu.asm`、`tools/device_build.ps1`<br>`hal/flash/flash_geometry.c` 與 `hal/flash/device_flash.c` 核對實體 block |
+| 分區限制 | `B+0x200` 的 EBASE、`B+0x400` 的 INTBP 與 `B+0x1000` 的程式區一起移動<br>32 KiB 先核對[實際 Boot 用量](architecture.html#boot-flash-usage)與 spare，超限時縮減／重排再驗證 |
+| App 保留服務 | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-rh850-xmodem) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](xmodem-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/xmodem.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<!-- PROFILE_PORTING_PATHS_END -->
 
 <!-- BOOT_PARTITION_RESIZE_BEGIN -->
 <a id="boot-partition-resize"></a>

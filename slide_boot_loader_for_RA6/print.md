@@ -384,6 +384,8 @@ UART_printf 為 Log／timer／LED 起點。各 ISP 工程獨立擁有來源、FS
 
 # I2C Bootloader 與協定格式
 
+[逐步移植與本介面差異](#porting__porting-profile-ra6m3-i2c) · [App 返回 Boot 實作](#app-development__enter-profile-ra6m3-i2c)
+
 - [工程與接線](#i2c-device__upgrade-ra6m3-i2c)
 - [Boot Flash 保留與用量](#i2c-device__boot-flash-usage-ra6m3-i2c)
 - [通訊設定](#i2c-device__i2c-settings)
@@ -479,6 +481,8 @@ END／EOT 成功後，Tool 仍須確認 APP_READY 與 256-byte installed metadat
 <a id="uart-device__article_top"></a>
 
 # UART Bootloader 與協定格式
+
+[逐步移植與本介面差異](#porting__porting-profile-ra6m3-uart) · [App 返回 Boot 實作](#app-development__enter-profile-ra6m3-uart)
 
 - [工程與接線](#uart-device__upgrade-ra6m3-uart)
 - [Boot Flash 保留與用量](#uart-device__boot-flash-usage-ra6m3-uart)
@@ -576,6 +580,8 @@ END／EOT 成功後，Tool 仍須確認 APP_READY 與 256-byte installed metadat
 <a id="xmodem-device__article_top"></a>
 
 # Xmodem Bootloader 與協定格式
+
+[逐步移植與本介面差異](#porting__porting-profile-ra6m3-xmodem) · [App 返回 Boot 實作](#app-development__enter-profile-ra6m3-xmodem)
 
 - [工程與接線](#xmodem-device__upgrade-ra6m3-xmodem)
 - [Boot Flash 保留與用量](#xmodem-device__boot-flash-usage-ra6m3-xmodem)
@@ -703,6 +709,8 @@ END／EOT 成功後，Tool 仍須確認 APP_READY 與 256-byte installed metadat
 
 <a id="app-development__app-enter-boot"></a>
 
+[依型號與介面查看實際 App 返回程式](#app-development__profile-enter-paths)
+
 ## App 命令與返回 Boot
 
 INFO／metadata readback 回傳目前安裝映像。ENTER 的重置動作只在完整實體回覆成功後執行。回覆失敗、逾時或被放棄時，取消 pending reset。
@@ -745,6 +753,52 @@ A[Boot-supplied marker and App reset entry] --> B[Check marker and installed ima
 ---
 
 [RA6 Bootloader](#index__article_top) · [章節索引](#index__reader-tasks)
+
+
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+<a id="app-development__profile-enter-paths"></a>
+
+### 各型號與介面的 App 返回程式
+
+以下列出實際 App 前景服務、回覆條件與配對 Boot 的消費位置。這些程式需連同原有 parser、driver、timer、metadata、IRQ 與保留 RAM 契約留下。
+
+<a id="app-development__enter-profile-ra6m3-i2c"></a>
+
+#### RA6M3 / I2C
+
+| 保留點 | 實際程式與條件 |
+| --- | --- |
+| App 工程 | `Sample_Project_RA6M3_ISP_Boot_loader_I2C_app` |
+| 初始化與前景服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
+| 回覆與動作條件 | `src/hal/isp/ra6m3_isp_runtime.c`：`Ra6m3BusReplyComplete()` 才執行 `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` 或期限到達時清除 pending |
+| 要求、reset 與 Boot 消費 | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`src/hal/device/ra6m3_handoff.c` 的 `Ra6m3TakeBootRequest()` 消費一次性 cookie |
+| 導入與核對 | [本介面工程、分區與操作](#porting__porting-profile-ra6m3-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+
+<a id="app-development__enter-profile-ra6m3-uart"></a>
+
+#### RA6M3 / UART
+
+| 保留點 | 實際程式與條件 |
+| --- | --- |
+| App 工程 | `Sample_Project_RA6M3_ISP_Boot_loader_UART_app` |
+| 初始化與前景服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
+| 回覆與動作條件 | `src/hal/isp/ra6m3_isp_runtime.c`：`Ra6m3BusReplyComplete()` 才執行 `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` 或期限到達時清除 pending |
+| 要求、reset 與 Boot 消費 | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`src/hal/device/ra6m3_handoff.c` 的 `Ra6m3TakeBootRequest()` 消費一次性 cookie |
+| 導入與核對 | [本介面工程、分區與操作](#porting__porting-profile-ra6m3-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+
+<a id="app-development__enter-profile-ra6m3-xmodem"></a>
+
+#### RA6M3 / Xmodem
+
+| 保留點 | 實際程式與條件 |
+| --- | --- |
+| App 工程 | `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app` |
+| 初始化與前景服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
+| 回覆與動作條件 | `src/hal/isp/ra6m3_isp_runtime.c`：`Ra6m3BusReplyComplete()` 才執行 `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` 或期限到達時清除 pending |
+| 要求、reset 與 Boot 消費 | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`src/hal/device/ra6m3_handoff.c` 的 `Ra6m3TakeBootRequest()` 消費一次性 cookie |
+| 導入與核對 | [本介面工程、分區與操作](#porting__porting-profile-ra6m3-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+
+<!-- PROFILE_ENTER_PATHS_END -->
 
 
 <div class="chapter-start"></div>
@@ -864,6 +918,8 @@ EVM：**EK-RA6M3 v1**。MCU：**R7FA6M3AH3CFC，LQFP176**。資料線接 MCU Hos
 
 ## 從配對範例導入自己的應用
 
+[依型號與介面選擇工程及保留程式](#porting__profile-porting-paths)
+
 本流程以目前列出的 MCU 與已驗證 UART 配對為起點。建議先沿用範例的 Boot／App 架構與預設分區，把自己的應用功能加入 App，再分別調整板卡、介面或分區。
 
 ### 工程角色與檔案用途
@@ -932,6 +988,65 @@ EVM：**EK-RA6M3 v1**。MCU：**R7FA6M3AH3CFC，LQFP176**。資料線接 MCU Hos
 ---
 
 <!-- PROJECT_INTEGRATION_END -->
+
+<!-- PROFILE_PORTING_PATHS_BEGIN -->
+<a id="porting__profile-porting-paths"></a>
+
+## 依型號與介面完成移植
+
+先選下列實際介面，再沿用[八個移植步驟](#porting__project-integration-walkthrough)。步驟 1、4、5、6 使用本介面的工程、服務、IRQ 與封裝設定。
+
+- 在 IDE 開啟所列 Boot／App，先核對預設配對可使用，再加入自己的應用。
+- 修改共用分區時，同步所選 Boot／App 的 header、生成器、linker、Flash guard 與封裝。正常 App 功能修改保留配對 Boot。
+- Transfer 使用自己的 programmer HEX。它不接受 App 更新 BIN，也不隨 Boot／App 分區搬移。
+- 建置使用 CS+ 或 e² studio。表內 `.ps1` 是工程建置設定的本地入口，正常操作從 IDE 執行。
+
+<a id="porting__porting-profile-ra6m3-i2c"></a>
+
+### RA6M3 / I2C
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `Sample_Project_RA6M3_ISP_Boot_loader_I2C`<br>`Sample_Project_RA6M3_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `Sample_Project_RA6M3_I2C_Slave_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x10000` / `0x1E8000` / `0x1F8000` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#porting__boot-partition-resize)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 本機修改入口 | `src/hal/image/ra6m3_image_layout.h`、`image_metadata_profile.c`<br>`scripts/prepare_linker.ps1`、`scripts/package_image.ps1`、`scripts/verify_boot_startup.ps1` |
+| 分區限制 | `src/hal/flash/ra6m3_flash.c` 的實體 erase block 計數與 linker／VTOR 一起調整<br>Tool 現行 A3V1 為 64 KiB 契約，32／128 KiB 需同步 PC profile |
+| App 保留服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()`<br>[實際 ENTER、回覆及 reset 路徑](#app-development__enter-profile-ra6m3-i2c) |
+| 執行與驗收 | [八步導入](#porting__project-integration-walkthrough) → [本介面配置](#i2c-device__article_top) → [Tool 操作](../slide_simple_renesas_isp_tool/i2c.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting__porting-profile-ra6m3-uart"></a>
+
+### RA6M3 / UART
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `Sample_Project_RA6M3_ISP_Boot_loader_UART`<br>`Sample_Project_RA6M3_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `Sample_Project_RA6M3_UART_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x10000` / `0x1E8000` / `0x1F8000` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#porting__boot-partition-resize)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 本機修改入口 | `src/hal/image/ra6m3_image_layout.h`、`image_metadata_profile.c`<br>`scripts/prepare_linker.ps1`、`scripts/package_image.ps1`、`scripts/verify_boot_startup.ps1` |
+| 分區限制 | `src/hal/flash/ra6m3_flash.c` 的實體 erase block 計數與 linker／VTOR 一起調整<br>Tool 現行 A3V1 為 64 KiB 契約，32／128 KiB 需同步 PC profile |
+| App 保留服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()`<br>[實際 ENTER、回覆及 reset 路徑](#app-development__enter-profile-ra6m3-uart) |
+| 執行與驗收 | [八步導入](#porting__project-integration-walkthrough) → [本介面配置](#uart-device__article_top) → [Tool 操作](../slide_simple_renesas_isp_tool/uart.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting__porting-profile-ra6m3-xmodem"></a>
+
+### RA6M3 / Xmodem
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem`<br>`Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `Sample_Project_RA6M3_Xmodem_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x10000` / `0x1E8000` / `0x1F8000` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#porting__boot-partition-resize)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 本機修改入口 | `src/hal/image/ra6m3_image_layout.h`、`image_metadata_profile.c`<br>`scripts/prepare_linker.ps1`、`scripts/package_image.ps1`、`scripts/verify_boot_startup.ps1` |
+| 分區限制 | `src/hal/flash/ra6m3_flash.c` 的實體 erase block 計數與 linker／VTOR 一起調整<br>Tool 現行 A3V1 為 64 KiB 契約，32／128 KiB 需同步 PC profile |
+| App 保留服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()`<br>[實際 ENTER、回覆及 reset 路徑](#app-development__enter-profile-ra6m3-xmodem) |
+| 執行與驗收 | [八步導入](#porting__project-integration-walkthrough) → [本介面配置](#xmodem-device__article_top) → [Tool 操作](../slide_simple_renesas_isp_tool/xmodem.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<!-- PROFILE_PORTING_PATHS_END -->
 
 <!-- BOOT_PARTITION_RESIZE_BEGIN -->
 <a id="porting__boot-partition-resize"></a>

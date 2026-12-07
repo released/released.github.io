@@ -1402,6 +1402,134 @@
     "boot-partition-g16": {
       "page": "porting.html",
       "anchor": "boot-partition-g16"
+    },
+    "profile-enter-paths": {
+      "page": "architecture.html",
+      "anchor": "profile-enter-paths"
+    },
+    "enter-profile-f13-can": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-f13-can"
+    },
+    "enter-profile-f13-uart": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-f13-uart"
+    },
+    "enter-profile-f13-i2c": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-f13-i2c"
+    },
+    "enter-profile-f13-xmodem": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-f13-xmodem"
+    },
+    "enter-profile-f24-can": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-f24-can"
+    },
+    "enter-profile-f24-can-fd": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-f24-can-fd"
+    },
+    "enter-profile-f24-uart": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-f24-uart"
+    },
+    "enter-profile-f24-i2c": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-f24-i2c"
+    },
+    "enter-profile-f24-xmodem": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-f24-xmodem"
+    },
+    "enter-profile-g16-uart": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-g16-uart"
+    },
+    "enter-profile-g16-i2c": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-g16-i2c"
+    },
+    "enter-profile-g16-xmodem": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-g16-xmodem"
+    },
+    "enter-profile-g22-uart": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-g22-uart"
+    },
+    "enter-profile-g22-i2c": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-g22-i2c"
+    },
+    "enter-profile-g22-xmodem": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-g22-xmodem"
+    },
+    "profile-porting-paths": {
+      "page": "porting.html",
+      "anchor": "profile-porting-paths"
+    },
+    "porting-profile-f13-can": {
+      "page": "porting.html",
+      "anchor": "porting-profile-f13-can"
+    },
+    "porting-profile-f13-uart": {
+      "page": "porting.html",
+      "anchor": "porting-profile-f13-uart"
+    },
+    "porting-profile-f13-i2c": {
+      "page": "porting.html",
+      "anchor": "porting-profile-f13-i2c"
+    },
+    "porting-profile-f13-xmodem": {
+      "page": "porting.html",
+      "anchor": "porting-profile-f13-xmodem"
+    },
+    "porting-profile-f24-can": {
+      "page": "porting.html",
+      "anchor": "porting-profile-f24-can"
+    },
+    "porting-profile-f24-can-fd": {
+      "page": "porting.html",
+      "anchor": "porting-profile-f24-can-fd"
+    },
+    "porting-profile-f24-uart": {
+      "page": "porting.html",
+      "anchor": "porting-profile-f24-uart"
+    },
+    "porting-profile-f24-i2c": {
+      "page": "porting.html",
+      "anchor": "porting-profile-f24-i2c"
+    },
+    "porting-profile-f24-xmodem": {
+      "page": "porting.html",
+      "anchor": "porting-profile-f24-xmodem"
+    },
+    "porting-profile-g16-uart": {
+      "page": "porting.html",
+      "anchor": "porting-profile-g16-uart"
+    },
+    "porting-profile-g16-i2c": {
+      "page": "porting.html",
+      "anchor": "porting-profile-g16-i2c"
+    },
+    "porting-profile-g16-xmodem": {
+      "page": "porting.html",
+      "anchor": "porting-profile-g16-xmodem"
+    },
+    "porting-profile-g22-uart": {
+      "page": "porting.html",
+      "anchor": "porting-profile-g22-uart"
+    },
+    "porting-profile-g22-i2c": {
+      "page": "porting.html",
+      "anchor": "porting-profile-g22-i2c"
+    },
+    "porting-profile-g22-xmodem": {
+      "page": "porting.html",
+      "anchor": "porting-profile-g22-xmodem"
     }
   }
 }

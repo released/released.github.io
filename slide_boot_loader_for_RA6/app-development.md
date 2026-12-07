@@ -39,6 +39,8 @@
 
 <a id="app-enter-boot"></a>
 
+[依型號與介面查看實際 App 返回程式](#profile-enter-paths)
+
 ## App 命令與返回 Boot
 
 INFO／metadata readback 回傳目前安裝映像。ENTER 的重置動作只在完整實體回覆成功後執行。回覆失敗、逾時或被放棄時，取消 pending reset。
@@ -81,3 +83,49 @@ A[Boot-supplied marker and App reset entry] --> B[Check marker and installed ima
 ---
 
 [RA6 Bootloader](index.html) · [章節索引](index.html#reader-tasks)
+
+
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+<a id="profile-enter-paths"></a>
+
+### 各型號與介面的 App 返回程式
+
+以下列出實際 App 前景服務、回覆條件與配對 Boot 的消費位置。這些程式需連同原有 parser、driver、timer、metadata、IRQ 與保留 RAM 契約留下。
+
+<a id="enter-profile-ra6m3-i2c"></a>
+
+#### RA6M3 / I2C
+
+| 保留點 | 實際程式與條件 |
+| --- | --- |
+| App 工程 | `Sample_Project_RA6M3_ISP_Boot_loader_I2C_app` |
+| 初始化與前景服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
+| 回覆與動作條件 | `src/hal/isp/ra6m3_isp_runtime.c`：`Ra6m3BusReplyComplete()` 才執行 `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` 或期限到達時清除 pending |
+| 要求、reset 與 Boot 消費 | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`src/hal/device/ra6m3_handoff.c` 的 `Ra6m3TakeBootRequest()` 消費一次性 cookie |
+| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-ra6m3-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+
+<a id="enter-profile-ra6m3-uart"></a>
+
+#### RA6M3 / UART
+
+| 保留點 | 實際程式與條件 |
+| --- | --- |
+| App 工程 | `Sample_Project_RA6M3_ISP_Boot_loader_UART_app` |
+| 初始化與前景服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
+| 回覆與動作條件 | `src/hal/isp/ra6m3_isp_runtime.c`：`Ra6m3BusReplyComplete()` 才執行 `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` 或期限到達時清除 pending |
+| 要求、reset 與 Boot 消費 | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`src/hal/device/ra6m3_handoff.c` 的 `Ra6m3TakeBootRequest()` 消費一次性 cookie |
+| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-ra6m3-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+
+<a id="enter-profile-ra6m3-xmodem"></a>
+
+#### RA6M3 / Xmodem
+
+| 保留點 | 實際程式與條件 |
+| --- | --- |
+| App 工程 | `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app` |
+| 初始化與前景服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
+| 回覆與動作條件 | `src/hal/isp/ra6m3_isp_runtime.c`：`Ra6m3BusReplyComplete()` 才執行 `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` 或期限到達時清除 pending |
+| 要求、reset 與 Boot 消費 | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`src/hal/device/ra6m3_handoff.c` 的 `Ra6m3TakeBootRequest()` 消費一次性 cookie |
+| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-ra6m3-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+
+<!-- PROFILE_ENTER_PATHS_END -->

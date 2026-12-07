@@ -36,6 +36,8 @@
 
 ## Integrate an application from the paired example
 
+[Select projects and retained programs by MCU/interface](#profile-porting-paths)
+
 This process starts with the listed MCU and a board-validated UART pair. Keep the sample Boot/App architecture and default partition first, add application functions to App, then change the board, interface or partition separately.
 
 ### Project roles and file purposes
@@ -104,6 +106,65 @@ The full sequence is ENTER reception, validation/reply preparation, complete-rep
 ---
 
 <!-- PROJECT_INTEGRATION_END -->
+
+<!-- PROFILE_PORTING_PATHS_BEGIN -->
+<a id="profile-porting-paths"></a>
+
+## Complete integration for the selected MCU and interface
+
+Select the actual interface below, then follow the [eight integration steps](#project-integration-walkthrough). Steps 1, 4, 5 and 6 use this interface's projects, services, IRQ and packaging settings.
+
+- Open the listed Boot/App in the IDE, establish the default pair, then add application work.
+- Coordinate the selected Boot/App headers, generators, linker, Flash guards and packaging for partition changes. Ordinary App work preserves the paired Boot.
+- Transfer uses its own programmer HEX. It neither accepts an App update BIN nor moves with the Boot/App partition.
+- Build in CS+ or e² studio. The listed `.ps1` files are local project build hooks, normally invoked through the IDE.
+
+<a id="porting-profile-ra6m3-i2c"></a>
+
+### RA6M3 / I2C
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `Sample_Project_RA6M3_ISP_Boot_loader_I2C`<br>`Sample_Project_RA6M3_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `Sample_Project_RA6M3_I2C_Slave_Transfer` |
+| Current App start/capacity/exclusive limit | `0x10000` / `0x1E8000` / `0x1F8000` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-resize)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Local edit owners | `src/hal/image/ra6m3_image_layout.h`、`image_metadata_profile.c`<br>`scripts/prepare_linker.ps1`、`scripts/package_image.ps1`、`scripts/verify_boot_startup.ps1` |
+| Partition constraints | Coordinate physical erase-block counts in `src/hal/flash/ra6m3_flash.c` with linker/VTOR<br>Tool currently fixes the A3V1 contract at 64 KiB; 32/128 KiB needs a coordinated PC profile |
+| Retained App service | `src/custom_func.c`: `Ra6m3BoardInit()`, `IspProjectInit()`<br>`loop()`: `IspProjectPoll()`<br>[Actual ENTER, reply and reset path](app-development.html#enter-profile-ra6m3-i2c) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](i2c-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/i2c.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-ra6m3-uart"></a>
+
+### RA6M3 / UART
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `Sample_Project_RA6M3_ISP_Boot_loader_UART`<br>`Sample_Project_RA6M3_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `Sample_Project_RA6M3_UART_Transfer` |
+| Current App start/capacity/exclusive limit | `0x10000` / `0x1E8000` / `0x1F8000` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-resize)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Local edit owners | `src/hal/image/ra6m3_image_layout.h`、`image_metadata_profile.c`<br>`scripts/prepare_linker.ps1`、`scripts/package_image.ps1`、`scripts/verify_boot_startup.ps1` |
+| Partition constraints | Coordinate physical erase-block counts in `src/hal/flash/ra6m3_flash.c` with linker/VTOR<br>Tool currently fixes the A3V1 contract at 64 KiB; 32/128 KiB needs a coordinated PC profile |
+| Retained App service | `src/custom_func.c`: `Ra6m3BoardInit()`, `IspProjectInit()`<br>`loop()`: `IspProjectPoll()`<br>[Actual ENTER, reply and reset path](app-development.html#enter-profile-ra6m3-uart) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](uart-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/uart.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-ra6m3-xmodem"></a>
+
+### RA6M3 / Xmodem
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem`<br>`Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `Sample_Project_RA6M3_Xmodem_Transfer` |
+| Current App start/capacity/exclusive limit | `0x10000` / `0x1E8000` / `0x1F8000` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-resize)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Local edit owners | `src/hal/image/ra6m3_image_layout.h`、`image_metadata_profile.c`<br>`scripts/prepare_linker.ps1`、`scripts/package_image.ps1`、`scripts/verify_boot_startup.ps1` |
+| Partition constraints | Coordinate physical erase-block counts in `src/hal/flash/ra6m3_flash.c` with linker/VTOR<br>Tool currently fixes the A3V1 contract at 64 KiB; 32/128 KiB needs a coordinated PC profile |
+| Retained App service | `src/custom_func.c`: `Ra6m3BoardInit()`, `IspProjectInit()`<br>`loop()`: `IspProjectPoll()`<br>[Actual ENTER, reply and reset path](app-development.html#enter-profile-ra6m3-xmodem) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](xmodem-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/xmodem.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<!-- PROFILE_PORTING_PATHS_END -->
 
 <!-- BOOT_PARTITION_RESIZE_BEGIN -->
 <a id="boot-partition-resize"></a>

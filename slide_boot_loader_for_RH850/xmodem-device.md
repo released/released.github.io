@@ -132,6 +132,8 @@ Framed control、XMODEM-CRC128、串流寫入、重送與最終 ACK。
 - [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RH850/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的不同用途。完整回覆成功傳送後才執行協定重置。
 - [實板量測與確認範圍](https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-xmodem-update-measurements)集中列出正式 App 與 test BIN 結果<br>standalone Transfer 的歷史測試與目前交付版分開記錄。
 - 程式入口為各工程的 `custom_func.c`：`hardware_init()`、`loop()`<br>移植位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RH850/porting.html)。
+
+[逐步移植與本介面差異](porting.html#porting-profile-rh850-xmodem) · [App 返回 Boot 實作](architecture.html#enter-profile-rh850-xmodem)
 <!-- MODEL_DETAILS_END -->
 
 ---

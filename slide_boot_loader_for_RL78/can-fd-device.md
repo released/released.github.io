@@ -264,6 +264,8 @@ SC 重新產生後，核對工程設定並在 CS+ 執行 Rebuild。
 - [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。
 - [此組合的實驗資料與限制](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#device-update-timing)與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。
 - 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
+
+[逐步移植與本介面差異](porting.html#porting-profile-f24-can-fd) · [App 返回 Boot 實作](architecture.html#enter-profile-f24-can-fd)
 <!-- MODEL_DETAILS_END -->
 
 ---

@@ -12,6 +12,8 @@
 **依 MCU 查分區修改範例：** [RA6M3](porting.html#boot-partition-resize)
 <!-- GUIDE_ENTRY_HINTS_END -->
 
+[逐步移植與本介面差異](porting.html#porting-profile-ra6m3-i2c) · [App 返回 Boot 實作](app-development.html#enter-profile-ra6m3-i2c)
+
 - [工程與接線](#upgrade-ra6m3-i2c)
 - [Boot Flash 保留與用量](#boot-flash-usage-ra6m3-i2c)
 - [通訊設定](#i2c-settings)

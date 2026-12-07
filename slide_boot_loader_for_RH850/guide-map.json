@@ -971,6 +971,54 @@
     "project-integration-walkthrough": {
       "page": "porting.html",
       "anchor": "project-integration-walkthrough"
+    },
+    "profile-enter-paths": {
+      "page": "architecture.html",
+      "anchor": "profile-enter-paths"
+    },
+    "enter-profile-rh850-can": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-rh850-can"
+    },
+    "enter-profile-rh850-can-fd": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-rh850-can-fd"
+    },
+    "enter-profile-rh850-uart": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-rh850-uart"
+    },
+    "enter-profile-rh850-i2c": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-rh850-i2c"
+    },
+    "enter-profile-rh850-xmodem": {
+      "page": "architecture.html",
+      "anchor": "enter-profile-rh850-xmodem"
+    },
+    "profile-porting-paths": {
+      "page": "porting.html",
+      "anchor": "profile-porting-paths"
+    },
+    "porting-profile-rh850-can": {
+      "page": "porting.html",
+      "anchor": "porting-profile-rh850-can"
+    },
+    "porting-profile-rh850-can-fd": {
+      "page": "porting.html",
+      "anchor": "porting-profile-rh850-can-fd"
+    },
+    "porting-profile-rh850-uart": {
+      "page": "porting.html",
+      "anchor": "porting-profile-rh850-uart"
+    },
+    "porting-profile-rh850-i2c": {
+      "page": "porting.html",
+      "anchor": "porting-profile-rh850-i2c"
+    },
+    "porting-profile-rh850-xmodem": {
+      "page": "porting.html",
+      "anchor": "porting-profile-rh850-xmodem"
     }
   }
 }

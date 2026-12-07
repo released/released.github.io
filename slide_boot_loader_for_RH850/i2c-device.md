@@ -132,6 +132,8 @@ I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。
 - [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RH850/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。
 - [實板量測與確認範圍](https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-i2c-update-measurements)集中記錄 Transfer 與五種 App BIN 的驗證結果。
 - 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RH850/porting.html)。
+
+[逐步移植與本介面差異](porting.html#porting-profile-rh850-i2c) · [App 返回 Boot 實作](architecture.html#enter-profile-rh850-i2c)
 <!-- MODEL_DETAILS_END -->
 
 ---

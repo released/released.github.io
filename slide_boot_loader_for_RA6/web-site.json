@@ -69,8 +69,8 @@
     }
   ],
   "runtimeFiles": {
-    "guide-routes.js": "f404d7464ea26ced484d2bf7bdd29379186c9f50c43b732b8db99584bde40881",
-    "guide-languages.js": "d6558d154047d18e9cbb41580ab111d8a0fdbfe64b75917135df3e319871e77b"
+    "guide-routes.js": "51c2ce3f5881950c26fdf3439f6af0a41f0920a01b837c6e56f736e9eb6f9a70",
+    "guide-languages.js": "fe1d6610a47a63a50efdc0c1a4b291f3caf637f76c8034d6375331f71723c2f9"
   },
   "dependencies": [
     {
@@ -95,7 +95,7 @@
     {
       "source": "app-development.md",
       "english": "app-development.en.md",
-      "source_sha256": "05ee947a276ef24a7b40a517cd08aa2a2b07369ac41e559ae5b3d1c7139ef2eb"
+      "source_sha256": "dc3ac0bb0a0bb58c97da7b9526bb7591f52d9f323b8f085b49cbda71bc43dbce"
     },
     {
       "source": "architecture.md",
@@ -125,7 +125,7 @@
     {
       "source": "i2c-device.md",
       "english": "i2c-device.en.md",
-      "source_sha256": "aeee18162ecb80538c84d8bb7674a19a61f51e2fb8a11d4683d9a5761bf5653b"
+      "source_sha256": "bb8c8c354d64317c9b817c7af7dedc1be6862e1f237a9f6b9aadaad2a00c898a"
     },
     {
       "source": "index.md",
@@ -135,12 +135,12 @@
     {
       "source": "porting.md",
       "english": "porting.en.md",
-      "source_sha256": "fdaffff1a30b05492c55960fa503d6ac1d26e34331403be2350873af6efefd68"
+      "source_sha256": "883c59c5ddca9974d47c1060e8d46acdfeb367dc4cabce6cecfcbb1db014d203"
     },
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "18467dc450f2c572b452a765b7b4ec919added2dcbc809596c7dfaf1745cd994"
+      "source_sha256": "15e4e26a8d4136d6e141bc31a9374ed167b8f471c73511372aa2958481bb2379"
     },
     {
       "source": "protocols.md",
@@ -165,12 +165,12 @@
     {
       "source": "uart-device.md",
       "english": "uart-device.en.md",
-      "source_sha256": "1fd7230038208c44e62a8f12919d1278b79ceaa73b8a894450b38a4817272ce2"
+      "source_sha256": "76b164baf96de07117062807499f7f7500802f35827f15a40902a6b0e1388ba8"
     },
     {
       "source": "xmodem-device.md",
       "english": "xmodem-device.en.md",
-      "source_sha256": "1c1274623daf2750d5d3cce801d558449c970aa1928ff38aba9d36d056f92a24"
+      "source_sha256": "5af0bf13b6e5f7553a21e2d95ad6f35f5d0ca05c6ae9ae0b06b2590073424ccb"
     }
   ],
   "sections": [],

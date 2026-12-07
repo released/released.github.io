@@ -606,6 +606,70 @@
     "porting__project-integration-walkthrough": {
       "page": "print.html",
       "anchor": "porting__project-integration-walkthrough"
+    },
+    "profile-enter-paths": {
+      "page": "app-development.html",
+      "anchor": "profile-enter-paths"
+    },
+    "enter-profile-ra6m3-i2c": {
+      "page": "app-development.html",
+      "anchor": "enter-profile-ra6m3-i2c"
+    },
+    "enter-profile-ra6m3-uart": {
+      "page": "app-development.html",
+      "anchor": "enter-profile-ra6m3-uart"
+    },
+    "enter-profile-ra6m3-xmodem": {
+      "page": "app-development.html",
+      "anchor": "enter-profile-ra6m3-xmodem"
+    },
+    "profile-porting-paths": {
+      "page": "porting.html",
+      "anchor": "profile-porting-paths"
+    },
+    "porting-profile-ra6m3-i2c": {
+      "page": "porting.html",
+      "anchor": "porting-profile-ra6m3-i2c"
+    },
+    "porting-profile-ra6m3-uart": {
+      "page": "porting.html",
+      "anchor": "porting-profile-ra6m3-uart"
+    },
+    "porting-profile-ra6m3-xmodem": {
+      "page": "porting.html",
+      "anchor": "porting-profile-ra6m3-xmodem"
+    },
+    "app-development__profile-enter-paths": {
+      "page": "print.html",
+      "anchor": "app-development__profile-enter-paths"
+    },
+    "app-development__enter-profile-ra6m3-i2c": {
+      "page": "print.html",
+      "anchor": "app-development__enter-profile-ra6m3-i2c"
+    },
+    "app-development__enter-profile-ra6m3-uart": {
+      "page": "print.html",
+      "anchor": "app-development__enter-profile-ra6m3-uart"
+    },
+    "app-development__enter-profile-ra6m3-xmodem": {
+      "page": "print.html",
+      "anchor": "app-development__enter-profile-ra6m3-xmodem"
+    },
+    "porting__profile-porting-paths": {
+      "page": "print.html",
+      "anchor": "porting__profile-porting-paths"
+    },
+    "porting__porting-profile-ra6m3-i2c": {
+      "page": "print.html",
+      "anchor": "porting__porting-profile-ra6m3-i2c"
+    },
+    "porting__porting-profile-ra6m3-uart": {
+      "page": "print.html",
+      "anchor": "porting__porting-profile-ra6m3-uart"
+    },
+    "porting__porting-profile-ra6m3-xmodem": {
+      "page": "print.html",
+      "anchor": "porting__porting-profile-ra6m3-xmodem"
     }
   }
 }

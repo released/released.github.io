@@ -272,6 +272,8 @@ Platform and board-validation coverage is described in [validation scope](serial
 - [Experiment data and limits for this combination](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f13-uart-update-measurements) are presented separately from project settings. Combinations without board records are not inferred to be validated.
 - Code entry is `custom_func.c` in each matching project: `hardware_init()`/`loop()`<br>Porting locations are described in [Boot/App porting](https://released.github.io/slide_boot_loader_for_RL78/porting.html).
 
+[Step-by-step integration and interface differences](porting.html#porting-profile-f13-uart) · [App return to Boot implementation](architecture.html#enter-profile-f13-uart)
+
 <a id="upgrade-f24-uart"></a>
 
 ### F24 × UART: project settings
@@ -295,6 +297,8 @@ Platform and board-validation coverage is described in [validation scope](serial
 - [App return to Boot and RAM handoff](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff) explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.
 - [Experiment data and limits for this combination](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f24-uart-update-measurements) are presented separately from project settings. Combinations without board records are not inferred to be validated.
 - Code entry is `custom_func.c` in each matching project: `hardware_init()`/`loop()`<br>Porting locations are described in [Boot/App porting](https://released.github.io/slide_boot_loader_for_RL78/porting.html).
+
+[Step-by-step integration and interface differences](porting.html#porting-profile-f24-uart) · [App return to Boot implementation](architecture.html#enter-profile-f24-uart)
 
 <a id="upgrade-g16-uart"></a>
 
@@ -323,6 +327,8 @@ Platform and board-validation coverage is described in [validation scope](serial
 
 - [G16 Boot console / Security ID](https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#g16-boot-console-security).
 
+[Step-by-step integration and interface differences](porting.html#porting-profile-g16-uart) · [App return to Boot implementation](architecture.html#enter-profile-g16-uart)
+
 <a id="upgrade-g22-uart"></a>
 
 ### G22 × UART: project settings
@@ -346,6 +352,8 @@ Platform and board-validation coverage is described in [validation scope](serial
 - [App return to Boot and RAM handoff](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff) explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.
 - [Board results for this combination](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g22-uart-update-measurements) own the image sizes and validation outcomes.
 - Code entry is `custom_func.c` in each matching project: `hardware_init()`/`loop()`<br>Porting locations are described in [Boot/App porting](https://released.github.io/slide_boot_loader_for_RL78/porting.html).
+
+[Step-by-step integration and interface differences](porting.html#porting-profile-g22-uart) · [App return to Boot implementation](architecture.html#enter-profile-g22-uart)
 <!-- MODEL_DETAILS_END -->
 
 ---

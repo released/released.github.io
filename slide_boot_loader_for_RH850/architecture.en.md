@@ -41,6 +41,8 @@ Boot/App/Host responsibilities, startup validation, update workflow, and RAM han
 <!-- APP_ENTER_MECHANISM_BEGIN -->
 <a id="app-enter-boot"></a>
 
+[Actual App return programs by MCU/interface](#profile-enter-paths)
+
 ## App-to-Boot return mechanism
 
 The [shared return flow](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot) explains ENTER, reply completion and reset ordering. RH850 uses its own reserved RAM and startup contract.
@@ -111,6 +113,76 @@ Unit: bytes. [Build-source identities](data/boot_flash_usage.json).
 | RH850 / I2C | `65,536` | `33,670` | `35,220` | `30,316` |
 | RH850 / Xmodem | `65,536` | `33,002` | `34,552` | `30,984` |
 <!-- MODEL_BOOT_FLOWS_END -->
+
+
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+<a id="profile-enter-paths"></a>
+
+### App return programs by MCU and interface
+
+The entries below identify actual App foreground service, reply conditions and the paired Boot consumer. Retain them with their parser, driver, timer, metadata, IRQ and retained RAM contract.
+
+<a id="enter-profile-rh850-can"></a>
+
+#### RH850/F1KM-S1 / CAN
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `Sample_Project_RH850_S1_Boot_loader_CAN_app` |
+| Initialization and foreground service | `hardware_init()`: `RuntimeStart()`, `Device_CanInit()`<br>`loop()`: `Device_CanRead()` and control-command processing |
+| Reply/action condition | `loop()` requires successful `Device_CanSend()` and zero status before returning |
+| Request, reset and Boot consumer | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>Retain `0xFEDFFFF0..0xFEDFFFFF`; Boot `hardware_init()` consumes the cookie |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-rh850-can)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-rh850-can-fd"></a>
+
+#### RH850/F1KM-S1 / CAN FD
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `Sample_Project_RH850_S1_Boot_loader_CAN_FD_app` |
+| Initialization and foreground service | `hardware_init()`: `RuntimeStart()`, `Device_CanInit()`<br>`loop()`: `Device_CanRead()` and control-command processing |
+| Reply/action condition | `loop()` requires successful `Device_CanSend()` and zero status before returning |
+| Request, reset and Boot consumer | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>Retain `0xFEDFFFF0..0xFEDFFFFF`; Boot `hardware_init()` consumes the cookie |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-rh850-can-fd)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-rh850-uart"></a>
+
+#### RH850/F1KM-S1 / UART
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `Sample_Project_RH850_S1_ISP_Boot_loader_UART_app` |
+| Initialization and foreground service | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()` |
+| Reply/action condition | `RuntimePoll()` authorizes `Action()` through `IspBusReplyComplete()` |
+| Request, reset and Boot consumer | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>Retain `0xFEDFFFF0..0xFEDFFFFF`; Boot `hardware_init()` consumes the cookie |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-rh850-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-rh850-i2c"></a>
+
+#### RH850/F1KM-S1 / I2C
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app` |
+| Initialization and foreground service | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()` |
+| Reply/action condition | `RuntimePoll()` authorizes `Action()` through `IspBusReplyComplete()`<br>`IspBusReplyIdle()` cancels abandoned pending action<br>RIIC NACK/STOP completes the reply |
+| Request, reset and Boot consumer | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>Retain `0xFEDFFFF0..0xFEDFFFFF`; Boot `hardware_init()` consumes the cookie |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-rh850-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-rh850-xmodem"></a>
+
+#### RH850/F1KM-S1 / Xmodem
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app` |
+| Initialization and foreground service | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()` |
+| Reply/action condition | `RuntimePoll()` authorizes `Action()` through `IspBusReplyComplete()` |
+| Request, reset and Boot consumer | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>Retain `0xFEDFFFF0..0xFEDFFFFF`; Boot `hardware_init()` consumes the cookie |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-rh850-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<!-- PROFILE_ENTER_PATHS_END -->
 
 ---
 

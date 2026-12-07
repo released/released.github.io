@@ -132,6 +132,8 @@ I2C Slave, STOP mailbox, the 111-byte reply window, and update completion condit
 - [App return to Boot and RAM handoff](https://released.github.io/slide_boot_loader_for_RH850/architecture.html#boot-app-handoff) explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.
 - [Board measurements and confirmation scope](https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-i2c-update-measurements) records Transfer and five App BIN validation results.
 - Code entry is `custom_func.c` in each matching project: `hardware_init()`/`loop()`<br>Porting locations are described in [Boot/App porting](https://released.github.io/slide_boot_loader_for_RH850/porting.html).
+
+[Step-by-step integration and interface differences](porting.html#porting-profile-rh850-i2c) · [App return to Boot implementation](architecture.html#enter-profile-rh850-i2c)
 <!-- MODEL_DETAILS_END -->
 
 ---

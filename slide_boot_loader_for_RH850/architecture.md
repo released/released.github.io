@@ -41,6 +41,8 @@ Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。
 <!-- APP_ENTER_MECHANISM_BEGIN -->
 <a id="app-enter-boot"></a>
 
+[依型號與介面查看實際 App 返回程式](#profile-enter-paths)
+
 ## App 返回 Boot 的機制
 
 [共用返回流程](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)說明 ENTER、回覆完成與重置的順序。RH850 使用自己的保留 RAM 與啟動契約。
@@ -111,6 +113,76 @@ Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。
 | RH850 / I2C | `65,536` | `33,670` | `35,220` | `30,316` |
 | RH850 / Xmodem | `65,536` | `33,002` | `34,552` | `30,984` |
 <!-- MODEL_BOOT_FLOWS_END -->
+
+
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+<a id="profile-enter-paths"></a>
+
+### 各型號與介面的 App 返回程式
+
+以下列出實際 App 前景服務、回覆條件與配對 Boot 的消費位置。這些程式需連同原有 parser、driver、timer、metadata、IRQ 與保留 RAM 契約留下。
+
+<a id="enter-profile-rh850-can"></a>
+
+#### RH850/F1KM-S1 / CAN
+
+| 保留點 | 實際程式與條件 |
+| --- | --- |
+| App 工程 | `Sample_Project_RH850_S1_Boot_loader_CAN_app` |
+| 初始化與前景服務 | `hardware_init()`：`RuntimeStart()`、`Device_CanInit()`<br>`loop()`：`Device_CanRead()` 與控制命令處理 |
+| 回覆與動作條件 | `loop()` 以 `Device_CanSend()` 成功且 status 為零作為返回條件 |
+| 要求、reset 與 Boot 消費 | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>保留 `0xFEDFFFF0..0xFEDFFFFF`，Boot `hardware_init()` 消費 cookie |
+| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-rh850-can)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+
+<a id="enter-profile-rh850-can-fd"></a>
+
+#### RH850/F1KM-S1 / CAN FD
+
+| 保留點 | 實際程式與條件 |
+| --- | --- |
+| App 工程 | `Sample_Project_RH850_S1_Boot_loader_CAN_FD_app` |
+| 初始化與前景服務 | `hardware_init()`：`RuntimeStart()`、`Device_CanInit()`<br>`loop()`：`Device_CanRead()` 與控制命令處理 |
+| 回覆與動作條件 | `loop()` 以 `Device_CanSend()` 成功且 status 為零作為返回條件 |
+| 要求、reset 與 Boot 消費 | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>保留 `0xFEDFFFF0..0xFEDFFFFF`，Boot `hardware_init()` 消費 cookie |
+| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-rh850-can-fd)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+
+<a id="enter-profile-rh850-uart"></a>
+
+#### RH850/F1KM-S1 / UART
+
+| 保留點 | 實際程式與條件 |
+| --- | --- |
+| App 工程 | `Sample_Project_RH850_S1_ISP_Boot_loader_UART_app` |
+| 初始化與前景服務 | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()` |
+| 回覆與動作條件 | `RuntimePoll()` 由 `IspBusReplyComplete()` 放行 `Action()` |
+| 要求、reset 與 Boot 消費 | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>保留 `0xFEDFFFF0..0xFEDFFFFF`，Boot `hardware_init()` 消費 cookie |
+| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-rh850-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+
+<a id="enter-profile-rh850-i2c"></a>
+
+#### RH850/F1KM-S1 / I2C
+
+| 保留點 | 實際程式與條件 |
+| --- | --- |
+| App 工程 | `Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app` |
+| 初始化與前景服務 | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()` |
+| 回覆與動作條件 | `RuntimePoll()` 由 `IspBusReplyComplete()` 放行 `Action()`<br>`IspBusReplyIdle()` 取消被放棄的 pending action<br>RIIC 的 NACK／STOP 才結束回覆 |
+| 要求、reset 與 Boot 消費 | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>保留 `0xFEDFFFF0..0xFEDFFFFF`，Boot `hardware_init()` 消費 cookie |
+| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-rh850-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+
+<a id="enter-profile-rh850-xmodem"></a>
+
+#### RH850/F1KM-S1 / Xmodem
+
+| 保留點 | 實際程式與條件 |
+| --- | --- |
+| App 工程 | `Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app` |
+| 初始化與前景服務 | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()` |
+| 回覆與動作條件 | `RuntimePoll()` 由 `IspBusReplyComplete()` 放行 `Action()` |
+| 要求、reset 與 Boot 消費 | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>保留 `0xFEDFFFF0..0xFEDFFFFF`，Boot `hardware_init()` 消費 cookie |
+| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-rh850-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+
+<!-- PROFILE_ENTER_PATHS_END -->
 
 ---
 

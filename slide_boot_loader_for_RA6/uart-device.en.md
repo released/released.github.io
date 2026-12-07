@@ -12,6 +12,8 @@
 **Partition resize examples by MCU:** [RA6M3](porting.html#boot-partition-resize)
 <!-- GUIDE_ENTRY_HINTS_END -->
 
+[Step-by-step integration and interface differences](porting.html#porting-profile-ra6m3-uart) · [App return to Boot implementation](app-development.html#enter-profile-ra6m3-uart)
+
 - [Projects and wiring](#upgrade-ra6m3-uart)
 - [Boot Flash reserve and usage](#boot-flash-usage-ra6m3-uart)
 - [Communication settings](#uart-settings)

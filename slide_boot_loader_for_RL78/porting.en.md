@@ -71,6 +71,8 @@ Partitions, Boot installation, the debug monitor, Flash RAM execution, and CRC b
 
 ## Integrate an application from the paired example
 
+[Select projects and retained programs by MCU/interface](#profile-porting-paths)
+
 This process starts with the listed MCU and a board-validated UART pair. Keep the sample Boot/App architecture and default partition first, add application functions to App, then change the board, interface or partition separately.
 
 ### Project roles and file purposes
@@ -142,6 +144,246 @@ The full sequence is ENTER reception, validation/reply preparation, complete-rep
 ---
 
 <!-- PROJECT_INTEGRATION_END -->
+
+<!-- PROFILE_PORTING_PATHS_BEGIN -->
+<a id="profile-porting-paths"></a>
+
+## Complete integration for the selected MCU and interface
+
+Select the actual interface below, then follow the [eight integration steps](#project-integration-walkthrough). Steps 1, 4, 5 and 6 use this interface's projects, services, IRQ and packaging settings.
+
+- Open the listed Boot/App in the IDE, establish the default pair, then add application work.
+- Coordinate the selected Boot/App headers, generators, linker, Flash guards and packaging for partition changes. Ordinary App work preserves the paired Boot.
+- Transfer uses its own programmer HEX. It neither accepts an App update BIN nor moves with the Boot/App partition.
+- Build in CS+ or e² studio. The listed `.ps1` files are local project build hooks, normally invoked through the IDE.
+
+<a id="porting-profile-f13-can"></a>
+
+### RL78/F13 / CAN
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_F13_Boot_loader_CAN`<br>`RL78_F13_Boot_loader_CAN_app` |
+| Standalone Transfer | `RL78_F13_CAN_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0x1DC00` / `0x1FC00` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-f13)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Generation/packaging owners | `generate_irq_contract.ps1`, `verify_boot_budget.ps1`, `generate_update_image.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Comparison table for 16/32 KiB | `B+0x3C` → `0x403C` / `0x803C`<br>`B` is the new App base<br>generator table base and timer/CAN slots must agree |
+| Retained App service | `hardware_init()`: `CAN_AppInit()`<br>`loop()`: `CAN_BootRequestProcess()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-f13-can) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](can-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/can-update.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-f13-uart"></a>
+
+### RL78/F13 / UART
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_F13_ISP_Boot_loader_UART`<br>`RL78_F13_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `RL78_F13_UART_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0x1DC00` / `0x1FC00` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-f13)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Generation/packaging owners | `generate_irq_contract.ps1`, `verify_boot_budget.ps1`, `generate_update_image.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Interface ISR comparison | `0x2080` → `0x4080` / `0x8080`<br>Check the generator's fixed comparison and the timer slot generated from the App base |
+| Retained App service | `hardware_init()`: `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`: `IspRuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-f13-uart) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](uart-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/uart.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-f13-i2c"></a>
+
+### RL78/F13 / I2C
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_F13_ISP_Boot_loader_I2C`<br>`RL78_F13_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `RL78_F13_I2C_Slave_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0x1DC00` / `0x1FC00` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-f13)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Generation/packaging owners | `generate_irq_contract.ps1`, `verify_boot_budget.ps1`, `generate_update_image.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Interface ISR comparison | `0x2050` → `0x4050` / `0x8050`<br>Check the generator's fixed comparison and the timer slot generated from the App base |
+| Retained App service | `hardware_init()`: `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`: `IspRuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-f13-i2c) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](i2c-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/i2c.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-f13-xmodem"></a>
+
+### RL78/F13 / Xmodem
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_F13_ISP_Boot_loader_Xmodem`<br>`RL78_F13_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `RL78_F13_Xmodem_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0x1DC00` / `0x1FC00` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-f13)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Generation/packaging owners | `generate_irq_contract.ps1`, `verify_boot_budget.ps1`, `generate_update_image.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Interface ISR comparison | `0x2080` → `0x4080` / `0x8080`<br>Check the generator's fixed comparison and the timer slot generated from the App base |
+| Retained App service | `hardware_init()`: `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`: `IspRuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-f13-xmodem) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](xmodem-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/xmodem.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-f24-can"></a>
+
+### RL78/F24 / CAN
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_F24_Boot_loader_CAN`<br>`RL78_F24_Boot_loader_CAN_app` |
+| Standalone Transfer | `RL78_F24_CAN_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0x3DC00` / `0x3FC00` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-f24)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Generation/packaging owners | `tools/prepare_projects.ps1`, `tools/device_common.ps1`, `tools/package_images.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Comparison table for 16/32 KiB | `B+0x5C` → `0x405C` / `0x805C`<br>`B` is the new App base<br>generator table base and timer/CAN slots must agree |
+| Retained App service | `hardware_init()`: `Device_BoardInit()`, `Device_CanInit()`<br>`loop()`: `process_control()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-f24-can) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](can-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/can-update.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-f24-can-fd"></a>
+
+### RL78/F24 / CAN FD
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_F24_Boot_loader_CAN_FD`<br>`RL78_F24_Boot_loader_CAN_FD_app` |
+| Standalone Transfer | `RL78_F24_CAN_FD_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0x3DC00` / `0x3FC00` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-f24)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Generation/packaging owners | `tools/prepare_projects.ps1`, `tools/device_common.ps1`, `tools/package_images.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Comparison table for 16/32 KiB | `B+0x98` → `0x4098` / `0x8098`<br>`B` is the new App base<br>generator table base and timer/CAN slots must agree |
+| FD IRQ details | `DEVICE_CAN_APP_SLOT` is generated from `B+0x4C*2`<br>The timer remains `B+0x2E*2`, separate from UART `0x2080` |
+| Retained App service | `hardware_init()`: `Device_BoardInit()`, `Device_CanInit()`<br>`loop()`: `process_control()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-f24-can-fd) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](can-fd-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/can-fd.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-f24-uart"></a>
+
+### RL78/F24 / UART
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_F24_ISP_Boot_loader_UART`<br>`RL78_F24_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `RL78_F24_UART_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0x3DC00` / `0x3FC00` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-f24)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Generation/packaging owners | `tools/prepare_projects.ps1`, `tools/device_common.ps1`, `tools/package_images.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Interface ISR comparison | `0x2080` → `0x4080` / `0x8080`<br>Check the generator's fixed comparison and the timer slot generated from the App base |
+| Retained App service | `hardware_init()`: `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`: `IspRuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-f24-uart) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](uart-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/uart.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-f24-i2c"></a>
+
+### RL78/F24 / I2C
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_F24_ISP_Boot_loader_I2C`<br>`RL78_F24_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `RL78_F24_I2C_Slave_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0x3DC00` / `0x3FC00` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-f24)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Generation/packaging owners | `tools/prepare_projects.ps1`, `tools/device_common.ps1`, `tools/package_images.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Interface ISR comparison | `0x2050` → `0x4050` / `0x8050`<br>Check the generator's fixed comparison and the timer slot generated from the App base |
+| Retained App service | `hardware_init()`: `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`: `IspRuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-f24-i2c) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](i2c-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/i2c.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-f24-xmodem"></a>
+
+### RL78/F24 / Xmodem
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_F24_ISP_Boot_loader_Xmodem`<br>`RL78_F24_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `RL78_F24_Xmodem_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0x3DC00` / `0x3FC00` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-f24)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Generation/packaging owners | `tools/prepare_projects.ps1`, `tools/device_common.ps1`, `tools/package_images.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Interface ISR comparison | `0x2080` → `0x4080` / `0x8080`<br>Check the generator's fixed comparison and the timer slot generated from the App base |
+| Retained App service | `hardware_init()`: `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`: `IspRuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-f24-xmodem) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](xmodem-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/xmodem.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-g16-uart"></a>
+
+### RL78/G16 / UART
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_G16_ISP_Boot_loader_UART`<br>`RL78_G16_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `RL78_G16_UART_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0x5C00` / `0x7C00` |
+| Partition capacity limits | G16 has 32 KiB Flash; a 32 KiB Boot leaves no valid App space<br>This path retains the 8 KiB pair; see [capacity and existing examples](#boot-partition-g16) |
+| Generation/packaging owners | `generate_irq_contract.ps1`, `verify_boot_budget.ps1`, `generate_update_image.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Interface ISR comparison | `0x2040`<br>Check the generator's fixed comparison and the timer slot generated from the App base |
+| Retained App service | `hardware_init()`: `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`: `IspRuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-g16-uart) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](uart-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/uart.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-g16-i2c"></a>
+
+### RL78/G16 / I2C
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_G16_ISP_Boot_loader_I2C`<br>`RL78_G16_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `RL78_G16_I2C_Slave_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0x5C00` / `0x7C00` |
+| Partition capacity limits | G16 has 32 KiB Flash; a 32 KiB Boot leaves no valid App space<br>This path retains the 8 KiB pair; see [capacity and existing examples](#boot-partition-g16) |
+| Generation/packaging owners | `generate_irq_contract.ps1`, `verify_boot_budget.ps1`, `generate_update_image.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Interface ISR comparison | `0x2058`<br>Check the generator's fixed comparison and the timer slot generated from the App base |
+| Retained App service | `hardware_init()`: `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`: `IspRuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-g16-i2c) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](i2c-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/i2c.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-g16-xmodem"></a>
+
+### RL78/G16 / Xmodem
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_G16_ISP_Boot_loader_Xmodem`<br>`RL78_G16_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `RL78_G16_Xmodem_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0x5C00` / `0x7C00` |
+| Partition capacity limits | G16 has 32 KiB Flash; a 32 KiB Boot leaves no valid App space<br>This path retains the 8 KiB pair; see [capacity and existing examples](#boot-partition-g16) |
+| Generation/packaging owners | `generate_irq_contract.ps1`, `verify_boot_budget.ps1`, `generate_update_image.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Interface ISR comparison | `0x2040`<br>Check the generator's fixed comparison and the timer slot generated from the App base |
+| Retained App service | `hardware_init()`: `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`: `IspRuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-g16-xmodem) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](xmodem-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/xmodem.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-g22-uart"></a>
+
+### RL78/G22 / UART
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_G22_ISP_Boot_loader_UART`<br>`RL78_G22_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `RL78_G22_UART_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0xD800` / `0xF800` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-g22)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Generation/packaging owners | `generate_irq_contract.ps1`, `verify_boot_budget.ps1`, `generate_update_image.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Interface ISR comparison | `0x204C` → `0x404C` / `0x804C`<br>Check the generator's fixed comparison and the timer slot generated from the App base |
+| Retained App service | `hardware_init()`: `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`: `IspRuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-g22-uart) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](uart-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/uart.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-g22-i2c"></a>
+
+### RL78/G22 / I2C
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_G22_ISP_Boot_loader_I2C`<br>`RL78_G22_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `RL78_G22_I2C_Slave_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0xD800` / `0xF800` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-g22)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Generation/packaging owners | `generate_irq_contract.ps1`, `verify_boot_budget.ps1`, `generate_update_image.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Interface ISR comparison | `0x2054` → `0x4054` / `0x8054`<br>Check the generator's fixed comparison and the timer slot generated from the App base |
+| Retained App service | `hardware_init()`: `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`: `IspRuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-g22-i2c) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](i2c-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/i2c.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-g22-xmodem"></a>
+
+### RL78/G22 / Xmodem
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `RL78_G22_ISP_Boot_loader_Xmodem`<br>`RL78_G22_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `RL78_G22_Xmodem_Transfer` |
+| Current App start/capacity/exclusive limit | `0x2000` / `0xD800` / `0xF800` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-g22)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Generation/packaging owners | `generate_irq_contract.ps1`, `verify_boot_budget.ps1`, `generate_update_image.ps1`<br>Also check App `.mtpj`, `app_irq_handlers.h` and `generate_test_bins.ps1` |
+| Interface ISR comparison | `0x204C` → `0x404C` / `0x804C`<br>Check the generator's fixed comparison and the timer slot generated from the App base |
+| Retained App service | `hardware_init()`: `IspBoardInit()`, `IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`: `IspRuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-g22-xmodem) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](xmodem-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/xmodem.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<!-- PROFILE_PORTING_PATHS_END -->
 
 <!-- BOOT_PARTITION_RESIZE_BEGIN -->
 <a id="boot-partition-resize"></a>

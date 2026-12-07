@@ -341,6 +341,8 @@ flowchart TD
 - [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RH850/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。
 - [此組合的實驗資料與限制](https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-can-update-measurements)與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。
 - 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RH850/porting.html)。
+
+[逐步移植與本介面差異](porting.html#porting-profile-rh850-can) · [App 返回 Boot 實作](architecture.html#enter-profile-rh850-can)
 <!-- MODEL_DETAILS_END -->
 
 ---

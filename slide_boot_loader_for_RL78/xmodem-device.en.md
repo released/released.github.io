@@ -237,6 +237,8 @@ Tool operations and reports are maintained in [Serial operations](https://releas
 - [Experiment data and limits for this combination](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f13-xmodem-update-measurements) are presented separately from project settings. Combinations without board records are not inferred to be validated.
 - Code entry is `custom_func.c` in each matching project: `hardware_init()`/`loop()`<br>Porting locations are described in [Boot/App porting](https://released.github.io/slide_boot_loader_for_RL78/porting.html).
 
+[Step-by-step integration and interface differences](porting.html#porting-profile-f13-xmodem) · [App return to Boot implementation](architecture.html#enter-profile-f13-xmodem)
+
 <a id="upgrade-f24-xmodem"></a>
 
 ### F24 × Xmodem: project settings
@@ -260,6 +262,8 @@ Tool operations and reports are maintained in [Serial operations](https://releas
 - [App return to Boot and RAM handoff](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff) explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.
 - [Experiment data and limits for this combination](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f24-xmodem-update-measurements) are presented separately from project settings. Combinations without board records are not inferred to be validated.
 - Code entry is `custom_func.c` in each matching project: `hardware_init()`/`loop()`<br>Porting locations are described in [Boot/App porting](https://released.github.io/slide_boot_loader_for_RL78/porting.html).
+
+[Step-by-step integration and interface differences](porting.html#porting-profile-f24-xmodem) · [App return to Boot implementation](architecture.html#enter-profile-f24-xmodem)
 
 <a id="upgrade-g16-xmodem"></a>
 
@@ -288,6 +292,8 @@ Tool operations and reports are maintained in [Serial operations](https://releas
 
 - [G16 Boot console / Security ID](https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#g16-boot-console-security).
 
+[Step-by-step integration and interface differences](porting.html#porting-profile-g16-xmodem) · [App return to Boot implementation](architecture.html#enter-profile-g16-xmodem)
+
 <a id="upgrade-g22-xmodem"></a>
 
 ### G22 × Xmodem: project settings
@@ -311,6 +317,8 @@ Tool operations and reports are maintained in [Serial operations](https://releas
 - [App return to Boot and RAM handoff](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff) explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.
 - [Board results for this combination](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g22-xmodem-update-measurements) own the image sizes and validation outcomes.
 - Code entry is `custom_func.c` in each matching project: `hardware_init()`/`loop()`<br>Porting locations are described in [Boot/App porting](https://released.github.io/slide_boot_loader_for_RL78/porting.html).
+
+[Step-by-step integration and interface differences](porting.html#porting-profile-g22-xmodem) · [App return to Boot implementation](architecture.html#enter-profile-g22-xmodem)
 <!-- MODEL_DETAILS_END -->
 
 ---

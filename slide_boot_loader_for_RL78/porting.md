@@ -71,6 +71,8 @@
 
 ## 從配對範例導入自己的應用
 
+[依型號與介面選擇工程及保留程式](#profile-porting-paths)
+
 本流程以目前列出的 MCU 與已驗證 UART 配對為起點。建議先沿用範例的 Boot／App 架構與預設分區，把自己的應用功能加入 App，再分別調整板卡、介面或分區。
 
 ### 工程角色與檔案用途
@@ -142,6 +144,246 @@
 ---
 
 <!-- PROJECT_INTEGRATION_END -->
+
+<!-- PROFILE_PORTING_PATHS_BEGIN -->
+<a id="profile-porting-paths"></a>
+
+## 依型號與介面完成移植
+
+先選下列實際介面，再沿用[八個移植步驟](#project-integration-walkthrough)。步驟 1、4、5、6 使用本介面的工程、服務、IRQ 與封裝設定。
+
+- 在 IDE 開啟所列 Boot／App，先核對預設配對可使用，再加入自己的應用。
+- 修改共用分區時，同步所選 Boot／App 的 header、生成器、linker、Flash guard 與封裝。正常 App 功能修改保留配對 Boot。
+- Transfer 使用自己的 programmer HEX。它不接受 App 更新 BIN，也不隨 Boot／App 分區搬移。
+- 建置使用 CS+ 或 e² studio。表內 `.ps1` 是工程建置設定的本地入口，正常操作從 IDE 執行。
+
+<a id="porting-profile-f13-can"></a>
+
+### RL78/F13 / CAN
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_F13_Boot_loader_CAN`<br>`RL78_F13_Boot_loader_CAN_app` |
+| Standalone Transfer | `RL78_F13_CAN_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0x1DC00` / `0x1FC00` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-f13)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 生成／封裝入口 | `generate_irq_contract.ps1`、`verify_boot_budget.ps1`、`generate_update_image.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 16／32 KiB 的 table 比較位址 | `B+0x3C` → `0x403C` / `0x803C`<br>`B` 是新 App 起點<br>generator 的 table 基底與 timer／CAN slot 須一致 |
+| App 保留服務 | `hardware_init()`：`CAN_AppInit()`<br>`loop()`：`CAN_BootRequestProcess()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-f13-can) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](can-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/can-update.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-f13-uart"></a>
+
+### RL78/F13 / UART
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_F13_ISP_Boot_loader_UART`<br>`RL78_F13_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `RL78_F13_UART_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0x1DC00` / `0x1FC00` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-f13)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 生成／封裝入口 | `generate_irq_contract.ps1`、`verify_boot_budget.ps1`、`generate_update_image.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 本介面 ISR 比較位址 | `0x2080` → `0x4080` / `0x8080`<br>核對 generator 的固定比較值及依 App 起點產生的 timer slot |
+| App 保留服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-f13-uart) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](uart-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/uart.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-f13-i2c"></a>
+
+### RL78/F13 / I2C
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_F13_ISP_Boot_loader_I2C`<br>`RL78_F13_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `RL78_F13_I2C_Slave_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0x1DC00` / `0x1FC00` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-f13)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 生成／封裝入口 | `generate_irq_contract.ps1`、`verify_boot_budget.ps1`、`generate_update_image.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 本介面 ISR 比較位址 | `0x2050` → `0x4050` / `0x8050`<br>核對 generator 的固定比較值及依 App 起點產生的 timer slot |
+| App 保留服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-f13-i2c) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](i2c-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/i2c.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-f13-xmodem"></a>
+
+### RL78/F13 / Xmodem
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_F13_ISP_Boot_loader_Xmodem`<br>`RL78_F13_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `RL78_F13_Xmodem_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0x1DC00` / `0x1FC00` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-f13)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 生成／封裝入口 | `generate_irq_contract.ps1`、`verify_boot_budget.ps1`、`generate_update_image.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 本介面 ISR 比較位址 | `0x2080` → `0x4080` / `0x8080`<br>核對 generator 的固定比較值及依 App 起點產生的 timer slot |
+| App 保留服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-f13-xmodem) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](xmodem-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/xmodem.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-f24-can"></a>
+
+### RL78/F24 / CAN
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_F24_Boot_loader_CAN`<br>`RL78_F24_Boot_loader_CAN_app` |
+| Standalone Transfer | `RL78_F24_CAN_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0x3DC00` / `0x3FC00` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-f24)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 生成／封裝入口 | `tools/prepare_projects.ps1`、`tools/device_common.ps1`、`tools/package_images.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 16／32 KiB 的 table 比較位址 | `B+0x5C` → `0x405C` / `0x805C`<br>`B` 是新 App 起點<br>generator 的 table 基底與 timer／CAN slot 須一致 |
+| App 保留服務 | `hardware_init()`：`Device_BoardInit()`、`Device_CanInit()`<br>`loop()`：`process_control()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-f24-can) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](can-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/can-update.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-f24-can-fd"></a>
+
+### RL78/F24 / CAN FD
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_F24_Boot_loader_CAN_FD`<br>`RL78_F24_Boot_loader_CAN_FD_app` |
+| Standalone Transfer | `RL78_F24_CAN_FD_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0x3DC00` / `0x3FC00` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-f24)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 生成／封裝入口 | `tools/prepare_projects.ps1`、`tools/device_common.ps1`、`tools/package_images.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 16／32 KiB 的 table 比較位址 | `B+0x98` → `0x4098` / `0x8098`<br>`B` 是新 App 起點<br>generator 的 table 基底與 timer／CAN slot 須一致 |
+| FD IRQ 補充 | `DEVICE_CAN_APP_SLOT` 由 `B+0x4C*2` 產生<br>timer 仍為 `B+0x2E*2`，不是 UART 的 `0x2080` |
+| App 保留服務 | `hardware_init()`：`Device_BoardInit()`、`Device_CanInit()`<br>`loop()`：`process_control()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-f24-can-fd) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](can-fd-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/can-fd.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-f24-uart"></a>
+
+### RL78/F24 / UART
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_F24_ISP_Boot_loader_UART`<br>`RL78_F24_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `RL78_F24_UART_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0x3DC00` / `0x3FC00` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-f24)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 生成／封裝入口 | `tools/prepare_projects.ps1`、`tools/device_common.ps1`、`tools/package_images.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 本介面 ISR 比較位址 | `0x2080` → `0x4080` / `0x8080`<br>核對 generator 的固定比較值及依 App 起點產生的 timer slot |
+| App 保留服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-f24-uart) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](uart-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/uart.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-f24-i2c"></a>
+
+### RL78/F24 / I2C
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_F24_ISP_Boot_loader_I2C`<br>`RL78_F24_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `RL78_F24_I2C_Slave_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0x3DC00` / `0x3FC00` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-f24)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 生成／封裝入口 | `tools/prepare_projects.ps1`、`tools/device_common.ps1`、`tools/package_images.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 本介面 ISR 比較位址 | `0x2050` → `0x4050` / `0x8050`<br>核對 generator 的固定比較值及依 App 起點產生的 timer slot |
+| App 保留服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-f24-i2c) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](i2c-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/i2c.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-f24-xmodem"></a>
+
+### RL78/F24 / Xmodem
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_F24_ISP_Boot_loader_Xmodem`<br>`RL78_F24_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `RL78_F24_Xmodem_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0x3DC00` / `0x3FC00` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-f24)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 生成／封裝入口 | `tools/prepare_projects.ps1`、`tools/device_common.ps1`、`tools/package_images.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 本介面 ISR 比較位址 | `0x2080` → `0x4080` / `0x8080`<br>核對 generator 的固定比較值及依 App 起點產生的 timer slot |
+| App 保留服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-f24-xmodem) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](xmodem-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/xmodem.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-g16-uart"></a>
+
+### RL78/G16 / UART
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_G16_ISP_Boot_loader_UART`<br>`RL78_G16_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `RL78_G16_UART_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0x5C00` / `0x7C00` |
+| 分區容量限制 | G16 的 Flash 共 32 KiB，32 KiB Boot 不留下有效 App 空間<br>此路徑沿用 8 KiB 配對，另見[容量與既有範例](#boot-partition-g16) |
+| 生成／封裝入口 | `generate_irq_contract.ps1`、`verify_boot_budget.ps1`、`generate_update_image.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 本介面 ISR 比較位址 | `0x2040`<br>核對 generator 的固定比較值及依 App 起點產生的 timer slot |
+| App 保留服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-g16-uart) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](uart-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/uart.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-g16-i2c"></a>
+
+### RL78/G16 / I2C
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_G16_ISP_Boot_loader_I2C`<br>`RL78_G16_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `RL78_G16_I2C_Slave_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0x5C00` / `0x7C00` |
+| 分區容量限制 | G16 的 Flash 共 32 KiB，32 KiB Boot 不留下有效 App 空間<br>此路徑沿用 8 KiB 配對，另見[容量與既有範例](#boot-partition-g16) |
+| 生成／封裝入口 | `generate_irq_contract.ps1`、`verify_boot_budget.ps1`、`generate_update_image.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 本介面 ISR 比較位址 | `0x2058`<br>核對 generator 的固定比較值及依 App 起點產生的 timer slot |
+| App 保留服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-g16-i2c) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](i2c-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/i2c.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-g16-xmodem"></a>
+
+### RL78/G16 / Xmodem
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_G16_ISP_Boot_loader_Xmodem`<br>`RL78_G16_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `RL78_G16_Xmodem_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0x5C00` / `0x7C00` |
+| 分區容量限制 | G16 的 Flash 共 32 KiB，32 KiB Boot 不留下有效 App 空間<br>此路徑沿用 8 KiB 配對，另見[容量與既有範例](#boot-partition-g16) |
+| 生成／封裝入口 | `generate_irq_contract.ps1`、`verify_boot_budget.ps1`、`generate_update_image.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 本介面 ISR 比較位址 | `0x2040`<br>核對 generator 的固定比較值及依 App 起點產生的 timer slot |
+| App 保留服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-g16-xmodem) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](xmodem-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/xmodem.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-g22-uart"></a>
+
+### RL78/G22 / UART
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_G22_ISP_Boot_loader_UART`<br>`RL78_G22_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `RL78_G22_UART_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0xD800` / `0xF800` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-g22)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 生成／封裝入口 | `generate_irq_contract.ps1`、`verify_boot_budget.ps1`、`generate_update_image.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 本介面 ISR 比較位址 | `0x204C` → `0x404C` / `0x804C`<br>核對 generator 的固定比較值及依 App 起點產生的 timer slot |
+| App 保留服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-g22-uart) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](uart-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/uart.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-g22-i2c"></a>
+
+### RL78/G22 / I2C
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_G22_ISP_Boot_loader_I2C`<br>`RL78_G22_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `RL78_G22_I2C_Slave_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0xD800` / `0xF800` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-g22)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 生成／封裝入口 | `generate_irq_contract.ps1`、`verify_boot_budget.ps1`、`generate_update_image.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 本介面 ISR 比較位址 | `0x2054` → `0x4054` / `0x8054`<br>核對 generator 的固定比較值及依 App 起點產生的 timer slot |
+| App 保留服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-g22-i2c) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](i2c-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/i2c.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-g22-xmodem"></a>
+
+### RL78/G22 / Xmodem
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `RL78_G22_ISP_Boot_loader_Xmodem`<br>`RL78_G22_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `RL78_G22_Xmodem_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x2000` / `0xD800` / `0xF800` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-g22)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 生成／封裝入口 | `generate_irq_contract.ps1`、`verify_boot_budget.ps1`、`generate_update_image.ps1`<br>App 的 `.mtpj`、`app_irq_handlers.h` 與 `generate_test_bins.ps1` 一併核對 |
+| 本介面 ISR 比較位址 | `0x204C` → `0x404C` / `0x804C`<br>核對 generator 的固定比較值及依 App 起點產生的 timer slot |
+| App 保留服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()`<br>[實際 ENTER、回覆及 reset 路徑](architecture.html#enter-profile-g22-xmodem) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](xmodem-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/xmodem.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<!-- PROFILE_PORTING_PATHS_END -->
 
 <!-- BOOT_PARTITION_RESIZE_BEGIN -->
 <a id="boot-partition-resize"></a>

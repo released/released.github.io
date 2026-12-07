@@ -63,6 +63,8 @@ Addresses, HAL entry points, FCL RAM execution, startup and image handoff.
 
 ## Integrate an application from the paired example
 
+[Select projects and retained programs by MCU/interface](#profile-porting-paths)
+
 This process starts with the listed MCU and a board-validated UART pair. Keep the sample Boot/App architecture and default partition first, add application functions to App, then change the board, interface or partition separately.
 
 ### Project roles and file purposes
@@ -131,6 +133,95 @@ The full sequence is ENTER reception, validation/reply preparation, complete-rep
 ---
 
 <!-- PROJECT_INTEGRATION_END -->
+
+<!-- PROFILE_PORTING_PATHS_BEGIN -->
+<a id="profile-porting-paths"></a>
+
+## Complete integration for the selected MCU and interface
+
+Select the actual interface below, then follow the [eight integration steps](#project-integration-walkthrough). Steps 1, 4, 5 and 6 use this interface's projects, services, IRQ and packaging settings.
+
+- Open the listed Boot/App in the IDE, establish the default pair, then add application work.
+- Coordinate the selected Boot/App headers, generators, linker, Flash guards and packaging for partition changes. Ordinary App work preserves the paired Boot.
+- Transfer uses its own programmer HEX. It neither accepts an App update BIN nor moves with the Boot/App partition.
+- Build in CS+ or e² studio. The listed `.ps1` files are local project build hooks, normally invoked through the IDE.
+
+<a id="porting-profile-rh850-can"></a>
+
+### RH850/F1KM-S1 / CAN
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `Sample_Project_RH850_S1_Boot_loader_CAN`<br>`Sample_Project_RH850_S1_Boot_loader_CAN_app` |
+| Standalone Transfer | `Sample_Project_RH850_S1_CAN_Transfer` |
+| Current App start/capacity/exclusive limit | `0x10000` / `0xF0000` / `0x100000` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-resize)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Local edit owners | `image_metadata_config.h`, `.mtpj`, `hal/device/device_cpu.asm`, `tools/device_build.ps1`<br>`hal/flash/flash_geometry.c` and `hal/flash/device_flash.c` check physical blocks |
+| Partition constraints | Move EBASE at `B+0x200`, INTBP at `B+0x400` and code at `B+0x1000` together<br>For 32 KiB, check [actual Boot usage](architecture.html#boot-flash-usage) and spare; reduce/rearrange and revalidate when the limit is exceeded |
+| Retained App service | `hardware_init()`: `RuntimeStart()`, `Device_CanInit()`<br>`loop()`: `Device_CanRead()` and control-command processing<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-rh850-can) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](can-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/can-update.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-rh850-can-fd"></a>
+
+### RH850/F1KM-S1 / CAN FD
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `Sample_Project_RH850_S1_Boot_loader_CAN_FD`<br>`Sample_Project_RH850_S1_Boot_loader_CAN_FD_app` |
+| Standalone Transfer | `Sample_Project_RH850_S1_CAN_FD_Transfer` |
+| Current App start/capacity/exclusive limit | `0x10000` / `0xF0000` / `0x100000` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-resize)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Local edit owners | `image_metadata_config.h`, `.mtpj`, `hal/device/device_cpu.asm`, `tools/device_build.ps1`<br>`hal/flash/flash_geometry.c` and `hal/flash/device_flash.c` check physical blocks |
+| Partition constraints | Move EBASE at `B+0x200`, INTBP at `B+0x400` and code at `B+0x1000` together<br>For 32 KiB, check [actual Boot usage](architecture.html#boot-flash-usage) and spare; reduce/rearrange and revalidate when the limit is exceeded |
+| Retained App service | `hardware_init()`: `RuntimeStart()`, `Device_CanInit()`<br>`loop()`: `Device_CanRead()` and control-command processing<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-rh850-can-fd) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](can-fd-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/can-fd.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-rh850-uart"></a>
+
+### RH850/F1KM-S1 / UART
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `Sample_Project_RH850_S1_ISP_Boot_loader_UART`<br>`Sample_Project_RH850_S1_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `Sample_Project_RH850_S1_UART_Transfer` |
+| Current App start/capacity/exclusive limit | `0x10000` / `0xF0000` / `0x100000` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-resize)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Local edit owners | `image_metadata_config.h`, `.mtpj`, `hal/device/device_cpu.asm`, `tools/device_build.ps1`<br>`hal/flash/flash_geometry.c` and `hal/flash/device_flash.c` check physical blocks |
+| Partition constraints | Move EBASE at `B+0x200`, INTBP at `B+0x400` and code at `B+0x1000` together<br>For 32 KiB, check [actual Boot usage](architecture.html#boot-flash-usage) and spare; reduce/rearrange and revalidate when the limit is exceeded |
+| Retained App service | `hardware_init()`: `RuntimeStart()`<br>`loop()`: `RuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-rh850-uart) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](uart-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/uart.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-rh850-i2c"></a>
+
+### RH850/F1KM-S1 / I2C
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `Sample_Project_RH850_S1_ISP_Boot_loader_I2C`<br>`Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `Sample_Project_RH850_S1_I2C_Slave_Transfer` |
+| Current App start/capacity/exclusive limit | `0x10000` / `0xF0000` / `0x100000` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-resize)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Local edit owners | `image_metadata_config.h`, `.mtpj`, `hal/device/device_cpu.asm`, `tools/device_build.ps1`<br>`hal/flash/flash_geometry.c` and `hal/flash/device_flash.c` check physical blocks |
+| Partition constraints | Move EBASE at `B+0x200`, INTBP at `B+0x400` and code at `B+0x1000` together<br>For 32 KiB, check [actual Boot usage](architecture.html#boot-flash-usage) and spare; reduce/rearrange and revalidate when the limit is exceeded |
+| Retained App service | `hardware_init()`: `RuntimeStart()`<br>`loop()`: `RuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-rh850-i2c) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](i2c-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/i2c.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting-profile-rh850-xmodem"></a>
+
+### RH850/F1KM-S1 / Xmodem
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem`<br>`Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `Sample_Project_RH850_S1_Xmodem_Transfer` |
+| Current App start/capacity/exclusive limit | `0x10000` / `0xF0000` / `0x100000` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#boot-partition-resize)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Local edit owners | `image_metadata_config.h`, `.mtpj`, `hal/device/device_cpu.asm`, `tools/device_build.ps1`<br>`hal/flash/flash_geometry.c` and `hal/flash/device_flash.c` check physical blocks |
+| Partition constraints | Move EBASE at `B+0x200`, INTBP at `B+0x400` and code at `B+0x1000` together<br>For 32 KiB, check [actual Boot usage](architecture.html#boot-flash-usage) and spare; reduce/rearrange and revalidate when the limit is exceeded |
+| Retained App service | `hardware_init()`: `RuntimeStart()`<br>`loop()`: `RuntimePoll()`<br>[Actual ENTER, reply and reset path](architecture.html#enter-profile-rh850-xmodem) |
+| Execution and acceptance | [Eight-step integration](#project-integration-walkthrough) → [Interface configuration](xmodem-device.html) → [Tool operation](../slide_simple_renesas_isp_tool/xmodem.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<!-- PROFILE_PORTING_PATHS_END -->
 
 <!-- BOOT_PARTITION_RESIZE_BEGIN -->
 <a id="boot-partition-resize"></a>

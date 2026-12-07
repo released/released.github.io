@@ -109,7 +109,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "d3276bec6ff6ac0411e90b95d453bbbe6224678a878ff0a1b637165017972361"
+    "guide-languages.js": "9222884b7e45822fddb27ca2fd393a414ebe1f24c5b28dc39f37e3edbd24c0de"
   },
   "dependencies": [
     {
@@ -142,7 +142,7 @@
     {
       "source": "architecture.md",
       "english": "architecture.en.md",
-      "source_sha256": "09b6d1f01e1efd11870ab3e3ba9f8df39544c29e9f82f89ee084b27d72bb935a"
+      "source_sha256": "61bd24d2b8385940ac7767e2c18a3bd35529ffe2c449e308c025d54b6aae9c81"
     },
     {
       "source": "basic_uart_i2c/app-build.md",
@@ -202,12 +202,12 @@
     {
       "source": "can-device.md",
       "english": "can-device.en.md",
-      "source_sha256": "7651a3b026c3eb61a6f00ae898a290ee93e1755b7e5d89f5f11aec396e5763f1"
+      "source_sha256": "e47606f5a8e29491912c6ff8bbbfe5aac25046a2789ee22fe048c8005d9b4848"
     },
     {
       "source": "can-fd-device.md",
       "english": "can-fd-device.en.md",
-      "source_sha256": "268321a34e538eeba3a94bca0e3f0dc2671439655c12fb2c0ef7541aa7fd3f6c"
+      "source_sha256": "9ba5a3edf0bdb3fd60be4d928add697fc2dab0bbc1d949ab150b0f08867232f8"
     },
     {
       "source": "examples.md",
@@ -222,7 +222,7 @@
     {
       "source": "i2c-device.md",
       "english": "i2c-device.en.md",
-      "source_sha256": "3b1bb236833a3c5ad138931c22ee9664f64090e108d98c8a8d3babcbf99b9d64"
+      "source_sha256": "784052b9343ed3468a56f80e6880dbe86a83c5a3c7b49b20b764b09161e28684"
     },
     {
       "source": "index.md",
@@ -232,7 +232,7 @@
     {
       "source": "porting.md",
       "english": "porting.en.md",
-      "source_sha256": "9fafadecefe471daea5022fca26f5a31e26b98c4e2df8aa166aebb17ea1ccb50"
+      "source_sha256": "227d137f018df3340f7bebcb5426afd5d7d776931beb9842aa0e6982232af3c1"
     },
     {
       "source": "protocols.md",
@@ -257,7 +257,7 @@
     {
       "source": "uart-device.md",
       "english": "uart-device.en.md",
-      "source_sha256": "a24012a711ec1ce9691f7e02d79651a3f4de9a58f2f6d7da6004923c6ffcf65c"
+      "source_sha256": "818c05fa885936d12249a07ec3f8c45ad971afdaa5bf7f1ccd83e6e3f59b2c45"
     },
     {
       "source": "uart_i2c/index.md",
@@ -267,7 +267,7 @@
     {
       "source": "xmodem-device.md",
       "english": "xmodem-device.en.md",
-      "source_sha256": "d11feedd0ea00ae311c13f3defaf3619d539082230387ab27bddf84838af543d"
+      "source_sha256": "3ff7c0acaf8243f05810f841bcd60c1e35f9dde568cffbb55514b3551d1c6ba6"
     }
   ]
 }

@@ -36,6 +36,8 @@
 
 ## 從配對範例導入自己的應用
 
+[依型號與介面選擇工程及保留程式](#profile-porting-paths)
+
 本流程以目前列出的 MCU 與已驗證 UART 配對為起點。建議先沿用範例的 Boot／App 架構與預設分區，把自己的應用功能加入 App，再分別調整板卡、介面或分區。
 
 ### 工程角色與檔案用途
@@ -104,6 +106,65 @@
 ---
 
 <!-- PROJECT_INTEGRATION_END -->
+
+<!-- PROFILE_PORTING_PATHS_BEGIN -->
+<a id="profile-porting-paths"></a>
+
+## 依型號與介面完成移植
+
+先選下列實際介面，再沿用[八個移植步驟](#project-integration-walkthrough)。步驟 1、4、5、6 使用本介面的工程、服務、IRQ 與封裝設定。
+
+- 在 IDE 開啟所列 Boot／App，先核對預設配對可使用，再加入自己的應用。
+- 修改共用分區時，同步所選 Boot／App 的 header、生成器、linker、Flash guard 與封裝。正常 App 功能修改保留配對 Boot。
+- Transfer 使用自己的 programmer HEX。它不接受 App 更新 BIN，也不隨 Boot／App 分區搬移。
+- 建置使用 CS+ 或 e² studio。表內 `.ps1` 是工程建置設定的本地入口，正常操作從 IDE 執行。
+
+<a id="porting-profile-ra6m3-i2c"></a>
+
+### RA6M3 / I2C
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `Sample_Project_RA6M3_ISP_Boot_loader_I2C`<br>`Sample_Project_RA6M3_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `Sample_Project_RA6M3_I2C_Slave_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x10000` / `0x1E8000` / `0x1F8000` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-resize)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 本機修改入口 | `src/hal/image/ra6m3_image_layout.h`、`image_metadata_profile.c`<br>`scripts/prepare_linker.ps1`、`scripts/package_image.ps1`、`scripts/verify_boot_startup.ps1` |
+| 分區限制 | `src/hal/flash/ra6m3_flash.c` 的實體 erase block 計數與 linker／VTOR 一起調整<br>Tool 現行 A3V1 為 64 KiB 契約，32／128 KiB 需同步 PC profile |
+| App 保留服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()`<br>[實際 ENTER、回覆及 reset 路徑](app-development.html#enter-profile-ra6m3-i2c) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](i2c-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/i2c.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-ra6m3-uart"></a>
+
+### RA6M3 / UART
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `Sample_Project_RA6M3_ISP_Boot_loader_UART`<br>`Sample_Project_RA6M3_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `Sample_Project_RA6M3_UART_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x10000` / `0x1E8000` / `0x1F8000` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-resize)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 本機修改入口 | `src/hal/image/ra6m3_image_layout.h`、`image_metadata_profile.c`<br>`scripts/prepare_linker.ps1`、`scripts/package_image.ps1`、`scripts/verify_boot_startup.ps1` |
+| 分區限制 | `src/hal/flash/ra6m3_flash.c` 的實體 erase block 計數與 linker／VTOR 一起調整<br>Tool 現行 A3V1 為 64 KiB 契約，32／128 KiB 需同步 PC profile |
+| App 保留服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()`<br>[實際 ENTER、回覆及 reset 路徑](app-development.html#enter-profile-ra6m3-uart) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](uart-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/uart.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<a id="porting-profile-ra6m3-xmodem"></a>
+
+### RA6M3 / Xmodem
+
+| 項目 | 本介面的工程與設定 |
+| --- | --- |
+| Boot／App | `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem`<br>`Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `Sample_Project_RA6M3_Xmodem_Transfer` |
+| 現行 App 起點／容量／排他上限 | `0x10000` / `0x1E8000` / `0x1F8000` |
+| 兩組目標分區與完整流程 | [設定值、修改檔案、IDE 重建、安裝及驗收](#boot-partition-resize)<br>使用本表的介面差異，不沿用其他介面的 ISR 常數 |
+| 本機修改入口 | `src/hal/image/ra6m3_image_layout.h`、`image_metadata_profile.c`<br>`scripts/prepare_linker.ps1`、`scripts/package_image.ps1`、`scripts/verify_boot_startup.ps1` |
+| 分區限制 | `src/hal/flash/ra6m3_flash.c` 的實體 erase block 計數與 linker／VTOR 一起調整<br>Tool 現行 A3V1 為 64 KiB 契約，32／128 KiB 需同步 PC profile |
+| App 保留服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()`<br>[實際 ENTER、回覆及 reset 路徑](app-development.html#enter-profile-ra6m3-xmodem) |
+| 執行與驗收 | [八步導入](#project-integration-walkthrough) → [本介面配置](xmodem-device.html) → [Tool 操作](../slide_simple_renesas_isp_tool/xmodem.html)<br>新 Boot 用 programmer 安裝，新 App 使用本次 update BIN，確認 App 執行及再次 Enter Boot |
+
+<!-- PROFILE_PORTING_PATHS_END -->
 
 <!-- BOOT_PARTITION_RESIZE_BEGIN -->
 <a id="boot-partition-resize"></a>

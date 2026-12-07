@@ -272,6 +272,8 @@ Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
 - [此組合的實驗資料與限制](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f13-uart-update-measurements)與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。
 - 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
 
+[逐步移植與本介面差異](porting.html#porting-profile-f13-uart) · [App 返回 Boot 實作](architecture.html#enter-profile-f13-uart)
+
 <a id="upgrade-f24-uart"></a>
 
 ### F24 × UART：工程設定
@@ -295,6 +297,8 @@ Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
 - [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。
 - [此組合的實驗資料與限制](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f24-uart-update-measurements)與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。
 - 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
+
+[逐步移植與本介面差異](porting.html#porting-profile-f24-uart) · [App 返回 Boot 實作](architecture.html#enter-profile-f24-uart)
 
 <a id="upgrade-g16-uart"></a>
 
@@ -323,6 +327,8 @@ Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
 
 - [G16 Boot console / Security ID](https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#g16-boot-console-security).
 
+[逐步移植與本介面差異](porting.html#porting-profile-g16-uart) · [App 返回 Boot 實作](architecture.html#enter-profile-g16-uart)
+
 <a id="upgrade-g22-uart"></a>
 
 ### G22 × UART：工程設定
@@ -346,6 +352,8 @@ Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
 - [App 返回 Boot 與 RAM 交接](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff)說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。
 - [此組合的實板結果](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g22-uart-update-measurements)集中記錄映像大小與驗證結果。
 - 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
+
+[逐步移植與本介面差異](porting.html#porting-profile-g22-uart) · [App 返回 Boot 實作](architecture.html#enter-profile-g22-uart)
 <!-- MODEL_DETAILS_END -->
 
 ---

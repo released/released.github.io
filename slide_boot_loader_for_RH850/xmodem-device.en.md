@@ -132,6 +132,8 @@ Framed control, XMODEM-CRC128, streaming writes, retries and final ACK.
 - [App return to Boot and RAM handoff](https://released.github.io/slide_boot_loader_for_RH850/architecture.html#boot-app-handoff) explains the different purposes of ENTER and UART0 z/Z. A protocol reset occurs only after successful complete reply transmission.
 - [Board measurements and confirmation scope](https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-xmodem-update-measurements) lists formal App and test BIN results<br>standalone Transfer historical tests and the current delivery are recorded separately.
 - Each project's program entry points are `hardware_init()` and `loop()` in `custom_func.c`<br>For porting locations, see [Boot / App porting](https://released.github.io/slide_boot_loader_for_RH850/porting.html).
+
+[Step-by-step integration and interface differences](porting.html#porting-profile-rh850-xmodem) · [App return to Boot implementation](architecture.html#enter-profile-rh850-xmodem)
 <!-- MODEL_DETAILS_END -->
 
 ---

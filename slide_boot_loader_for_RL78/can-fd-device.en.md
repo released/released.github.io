@@ -264,6 +264,8 @@ After regenerating SC, check project settings and run Rebuild in CS+.
 - [App return to Boot and RAM handoff](https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff) explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.
 - [Experiment data and limits for this combination](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#device-update-timing) are presented separately from project settings. Combinations without board records are not inferred to be validated.
 - Code entry is `custom_func.c` in each matching project: `hardware_init()`/`loop()`<br>Porting locations are described in [Boot/App porting](https://released.github.io/slide_boot_loader_for_RL78/porting.html).
+
+[Step-by-step integration and interface differences](porting.html#porting-profile-f24-can-fd) · [App return to Boot implementation](architecture.html#enter-profile-f24-can-fd)
 <!-- MODEL_DETAILS_END -->
 
 ---

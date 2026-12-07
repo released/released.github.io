@@ -65,7 +65,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "cad1a3cb6fa15ac05d993da7a671cb29a5cfa6796aa7710b09270f4725abe1c9"
+    "guide-languages.js": "7c9223b38174dbc718140123971b6a594ea801e82310f32daf03bb57ccd0f70f"
   },
   "dependencies": [
     {
@@ -95,17 +95,17 @@
     {
       "source": "architecture.md",
       "english": "architecture.en.md",
-      "source_sha256": "137ea21c468eeec3ac92c2f04c827ded765493c9ba5df642fb50308c76373847"
+      "source_sha256": "8896e6d106916c6a219e1af489a4564f7e45ad549bdcf185f73316e1d202a448"
     },
     {
       "source": "can-device.md",
       "english": "can-device.en.md",
-      "source_sha256": "c8ab5480dc0d573727a349fe9ef97e45eecc35ac48eec823dd3283110716f3f6"
+      "source_sha256": "53fb1f9ca46152dcfc4f8e4ad94bc2a57950f7d65a2b155bd5f57fd4847aabb1"
     },
     {
       "source": "can-fd-device.md",
       "english": "can-fd-device.en.md",
-      "source_sha256": "89900fc5ea820c9061cecf7aac1ef25eef092e5b8eb4bd91790faa1a206fd839"
+      "source_sha256": "25de3e0d774c9e002750ece84c851138f8d2094bd1a96236299857f91cd599f4"
     },
     {
       "source": "examples.md",
@@ -120,7 +120,7 @@
     {
       "source": "i2c-device.md",
       "english": "i2c-device.en.md",
-      "source_sha256": "e9ec57d93a695e8de966d8ab94823ad3345011358051d3a3187c2c4c880ba0ff"
+      "source_sha256": "6338f354791ebf1fd6fbca72acebe67a794e54f6b1f104f393cb17c9de4376c2"
     },
     {
       "source": "index.md",
@@ -130,7 +130,7 @@
     {
       "source": "porting.md",
       "english": "porting.en.md",
-      "source_sha256": "591774c6163de3a1684de481f94dc78ae4a51e506617ae6d23fe389bcbfde316"
+      "source_sha256": "047914e19755b892b85ddae703253f7fa43cede122d84f0697496b554a69b849"
     },
     {
       "source": "protocols.md",
@@ -155,12 +155,12 @@
     {
       "source": "uart-device.md",
       "english": "uart-device.en.md",
-      "source_sha256": "22dc54c6ba481c9826b9e9f0263e4f73d424765360fe3e2f6ba1f76d8155d54b"
+      "source_sha256": "0c2c88e33a9f2660fcb6e2739549034f1a471ed1e9af1abfc4d07c137ba047b0"
     },
     {
       "source": "xmodem-device.md",
       "english": "xmodem-device.en.md",
-      "source_sha256": "53d1cea16b503eebbaff01cc850274ccde1229553437966abfd23bafab452c43"
+      "source_sha256": "7aba31d8703a27b8b705436f315794d4a853a525a4ce1c1a019b4967aacaeb24"
     }
   ]
 }

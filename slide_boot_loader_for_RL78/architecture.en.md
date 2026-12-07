@@ -38,6 +38,8 @@ Boot/App/Host responsibilities, startup validation, update workflow, and RAM han
 
 ## Startup, update, and handoff
 
+The diagram summarizes shared update principles. See the [selected interface program](#enter-profile-f13-can) for actual F13 CAN reply and reset conditions.
+
 ```mermaid
 flowchart TD
     accTitle: Boot, App, and Host update lifecycle
@@ -70,13 +72,15 @@ flowchart TD
 <!-- APP_ENTER_MECHANISM_BEGIN -->
 <a id="app-enter-boot"></a>
 
+[Actual App return programs by MCU/interface](#profile-enter-paths)
+
 ## App-to-Boot return mechanism
 
 The installed App retains an ISP command service to respond to the Tool's **Enter Boot** action. App and its paired Boot implement this mechanism together.
 
 1. The App foreground loop keeps processing data-interface packets and returns INFO and installed-image data.
 2. The Tool sends ENTER. App validates and replies to the request, leaving the return-to-Boot action pending.
-3. The return action runs only after reply completion. UART confirms complete transmission; I2C confirms that the full READY reply was read and ended with NACK and STOP.
+3. See [interface programs](#profile-enter-paths) for actual reply/return conditions. UART uses complete transmission; I2C uses the complete READY reply and final NACK/STOP. The F13 CAN transmission result does not gate reset, as described in its interface entry.
 4. App writes the return request to reserved RAM, then requests an MCU reset. This step does not erase or program App Flash.
 5. Boot startup reads and consumes the return request, validates the installed image and remains in the update service as requested.
 6. The Tool confirms that the same target is in Boot and checks the communication and image contracts before enabling updates.
@@ -171,6 +175,198 @@ Unit: bytes. [Build-source identities](data/boot_flash_usage.json).
 | G22 / I2C | `8,192` | `6,885` | `6,949` | `1,243` |
 | G22 / Xmodem | `8,192` | `7,602` | `7,667` | `525` |
 <!-- MODEL_BOOT_FLOWS_END -->
+
+
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+<a id="profile-enter-paths"></a>
+
+### App return programs by MCU and interface
+
+The entries below identify actual App foreground service, reply conditions and the paired Boot consumer. Retain them with their parser, driver, timer, metadata, IRQ and retained RAM contract.
+
+The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTransmit()` result to decide whether to reset. Its transmission-failure behavior does not carry the successful-reply gating guarantee of other projects. Tool still needs a live Boot-state check.
+
+<a id="enter-profile-f13-can"></a>
+
+#### RL78/F13 / CAN
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_F13_Boot_loader_CAN_app` |
+| Initialization and foreground service | `hardware_init()`：`CAN_AppInit()`<br>`loop()`：`CAN_BootRequestProcess()` |
+| Reply/action condition | `CAN_BootRequestProcess()` attempts `CAN_AppTransmit()` then calls `request_bootloader_update()`<br>The current code ignores the transmission result rather than gating reset on success |
+| Request, reset and Boot consumer | `request_bootloader_update()` → `reset_to_bootloader` → `RL78_soft_reset(1)`<br>Boot `condition_check()` reads and clears the request at `0xFF700` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f13-can)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-f13-uart"></a>
+
+#### RL78/F13 / UART
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_F13_ISP_Boot_loader_UART_app` |
+| Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
+| Reply/action condition | The ENTER action runs only after successful `IspUartSend()` |
+| Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f13-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-f13-i2c"></a>
+
+#### RL78/F13 / I2C
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_F13_ISP_Boot_loader_I2C_app` |
+| Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
+| Reply/action condition | `IspI2cReplyComplete()` authorizes `perform_action()`<br>`IspI2cReplyIdle()` clears pending action when the reply is abandoned |
+| Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f13-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-f13-xmodem"></a>
+
+#### RL78/F13 / Xmodem
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_F13_ISP_Boot_loader_Xmodem_app` |
+| Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
+| Reply/action condition | framed ENTER requires successful `IspUartSend()`<br>Keep `IspXmodemPoll()`/`IspXmodemFeed()` and `IspXmodemAbort()` on control-transmission failure |
+| Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f13-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-f24-can"></a>
+
+#### RL78/F24 / CAN
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_F24_Boot_loader_CAN_app` |
+| Initialization and foreground service | `hardware_init()`：`Device_BoardInit()`、`Device_CanInit()`<br>`loop()`：`process_control()` |
+| Reply/action condition | `process_control()` returns only after successful `Device_CanSend()` and zero reply status |
+| Request, reset and Boot consumer | `Device_RequestBoot()` writes `BOOT_APP_RESET_TO_BOOT_SIGNATURE` and resets<br>Boot `hardware_init()` reads and clears `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f24-can)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-f24-can-fd"></a>
+
+#### RL78/F24 / CAN FD
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_F24_Boot_loader_CAN_FD_app` |
+| Initialization and foreground service | `hardware_init()`：`Device_BoardInit()`、`Device_CanInit()`<br>`loop()`：`process_control()` |
+| Reply/action condition | `process_control()` returns only after successful `Device_CanSend()` and zero reply status |
+| Request, reset and Boot consumer | `Device_RequestBoot()` writes `BOOT_APP_RESET_TO_BOOT_SIGNATURE` and resets<br>Boot `hardware_init()` reads and clears `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f24-can-fd)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-f24-uart"></a>
+
+#### RL78/F24 / UART
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_F24_ISP_Boot_loader_UART_app` |
+| Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
+| Reply/action condition | The ENTER action runs only after successful `IspUartSend()` |
+| Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f24-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-f24-i2c"></a>
+
+#### RL78/F24 / I2C
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_F24_ISP_Boot_loader_I2C_app` |
+| Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
+| Reply/action condition | `IspI2cReplyComplete()` authorizes `perform_action()`<br>`IspI2cReplyIdle()` clears pending action when the reply is abandoned |
+| Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f24-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-f24-xmodem"></a>
+
+#### RL78/F24 / Xmodem
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_F24_ISP_Boot_loader_Xmodem_app` |
+| Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
+| Reply/action condition | framed ENTER requires successful `IspUartSend()`<br>Keep `IspXmodemPoll()`/`IspXmodemFeed()` and `IspXmodemAbort()` on control-transmission failure |
+| Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f24-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-g16-uart"></a>
+
+#### RL78/G16 / UART
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_G16_ISP_Boot_loader_UART_app` |
+| Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
+| Reply/action condition | The ENTER action runs only after successful `IspUartSend()` |
+| Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-g16-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-g16-i2c"></a>
+
+#### RL78/G16 / I2C
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_G16_ISP_Boot_loader_I2C_app` |
+| Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
+| Reply/action condition | `IspI2cReplyComplete()` authorizes `perform_action()`<br>`IspI2cReplyIdle()` clears pending action when the reply is abandoned |
+| Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-g16-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-g16-xmodem"></a>
+
+#### RL78/G16 / Xmodem
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_G16_ISP_Boot_loader_Xmodem_app` |
+| Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
+| Reply/action condition | framed ENTER requires successful `IspUartSend()`<br>Keep `IspXmodemPoll()`/`IspXmodemFeed()` and `IspXmodemAbort()` on control-transmission failure |
+| Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-g16-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-g22-uart"></a>
+
+#### RL78/G22 / UART
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_G22_ISP_Boot_loader_UART_app` |
+| Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
+| Reply/action condition | The ENTER action runs only after successful `IspUartSend()` |
+| Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-g22-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-g22-i2c"></a>
+
+#### RL78/G22 / I2C
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_G22_ISP_Boot_loader_I2C_app` |
+| Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
+| Reply/action condition | `IspI2cReplyComplete()` authorizes `perform_action()`<br>`IspI2cReplyIdle()` clears pending action when the reply is abandoned |
+| Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-g22-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="enter-profile-g22-xmodem"></a>
+
+#### RL78/G22 / Xmodem
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `RL78_G22_ISP_Boot_loader_Xmodem_app` |
+| Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
+| Reply/action condition | framed ENTER requires successful `IspUartSend()`<br>Keep `IspXmodemPoll()`/`IspXmodemFeed()` and `IspXmodemAbort()` on control-transmission failure |
+| Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
+| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-g22-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<!-- PROFILE_ENTER_PATHS_END -->
 
 ---
 

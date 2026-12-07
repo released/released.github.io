@@ -384,6 +384,8 @@ This RA6M3 project set provides I2C, UART and Xmodem Transfer/Boot/App, without 
 
 # I2C Bootloader and protocol format
 
+[Step-by-step integration and interface differences](#porting__porting-profile-ra6m3-i2c) · [App return to Boot implementation](#app-development__enter-profile-ra6m3-i2c)
+
 - [Projects and wiring](#i2c-device__upgrade-ra6m3-i2c)
 - [Boot Flash reserve and usage](#i2c-device__boot-flash-usage-ra6m3-i2c)
 - [Communication settings](#i2c-device__i2c-settings)
@@ -479,6 +481,8 @@ After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed
 <a id="uart-device__article_top"></a>
 
 # UART Bootloader and protocol format
+
+[Step-by-step integration and interface differences](#porting__porting-profile-ra6m3-uart) · [App return to Boot implementation](#app-development__enter-profile-ra6m3-uart)
 
 - [Projects and wiring](#uart-device__upgrade-ra6m3-uart)
 - [Boot Flash reserve and usage](#uart-device__boot-flash-usage-ra6m3-uart)
@@ -576,6 +580,8 @@ After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed
 <a id="xmodem-device__article_top"></a>
 
 # Xmodem Bootloader and protocol format
+
+[Step-by-step integration and interface differences](#porting__porting-profile-ra6m3-xmodem) · [App return to Boot implementation](#app-development__enter-profile-ra6m3-xmodem)
 
 - [Projects and wiring](#xmodem-device__upgrade-ra6m3-xmodem)
 - [Boot Flash reserve and usage](#xmodem-device__boot-flash-usage-ra6m3-xmodem)
@@ -703,6 +709,8 @@ A present handler must be a Thumb address in App code, outside Metadata, RAM, FF
 
 <a id="app-development__app-enter-boot"></a>
 
+[Actual App return programs by MCU/interface](#app-development__profile-enter-paths)
+
 ## App commands and return to Boot
 
 INFO and metadata readback report the installed image. ENTER resets only after a complete physical reply. Failure, expiry or abandonment cancels the pending reset.
@@ -745,6 +753,52 @@ A[Boot-supplied marker and App reset entry] --> B[Check marker and installed ima
 ---
 
 [RA6 Bootloader](#index__article_top) · [Chapters](#index__reader-tasks)
+
+
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+<a id="app-development__profile-enter-paths"></a>
+
+### App return programs by MCU and interface
+
+The entries below identify actual App foreground service, reply conditions and the paired Boot consumer. Retain them with their parser, driver, timer, metadata, IRQ and retained RAM contract.
+
+<a id="app-development__enter-profile-ra6m3-i2c"></a>
+
+#### RA6M3 / I2C
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `Sample_Project_RA6M3_ISP_Boot_loader_I2C_app` |
+| Initialization and foreground service | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
+| Reply/action condition | `src/hal/isp/ra6m3_isp_runtime.c`: `Ra6m3BusReplyComplete()` authorizes `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` or expiry clears pending |
+| Request, reset and Boot consumer | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`Ra6m3TakeBootRequest()` in `src/hal/device/ra6m3_handoff.c` consumes the one-shot cookie |
+| Integration and checks | [Interface projects, partition and operations](#porting__porting-profile-ra6m3-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="app-development__enter-profile-ra6m3-uart"></a>
+
+#### RA6M3 / UART
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `Sample_Project_RA6M3_ISP_Boot_loader_UART_app` |
+| Initialization and foreground service | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
+| Reply/action condition | `src/hal/isp/ra6m3_isp_runtime.c`: `Ra6m3BusReplyComplete()` authorizes `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` or expiry clears pending |
+| Request, reset and Boot consumer | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`Ra6m3TakeBootRequest()` in `src/hal/device/ra6m3_handoff.c` consumes the one-shot cookie |
+| Integration and checks | [Interface projects, partition and operations](#porting__porting-profile-ra6m3-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<a id="app-development__enter-profile-ra6m3-xmodem"></a>
+
+#### RA6M3 / Xmodem
+
+| Retention point | Actual program and condition |
+| --- | --- |
+| App project | `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app` |
+| Initialization and foreground service | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
+| Reply/action condition | `src/hal/isp/ra6m3_isp_runtime.c`: `Ra6m3BusReplyComplete()` authorizes `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` or expiry clears pending |
+| Request, reset and Boot consumer | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`Ra6m3TakeBootRequest()` in `src/hal/device/ra6m3_handoff.c` consumes the one-shot cookie |
+| Integration and checks | [Interface projects, partition and operations](#porting__porting-profile-ra6m3-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+
+<!-- PROFILE_ENTER_PATHS_END -->
 
 
 <div class="chapter-start"></div>
@@ -864,6 +918,8 @@ Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at
 
 ## Integrate an application from the paired example
 
+[Select projects and retained programs by MCU/interface](#porting__profile-porting-paths)
+
 This process starts with the listed MCU and a board-validated UART pair. Keep the sample Boot/App architecture and default partition first, add application functions to App, then change the board, interface or partition separately.
 
 ### Project roles and file purposes
@@ -932,6 +988,65 @@ The full sequence is ENTER reception, validation/reply preparation, complete-rep
 ---
 
 <!-- PROJECT_INTEGRATION_END -->
+
+<!-- PROFILE_PORTING_PATHS_BEGIN -->
+<a id="porting__profile-porting-paths"></a>
+
+## Complete integration for the selected MCU and interface
+
+Select the actual interface below, then follow the [eight integration steps](#porting__project-integration-walkthrough). Steps 1, 4, 5 and 6 use this interface's projects, services, IRQ and packaging settings.
+
+- Open the listed Boot/App in the IDE, establish the default pair, then add application work.
+- Coordinate the selected Boot/App headers, generators, linker, Flash guards and packaging for partition changes. Ordinary App work preserves the paired Boot.
+- Transfer uses its own programmer HEX. It neither accepts an App update BIN nor moves with the Boot/App partition.
+- Build in CS+ or e² studio. The listed `.ps1` files are local project build hooks, normally invoked through the IDE.
+
+<a id="porting__porting-profile-ra6m3-i2c"></a>
+
+### RA6M3 / I2C
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `Sample_Project_RA6M3_ISP_Boot_loader_I2C`<br>`Sample_Project_RA6M3_ISP_Boot_loader_I2C_app` |
+| Standalone Transfer | `Sample_Project_RA6M3_I2C_Slave_Transfer` |
+| Current App start/capacity/exclusive limit | `0x10000` / `0x1E8000` / `0x1F8000` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#porting__boot-partition-resize)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Local edit owners | `src/hal/image/ra6m3_image_layout.h`、`image_metadata_profile.c`<br>`scripts/prepare_linker.ps1`、`scripts/package_image.ps1`、`scripts/verify_boot_startup.ps1` |
+| Partition constraints | Coordinate physical erase-block counts in `src/hal/flash/ra6m3_flash.c` with linker/VTOR<br>Tool currently fixes the A3V1 contract at 64 KiB; 32/128 KiB needs a coordinated PC profile |
+| Retained App service | `src/custom_func.c`: `Ra6m3BoardInit()`, `IspProjectInit()`<br>`loop()`: `IspProjectPoll()`<br>[Actual ENTER, reply and reset path](#app-development__enter-profile-ra6m3-i2c) |
+| Execution and acceptance | [Eight-step integration](#porting__project-integration-walkthrough) → [Interface configuration](#i2c-device__article_top) → [Tool operation](../slide_simple_renesas_isp_tool/i2c.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting__porting-profile-ra6m3-uart"></a>
+
+### RA6M3 / UART
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `Sample_Project_RA6M3_ISP_Boot_loader_UART`<br>`Sample_Project_RA6M3_ISP_Boot_loader_UART_app` |
+| Standalone Transfer | `Sample_Project_RA6M3_UART_Transfer` |
+| Current App start/capacity/exclusive limit | `0x10000` / `0x1E8000` / `0x1F8000` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#porting__boot-partition-resize)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Local edit owners | `src/hal/image/ra6m3_image_layout.h`、`image_metadata_profile.c`<br>`scripts/prepare_linker.ps1`、`scripts/package_image.ps1`、`scripts/verify_boot_startup.ps1` |
+| Partition constraints | Coordinate physical erase-block counts in `src/hal/flash/ra6m3_flash.c` with linker/VTOR<br>Tool currently fixes the A3V1 contract at 64 KiB; 32/128 KiB needs a coordinated PC profile |
+| Retained App service | `src/custom_func.c`: `Ra6m3BoardInit()`, `IspProjectInit()`<br>`loop()`: `IspProjectPoll()`<br>[Actual ENTER, reply and reset path](#app-development__enter-profile-ra6m3-uart) |
+| Execution and acceptance | [Eight-step integration](#porting__project-integration-walkthrough) → [Interface configuration](#uart-device__article_top) → [Tool operation](../slide_simple_renesas_isp_tool/uart.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<a id="porting__porting-profile-ra6m3-xmodem"></a>
+
+### RA6M3 / Xmodem
+
+| Item | Projects and settings for this interface |
+| --- | --- |
+| Boot／App | `Sample_Project_RA6M3_ISP_Boot_loader_Xmodem`<br>`Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app` |
+| Standalone Transfer | `Sample_Project_RA6M3_Xmodem_Transfer` |
+| Current App start/capacity/exclusive limit | `0x10000` / `0x1E8000` / `0x1F8000` |
+| Two target layouts and complete process | [Values, edit files, IDE rebuild, installation and acceptance](#porting__boot-partition-resize)<br>Apply this table's interface differences rather than another interface's ISR constants |
+| Local edit owners | `src/hal/image/ra6m3_image_layout.h`、`image_metadata_profile.c`<br>`scripts/prepare_linker.ps1`、`scripts/package_image.ps1`、`scripts/verify_boot_startup.ps1` |
+| Partition constraints | Coordinate physical erase-block counts in `src/hal/flash/ra6m3_flash.c` with linker/VTOR<br>Tool currently fixes the A3V1 contract at 64 KiB; 32/128 KiB needs a coordinated PC profile |
+| Retained App service | `src/custom_func.c`: `Ra6m3BoardInit()`, `IspProjectInit()`<br>`loop()`: `IspProjectPoll()`<br>[Actual ENTER, reply and reset path](#app-development__enter-profile-ra6m3-xmodem) |
+| Execution and acceptance | [Eight-step integration](#porting__project-integration-walkthrough) → [Interface configuration](#xmodem-device__article_top) → [Tool operation](../slide_simple_renesas_isp_tool/xmodem.html)<br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot |
+
+<!-- PROFILE_PORTING_PATHS_END -->
 
 <!-- BOOT_PARTITION_RESIZE_BEGIN -->
 <a id="porting__boot-partition-resize"></a>
