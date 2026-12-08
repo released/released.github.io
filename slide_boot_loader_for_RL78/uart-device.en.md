@@ -152,7 +152,7 @@ without treating UART idle, a newline or terminal text as a command terminator.
 
 | Layer | Content and length | Reference |
 | --- | --- | --- |
-| Frame | 10-byte header + 0..96-byte payload + 4-byte CRC32, up to 110 bytes | [Packets by byte and command table](serial-device.html#guide-serial-device-5) |
+| Frame | 10-byte header + 0..96-byte payload + 4-byte CRC32, up to 110 bytes | [Packets by byte and command table](serial-protocol.html#guide-serial-device-5) |
 | METADATA `03` | LE16 Metadata offset + 4..64 bytes<br>Stage all 256 bytes in order | Offset is relative to the start of Metadata |
 | START `04` | LE32 full BIN bytes + LE32 image trailer CRC32 | Validate staged Metadata, layout and version policy |
 | WRITE `05` | LE32 BIN offset + up to 64 bytes<br>Non-final blocks contain 64 bytes | Offset is relative to the BIN start; physical address = App start + offset |
@@ -209,7 +209,7 @@ Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
 | --- | --- | --- |
 | Incomplete Frame or CRC error | Do not execute the command<br>Clear the partial frame after its configured deadline | baud, wiring, queue / hardware errors and packet length |
 | Retransmission with the same sequence | Accept only an exactly identical request and replay the cached reply | Do not treat a replay as a second write |
-| START / WRITE rejected | Reply with the corresponding status; an erroneous request does not authorize Flash operations | [Status codes and command conditions](serial-device.html#serial-status-codes) |
+| START / WRITE rejected | Reply with the corresponding status; an erroneous request does not authorize Flash operations | [Status codes and command conditions](serial-protocol.html#serial-status-codes) |
 | END validation succeeds | reset only after the complete reply has been transmitted | Device transmission completion and Tool reply reception are assessed separately |
 | App confirmation has not succeeded | Keep the report and read live state | Do not automatically repeat erase / END / RUN to infer the result |
 

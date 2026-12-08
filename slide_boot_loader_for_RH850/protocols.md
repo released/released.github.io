@@ -43,7 +43,7 @@
 | CAN | [CAN 封包](reference.html#guide-reference-10) | control／raw image／response、ID、長度、CRC 與序號 | [RH850 CAN](can-device.html) |
 | CAN FD | [CAN FD 封包](../slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format) | BEGIN8／DATA64／COMMIT8、FD+BRS、padding 與 ACK | [RH850 CAN FD](can-fd-device.html) |
 | I2C | [I2C 封包](../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol) | 7-bit 位址、write／read 交易、framed control 與 CRC32 | [RH850 I2C](i2c-device.html) |
-| UART | [UART 封包](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-5) | framed header、command、sequence、payload 與 CRC32 | [RH850 UART](uart-device.html) |
+| UART | [UART 封包](../slide_boot_loader_for_RL78/serial-protocol.html#guide-serial-device-5) | framed header、command、sequence、payload 與 CRC32 | [RH850 UART](uart-device.html) |
 | Xmodem | [Xmodem 封包](../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol) | framed control、CRC128 block、ACK／NAK 與 EOT | [RH850 Xmodem](xmodem-device.html) |
 
 [平台架構與交接差異](architecture.html) · [MCU／介面配置](examples.html) · [Tool 操作](../slide_simple_renesas_isp_tool/)。

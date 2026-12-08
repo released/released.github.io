@@ -2,27 +2,21 @@
 
 <a id="article_top"></a>
 
-# 串列 ISP 共用工程與協定契約
+# 串列 ISP 工程設定
 
-平台配置、C header、建置、Metadata、SC 與共用 Frame／命令／INFO／Status。
+查閱平台配置、C header、建置、Metadata 與 SC 設定。
 
-<!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>章節與 MCU 系列對照</summary>
+<summary>MCU 系列同主題</summary>
 
 **同主題指南：** [RL78](../slide_boot_loader_for_RL78/serial-device.html) · [RH850](../slide_boot_loader_for_RH850/serial-device.html) · [RA6](../slide_boot_loader_for_RA6/serial-device.html)
 
-| 章節／規格 | 本頁 | 對照段落 |
-| --- | --- | --- |
-| 配置與資料來源 | [閱讀](#guide-serial-device-1) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-1) |
-| 編輯、產生與建置 | [閱讀](#guide-serial-device-2) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-2) |
-| Metadata offset與協定配置 | [閱讀](#guide-serial-device-3) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-3) |
-| SC設定與重新產生 | [閱讀](#guide-serial-device-4) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-4) |
-| Framed control與INFO | [閱讀](#guide-serial-device-5) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-5) |
-| 驗證範圍 | [閱讀](#guide-serial-device-9) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-9) |
-
 </details>
-<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+**封包查表：** [Frame、命令、INFO 與 Status](serial-protocol.html#guide-serial-device-5)
+<!-- TASK_AID_END -->
 
 <!-- RH850_SERIAL_CHAPTER_BEGIN -->
 ## MCU 串列 ISP 工程配置
@@ -229,13 +223,7 @@ Tool 使用 UART／Xmodem 或 I2C 的對應 Workflow。
 | `app_irq_handlers.h` | 完整512-entry IRQ table | 使用 EIINT channel<br>編譯後目的地與 C header 相符 |
 | `app_image_config.h`／共用工程契約 | identity、metadata、更新 BIN、HTML | 編輯值與實際連結映像一致 |
 
-<!-- RH850_SERIAL_WIRE_BEGIN -->
-<a id="guide-serial-device-5"></a>
 
-### Framed control與INFO
-
-[共用 Frame、命令、INFO 與 Status](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-5)由 RL78 共用契約章節維護。RH850 的 RLIN31／RIIC1、IRQ、位址與計數上限以本頁平台設定及各介面工程為準。
-<!-- RH850_SERIAL_WIRE_END -->
 
 <a id="rh850-serial-runtime"></a>
 
@@ -286,6 +274,8 @@ RIIC 暫存器與交易順序依 [RH850/F1KH、F1KM 硬體手冊](https://in.ele
 - 正常更新不代替獨立冷啟動、UART0 z/Z、中斷／斷電及完整復原驗證。
 <!-- RH850_SERIAL_CHAPTER_END -->
 
+<!-- TASK_BODY_END -->
+
 ---
 
-[上一主題：App Metadata 與 IRQ](app-development.html) · [指南入口](index.html) · [下一主題：Boot／App 移植與 Flash](porting.html)
+[指南入口](index.html)

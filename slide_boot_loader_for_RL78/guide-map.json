@@ -42,8 +42,8 @@
       "description": "映像設定、Metadata 產生、IRQ mapping 與建置驗證。"
     },
     "serial-device": {
-      "title": "串列 ISP 共用工程與協定契約",
-      "description": "平台配置、C header、建置、Metadata、SC 與共用 Frame／命令／INFO／Status。"
+      "title": "串列 ISP 工程設定",
+      "description": "查閱平台配置、C header、建置、Metadata 與 SC 設定。"
     },
     "porting": {
       "title": "Boot／App 移植與 Flash",
@@ -108,6 +108,12 @@
       "description": "依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。",
       "parent": "porting",
       "taskOrder": 8
+    },
+    "serial-protocol": {
+      "title": "串列 Frame、命令與 INFO 查表",
+      "description": "查閱 UART／I2C／Xmodem 的共用控制封包、命令、欄位與 Status。",
+      "parent": "serial-device",
+      "taskOrder": 1
     }
   },
   "aliases": {
@@ -533,7 +539,7 @@
       "anchor": "guide-serial-device-3"
     },
     "framed-control與info": {
-      "page": "serial-device.html",
+      "page": "serial-protocol.html",
       "anchor": "guide-serial-device-5"
     },
     "i2c-mailbox": {
@@ -753,7 +759,7 @@
       "anchor": "guide-serial-device-4"
     },
     "guide-serial-device-5": {
-      "page": "serial-device.html",
+      "page": "serial-protocol.html",
       "anchor": "guide-serial-device-5"
     },
     "guide-serial-device-6": {
@@ -973,7 +979,7 @@
       "anchor": "uart-device-operation"
     },
     "serial-status-codes": {
-      "page": "serial-device.html",
+      "page": "serial-protocol.html",
       "anchor": "serial-status-codes"
     },
     "uart-bootloader": {
@@ -1847,6 +1853,30 @@
     "mcu-can-device-健康回覆與唯讀驗證": {
       "page": "reference.html",
       "anchor": "mcu-can-device-健康回覆與唯讀驗證"
+    },
+    "mcu-串列-isp-工程配置": {
+      "page": "serial-device.html",
+      "anchor": "mcu-串列-isp-工程配置"
+    },
+    "info-payload88-bytes": {
+      "page": "serial-protocol.html",
+      "anchor": "info-payload88-bytes"
+    },
+    "更新命令-payload": {
+      "page": "serial-protocol.html",
+      "anchor": "更新命令-payload"
+    },
+    "status-與錯誤處理": {
+      "page": "serial-protocol.html",
+      "anchor": "status-與錯誤處理"
+    },
+    "各介面-bootloader-與協定格式": {
+      "page": "serial-protocol.html",
+      "anchor": "各介面-bootloader-與協定格式"
+    },
+    "g16-boot-診斷與下載認證": {
+      "page": "serial-device.html",
+      "anchor": "g16-boot-診斷與下載認證"
     }
   }
 }

@@ -170,7 +170,7 @@ flowchart LR
 | Remaining Read bytes | FF padding until a total of 111 bytes | The inner frame length determines valid data; exclude padding from the frame CRC |
 | Read ending | Master final NACK, followed by STOP | Part of reply completion together with the complete read |
 
-The complete header, each command's payload, INFO, and status are defined in [shared packets and commands](serial-device.html#guide-serial-device-5).
+The complete header, each command's payload, INFO, and status are defined in [shared packets and commands](serial-protocol.html#guide-serial-device-5).
 UART/I2C use the same command format. The outer I2C mailbox byte is outside the inner CRC range.
 
 #### Address and transaction example
@@ -211,7 +211,7 @@ S 41 A5 [完整 INFO framed reply] [FF padding] NACK P
 | No address ACK | No valid ISP reply yet | 7-bit address, wiring, voltage, pull-ups, and Slave initialization |
 | Byte 0＝00 | Read-only poll waits for ready | Do not resend a Flash request because of busy |
 | Short read | Retain the reply<br>Do not perform the pending reset | Fixed 111-byte read, final NACK, and STOP |
-| CRC/sequence/command error | An invalid transaction does not authorize Flash<br>A decodable command reports its corresponding status | [Shared status codes](serial-device.html#serial-status-codes) |
+| CRC/sequence/command error | An invalid transaction does not authorize Flash<br>A decodable command reports its corresponding status | [Shared status codes](serial-protocol.html#serial-status-codes) |
 | Reply completely read | Only the accepted command's pending action can execute | ENTER/END restart conditions and Tool App confirmation |
 
 - The mailbox transaction lease is 2 seconds.

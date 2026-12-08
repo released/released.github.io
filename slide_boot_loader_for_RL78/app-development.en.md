@@ -1028,4 +1028,4 @@ flowchart TD
 
 ---
 
-[Previous: Xmodem Bootloader and protocol format](xmodem-device.html) · [Guide home](index.html) · [Next: shared serial ISP engineering and protocol contracts](serial-device.html)
+[Previous: Xmodem Bootloader and protocol format](xmodem-device.html) · [Guide home](index.html) · [Next: Serial ISP project settings](serial-device.html)

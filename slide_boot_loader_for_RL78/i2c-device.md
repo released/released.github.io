@@ -170,7 +170,7 @@ flowchart LR
 | Read 剩餘 bytes | FF padding，直到總計 111 bytes | 由內層 frame length 決定有效資料，不把 padding 納入 frame CRC |
 | Read 結尾 | Master 最終 NACK，接著 STOP | 與完整 read 一起作為回覆完成條件 |
 
-完整 header、各命令 payload、INFO 與 status 定義見 [共用封包與命令表](serial-device.html#guide-serial-device-5)。
+完整 header、各命令 payload、INFO 與 status 定義見 [共用封包與命令表](serial-protocol.html#guide-serial-device-5)。
 UART／I2C 使用相同命令格式，I2C 外層 mailbox byte 不屬於內層 CRC 範圍。
 
 #### 位址與交易範例
@@ -211,7 +211,7 @@ S 41 A5 [完整 INFO framed reply] [FF padding] NACK P
 | 無 address ACK | 尚無有效 ISP 回覆 | 7-bit 位址、接線、電壓、上拉、Slave 初始化 |
 | Byte 0＝00 | 唯讀 poll 等待 ready | 不因 busy 重送 Flash request |
 | Short read | 保留 reply<br>不執行 pending reset | 固定 111-byte read、最終 NACK 與 STOP |
-| CRC／sequence／命令錯誤 | 不以錯誤交易授權 Flash<br>可解碼命令回報對應 status | [共用狀態碼](serial-device.html#serial-status-codes) |
+| CRC／sequence／命令錯誤 | 不以錯誤交易授權 Flash<br>可解碼命令回報對應 status | [共用狀態碼](serial-protocol.html#serial-status-codes) |
 | 回覆已完整讀取 | 僅已接受命令的 pending action 可執行 | ENTER／END 的重啟條件與 Tool App 確認 |
 
 - mailbox 的交易 lease 為 2 秒。

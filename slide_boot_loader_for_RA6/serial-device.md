@@ -1,17 +1,23 @@
-[RA6 Bootloader](index.html) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+[知識庫首頁](https://released.github.io/) · [RA6 Bootloader](index.html)
 
 <a id="article_top"></a>
 
 # 串列工程、EVM 與接線
 
-<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+串列工程、EVM 與接線
+
 <details>
 <summary>MCU 系列同主題</summary>
 
 **同主題指南：** [RL78](../slide_boot_loader_for_RL78/serial-device.html) · [RH850](../slide_boot_loader_for_RH850/serial-device.html) · [RA6](../slide_boot_loader_for_RA6/serial-device.html)
 
 </details>
-<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+**封包查表：** [Frame、命令、INFO 與 Status](serial-protocol.html#guide-serial-device-5)
+<!-- TASK_AID_END -->
+
 
 - [EK-RA6M3 接線速查](#ra6m3-evm-wiring)
 - [J-Link、J15 與 J16](#ra6m3-debug-boot)
@@ -85,6 +91,8 @@ EVM：**EK-RA6M3 v1**。MCU：**R7FA6M3AH3CFC，LQFP176**。資料線接 MCU Hos
 - App `test_bins/auto/`：保留真實程式的 64／128／256／512／1024／1952-KiB 測試映像。
 - 一般建置檢查既有 FSP 產物，不自動重設使用者設定。
 
+<!-- TASK_BODY_END -->
+
 ---
 
-[RA6 Bootloader](index.html) · [章節索引](index.html#reader-tasks)
+[指南入口](index.html)

@@ -106,7 +106,7 @@ A[Framed control selects stream] --> B[Receive CRC128 block]
 
 完整格式使用 [RL78 共用來源](../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol)。RA6M3 不改 command number、payload 定義與既有 CRC 契約。
 
-[Status 與錯誤定義](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes)。
+[Status 與錯誤定義](/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes)。
 
 <a id="xmodem-completion"></a>
 

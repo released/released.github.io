@@ -2,27 +2,21 @@
 
 <a id="article_top"></a>
 
-# Shared serial ISP engineering and protocol contracts
+# Serial ISP project settings
 
-Platform configuration, C header, builds, Metadata, SC, and shared Frame/commands/INFO/Status.
+Look up platform configuration, C header, builds, Metadata and SC settings.
 
-<!-- BOOTLOADER_TOPICS_BEGIN -->
 <details>
-<summary>Chapter and MCU family comparison</summary>
+<summary>Same topic by MCU family</summary>
 
 **Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/serial-device.html) · [RH850](../slide_boot_loader_for_RH850/serial-device.html) · [RA6](../slide_boot_loader_for_RA6/serial-device.html)
 
-| Chapter / specification | This page | Corresponding section |
-| --- | --- | --- |
-| Configuration and data sources | [Read](#guide-serial-device-1) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-1) |
-| Editing, generation, and builds | [Read](#guide-serial-device-2) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-2) |
-| Metadata offset and protocol configuration | [Read](#guide-serial-device-3) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-3) |
-| SC settings and regeneration | [Read](#guide-serial-device-4) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-4) |
-| Framed control and INFO | [Read](#guide-serial-device-5) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-5) |
-| Validation coverage | [Read](#guide-serial-device-9) | [RL78](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-9) |
-
 </details>
-<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+**Packet reference:** [Frame, commands, INFO and Status](serial-protocol.html#guide-serial-device-5)
+<!-- TASK_AID_END -->
 
 <!-- RH850_SERIAL_CHAPTER_BEGIN -->
 ## MCU serial ISP project configurations
@@ -40,14 +34,16 @@ Flash, IRQ and RAM execution details are maintained in [Porting and Flash](porti
 | Format fields and communication packets | [Serial project configuration](#guide-serial-device-3)<br>Actual addresses and IRQ follow this document |
 
 Each interface has independent Boot / App / Transfer projects.
-Shared formats and operations are linked above; platform addresses, pins and interrupts remain in each project chapter.
+- Shared formats and operations are linked above
+- platform addresses, pins and interrupts remain in each project chapter.
 
 <!-- RH850_SERIAL_WIRING_BEGIN -->
 <a id="rh850-serial-wiring"></a>
 
 ## RH850 wiring quick reference
 
-Board: RH850/F1KM-S1 BLDC Starter Kit V2, MCU R7F701684. Data interfaces connect to F24 Bridge; UART0 diagnostic Log uses another UART/USB path.
+- Board: RH850/F1KM-S1 BLDC Starter Kit V2, MCU R7F701684. Data interfaces connect to F24 Bridge
+- UART0 diagnostic Log uses another UART/USB path.
 
 [UART / Xmodem data wiring](#rh850-uart-wiring) · [I2C data wiring](#rh850-i2c-wiring) · [UART0 Log wiring](#rh850-uart0-wiring) · [CAN / CAN FD wiring](can-device.html#rh850-evm-can-ports)
 
@@ -61,7 +57,7 @@ Board: RH850/F1KM-S1 BLDC Starter Kit V2, MCU R7F701684. Data interfaces connect
 | UART1 RX `P75` | RLIN31 TX `P0_5` | Device → Bridge |
 | GND | GND | Common ground |
 
-- UART and Xmodem share this data wiring using 8-N-1<br>Device baud must match installed firmware; the example uses 115200.
+- UART and Xmodem share this data wiring using 8-N-1<br>Device baud must match installed firmware<br>the example uses 115200.
 - When using CN9, pin 4 connects to TX through `S8_2` and pin 5 to RX through `S8_5`<br>Disconnect I2C / CAN selections sharing these contacts.
 - `P0_4` / `P0_5` also connect to CAN1 transceiver selections `S7_1` / `S7_3` and LPS selection `J21`. Disconnect these shared branches for a direct Bridge connection to prevent another peripheral from occupying data pins.
 - **Remove `J21` jumpers 3–4 (RX) and 5–6 (TX)**. 3–4 connects to `R152`, and 5–6 to `R151`, both 10 kΩ pull-downs<br>These branches affect the idle level when reset releases UART pins to input.
@@ -77,7 +73,7 @@ Board: RH850/F1KM-S1 BLDC Starter Kit V2, MCU R7F701684. Data interfaces connect
 | IICA0 SDA `P63` | RIIC1 SDA `P8_0` | SDA |
 | GND | GND | Common ground |
 
-- SCL / SDA require pull-ups compatible with both I/O endpoints<br>7-bit address and rate follow firmware and Tool settings; the example uses `0x20` / 100 kHz.
+- SCL / SDA require pull-ups compatible with both I/O endpoints<br>7-bit address and rate follow firmware and Tool settings<br>the example uses `0x20` / 100 kHz.
 - The CN9 I2C selection path connects to RIIC0 `P0_11` / `P0_12`. This RIIC1 project requires wiring from the actual `P8_1` / `P8_0` breakout points.
 
 <a id="rh850-uart0-wiring"></a>
@@ -133,7 +129,7 @@ Text Log uses project-local `tiny_printf()` from `retarget.c` / `retarget.h`, wi
 For formats and usage locations, see [App runtime tags and counter](app-development.html#rh850-runtime-log).
 
 - UART builds use `validate_serial_settings.ps1` to compare INFO / metadata baud with project SC-generated sampling, prescaler and LBRP.
-- Runtime also checks baud error calculated from actual UART registers; the EVM RLIN source is 40MHz.
+- Runtime also checks baud error calculated from actual UART registers<br>the EVM RLIN source is 40MHz.
 - When changing rates, update paired Boot / App SC and `isp_transport_config.h` together.
 - Keep independent text Log settings unchanged.
 
@@ -160,7 +156,7 @@ The optional command-line entry is described in [CS+ builds and optional command
 
 | Message | Source and handling |
 | --- | --- |
-| `W0561322` `.text` alignment mismatch | Project inputs use 4-byte alignment; the vendor precompiled C library uses 2-byte. Final `.text` still links at 4-byte alignment<br>The diagnostic is retained without modifying the library or disabling the warning |
+| `W0561322` `.text` alignment mismatch | Project inputs use 4-byte alignment<br>the vendor precompiled C library uses 2-byte. Final `.text` still links at 4-byte alignment<br>The diagnostic is retained without modifying the library or disabling the warning |
 | `W0561017` CC-RH license | Generated by the current compiler environment's license state<br>Handle through formal CC-RH licensing. It is not a firmware functionality warning and does not mean a zero-warning build |
 
 | Outputs | Purpose |
@@ -171,7 +167,8 @@ The optional command-line entry is described in [CS+ builds and optional command
 | Transfer DefaultBuild/project-name.hex | Install the standalone Transfer test program with a programmer |
 
 Select the matching UART / Xmodem or I2C Workflow in the Tool.
-For operations and messages, see [Serial ISP operations](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html); for field definitions, see [Serial project configuration](#guide-serial-device-3).
+- For operations and messages, see [Serial ISP operations](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html)
+- for field definitions, see [Serial project configuration](#guide-serial-device-3).
 This page's MCU, address, EIINT and pin tables define RH850 project configuration.
 
 <a id="guide-serial-device-3"></a>
@@ -194,8 +191,8 @@ This page's MCU, address, EIINT and pin tables define RH850 project configuratio
 | 1C／20／24／28／2C | 4 each | App10000h／capacityF0000h／Flash100000h／Boot10000h／erase8000h |
 | 30／34／38／3C | 4 each | I2C compiled Hz / 7-bit address / 0 / 0<br>UART and Xmodem use 0 |
 | 40..4F／50..5B | 16／12 | part and family ASCII, NUL padding |
-| 5C | 4 | Minimum format length; actual vector / code ranges are checked separately by the image validator |
-| 60..67 | 8 | UPD1, policy3, 32bytes, DEVICE_APP<br>UART / Xmodem allow UART04; I2C allows 02 |
+| 5C | 4 | Minimum format length<br>actual vector / code ranges are checked separately by the image validator |
+| 60..67 | 8 | UPD1, policy3, 32bytes, DEVICE_APP<br>UART / Xmodem allow UART04<br>I2C allows 02 |
 | 68／6C | 4 each | R8V1 IRQ ABI31563852h/minimum Boot version |
 | 70／74 | 4 each | UART / Xmodem compiled baud (0 for I2C) / version control |
 | 78..7F／80..FF | 8／128 | zero／FF |
@@ -229,13 +226,7 @@ This page's MCU, address, EIINT and pin tables define RH850 project configuratio
 | `app_irq_handlers.h` | Complete 512-entry IRQ table | Use EIINT channel<br>Compiled destinations match the C header |
 | `app_image_config.h` / shared project contract | identity, metadata, update BIN and HTML | Edited values match the actual linked image |
 
-<!-- RH850_SERIAL_WIRE_BEGIN -->
-<a id="guide-serial-device-5"></a>
 
-### Framed control and INFO
-
-[Shared Frame, commands, INFO and Status](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-5) are maintained in the RL78 shared-contract chapter. RH850 RLIN31 / RIIC1, IRQ, addresses and counter limits follow this page's platform settings and each interface project.
-<!-- RH850_SERIAL_WIRE_END -->
 
 <a id="rh850-serial-runtime"></a>
 
@@ -245,7 +236,7 @@ This page's MCU, address, EIINT and pin tables define RH850 project configuratio
 | --- | --- | --- |
 | RLIN31 UART | RX IRQ only queues data in a 512-slot RAM ring (511 bytes usable)<br>When full, drop new data and count it. Error IRQ clears and records errors | Main loop handles protocol / CRC / Flash / Log<br>Execute pending action only after complete TX transmission. See [UART flow](uart-device.html#uart-boot-flow) |
 | RIIC1 I2C | Event IRQ precedes byte IRQ<br>If STOP and final RX are both pending, receive that byte first. Retain NACK until STOP and mask NACK IRQ meanwhile | Completion count subtracts DRT prefetch<br>An incomplete ready read does not reset. See [I2C format](i2c-device.html#i2c-protocol) |
-| Xmodem | Shares the data UART receive queue; framed / raw parser use separate phases | reset only after full final ACK transmission<br>App / Transfer uses a RAM sink. See [Xmodem flow](xmodem-device.html#xmodem-boot-flow) |
+| Xmodem | Shares the data UART receive queue<br>framed / raw parser use separate phases | reset only after full final ACK transmission<br>App / Transfer uses a RAM sink. See [Xmodem flow](xmodem-device.html#xmodem-boot-flow) |
 
 RLIN31 data transmission completion boundary:
 
@@ -258,7 +249,8 @@ RLIN31 data transmission completion boundary:
 - Transfer does not advertise an installed App or Flash partition.
 
 
-Serial Boot startup first initializes retained RAM ECC on cold startup; Boot then clears the latched power-on reset flag through `RESFC9`. Later software reset and App entry preserve Boot / App handoff markers.
+- Serial Boot startup first initializes retained RAM ECC on cold startup
+- Boot then clears the latched power-on reset flag through `RESFC9`. Later software reset and App entry preserve Boot / App handoff markers.
 Serial diagnostic fields are maintained in [UART diagnostic format](uart-device.html#serial-uart-diagnostics).
 Check RIIC registers and transaction order against the [RH850/F1KH, F1KM hardware manual](https://in.element14.com/wcsstore/ExtendedSitesCatalogAssetStore/cms/asset/pdf/common/renesas-automotive/rh850-users-manual.pdf) chapter 23, especially 23.3.15, 23.4 and 23.5.5.
 
@@ -286,6 +278,8 @@ Check RIIC registers and transaction order against the [RH850/F1KH, F1KM hardwar
 - Normal updates do not replace independent cold startup, UART0 z/Z, interruption / power loss and full recovery validation.
 <!-- RH850_SERIAL_CHAPTER_END -->
 
+<!-- TASK_BODY_END -->
+
 ---
 
-[Previous: App Metadata and IRQ](app-development.html) · [Guide home](index.html) · [Next: Boot/App porting and Flash](porting.html)
+[Guide home](index.html)

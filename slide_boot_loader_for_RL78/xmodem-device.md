@@ -155,7 +155,7 @@ App／Transfer 的 STREAM_TEST 使用同一 block 接收方式，但資料只送
 
 | 階段 | 線上格式 | 判斷依據 |
 | --- | --- | --- |
-| 準備 | 共用 ISP framed INFO／ENTER／METADATA／START | [共用 header、命令與 INFO](serial-device.html#guide-serial-device-5) |
+| 準備 | 共用 ISP framed INFO／ENTER／METADATA／START | [共用 header、命令與 INFO](serial-protocol.html#guide-serial-device-5) |
 | Raw data | SOH、block number、complement、128 bytes、CRC16，共 133 bytes | CRC16 只覆蓋 128-byte payload，尾碼 high byte 先送 |
 | 末塊 | 不足 128 bytes 的位置填 1A | 只提交 START 宣告的 useful bytes |
 | 結束 | EOT 與最終 ACK | Boot 完整 BIN CRC32／Metadata／IRQ 驗證通過後才完成 |

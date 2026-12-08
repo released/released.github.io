@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {verifyNavigationFollowup} from './guide_navigation_followup_checks.mjs';
 let failure='';
 export async function findabilityResponse(path,root){
  if(path!=='/assets/guide-finder-data.js'||!failure)return null;
@@ -25,6 +26,8 @@ export async function verifyFindability({root,call,evaluate,wait,navigate,out,ba
  }
  assert.ok(links.some(n=>n==='RA6M3 I2C Boot source'),'Qualified role name');
  const data=await evaluate('window.webGuideFinderCatalog');
+ await verifyNavigationFollowup({root,call,evaluate,wait,navigate,out,data});
+ await navigate('/slide_simple_renesas_isp_tool/downloads.html?lang=en#sample-repositories-ra6');
  const records=[],contexts=[];
  await call('Network.setCacheDisabled',{cacheDisabled:true});
  async function set(model,bus,task,query=''){

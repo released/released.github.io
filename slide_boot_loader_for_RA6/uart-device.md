@@ -104,7 +104,7 @@ A[SCI8 RX IRQ] --> B[Bounded RX ring]
 
 完整格式使用 [RL78 共用來源](../slide_boot_loader_for_RL78/uart-device.html#uart-protocol)。RA6M3 不改 command number、payload 定義與既有 CRC 契約。
 
-[Status 與錯誤定義](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes)。
+[Status 與錯誤定義](/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes)。
 
 <a id="uart-completion"></a>
 

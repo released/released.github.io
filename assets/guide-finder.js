@@ -143,7 +143,8 @@
     }
     var seen = new Set();
     return rows.filter(function (item) {
-      var key = item.url + (item.task === "packets" && item.profile ? item.profile.key : "");
+      var identity = item.profile ? (modelTask(item.task) ? item.profile.model : item.profile.key) : "";
+      var key = item.url + identity;
       if (seen.has(key)) { return false; } seen.add(key); return true;
     });
   }
@@ -185,7 +186,7 @@
   }
   function qualifyLinks() {
     var current = selectedProfile();
-    content.querySelectorAll("a[href]").forEach(function (anchor) {
+    document.querySelectorAll("#content a[href], #sidebar a[href]").forEach(function (anchor) {
       if (panel.contains(anchor)) { return; }
       if (anchor.closest(".guide-reading-context,.guide-language-switch")) { return; }
       var url;
@@ -201,7 +202,7 @@
       });
       if (!guidePath.test(url.pathname) || /\/data\//.test(url.pathname) || !/(?:\.html|\/)$/.test(url.pathname) || (url.origin !== location.origin && url.origin !== "https://released.github.io")) { return; }
       var serialContext = current && ["uart", "i2c", "xmodem"].indexOf(current.bus) >= 0 && catalogue.serialReaders.indexOf(url.pathname) >= 0;
-      var eligible = serialContext || catalogue.profiles.some(function (profile) { return Object.keys(profile.routes).some(function (task) { return new URL(profile.routes[task], location.href).pathname === url.pathname; }); });
+      var eligible = anchor.closest("#sidebar") || serialContext || catalogue.profiles.some(function (profile) { return Object.keys(profile.routes).some(function (task) { return new URL(profile.routes[task], location.href).pathname === url.pathname; }); });
       if (!eligible) { return; }
       var targetProfile = catalogue.profiles.slice().sort(function (a, b) { return b.key.length - a.key.length; }).find(function (profile) { return url.hash.indexOf(profile.key) >= 0; });
       var destinationFamily = /\/slide_boot_loader_for_(RL78|RH850|RA6)\//.exec(url.pathname);
@@ -220,6 +221,13 @@
       if (inferred) {
         url.searchParams.set("mcu", inferred.model); url.searchParams.set("bus", inferred.bus);
         if (new URL(inferred.routes.packets, location.href).pathname === url.pathname) { url.searchParams.set("task", "packets"); }
+      } else {
+        var model = catalogue.models.find(function (item) { return item.id === controls.model.value; });
+        if (model && !controls.bus.value && (!destinationFamily || destinationFamily[1] === model.platform)) {
+          url.searchParams.set("mcu", model.id); url.searchParams.delete("bus");
+        } else if (model && destinationFamily && destinationFamily[1] !== model.platform) {
+          url.searchParams.delete("mcu"); url.searchParams.delete("bus");
+        }
       }
       anchor.href = url.href;
     });

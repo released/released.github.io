@@ -94,6 +94,12 @@
       "description": "依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。",
       "parent": "porting",
       "taskOrder": 5
+    },
+    "serial-protocol": {
+      "title": "串列 Frame、命令與 INFO 查表",
+      "description": "查閱 UART／I2C／Xmodem 的共用控制封包、命令、欄位與 Status。",
+      "parent": "serial-device",
+      "taskOrder": 1
     }
   },
   "aliases": {
@@ -853,6 +859,26 @@
       "guide": "slide_simple_renesas_isp_tool",
       "page": "update-results.html",
       "anchor": "update-confirmation"
+    },
+    "ek-ra6m3-接線速查": {
+      "page": "serial-device.html",
+      "anchor": "ek-ra6m3-接線速查"
+    },
+    "j-link、j15-與-j16": {
+      "page": "serial-device.html",
+      "anchor": "j-link、j15-與-j16"
+    },
+    "配置與資料來源": {
+      "page": "serial-device.html",
+      "anchor": "配置與資料來源"
+    },
+    "e²-studio-建置與產物": {
+      "page": "serial-device.html",
+      "anchor": "e²-studio-建置與產物"
+    },
+    "guide-serial-device-5": {
+      "page": "serial-protocol.html",
+      "anchor": "guide-serial-device-5"
     }
   }
 }

@@ -542,4 +542,4 @@ tiny_printf("status=0x%08lX byte=0x%02X\r\n", status, (unsigned int)byte);
 
 ---
 
-[上一主題：Xmodem Bootloader 與協定格式](xmodem-device.html) · [指南入口](index.html) · [下一主題：串列 ISP 共用工程與協定契約](serial-device.html)
+[上一主題：Xmodem Bootloader 與協定格式](xmodem-device.html) · [指南入口](index.html) · [下一主題：串列 ISP 工程設定](serial-device.html)

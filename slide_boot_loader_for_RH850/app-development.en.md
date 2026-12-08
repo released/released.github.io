@@ -542,4 +542,4 @@ The values below are calculated from driver encoded fields: `bit/s = 40000000 / 
 
 ---
 
-[Previous: Xmodem Bootloader and protocol format](xmodem-device.html) · [Guide home](index.html) · [Next: shared serial ISP engineering and protocol contracts](serial-device.html)
+[Previous: Xmodem Bootloader and protocol format](xmodem-device.html) · [Guide home](index.html) · [Next: Serial ISP project settings](serial-device.html)

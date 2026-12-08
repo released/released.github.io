@@ -238,7 +238,7 @@ Unit: bytes. [Build-source identities](data/boot_flash_usage.json).
 - Xmodem data uses XMODEM-CRC128.
 - App BIN uses Metadata format 6, UPD1 policy and whole-image CRC32. RA6M3 uses A3V1 as its IRQ ABI.
 
-[Shared frame, command, INFO and Status](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-5).
+[Shared frame, command, INFO and Status](/slide_boot_loader_for_RL78/serial-protocol.html#guide-serial-device-5).
 
 <a id="protocols__device-wire-formats"></a>
 
@@ -453,7 +453,7 @@ A[IIC2 RX events] --> B[Latch complete STOP candidate]
 
 The [RL78 shared source](../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
 
-[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes).
+[Status and error definitions](/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes).
 
 <a id="i2c-device__i2c-completion"></a>
 
@@ -552,7 +552,7 @@ A[SCI8 RX IRQ] --> B[Bounded RX ring]
 
 The [RL78 shared source](../slide_boot_loader_for_RL78/uart-device.html#uart-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
 
-[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes).
+[Status and error definitions](/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes).
 
 <a id="uart-device__uart-completion"></a>
 
@@ -653,7 +653,7 @@ A[Framed control selects stream] --> B[Receive CRC128 block]
 
 The [RL78 shared source](../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
 
-[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes).
+[Status and error definitions](/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes).
 
 <a id="xmodem-device__xmodem-completion"></a>
 

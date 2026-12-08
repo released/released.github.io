@@ -1,17 +1,23 @@
-[RA6 Bootloader](index.html) · [RL78](../slide_boot_loader_for_RL78/) · [RH850](../slide_boot_loader_for_RH850/)
+[Knowledge base](https://released.github.io/) · [RA6 Bootloader](index.html)
 
 <a id="article_top"></a>
 
 # Serial projects, EVM and wiring
 
-<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+Serial projects, EVM and wiring
+
 <details>
 <summary>Same topic by MCU family</summary>
 
 **Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/serial-device.html) · [RH850](../slide_boot_loader_for_RH850/serial-device.html) · [RA6](../slide_boot_loader_for_RA6/serial-device.html)
 
 </details>
-<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+**Packet reference:** [Frame, commands, INFO and Status](serial-protocol.html#guide-serial-device-5)
+<!-- TASK_AID_END -->
+
 
 - [EK-RA6M3 wiring](#ra6m3-evm-wiring)
 - [J-Link, J15 and J16](#ra6m3-debug-boot)
@@ -22,7 +28,8 @@
 
 ## EK-RA6M3 wiring quick reference
 
-EVM: **EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**. Data connects to the MCU Host Bridge; SCI7 Log uses a separate USB-UART.
+- EVM: **EK-RA6M3 v1**. MCU: **R7FA6M3AH3CFC, LQFP176**. Data connects to the MCU Host Bridge
+- SCI7 Log uses a separate USB-UART.
 
 | Purpose | MCU signal | EVM connector |
 | --- | --- | --- |
@@ -67,7 +74,8 @@ Source: [EK-RA6M3 v1 manual](https://www.renesas.com/en/document/mat/ek-ra6m3-v1
 | `src/custom_func.c/.h` | hardware_init／loop、timer flags、LED／Log |
 | `src/hal/` | ISP、bus、image、Flash adapters |
 
-Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at 60 MHz. GPT0 counts every 1 ms and raises flags; foreground services LED/Log.
+- Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at 60 MHz. GPT0 counts every 1 ms and raises flags
+- foreground services LED/Log.
 
 <a id="guide-serial-device-2"></a>
 
@@ -85,6 +93,8 @@ Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at
 - App `test_bins/auto/`: code-preserving 64/128/256/512/1024/1952-KiB test images.
 - Normal builds validate existing FSP output without resetting editable settings.
 
+<!-- TASK_BODY_END -->
+
 ---
 
-[RA6 Bootloader](index.html) · [Chapters](index.html#reader-tasks)
+[Guide home](index.html)

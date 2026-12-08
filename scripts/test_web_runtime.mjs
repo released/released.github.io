@@ -63,7 +63,17 @@ if(process.env.WEB_TEST_RUN_FILE) {
 }
 let socket,next=0;const pending=new Map();
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-async function wait(test,label,timeout=60000){const until=Date.now()+timeout;while(Date.now()<until){if(await test())return;await pause(100);}throw Error('Timeout: '+label);}
+async function wait(test,label,timeout=60000){
+ const until=Date.now()+timeout;
+ while(Date.now()<until){
+  try{if(await test())return;}catch(error){
+   // A document replacement can invalidate a read-only CDP observation.
+   if(!/Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id/.test(error.message))throw error;
+  }
+  await pause(100);
+ }
+ throw Error('Timeout: '+label);
+}
 async function call(method,params={}){const id=++next;return new Promise((resolve,reject)=>{
  const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},15000);
  pending.set(id,{resolve:value=>{clearTimeout(timer);resolve(value);},reject:error=>{clearTimeout(timer);reject(error);}});

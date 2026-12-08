@@ -42,8 +42,8 @@
       "description": "映像設定、Metadata 產生、IRQ mapping 與建置驗證。"
     },
     "serial-device": {
-      "title": "串列 ISP 共用工程與協定契約",
-      "description": "平台配置、C header、建置、Metadata、SC 與共用 Frame／命令／INFO／Status。"
+      "title": "串列 ISP 工程設定",
+      "description": "查閱平台配置、C header、建置、Metadata 與 SC 設定。"
     },
     "porting": {
       "title": "Boot／App 移植與 Flash",
@@ -90,6 +90,12 @@
       "description": "依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。",
       "parent": "porting",
       "taskOrder": 5
+    },
+    "serial-protocol": {
+      "title": "串列 Frame、命令與 INFO 查表",
+      "description": "查閱 UART／I2C／Xmodem 的共用控制封包、命令、欄位與 Status。",
+      "parent": "serial-device",
+      "taskOrder": 1
     }
   },
   "aliases": {
@@ -258,7 +264,7 @@
       "anchor": "guide-serial-device-4"
     },
     "guide-serial-device-5": {
-      "page": "serial-device.html",
+      "page": "serial-protocol.html",
       "anchor": "guide-serial-device-5"
     },
     "serial-uart-diagnostics": {
@@ -511,7 +517,7 @@
       "anchor": "guide-serial-device-4"
     },
     "framed-control與info": {
-      "page": "serial-device.html",
+      "page": "serial-protocol.html",
       "anchor": "guide-serial-device-5"
     },
     "uart診斷格式": {
@@ -668,7 +674,7 @@
     },
     "serial-status-codes": {
       "guide": "slide_boot_loader_for_RL78",
-      "page": "serial-device.html",
+      "page": "serial-protocol.html",
       "anchor": "serial-status-codes"
     },
     "uart-bootloader": {
@@ -1202,6 +1208,58 @@
     "status-and-report-tasks": {
       "page": "tool-guides.html",
       "anchor": "status-and-report-tasks"
+    },
+    "mcu-串列-isp-工程配置": {
+      "page": "serial-device.html",
+      "anchor": "mcu-串列-isp-工程配置"
+    },
+    "rh850-文件入口": {
+      "page": "serial-device.html",
+      "anchor": "rh850-文件入口"
+    },
+    "rh850-接線速查": {
+      "page": "serial-device.html",
+      "anchor": "rh850-接線速查"
+    },
+    "uart／xmodem-資料接線": {
+      "page": "serial-device.html",
+      "anchor": "uart／xmodem-資料接線"
+    },
+    "i2c-資料接線": {
+      "page": "serial-device.html",
+      "anchor": "i2c-資料接線"
+    },
+    "uart0-診斷-log-接線": {
+      "page": "serial-device.html",
+      "anchor": "uart0-診斷-log-接線"
+    },
+    "專案與目錄": {
+      "page": "serial-device.html",
+      "anchor": "專案與目錄"
+    },
+    "周邊、中斷與時脈": {
+      "page": "serial-device.html",
+      "anchor": "周邊、中斷與時脈"
+    },
+    "建置與檔案使用": {
+      "page": "serial-device.html",
+      "anchor": "建置與檔案使用"
+    },
+    "建置訊息": {
+      "page": "serial-device.html",
+      "anchor": "建置訊息"
+    },
+    "smart-configurator-重新產生與建置": {
+      "page": "serial-device.html",
+      "anchor": "smart-configurator-重新產生與建置"
+    },
+    "uart／i2c-中斷與完成邊界": {
+      "page": "serial-device.html",
+      "anchor": "uart／i2c-中斷與完成邊界"
+    },
+    "離線檢查與實板範圍": {
+      "page": "serial-device.html",
+      "anchor": "離線檢查與實板範圍"
     }
   }
 }

@@ -152,7 +152,7 @@ UART 依 byte stream 傳送共用 ISP frame。接收端依 header 的 payload le
 
 | 層級 | 內容與長度 | 參考 |
 | --- | --- | --- |
-| Frame | 10-byte header ＋ 0..96-byte payload ＋ 4-byte CRC32，最長 110 bytes | [逐 byte 封包與命令表](serial-device.html#guide-serial-device-5) |
+| Frame | 10-byte header ＋ 0..96-byte payload ＋ 4-byte CRC32，最長 110 bytes | [逐 byte 封包與命令表](serial-protocol.html#guide-serial-device-5) |
 | METADATA `03` | LE16 Metadata offset ＋ 4..64 bytes<br>依序暫存全部 256 bytes | Offset 基準是 Metadata 起點 |
 | START `04` | LE32 完整 BIN bytes ＋ LE32 映像末端 CRC32 | 驗證已暫存 Metadata、配置與版本政策 |
 | WRITE `05` | LE32 BIN offset ＋最多 64 bytes<br>非末塊為 64 bytes | Offset 基準是 BIN 起點，實體位址＝App 起點＋offset |
@@ -209,7 +209,7 @@ Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
 | --- | --- | --- |
 | Frame 未收齊或 CRC 錯誤 | 不執行該命令<br>partial frame 超過設定期限後清除 | baud、接線、queue／硬體錯誤、封包長度 |
 | 同一 sequence 重送 | 只接受完整相同 request，重播快取回覆 | 不把重播當作第二次寫入 |
-| START／WRITE 被拒絕 | 回覆對應 status，不以錯誤 request 授權 Flash 操作 | [狀態碼與命令條件](serial-device.html#serial-status-codes) |
+| START／WRITE 被拒絕 | 回覆對應 status，不以錯誤 request 授權 Flash 操作 | [狀態碼與命令條件](serial-protocol.html#serial-status-codes) |
 | END 驗證成功 | 完整回覆傳送完成後才 reset | Device 傳送完成與 Tool 收到回覆分別判斷 |
 | App 確認尚未成功 | 保留報告並讀取即時狀態 | 不自動重複 erase／END／RUN 來推定結果 |
 

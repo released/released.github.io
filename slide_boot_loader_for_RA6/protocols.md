@@ -25,7 +25,7 @@
 - Xmodem data 使用 XMODEM-CRC128。
 - App BIN 使用 Metadata format 6、UPD1 policy 與完整映像 CRC32。RA6M3 的 IRQ ABI 為 A3V1。
 
-[共用 frame、command、INFO 與 Status](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-5)。
+[共用 frame、command、INFO 與 Status](/slide_boot_loader_for_RL78/serial-protocol.html#guide-serial-device-5)。
 
 <a id="device-wire-formats"></a>
 

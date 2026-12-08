@@ -103,7 +103,7 @@ A[IIC2 RX events] --> B[Latch complete STOP candidate]
 
 The [RL78 shared source](../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol) owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.
 
-[Status and error definitions](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes).
+[Status and error definitions](/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes).
 
 <a id="i2c-completion"></a>
 

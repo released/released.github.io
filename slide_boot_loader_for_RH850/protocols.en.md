@@ -43,7 +43,7 @@ Find protocol layers and five interface formats by reading goal.
 | CAN | [CAN packets](reference.html#guide-reference-10) | control/raw image/response, ID, length, CRC, and sequence | [RH850 CAN](can-device.html) |
 | CAN FD | [CAN FD packets](../slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format) | BEGIN8/DATA64/COMMIT8, FD+BRS, padding, and ACK | [RH850 CAN FD](can-fd-device.html) |
 | I2C | [I2C packets](../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol) | 7-bit address, write/read transactions, framed control, and CRC32 | [RH850 I2C](i2c-device.html) |
-| UART | [UART packets](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-5) | framed header, command, sequence, payload, and CRC32 | [RH850 UART](uart-device.html) |
+| UART | [UART packets](../slide_boot_loader_for_RL78/serial-protocol.html#guide-serial-device-5) | framed header, command, sequence, payload, and CRC32 | [RH850 UART](uart-device.html) |
 | Xmodem | [Xmodem packets](../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol) | framed control, CRC128 block, ACK/NAK, and EOT | [RH850 Xmodem](xmodem-device.html) |
 
 [Platform architecture and handoff differences](architecture.html) · [MCU/interface configuration](examples.html) · [Tool operation](../slide_simple_renesas_isp_tool/).

@@ -238,7 +238,7 @@ A[Complete UART frame or I2C STOP candidate] --> B{Frame CRC and command valid?}
 - Xmodem data 使用 XMODEM-CRC128。
 - App BIN 使用 Metadata format 6、UPD1 policy 與完整映像 CRC32。RA6M3 的 IRQ ABI 為 A3V1。
 
-[共用 frame、command、INFO 與 Status](../slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-5)。
+[共用 frame、command、INFO 與 Status](/slide_boot_loader_for_RL78/serial-protocol.html#guide-serial-device-5)。
 
 <a id="protocols__device-wire-formats"></a>
 
@@ -453,7 +453,7 @@ A[IIC2 RX events] --> B[Latch complete STOP candidate]
 
 完整格式使用 [RL78 共用來源](../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol)。RA6M3 不改 command number、payload 定義與既有 CRC 契約。
 
-[Status 與錯誤定義](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes)。
+[Status 與錯誤定義](/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes)。
 
 <a id="i2c-device__i2c-completion"></a>
 
@@ -552,7 +552,7 @@ A[SCI8 RX IRQ] --> B[Bounded RX ring]
 
 完整格式使用 [RL78 共用來源](../slide_boot_loader_for_RL78/uart-device.html#uart-protocol)。RA6M3 不改 command number、payload 定義與既有 CRC 契約。
 
-[Status 與錯誤定義](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes)。
+[Status 與錯誤定義](/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes)。
 
 <a id="uart-device__uart-completion"></a>
 
@@ -653,7 +653,7 @@ A[Framed control selects stream] --> B[Receive CRC128 block]
 
 完整格式使用 [RL78 共用來源](../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol)。RA6M3 不改 command number、payload 定義與既有 CRC 契約。
 
-[Status 與錯誤定義](../slide_boot_loader_for_RL78/serial-device.html#serial-status-codes)。
+[Status 與錯誤定義](/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes)。
 
 <a id="xmodem-device__xmodem-completion"></a>
 

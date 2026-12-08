@@ -155,7 +155,7 @@ App / Transfer STREAM_TEST uses the same block reception method, but sends data 
 
 | Stage | Wire format | Decision criteria |
 | --- | --- | --- |
-| Preparation | Shared ISP framed INFO / ENTER / METADATA / START | [Shared header, commands and INFO](serial-device.html#guide-serial-device-5) |
+| Preparation | Shared ISP framed INFO / ENTER / METADATA / START | [Shared header, commands and INFO](serial-protocol.html#guide-serial-device-5) |
 | Raw data | SOH, block number, complement, 128 bytes and CRC16: 133 bytes total | CRC16 covers only the 128-byte payload; send the high byte of the trailer first |
 | Final block | Fill positions beyond the available 128 bytes with 1A | Commit only the useful bytes declared by START |
 | Termination | EOT and final ACK | Boot completes only after full BIN CRC32 / Metadata / IRQ validation passes |

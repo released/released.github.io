@@ -82,10 +82,14 @@
     {
       "html": "flash-library-rh850.html",
       "source": "flash-library-rh850.md"
+    },
+    {
+      "html": "serial-protocol.html",
+      "source": "serial-protocol.md"
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "ea7a62654225a3f0f4e64ccbc974e17301bb82019bf8029d0482e18f1322c6f2"
+    "guide-languages.js": "17c9b22624a032e4118cc25f226f801cb2ac570682b6f1da352f2c9a8ea8a59a"
   },
   "dependencies": [
     {
@@ -110,7 +114,7 @@
     {
       "source": "app-development.md",
       "english": "app-development.en.md",
-      "source_sha256": "46312ec664eead9d548bca7865e687d9559dfde3558c5e5428f95af7c433f6ca"
+      "source_sha256": "1acc627cb4e87f38b0c224971851dc17f0e58e0fbf949d16ea9391687952be9a"
     },
     {
       "source": "architecture.md",
@@ -180,7 +184,7 @@
     {
       "source": "protocols.md",
       "english": "protocols.en.md",
-      "source_sha256": "65afa8672fc19be41dc4f1c2ee9f2289ad4ee0bc75bd5db67fd868cdc16abfa7"
+      "source_sha256": "dfc86d3f655cbc89f9acca2bf9cd9ece2ddc5ad30e91d86348c4e1af68b0e25b"
     },
     {
       "source": "reference.md",
@@ -190,7 +194,12 @@
     {
       "source": "serial-device.md",
       "english": "serial-device.en.md",
-      "source_sha256": "fc521ce7ae8409695f3599a842001c39a0db3e99581e96f048174a88884ddc27"
+      "source_sha256": "193a57151fcd053fb9b5f9837f7d98f389d9b50ce4b7e4aa68698ca2bfdddca4"
+    },
+    {
+      "source": "serial-protocol.md",
+      "english": "serial-protocol.en.md",
+      "source_sha256": "ba09995ddca20ad72e2b85121468e3593a01d05e1a323768c487cf0499047cfb"
     },
     {
       "source": "tool-guides.md",
