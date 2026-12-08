@@ -72,12 +72,16 @@
   function selectedProfile() {
     return catalogue.profiles.find(function (profile) { return profile.model === controls.model.value && profile.bus === controls.bus.value; });
   }
+  function modelTask(task) {
+    return task === "flash" || task === "partition";
+  }
   function destination(path, profile, task) {
     var url = new URL(path, location.href);
     url.searchParams.set("lang", english ? "en" : "zh-Hant");
     if (profile) {
       url.searchParams.set("mcu", profile.model);
-      url.searchParams.set("bus", profile.bus);
+      if (modelTask(task) && !controls.bus.value) { url.searchParams.delete("bus"); }
+      else { url.searchParams.set("bus", profile.bus); }
       if (task) { url.searchParams.set("task", task); }
     }
     return url.pathname + url.search + url.hash;
@@ -99,7 +103,7 @@
       tasks.forEach(function (task) {
         var search = normal(profile.label + " " + profile.part + " " + profile.busLabel + " " + taskName(task) + " " + aliases[task] + (task === "flash" ? " " + profile.flashLibrary : ""));
         if (query.every(function (word) { return search.indexOf(word) >= 0; })) {
-          rows.push({name: profile.label + " · " + profile.busLabel + " · " + taskName(task), url: profile.routes[task], task: task, profile: profile});
+          rows.push({name: profile.label + " · " + (modelTask(task) ? "" : profile.busLabel + " · ") + taskName(task), url: profile.routes[task], task: task, profile: profile});
         }
       });
     });
