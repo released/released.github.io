@@ -85,7 +85,7 @@ COM／Host 識別、畫面、接線、更新政策與錯誤資訊。
 | F13 device EVB | X1 4MHz、CAN16MHz<br>TJA1050T VCC 5V、S LOW |
 | F24 device Target Board | X1 4MHz、CAN40MHz<br>接線依該板原理圖 |
 | I2C | IICA0 P62／P63<br>範例100kHz、7-bit0x20，速度與位址依工程及host能力選擇<br>pull-up電壓依slave規格 |
-| UART／Xmodem | Bridge UART1 P74 TX／P75 RX，Device baud與Host Baud分開<br>[接線與設定](serial-isp.html#serial-update-requirements) |
+| UART／Xmodem | Bridge UART1 P74 TX／P75 RX，Device baud與Host Baud分開<br>[接線與設定](serial-app-update.html#serial-update-requirements) |
 
 - 終端電阻以斷電狀態量測。
 - CAN analyzer 設定與 bus bitrate 一致。
@@ -156,7 +156,7 @@ Metadata 位址與欄位格式見 [Device 映像對照](https://released.github.
 | Host ↔ I2C device | Slave address、Boot／App timing、metadata 與 Tool I2C 設定 | 範例7-bit0x20／100kHz<br>address不左移，速度依 host 宣告能力選擇 |
 | PC ↔ host Boot 的自身 App 更新 | Host Boot 描述器 | Misc／UART115200 |
 
-Device 串列配置的必要一致項目見 [通訊設定與更新必要條件](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#serial-update-requirements)。
+Device 串列配置的必要一致項目見 [通訊設定與更新必要條件](serial-app-update.html#serial-update-requirements)。
 
 - Host Link 換速完成後會重新確認 host 身分。
 - 尚未確認時，host 在2秒內回到115200。
@@ -197,6 +197,56 @@ flowchart TD
 CRC提供完整性檢查。映像驗證與實板功能測試分別記錄。
 Device UART metadata 的 `device_uart_baud` 由 Boot／App 編譯設定決定，獨立於 Host Baud。
 <!-- COMMON_IMAGE_POLICY_END -->
+
+
+<!-- REPORT_PREFLIGHT_BEGIN -->
+<a id="更新前檢查摘要"></a>
+
+<a id="tool-preflight"></a>
+
+### 更新前檢查摘要
+
+在共用映像區按下 `Preflight`，可於未連線或未載入 BIN 時先查看缺少的條件。
+摘要使用目前 UI／session 快照，不傳送 command，也不執行擦寫。
+
+| 範圍 | 摘要內容 |
+| --- | --- |
+| 共用 | 已驗證的 live Host、載入 BIN／CRC、目的地與介面 |
+| CAN device | CAN Upgrade workflow、live Device／Boot、Host burst 能力、選定模式／速度、App start、版本政策及 Metadata 差異 |
+| Misc Host App | live Boot、Flash ready、固定更新 UART 速度、HOST BIN、board／分區／IRQ／minimum Boot 契約 |
+| I2C reference | 選定的 port／speed／address 是否已探索，以及該 adapter 的唯讀操作範圍 |
+
+- 標題顯示未滿足的條件數。
+- `MATCH` 與 `MISMATCH` 分別搭配綠色、紅色，版本等資訊差異以 `CHANGE`／黃色表示。
+- `Compare Metadata` 保留完整映像／live 欄位對照。
+- 摘要不保存操作許可。
+- 開始更新時，UI、worker 與 Device 仍執行各自的即時檢查。
+<!-- REPORT_PREFLIGHT_END -->
+
+
+<!-- REPORT_COM_HINTS_BEGIN -->
+<a id="com-拔插與裝置提示"></a>
+
+<a id="tool-com-hints"></a>
+
+### COM 拔插與裝置提示
+
+- COM 清單保留 Windows 友善名稱，通訊仍只使用標準 COM 名稱。
+- 成功 Probe 後，Tool 可在本機 INI 記錄該 port 與可取得的 Windows PnP instance hint。
+- 這是 USB adapter 的選擇提示，不是 MCU Host 身分認證，也不推定所有 adapter 都具有唯一序號。
+
+
+- Windows 通知裝置清單變更後，Tool 會延後至 worker 閒置且 COM 已關閉時更新清單。
+- 原 port 消失、被不同 Windows 裝置使用，或相同 hint 出現在其他 COM 時，log／狀態區提供提示。
+- 原選擇消失時不自動改選另一個 port。
+- 使用者明確選擇後，再執行 `Open + Probe Host`。
+- 重複 hint 或無法取得 hint 時，以明確選擇與實際 Probe 結果為準。
+
+
+- 拔插通知不開啟其他 COM、不關閉 worker 持有的連線、不自動重連或重寫。
+- PnP hint 僅保存於本機設定，不輸出到更新報告。
+- 分享設定、截圖與 log 前可檢查個人資訊。
+<!-- REPORT_COM_HINTS_END -->
 
 ---
 

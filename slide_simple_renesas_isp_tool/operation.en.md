@@ -85,7 +85,7 @@ COM / Host identification, UI, wiring, update policy and error information.
 | F13 device EVB | X1 4MHz、CAN16MHz<br>TJA1050T VCC 5V、S LOW |
 | F24 device Target Board | X1 4MHz, CAN40MHz<br>Follow that board's schematic for wiring |
 | I2C | IICA0 P62 / P63<br>Example 100kHz, 7-bit0x20; select speed and address according to project / host capabilities<br>pull-up voltage follows slave specifications |
-| UART／Xmodem | Bridge UART1 P74 TX / P75 RX; Device baud is separate from Host Baud<br>[Wiring and settings](serial-isp.html#serial-update-requirements) |
+| UART／Xmodem | Bridge UART1 P74 TX / P75 RX; Device baud is separate from Host Baud<br>[Wiring and settings](serial-app-update.html#serial-update-requirements) |
 
 - Measure termination resistance with power off.
 - Match CAN analyzer settings to bus bitrate.
@@ -156,7 +156,7 @@ For Metadata addresses and field formats, see [Device image reference](https://r
 | Host ↔ I2C device | Slave address, Boot / App timing, metadata and Tool I2C settings | Example 7-bit0x20 / 100kHz<br>Do not shift address; select speed from host-advertised capabilities |
 | PC ↔ host Boot self App update | Host Boot descriptor | Misc／UART115200 |
 
-For required Device serial consistency, see [Communication settings and update requirements](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#serial-update-requirements).
+For required Device serial consistency, see [Communication settings and update requirements](serial-app-update.html#serial-update-requirements).
 
 - After Host Link rate switching, host identity is reconfirmed.
 - Until confirmed, the host returns to 115200 within 2 seconds.
@@ -197,6 +197,56 @@ flowchart TD
 CRC provides integrity checks. Image validation and board functional tests are recorded separately.
 Device UART metadata `device_uart_baud` comes from Boot / App compile-time settings, independent of Host Baud.
 <!-- COMMON_IMAGE_POLICY_END -->
+
+
+<!-- REPORT_PREFLIGHT_BEGIN -->
+<a id="更新前檢查摘要"></a>
+
+<a id="tool-preflight"></a>
+
+### Pre-update summary
+
+Press `Preflight` in the shared image area to inspect missing conditions even without connection or BIN.
+The summary uses current UI / session snapshots, sends no command and performs no erase / write.
+
+| Scope | Summary content |
+| --- | --- |
+| Shared | Verified live Host, loaded BIN / CRC, destination and interface |
+| CAN device | CAN Upgrade workflow, live Device / Boot, Host burst capability, selected mode / rate, App start, version policy and Metadata differences |
+| Misc Host App | live Boot, Flash ready, fixed update UART rate, HOST BIN and board / partition / IRQ / minimum Boot contracts |
+| I2C reference | Whether selected port / speed / address has been discovered and that adapter's read-only scope |
+
+- The title shows unmet condition count.
+- `MATCH` and `MISMATCH` use green / red; informational differences such as version use yellow `CHANGE`.
+- `Compare Metadata` retains the full image / live field comparison.
+- The summary does not save operation permission.
+- At update start, UI, worker and Device still perform their live checks independently.
+<!-- REPORT_PREFLIGHT_END -->
+
+
+<!-- REPORT_COM_HINTS_BEGIN -->
+<a id="com-拔插與裝置提示"></a>
+
+<a id="tool-com-hints"></a>
+
+### COM hotplug and device hints
+
+- COM lists retain Windows friendly names, while communication uses canonical COM names only.
+- After successful Probe, Tool may save that port and an available Windows PnP instance hint in local INI.
+- This is a USB adapter selection hint, not MCU Host authentication, and does not assume every adapter has a unique serial number.
+
+
+- After Windows device-list change notifications, Tool defers refresh until worker is idle and COM closed.
+- If the old port disappears, belongs to a different Windows device or the same hint appears on another COM, log / status provide guidance.
+- If the original selection disappears, no other port is selected automatically.
+- Select explicitly, then run `Open + Probe Host`.
+- For a duplicate hint or unavailable hint, explicit selection and actual Probe results decide.
+
+
+- Hotplug notifications do not open other COM, close worker-owned connections, automatically reconnect or rewrite.
+- PnP hint stays in local settings and is excluded from update reports.
+- Review personal information before sharing settings, screenshots and log.
+<!-- REPORT_COM_HINTS_END -->
 
 ---
 

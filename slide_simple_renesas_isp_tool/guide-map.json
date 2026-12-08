@@ -74,6 +74,36 @@
       "description": "查看報告、診斷計數、未確認結果及復原條件。",
       "parent": "status-and-reports",
       "taskOrder": 3
+    },
+    "serial-wiring": {
+      "title": "串列接線、工程與安裝產物",
+      "description": "依 MCU 查閱接線、獨立 Log、IDE 與安裝映像。",
+      "parent": "serial-isp",
+      "taskOrder": 1
+    },
+    "serial-app-update": {
+      "title": "串列 App 更新流程",
+      "description": "完成探索、Enter Boot、App 更新與結果確認。",
+      "parent": "serial-isp",
+      "taskOrder": 2
+    },
+    "serial-transfer": {
+      "title": "串列 Custom Transfer 通訊測試",
+      "description": "驗證獨立 Transfer 的收送與 CRC，不擦寫 Flash。",
+      "parent": "serial-isp",
+      "taskOrder": 3
+    },
+    "serial-diagnostics": {
+      "title": "串列 Log 與診斷計數",
+      "description": "查閱獨立 Log、RX／TX、queue 與 Device 診斷。",
+      "parent": "serial-isp",
+      "taskOrder": 4
+    },
+    "i2c-reference": {
+      "title": "G16 I2C Reference 唯讀探索",
+      "description": "讀取 reference sample 資訊與核對唯讀操作範圍。",
+      "parent": "serial-isp",
+      "taskOrder": 5
     }
   },
   "aliases": {
@@ -214,7 +244,7 @@
       "anchor": "update-html-report"
     },
     "tool-preflight": {
-      "page": "reports-and-recovery.html",
+      "page": "operation.html",
       "anchor": "tool-preflight"
     },
     "tool-error-guidance": {
@@ -222,7 +252,7 @@
       "anchor": "tool-error-guidance"
     },
     "tool-com-hints": {
-      "page": "reports-and-recovery.html",
+      "page": "operation.html",
       "anchor": "tool-com-hints"
     },
     "can-fd-update": {
@@ -254,7 +284,7 @@
       "anchor": "serial-device-operation"
     },
     "serial-update-requirements": {
-      "page": "serial-isp.html",
+      "page": "serial-app-update.html",
       "anchor": "serial-update-requirements"
     },
     "serial-device-engineering": {
@@ -314,8 +344,9 @@
       "anchor": "host-計數器與停留原因"
     },
     "mcu-can-device-健康回覆與唯讀驗證": {
-      "page": "reports-and-recovery.html",
-      "anchor": "mcu-can-device-健康回覆與唯讀驗證"
+      "page": "reference.html",
+      "anchor": "mcu-can-device-健康回覆與唯讀驗證",
+      "guide": "slide_boot_loader_for_RL78"
     },
     "app-a／b-工程驗證": {
       "page": "device-guides.html",
@@ -403,7 +434,7 @@
       "anchor": "m-開原始碼時的閱讀順序"
     },
     "4-i2c-master": {
-      "page": "serial-isp.html",
+      "page": "i2c-reference.html",
       "anchor": "4-i2c-master"
     },
     "uart／xmodem／i2c-device-操作": {
@@ -415,23 +446,23 @@
       "anchor": "選擇介面與-workflow"
     },
     "接線與速度": {
-      "page": "serial-isp.html",
+      "page": "serial-wiring.html",
       "anchor": "serial-wiring"
     },
     "工程與產物-2": {
-      "page": "serial-isp.html",
+      "page": "serial-wiring.html",
       "anchor": "工程與產物"
     },
     "app-更新操作": {
-      "page": "serial-isp.html",
+      "page": "serial-app-update.html",
       "anchor": "serial-app-update"
     },
     "custom-transfer-與-xmodem": {
-      "page": "serial-isp.html",
+      "page": "serial-transfer.html",
       "anchor": "custom-transfer-與-xmodem"
     },
     "判讀、取消與報告": {
-      "page": "serial-isp.html",
+      "page": "serial-app-update.html",
       "anchor": "判讀、取消與報告"
     },
     "can_transfer-範例分類": {
@@ -451,7 +482,7 @@
       "anchor": "幀格式與能力"
     },
     "工程與產物": {
-      "page": "custom-transfer.html",
+      "page": "serial-wiring.html",
       "anchor": "工程與產物"
     },
     "host-初次安裝": {
@@ -467,7 +498,7 @@
       "anchor": "device-firmware-與工程說明"
     },
     "serial-device-diagnostics": {
-      "page": "serial-isp.html",
+      "page": "serial-diagnostics.html",
       "anchor": "serial-device-diagnostics"
     },
     "rh850-can-device": {
@@ -483,7 +514,7 @@
       "anchor": "tool-image-loading"
     },
     "serial-uart0-console": {
-      "page": "serial-isp.html",
+      "page": "serial-diagnostics.html",
       "anchor": "serial-uart0-console"
     },
     "uart0-local-reset": {
@@ -567,11 +598,11 @@
       "anchor": "f13-i2c-update-measurements"
     },
     "serial-wiring": {
-      "page": "serial-isp.html",
+      "page": "serial-wiring.html",
       "anchor": "serial-wiring"
     },
     "serial-app-update": {
-      "page": "serial-isp.html",
+      "page": "serial-app-update.html",
       "anchor": "serial-app-update"
     },
     "f13-i2c-update-measurements": {
@@ -580,7 +611,7 @@
       "anchor": "f13-i2c-update-measurements"
     },
     "serial-rl78-wiring": {
-      "page": "serial-isp.html",
+      "page": "serial-wiring.html",
       "anchor": "serial-rl78-wiring"
     },
     "reader-tasks": {
@@ -692,7 +723,7 @@
       "anchor": "更新完成後開啟-firmware-update-report"
     },
     "更新前檢查摘要": {
-      "page": "reports-and-recovery.html",
+      "page": "operation.html",
       "anchor": "更新前檢查摘要"
     },
     "錯誤資訊與檢查指引": {
@@ -700,7 +731,7 @@
       "anchor": "錯誤資訊與檢查指引"
     },
     "com-拔插與裝置提示": {
-      "page": "reports-and-recovery.html",
+      "page": "operation.html",
       "anchor": "com-拔插與裝置提示"
     },
     "實板驗證範圍": {
@@ -710,6 +741,51 @@
     "status-and-report-tasks": {
       "page": "status-and-reports.html",
       "anchor": "status-and-report-tasks"
+    },
+    "串列介面共用操作": {
+      "page": "serial-isp.html",
+      "anchor": "串列介面共用操作"
+    },
+    "rl78-device-腳位": {
+      "page": "serial-wiring.html",
+      "anchor": "rl78-device-腳位"
+    },
+    "通訊設定與更新必要條件": {
+      "page": "serial-app-update.html",
+      "anchor": "通訊設定與更新必要條件"
+    },
+    "device-串列診斷": {
+      "page": "serial-diagnostics.html",
+      "anchor": "device-串列診斷"
+    },
+    "uart0-本機操作與封包文字": {
+      "page": "serial-diagnostics.html",
+      "anchor": "uart0-本機操作與封包文字"
+    },
+    "i2cg16-reference-探索": {
+      "page": "i2c-reference.html",
+      "anchor": "i2cg16-reference-探索"
+    },
+    "serial-recovery-guidance": {
+      "page": "serial-app-update.html",
+      "anchor": "serial-recovery-guidance"
+    },
+    "serial-transfer-test": {
+      "page": "serial-transfer.html",
+      "anchor": "serial-transfer-test"
+    },
+    "host-boot-stay-reasons": {
+      "page": "host-firmware.html",
+      "anchor": "host-boot-stay-reasons"
+    },
+    "host-boot-停留原因": {
+      "page": "host-firmware.html",
+      "anchor": "host-boot-停留原因"
+    },
+    "can-health-reference": {
+      "page": "reference.html",
+      "anchor": "can-health-reference",
+      "guide": "slide_boot_loader_for_RL78"
     }
   }
 }

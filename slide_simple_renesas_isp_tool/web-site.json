@@ -70,10 +70,30 @@
     {
       "html": "reports-and-recovery.html",
       "source": "reports-and-recovery.md"
+    },
+    {
+      "html": "serial-wiring.html",
+      "source": "serial-wiring.md"
+    },
+    {
+      "html": "serial-app-update.html",
+      "source": "serial-app-update.md"
+    },
+    {
+      "html": "serial-transfer.html",
+      "source": "serial-transfer.md"
+    },
+    {
+      "html": "serial-diagnostics.html",
+      "source": "serial-diagnostics.md"
+    },
+    {
+      "html": "i2c-reference.html",
+      "source": "i2c-reference.md"
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "5f91c629b174322d23001d6f67a119928d2bacb3422b5e05c8f91b99f579d9ea"
+    "guide-languages.js": "7b6fb4f196ea64725a17156037715789fa083386745a347981e3a81c6c4ca23d"
   },
   "dependencies": [
     {
@@ -98,7 +118,7 @@
     {
       "source": "can-fd.md",
       "english": "can-fd.en.md",
-      "source_sha256": "6c31905084249559feb72481f6948ed8c80c4ca7289c06cce7cbd5fb329026c2"
+      "source_sha256": "cab764a0ddab76db7749595ebe1b83b177f3bd981e6f5890f9a04165f24770d4"
     },
     {
       "source": "can-protocol.md",
@@ -108,7 +128,7 @@
     {
       "source": "can-update.md",
       "english": "can-update.en.md",
-      "source_sha256": "6be02056cb966b53c48ba3982d8e57a05ca0e7c34089fbc87f843c14bb0e4489"
+      "source_sha256": "82edb4d8830cd6ee12b07077dff5336bee91b297cfec418e126a1c35e1ced847"
     },
     {
       "source": "custom-transfer.md",
@@ -128,37 +148,62 @@
     {
       "source": "field-reference.md",
       "english": "field-reference.en.md",
-      "source_sha256": "b26c3d205db71277b3f6ab596b98530780c0f601129cca46dfc9e68de5775eae"
+      "source_sha256": "d2d4d40d26d82601db99af5a350b3153bc328769d6123e12841d5de526afae08"
     },
     {
       "source": "host-firmware.md",
       "english": "host-firmware.en.md",
-      "source_sha256": "b7dd79d07a4bde1cdd9558202a0b190f7df4ccf5d1b077e9ce77439fd4ae8cf3"
+      "source_sha256": "bb393d906aa5ebf1c6ef9c0cafb14e89347133445365e192c8f4d0d0d03eaa8d"
+    },
+    {
+      "source": "i2c-reference.md",
+      "english": "i2c-reference.en.md",
+      "source_sha256": "329fe612d176041009d07b4f8989ce51f9ff7abfe23abc933b6ad24fc4248f47"
     },
     {
       "source": "i2c.md",
       "english": "i2c.en.md",
-      "source_sha256": "ee2fb5a044956177817694fa96882677a7d33c21a9ee62309ae377bff98790a9"
+      "source_sha256": "f1b6632b45b8a732e51b2c1fdb114144bcc3fd9d317548302ee39a0a55b52ee2"
     },
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "2fe03be55a6129a3ab94efaa46f7c7557f463f94c890b8a572e7542c08ad0200"
+      "source_sha256": "a5ea85f06aeca6dcbbe41c08bf5065dbfa7b41abaf1a2e6afed2ca98253a0cc9"
     },
     {
       "source": "operation.md",
       "english": "operation.en.md",
-      "source_sha256": "6f6efd360c053244ffcc032522fdf3ace72a0d4cfc62d53b9532a5a0e6c4f581"
+      "source_sha256": "c41b2d7e0a0614a15c11d1ffce9876709dabdb01ce883e2b0c6ea883221d2a58"
     },
     {
       "source": "reports-and-recovery.md",
       "english": "reports-and-recovery.en.md",
-      "source_sha256": "ae531162f864f42d79e9b07b8e28cae652849e2c9b1c6f43960f6f47d02685e7"
+      "source_sha256": "ca2b902cf9ba90aca9503e5eda64a405469b1b74a0b8fd345c2086c49b023e07"
+    },
+    {
+      "source": "serial-app-update.md",
+      "english": "serial-app-update.en.md",
+      "source_sha256": "3c758490a90a401e87016c7236b2a659ffecc26e8b13ab8948bd3edba60f567a"
+    },
+    {
+      "source": "serial-diagnostics.md",
+      "english": "serial-diagnostics.en.md",
+      "source_sha256": "06d8fc25dde16987a69822b399fdae958485d286684486ce9706fddec2d8ae3c"
     },
     {
       "source": "serial-isp.md",
       "english": "serial-isp.en.md",
-      "source_sha256": "be366d552d43a23b096a2bc20f8eb7e8383211bf88b131941b306964b05e7dda"
+      "source_sha256": "5b9c3dcf97c7e4306462a94b693c499ff0dc44742017d212273ee1b081a82e74"
+    },
+    {
+      "source": "serial-transfer.md",
+      "english": "serial-transfer.en.md",
+      "source_sha256": "945f1e73cf749b58b9953fe512a0b4884659d6270a095f7e012c7166aba595c9"
+    },
+    {
+      "source": "serial-wiring.md",
+      "english": "serial-wiring.en.md",
+      "source_sha256": "0b1e66e2eb8f46b4e4d40f26c9af1a05772c063f013898fedb9af683cd344e9e"
     },
     {
       "source": "status-and-reports.md",
@@ -168,17 +213,17 @@
     {
       "source": "uart.md",
       "english": "uart.en.md",
-      "source_sha256": "a1c0c76d3dbdd4579f745203d5968933b5ea6d79ff3dd4ab00d1b28966aae32d"
+      "source_sha256": "97a1258b5a219611e2521b93920df3d6035708533455efd525b35607a2fee688"
     },
     {
       "source": "update-results.md",
       "english": "update-results.en.md",
-      "source_sha256": "ae6e2518a90d6eb603283f037cab1f66ff0b9f7289c34adb07d65589b547d10f"
+      "source_sha256": "35f957c736ddfb9251b56d6c99b2a08d544e6d63b4e24b9d9e10ce47f1164b57"
     },
     {
       "source": "xmodem.md",
       "english": "xmodem.en.md",
-      "source_sha256": "111eab94ba9a4085988444721bfaee884674a4e0d952a99d8f43cd92055dab1e"
+      "source_sha256": "42f4c8460ab839f62309a6d204b5d696c4a88f34dbb0d83d0ca4776fb4acca46"
     }
   ]
 }

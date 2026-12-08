@@ -21,7 +21,7 @@ I2C port, 7-bit address, clock, App updates and Custom Transfer.
 **Find by symptom:**
 
 - [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>
@@ -32,7 +32,7 @@ I2C port, 7-bit address, clock, App updates and Custom Transfer.
 
 1. Follow the MCU/EVM wiring entries below for SCL/SDA, common ground and compatible pull-ups, then complete [Open + Probe Host](operation.html#tool-operation).
 2. Select the **I2C** tab, connected **Bridge port**, **I2C speed** and unshifted **Slave (7-bit)** address<br>Values must match installed Boot / App and BIN. Example defaults are 100 kHz / `0x20`, rather than fixed limits.
-3. For App updates, select **I2C ISP** and follow the [Shared update flow](serial-isp.html#serial-app-update)<br>For standalone Transfer, select **Custom Transfer → Discover Test Target → Transfer Test**, without loading BIN or erasing / writing Flash.
+3. For App updates, select **I2C ISP** and follow the [Shared update flow](serial-app-update.html#serial-app-update)<br>For standalone Transfer, select **Custom Transfer → Discover Test Target → Transfer Test**, without loading BIN or erasing / writing Flash.
 
 | Reference topic | Direct entry |
 | --- | --- |
@@ -40,11 +40,11 @@ I2C port, 7-bit address, clock, App updates and Custom Transfer.
 | MCU/EVM data and independent Log wiring | [RL78](../slide_boot_loader_for_RL78/examples.html#example-wiring)／[RH850](../slide_boot_loader_for_RH850/examples.html#example-wiring)／[RA6](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) |
 | How App returns to Boot and retained programs | [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot) |
 | Step-by-step App integration | [RL78](../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough)／[RH850](../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough)／[RA6](../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough) |
-| Address / rate and image requirements | [Communication settings and update requirements](serial-isp.html#serial-update-requirements) |
+| Address / rate and image requirements | [Communication settings and update requirements](serial-app-update.html#serial-update-requirements) |
 | NACK, timeout or unconfirmed App | [Errors and unknown results](reports-and-recovery.html#tool-error-guidance) |
 
 - G16 Reference is a separate read-only workflow without ISP erase / write / jump.
-- See [Reference discovery](serial-isp.html#4-i2c-master).
+- See [Reference discovery](i2c-reference.html#4-i2c-master).
 
 
 ---

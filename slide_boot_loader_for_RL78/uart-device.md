@@ -21,7 +21,7 @@
 **依現象查找：**
 
 - [連線／交易錯誤](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [更新後 Warning](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>
@@ -101,7 +101,7 @@
 | `ISP_BOOT_IDLE_TIMEOUT_MS` | 有效 App 進入 Boot 後、更新尚未開始時的閒置返回期限，範例 30000 ms | 已開始的更新不套用此閒置返回 |
 
 變更 baud 時重建配對 Boot／App，並安裝更新後的 Boot。
-可選速率與必要條件集中於 [通訊設定與更新必要條件](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#serial-update-requirements)。
+可選速率與必要條件集中於 [通訊設定與更新必要條件](/slide_simple_renesas_isp_tool/serial-app-update.html#serial-update-requirements)。
 Metadata 欄位位置見 [Metadata offset 與協定配置](serial-device.html#guide-serial-device-3)。
 
 <a id="guide-uart-device-3"></a>
@@ -259,7 +259,7 @@ Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
 - 快照只短暫保留並還原對應IRQ遮罩，不清空接收queue或重設周邊。
 - `CLEAR_STATS`只清除協定計數，不清除此硬體診斷快照的累積量。
 - Tool保留支援／未提供／讀取失敗的區別。
-- 畫面與報告的用途見[Device串列診斷](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#serial-device-diagnostics)。
+- 畫面與報告的用途見[Device串列診斷](/slide_simple_renesas_isp_tool/serial-diagnostics.html#serial-device-diagnostics)。
 <!-- UART_DEVICE_END -->
 
 <!-- MODEL_DETAILS_BEGIN -->

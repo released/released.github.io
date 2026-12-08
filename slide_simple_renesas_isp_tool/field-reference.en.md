@@ -9,6 +9,7 @@ Look up BIN, live identity, status colors and image fields.
 <!-- TASK_BODY_BEGIN -->
 <a id="tool-ui-fields"></a>
 
+<!-- GUIDE_TASK_FIELDS -->
 ### Tool field and status interpretation
 
 - UI information comprises offline BIN, connected device and current-operation settings.
@@ -277,7 +278,7 @@ Example CAN device BIN: `8192` bytes, image start `0x00002000`, final byte at `0
 | --- | --- | --- |
 | `VALID` + `MISMATCH` | CAN metadata passes, file checksum differs | Obtain or package BIN again<br>No update |
 | `MATCH` + `INVALID (see log)` | checksum matches, image contract fails | File type, metadata layout and log reason<br>CRC does not replace format checks |
-| `VALID` + `MATCH`, update still disabled | Offline file checks pass, but live requirements or compatibility differences may remain | [Preflight](reports-and-recovery.html#tool-preflight), [Metadata differences](update-results.html#tool-metadata-comparison) and prerequisite text |
+| `VALID` + `MATCH`, update still disabled | Offline file checks pass, but live requirements or compatibility differences may remain | [Preflight](/slide_simple_renesas_isp_tool/operation.html#tool-preflight), [Metadata differences](update-results.html#tool-metadata-comparison) and prerequisite text |
 | `BIN does not support the selected CAN mode.` | BIN allowed mode differs from Tool selection<br>For example, CAN FD BIN with Classical CAN | Follow `Match Interface / Rate`, check BIN `Interface / Rate` and load a BIN matching Device Boot and CAN Mode<br>No Discover guidance follows in this state |
 | `Selected CAN bitrate is not supported by the image.` | BIN allowed nominal / data bitrate differs from options | Check BIN `Interface / Rate`, Device Boot settings and selected rate<br>Tool settings do not change Device Boot rate |
 | `App Start Override does not match image metadata (...)` | Manual start differs from BIN<br>Actual addresses appear in parentheses | Return to `Auto` or use a project-matching value<br>Do not relocate BIN through this field |

@@ -287,6 +287,26 @@ SC 設定為 `firmware/f24_board/f24_board.scfg`。
 Host Boot 的硬體設定調整時，另以 `-Kind boot` 整理及建置。
 <!-- F24_APP_IRQ_END -->
 
+
+<!-- REPORT_HOST_REASONS_BEGIN -->
+<a id="host-boot-停留原因"></a>
+
+<a id="host-boot-stay-reasons"></a>
+
+#### Host Boot 停留原因
+
+| Host Boot 停留原因 | 判定 |
+| --- | --- |
+| No valid App | 尚無有效映像標記 |
+| Metadata invalid | metadata 結構／保留區不符 |
+| Contract mismatch | MCU／board／分區／更新契約不符 |
+| CRC mismatch | 已安裝映像完整 CRC 不符 |
+| SW1 recovery | recovery 按鍵要求停留 |
+| Flash failure | Flash 初始化／擦寫失敗 |
+| ENTER request | App 明確要求進 Boot |
+| Update complete | END 驗證完成，等待使用者 RUN |
+<!-- REPORT_HOST_REASONS_END -->
+
 ---
 
 [上一主題：Custom Transfer 通訊驗證](custom-transfer.html) · [指南入口](index.html) · [下一主題：MCU device 工程入口](device-guides.html)

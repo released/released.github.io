@@ -21,7 +21,7 @@ XMODEM-CRC128 updates and no-Flash streaming tests.
 **Find by symptom:**
 
 - [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>
@@ -31,7 +31,7 @@ XMODEM-CRC128 updates and no-Flash streaming tests.
 
 
 1. Follow the MCU/EVM wiring entries below for the data UART, then run [Open + Probe Host](operation.html#tool-operation). Xmodem uses the same **UART / Xmodem** tab without opening another COM.
-2. Set **Bridge port** and **Device baud**<br>For App updates, select **XMODEM-CRC** Workflow and paired Xmodem App BIN, then follow [Shared update flow](serial-isp.html#serial-app-update).
+2. Set **Bridge port** and **Device baud**<br>For App updates, select **XMODEM-CRC** Workflow and paired Xmodem App BIN, then follow [Shared update flow](serial-app-update.html#serial-app-update).
 3. For standalone Xmodem Transfer, select **Xmodem Transfer → Discover Test Target → Transfer Test**. Tool runs PING / ECHO / counters and CRC128 streaming into a diagnostic RAM sink, without Flash erase / write.
 
 | Reference topic | Direct entry |

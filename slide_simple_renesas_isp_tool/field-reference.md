@@ -9,6 +9,7 @@
 <!-- TASK_BODY_BEGIN -->
 <a id="tool-ui-fields"></a>
 
+<!-- GUIDE_TASK_FIELDS -->
 ### Tool 欄位與狀態判讀
 
 - 畫面上的資訊分為離線 BIN、目前連線裝置與本次操作設定。
@@ -276,7 +277,7 @@ CRC 範例 `0x12345678` 僅示意兩欄相等，不是這份示例的實測 chec
 | --- | --- | --- |
 | `VALID` + `MISMATCH` | CAN metadata 通過，但檔案 checksum 不符 | 重新取得或封裝 BIN<br>不進行更新 |
 | `MATCH` + `INVALID (see log)` | checksum 相符，但映像契約未通過 | 檔案種類、metadata 配置與 log 原因<br>CRC 不能取代格式檢查 |
-| `VALID` + `MATCH`，更新仍停用 | 檔案通過離線檢查，仍可能缺少 live 條件或有相容性差異 | [Preflight](reports-and-recovery.html#tool-preflight)、[Metadata 差異表](update-results.html#tool-metadata-comparison)與 prerequisite 文字 |
+| `VALID` + `MATCH`，更新仍停用 | 檔案通過離線檢查，仍可能缺少 live 條件或有相容性差異 | [Preflight](/slide_simple_renesas_isp_tool/operation.html#tool-preflight)、[Metadata 差異表](update-results.html#tool-metadata-comparison)與 prerequisite 文字 |
 | `BIN does not support the selected CAN mode.` | BIN 允許的模式與 Tool 選擇不符<br>例如 CAN FD BIN 搭配 Classical CAN | 依 `Match Interface / Rate` 核對 BIN 的 `Interface / Rate`，載入與 Device Boot 及 CAN Mode 一致的 BIN<br>此時不接續顯示 Discover 指引 |
 | `Selected CAN bitrate is not supported by the image.` | BIN 允許的 nominal／data bitrate 與選項不符 | 核對 BIN `Interface / Rate`、Device Boot 設定與所選速率<br>Tool 設定不會改變 Device Boot 的速率 |
 | `App Start Override does not match image metadata (...)` | 手動起點與 BIN 不同<br>括號內為實際位址 | 回到 `Auto`，或使用與工程配置相符的值<br>不以此欄搬移 BIN |

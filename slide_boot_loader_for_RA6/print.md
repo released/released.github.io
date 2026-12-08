@@ -724,7 +724,7 @@ INFO／metadata readback 回傳目前安裝映像。ENTER 的重置動作只在�
 - `src/hal/device/ra6m3_handoff.c` 擁有 cookie、重置與 App 交接。
 - 保留 RAM 為 `0x2007FFE0..0x2007FFFF`，不納入 stack／data 配置。
 - ENTER 不擦寫 App Flash。UART Log 的 z/Z／x/X 是正常重置，與 ENTER 的停留要求分開。
-- Tool 確認同一目標已進入 Boot 後才開放更新。回覆不明時的唯讀確認見[共用操作流程](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)。
+- Tool 確認同一目標已進入 Boot 後才開放更新。回覆不明時的唯讀確認見[共用操作流程](/slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)。
 
 App 也保留 PING／ECHO／counters。Xmodem App 的診斷串流使用 RAM sink，不寫入 Flash。下圖集中於 INFO 與 ENTER 交接路徑。
 

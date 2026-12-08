@@ -7,6 +7,7 @@
 查看報告、診斷計數、未確認結果及復原條件。
 
 <!-- TASK_BODY_BEGIN -->
+<!-- GUIDE_TASK_REPORTS -->
 ### 自動報告與 Host 診斷
 
 <a id="update-html-report"></a>
@@ -90,26 +91,6 @@
 - 整體 `FAIL/CANCELED` 與已確認的寫入階段並存，報告保留兩者。
 
 
-<a id="tool-preflight"></a>
-
-### 更新前檢查摘要
-
-在共用映像區按下 `Preflight`，可於未連線或未載入 BIN 時先查看缺少的條件。
-摘要使用目前 UI／session 快照，不傳送 command，也不執行擦寫。
-
-| 範圍 | 摘要內容 |
-| --- | --- |
-| 共用 | 已驗證的 live Host、載入 BIN／CRC、目的地與介面 |
-| CAN device | CAN Upgrade workflow、live Device／Boot、Host burst 能力、選定模式／速度、App start、版本政策及 Metadata 差異 |
-| Misc Host App | live Boot、Flash ready、固定更新 UART 速度、HOST BIN、board／分區／IRQ／minimum Boot 契約 |
-| I2C reference | 選定的 port／speed／address 是否已探索，以及該 adapter 的唯讀操作範圍 |
-
-- 標題顯示未滿足的條件數。
-- `MATCH` 與 `MISMATCH` 分別搭配綠色、紅色，版本等資訊差異以 `CHANGE`／黃色表示。
-- `Compare Metadata` 保留完整映像／live 欄位對照。
-- 摘要不保存操作許可。
-- 開始更新時，UI、worker 與 Device 仍執行各自的即時檢查。
-
 
 <a id="tool-error-guidance"></a>
 
@@ -132,26 +113,6 @@
 - 未知錯誤保留原文。
 - Tool 不因檢查指引而自動重送擦寫或 RUN。
 
-
-<a id="tool-com-hints"></a>
-
-### COM 拔插與裝置提示
-
-- COM 清單保留 Windows 友善名稱，通訊仍只使用標準 COM 名稱。
-- 成功 Probe 後，Tool 可在本機 INI 記錄該 port 與可取得的 Windows PnP instance hint。
-- 這是 USB adapter 的選擇提示，不是 MCU Host 身分認證，也不推定所有 adapter 都具有唯一序號。
-
-
-- Windows 通知裝置清單變更後，Tool 會延後至 worker 閒置且 COM 已關閉時更新清單。
-- 原 port 消失、被不同 Windows 裝置使用，或相同 hint 出現在其他 COM 時，log／狀態區提供提示。
-- 原選擇消失時不自動改選另一個 port。
-- 使用者明確選擇後，再執行 `Open + Probe Host`。
-- 重複 hint 或無法取得 hint 時，以明確選擇與實際 Probe 結果為準。
-
-
-- 拔插通知不開啟其他 COM、不關閉 worker 持有的連線、不自動重連或重寫。
-- PnP hint 僅保存於本機設定，不輸出到更新報告。
-- 分享設定、截圖與 log 前可檢查個人資訊。
 
 
 ### Host 計數器與停留原因
@@ -178,52 +139,7 @@
 - 定位發生階段時可對照 detailed trace 的原始 `TRACE UART EVENT`，不只看彙整訊息的顯示時間。
 
 
-| Host Boot 停留原因 | 判定 |
-| --- | --- |
-| No valid App | 尚無有效映像標記 |
-| Metadata invalid | metadata 結構／保留區不符 |
-| Contract mismatch | MCU／board／分區／更新契約不符 |
-| CRC mismatch | 已安裝映像完整 CRC 不符 |
-| SW1 recovery | recovery 按鍵要求停留 |
-| Flash failure | Flash 初始化／擦寫失敗 |
-| ENTER request | App 明確要求進 Boot |
-| Update complete | END 驗證完成，等待使用者 RUN |
-
-### MCU CAN device 健康回覆與唯讀驗證
-
-- APP_READY 與 INFO 分開：INFO 是描述資訊。
-- APP_READY 表示必要初始化完成且本機檢查通過。
-- 目前參考 App 的本機檢查為 clock、CAN 初始化與已觀察到 timer IRQ。
-- 新增應用功能時，可將其必要檢查接入 App 的 readiness 判定。
-- 不需要因而改動固定 IRQ 轉送介面。
-
-
-| CAN frame | 格式／意義 |
-| --- | --- |
-| Health request | control request ID，DLC2：`07 1B` |
-| Diagnostics capability | INFO page `1C`，LE32 bit0 health、bit1 Boot VERIFY、bit2 細分錯誤<br>Tool 依 live bit1 啟用 VERIFY，不從 MCU 名稱／版號推測 |
-| Health response | response ID，DLC8：`07 status 1B state health0 health1 health2 health3` |
-| health byte0 | `01`＝READY，`00`＝尚未 ready |
-| health byte1 | bit0 clock、bit1 CAN、bit2 timer<br>目前全通過為 `07` |
-| health byte2 | bit0 由 Boot 交接、bit1 本次完成更新 |
-| health byte3 | MCU RESF reset flags<br>對照該 MCU 硬體手冊 |
-| VERIFY request | control request ID，DLC1：`0D` |
-| VERIFY response | response ID，DLC8：`0D status 00 00 crc0 crc1 crc2 crc3`<br>映像範圍由 live INFO 的 App start／installed size 對照 |
-
-- VERIFY 在 Boot 無 active update 時執行，只讀 Flash。
-- Tool 只有在對應 device Boot 提供此功能時啟用 Verify Installed。
-- F13 device 支援唯讀 VERIFY。
-- App 健康頁適用於 F13／F24 device 各自的參考 App。
-
-
-| Device Boot status | 意義 |
-| --- | --- |
-| `0A METADATA` | metadata 固定欄位或 reserved bytes 不符 |
-| `0B UPDATE_POLICY` | role、允許的更新介面或 minimum Boot 不符 |
-| `0C IRQ_ABI` | 固定向量轉送契約不符 |
-| `0D FLASH_LAYOUT` | App start／capacity／Flash／Boot／erase 分區不符 |
-| `0E VERSION_DOWNGRADE` | 有效已安裝 App 啟用版控，目標 App 版本較舊<br>一般 START 拒絕，尚未擦寫 |
-| `09 BAD_IMAGE` | 其餘映像／完整性前置條件不符 |
+[Host Boot 停留原因](host-firmware.html#host-boot-stay-reasons) · [CAN 健康與唯讀驗證格式](../slide_boot_loader_for_RL78/reference.html#can-health-reference)
 
 <a id="update-validation-scope"></a>
 

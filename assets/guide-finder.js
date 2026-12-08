@@ -58,12 +58,15 @@
   function validCatalogue() {
     if (!catalogue || catalogue.schema !== 1 || !/^[a-f0-9]{64}$/.test(catalogue.revision) ||
         catalogue.revision !== document.body.getAttribute("data-guide-finder-version")) { return false; }
-    if (!["models", "buses", "tasks", "profiles", "general"].every(function (key) { return Array.isArray(catalogue[key]); })) { return false; }
+    if (!["models", "buses", "tasks", "profiles", "general", "topics", "serialReaders"].every(function (key) { return Array.isArray(catalogue[key]); })) { return false; }
+    if (!catalogue.serialReaders.every(localRoute)) { return false; }
     return catalogue.profiles.length > 0 && catalogue.profiles.every(function (profile) {
       return catalogue.models.some(function (model) { return model.id === profile.model; }) &&
         Object.keys(profile.routes).every(function (key) { return localRoute(profile.routes[key]); }) &&
         Object.keys(profile.repositories).every(function (key) { return /^https:\/\/github\.com\/released\/[A-Za-z0-9_]+$/.test(profile.repositories[key]); });
-    }) && catalogue.general.every(function (item) { return localRoute(item.url); });
+    }) && catalogue.general.every(function (item) { return localRoute(item.url); }) && catalogue.topics.every(function (item) {
+      return localRoute(item.url) && catalogue.models.some(function (model) { return model.id === item.model; }) && Array.isArray(item.terms) && Array.isArray(item.buses);
+    });
   }
   function taskName(id) {
     var task = catalogue.tasks.find(function (item) { return item.id === id; });
@@ -80,7 +83,7 @@
     url.searchParams.set("lang", english ? "en" : "zh-Hant");
     if (profile) {
       url.searchParams.set("mcu", profile.model);
-      if (modelTask(task) && !controls.bus.value) { url.searchParams.delete("bus"); }
+      if ((modelTask(task) || profile.modelOnly) && !controls.bus.value) { url.searchParams.delete("bus"); }
       else { url.searchParams.set("bus", profile.bus); }
       if (task) { url.searchParams.set("task", task); }
     }
@@ -107,6 +110,18 @@
         }
       });
     });
+    if (query.length) {
+      catalogue.topics.slice().reverse().forEach(function (topic) {
+        if (selection.task && topic.task !== selection.task) { return; }
+        if (selection.bus && topic.buses.length && topic.buses.indexOf(selection.bus) < 0) { return; }
+        var profile = chosen.find(function (item) { return item.model === topic.model && (!topic.buses.length || topic.buses.indexOf(item.bus) >= 0); });
+        if (!profile) { return; }
+        var search = normal(profile.label + " " + topic.zh + " " + topic.en + " " + topic.terms.join(" "));
+        if (!query.every(function (word) { return search.indexOf(word) >= 0; })) { return; }
+        var context = Object.assign({}, profile, {modelOnly: true});
+        rows.unshift({name: profile.label + " · " + topic[english ? "en" : "zh"], url: topic.url, task: topic.task, profile: context});
+      });
+    }
     if (!selection.model && !selection.bus) {
       catalogue.general.forEach(function (item) {
         if (selection.task && item.task !== selection.task) { return; }
@@ -185,7 +200,8 @@
         anchor.setAttribute("aria-label", profile.label + " " + profile.busLabel + " " + action); return true;
       });
       if (!guidePath.test(url.pathname) || /\/data\//.test(url.pathname) || !/(?:\.html|\/)$/.test(url.pathname) || (url.origin !== location.origin && url.origin !== "https://released.github.io")) { return; }
-      var eligible = catalogue.profiles.some(function (profile) { return Object.keys(profile.routes).some(function (task) { return new URL(profile.routes[task], location.href).pathname === url.pathname; }); });
+      var serialContext = current && ["uart", "i2c", "xmodem"].indexOf(current.bus) >= 0 && catalogue.serialReaders.indexOf(url.pathname) >= 0;
+      var eligible = serialContext || catalogue.profiles.some(function (profile) { return Object.keys(profile.routes).some(function (task) { return new URL(profile.routes[task], location.href).pathname === url.pathname; }); });
       if (!eligible) { return; }
       var targetProfile = catalogue.profiles.slice().sort(function (a, b) { return b.key.length - a.key.length; }).find(function (profile) { return url.hash.indexOf(profile.key) >= 0; });
       var destinationFamily = /\/slide_boot_loader_for_(RL78|RH850|RA6)\//.exec(url.pathname);

@@ -55,7 +55,7 @@
 
 ## 接線入口
 
-[F13／F24／G16／G22 串列資料與 Log](../slide_simple_renesas_isp_tool/serial-isp.html#serial-rl78-wiring) · [CAN 板端配置](can-device.html#guide-can-device-2) · [CAN FD 配置](can-fd-device.html#guide-can-device-6)
+[F13／F24／G16／G22 串列資料與 Log](/slide_simple_renesas_isp_tool/serial-wiring.html#serial-rl78-wiring) · [CAN 板端配置](can-device.html#guide-can-device-2) · [CAN FD 配置](can-fd-device.html#guide-can-device-6)
 
 - 接線表由各平台的既有章節維護。
 - 資料介面與獨立診斷 Log 分開核對。

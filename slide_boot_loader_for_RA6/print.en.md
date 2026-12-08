@@ -724,7 +724,7 @@ INFO and metadata readback report the installed image. ENTER resets only after a
 - `src/hal/device/ra6m3_handoff.c` owns the cookie, reset and App handoff.
 - Reserved RAM is `0x2007FFE0..0x2007FFFF`, excluded from stack/data allocation.
 - ENTER does not erase or program App Flash. UART Log z/Z and x/X request a normal reset, separately from the ENTER stay request.
-- The Tool enables updates only after confirming the same target is in Boot. See the [shared operation flow](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) for read-only reconciliation of an unconfirmed reply.
+- The Tool enables updates only after confirming the same target is in Boot. See the [shared operation flow](/slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update) for read-only reconciliation of an unconfirmed reply.
 
 App also retains PING, ECHO and counters. Xmodem App diagnostic streams use a RAM sink without Flash writes. The diagram focuses on the INFO and ENTER handoff paths.
 

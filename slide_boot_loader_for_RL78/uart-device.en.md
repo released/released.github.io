@@ -21,7 +21,7 @@ Data UART, receive interrupts, framed ISP updates, packet examples and diagnosti
 **Find by symptom:**
 
 - [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>
@@ -101,7 +101,7 @@ Data UART, receive interrupts, framed ISP updates, packet examples and diagnosti
 | `ISP_BOOT_IDLE_TIMEOUT_MS` | Idle return deadline after a valid App enters Boot and before an update starts; the example uses 30000 ms | This idle return does not apply to an update already in progress |
 
 When changing baud, rebuild the paired Boot / App and install the updated Boot.
-Available rates and requirements are maintained in [Communication settings and update requirements](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#serial-update-requirements).
+Available rates and requirements are maintained in [Communication settings and update requirements](/slide_simple_renesas_isp_tool/serial-app-update.html#serial-update-requirements).
 For Metadata field locations, see [Metadata offset and protocol configuration](serial-device.html#guide-serial-device-3).
 
 <a id="guide-uart-device-3"></a>
@@ -259,7 +259,7 @@ Platform and board-validation coverage is described in [validation scope](serial
 - The snapshot briefly saves and restores the corresponding IRQ mask without draining the receive queue or resetting peripherals.
 - `CLEAR_STATS` clears protocol counters only, leaving this hardware diagnostic snapshot's cumulative counts intact.
 - The Tool distinguishes supported, unavailable and read-failed results.
-- For UI and report usage, see [Device serial diagnostics](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#serial-device-diagnostics).
+- For UI and report usage, see [Device serial diagnostics](/slide_simple_renesas_isp_tool/serial-diagnostics.html#serial-device-diagnostics).
 <!-- UART_DEVICE_END -->
 
 <!-- MODEL_DETAILS_BEGIN -->

@@ -59,7 +59,7 @@ Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。
 - 回覆失敗、逾時或放棄會取消串列待執行動作。UART0 的 z/Z 是獨立正常重置。
 - CAN／CAN FD 保留各自的控制命令與回覆路徑，見[介面流程](can-device.html#guide-can-device-4)。
 
-[Tool 操作與狀態確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [啟動與移植](porting.html)
+[Tool 操作與狀態確認](/slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update) · [啟動與移植](porting.html)
 <!-- APP_ENTER_MECHANISM_END -->
 
 <a id="platform-differences"></a>

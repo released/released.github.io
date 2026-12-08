@@ -21,7 +21,7 @@ XMODEM-CRC128 更新與無 Flash 串流測試。
 **依現象查找：**
 
 - [連線／交易錯誤](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [更新後 Warning](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>
@@ -31,7 +31,7 @@ XMODEM-CRC128 更新與無 Flash 串流測試。
 
 
 1. 依下表 MCU／EVM 接線完成資料 UART 接線，再執行 [Open + Probe Host](operation.html#tool-operation)。Xmodem 使用同一個 **UART / Xmodem** tab，不另開 COM。
-2. 設定 **Bridge port** 與 **Device baud**<br>更新 App 時 Workflow 選 **XMODEM-CRC**，使用配對 Xmodem App BIN，依[共用更新流程](serial-isp.html#serial-app-update)執行。
+2. 設定 **Bridge port** 與 **Device baud**<br>更新 App 時 Workflow 選 **XMODEM-CRC**，使用配對 Xmodem App BIN，依[共用更新流程](serial-app-update.html#serial-app-update)執行。
 3. 測試獨立 Xmodem Transfer 時選 **Xmodem Transfer → Discover Test Target → Transfer Test**。Tool 執行 PING／ECHO／counters 與 CRC128 streaming，資料進入診斷 RAM sink，不擦寫 Flash。
 
 | 需要查閱的資料 | 直接入口 |

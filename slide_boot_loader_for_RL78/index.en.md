@@ -9,7 +9,7 @@ This guide covers Boot/App architecture and update flow, Metadata/IRQ, packet fo
 
 Use Tool to update App. See [ISP Tool operation](../slide_simple_renesas_isp_tool/).
 
-**Wiring quick reference:** [RL78: F13/F24/G16/G22](../slide_simple_renesas_isp_tool/serial-isp.html#serial-rl78-wiring) · [RH850](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)
+**Wiring quick reference:** [RL78: F13/F24/G16/G22](/slide_simple_renesas_isp_tool/serial-wiring.html#serial-rl78-wiring) · [RH850](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)
 
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App is running:** [Enter Boot mechanism and App integration requirements](architecture.html#app-enter-boot)
@@ -26,7 +26,7 @@ Use Tool to update App. See [ISP Tool operation](../slide_simple_renesas_isp_too
 **Find by symptom:**
 
 - [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>

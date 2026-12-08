@@ -21,7 +21,7 @@ I2C Slave, STOP mailbox, the 111-byte reply window, and update completion condit
 **Find by symptom:**
 
 - [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>
@@ -95,7 +95,7 @@ The installed Boot/App pair retains the same interface and image contract.
 | `ISP_BOOT_IDLE_TIMEOUT_MS` | Idle return deadline after a valid App enters the Boot but before updating starts | Example 30000 ms<br>This condition does not apply to an active update |
 
 - The Tool takes the 7-bit address 0x20, rather than the address byte 0x40.
-- Complete configuration requirements are owned by [communication settings and update prerequisites](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#serial-update-requirements).
+- Complete configuration requirements are owned by [communication settings and update prerequisites](/slide_simple_renesas_isp_tool/serial-app-update.html#serial-update-requirements).
 - INFO contains no Slave address.
 - The Tool uses the actual transaction address and checks the read-back Metadata.
 

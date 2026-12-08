@@ -21,7 +21,7 @@ I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。
 **依現象查找：**
 
 - [連線／交易錯誤](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [更新後 Warning](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>
@@ -95,7 +95,7 @@ Device 使用 I2C Slave，bridge 使用 I2C Master。每份 Boot、App、Transfe
 | `ISP_BOOT_IDLE_TIMEOUT_MS` | 有效 App 進入 Boot 後、更新尚未開始時的閒置返回期限 | 範例 30000 ms<br>active 更新不套用此條件 |
 
 - Tool 輸入 7-bit 位址 0x20，不是 address byte 0x40。
-- 完整設定條件集中於 [通訊設定與更新必要條件](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#serial-update-requirements)。
+- 完整設定條件集中於 [通訊設定與更新必要條件](/slide_simple_renesas_isp_tool/serial-app-update.html#serial-update-requirements)。
 - INFO 不含 Slave address。
 - Tool 使用實際交易位址，並核對讀回的 Metadata。
 

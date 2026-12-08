@@ -1,4 +1,5 @@
 import {verifyModelTasks} from './guide_model_task_checks.mjs';
+import {verifyReadability} from './guide_readability_checks.mjs';
 // Focused task-split journeys in the existing owned Chromium harness.
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -61,6 +62,7 @@ export async function exportRa6Books({call,evaluate,navigate,out}){
  }
 }
 export async function verifyTaskPages({root,call,evaluate,wait,navigate,out}){
+ if(process.env.WEB_TASK_MODE==='readability'){await verifyReadability({call,evaluate,wait,navigate,out});return;}
  if(process.env.WEB_TASK_MODE==='model-labels'){await verifyModelTasks({call,evaluate,wait,navigate,out});return;}
  if(process.env.WEB_TASK_MODE==='books'){await exportRa6Books({call,evaluate,navigate,out});console.log('PASS two complete RA6 book exports');return;}
  if(process.env.WEB_TASK_MODE==='pdf'){await exportTaskPdfs({root,call,evaluate,navigate,out});console.log('PASS task-only PDF assembly: ten formal documents');return;}

@@ -21,7 +21,7 @@ Device baud, UART ISP updates and Custom Transfer.
 **Find by symptom:**
 
 - [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>
@@ -32,7 +32,7 @@ Device baud, UART ISP updates and Custom Transfer.
 
 1. Follow the MCU/EVM wiring entries below, cross data TX/RX and connect the independent diagnostic Log to a separate terminal, then complete [Open + Probe Host](operation.html#tool-operation).
 2. Select **UART / Xmodem** tab, connected **Bridge port**, **Device baud** and **UART ISP** Workflow. Set Host Baud and Device baud separately<br>Device uses 8-N-1; the example default is 115200.
-3. Follow [Shared update flow](serial-isp.html#serial-app-update) for paired App BIN<br>For standalone UART Transfer, select **Custom Transfer → Discover Test Target → Transfer Test**, without Flash erase / write.
+3. Follow [Shared update flow](serial-app-update.html#serial-app-update) for paired App BIN<br>For standalone UART Transfer, select **Custom Transfer → Discover Test Target → Transfer Test**, without Flash erase / write.
 
 | Reference topic | Direct entry |
 | --- | --- |
@@ -40,8 +40,8 @@ Device baud, UART ISP updates and Custom Transfer.
 | MCU/EVM data and independent Log wiring | [RL78](../slide_boot_loader_for_RL78/examples.html#example-wiring)／[RH850](../slide_boot_loader_for_RH850/examples.html#example-wiring)／[RA6](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) |
 | How App returns to Boot and retained programs | [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot) |
 | Step-by-step App integration | [RL78](../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough)／[RH850](../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough)／[RA6](../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough) |
-| Available baud and image requirements | [Communication settings and update requirements](serial-isp.html#serial-update-requirements) |
-| Independent Log, RX / TX diagnostics and z/Z | [Device serial diagnostics](serial-isp.html#serial-device-diagnostics) |
+| Available baud and image requirements | [Communication settings and update requirements](serial-app-update.html#serial-update-requirements) |
+| Independent Log, RX / TX diagnostics and z/Z | [Device serial diagnostics](serial-diagnostics.html#serial-device-diagnostics) |
 
 ---
 

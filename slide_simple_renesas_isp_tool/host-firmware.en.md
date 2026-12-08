@@ -287,6 +287,26 @@ After moving or regenerating SC, use `prepare_f24_bridge_projects.ps1 -Kind app`
 For Host Boot hardware changes, reconcile and build separately with `-Kind boot`.
 <!-- F24_APP_IRQ_END -->
 
+
+<!-- REPORT_HOST_REASONS_BEGIN -->
+<a id="host-boot-停留原因"></a>
+
+<a id="host-boot-stay-reasons"></a>
+
+#### Host Boot stay reason
+
+| Host Boot stay reason | Interpretation |
+| --- | --- |
+| No valid App | No valid image marker yet |
+| Metadata invalid | metadata structure / reserved mismatch |
+| Contract mismatch | MCU / board / partition / update contract mismatch |
+| CRC mismatch | Installed image full CRC mismatch |
+| SW1 recovery | recovery button requests staying in Boot |
+| Flash failure | Flash initialization / erase / write failure |
+| ENTER request | App explicitly requests Boot |
+| Update complete | END validated; awaiting explicit RUN |
+<!-- REPORT_HOST_REASONS_END -->
+
 ---
 
 [Previous: Custom Transfer communication validation](custom-transfer.html) · [Guide home](index.html) · [Next: MCU device project entry points](device-guides.html)

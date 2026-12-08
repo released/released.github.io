@@ -1839,6 +1839,14 @@
     "status-and-report-tasks": {
       "page": "tool-guides.html",
       "anchor": "status-and-report-tasks"
+    },
+    "can-health-reference": {
+      "page": "reference.html",
+      "anchor": "can-health-reference"
+    },
+    "mcu-can-device-健康回覆與唯讀驗證": {
+      "page": "reference.html",
+      "anchor": "mcu-can-device-健康回覆與唯讀驗證"
     }
   }
 }

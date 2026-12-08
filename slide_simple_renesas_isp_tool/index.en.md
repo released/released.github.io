@@ -9,7 +9,7 @@ Update Device App through an MCU bridge using CAN, CAN FD, I2C, UART or Xmodem, 
 
 [First use: Download](downloads.html) → [Connect and identify Host](operation.html#tool-operation) → select an interface below.
 
-**Wiring quick links:** [RL78: F13/F24/G16/G22](serial-isp.html#serial-rl78-wiring) · [RH850: UART/Xmodem, I2C and Log](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring) · [RA6: EK-RA6M3](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring)
+**Wiring quick links:** [RL78: F13/F24/G16/G22](serial-wiring.html#serial-rl78-wiring) · [RH850: UART/Xmodem, I2C and Log](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring) · [RA6: EK-RA6M3](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring)
 
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App is running:** [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)
@@ -26,7 +26,7 @@ Update Device App through an MCU bridge using CAN, CAN FD, I2C, UART or Xmodem, 
 **Find by symptom:**
 
 - [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>

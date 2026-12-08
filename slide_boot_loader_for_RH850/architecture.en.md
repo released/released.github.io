@@ -59,7 +59,7 @@ The [shared return flow](../slide_boot_loader_for_RL78/architecture.html#app-ent
 - Reply failure, expiry or abandonment cancels the pending serial action. UART0 z/Z is an independent normal reset.
 - CAN/CAN FD retain their own control commands and reply paths. See the [interface flow](can-device.html#guide-can-device-4).
 
-[Tool operation and state confirmation](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [Startup and porting](porting.html)
+[Tool operation and state confirmation](/slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update) · [Startup and porting](porting.html)
 <!-- APP_ENTER_MECHANISM_END -->
 
 <a id="platform-differences"></a>

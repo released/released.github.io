@@ -9,7 +9,7 @@
 
 使用 Tool 更新 App 見 [ISP Tool 操作](../slide_simple_renesas_isp_tool/)。
 
-**接線速查：** [RL78：F13／F24／G16／G22](../slide_simple_renesas_isp_tool/serial-isp.html#serial-rl78-wiring) · [RH850](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)
+**接線速查：** [RL78：F13／F24／G16／G22](/slide_simple_renesas_isp_tool/serial-wiring.html#serial-rl78-wiring) · [RH850](../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring)
 
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App 已在執行時：** [Enter Boot 為何有效、App 要保留哪些程式](architecture.html#app-enter-boot)
@@ -26,7 +26,7 @@
 **依現象查找：**
 
 - [連線／交易錯誤](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [更新後 Warning](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>

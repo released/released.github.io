@@ -21,7 +21,7 @@ Framed control, XMODEM-CRC128, streaming writes, retries and final ACK.
 **Find by symptom:**
 
 - [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>
@@ -96,7 +96,7 @@ Framed control, XMODEM-CRC128, streaming writes, retries and final ACK.
 - The Metadata protocol is Xmodem.
 - Its update transport is UART.
 - Shared data pins do not make UART framed WRITE interchangeable with Xmodem raw block.
-- For configuration requirements, see [Communication settings and update requirements](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#serial-update-requirements).
+- For configuration requirements, see [Communication settings and update requirements](/slide_simple_renesas_isp_tool/serial-app-update.html#serial-update-requirements).
 
 
 <a id="guide-xmodem-device-3"></a>

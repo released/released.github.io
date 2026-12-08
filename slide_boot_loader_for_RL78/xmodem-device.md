@@ -21,7 +21,7 @@ Framed control、XMODEM-CRC128、串流寫入、重送與最終 ACK。
 **依現象查找：**
 
 - [連線／交易錯誤](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [更新後 Warning](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>
@@ -96,7 +96,7 @@ Framed control、XMODEM-CRC128、串流寫入、重送與最終 ACK。
 - Metadata 的 protocol 為 Xmodem。
 - 其 update transport 為 UART。
 - 資料腳位相同不代表 UART framed WRITE 可取代 Xmodem raw block。
-- 設定條件見 [通訊設定與更新必要條件](https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#serial-update-requirements)。
+- 設定條件見 [通訊設定與更新必要條件](/slide_simple_renesas_isp_tool/serial-app-update.html#serial-update-requirements)。
 
 
 <a id="guide-xmodem-device-3"></a>

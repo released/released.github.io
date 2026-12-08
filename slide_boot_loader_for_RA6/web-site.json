@@ -90,7 +90,7 @@
   ],
   "runtimeFiles": {
     "guide-routes.js": "6d0b1c5e64cd8b95f2fa3e1eeb2249f347c39c628c28166111613f7fd5d0db79",
-    "guide-languages.js": "c7693c2914171c1c9cb73b5b24131fd8ff8a205bf6b993b7acd1572d77d75045"
+    "guide-languages.js": "6589eed225c1c03e1dba5c5e71cf24684322f40870fbda0b3348f00b598633ae"
   },
   "dependencies": [
     {
@@ -115,7 +115,7 @@
     {
       "source": "app-development.md",
       "english": "app-development.en.md",
-      "source_sha256": "48a984e43f39f5fb88b7e5ae2d1438eb53d66fc9223b0d624d519a7e07562513"
+      "source_sha256": "c9a7b28797199cc95085080e0a2875226fe29c8c1176be15c0fd2bad215e87f8"
     },
     {
       "source": "architecture.md",
@@ -130,12 +130,12 @@
     {
       "source": "can-device.md",
       "english": "can-device.en.md",
-      "source_sha256": "8f0f7a18eef06c7fbdf74b99d91c0fa4e4e415446ce30eab49730bdc974ee95c"
+      "source_sha256": "35a4d21aa693711509dc4549a9fa6dda989f85715bb754e302a64b5c57a03406"
     },
     {
       "source": "can-fd-device.md",
       "english": "can-fd-device.en.md",
-      "source_sha256": "3605305e7ccb2e9043d4e4474df353b8a06339ef02b78c956930adf3a30516f1"
+      "source_sha256": "bfb05801f08817882c11572d42eb7a3dc5419311493b138ba0d36c8720eb7d90"
     },
     {
       "source": "examples.md",
@@ -165,12 +165,12 @@
     {
       "source": "i2c-device.md",
       "english": "i2c-device.en.md",
-      "source_sha256": "ffa70b8a7c99aba163594eccfa8a620291d137eba6f3948ae3e0f4bff79912db"
+      "source_sha256": "89922ecab9832b579db66949f3218c84389da78d94573e402884b62ca2dd8f0d"
     },
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "f8007fd913b98ffc1479c0340ecbf8ded3ffd56f4c0aef8a77d2584f9d4cf587"
+      "source_sha256": "1c80cd79198b1c7e4e4b89c405d71be667c27d8eec3ec933716dc1d68f7eb7c7"
     },
     {
       "source": "porting.md",
@@ -180,7 +180,7 @@
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "d2b194b6d4d6fa92d912db9abbec0ba931bb5888839143c6027adee610f00063"
+      "source_sha256": "a7b1504683b502403457149b51c63c6b7746592b6847bad9b0117c0f23bfa485"
     },
     {
       "source": "project-integration.md",
@@ -210,12 +210,12 @@
     {
       "source": "uart-device.md",
       "english": "uart-device.en.md",
-      "source_sha256": "3c83d01ecd3fc19ba5fd08efeccfa241b2926cdbf593d90aa4bedf883e57823b"
+      "source_sha256": "01d48bf080688d5ce92c8fde9c08d07d98bb5ad3a0f198b52deff1837e60ba44"
     },
     {
       "source": "xmodem-device.md",
       "english": "xmodem-device.en.md",
-      "source_sha256": "55b9ac281499c3ca80499a90139e6b4429d86de3c049910e67fbef6d5da3b41c"
+      "source_sha256": "5ab5a438ca9520a3ba8f1aa8ef5731ae272a0d6626b8f5ea6b4854cd7468b744"
     }
   ],
   "sections": [],

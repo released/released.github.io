@@ -55,7 +55,7 @@ Configuration and experiment chapters separately list project availability, publ
 
 ## Wiring entries
 
-[F13/F24/G16/G22 serial data and Log](../slide_simple_renesas_isp_tool/serial-isp.html#serial-rl78-wiring) · [CAN board configuration](can-device.html#guide-can-device-2) · [CAN FD configuration](can-fd-device.html#guide-can-device-6)
+[F13/F24/G16/G22 serial data and Log](/slide_simple_renesas_isp_tool/serial-wiring.html#serial-rl78-wiring) · [CAN board configuration](can-device.html#guide-can-device-2) · [CAN FD configuration](can-fd-device.html#guide-can-device-6)
 
 - Each platform's existing chapter owns its wiring table.
 - Check the data interface separately from the independent diagnostic Log.

@@ -95,7 +95,7 @@ flowchart TD
 - CAN／CAN FD 的控制命令與串列封包分別定義於[封包入口](protocols.html)。回覆完成的判斷使用所選介面的實作。
 - UART／I2C／Xmodem 的回覆失敗、逾時或放棄會取消待執行的返回動作。
 - UART0 的 z/Z 是正常重置，未建立 ENTER 的停留要求。Standalone Transfer 也不屬於配對 App 的返回流程。
-- ENTER 回覆不明時，Tool 保留原始錯誤並使用有時間上限的唯讀查詢確認狀態，不自動重送 ENTER 或擦寫命令。詳[操作與確認條件](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)。
+- ENTER 回覆不明時，Tool 保留原始錯誤並使用有時間上限的唯讀查詢確認狀態，不自動重送 ENTER 或擦寫命令。詳[操作與確認條件](/slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)。
 
 [RH850 實作](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot) · [RA6M3 實作](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)
 <!-- APP_ENTER_SOURCE_BINDINGS_BEGIN -->

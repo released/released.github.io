@@ -724,6 +724,49 @@ A dash in the table means that byte is not transmitted, rather than requiring 00
 
 <!-- FLASH_REFERENCE_END -->
 
+
+<!-- REPORT_CAN_HEALTH_BEGIN -->
+<a id="mcu-can-device-健康回覆與唯讀驗證"></a>
+
+<a id="can-health-reference"></a>
+
+### MCU CAN device health replies and read-only verification
+
+- APP_READY and INFO are separate; INFO is descriptive information.
+- APP_READY indicates required initialization and local checks passed.
+- Current reference App local checks cover clock, CAN initialization and an observed timer IRQ.
+- When adding application functions, include required checks in App readiness assessment.
+- This does not require changes to the fixed IRQ forwarding interface.
+
+
+| CAN frame | Format / meaning |
+| --- | --- |
+| Health request | control request ID，DLC2：`07 1B` |
+| Diagnostics capability | INFO page `1C`, LE32 bit0 health, bit1 Boot VERIFY, bit2 detailed errors<br>Tool enables VERIFY from live bit1, not MCU name / version guesses |
+| Health response | response ID，DLC8：`07 status 1B state health0 health1 health2 health3` |
+| health byte0 | `01` = READY, `00` = not ready |
+| health byte1 | bit0 clock, bit1 CAN, bit2 timer<br>Current all-pass value is `07` |
+| health byte2 | bit0 handed off by Boot; bit1 update completed this run |
+| health byte3 | MCU RESF reset flags<br>Refer to that MCU hardware manual |
+| VERIFY request | control request ID，DLC1：`0D` |
+| VERIFY response | response ID, DLC8: `0D status 00 00 crc0 crc1 crc2 crc3`<br>Compare image range with live INFO App start / installed size |
+
+- VERIFY executes in Boot without an active update and only reads Flash.
+- Tool enables Verify Installed only when the corresponding device Boot provides it.
+- F13 device supports read-only VERIFY.
+- App health pages apply to the respective F13 / F24 device reference App.
+
+
+| Device Boot status | Meaning |
+| --- | --- |
+| `0A METADATA` | metadata fixed fields or reserved bytes mismatch |
+| `0B UPDATE_POLICY` | role, allowed update interface or minimum Boot mismatch |
+| `0C IRQ_ABI` | Fixed vector forwarding contract mismatch |
+| `0D FLASH_LAYOUT` | App start / capacity / Flash / Boot / erase layout mismatch |
+| `0E VERSION_DOWNGRADE` | Valid installed App enables version control and target App is older<br>Normal START rejects before erase / write |
+| `09 BAD_IMAGE` | Other image / integrity prerequisites mismatch |
+<!-- REPORT_CAN_HEALTH_END -->
+
 ---
 
 [Previous: Boot/App porting and Flash](porting.html) · [Guide home](index.html) · [Next: experiment data by interface](experiments.html)

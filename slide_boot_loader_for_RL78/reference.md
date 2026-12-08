@@ -724,6 +724,49 @@ Byte0..Byte7指CAN Data payload，不含ID、DLC、CAN硬體CRC／ACK。不是�
 
 <!-- FLASH_REFERENCE_END -->
 
+
+<!-- REPORT_CAN_HEALTH_BEGIN -->
+<a id="mcu-can-device-健康回覆與唯讀驗證"></a>
+
+<a id="can-health-reference"></a>
+
+### MCU CAN device 健康回覆與唯讀驗證
+
+- APP_READY 與 INFO 分開：INFO 是描述資訊。
+- APP_READY 表示必要初始化完成且本機檢查通過。
+- 目前參考 App 的本機檢查為 clock、CAN 初始化與已觀察到 timer IRQ。
+- 新增應用功能時，可將其必要檢查接入 App 的 readiness 判定。
+- 不需要因而改動固定 IRQ 轉送介面。
+
+
+| CAN frame | 格式／意義 |
+| --- | --- |
+| Health request | control request ID，DLC2：`07 1B` |
+| Diagnostics capability | INFO page `1C`，LE32 bit0 health、bit1 Boot VERIFY、bit2 細分錯誤<br>Tool 依 live bit1 啟用 VERIFY，不從 MCU 名稱／版號推測 |
+| Health response | response ID，DLC8：`07 status 1B state health0 health1 health2 health3` |
+| health byte0 | `01`＝READY，`00`＝尚未 ready |
+| health byte1 | bit0 clock、bit1 CAN、bit2 timer<br>目前全通過為 `07` |
+| health byte2 | bit0 由 Boot 交接、bit1 本次完成更新 |
+| health byte3 | MCU RESF reset flags<br>對照該 MCU 硬體手冊 |
+| VERIFY request | control request ID，DLC1：`0D` |
+| VERIFY response | response ID，DLC8：`0D status 00 00 crc0 crc1 crc2 crc3`<br>映像範圍由 live INFO 的 App start／installed size 對照 |
+
+- VERIFY 在 Boot 無 active update 時執行，只讀 Flash。
+- Tool 只有在對應 device Boot 提供此功能時啟用 Verify Installed。
+- F13 device 支援唯讀 VERIFY。
+- App 健康頁適用於 F13／F24 device 各自的參考 App。
+
+
+| Device Boot status | 意義 |
+| --- | --- |
+| `0A METADATA` | metadata 固定欄位或 reserved bytes 不符 |
+| `0B UPDATE_POLICY` | role、允許的更新介面或 minimum Boot 不符 |
+| `0C IRQ_ABI` | 固定向量轉送契約不符 |
+| `0D FLASH_LAYOUT` | App start／capacity／Flash／Boot／erase 分區不符 |
+| `0E VERSION_DOWNGRADE` | 有效已安裝 App 啟用版控，目標 App 版本較舊<br>一般 START 拒絕，尚未擦寫 |
+| `09 BAD_IMAGE` | 其餘映像／完整性前置條件不符 |
+<!-- REPORT_CAN_HEALTH_END -->
+
 ---
 
 [上一主題：Boot／App 移植與 Flash](porting.html) · [指南入口](index.html) · [下一主題：各介面實驗資料](experiments.html)

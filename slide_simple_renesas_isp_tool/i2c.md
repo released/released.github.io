@@ -21,7 +21,7 @@ I2C port、7-bit 位址、時脈、App 更新與 Custom Transfer。
 **依現象查找：**
 
 - [連線／交易錯誤](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
-- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update)
 - [更新後 Warning](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
 
 </details>
@@ -32,7 +32,7 @@ I2C port、7-bit 位址、時脈、App 更新與 Custom Transfer。
 
 1. 依下表 MCU／EVM 接線連接 SCL／SDA、共地及相容上拉，再完成 [Open + Probe Host](operation.html#tool-operation)。
 2. 選 **I2C** tab、實接 **Bridge port**、**I2C speed** 與未左移的 **Slave (7-bit)**<br>值須符合已安裝的 Boot／App 及 BIN。範例預設為 100 kHz／`0x20`，並非固定限制。
-3. 更新 App 選 **I2C ISP**，依[共用更新流程](serial-isp.html#serial-app-update)執行<br>測試獨立 Transfer 選 **Custom Transfer → Discover Test Target → Transfer Test**，不載入 BIN、不擦寫 Flash。
+3. 更新 App 選 **I2C ISP**，依[共用更新流程](serial-app-update.html#serial-app-update)執行<br>測試獨立 Transfer 選 **Custom Transfer → Discover Test Target → Transfer Test**，不載入 BIN、不擦寫 Flash。
 
 | 需要查閱的資料 | 直接入口 |
 | --- | --- |
@@ -40,11 +40,11 @@ I2C port、7-bit 位址、時脈、App 更新與 Custom Transfer。
 | MCU／EVM 資料與獨立 Log 接線 | [RL78](../slide_boot_loader_for_RL78/examples.html#example-wiring)／[RH850](../slide_boot_loader_for_RH850/examples.html#example-wiring)／[RA6](../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) |
 | App 如何回到 Boot、需保留哪些程式 | [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot) |
 | 導入自己的 App：逐步移植 | [RL78](../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough)／[RH850](../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough)／[RA6](../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough) |
-| 位址／速率與映像要求 | [通訊設定與更新必要條件](serial-isp.html#serial-update-requirements) |
+| 位址／速率與映像要求 | [通訊設定與更新必要條件](serial-app-update.html#serial-update-requirements) |
 | NACK、timeout 或 App 未確認 | [錯誤與未知結果](reports-and-recovery.html#tool-error-guidance) |
 
 - G16 Reference 是另一個唯讀 workflow，不提供 ISP erase／write／jump。
-- 見[Reference 探索](serial-isp.html#4-i2c-master)。
+- 見[Reference 探索](i2c-reference.html#4-i2c-master)。
 
 
 ---

@@ -95,7 +95,7 @@ The installed App retains an ISP command service to respond to the Tool's **Ente
 - CAN/CAN FD control commands and serial packets have separate definitions in the [packet index](protocols.html). Reply completion uses the selected interface implementation.
 - UART/I2C/Xmodem reply failure, expiry or abandonment cancels the pending return action.
 - UART0 z/Z requests a normal reset without creating an ENTER stay request. Standalone Transfer is also outside the paired App return flow.
-- For an unconfirmed ENTER reply, the Tool preserves the original error and uses bounded read-only queries to confirm state. It does not automatically resend ENTER or erase/program commands. See [operation and confirmation conditions](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update).
+- For an unconfirmed ENTER reply, the Tool preserves the original error and uses bounded read-only queries to confirm state. It does not automatically resend ENTER or erase/program commands. See [operation and confirmation conditions](/slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update).
 
 [RH850 implementation](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot) · [RA6M3 implementation](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)
 <!-- APP_ENTER_SOURCE_BINDINGS_BEGIN -->
