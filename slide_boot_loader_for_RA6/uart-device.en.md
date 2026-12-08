@@ -7,13 +7,22 @@
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App is running:** [Enter Boot mechanism and App integration requirements](app-development.html#app-enter-boot)
 
-**Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
+<details>
+<summary>Porting, partitions and result lookup</summary>
 
-**Partition resize examples by MCU:** [RA6M3](porting.html#boot-partition-resize)
+| Reading task | Direct entry |
+| --- | --- |
+| Integrate an application | [From project selection to the first update](project-integration.html#project-integration-walkthrough) |
+| Resize the Boot partition | [RA6M3](flash-partition.html#boot-partition-resize) |
+| Flash / IDE with a custom protocol | [RA6M3](flash-library-ra6m3.html#flash-only-ra6m3) |
 
-**Custom protocol: Flash/IDE only：** [RA6M3](porting.html#flash-only-ra6m3)
+**Find by symptom:**
 
-**Find by symptom:** [Connection/transaction errors](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Unconfirmed Enter Boot](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [Warning after update](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
+- [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
+
+</details>
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 <!-- GUIDE_PLATFORM_LINKS_BEGIN -->
@@ -25,7 +34,7 @@
 </details>
 <!-- GUIDE_PLATFORM_LINKS_END -->
 
-[Step-by-step integration and interface differences](porting.html#porting-profile-ra6m3-uart) · [App return to Boot implementation](app-development.html#enter-profile-ra6m3-uart)
+[Step-by-step integration and interface differences](project-integration.html#porting-profile-ra6m3-uart) · [App return to Boot implementation](app-development.html#enter-profile-ra6m3-uart)
 
 - [Projects and wiring](#upgrade-ra6m3-uart)
 - [Boot Flash reserve and usage](#boot-flash-usage-ra6m3-uart)

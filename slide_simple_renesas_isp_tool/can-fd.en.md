@@ -9,13 +9,22 @@ FD+BRS, rates, App updates and communication tests.
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App is running:** [RL78](../slide_boot_loader_for_RL78/architecture.html#app-enter-boot)／[RH850](../slide_boot_loader_for_RH850/architecture.html#app-enter-boot)／[RA6](../slide_boot_loader_for_RA6/app-development.html#app-enter-boot)
 
-**Integrate an application:** [RL78](../slide_boot_loader_for_RL78/porting.html#project-integration-walkthrough)／[RH850](../slide_boot_loader_for_RH850/porting.html#project-integration-walkthrough)／[RA6](../slide_boot_loader_for_RA6/porting.html#project-integration-walkthrough)
+<details>
+<summary>Porting, partitions and result lookup</summary>
 
-**Partition resize examples by MCU:** [RL78/F13](../slide_boot_loader_for_RL78/porting.html#boot-partition-f13) · [RL78/F24](../slide_boot_loader_for_RL78/porting.html#boot-partition-f24) · [RL78/G16](../slide_boot_loader_for_RL78/porting.html#boot-partition-g16) · [RL78/G22](../slide_boot_loader_for_RL78/porting.html#boot-partition-g22) · [RH850/F1KM-S1](../slide_boot_loader_for_RH850/porting.html#boot-partition-resize) · [RA6M3](../slide_boot_loader_for_RA6/porting.html#boot-partition-resize)
+| Reading task | Direct entry |
+| --- | --- |
+| Integrate an application | [RL78](../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough)／[RH850](../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough)／[RA6](../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough) |
+| Resize the Boot partition | [RL78/F13](../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f13)<br>[RL78/F24](../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f24)<br>[RL78/G16](../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g16)<br>[RL78/G22](../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g22)<br>[RH850/F1KM-S1](../slide_boot_loader_for_RH850/flash-partition.html#boot-partition-resize)<br>[RA6M3](../slide_boot_loader_for_RA6/flash-partition.html#boot-partition-resize) |
+| Flash / IDE with a custom protocol | [RL78/F13](../slide_boot_loader_for_RL78/flash-library-f13.html#flash-only-f13)<br>[RL78/F24](../slide_boot_loader_for_RL78/flash-library-f24.html#flash-only-f24)<br>[RL78/G16](../slide_boot_loader_for_RL78/flash-library-g16.html#flash-only-g16)<br>[RL78/G22](../slide_boot_loader_for_RL78/flash-library-g22.html#flash-only-g22)<br>[RH850/F1KM-S1](../slide_boot_loader_for_RH850/flash-library-rh850.html#flash-only-rh850)<br>[RA6M3](../slide_boot_loader_for_RA6/flash-library-ra6m3.html#flash-only-ra6m3) |
 
-**Custom protocol: Flash/IDE only：** [RL78/F13](../slide_boot_loader_for_RL78/porting.html#flash-only-f13) · [RL78/F24](../slide_boot_loader_for_RL78/porting.html#flash-only-f24) · [RL78/G16](../slide_boot_loader_for_RL78/porting.html#flash-only-g16) · [RL78/G22](../slide_boot_loader_for_RL78/porting.html#flash-only-g22) · [RH850/F1KM-S1](../slide_boot_loader_for_RH850/porting.html#flash-only-rh850) · [RA6M3](../slide_boot_loader_for_RA6/porting.html#flash-only-ra6m3)
+**Find by symptom:**
 
-**Find by symptom:** [Connection/transaction errors](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Unconfirmed Enter Boot](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [Warning after update](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
+- [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
+
+</details>
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 <!-- FD_UPDATE_BEGIN -->
@@ -63,7 +72,7 @@ This updates Host App without changing Host Boot.
 
 - Reception uses RXMB0 interrupts and an 8-entry RAM queue.
 - For Boot / App vectors and Flash handoff, see [FD device reception and interrupts](https://released.github.io/slide_boot_loader_for_RL78/#can-fd-device-rx).
-- CAN FD IRQ owner, HANDOFF, update completion and return-to-Boot markers are saved and consumed according to the [RAM handoff contract](https://released.github.io/slide_boot_loader_for_RL78/porting.html#guide-porting-5).
+- CAN FD IRQ owner, HANDOFF, update completion and return-to-Boot markers are saved and consumed according to the [RAM handoff contract](/slide_boot_loader_for_RL78/boot-app-contract.html#guide-porting-5).
 - App confirmation is still required after Flash CRC passes.
 - Keep Tool Log, Firmware update report and device UART Log during hardware checks, confirming separately:
 

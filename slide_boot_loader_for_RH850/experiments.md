@@ -77,7 +77,7 @@
 - 失敗紀錄與成功測次分別保留， 原因尚未確定。
 - 960 KiB映像另經使用者實板操作確認，冷啟動可正常動作。
 - 這項人工觀察結果與下表報告中的更新後App確認分別記錄，未另附冷啟動UART紀錄。
-- Flash／Work RAM範圍見 [Boot安裝與尾端配置](porting.html#guide-porting-4)。
+- Flash／Work RAM範圍見 [Boot安裝與尾端配置](boot-app-contract.html#guide-porting-4)。
 
 
 <!-- RH850_TIMING_DATA_BEGIN -->
@@ -135,8 +135,8 @@
 - 耗時供相同 Host Baud／CAN 設定下的量級參考。
 
 
-容量與 Boot 分區見 [Flash mapping](porting.html#rh850-flash-layout)，封包與 page 累積見 [格式參考](reference.html#rh850-can-frames)，App IRQ／交接見 [App 開發](app-development.html#rh850-app-editing)。
-操作後的實際結果以 [Firmware update report](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#update-confirmation) 為準。
+容量與 Boot 分區見 [Flash mapping](boot-app-contract.html#rh850-flash-layout)，封包與 page 累積見 [格式參考](reference.html#rh850-can-frames)，App IRQ／交接見 [App 開發](app-development.html#rh850-app-editing)。
+操作後的實際結果以 [Firmware update report](/slide_simple_renesas_isp_tool/update-results.html#update-confirmation) 為準。
 <!-- RH850_TIMING_END -->
 
 <!-- RH850_I2C_MEASURED_BEGIN -->

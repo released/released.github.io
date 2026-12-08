@@ -118,7 +118,7 @@ CS+ 會自動執行既有的產表、驗證與封裝 hooks。
 
 
 - F13 UART／I2C／Xmodem App 以 `.boot_info` 保留 `0xFF710..0xFF71F` 的 no-init 交接 RAM<br>owner、HANDOFF、更新完成與返回 Boot 標記不由 startup 清除。
-- F13 App post-build 以實際 map 核對交接區、堆疊及一般 RAM 初始化範圍互不重疊，且堆疊至少保留 512 bytes<br>動態堆疊用量仍需依 App 工作負載驗證。各標記的生命週期與位址差異見 [RAM 交接契約](https://released.github.io/slide_boot_loader_for_RL78/porting.html#guide-porting-5)。
+- F13 App post-build 以實際 map 核對交接區、堆疊及一般 RAM 初始化範圍互不重疊，且堆疊至少保留 512 bytes<br>動態堆疊用量仍需依 App 工作負載驗證。各標記的生命週期與位址差異見 [RAM 交接契約](boot-app-contract.html#guide-porting-5)。
 
 ```mermaid
 flowchart TD

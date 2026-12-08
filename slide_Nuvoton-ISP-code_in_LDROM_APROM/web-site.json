@@ -12,11 +12,11 @@
   "dependencies": [
     {
       "path": "notices_can/assets/app.js",
-      "sha256": "fae529784e4404493082427f9fa919c4c8f3ffe00ee3ed1c43f5dd48d6d80f9f"
+      "sha256": "45a623ee1cfaf4cacc93b0c3199415ddca8cce0eb226daa2c03854a6e3d3f56c"
     },
     {
       "path": "notices_can/assets/style.css",
-      "sha256": "122a3f456a8ab195701e12c9e363699ff3d1ff316ce5e70c30878e612036173c"
+      "sha256": "4c304a6d37fc1e919d260e3fad2ff5876501f74bb80c7f07f50f41a4903d11f1"
     }
   ]
 }

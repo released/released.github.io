@@ -104,7 +104,7 @@ The complete 256-byte comparison and source tables below locate fields by the of
 - Example: a 960KiB BIN spans 10000h..FFFFFh; CRC input ends at FFFFBh and the trailer is at FFFFCh..FFFFFh.
 - `Device_ImageValidate()` reads Code Flash through a read callback.
 - The RAM reader applies ECC control for possibly blank / interrupted-update data and restores state.
-- For full mapping and RAM execution requirements, see [Flash and image layout](porting.html#rh850-flash-layout).
+- For full mapping and RAM execution requirements, see [Flash and image layout](boot-app-contract.html#rh850-flash-layout).
 
 
 <a id="rh850-metadata-bytes"></a>

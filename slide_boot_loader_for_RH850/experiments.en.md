@@ -77,7 +77,7 @@ Tables show the Tool programming phase, App confirmation, and total time in mill
 - Failed and successful runs are retained separately; the cause remains undetermined.
 - The user separately confirmed normal cold startup of the 960 KiB image on hardware.
 - This manual observation is recorded separately from post-update App confirmation in the table below; no separate cold-start UART capture is attached.
-- For Flash / Work RAM ranges, see [Boot installation and tail layout](porting.html#guide-porting-4).
+- For Flash / Work RAM ranges, see [Boot installation and tail layout](boot-app-contract.html#guide-porting-4).
 
 
 <!-- RH850_TIMING_DATA_BEGIN -->
@@ -135,8 +135,8 @@ Tables show the Tool programming phase, App confirmation, and total time in mill
 - Durations provide an order-of-magnitude reference under matching Host Baud / CAN settings.
 
 
-For capacity and Boot partitioning, see [Flash mapping](porting.html#rh850-flash-layout); for packet and page accumulation, [Format reference](reference.html#rh850-can-frames); for App IRQ / handoff, [App development](app-development.html#rh850-app-editing).
-Actual operation results are determined by the [Firmware update report](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#update-confirmation).
+For capacity and Boot partitioning, see [Flash mapping](boot-app-contract.html#rh850-flash-layout); for packet and page accumulation, [Format reference](reference.html#rh850-can-frames); for App IRQ / handoff, [App development](app-development.html#rh850-app-editing).
+Actual operation results are determined by the [Firmware update report](/slide_simple_renesas_isp_tool/update-results.html#update-confirmation).
 <!-- RH850_TIMING_END -->
 
 <!-- RH850_I2C_MEASURED_BEGIN -->

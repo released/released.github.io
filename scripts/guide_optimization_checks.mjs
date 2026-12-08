@@ -1,3 +1,4 @@
+import {renderTaskDocument} from './guide_task_checks.mjs';
 // Focused guide regressions run inside the existing owned Chromium harness.
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -71,7 +72,7 @@ export async function optimizationResponse(path,root){
  return {type:'text/html',body:shell};
 }
 
-export async function verifyGuideOptimization({call,evaluate,wait,navigate,pause,base,out,baseline=false}){
+export async function verifyGuideOptimization({root,call,evaluate,wait,navigate,pause,base,out,baseline=false}){
  const records=[];
  if(!baseline)records.push({case:'R4 metadata boundary',controls:await verifyLanguageMetadataBoundary()});
  const fast=process.env.WEB_OPT_FAST==='1';
@@ -112,7 +113,7 @@ export async function verifyGuideOptimization({call,evaluate,wait,navigate,pause
    const page={'CAN':'can-device','CAN FD':'can-fd-device','UART':'uart-device','I2C':'i2c-device','Xmodem':'xmodem-device'}[row.interface];
    await navigate(root+page+'.html?lang='+lang);
    await activate(call,evaluate,wait,'#porting-profile-'+row.key);
-   await wait(()=>evaluate('location.pathname.endsWith("/porting.html")&&!!document.getElementById('+JSON.stringify('porting-profile-'+row.key)+')'),'selected profile');
+   await wait(()=>evaluate('location.pathname.endsWith("/project-integration.html")&&!!document.getElementById('+JSON.stringify('porting-profile-'+row.key)+')'),'selected profile');
    await activate(call,evaluate,wait,'#project-integration-walkthrough');
    const common=await evaluate('(()=>{const h=document.getElementById("project-integration-walkthrough");let n=h.nextElementSibling,text="";while(n&&n.id!=="profile-porting-paths"){text+=n.innerText||"";n=n.nextElementSibling;}return text;})()');
    assert.ok(!/IspRuntimePoll\(\)|RuntimePoll\(\)|IspProjectPoll\(\)/.test(common),'Common steps do not select another interface');
@@ -126,7 +127,7 @@ export async function verifyGuideOptimization({call,evaluate,wait,navigate,pause
   }
   for(const width of [390,760,761,1366])for(const lang of ['zh-Hant','en']){
    await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<761});
-   await navigate('/slide_boot_loader_for_RA6/porting.html?lang='+lang);
+   await navigate('/slide_boot_loader_for_RA6/project-integration.html?lang='+lang);
    await evaluate('document.documentElement.style.scrollBehavior="auto";scrollTo(0,0)');await pause(100);
    assert.equal(await evaluate('document.getElementById("back-to-top").tabIndex'),-1,'Hidden control is not tabbable');
    await evaluate('document.getElementById("sidebar-toc-btn").focus()');await key(call,'Tab');
@@ -149,6 +150,7 @@ export async function verifyGuideOptimization({call,evaluate,wait,navigate,pause
   for(const [family,lang,page,name] of (fast?[]:[['RA6','zh-Hant','print','RA6_BOOTLOADER_zh-Hant.pdf'],['RA6','en','print','RA6_BOOTLOADER_en.pdf'],['RL78','zh-Hant','porting','RL78_BOOT_APP_PORTING_GUIDE_zh-TW.pdf'],['RH850','zh-Hant','porting','RH850_BOOT_APP_PORTING_GUIDE_zh-TW.pdf']])){
    await call('Emulation.setDeviceMetricsOverride',{width:1100,height:900,deviceScaleFactor:1,mobile:false});
    await navigate('/slide_boot_loader_for_'+family+'/'+page+'.html?lang='+lang);
+   if(page==='porting'){const site='slide_boot_loader_for_'+family,map=JSON.parse(await readFile(join(root,site,'guide-map.json'),'utf8'));await renderTaskDocument({root,evaluate},site,['porting',...Object.keys(map.pages).filter(k=>map.pages[k].parent==='porting')],lang);}
    await evaluate('(()=>{document.body.setAttribute("data-guide-print","true");const style=document.createElement("style");style.textContent="@media print{.guide-language-switch{display:none!important}}";document.head.appendChild(style);for(const a of document.querySelectorAll("#content a[href]")){const u=new URL(a.href);if(u.origin===location.origin&&!a.getAttribute("href").startsWith("#"))a.href="https://released.github.io"+u.pathname+u.search+u.hash;}})()');
    await call('Emulation.setEmulatedMedia',{media:'print'});
    assert.ok(await evaluate('[...document.querySelectorAll("#content table")].every(t=>getComputedStyle(t).display==="table"&&t.scrollWidth<=t.clientWidth+1)'),'All printed table columns visible');

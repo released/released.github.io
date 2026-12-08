@@ -103,7 +103,7 @@ Flash、IRQ與RAM執行細節集中於 [移植與Flash](porting.html)。
 - 下列 Boot／App／Transfer 各自包含來源碼、設定與建置工具，可獨立編譯。
 - 每個介面使用自己的工程與映像契約。
 - 搭配安裝的 Boot／App 保持相容設定。
-- 目錄與使用者入口見 [工程目錄與程式入口](porting.html#rh850-project-entry)。
+- 目錄與使用者入口見 [工程目錄與程式入口](boot-app-contract.html#rh850-project-entry)。
 
 
 | 介面 | Boot | App | Custom Transfer |

@@ -33,7 +33,7 @@ Boot/App/Host responsibilities, startup validation, update workflow, and RAM han
 
 - Successful Host transport does not establish successful Device Flash validation.
 - A valid complete-image CRC also does not establish that the App finished initialization.
-- The Tool's completion criteria are owned by [update confirmation and reports](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#app-restart-confirmation).
+- The Tool's completion criteria are owned by [update confirmation and reports](/slide_simple_renesas_isp_tool/update-results.html#app-restart-confirmation).
 
 
 <a id="boot-app-handoff"></a>
@@ -112,7 +112,7 @@ This table covers each part's UART App. Every local `custom_func.c` retains serv
 
 Boot `hardware_init()` reads the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12`, clears the one-shot request and decides whether to stay based on the image/request. Use the selected project's retained RAM header rather than copying addresses between parts.
 
-Removing foreground service, blocking `loop()`, overwriting retained RAM or omitting reply-completion gates changes return behavior. [Integration steps and checkpoints](porting.html#project-integration-walkthrough) identify the retained pieces when adding application functions.
+Removing foreground service, blocking `loop()`, overwriting retained RAM or omitting reply-completion gates changes return behavior. [Integration steps and checkpoints](project-integration.html#project-integration-walkthrough) identify the retained pieces when adding application functions.
 
 
 <!-- APP_ENTER_SOURCE_BINDINGS_END -->
@@ -198,7 +198,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`CAN_AppInit()`<br>`loop()`：`CAN_BootRequestProcess()` |
 | Reply/action condition | `CAN_BootRequestProcess()` attempts `CAN_AppTransmit()` then calls `request_bootloader_update()`<br>The current code ignores the transmission result rather than gating reset on success |
 | Request, reset and Boot consumer | `request_bootloader_update()` → `reset_to_bootloader` → `RL78_soft_reset(1)`<br>Boot `condition_check()` reads and clears the request at `0xFF700` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f13-can)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-f13-can)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-f13-uart"></a>
 
@@ -210,7 +210,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | Reply/action condition | The ENTER action runs only after successful `IspUartSend()` |
 | Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f13-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-f13-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-f13-i2c"></a>
 
@@ -222,7 +222,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | Reply/action condition | `IspI2cReplyComplete()` authorizes `perform_action()`<br>`IspI2cReplyIdle()` clears pending action when the reply is abandoned |
 | Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f13-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-f13-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-f13-xmodem"></a>
 
@@ -234,7 +234,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | Reply/action condition | framed ENTER requires successful `IspUartSend()`<br>Keep `IspXmodemPoll()`/`IspXmodemFeed()` and `IspXmodemAbort()` on control-transmission failure |
 | Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f13-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-f13-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-f24-can"></a>
 
@@ -246,7 +246,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`Device_BoardInit()`、`Device_CanInit()`<br>`loop()`：`process_control()` |
 | Reply/action condition | `process_control()` returns only after successful `Device_CanSend()` and zero reply status |
 | Request, reset and Boot consumer | `Device_RequestBoot()` writes `BOOT_APP_RESET_TO_BOOT_SIGNATURE` and resets<br>Boot `hardware_init()` reads and clears `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f24-can)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-f24-can)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-f24-can-fd"></a>
 
@@ -258,7 +258,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`Device_BoardInit()`、`Device_CanInit()`<br>`loop()`：`process_control()` |
 | Reply/action condition | `process_control()` returns only after successful `Device_CanSend()` and zero reply status |
 | Request, reset and Boot consumer | `Device_RequestBoot()` writes `BOOT_APP_RESET_TO_BOOT_SIGNATURE` and resets<br>Boot `hardware_init()` reads and clears `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f24-can-fd)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-f24-can-fd)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-f24-uart"></a>
 
@@ -270,7 +270,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | Reply/action condition | The ENTER action runs only after successful `IspUartSend()` |
 | Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f24-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-f24-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-f24-i2c"></a>
 
@@ -282,7 +282,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | Reply/action condition | `IspI2cReplyComplete()` authorizes `perform_action()`<br>`IspI2cReplyIdle()` clears pending action when the reply is abandoned |
 | Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f24-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-f24-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-f24-xmodem"></a>
 
@@ -294,7 +294,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | Reply/action condition | framed ENTER requires successful `IspUartSend()`<br>Keep `IspXmodemPoll()`/`IspXmodemFeed()` and `IspXmodemAbort()` on control-transmission failure |
 | Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-f24-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-f24-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-g16-uart"></a>
 
@@ -306,7 +306,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | Reply/action condition | The ENTER action runs only after successful `IspUartSend()` |
 | Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-g16-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-g16-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-g16-i2c"></a>
 
@@ -318,7 +318,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | Reply/action condition | `IspI2cReplyComplete()` authorizes `perform_action()`<br>`IspI2cReplyIdle()` clears pending action when the reply is abandoned |
 | Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-g16-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-g16-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-g16-xmodem"></a>
 
@@ -330,7 +330,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | Reply/action condition | framed ENTER requires successful `IspUartSend()`<br>Keep `IspXmodemPoll()`/`IspXmodemFeed()` and `IspXmodemAbort()` on control-transmission failure |
 | Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-g16-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-g16-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-g22-uart"></a>
 
@@ -342,7 +342,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | Reply/action condition | The ENTER action runs only after successful `IspUartSend()` |
 | Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-g22-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-g22-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-g22-i2c"></a>
 
@@ -354,7 +354,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | Reply/action condition | `IspI2cReplyComplete()` authorizes `perform_action()`<br>`IspI2cReplyIdle()` clears pending action when the reply is abandoned |
 | Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-g22-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-g22-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-g22-xmodem"></a>
 
@@ -366,7 +366,7 @@ The current F13 CAN ENTER path attempts a reply but does not use the `CAN_AppTra
 | Initialization and foreground service | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | Reply/action condition | framed ENTER requires successful `IspUartSend()`<br>Keep `IspXmodemPoll()`/`IspXmodemFeed()` and `IspXmodemAbort()` on control-transmission failure |
 | Request, reset and Boot consumer | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` consumes the marker at `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-g22-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-g22-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <!-- PROFILE_ENTER_PATHS_END -->
 

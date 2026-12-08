@@ -7,13 +7,22 @@
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App 已在執行時：** [Enter Boot 為何有效、App 要保留哪些程式](app-development.html#app-enter-boot)
 
-**導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
+<details>
+<summary>移植、分區與結果查找</summary>
 
-**依 MCU 查分區修改範例：** [RA6M3](porting.html#boot-partition-resize)
+| 閱讀目的 | 直接入口 |
+| --- | --- |
+| 導入自己的應用 | [從選工程到首次更新的移植步驟](project-integration.html#project-integration-walkthrough) |
+| 修改 Boot 分區 | [RA6M3](flash-partition.html#boot-partition-resize) |
+| 自訂協定的 Flash／IDE | [RA6M3](flash-library-ra6m3.html#flash-only-ra6m3) |
 
-**自訂協定，只導入 Flash／IDE：** [RA6M3](porting.html#flash-only-ra6m3)
+**依現象查找：**
 
-**依現象查找：** [連線／交易錯誤](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [更新後 Warning](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
+- [連線／交易錯誤](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
+- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [更新後 Warning](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
+
+</details>
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 - [使用的 EVM 與範圍](#ra6-evm)

@@ -949,7 +949,7 @@ EVM：**EK-RA6M3 v1**。MCU：**R7FA6M3AH3CFC，LQFP176**。資料線接 MCU Hos
 | 5．更換板卡與 IRQ | 在本工程的原廠配置輸入修改 clock、pin、timer、資料與 Log 周邊<br>重新生成後檢查實際 callback／IRQ 與手寫 adapter | 初始化時鐘、資料腳位與 metadata 通訊參數一致<br>Timer ISR 保留計數／舉旗標，前景處理工作 |
 | 6．建立 App 映像 | 版本／政策在 `app_image_config.h`，IRQ 依平台表設定<br>分區變更另依[逐型號範例](#porting__boot-partition-resize)同步 Boot／App | IDE Rebuild 後檢查 map／ELF 或 MOT、metadata、完整向量及 CRC32<br>使用本次產生的 update BIN |
 | 7．安裝與更新 | 契約變更時先以 programmer 裝新 Boot<br>App 已執行時，先 Discover，再 Enter Boot，確認後更新 App | live Boot 與 BIN 的 MCU、介面、分區與 ABI 相符<br>等待 APP_READY 及完整 installed metadata 確認 |
-| 8．驗收與恢復 | 依[分區與更新驗收](../slide_boot_loader_for_RL78/porting.html#boot-partition-checks)測試<br>記錄自有功能、冷啟動、返回 Boot 及保護範圍 | 超限／錯配映像被拒絕，Boot 保持可恢復<br>結果不明時保存報告，不自動重送 erase／END |
+| 8．驗收與恢復 | 依[分區與更新驗收](/slide_boot_loader_for_RL78/flash-partition.html#boot-partition-checks)測試<br>記錄自有功能、冷啟動、返回 Boot 及保護範圍 | 超限／錯配映像被拒絕，Boot 保持可恢復<br>結果不明時保存報告，不自動重送 erase／END |
 
 同型號同板卡只加入一般 App 功能時，步驟 5 可沿用已核對設定。更換 MCU／板卡時，GPIO 能閃爍仍不足以證明 Flash library、RAM／IRQ 交接或更新配置正確。
 
@@ -1133,7 +1133,7 @@ EVM：**EK-RA6M3 v1**。MCU：**R7FA6M3AH3CFC，LQFP176**。資料線接 MCU Hos
 6. 在 e² studio 分別選定 Boot、App 專案執行 Rebuild。核對實際 ELF／map、產生的 linker、metadata、完整向量、Boot RAM closure 及 CRC32。
 7. 以板載 J-Link 或適用燒錄器安裝新的 Boot，再使用配對 Tool／App BIN 更新。App-only build 仍須保留已建立的新 Boot，不能拿舊 Boot 的保護清單作為配對證據。
 
-驗收項目見[分區變更驗收](../slide_boot_loader_for_RL78/porting.html#boot-partition-checks)。另確認 32-KiB 範例的第一段四區塊擦除，以及 `0x10000` 邊界兩側的連續寫入。
+驗收項目見[分區變更驗收](/slide_boot_loader_for_RL78/flash-partition.html#boot-partition-checks)。另確認 32-KiB 範例的第一段四區塊擦除，以及 `0x10000` 邊界兩側的連續寫入。
 
 ---
 
@@ -1184,11 +1184,11 @@ EVM：**EK-RA6M3 v1**。MCU：**R7FA6M3AH3CFC，LQFP176**。資料線接 MCU Hos
 
 ### 閱讀順序與交付物
 
-1. 先完成本節的共同流程，再選下方型號的 IDE、library 與交接步驟。
+1. 先完成本節的共同流程，再選型號詳細頁的 IDE、library 與交接步驟。
 2. 建立獨立 `Boot` 與 `App` 工程，以及共同的 `boot_layout.h`。
 3. 完成 Flash 與交接後，才接入自訂協定 adapter。
 4. 產出 Boot 安裝 HEX／MOT／ELF、App 安裝映像及固定範圍 raw BIN。
-5. 依本節末尾的驗收順序，在自己的板卡與 Host 驗證。
+5. 依共同驗收順序，在自己的板卡與 Host 驗證。
 
 ### 共同步驟 1：固定記憶體契約
 

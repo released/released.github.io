@@ -18,7 +18,7 @@ Links to the shared ISP Tool, update reports, Custom Transfer and operation chap
 | Download and operation entries | [Read](#downloads) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#downloads) |
 | F24 (MCU CAN host): App project and vector settings | [Read](#host-app-engineering) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#host-app-engineering) |
 | Update policy and communication rates | [Read](#image-update-policy) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#image-update-policy) |
-| Update confirmation and validation records | [Read](#update-confirmation) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#update-confirmation) |
+| Update confirmation and validation records | [Read](#status-and-report-tasks) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#status-and-report-tasks) |
 | CAN FD App update operation | [Read](#can-fd-update) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#can-fd-update) |
 | CAN FD Custom Transfer communication tests | [Read](#can-fd-custom-transfer) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#can-fd-custom-transfer) |
 | Shared serial-interface operation | [Read](#uart-device-operation) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#uart-device-operation) |
@@ -34,9 +34,9 @@ Links to the shared ISP Tool, update reports, Custom Transfer and operation chap
 
 | Operation goal | Direct entry |
 | --- | --- |
-| Connect the Host and inspect the BIN | [COM / Host](../slide_simple_renesas_isp_tool/operation.html#tool-operation) / [BIN fields](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-ui-fields) |
+| Connect the Host and inspect the BIN | [COM / Host](../slide_simple_renesas_isp_tool/operation.html#tool-operation) / [BIN fields](/slide_simple_renesas_isp_tool/field-reference.html#tool-ui-fields) |
 | Update the Device App | [CAN／CAN FD](../slide_simple_renesas_isp_tool/can-update.html)／[UART／Xmodem／I2C](../slide_simple_renesas_isp_tool/serial-isp.html#serial-device-operation) |
-| View update results | [Completion guidance](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion) / [HTML report](../slide_simple_renesas_isp_tool/status-and-reports.html#update-html-report) |
+| View update results | [Completion guidance](/slide_simple_renesas_isp_tool/update-results.html#update-completion) / [HTML report](/slide_simple_renesas_isp_tool/reports-and-recovery.html#update-html-report) |
 | Verify communication | [Custom Transfer](../slide_simple_renesas_isp_tool/custom-transfer.html#custom-transfer) |
 | Compare data flow and Flash writes | [Layer-by-layer CAN update walkthrough](../slide_simple_renesas_isp_tool/can-protocol.html#can-update-walkthrough) |
 | Update the Host App | [Misc operations](../slide_simple_renesas_isp_tool/host-firmware.html#host-bridge-firmware) |
@@ -66,11 +66,11 @@ Links to the shared ISP Tool, update reports, Custom Transfer and operation chap
 <!-- COMMON_IMAGE_POLICY_END -->
 
 <!-- UPDATE_EVIDENCE_BEGIN -->
-<a id="update-confirmation"></a>
+<a id="status-and-report-tasks"></a>
 
 ## Update confirmation and validation records
 
-[Update confirmation and validation records](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#update-confirmation)
+[Update confirmation and validation records](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#status-and-report-tasks)
 <!-- UPDATE_EVIDENCE_END -->
 
 <!-- FD_UPDATE_BEGIN -->

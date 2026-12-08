@@ -7,13 +7,22 @@
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App is running:** [Enter Boot mechanism and App integration requirements](app-development.html#app-enter-boot)
 
-**Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
+<details>
+<summary>Porting, partitions and result lookup</summary>
 
-**Partition resize examples by MCU:** [RA6M3](porting.html#boot-partition-resize)
+| Reading task | Direct entry |
+| --- | --- |
+| Integrate an application | [From project selection to the first update](project-integration.html#project-integration-walkthrough) |
+| Resize the Boot partition | [RA6M3](flash-partition.html#boot-partition-resize) |
+| Flash / IDE with a custom protocol | [RA6M3](flash-library-ra6m3.html#flash-only-ra6m3) |
 
-**Custom protocol: Flash/IDE only：** [RA6M3](porting.html#flash-only-ra6m3)
+**Find by symptom:**
 
-**Find by symptom:** [Connection/transaction errors](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Unconfirmed Enter Boot](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [Warning after update](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
+- [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
+
+</details>
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 <!-- GUIDE_PLATFORM_LINKS_BEGIN -->
@@ -115,7 +124,7 @@ The entries below identify actual App foreground service, reply conditions and t
 | Initialization and foreground service | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
 | Reply/action condition | `src/hal/isp/ra6m3_isp_runtime.c`: `Ra6m3BusReplyComplete()` authorizes `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` or expiry clears pending |
 | Request, reset and Boot consumer | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`Ra6m3TakeBootRequest()` in `src/hal/device/ra6m3_handoff.c` consumes the one-shot cookie |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-ra6m3-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-ra6m3-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-ra6m3-uart"></a>
 
@@ -127,7 +136,7 @@ The entries below identify actual App foreground service, reply conditions and t
 | Initialization and foreground service | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
 | Reply/action condition | `src/hal/isp/ra6m3_isp_runtime.c`: `Ra6m3BusReplyComplete()` authorizes `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` or expiry clears pending |
 | Request, reset and Boot consumer | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`Ra6m3TakeBootRequest()` in `src/hal/device/ra6m3_handoff.c` consumes the one-shot cookie |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-ra6m3-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-ra6m3-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-ra6m3-xmodem"></a>
 
@@ -139,6 +148,6 @@ The entries below identify actual App foreground service, reply conditions and t
 | Initialization and foreground service | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
 | Reply/action condition | `src/hal/isp/ra6m3_isp_runtime.c`: `Ra6m3BusReplyComplete()` authorizes `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` or expiry clears pending |
 | Request, reset and Boot consumer | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`Ra6m3TakeBootRequest()` in `src/hal/device/ra6m3_handoff.c` consumes the one-shot cookie |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-ra6m3-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-ra6m3-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <!-- PROFILE_ENTER_PATHS_END -->

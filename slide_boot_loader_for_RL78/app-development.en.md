@@ -9,13 +9,22 @@ Image configuration, Metadata generation, IRQ mapping and build validation.
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App is running:** [Enter Boot mechanism and App integration requirements](architecture.html#app-enter-boot)
 
-**Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
+<details>
+<summary>Porting, partitions and result lookup</summary>
 
-**Partition resize examples by MCU:** [RL78/F13](porting.html#boot-partition-f13) · [RL78/F24](porting.html#boot-partition-f24) · [RL78/G16](porting.html#boot-partition-g16) · [RL78/G22](porting.html#boot-partition-g22)
+| Reading task | Direct entry |
+| --- | --- |
+| Integrate an application | [From project selection to the first update](project-integration.html#project-integration-walkthrough) |
+| Resize the Boot partition | [RL78/F13](flash-partition.html#boot-partition-f13)<br>[RL78/F24](flash-partition.html#boot-partition-f24)<br>[RL78/G16](flash-partition.html#boot-partition-g16)<br>[RL78/G22](flash-partition.html#boot-partition-g22) |
+| Flash / IDE with a custom protocol | [RL78/F13](flash-library-f13.html#flash-only-f13)<br>[RL78/F24](flash-library-f24.html#flash-only-f24)<br>[RL78/G16](flash-library-g16.html#flash-only-g16)<br>[RL78/G22](flash-library-g22.html#flash-only-g22) |
 
-**Custom protocol: Flash/IDE only：** [RL78/F13](porting.html#flash-only-f13) · [RL78/F24](porting.html#flash-only-f24) · [RL78/G16](porting.html#flash-only-g16) · [RL78/G22](porting.html#flash-only-g22)
+**Find by symptom:**
 
-**Find by symptom:** [Connection/transaction errors](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Unconfirmed Enter Boot](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [Warning after update](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
+- [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
+
+</details>
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->

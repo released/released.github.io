@@ -115,6 +115,13 @@
         rows = rows.filter(function (item) { return !item.profile; });
       }
     }
+    var family = /^\/slide_boot_loader_for_(RL78|RH850|RA6)\//.exec(location.pathname);
+    if (family) {
+      rows.sort(function (a, b) {
+        function local(item) { return item.profile ? item.profile.platform === family[1] : item.name.indexOf(family[1] + " · ") === 0; }
+        return Number(local(b)) - Number(local(a));
+      });
+    }
     var seen = new Set();
     return rows.filter(function (item) {
       var key = item.url + (item.task === "packets" && item.profile ? item.profile.key : "");

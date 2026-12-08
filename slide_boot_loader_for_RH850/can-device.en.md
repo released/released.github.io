@@ -9,13 +9,22 @@ EVM, CAN port, receive resources, update owner and Boot startup flow.
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App is running:** [Enter Boot mechanism and App integration requirements](architecture.html#app-enter-boot)
 
-**Integrate an application:** [Step-by-step integration from project selection to first update](porting.html#project-integration-walkthrough)
+<details>
+<summary>Porting, partitions and result lookup</summary>
 
-**Partition resize examples by MCU:** [RH850/F1KM-S1](porting.html#boot-partition-resize)
+| Reading task | Direct entry |
+| --- | --- |
+| Integrate an application | [From project selection to the first update](project-integration.html#project-integration-walkthrough) |
+| Resize the Boot partition | [RH850/F1KM-S1](flash-partition.html#boot-partition-resize) |
+| Flash / IDE with a custom protocol | [RH850/F1KM-S1](flash-library-rh850.html#flash-only-rh850) |
 
-**Custom protocol: Flash/IDE only：** [RH850/F1KM-S1](porting.html#flash-only-rh850)
+**Find by symptom:**
 
-**Find by symptom:** [Connection/transaction errors](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Unconfirmed Enter Boot](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [Warning after update](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
+- [Connection / transaction errors](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
+- [Enter Boot unconfirmed](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [Warning after an update](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
+
+</details>
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
@@ -70,7 +79,7 @@ EVM, CAN port, receive resources, update owner and Boot startup flow.
 - These names identify projects.
 - Source download URLs are not provided here.
 - Boot, App and Transfer each contain their own CAN adapter, configuration and build tools and compile independently.
-- For source responsibilities and entry points, see [Project directories and program entry points](https://released.github.io/slide_boot_loader_for_RH850/porting.html#rh850-project-entry).
+- For source responsibilities and entry points, see [Project directories and program entry points](boot-app-contract.html#rh850-project-entry).
 
 
 For shared Transfer communication validation and operation, see [Custom Transfer](https://released.github.io/slide_simple_renesas_isp_tool/#custom-transfer).
@@ -265,7 +274,7 @@ flowchart TD
 
 ### Flash layout
 
-Boot64KiB, App start 10000h and RAM monitor / FCL configuration are maintained in [Flash and image layout](https://released.github.io/slide_boot_loader_for_RH850/porting.html#rh850-flash-layout).
+Boot64KiB, App start 10000h and RAM monitor / FCL configuration are maintained in [Flash and image layout](boot-app-contract.html#rh850-flash-layout).
 Check App, Transfer and programmer file ranges against their respective packaged outputs.
 
 <a id="guide-can-device-9"></a>
@@ -348,7 +357,7 @@ flowchart TD
 - [Experiment data and limits for this combination](https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-can-update-measurements) are presented separately from project settings. Combinations without board records are not inferred to be validated.
 - Code entry is `custom_func.c` in each matching project: `hardware_init()`/`loop()`<br>Porting locations are described in [Boot/App porting](https://released.github.io/slide_boot_loader_for_RH850/porting.html).
 
-[Step-by-step integration and interface differences](porting.html#porting-profile-rh850-can) · [App return to Boot implementation](architecture.html#enter-profile-rh850-can)
+[Step-by-step integration and interface differences](project-integration.html#porting-profile-rh850-can) · [App return to Boot implementation](architecture.html#enter-profile-rh850-can)
 <!-- MODEL_DETAILS_END -->
 
 ---

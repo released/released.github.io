@@ -128,7 +128,7 @@ body[html-show-sidebar-toc] .markdown-preview { left: var(--sidebar-width); widt
 .md-toc .contains-active > summary { color: var(--accent-dark); background: #fff9e9; }
 .guide-chapters { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .guide-chapters a { display: block; padding: 4px 6px; color: #444; }
-.guide-chapters [aria-current="page"] { color: var(--accent-dark); font-weight: 700; background: #fff9e9; }
+.guide-chapters [aria-current="page"], .guide-chapters [aria-current="location"] { color: var(--accent-dark); font-weight: 700; background: #fff9e9; }
 .guide-finder { margin: 1em 0; padding: .7em 1em; border: 1px solid var(--line); background: var(--soft); }
 .guide-finder summary { cursor: pointer; font-weight: 600; }
 .guide-finder-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7em 1em; margin-top: .8em; }

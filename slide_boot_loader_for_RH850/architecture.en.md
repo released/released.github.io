@@ -134,7 +134,7 @@ The entries below identify actual App foreground service, reply conditions and t
 | Initialization and foreground service | `hardware_init()`: `RuntimeStart()`, `Device_CanInit()`<br>`loop()`: `Device_CanRead()` and control-command processing |
 | Reply/action condition | `loop()` requires successful `Device_CanSend()` and zero status before returning |
 | Request, reset and Boot consumer | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>Retain `0xFEDFFFF0..0xFEDFFFFF`; Boot `hardware_init()` consumes the cookie |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-rh850-can)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-rh850-can)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-rh850-can-fd"></a>
 
@@ -146,7 +146,7 @@ The entries below identify actual App foreground service, reply conditions and t
 | Initialization and foreground service | `hardware_init()`: `RuntimeStart()`, `Device_CanInit()`<br>`loop()`: `Device_CanRead()` and control-command processing |
 | Reply/action condition | `loop()` requires successful `Device_CanSend()` and zero status before returning |
 | Request, reset and Boot consumer | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>Retain `0xFEDFFFF0..0xFEDFFFFF`; Boot `hardware_init()` consumes the cookie |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-rh850-can-fd)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-rh850-can-fd)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-rh850-uart"></a>
 
@@ -158,7 +158,7 @@ The entries below identify actual App foreground service, reply conditions and t
 | Initialization and foreground service | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()` |
 | Reply/action condition | `RuntimePoll()` authorizes `Action()` through `IspBusReplyComplete()` |
 | Request, reset and Boot consumer | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>Retain `0xFEDFFFF0..0xFEDFFFFF`; Boot `hardware_init()` consumes the cookie |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-rh850-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-rh850-uart)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-rh850-i2c"></a>
 
@@ -170,7 +170,7 @@ The entries below identify actual App foreground service, reply conditions and t
 | Initialization and foreground service | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()` |
 | Reply/action condition | `RuntimePoll()` authorizes `Action()` through `IspBusReplyComplete()`<br>`IspBusReplyIdle()` cancels abandoned pending action<br>RIIC NACK/STOP completes the reply |
 | Request, reset and Boot consumer | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>Retain `0xFEDFFFF0..0xFEDFFFFF`; Boot `hardware_init()` consumes the cookie |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-rh850-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-rh850-i2c)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <a id="enter-profile-rh850-xmodem"></a>
 
@@ -182,7 +182,7 @@ The entries below identify actual App foreground service, reply conditions and t
 | Initialization and foreground service | `hardware_init()`：`RuntimeStart()`<br>`loop()`：`RuntimePoll()` |
 | Reply/action condition | `RuntimePoll()` authorizes `Action()` through `IspBusReplyComplete()` |
 | Request, reset and Boot consumer | `Device_RequestReset(BOOT_APP_ENTER_REQUEST)`<br>Retain `0xFEDFFFF0..0xFEDFFFFF`; Boot `hardware_init()` consumes the cookie |
-| Integration and checks | [Interface projects, partition and operations](porting.html#porting-profile-rh850-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
+| Integration and checks | [Interface projects, partition and operations](project-integration.html#porting-profile-rh850-xmodem)<br>Check INFO → ENTER → Boot INFO before enabling updates |
 
 <!-- PROFILE_ENTER_PATHS_END -->
 

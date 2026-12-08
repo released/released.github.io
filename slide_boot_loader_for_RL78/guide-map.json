@@ -60,6 +60,54 @@
     "tool-guides": {
       "title": "Tool 操作與通訊驗證入口",
       "description": "下載、更新、報告、MCU host 與 Custom Transfer 的主題連結。"
+    },
+    "project-integration": {
+      "title": "沿用範例導入自己的應用",
+      "description": "選擇配對工程、保留更新服務、建立映像並完成首次更新。",
+      "parent": "porting",
+      "taskOrder": 1
+    },
+    "flash-partition": {
+      "title": "修改 Boot Flash 分區",
+      "description": "依型號同步修改 Boot、App、IRQ 與映像範圍。",
+      "parent": "porting",
+      "taskOrder": 2
+    },
+    "boot-app-contract": {
+      "title": "Boot／App 工程與交接參考",
+      "description": "查閱 linker、startup、Flash、RAM 與工程交接條件。",
+      "parent": "porting",
+      "taskOrder": 3
+    },
+    "flash-library": {
+      "title": "自訂協定的 Flash 與 IDE 教學",
+      "description": "沿用自訂 Host 與協定，建立獨立 Boot／App 工程。",
+      "parent": "porting",
+      "taskOrder": 4
+    },
+    "flash-library-f13": {
+      "title": "RL78/F13 Flash library 與 IDE 實作",
+      "description": "依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。",
+      "parent": "porting",
+      "taskOrder": 5
+    },
+    "flash-library-f24": {
+      "title": "RL78/F24 Flash library 與 IDE 實作",
+      "description": "依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。",
+      "parent": "porting",
+      "taskOrder": 6
+    },
+    "flash-library-g16": {
+      "title": "RL78/G16 Flash library 與 IDE 實作",
+      "description": "依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。",
+      "parent": "porting",
+      "taskOrder": 7
+    },
+    "flash-library-g22": {
+      "title": "RL78/G22 Flash library 與 IDE 實作",
+      "description": "依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。",
+      "parent": "porting",
+      "taskOrder": 8
     }
   },
   "aliases": {
@@ -136,27 +184,27 @@
       "anchor": "device-can-bitrate"
     },
     "boot-app-porting": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "boot-app-porting"
     },
     "basic-vs-golden": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "basic-vs-golden"
     },
     "device-debug-monitor": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "device-debug-monitor"
     },
     "flash-ram-execution": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "flash-ram-execution"
     },
     "crc-backends": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "crc-backends"
     },
     "device-irq-porting": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "device-irq-porting"
     },
     "flash-metadata-can-reference": {
@@ -396,7 +444,8 @@
       "anchor": "image-update-policy"
     },
     "update-confirmation": {
-      "page": "tool-guides.html",
+      "guide": "slide_simple_renesas_isp_tool",
+      "page": "update-results.html",
       "anchor": "update-confirmation"
     },
     "can-fd-update": {
@@ -500,35 +549,35 @@
       "anchor": "guide-serial-device-9"
     },
     "1-工程來源": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-2"
     },
     "2-flash-與映像配置": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-3"
     },
     "3-startup、ram-與中斷交接": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-5"
     },
     "4-固定向量介面": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-9"
     },
     "5-設定檔與建置": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-10"
     },
     "6-初次安裝與後續更新": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-11"
     },
     "7-啟動與更新流程": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-12"
     },
     "8-app-變更與驗證": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-13"
     },
     "flash絕對位址、bin-offset與metadata-offset": {
@@ -612,7 +661,7 @@
       "anchor": "serial-uart-diagnostics"
     },
     "device-project-entry": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "device-project-entry"
     },
     "rh850-can-device": {
@@ -724,55 +773,55 @@
       "anchor": "guide-serial-device-9"
     },
     "guide-porting-1": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-1"
     },
     "guide-porting-2": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-2"
     },
     "guide-porting-3": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-3"
     },
     "guide-porting-4": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-4"
     },
     "guide-porting-5": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-5"
     },
     "guide-porting-6": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-6"
     },
     "guide-porting-7": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-7"
     },
     "guide-porting-8": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-8"
     },
     "guide-porting-9": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-9"
     },
     "guide-porting-10": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-10"
     },
     "guide-porting-11": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-11"
     },
     "guide-porting-12": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-12"
     },
     "guide-porting-13": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-13"
     },
     "guide-reference-1": {
@@ -868,23 +917,23 @@
       "anchor": "serial-uart-diagnostics"
     },
     "basic-範例與-can-golden-sample": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-1"
     },
     "重要事項boot-燒錄方式與-flash-尾端保護": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-4"
     },
     "使用者程式入口與-generate-code": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-6"
     },
     "code-flash-擦寫rom-儲存與-ram-執行": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-7"
     },
     "映像-crc32-與硬體-crc": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "guide-porting-8"
     },
     "1-適用角色與閱讀方式": {
@@ -909,7 +958,7 @@
     },
     "更新確認與驗證紀錄": {
       "page": "tool-guides.html",
-      "anchor": "update-confirmation"
+      "anchor": "status-and-report-tasks"
     },
     "can-fd-app-更新操作": {
       "page": "tool-guides.html",
@@ -1376,31 +1425,31 @@
       "anchor": "app-enter-boot"
     },
     "boot-partition-resize": {
-      "page": "porting.html",
+      "page": "flash-partition.html",
       "anchor": "boot-partition-resize"
     },
     "boot-partition-checks": {
-      "page": "porting.html",
+      "page": "flash-partition.html",
       "anchor": "boot-partition-checks"
     },
     "project-integration-walkthrough": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "project-integration-walkthrough"
     },
     "boot-partition-g22": {
-      "page": "porting.html",
+      "page": "flash-partition.html",
       "anchor": "boot-partition-g22"
     },
     "boot-partition-f13": {
-      "page": "porting.html",
+      "page": "flash-partition.html",
       "anchor": "boot-partition-f13"
     },
     "boot-partition-f24": {
-      "page": "porting.html",
+      "page": "flash-partition.html",
       "anchor": "boot-partition-f24"
     },
     "boot-partition-g16": {
-      "page": "porting.html",
+      "page": "flash-partition.html",
       "anchor": "boot-partition-g16"
     },
     "profile-enter-paths": {
@@ -1468,96 +1517,328 @@
       "anchor": "enter-profile-g22-xmodem"
     },
     "profile-porting-paths": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "profile-porting-paths"
     },
     "porting-profile-f13-can": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-f13-can"
     },
     "porting-profile-f13-uart": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-f13-uart"
     },
     "porting-profile-f13-i2c": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-f13-i2c"
     },
     "porting-profile-f13-xmodem": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-f13-xmodem"
     },
     "porting-profile-f24-can": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-f24-can"
     },
     "porting-profile-f24-can-fd": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-f24-can-fd"
     },
     "porting-profile-f24-uart": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-f24-uart"
     },
     "porting-profile-f24-i2c": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-f24-i2c"
     },
     "porting-profile-f24-xmodem": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-f24-xmodem"
     },
     "porting-profile-g16-uart": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-g16-uart"
     },
     "porting-profile-g16-i2c": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-g16-i2c"
     },
     "porting-profile-g16-xmodem": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-g16-xmodem"
     },
     "porting-profile-g22-uart": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-g22-uart"
     },
     "porting-profile-g22-i2c": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-g22-i2c"
     },
     "porting-profile-g22-xmodem": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-g22-xmodem"
     },
     "flash-library-workshop": {
-      "page": "porting.html",
+      "page": "flash-library.html",
       "anchor": "flash-library-workshop"
     },
     "flash-only-f13": {
-      "page": "porting.html",
+      "page": "flash-library-f13.html",
       "anchor": "flash-only-f13"
     },
     "flash-only-f24": {
-      "page": "porting.html",
+      "page": "flash-library-f24.html",
       "anchor": "flash-only-f24"
     },
     "flash-only-g16": {
-      "page": "porting.html",
+      "page": "flash-library-g16.html",
       "anchor": "flash-only-g16"
     },
     "flash-only-g22": {
-      "page": "porting.html",
+      "page": "flash-library-g22.html",
       "anchor": "flash-only-g22"
     },
     "flash-csplus": {
-      "page": "porting.html",
+      "page": "flash-library.html",
       "anchor": "flash-csplus"
     },
     "flash-rl78-handoff": {
-      "page": "porting.html",
+      "page": "flash-library.html",
       "anchor": "flash-rl78-handoff"
+    },
+    "最小導入順序": {
+      "page": "porting.html",
+      "anchor": "最小導入順序"
+    },
+    "從配對範例導入自己的應用": {
+      "page": "project-integration.html",
+      "anchor": "從配對範例導入自己的應用"
+    },
+    "工程角色與檔案用途": {
+      "page": "project-integration.html",
+      "anchor": "工程角色與檔案用途"
+    },
+    "逐步操作與通過條件": {
+      "page": "project-integration.html",
+      "anchor": "逐步操作與通過條件"
+    },
+    "app-需要留下哪些程式": {
+      "page": "project-integration.html",
+      "anchor": "app-需要留下哪些程式"
+    },
+    "app-為什麼能返回-boot": {
+      "page": "project-integration.html",
+      "anchor": "app-為什麼能返回-boot"
+    },
+    "常見停點與回查位置": {
+      "page": "project-integration.html",
+      "anchor": "常見停點與回查位置"
+    },
+    "依型號與介面完成移植": {
+      "page": "project-integration.html",
+      "anchor": "依型號與介面完成移植"
+    },
+    "rl78f13-can": {
+      "page": "project-integration.html",
+      "anchor": "rl78f13-can"
+    },
+    "rl78f13-uart": {
+      "page": "project-integration.html",
+      "anchor": "rl78f13-uart"
+    },
+    "rl78f13-i2c": {
+      "page": "project-integration.html",
+      "anchor": "rl78f13-i2c"
+    },
+    "rl78f13-xmodem": {
+      "page": "project-integration.html",
+      "anchor": "rl78f13-xmodem"
+    },
+    "rl78f24-can": {
+      "page": "project-integration.html",
+      "anchor": "rl78f24-can"
+    },
+    "rl78f24-can-fd": {
+      "page": "project-integration.html",
+      "anchor": "rl78f24-can-fd"
+    },
+    "rl78f24-uart": {
+      "page": "project-integration.html",
+      "anchor": "rl78f24-uart"
+    },
+    "rl78f24-i2c": {
+      "page": "project-integration.html",
+      "anchor": "rl78f24-i2c"
+    },
+    "rl78f24-xmodem": {
+      "page": "project-integration.html",
+      "anchor": "rl78f24-xmodem"
+    },
+    "rl78g16-uart": {
+      "page": "project-integration.html",
+      "anchor": "rl78g16-uart"
+    },
+    "rl78g16-i2c": {
+      "page": "project-integration.html",
+      "anchor": "rl78g16-i2c"
+    },
+    "rl78g16-xmodem": {
+      "page": "project-integration.html",
+      "anchor": "rl78g16-xmodem"
+    },
+    "rl78g22-uart": {
+      "page": "project-integration.html",
+      "anchor": "rl78g22-uart"
+    },
+    "rl78g22-i2c": {
+      "page": "project-integration.html",
+      "anchor": "rl78g22-i2c"
+    },
+    "rl78g22-xmodem": {
+      "page": "project-integration.html",
+      "anchor": "rl78g22-xmodem"
+    },
+    "調整-boot-flash-分區": {
+      "page": "flash-partition.html",
+      "anchor": "調整-boot-flash-分區"
+    },
+    "檔案與設定位置": {
+      "page": "flash-partition.html",
+      "anchor": "檔案與設定位置"
+    },
+    "兩種分區範例": {
+      "page": "flash-partition.html",
+      "anchor": "兩種分區範例"
+    },
+    "ide-修改、重建與安裝流程": {
+      "page": "flash-partition.html",
+      "anchor": "ide-修改、重建與安裝流程"
+    },
+    "rl78f13逐步修改範例": {
+      "page": "flash-partition.html",
+      "anchor": "rl78f13逐步修改範例"
+    },
+    "16-kib修改兩份-header": {
+      "page": "flash-partition.html",
+      "anchor": "16-kib修改兩份-header"
+    },
+    "32-kib修改兩份-header": {
+      "page": "flash-partition.html",
+      "anchor": "32-kib修改兩份-header"
+    },
+    "ide-操作與預期結果": {
+      "page": "flash-partition.html",
+      "anchor": "ide-操作與預期結果"
+    },
+    "rl78f24逐步修改範例": {
+      "page": "flash-partition.html",
+      "anchor": "rl78f24逐步修改範例"
+    },
+    "16-kib修改兩份-header-2": {
+      "page": "flash-partition.html",
+      "anchor": "16-kib修改兩份-header-2"
+    },
+    "32-kib修改兩份-header-2": {
+      "page": "flash-partition.html",
+      "anchor": "32-kib修改兩份-header-2"
+    },
+    "ide-操作與預期結果-2": {
+      "page": "flash-partition.html",
+      "anchor": "ide-操作與預期結果-2"
+    },
+    "rl78g16逐步修改範例": {
+      "page": "flash-partition.html",
+      "anchor": "rl78g16逐步修改範例"
+    },
+    "12-kib修改兩份-header": {
+      "page": "flash-partition.html",
+      "anchor": "12-kib修改兩份-header"
+    },
+    "16-kib修改兩份-header-3": {
+      "page": "flash-partition.html",
+      "anchor": "16-kib修改兩份-header-3"
+    },
+    "ide-操作與預期結果-3": {
+      "page": "flash-partition.html",
+      "anchor": "ide-操作與預期結果-3"
+    },
+    "分區變更驗收": {
+      "page": "flash-partition.html",
+      "anchor": "分區變更驗收"
+    },
+    "boot／app-工程與映像契約": {
+      "page": "boot-app-contract.html",
+      "anchor": "boot／app-工程與映像契約"
+    },
+    "依修改目的選擇設定入口": {
+      "page": "boot-app-contract.html",
+      "anchor": "依修改目的選擇設定入口"
+    },
+    "自訂協定flash-library-與-ide-實作路徑": {
+      "page": "flash-library.html",
+      "anchor": "自訂協定flash-library-與-ide-實作路徑"
+    },
+    "閱讀順序與交付物": {
+      "page": "flash-library.html",
+      "anchor": "閱讀順序與交付物"
+    },
+    "共同步驟-1固定記憶體契約": {
+      "page": "flash-library.html",
+      "anchor": "共同步驟-1固定記憶體契約"
+    },
+    "共同步驟-2建立不依賴範例協定的工程": {
+      "page": "flash-library.html",
+      "anchor": "共同步驟-2建立不依賴範例協定的工程"
+    },
+    "共同步驟-3固定長度-raw-bin-與啟動判斷": {
+      "page": "flash-library.html",
+      "anchor": "共同步驟-3固定長度-raw-bin-與啟動判斷"
+    },
+    "共同步驟-4接入自訂協定的唯一邊界": {
+      "page": "flash-library.html",
+      "anchor": "共同步驟-4接入自訂協定的唯一邊界"
+    },
+    "共同步驟-5app-自己使用-flash-時": {
+      "page": "flash-library.html",
+      "anchor": "共同步驟-5app-自己使用-flash-時"
+    },
+    "驗收與失敗時的檢查順序": {
+      "page": "flash-library.html",
+      "anchor": "驗收與失敗時的檢查順序"
+    },
+    "rl78在-cs-建立兩個工程": {
+      "page": "flash-library.html",
+      "anchor": "rl78在-cs-建立兩個工程"
+    },
+    "rl78共用-irq-與返回安排": {
+      "page": "flash-library.html",
+      "anchor": "rl78共用-irq-與返回安排"
+    },
+    "f13fsl-type01-逐步配置": {
+      "page": "flash-library-f13.html",
+      "anchor": "f13fsl-type01-逐步配置"
+    },
+    "f24rfd-type02-逐步配置": {
+      "page": "flash-library-f24.html",
+      "anchor": "f24rfd-type02-逐步配置"
+    },
+    "g16rfsp-type01-逐步配置": {
+      "page": "flash-library-g16.html",
+      "anchor": "g16rfsp-type01-逐步配置"
+    },
+    "g22rfd-type01-逐步配置": {
+      "page": "flash-library-g22.html",
+      "anchor": "g22rfd-type01-逐步配置"
+    },
+    "依型號進入實作": {
+      "page": "flash-library.html",
+      "anchor": "依型號進入實作"
+    },
+    "status-and-report-tasks": {
+      "page": "tool-guides.html",
+      "anchor": "status-and-report-tasks"
     }
   }
 }

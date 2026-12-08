@@ -9,13 +9,22 @@
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App 已在執行時：** [Enter Boot 為何有效、App 要保留哪些程式](architecture.html#app-enter-boot)
 
-**導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
+<details>
+<summary>移植、分區與結果查找</summary>
 
-**依 MCU 查分區修改範例：** [RH850/F1KM-S1](porting.html#boot-partition-resize)
+| 閱讀目的 | 直接入口 |
+| --- | --- |
+| 導入自己的應用 | [從選工程到首次更新的移植步驟](project-integration.html#project-integration-walkthrough) |
+| 修改 Boot 分區 | [RH850/F1KM-S1](flash-partition.html#boot-partition-resize) |
+| 自訂協定的 Flash／IDE | [RH850/F1KM-S1](flash-library-rh850.html#flash-only-rh850) |
 
-**自訂協定，只導入 Flash／IDE：** [RH850/F1KM-S1](porting.html#flash-only-rh850)
+**依現象查找：**
 
-**依現象查找：** [連線／交易錯誤](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [更新後 Warning](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
+- [連線／交易錯誤](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
+- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [更新後 Warning](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
+
+</details>
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
@@ -459,7 +468,7 @@ tiny_printf("status=0x%08lX byte=0x%02X\r\n", status, (unsigned int)byte);
 | Boot START／END／reset | 完整契約、允許範圍、完整映像及向量目的地 | 拒絕擦寫或留在 Boot |
 | 更新後 | END成功、APP_READY／live identity、獨立 UART counter | 保存報告與現場，依實際結果檢查 |
 
-完整操作與報告欄位見 [Simple Renesas ISP Tool](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#update-confirmation)。
+完整操作與報告欄位見 [Simple Renesas ISP Tool](/slide_simple_renesas_isp_tool/update-results.html#update-confirmation)。
 
 <a id="guide-app-development-6"></a>
 

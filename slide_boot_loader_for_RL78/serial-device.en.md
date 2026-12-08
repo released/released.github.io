@@ -118,7 +118,7 @@ The optional command-line entry is described in [CS+ builds and optional command
 
 
 - F13 UART/I2C/Xmodem App reserves `0xFF710..0xFF71F` as no-init handoff RAM through `.boot_info`<br>startup does not clear owner, HANDOFF, update-complete, or return-to-Boot markers.
-- F13 App post-build checks the actual map for non-overlap among handoff, stack, and normal RAM initialization ranges, with at least 512 bytes of stack<br>Dynamic stack use still needs validation for the App workload. Marker lifecycles and address differences are in [the RAM handoff contract](https://released.github.io/slide_boot_loader_for_RL78/porting.html#guide-porting-5).
+- F13 App post-build checks the actual map for non-overlap among handoff, stack, and normal RAM initialization ranges, with at least 512 bytes of stack<br>Dynamic stack use still needs validation for the App workload. Marker lifecycles and address differences are in [the RAM handoff contract](boot-app-contract.html#guide-porting-5).
 
 ```mermaid
 flowchart TD

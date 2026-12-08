@@ -949,7 +949,7 @@ Use the project names, initialization and foreground services from the selected 
 | 5. Adapt the board and IRQ | Change clock, pin, timer, data and Log peripherals through this project's vendor inputs<br>After generation, check actual callback/IRQ and handwritten adapters | Initialized clocks, data pins and metadata link settings agree<br>Timer ISR counts/raises flags, with work in the foreground |
 | 6. Create the App image | Set version/policy in `app_image_config.h` and configure IRQ by the platform table<br>Partition edits coordinate Boot/App through the [model examples](#porting__boot-partition-resize) | After IDE Rebuild, check map/ELF or MOT, metadata, full vectors and CRC32<br>Use the newly generated update BIN |
 | 7. Install and update | If the contract changes, install new Boot with a programmer first<br>For a running App, Discover, Enter Boot and confirm before updating App | live Boot and BIN agree on MCU, interface, partition and ABI<br>Wait for APP_READY and complete installed metadata confirmation |
-| 8. Accept and recover | Follow [partition/update acceptance](../slide_boot_loader_for_RL78/porting.html#boot-partition-checks)<br>Record application functions, cold start, return to Boot and protected ranges | Oversized/mismatched images reject and Boot remains recoverable<br>Save reports on unknown outcomes without automatic erase/END replay |
+| 8. Accept and recover | Follow [partition/update acceptance](/slide_boot_loader_for_RL78/flash-partition.html#boot-partition-checks)<br>Record application functions, cold start, return to Boot and protected ranges | Oversized/mismatched images reject and Boot remains recoverable<br>Save reports on unknown outcomes without automatic erase/END replay |
 
 For ordinary App changes on the same part/board, step 5 can retain checked settings. When replacing the MCU/board, a blinking GPIO does not validate the Flash library, RAM/IRQ handoff or update configuration.
 
@@ -1133,7 +1133,7 @@ Sources: [FSP Flash HP API](https://renesas.github.io/fsp/group___f_l_a_s_h___h_
 6. Select the Boot and App projects separately in e² studio and Rebuild each. Check the actual ELF/map, generated linker, metadata, complete vectors, Boot RAM closure and CRC32.
 7. Install the new Boot with the on-board J-Link or a suitable programmer, then update with the matching Tool/App BIN. App-only build must preserve the newly built Boot. A preservation list for the old Boot is not pairing evidence.
 
-See [partition-change acceptance](../slide_boot_loader_for_RL78/porting.html#boot-partition-checks). Also check the initial four-block erase in the 32-KiB example and continuous writes on both sides of `0x10000`.
+See [partition-change acceptance](/slide_boot_loader_for_RL78/flash-partition.html#boot-partition-checks). Also check the initial four-block erase in the 32-KiB example and continuous writes on both sides of `0x10000`.
 
 ---
 
@@ -1184,11 +1184,11 @@ This path covers Renesas Boot/App projects, Flash library integration and handof
 
 ### Reading order and deliverables
 
-1. Complete the common workflow, then follow the selected model's IDE, library and handoff steps below.
+1. Complete the common workflow, then follow the selected model's IDE, library and handoff steps in the model detail pages.
 2. Create independent `Boot` and `App` projects and a shared `boot_layout.h` contract.
 3. Complete Flash and handoff before connecting the custom protocol adapter.
 4. Produce the Boot installation HEX/MOT/ELF, the App installation image and a raw BIN for a fixed range.
-5. Validate on the selected board and Host in the acceptance order at the end of this section.
+5. Validate on the selected board and Host in the acceptance order in the common acceptance steps.
 
 ### Common step 1: fix the memory contract
 

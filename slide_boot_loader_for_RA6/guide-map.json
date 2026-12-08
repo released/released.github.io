@@ -64,6 +64,36 @@
     "print": {
       "title": "RA6 Bootloader 完整指南",
       "description": "RA6 Bootloader 完整章節。"
+    },
+    "project-integration": {
+      "title": "沿用範例導入自己的應用",
+      "description": "選擇配對工程、保留更新服務、建立映像並完成首次更新。",
+      "parent": "porting",
+      "taskOrder": 1
+    },
+    "flash-partition": {
+      "title": "修改 Boot Flash 分區",
+      "description": "依型號同步修改 Boot、App、IRQ 與映像範圍。",
+      "parent": "porting",
+      "taskOrder": 2
+    },
+    "boot-app-contract": {
+      "title": "Boot／App 工程與交接參考",
+      "description": "查閱 linker、startup、Flash、RAM 與工程交接條件。",
+      "parent": "porting",
+      "taskOrder": 3
+    },
+    "flash-library": {
+      "title": "自訂協定的 Flash 與 IDE 教學",
+      "description": "沿用自訂 Host 與協定，建立獨立 Boot／App 工程。",
+      "parent": "porting",
+      "taskOrder": 4
+    },
+    "flash-library-ra6m3": {
+      "title": "RA6M3 Flash library 與 IDE 實作",
+      "description": "依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。",
+      "parent": "porting",
+      "taskOrder": 5
     }
   },
   "aliases": {
@@ -244,11 +274,11 @@
       "anchor": "porting-start"
     },
     "flash-ram": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "flash-ram"
     },
     "startup-porting": {
-      "page": "porting.html",
+      "page": "boot-app-contract.html",
       "anchor": "startup-porting"
     },
     "ra6m3-memory-map": {
@@ -592,7 +622,7 @@
       "anchor": "tool-guides__tool-links"
     },
     "boot-partition-resize": {
-      "page": "porting.html",
+      "page": "flash-partition.html",
       "anchor": "boot-partition-resize"
     },
     "porting__boot-partition-resize": {
@@ -600,7 +630,7 @@
       "anchor": "porting__boot-partition-resize"
     },
     "project-integration-walkthrough": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "project-integration-walkthrough"
     },
     "porting__project-integration-walkthrough": {
@@ -624,19 +654,19 @@
       "anchor": "enter-profile-ra6m3-xmodem"
     },
     "profile-porting-paths": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "profile-porting-paths"
     },
     "porting-profile-ra6m3-i2c": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-ra6m3-i2c"
     },
     "porting-profile-ra6m3-uart": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-ra6m3-uart"
     },
     "porting-profile-ra6m3-xmodem": {
-      "page": "porting.html",
+      "page": "project-integration.html",
       "anchor": "porting-profile-ra6m3-xmodem"
     },
     "app-development__profile-enter-paths": {
@@ -680,11 +710,11 @@
       "anchor": "experiments__ra6m3-i2c-transfer-measurements"
     },
     "flash-library-workshop": {
-      "page": "porting.html",
+      "page": "flash-library.html",
       "anchor": "flash-library-workshop"
     },
     "flash-only-ra6m3": {
-      "page": "porting.html",
+      "page": "flash-library-ra6m3.html",
       "anchor": "flash-only-ra6m3"
     },
     "porting__flash-library-workshop": {
@@ -694,6 +724,135 @@
     "porting__flash-only-ra6m3": {
       "page": "print.html",
       "anchor": "porting__flash-only-ra6m3"
+    },
+    "移植起步路徑": {
+      "page": "porting.html",
+      "anchor": "移植起步路徑"
+    },
+    "從配對範例導入自己的應用": {
+      "page": "project-integration.html",
+      "anchor": "從配對範例導入自己的應用"
+    },
+    "工程角色與檔案用途": {
+      "page": "project-integration.html",
+      "anchor": "工程角色與檔案用途"
+    },
+    "逐步操作與通過條件": {
+      "page": "project-integration.html",
+      "anchor": "逐步操作與通過條件"
+    },
+    "app-需要留下哪些程式": {
+      "page": "project-integration.html",
+      "anchor": "app-需要留下哪些程式"
+    },
+    "app-為什麼能返回-boot": {
+      "page": "project-integration.html",
+      "anchor": "app-為什麼能返回-boot"
+    },
+    "常見停點與回查位置": {
+      "page": "project-integration.html",
+      "anchor": "常見停點與回查位置"
+    },
+    "依型號與介面完成移植": {
+      "page": "project-integration.html",
+      "anchor": "依型號與介面完成移植"
+    },
+    "ra6m3-i2c": {
+      "page": "project-integration.html",
+      "anchor": "ra6m3-i2c"
+    },
+    "ra6m3-uart": {
+      "page": "project-integration.html",
+      "anchor": "ra6m3-uart"
+    },
+    "ra6m3-xmodem": {
+      "page": "project-integration.html",
+      "anchor": "ra6m3-xmodem"
+    },
+    "調整-boot-flash-分區": {
+      "page": "flash-partition.html",
+      "anchor": "調整-boot-flash-分區"
+    },
+    "檔案與設定位置": {
+      "page": "flash-partition.html",
+      "anchor": "檔案與設定位置"
+    },
+    "兩種分區範例": {
+      "page": "flash-partition.html",
+      "anchor": "兩種分區範例"
+    },
+    "32-kib-範例的擦除差異": {
+      "page": "flash-partition.html",
+      "anchor": "32-kib-範例的擦除差異"
+    },
+    "ide-修改、重建與安裝流程": {
+      "page": "flash-partition.html",
+      "anchor": "ide-修改、重建與安裝流程"
+    },
+    "flash-與-ram-執行": {
+      "page": "boot-app-contract.html",
+      "anchor": "flash-與-ram-執行"
+    },
+    "startup-與使用者入口": {
+      "page": "boot-app-contract.html",
+      "anchor": "startup-與使用者入口"
+    },
+    "自訂協定flash-library-與-ide-實作路徑": {
+      "page": "flash-library.html",
+      "anchor": "自訂協定flash-library-與-ide-實作路徑"
+    },
+    "閱讀順序與交付物": {
+      "page": "flash-library.html",
+      "anchor": "閱讀順序與交付物"
+    },
+    "共同步驟-1固定記憶體契約": {
+      "page": "flash-library.html",
+      "anchor": "共同步驟-1固定記憶體契約"
+    },
+    "共同步驟-2建立不依賴範例協定的工程": {
+      "page": "flash-library.html",
+      "anchor": "共同步驟-2建立不依賴範例協定的工程"
+    },
+    "共同步驟-3固定長度-raw-bin-與啟動判斷": {
+      "page": "flash-library.html",
+      "anchor": "共同步驟-3固定長度-raw-bin-與啟動判斷"
+    },
+    "共同步驟-4接入自訂協定的唯一邊界": {
+      "page": "flash-library.html",
+      "anchor": "共同步驟-4接入自訂協定的唯一邊界"
+    },
+    "共同步驟-5app-自己使用-flash-時": {
+      "page": "flash-library.html",
+      "anchor": "共同步驟-5app-自己使用-flash-時"
+    },
+    "驗收與失敗時的檢查順序": {
+      "page": "flash-library.html",
+      "anchor": "驗收與失敗時的檢查順序"
+    },
+    "ra6m3e²-studio、fsp-flash-hp-與交接逐步配置": {
+      "page": "flash-library-ra6m3.html",
+      "anchor": "ra6m3e²-studio、fsp-flash-hp-與交接逐步配置"
+    },
+    "1．建立-e²-studio-boot／app": {
+      "page": "flash-library-ra6m3.html",
+      "anchor": "1．建立-e²-studio-boot／app"
+    },
+    "2．flash-hp-初始化、擦除與寫入": {
+      "page": "flash-library-ra6m3.html",
+      "anchor": "2．flash-hp-初始化、擦除與寫入"
+    },
+    "3．boot→app-與可選-app→boot": {
+      "page": "flash-library-ra6m3.html",
+      "anchor": "3．boot→app-與可選-app→boot"
+    },
+    "依型號進入實作": {
+      "page": "flash-library.html",
+      "anchor": "依型號進入實作"
+    },
+    "update-confirmation": {
+      "guide": "slide_simple_renesas_isp_tool",
+      "page": "update-results.html",
+      "anchor": "update-confirmation"
     }
   }
 }

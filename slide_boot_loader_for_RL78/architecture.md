@@ -33,7 +33,7 @@ Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。
 
 - Host 的傳輸成功不等於 Device Flash 驗證成功。
 - 完整映像 CRC 通過也不等於 App 已完成初始化。
-- Tool 的完成判定集中於[更新確認與報告](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#app-restart-confirmation)。
+- Tool 的完成判定集中於[更新確認與報告](/slide_simple_renesas_isp_tool/update-results.html#app-restart-confirmation)。
 
 
 <a id="boot-app-handoff"></a>
@@ -112,7 +112,7 @@ flowchart TD
 
 Boot 的 `hardware_init()` 讀取 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker，清除一次性要求，再依映像與返回要求判斷停留。保留 RAM 地址使用所選工程的 header，不跨型號複製地址。
 
-刪掉前景服務、阻塞 `loop()`、改寫保留 RAM 或省略回覆完成閘門，都會改變返回行為。[逐步導入與檢查點](porting.html#project-integration-walkthrough)列出加入自有功能時的保留項目。
+刪掉前景服務、阻塞 `loop()`、改寫保留 RAM 或省略回覆完成閘門，都會改變返回行為。[逐步導入與檢查點](project-integration.html#project-integration-walkthrough)列出加入自有功能時的保留項目。
 
 
 <!-- APP_ENTER_SOURCE_BINDINGS_END -->
@@ -198,7 +198,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`CAN_AppInit()`<br>`loop()`：`CAN_BootRequestProcess()` |
 | 回覆與動作條件 | `CAN_BootRequestProcess()` 嘗試 `CAN_AppTransmit()`，接著呼叫 `request_bootloader_update()`<br>現行程式忽略傳送回傳值，不以成功傳送作為 reset 閘門 |
 | 要求、reset 與 Boot 消費 | `request_bootloader_update()` → `reset_to_bootloader` → `RL78_soft_reset(1)`<br>Boot `condition_check()` 讀取並清除 `0xFF700` 的要求 |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-f13-can)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-f13-can)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-f13-uart"></a>
 
@@ -210,7 +210,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | 回覆與動作條件 | `IspUartSend()` 成功後才執行 ENTER 動作 |
 | 要求、reset 與 Boot 消費 | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` 消費 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-f13-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-f13-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-f13-i2c"></a>
 
@@ -222,7 +222,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | 回覆與動作條件 | `IspI2cReplyComplete()` 才允許 `perform_action()`<br>`IspI2cReplyIdle()` 表示回覆放棄時清除 pending action |
 | 要求、reset 與 Boot 消費 | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` 消費 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-f13-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-f13-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-f13-xmodem"></a>
 
@@ -234,7 +234,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | 回覆與動作條件 | framed ENTER 以 `IspUartSend()` 完成為條件<br>保留 `IspXmodemPoll()`／`IspXmodemFeed()` 及控制傳送失敗時的 `IspXmodemAbort()` |
 | 要求、reset 與 Boot 消費 | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` 消費 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-f13-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-f13-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-f24-can"></a>
 
@@ -246,7 +246,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`Device_BoardInit()`、`Device_CanInit()`<br>`loop()`：`process_control()` |
 | 回覆與動作條件 | `process_control()` 只在 `Device_CanSend()` 成功且回覆 status 為零時返回 |
 | 要求、reset 與 Boot 消費 | `Device_RequestBoot()` 寫入 `BOOT_APP_RESET_TO_BOOT_SIGNATURE` 並 reset<br>Boot `hardware_init()` 讀取並清除 `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-f24-can)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-f24-can)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-f24-can-fd"></a>
 
@@ -258,7 +258,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`Device_BoardInit()`、`Device_CanInit()`<br>`loop()`：`process_control()` |
 | 回覆與動作條件 | `process_control()` 只在 `Device_CanSend()` 成功且回覆 status 為零時返回 |
 | 要求、reset 與 Boot 消費 | `Device_RequestBoot()` 寫入 `BOOT_APP_RESET_TO_BOOT_SIGNATURE` 並 reset<br>Boot `hardware_init()` 讀取並清除 `BOOT_APP_SHARED_RAM_ADDRESS + 12` |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-f24-can-fd)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-f24-can-fd)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-f24-uart"></a>
 
@@ -270,7 +270,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | 回覆與動作條件 | `IspUartSend()` 成功後才執行 ENTER 動作 |
 | 要求、reset 與 Boot 消費 | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` 消費 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-f24-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-f24-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-f24-i2c"></a>
 
@@ -282,7 +282,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | 回覆與動作條件 | `IspI2cReplyComplete()` 才允許 `perform_action()`<br>`IspI2cReplyIdle()` 表示回覆放棄時清除 pending action |
 | 要求、reset 與 Boot 消費 | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` 消費 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-f24-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-f24-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-f24-xmodem"></a>
 
@@ -294,7 +294,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | 回覆與動作條件 | framed ENTER 以 `IspUartSend()` 完成為條件<br>保留 `IspXmodemPoll()`／`IspXmodemFeed()` 及控制傳送失敗時的 `IspXmodemAbort()` |
 | 要求、reset 與 Boot 消費 | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` 消費 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-f24-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-f24-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-g16-uart"></a>
 
@@ -306,7 +306,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | 回覆與動作條件 | `IspUartSend()` 成功後才執行 ENTER 動作 |
 | 要求、reset 與 Boot 消費 | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` 消費 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-g16-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-g16-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-g16-i2c"></a>
 
@@ -318,7 +318,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | 回覆與動作條件 | `IspI2cReplyComplete()` 才允許 `perform_action()`<br>`IspI2cReplyIdle()` 表示回覆放棄時清除 pending action |
 | 要求、reset 與 Boot 消費 | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` 消費 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-g16-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-g16-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-g16-xmodem"></a>
 
@@ -330,7 +330,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | 回覆與動作條件 | framed ENTER 以 `IspUartSend()` 完成為條件<br>保留 `IspXmodemPoll()`／`IspXmodemFeed()` 及控制傳送失敗時的 `IspXmodemAbort()` |
 | 要求、reset 與 Boot 消費 | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` 消費 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-g16-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-g16-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-g22-uart"></a>
 
@@ -342,7 +342,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | 回覆與動作條件 | `IspUartSend()` 成功後才執行 ENTER 動作 |
 | 要求、reset 與 Boot 消費 | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` 消費 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-g22-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-g22-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-g22-i2c"></a>
 
@@ -354,7 +354,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | 回覆與動作條件 | `IspI2cReplyComplete()` 才允許 `perform_action()`<br>`IspI2cReplyIdle()` 表示回覆放棄時清除 pending action |
 | 要求、reset 與 Boot 消費 | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` 消費 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-g22-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-g22-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-g22-xmodem"></a>
 
@@ -366,7 +366,7 @@ F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 `CAN_AppTrans
 | 初始化與前景服務 | `hardware_init()`：`IspBoardInit()`、`IspRuntimeInit(ISP_MODE_APP)`<br>`loop()`：`IspRuntimePoll()` |
 | 回覆與動作條件 | framed ENTER 以 `IspUartSend()` 完成為條件<br>保留 `IspXmodemPoll()`／`IspXmodemFeed()` 及控制傳送失敗時的 `IspXmodemAbort()` |
 | 要求、reset 與 Boot 消費 | `BOOT_APP_RESET_TO_BOOT_SIGNATURE` → `IspBoardReset()`<br>Boot `hardware_init()` 消費 `BOOT_APP_SHARED_RAM_ADDRESS + 12` 的 marker |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-g22-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-g22-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <!-- PROFILE_ENTER_PATHS_END -->
 

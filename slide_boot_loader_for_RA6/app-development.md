@@ -7,13 +7,22 @@
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App 已在執行時：** [Enter Boot 為何有效、App 要保留哪些程式](app-development.html#app-enter-boot)
 
-**導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
+<details>
+<summary>移植、分區與結果查找</summary>
 
-**依 MCU 查分區修改範例：** [RA6M3](porting.html#boot-partition-resize)
+| 閱讀目的 | 直接入口 |
+| --- | --- |
+| 導入自己的應用 | [從選工程到首次更新的移植步驟](project-integration.html#project-integration-walkthrough) |
+| 修改 Boot 分區 | [RA6M3](flash-partition.html#boot-partition-resize) |
+| 自訂協定的 Flash／IDE | [RA6M3](flash-library-ra6m3.html#flash-only-ra6m3) |
 
-**自訂協定，只導入 Flash／IDE：** [RA6M3](porting.html#flash-only-ra6m3)
+**依現象查找：**
 
-**依現象查找：** [連線／交易錯誤](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [更新後 Warning](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
+- [連線／交易錯誤](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
+- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [更新後 Warning](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
+
+</details>
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 <!-- GUIDE_PLATFORM_LINKS_BEGIN -->
@@ -115,7 +124,7 @@ A[Boot-supplied marker and App reset entry] --> B[Check marker and installed ima
 | 初始化與前景服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
 | 回覆與動作條件 | `src/hal/isp/ra6m3_isp_runtime.c`：`Ra6m3BusReplyComplete()` 才執行 `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` 或期限到達時清除 pending |
 | 要求、reset 與 Boot 消費 | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`src/hal/device/ra6m3_handoff.c` 的 `Ra6m3TakeBootRequest()` 消費一次性 cookie |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-ra6m3-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-ra6m3-i2c)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-ra6m3-uart"></a>
 
@@ -127,7 +136,7 @@ A[Boot-supplied marker and App reset entry] --> B[Check marker and installed ima
 | 初始化與前景服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
 | 回覆與動作條件 | `src/hal/isp/ra6m3_isp_runtime.c`：`Ra6m3BusReplyComplete()` 才執行 `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` 或期限到達時清除 pending |
 | 要求、reset 與 Boot 消費 | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`src/hal/device/ra6m3_handoff.c` 的 `Ra6m3TakeBootRequest()` 消費一次性 cookie |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-ra6m3-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-ra6m3-uart)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <a id="enter-profile-ra6m3-xmodem"></a>
 
@@ -139,6 +148,6 @@ A[Boot-supplied marker and App reset entry] --> B[Check marker and installed ima
 | 初始化與前景服務 | `src/custom_func.c`：`Ra6m3BoardInit()`、`IspProjectInit()`<br>`loop()`：`IspProjectPoll()` |
 | 回覆與動作條件 | `src/hal/isp/ra6m3_isp_runtime.c`：`Ra6m3BusReplyComplete()` 才執行 `PerformAction()`<br>`Ra6m3BusReplyAbandoned()` 或期限到達時清除 pending |
 | 要求、reset 與 Boot 消費 | `Ra6m3RequestReset(RA6M3_RESET_ENTER)` → reset<br>`src/hal/device/ra6m3_handoff.c` 的 `Ra6m3TakeBootRequest()` 消費一次性 cookie |
-| 導入與核對 | [本介面工程、分區與操作](porting.html#porting-profile-ra6m3-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
+| 導入與核對 | [本介面工程、分區與操作](project-integration.html#porting-profile-ra6m3-xmodem)<br>先驗證 INFO → ENTER → Boot INFO，再開放更新 |
 
 <!-- PROFILE_ENTER_PATHS_END -->

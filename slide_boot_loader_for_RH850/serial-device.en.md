@@ -103,7 +103,7 @@ Board: RH850/F1KM-S1 BLDC Starter Kit V2, MCU R7F701684. Data interfaces connect
 - Each Boot / App / Transfer below contains sources, configuration and build tools and compiles independently.
 - Each interface uses its own project and image contract.
 - Keep compatible settings in paired installed Boot / App.
-- For directories and user entry points, see [Project directories and program entry points](porting.html#rh850-project-entry).
+- For directories and user entry points, see [Project directories and program entry points](boot-app-contract.html#rh850-project-entry).
 
 
 | Interface | Boot | App | Custom Transfer |

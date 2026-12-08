@@ -58,19 +58,31 @@
     {
       "html": "xmodem.html",
       "source": "xmodem.md"
+    },
+    {
+      "html": "field-reference.html",
+      "source": "field-reference.md"
+    },
+    {
+      "html": "update-results.html",
+      "source": "update-results.md"
+    },
+    {
+      "html": "reports-and-recovery.html",
+      "source": "reports-and-recovery.md"
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "16f292b0a4443c82ad3b536cc553b0aed7149894536a2cd2046d70c3ec13fb95"
+    "guide-languages.js": "5f91c629b174322d23001d6f67a119928d2bacb3422b5e05c8f91b99f579d9ea"
   },
   "dependencies": [
     {
       "path": "notices_can/assets/app.js",
-      "sha256": "fae529784e4404493082427f9fa919c4c8f3ffe00ee3ed1c43f5dd48d6d80f9f"
+      "sha256": "45a623ee1cfaf4cacc93b0c3199415ddca8cce0eb226daa2c03854a6e3d3f56c"
     },
     {
       "path": "notices_can/assets/style.css",
-      "sha256": "122a3f456a8ab195701e12c9e363699ff3d1ff316ce5e70c30878e612036173c"
+      "sha256": "4c304a6d37fc1e919d260e3fad2ff5876501f74bb80c7f07f50f41a4903d11f1"
     },
     {
       "path": "assets/guide-language.js",
@@ -86,7 +98,7 @@
     {
       "source": "can-fd.md",
       "english": "can-fd.en.md",
-      "source_sha256": "316fa39cf9b44f537d14f8e0aa0bdc2254fc48339a2bfaf3d2800dc53e62abd3"
+      "source_sha256": "6c31905084249559feb72481f6948ed8c80c4ca7289c06cce7cbd5fb329026c2"
     },
     {
       "source": "can-protocol.md",
@@ -96,7 +108,7 @@
     {
       "source": "can-update.md",
       "english": "can-update.en.md",
-      "source_sha256": "825f9ef2fd1dbd4f30a623ca6d5cba51c7016e1c66f0fba3bd0dfcae16893a2a"
+      "source_sha256": "6be02056cb966b53c48ba3982d8e57a05ca0e7c34089fbc87f843c14bb0e4489"
     },
     {
       "source": "custom-transfer.md",
@@ -114,6 +126,11 @@
       "source_sha256": "08b2012c000c64ea72da0bc6bf69c81b8981b44d5fd9aee9f44a0b481f14b177"
     },
     {
+      "source": "field-reference.md",
+      "english": "field-reference.en.md",
+      "source_sha256": "b26c3d205db71277b3f6ab596b98530780c0f601129cca46dfc9e68de5775eae"
+    },
+    {
       "source": "host-firmware.md",
       "english": "host-firmware.en.md",
       "source_sha256": "b7dd79d07a4bde1cdd9558202a0b190f7df4ccf5d1b077e9ce77439fd4ae8cf3"
@@ -121,17 +138,22 @@
     {
       "source": "i2c.md",
       "english": "i2c.en.md",
-      "source_sha256": "0cd5778c20d5d28e0595d091988ad472009c3827b4d0ddf5791893f8340441c9"
+      "source_sha256": "ee2fb5a044956177817694fa96882677a7d33c21a9ee62309ae377bff98790a9"
     },
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "07ffddb5121af0da8ce9ac9f7b462dc99d3dac4fb374a890e11f81a73b4afeeb"
+      "source_sha256": "2fe03be55a6129a3ab94efaa46f7c7557f463f94c890b8a572e7542c08ad0200"
     },
     {
       "source": "operation.md",
       "english": "operation.en.md",
       "source_sha256": "6f6efd360c053244ffcc032522fdf3ace72a0d4cfc62d53b9532a5a0e6c4f581"
+    },
+    {
+      "source": "reports-and-recovery.md",
+      "english": "reports-and-recovery.en.md",
+      "source_sha256": "ae531162f864f42d79e9b07b8e28cae652849e2c9b1c6f43960f6f47d02685e7"
     },
     {
       "source": "serial-isp.md",
@@ -141,17 +163,22 @@
     {
       "source": "status-and-reports.md",
       "english": "status-and-reports.en.md",
-      "source_sha256": "3d6b6358f8e0036f146f5f0c8df3f19537263b1e6cba9d07b889b20ceeab7a10"
+      "source_sha256": "98b0c0e19641ac33e581063612d762cd52048eb6b11b59014c3bfa450b350572"
     },
     {
       "source": "uart.md",
       "english": "uart.en.md",
-      "source_sha256": "30792b69ca82e702bced90d48648f716ae10f0d68d033c3d017ab4ba6acb1071"
+      "source_sha256": "a1c0c76d3dbdd4579f745203d5968933b5ea6d79ff3dd4ab00d1b28966aae32d"
+    },
+    {
+      "source": "update-results.md",
+      "english": "update-results.en.md",
+      "source_sha256": "ae6e2518a90d6eb603283f037cab1f66ff0b9f7289c34adb07d65589b547d10f"
     },
     {
       "source": "xmodem.md",
       "english": "xmodem.en.md",
-      "source_sha256": "ffa207e94cfca2cf2b4dee2aa322a92f6033dfe3c84a908ec82c4a0e7cd48d40"
+      "source_sha256": "111eab94ba9a4085988444721bfaee884674a4e0d952a99d8f43cd92055dab1e"
     }
   ]
 }

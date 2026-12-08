@@ -18,7 +18,7 @@
 | 下載與操作入口 | [閱讀](#downloads) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#downloads) |
 | F24 (MCU CAN host)：App 工程與向量設定 | [閱讀](#host-app-engineering) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#host-app-engineering) |
 | 更新政策與通訊速度 | [閱讀](#image-update-policy) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#image-update-policy) |
-| 更新確認與驗證紀錄 | [閱讀](#update-confirmation) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#update-confirmation) |
+| 更新確認與驗證紀錄 | [閱讀](#status-and-report-tasks) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#status-and-report-tasks) |
 | CAN FD App 更新操作 | [閱讀](#can-fd-update) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#can-fd-update) |
 | CAN FD Custom Transfer 通訊測試 | [閱讀](#can-fd-custom-transfer) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#can-fd-custom-transfer) |
 | 串列介面共用操作 | [閱讀](#uart-device-operation) | [RL78](../slide_boot_loader_for_RL78/tool-guides.html#uart-device-operation) |
@@ -34,9 +34,9 @@
 
 | 操作目的 | 直接入口 |
 | --- | --- |
-| 連接Host與核對BIN | [COM／Host](../slide_simple_renesas_isp_tool/operation.html#tool-operation)／[BIN欄位](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-ui-fields) |
+| 連接Host與核對BIN | [COM／Host](../slide_simple_renesas_isp_tool/operation.html#tool-operation)／[BIN欄位](/slide_simple_renesas_isp_tool/field-reference.html#tool-ui-fields) |
 | 更新Device App | [CAN／CAN FD](../slide_simple_renesas_isp_tool/can-update.html)／[UART／Xmodem／I2C](../slide_simple_renesas_isp_tool/serial-isp.html#serial-device-operation) |
-| 查看更新結果 | [完成提示](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)／[HTML報告](../slide_simple_renesas_isp_tool/status-and-reports.html#update-html-report) |
+| 查看更新結果 | [完成提示](/slide_simple_renesas_isp_tool/update-results.html#update-completion)／[HTML報告](/slide_simple_renesas_isp_tool/reports-and-recovery.html#update-html-report) |
 | 驗證通訊 | [Custom Transfer](../slide_simple_renesas_isp_tool/custom-transfer.html#custom-transfer) |
 | 對照資料流與Flash寫入 | [CAN更新逐層導讀](../slide_simple_renesas_isp_tool/can-protocol.html#can-update-walkthrough) |
 | 更新Host App | [Misc操作](../slide_simple_renesas_isp_tool/host-firmware.html#host-bridge-firmware) |
@@ -66,11 +66,11 @@
 <!-- COMMON_IMAGE_POLICY_END -->
 
 <!-- UPDATE_EVIDENCE_BEGIN -->
-<a id="update-confirmation"></a>
+<a id="status-and-report-tasks"></a>
 
 ## 更新確認與驗證紀錄
 
-[更新確認與驗證紀錄](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#update-confirmation)
+[更新確認與驗證紀錄](https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#status-and-report-tasks)
 <!-- UPDATE_EVIDENCE_END -->
 
 <!-- FD_UPDATE_BEGIN -->

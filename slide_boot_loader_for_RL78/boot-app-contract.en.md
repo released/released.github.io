@@ -1,0 +1,481 @@
+[Knowledge base](https://released.github.io/) · [RL78 Bootloader](index.html) · [Boot / App porting and Flash](porting.html)
+
+<a id="article_top"></a>
+
+# Boot / App project and handoff reference
+
+Look up linker, startup, Flash, RAM and project handoff requirements.
+
+<details>
+<summary>Same topic by MCU family</summary>
+
+**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/boot-app-contract.html) · [RH850](../slide_boot_loader_for_RH850/boot-app-contract.html) · [RA6](../slide_boot_loader_for_RA6/boot-app-contract.html)
+
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<a id="boot-app-porting"></a>
+
+## Boot/App projects and image contract
+
+This section describes partitions, startup, RAM, vectors, and image generation for the MCU CAN device.
+F13 and F24 each maintain independent Boot/App projects using the same workflow concepts and C header configuration approach.
+The two projects jointly provide the [engineering baseline](https://github.com/released/simple_renesas_isp_tool/blob/main/docs/DEVICE_GOLDEN_SAMPLE_zh-TW.md) for later MCU models.
+
+Step-by-step Metadata editing and IRQ addition are owned by [Device App configuration](https://released.github.io/slide_boot_loader_for_RL78/#device-metadata-vector-workshop).
+This section focuses on relationships among project settings during porting.
+
+<a id="basic-vs-golden"></a>
+
+<a id="guide-porting-1"></a>
+
+### Basic examples and the CAN golden sample
+
+[F24 Basic UART/I2C/XMODEM examples](https://released.github.io/slide_boot_loader_for_RL78/basic_uart_i2c/)
+Focuses on fixed partitions, Flash API, downloading, and manual interrupt forwarding.
+The CAN golden sample integrates the image contract, complete regular IRQ interface, and Tool update workflow.
+- Basic classifies functionality
+- it does not imply a smaller Boot ROM footprint.
+
+| Item | F24 Basic Boot／App | MCU CAN device golden sample |
+| --- | --- | --- |
+| Project category | UART XMODEM/IICA0<br>Each pair has its own settings | Classical CAN：F13／F24<br>CAN FD：F24 |
+| Boot / App start | Boot reserves 20 KiB<br>App at `0x5000` | Boot reserves 8 KiB<br>App at `0x2000` |
+| Image information | Partitions configured through `user_def.h`, `ftable.inc`, and programmer settings | Independent metadata header/parser<br>256-byte metadata |
+| Integrity check | CRC at the fixed partition end<br>SW CRC32/HW CRC16 depends on the project pair | Based on actual BIN length<br>the final 4 bytes are CRC32 |
+| Interrupt forwarding | The Boot forwards its selected ISR to a fixed App slot according to AA/55 | Complete regular IRQ dispatcher in the Boot<br>generated jump table in the App |
+| Add an IRQ to the App | Check the Boot forwarding entry, manual App table, and ISR | Change the App ISR/mapping within the fixed contract, generate the table, and rebuild the App |
+| Checks before programming | The project's own download protocol and integrity-checking workflow | target, role, communication, partitions, IRQ ABI, minimum Boot, and version policy |
+| Build inputs/results | Manual `ftable.inc` and each project's checksum packaging command | C header → CS+ pre-build generation → actual image validation/HTML summary |
+| Operation entry | Matching projects' XMODEM/I2C download workflow | Tool Discover/Enter Boot/Update/App confirmation and reports |
+
+- The Basic pairs without a suffix and with `_e2` both use software CRC32.
+- `_e2` indicates included e2 studio settings.
+- The `_CRC` pair includes timer/IICA0 IRQ forwarding.
+- The `_HW_CRC` pair uses general-purpose hardware CRC16.
+- Sources, feature switches, and packaging ranges for each pair are in the [Basic project index](https://released.github.io/slide_boot_loader_for_RL78/basic_uart_i2c/#basic-projects).
+- Each image type uses its matching download workflow. A Basic BIN is not loaded as a CAN metadata image.
+
+
+<a id="guide-porting-2"></a>
+
+### 1. Project sources
+
+| Project | F13 (MCU CAN device) | F24 (MCU CAN device) |
+| --- | --- | --- |
+| Boot | [RL78_F13_Boot_loader_CAN](https://github.com/released/RL78_F13_Boot_loader_CAN) | `RL78_F24_Boot_loader_CAN` |
+| App | [RL78_F13_Boot_loader_CAN_app](https://github.com/released/RL78_F13_Boot_loader_CAN_app) | `RL78_F24_Boot_loader_CAN_app` |
+| MCU | R5F10BMG | R7F124FPJ5xFB |
+| Flash driver | FSL | RFD Type02 |
+| Target／IRQ ABI | `0xF13B`／F1V1 | `0xF24B`／F2V1 |
+| Board clock | X1 4MHz、CPU32／CAN16 | X1 4MHz、PLL80、CPU／CAN40 |
+| Project configuration | [F13 startup and update](https://released.github.io/slide_boot_loader_for_RL78/#f13-boot-decision) | [F24 project configuration](https://released.github.io/slide_boot_loader_for_RL78/#f24-can-device) |
+
+Each Boot/App/Transfer project owns its sources, configuration header, and build scripts and can be downloaded and built separately.
+The installed Boot/App pair uses compatible MCU, Flash partition, communication, and image contracts.
+The directory arrangement is shown below. F13 and F24 can be used separately as needed:
+
+```text
+examples/
+  RL78_F13_Boot_loader_CAN/
+  RL78_F13_Boot_loader_CAN_app/
+  RL78_F24_Boot_loader_CAN/
+  RL78_F24_Boot_loader_CAN_app/
+```
+
+After ZIP extraction, keep the directory name aligned with MTPJ reference paths.
+F13 sources can be placed in the same directory:
+
+```powershell
+git clone https://github.com/released/RL78_F13_Boot_loader_CAN.git
+git clone https://github.com/released/RL78_F13_Boot_loader_CAN_app.git
+```
+
+#### Select configuration entries by change goal
+
+| Change goal | Main editing location | Does the Boot need matching changes? |
+| --- | --- | --- |
+| App functionality, version, or regular IRQ | App `custom_func.c`、ISR、`app_image_config.h`、`app_irq_handlers.h` | No Boot rebuild within the contract and existing forwarding scope<br>Check the report after App Rebuild |
+| Update interface, rate, or ID/address | Boot/App communication header, SC/driver, metadata profile, and Tool options | Yes<br>Configure each single-interface project separately and retain the diagnostic UART |
+| Flash partitions or capacity | `image_metadata_config.h`, linker, startup, packaging, and Flash backend | Yes<br>Check erase/write units, protected ranges, and installation method |
+| New MCU/board | MCU header, clock/pin, IRQ layout, RAM, Flash library, and the contracts above | Yes<br>First complete independent Boot/App/Transfer builds and board validation |
+
+<a id="guide-porting-3"></a>
+
+### 2. Flash and image layout
+
+| Region | F13 device | F24 device |
+| --- | --- | --- |
+| Boot | 0x0000..0x1FFF，8 KiB | 0x0000..0x1FFF，8 KiB |
+| Available App region | 0x2000..0x1FBFF，119 KiB | 0x2000..0x3FBFF，247 KiB |
+| App jump table | 0x2000..0x20FF | 0x2000..0x20FF |
+| Metadata core | 0x2100..0x217F | 0x2100..0x217F |
+| Metadata reserved FF | 0x2180..0x21FF | 0x2180..0x21FF |
+| App code start | 0x2200 | 0x2200 |
+| Trailing Flash protection | 0x1FC00..0x1FFFF，1 KiB | 0x3FC00..0x3FFFF，1 KiB |
+| Image CRC32 | Last 4 bytes of the actual BIN, LE32 | Last 4 bytes of the actual BIN, LE32 |
+
+The first 512 bytes of the App comprise a 256-byte vector table and 256-byte metadata.
+The linker map determines actual BIN length, aligned to four bytes with a trailing CRC32.
+
+- Each project's `image_metadata_config.h` defines its image contract.
+- `can_boot_config.h` defines CAN<br>`boot_app_handoff.h` defines the RAM handoff.
+- Complete editing ownership is in [configuration files and outputs](https://released.github.io/slide_boot_loader_for_RL78/#device-metadata-vector-workshop).
+- Independent `hal/image/image_metadata.c/.h` with the project-specific `image_metadata_profile.c`.
+- The API and porting approach are described in [the Metadata C module](https://released.github.io/slide_boot_loader_for_RL78/#device-metadata-parser).
+- Per-byte addresses are in [the Flash/metadata reference](https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference).
+
+
+<a id="device-debug-monitor"></a>
+
+<a id="guide-porting-4"></a>
+
+#### Key conditions: Boot installation and Flash trailing protection
+
+- **For an App using the full 120 KiB on F13 or 248 KiB on F24, install the Boot only with Renesas Flash Programmer (RFP).
+- ** **Do not install the Boot through CS+ Download and Debug and then perform a full-capacity App update.
+- The update may pass END CRC while App startup, UART Log, or the CAN connection still fails.
+- **
+
+
+- A CS+ Debug download places a debug monitor at the end of Code Flash and uses the debug startup path.
+- Removing the E2 Lite or leaving Debug mode does not establish that the monitor was removed from Flash.
+- An update that erases/programs that region damages contents required by debug startup.
+- Passing END CRC alone does not establish successful restart.
+
+
+| Layout | F13 device | F24 device（Classical CAN／CAN FD） |
+| --- | --- | --- |
+| Code Flash／Boot | 128／8 KiB | 256／8 KiB |
+| Current CS+ monitor range | `0x1FE00..0x1FFFF`，512 bytes | `0x3FF00..0x3FFFF`，256 bytes |
+| Default protected range | `0x1FC00..0x1FFFF`，1 KiB | `0x3FC00..0x3FFFF`，1 KiB |
+| Default maximum App BIN | **119 KiB**（121856 bytes） | **247 KiB**（252928 bytes） |
+| Boot installation with the default layout | CS+ Debug download or RFP | CS+ Debug download or RFP |
+| Custom full-capacity App BIN | **120 KiB: Boot installed with RFP only** | **248 KiB: Boot installed with RFP only** |
+
+- Monitor size varies by MCU and debug options.
+- The table describes the current project settings.
+- Flash erases in 1 KiB units, so the complete final block is reserved rather than subtracting only the monitor's 256/512 bytes.
+- App BIN capacity includes vectors, metadata, code/padding, and the final 4 bytes of CRC32.
+- 1 KiB＝1024 bytes。
+
+
+Full capacity requires adjusting both project layout and installation method:
+
+1. Set `IMAGE_APPLICATION_CAPACITY` in each project's `image_metadata_config.h`: `0x1E000` for F13 and `0x3E000` for F24.
+2. Rebuild the paired Boot and App. Confirm Flash erase/program boundaries, generated metadata, packaging range, and Tool live capacity agree<br>Regenerate the test BIN files.
+3. **Install the paired Boot HEX with RFP**, then update the App BIN through the Tool<br>A CS+ Debug download cannot substitute for this installation.
+4. If a CS+ Debug download is used again later, reinstall the Boot with RFP before another full-capacity update.
+
+Switching only to RFP without changing the matching projects leaves the default Boot accepting App images up to 119/247 KiB.
+References: the Renesas [E1/E20/E2/E2 Lite RL78 supplementary manual](https://www.renesas.com/en/document/mat/e1e20e2-emulator-e2-emulator-lite-additional-document-users-manual-notes-connection-rl78) §3.3.1 (monitor region), §3.5.1 (self-programming), and §3.8.2 (standalone operation after leaving debugging).
+
+<a id="guide-porting-5"></a>
+
+### 3. Startup, RAM, and interrupt handoff
+
+| Item | Project settings and check locations |
+| --- | --- |
+| Project device／CC-RL | MCU, memory model, and Flash driver |
+| Startup | stack, data/bss initialization, and App start |
+| No-init RAM | `0xFF710..0xFF71F` owner/handoff/update marker<br>startup and linker reserve this region |
+| ENTER marker | F13: `0xFF700`<br>F24: `0xFF71C`<br>Read/handoff logic is in each Boot's `custom_func.c` |
+| IRQ owner | `0xAA`：Boot<br>`0x55`：App |
+| RAM／stack | The linker map confirms separation from the no-init range |
+| Flash execution path | The F24 RFD programming-mode path and required data reside in RAM |
+| Build events | App pre-build table generation<br>post-build validation and packaging |
+
+Before handoff, the Boot disables interrupts, prepares peripheral state, and writes the App owner.
+After initialization through its own startup, the App enables required peripherals and IRQ sources.
+
+- The RAM handoff contract applies to CAN, CAN FD, and serial ISP.
+- The paired projects' `boot_app_handoff.h`, board accesses, and linker determine actual addresses.
+- Flash metadata/CRC validation and the RAM handoff serve different stages.
+
+
+| Marker | Purpose and lifecycle | Position in the RL78 handoff region |
+| --- | --- | --- |
+| IRQ owner | Boot=`0xAA`, App=`0x55`<br>Used by interrupt forwarding | Base + 0, 1 byte |
+| HANDOFF | The Boot writes `0x46444E48` after image validation and before entering the App<br>The App clears it after reading | Base + 4, 4 bytes |
+| UPDATE_COMPLETE | A successful update writes `0x44505543`<br>The App reads it once and clears it for the update-complete log | Base + 8, 4 bytes |
+
+The App writes a return-to-Boot request after completing the communication reply. The Boot consumes it and selects the recovery workflow. Paired-project layouts are as follows:
+
+| Matching project | 16-byte handoff region | Return-to-Boot request |
+| --- | --- | --- |
+| F13 Classical CAN | `0xFF710..0xFF71F` | Independent `0xFF700` |
+| F24 Classical CAN／CAN FD | `0xFF710..0xFF71F` | `0xFF71C` |
+| F13／F24／G16 UART、I2C、Xmodem ISP | `0xFF710..0xFF71F` | `0xFF71C` |
+| G22 UART、I2C、Xmodem ISP | `0xFEF10..0xFEF1F` | `0xFEF1C` |
+
+- A No-init region requires an actual absolute-address variable or linker reservation. A fixed-address pointer describes an access location<br>RAM allocation must still be provided.
+- The Stack range, stack initialization, `.bss` clearing, `.data` copying, and RAM/ECC initialization must avoid the handoff region<br>Check the actual map and selected startup.
+- Cold startup initializes handoff state according to MCU reset/ECC rules<br>The Boot validates Flash and establishes this handoff again. RAM marker retention does not extend to power-loss persistence.
+- `END CRC` confirms the image-validation stage<br>Completed updates still require App startup, APP_READY, and live identity confirmation. App behavior after marker loss depends on the project<br>it may return to the Boot or lack startup-origin information.
+
+```mermaid
+flowchart TD
+    V["The Boot validates metadata / vectors / CRC"] --> H["Write HANDOFF and the App owner"]
+    H --> S["App startup: preserve no-init handoff RAM"]
+    S --> C["The App reads and consumes one-time markers"]
+    C --> A["Initialize App peripherals and IRQ sources"]
+    A --> R["The Tool confirms APP_READY and the live image"]
+```
+
+- RH850 uses an independent retention RAM/signature/request/complement layout
+- see [RH850 startup handoff](/slide_boot_loader_for_RH850/boot-app-contract.html#rh850-startup-handoff).
+
+The F13 `f13_board_support` and startup user-area clock hook own clock handoff.
+The F24 `hal/device`, `hal/flash`, and startup projection own board initialization and the RFD RAM layout.
+These sources remain in their respective projects.
+
+<a id="device-project-entry"></a>
+
+<a id="guide-porting-6"></a>
+
+#### User code entry and Generate Code
+
+Project initialization and foreground work are owned by `custom_func.c`.
+Add App initialization in `hardware_init()` and call foreground work from `loop()`.
+Protocol, Flash, and metadata modules remain independent. IRQ declarations and App mapping are described in [App interrupt settings](https://released.github.io/slide_boot_loader_for_RL78/#device-irq-ownership).
+
+- Each Boot, App, and Transfer includes its required API and build tools.
+- `custom_func.c` retains initialization and foreground orchestration.
+- Low-level functionality belongs in `hal` by purpose<br>it does not obtain sources from another project.
+
+
+| API directory | Contents |
+| --- | --- |
+| `hal/can` | CAN service, controller driver, and communication adapter |
+| `hal/device` | MCU, clock, peripherals, CPU handoff, and board API |
+| `hal/image` | Metadata parser/profile, image validation, and CRC |
+| `hal/flash` | Flash access and geometry API |
+| `hal/isp` | Update/Transfer protocol and data handling |
+
+- Each project retains the functional directories it actually uses.
+- The Flash library and vendor-generated code under `src` retain their original structure.
+- The App's `app_image_config.h`/`app_irq_handlers.h`, plus the MCU/Flash, communication, and handoff configuration header files, reside at the project root.
+- When changing the installed Boot/App pair's contract, update local settings in both projects, then rebuild and check.
+
+
+```mermaid
+flowchart LR
+    ENTRY["Project-selected main / startup"] --> INIT["custom_func.c: hardware_init"]
+    ENTRY --> LOOP["custom_func.c: loop"]
+    INIT --> API["This project's hal API"]
+    LOOP --> API
+    CFG["This project's C configuration header"] --> API
+    CFG --> BUILD["This project's CS+ pre/post-build"]
+    BUILD --> IMAGE["Vectors / metadata / BIN / HTML"]
+```
+
+| Location | Responsibility and editing approach |
+| --- | --- |
+| `custom_func.c`：`hardware_init()` | One-time initialization<br>Preserve the existing clock, handoff, peripheral, and IRQ enable order, then add App initialization |
+| `custom_func.c`：`loop()` | Foreground handling<br>Preserve existing communication-service calls, then add returning App work |
+| The main program's user code area or project-owned entry | Call initialization and the loop<br>The MTPJ selects the project's single entry point |
+| `src/code_gen`／`src/smc_gen` | Code Generator/Smart Configurator output<br>Implement functionality in the user-owned sources above |
+| Startup、vector、pre/post-build | Handle image startup, vector placement, and packaging validation while retaining the paired-project settings |
+
+A regular App/Transfer calls the functions as follows:
+
+```c
+void main(void)
+{
+    hardware_init();
+    for (;;)
+    {
+        loop();
+    }
+}
+```
+
+- Some RL78 Boot projects call `boot_main()` from startup, return to startup after Boot work, then transfer to the App.
+- These projects retain the existing return convention.
+- User functionality still enters through `custom_func.c`.
+
+
+After Generate Code, check the MTPJ compilation sources to confirm the user entry remains selected,
+then perform the normal build and inspect linked metadata, IRQ, ROM/RAM, and packaged outputs.
+SC peripheral changes also require matching ISR, initialization, and flag-handling changes.
+
+<a id="flash-ram-execution"></a>
+
+<a id="guide-porting-7"></a>
+
+#### Code Flash erase/programming: ROM storage and RAM execution
+
+- During Code Flash programming mode, the F24 cannot fetch instructions or read data from Code Flash.
+- The RAM execution range therefore includes the Flash API, caller wait/error paths, and data/constants needed during that interval.
+- Copying only erase/write functions to RAM is insufficient, while placing the entire Boot in RAM is unnecessary.
+- Reference: the [RFD RL78 Type02 manual](https://www.renesas.com/en/document/mat/renesas-flash-driver-rl78-type-02-users-manual-rl78f23-and-rl78f24-rev111) §1 precautions and §2.3.1.1 Code Flash sections.
+
+
+| Stage | Execution location/action | Project check location |
+| --- | --- | --- |
+| Compilation and installation | Initial bytes of RAM code remain stored in the Boot ROM image | The linker's ROM-to-RAM section mapping<br>The installation HEX includes initial bytes |
+| Startup | Copy code and initialized data to RAM before calling the Flash API | `cstart.asm` copy source, destination, and length |
+| Enter programming mode | Execute the mode switch from RAM<br>Stage bytes to program in RAM beforehand | Mode-switch function, call chain, and programming buffer |
+| erase/write/wait | Execute entirely along accessible RAM paths<br>Check timeout/error branches | RFD API, polling functions, error/reset paths, and disassembly |
+| Leave programming mode | Confirm readable mode before returning to ROM code | Mode restoration/check and return location |
+
+```mermaid
+flowchart TD
+    ROM["Boot ROM: retain initial bytes of RAM code"] --> COPY["Startup: copy code/data to RAM"]
+    COPY --> PREP["Prepare the RAM buffer; restrict interrupts"]
+    PREP --> RAM["RAM: switch mode → erase/write → wait/check"]
+    RAM --> MODE{"Readable mode restored?"}
+    MODE -->|Yes| RETURN["Return to ROM; restore normal flow and interrupts"]
+    MODE -->|No| FAIL["Error/reset paths in RAM"]
+```
+
+| F24 project | RAM layout source |
+| --- | --- |
+| Basic | `cstart.asm` copies `RFD_CMN`, `RFD_CF`, `SMP_CMN`, `SMP_CF`, and data sections<br>Aligned with `-rom` and RAM section placement |
+| CAN／CAN FD golden sample | `DRAM` in `hal/flash/f24_flash.c` contains `execute()`, `wait_end()`, and `fail_reset()`<br>`generated_projection/cstart.asm` copies RFD/DRAM sections |
+
+- F24 CAN projects use DI/EI in the Flash critical section.
+- Regular Flash-resident IRQ paths do not execute during this interval.
+- Software vector forwarding does not remove the Flash busy restriction.
+- The physical vector, stub, dispatcher, ISR, and data must all be accessible.
+- Data Flash instruction-fetch conditions differ from Code Flash. Configure them according to the corresponding RFD chapter rather than applying the same conclusion.
+- The F13 uses its FSL library/user-code layout. Check the FSL internal-processing or user-processing mode as selected.
+- Do not reuse F24 RFD section names.
+
+
+After porting, verify execution addresses and the complete call chain using the linker map and disassembly, then validate erase/write, error branches, and restart.
+A RAM section or successful compilation alone does not establish that execution avoids Code Flash while busy.
+
+<a id="crc-backends"></a>
+
+<a id="guide-porting-8"></a>
+
+#### Image CRC32 and hardware CRC
+
+- Separate the CRC format contract from the calculation backend. Comparing the same data requires identical width, polynomial, initial value, bit/byte order, and final processing.
+- The current CAN golden sample uses software CRC32 so the Tool, metadata/blocks, and MCU Flash image share one algorithm.
+- The choice prioritizes consistent results and portability<br>it does not assume software is always faster than hardware.
+
+
+| Item | Golden sample software CRC32 | F13／F24 general-purpose CRC | F13／F24 high-speed CRC |
+| --- | --- | --- | --- |
+| Width/polynomial | CRC32/ISO-HDLC<br>normal `0x04C11DB7`、reflected `0xEDB88320` | CRC16-CCITT `0x1021`<br>Also includes SENT 4-bit mode | CRC16-CCITT |
+| Data range | Caller-selected RAM/Flash bytes<br>supports incremental operation | The CPU feeds selected data into `CRCIN` one byte at a time | From Flash address 0, within the hardware-selected range |
+| CPU work | Software calculation consumes instruction time | The CPU moves data<br>hardware calculates | Calculation after the CPU enters HALT |
+| Use as the current BIN CRC32 | Directly usable | A CRC16 result cannot directly replace CRC32 | Neither width nor range directly matches the App BIN |
+
+- Current CRC32 parameters: init=`0xFFFFFFFF`, refin/refout=true, xorout=`0xFFFFFFFF`.
+- Calculate over all App BIN bytes except the last 4 bytes. Store the CRC as LE32 in the final 4 bytes.
+- The check value for `123456789` is `0xCBF43926`, stored as bytes `26 39 F4 CB`.
+- Source: `hal/image/sw_crc32.c` in each Boot.
+- Basic `_HW_CRC` calls general-purpose CRC16, rather than high-speed CRC.
+
+
+- Hardware references: [F13/F14/F15 Safety Function](https://www.renesas.com/en/document/apn/rl78f13-f14-f15-safety-function-rev250) and [F23/F24 Safety Function](https://www.renesas.com/en/document/apn/rl78f23-f24-safety-function-rev110), each §2/§3.
+- General-purpose CRC can process CPU-selected data.
+- The limitation is the algorithm result, rather than an ability to read only a fixed Flash range.
+
+
+- When porting to an MCU with compatible hardware CRC32, replace the calculation backend while retaining the image format.
+- First check polynomial, init, reflection, feed order, xorout, range, and endian, then compare known vectors, segmented calculations, and the complete BIN result.
+- Performance depends on CPU data movement, hardware startup, and image size and requires measurement in the actual project.
+- CRC detects data corruption. It does not authenticate firmware origin or provide a tamper-resistant signature.
+
+
+<a id="guide-porting-9"></a>
+
+### 4. Fixed vector interface
+
+Regular IRQ owner selection, 16-bit physical entry, App slot calculation, and forwarding cost are owned by
+[Boot/App interrupt ownership](https://released.github.io/slide_boot_loader_for_RL78/#device-irq-ownership).
+App ISR addition and source lookup are described in [IRQ settings and source references](https://released.github.io/slide_boot_loader_for_RL78/#device-app-irq).
+
+<a id="device-irq-porting"></a>
+
+- The fixed Boot and App jump tables can reuse the same design concept.
+- Across MCU models, establish project configuration for the target hardware and compiler.
+
+
+| Item | Items to check for each MCU | Sources and check results |
+| --- | --- | --- |
+| IRQ layout | Valid vector, reserved slots, special interrupts, and return rules | Hardware-manual Interrupt Functions, project `iodefine.h`, generated table, and actual RETI/RETB |
+| Flash partitions | Boot size, App start, erase unit, and protected range | Hardware manual, `image_metadata_config.h`, linker map, and packaged image range |
+| startup／linker | Section placement, near/far branches, and ISR compilation rules | startup, MTPJ options, low-address Boot stub range, and actual App BR destination |
+| RAM/handoff | owner, stack, peripheral stop, and pending-interrupt clearing | `boot_app_handoff.h`, no-init section, handoff functions, and App initialization |
+| Flash update | Matching Flash library, RAM execution requirements, and interrupt conditions during erase/programming | That MCU's FSL/RFD manual, RAM copy range, DI/EI, and Flash call paths |
+
+- Software vector forwarding determines the execution destination of regular IRQ sources.
+- Instruction fetching, constant reads, and interrupt handling during Flash erase/programming still follow MCU and Flash library restrictions.
+- If interrupts must remain enabled during erase/programming, check accessibility of the complete physical vector, stub, dispatcher, handler, and data path.
+
+
+<a id="guide-porting-10"></a>
+
+### 5. Configuration files and builds
+
+| Contents | F13 device | F24 device |
+| --- | --- | --- |
+| App information | `app_image_config.h` | `app_image_config.h` |
+| IRQ mapping | `app_irq_handlers.h` | `app_irq_handlers.h` |
+| pre-build | `generate_irq_contract.ps1 -Mode App` | `prepare_projects.ps1 -Kind app` |
+| post-build | `generate_update_image.ps1` | `package_images.ps1 -Kind app` |
+| App-only update | App update BIN | App update BIN |
+
+Open the selected project's `.mtpj` in CS+ and run **Build/Rebuild**.
+The existing pre/post-build hooks automatically generate tables, validate, and package outputs.
+When moving or renaming sources, update source/include/hook paths, the map, and output filenames together.
+CS+ operation and the optional command line are owned by [generation and builds](https://released.github.io/slide_boot_loader_for_RL78/#device-app-build).
+
+<a id="guide-porting-11"></a>
+
+### 6. Initial installation and subsequent updates
+
+Tool operation is described in [CAN device updates](https://released.github.io/slide_simple_renesas_isp_tool/#mcu-can-device).
+When installing with a programmer, check address ranges and erase settings for both Boot and App files.
+App raw ABS/MOT is for compilation/debugging. The packaged App HEX is for initial programmer installation.
+
+| Purpose | F13 device | F24 device |
+| --- | --- | --- |
+| Initial installation with a programmer | Boot `DefaultBuild/boot0000_1FFF.hex`＋App `DefaultBuild/flash_app_variable_CRC.hex` | Boot `DefaultBuild/boot0000_1FFF.hex`＋App `DefaultBuild/flash_app_variable_CRC.hex` |
+| CAN App update | `DefaultBuild/*_update.bin` | `DefaultBuild/*_update.bin` |
+| Debug inspection | Retain Boot physical vectors and load App symbols | Retain Boot physical vectors and load App symbols |
+
+<a id="guide-porting-12"></a>
+
+### 7. Startup and update workflow
+
+```mermaid
+flowchart TD
+    RESET["MCU CAN device reset / Boot startup"] --> CHECK{"Complete valid App and no update request?"}
+    CHECK -->|Yes| HAND["Peripheral handoff and App owner"]
+    HAND --> APP["App startup / normal functionality"]
+    CHECK -->|No| UPDATE["The Boot receives an update / validates metadata"]
+    UPDATE --> FLASH["Program App Flash in order"]
+    FLASH --> END{"Full-image validation passed?"}
+    END -->|No, or update interrupted| RECOVERY["The Boot waits for a complete update"]
+    END -->|Yes| RESET
+```
+
+Each Boot handles its project's markers, timeout, and Flash operations.
+F13 state conditions are in [F13 Boot startup and update](https://released.github.io/slide_boot_loader_for_RL78/#f13-boot-decision).
+F24 state paths are in [F24 device project configuration](https://released.github.io/slide_boot_loader_for_RL78/#f24-can-device).
+
+<a id="guide-porting-13"></a>
+
+### 8. App changes and validation
+
+| Change | Check scope |
+| --- | --- |
+| App functionality, version, and regular IRQ | App sources, C header, initialization, generated table, and update BIN |
+| MCU, Flash partitions, RAM, and IRQ ABI | Shared Boot/App contract, linker, and packaging |
+| Update interface, CAN IDs/speed | Boot/App communication, metadata, and the Tool target adapter |
+
+For an App update, retain the Boot image hash to verify the scope of App-only work.
+Static checks include the BR entry, RETI/RETB, metadata, CRC, and ROM/RAM/stack.
+Board validation includes power-on, ENTER, post-update App behavior, each IRQ, replay, disconnection, and power-loss recovery.
+
+<!-- TASK_BODY_END -->
+
+---
+
+[Reading tasks](porting.html) · [Guide home](index.html)

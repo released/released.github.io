@@ -9,13 +9,22 @@ EVM、CAN port、接收資源、更新 owner 與 Boot 啟動流程。
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App 已在執行時：** [Enter Boot 為何有效、App 要保留哪些程式](architecture.html#app-enter-boot)
 
-**導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
+<details>
+<summary>移植、分區與結果查找</summary>
 
-**依 MCU 查分區修改範例：** [RH850/F1KM-S1](porting.html#boot-partition-resize)
+| 閱讀目的 | 直接入口 |
+| --- | --- |
+| 導入自己的應用 | [從選工程到首次更新的移植步驟](project-integration.html#project-integration-walkthrough) |
+| 修改 Boot 分區 | [RH850/F1KM-S1](flash-partition.html#boot-partition-resize) |
+| 自訂協定的 Flash／IDE | [RH850/F1KM-S1](flash-library-rh850.html#flash-only-rh850) |
 
-**自訂協定，只導入 Flash／IDE：** [RH850/F1KM-S1](porting.html#flash-only-rh850)
+**依現象查找：**
 
-**依現象查找：** [連線／交易錯誤](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [更新後 Warning](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
+- [連線／交易錯誤](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
+- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [更新後 Warning](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
+
+</details>
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
@@ -70,7 +79,7 @@ EVM、CAN port、接收資源、更新 owner 與 Boot 啟動流程。
 - 這些名稱是工程識別。
 - 此處未提供原始碼下載網址。
 - Boot、App 與 Transfer 各自包含 CAN adapter、設定與建置工具，可獨立編譯。
-- 來源分工與使用者入口見 [工程目錄與程式入口](https://released.github.io/slide_boot_loader_for_RH850/porting.html#rh850-project-entry)。
+- 來源分工與使用者入口見 [工程目錄與程式入口](boot-app-contract.html#rh850-project-entry)。
 
 
 Transfer 的共通通訊驗證與操作見 [Custom Transfer](https://released.github.io/slide_simple_renesas_isp_tool/#custom-transfer)。
@@ -265,7 +274,7 @@ flowchart TD
 
 ### Flash 配置
 
-Boot64KiB、App起點10000h及RAM monitor／FCL配置集中於 [Flash與映像配置](https://released.github.io/slide_boot_loader_for_RH850/porting.html#rh850-flash-layout)。
+Boot64KiB、App起點10000h及RAM monitor／FCL配置集中於 [Flash與映像配置](boot-app-contract.html#rh850-flash-layout)。
 App、Transfer與燒錄器檔案的範圍依各自的封裝產物核對。
 
 <a id="guide-can-device-9"></a>
@@ -348,7 +357,7 @@ flowchart TD
 - [此組合的實驗資料與限制](https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-can-update-measurements)與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。
 - 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RH850/porting.html)。
 
-[逐步移植與本介面差異](porting.html#porting-profile-rh850-can) · [App 返回 Boot 實作](architecture.html#enter-profile-rh850-can)
+[逐步移植與本介面差異](project-integration.html#porting-profile-rh850-can) · [App 返回 Boot 實作](architecture.html#enter-profile-rh850-can)
 <!-- MODEL_DETAILS_END -->
 
 ---

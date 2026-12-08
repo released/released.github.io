@@ -104,7 +104,7 @@ RH850 位址、256-byte Metadata 範例、8-byte control 與 raw data。
 - 例：960KiB BIN涵蓋10000h..FFFFFh，CRC輸入止於FFFFBh，trailer在FFFFCh..FFFFFh。
 - `Device_ImageValidate()`透過read callback讀取Code Flash。
 - 可能空白／更新中斷的資料經RAM reader處理ECC控制並恢復狀態。
-- 完整mapping與RAM執行條件見 [Flash與映像配置](porting.html#rh850-flash-layout)。
+- 完整mapping與RAM執行條件見 [Flash與映像配置](boot-app-contract.html#rh850-flash-layout)。
 
 
 <a id="rh850-metadata-bytes"></a>

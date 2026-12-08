@@ -9,13 +9,22 @@ I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 **App 已在執行時：** [Enter Boot 為何有效、App 要保留哪些程式](architecture.html#app-enter-boot)
 
-**導入自己的應用：** [從選工程到首次更新的移植步驟](porting.html#project-integration-walkthrough)
+<details>
+<summary>移植、分區與結果查找</summary>
 
-**依 MCU 查分區修改範例：** [RL78/F13](porting.html#boot-partition-f13) · [RL78/F24](porting.html#boot-partition-f24) · [RL78/G16](porting.html#boot-partition-g16) · [RL78/G22](porting.html#boot-partition-g22)
+| 閱讀目的 | 直接入口 |
+| --- | --- |
+| 導入自己的應用 | [從選工程到首次更新的移植步驟](project-integration.html#project-integration-walkthrough) |
+| 修改 Boot 分區 | [RL78/F13](flash-partition.html#boot-partition-f13)<br>[RL78/F24](flash-partition.html#boot-partition-f24)<br>[RL78/G16](flash-partition.html#boot-partition-g16)<br>[RL78/G22](flash-partition.html#boot-partition-g22) |
+| 自訂協定的 Flash／IDE | [RL78/F13](flash-library-f13.html#flash-only-f13)<br>[RL78/F24](flash-library-f24.html#flash-only-f24)<br>[RL78/G16](flash-library-g16.html#flash-only-g16)<br>[RL78/G22](flash-library-g22.html#flash-only-g22) |
 
-**自訂協定，只導入 Flash／IDE：** [RL78/F13](porting.html#flash-only-f13) · [RL78/F24](porting.html#flash-only-f24) · [RL78/G16](porting.html#flash-only-g16) · [RL78/G22](porting.html#flash-only-g22)
+**依現象查找：**
 
-**依現象查找：** [連線／交易錯誤](../slide_simple_renesas_isp_tool/status-and-reports.html#tool-error-guidance) · [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update) · [更新後 Warning](../slide_simple_renesas_isp_tool/status-and-reports.html#update-completion)
+- [連線／交易錯誤](../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance)
+- [Enter Boot 未確認](../slide_simple_renesas_isp_tool/serial-isp.html#serial-app-update)
+- [更新後 Warning](../slide_simple_renesas_isp_tool/update-results.html#update-completion)
+
+</details>
 <!-- GUIDE_ENTRY_HINTS_END -->
 
 <!-- BOOTLOADER_TOPICS_BEGIN -->
@@ -252,7 +261,7 @@ Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。
 - [此組合的實驗資料與限制](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f13-i2c-update-measurements)與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。
 - 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
 
-[逐步移植與本介面差異](porting.html#porting-profile-f13-i2c) · [App 返回 Boot 實作](architecture.html#enter-profile-f13-i2c)
+[逐步移植與本介面差異](project-integration.html#porting-profile-f13-i2c) · [App 返回 Boot 實作](architecture.html#enter-profile-f13-i2c)
 
 <a id="upgrade-f24-i2c"></a>
 
@@ -278,7 +287,7 @@ Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。
 - [此組合的實驗資料與限制](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f24-i2c-update-measurements)與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。
 - 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
 
-[逐步移植與本介面差異](porting.html#porting-profile-f24-i2c) · [App 返回 Boot 實作](architecture.html#enter-profile-f24-i2c)
+[逐步移植與本介面差異](project-integration.html#porting-profile-f24-i2c) · [App 返回 Boot 實作](architecture.html#enter-profile-f24-i2c)
 
 <a id="upgrade-g16-i2c"></a>
 
@@ -305,7 +314,7 @@ Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。
 - [此組合的實驗資料與限制](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g16-i2c-update-measurements)與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。
 - 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
 
-[逐步移植與本介面差異](porting.html#porting-profile-g16-i2c) · [App 返回 Boot 實作](architecture.html#enter-profile-g16-i2c)
+[逐步移植與本介面差異](project-integration.html#porting-profile-g16-i2c) · [App 返回 Boot 實作](architecture.html#enter-profile-g16-i2c)
 
 <a id="upgrade-g22-i2c"></a>
 
@@ -332,7 +341,7 @@ Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。
 - [此組合的實板結果](https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g22-i2c-update-measurements)集中記錄映像大小與驗證結果。
 - 程式入口為配對工程的 `custom_func.c`：`hardware_init()`／`loop()`<br>移植修改位置見 [Boot／App 移植](https://released.github.io/slide_boot_loader_for_RL78/porting.html)。
 
-[逐步移植與本介面差異](porting.html#porting-profile-g22-i2c) · [App 返回 Boot 實作](architecture.html#enter-profile-g22-i2c)
+[逐步移植與本介面差異](project-integration.html#porting-profile-g22-i2c) · [App 返回 Boot 實作](architecture.html#enter-profile-g22-i2c)
 <!-- MODEL_DETAILS_END -->
 
 ---

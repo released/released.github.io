@@ -10,6 +10,7 @@ import vm from 'node:vm';
 import {optimizationResponse,verifyGuideOptimization,missingRuntimeResponse,verifyGuideMaintenance} from './guide_optimization_checks.mjs';
 import {verifyReportReaders} from './guide_report_checks.mjs';
 import {verifyFindability,findabilityResponse} from './guide_findability_checks.mjs';
+import {verifyTaskPages} from './guide_task_checks.mjs';
 import {verifyFlashWorkshop} from './flash_workshop_checks.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const out=process.env.WEB_TEST_OUTPUT;
@@ -71,7 +72,10 @@ async function call(method,params={}){const id=++next;return new Promise((resolv
 async function evaluate(expression){const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
 async function navigate(path){
  await evaluate('window.__webTestReady=false');
- await call('Page.navigate',{url:base+path});
+ const navigation=await call('Page.navigate',{url:base+path});
+ // A hash-only navigation has no loader or new ready event. Reload the requested
+ // URL so this full-document verifier observes the real reader lifecycle.
+ if(!navigation.loaderId)await call('Page.reload',{ignoreCache:false});
  await wait(()=>evaluate('document.readyState==="complete" && window.__webTestReady && !!document.querySelector("#content h1")'),'render '+path);
  await wait(()=>evaluate('window.webGuideRuntime==="2.0" && [...document.querySelectorAll(".mermaid")].every(n=>n.querySelector("svg"))'),'diagrams '+path);await pause(250);
 }
@@ -166,7 +170,9 @@ try {
  socket.addEventListener('message',({data})=>{const m=JSON.parse(data);if(pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);}});
  await call('Page.enable');await call('Runtime.enable');
  await call('Page.addScriptToEvaluateOnNewDocument',{source:'window.__webTestReady=false;addEventListener("guide:content-ready",()=>performance.mark("guide-content"));addEventListener("guide:ready",()=>{window.__webTestReady=true;performance.mark("guide-complete");});'});
- if(process.argv.includes('--flash-workshop')){
+ if(process.argv.includes('--guide-task-pages')){
+  await verifyTaskPages({root,call,evaluate,wait,navigate,base,out});
+ }else if(process.argv.includes('--flash-workshop')){
   await verifyFlashWorkshop({root,call,evaluate,wait,navigate,base,out});
  }else if(findability){
   await verifyFindability({root,call,evaluate,wait,navigate,base,out,baseline:process.argv.includes('--guide-findability-baseline')});
@@ -175,7 +181,7 @@ try {
  }else if(maintenance){
   await verifyGuideMaintenance({call,evaluate,wait,navigate,base,out});
  }else if(optimization||optimizationBaseline){
-  await verifyGuideOptimization({call,evaluate,wait,navigate,pause,base,out,baseline:optimizationBaseline});
+  await verifyGuideOptimization({root,call,evaluate,wait,navigate,pause,base,out,baseline:optimizationBaseline});
  }else if(!calculatorsOnly) {
  for(const site of ['']) {
   const manifest=JSON.parse(await readFile(join(root,site,'web-site.json'),'utf8'));

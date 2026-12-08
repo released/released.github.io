@@ -49,13 +49,17 @@
       var chapters = document.createElement("nav");
       chapters.className = "guide-chapters";
       chapters.setAttribute("aria-label", text("指南章節"));
-      Object.keys(guide).forEach(function (page) {
+      var currentPage = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
+      var parent = guide[currentPage] && guide[currentPage].parent;
+      Object.keys(guide).filter(function (page) { return !guide[page].parent; }).forEach(function (page) {
         var link = document.createElement("a");
         link.href = page + ".html";
         link.textContent = guide[page].title;
         if (new URL(link.href).pathname === location.pathname ||
             (page === "index" && location.pathname.endsWith("/"))) {
           link.setAttribute("aria-current", "page");
+        } else if (page === parent) {
+          link.setAttribute("aria-current", "location");
         }
         chapters.appendChild(link);
       });
