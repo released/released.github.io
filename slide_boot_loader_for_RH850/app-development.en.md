@@ -295,16 +295,9 @@ CS+ automatically executes the project's existing table generation, validation a
 
 <a id="rh850-command-build"></a>
 
-##### Optional: command-line build
+##### CS+ build and artifact checks
 
-For automated builds, the same `build.ps1` can be used from the selected project's root:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
-```
-
-This entry uses the existing CS+/CC-RH and the same pre/post-build checks.
-The internal hooks use Windows PowerShell, so their existing configuration must be retained.
+Keep the existing project hooks configuration; CS+ runs them automatically.
 
 - Classical CAN and CAN FD projects use the same local build method.
 - App sources, configuration and tools are contained in the App project. Building requires no separate Boot checkout and does not rebuild Boot.

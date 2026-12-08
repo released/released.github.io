@@ -103,7 +103,7 @@ Boot／App／Transfer 各自包含 API、設定 header 與建置工具，不依�
 3. 在 Output 確認編譯、連結及 pre/post-build 檢查均成功。
 
 CS+ 會自動執行既有的產表、驗證與封裝 hooks。
-選用命令列入口見 [CS+ 建置與選用命令列](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build)。
+IDE 建置流程見 [CS+ 建置與產物核對](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build)。
 
 - Pre-build產生完整表與metadata。
 - post-build核對實際linked image、ISR返回方式、CRC、ROM／RAM範圍後產生_update.bin與app_build_report.html。

@@ -93,7 +93,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "7b6fb4f196ea64725a17156037715789fa083386745a347981e3a81c6c4ca23d"
+    "guide-languages.js": "f71ef055a7606e98458938ada6318bb80949444a50bb65015abba6f2818951ef"
   },
   "dependencies": [
     {
@@ -133,7 +133,7 @@
     {
       "source": "custom-transfer.md",
       "english": "custom-transfer.en.md",
-      "source_sha256": "ba1f391f1e1c51ce6272d292818015dd6d07d06fcd629516807e51c4cfd1fe67"
+      "source_sha256": "f4bec3dbe35f23a1a852997204b682d54688435ee51a7c92aa66b6c190103f0a"
     },
     {
       "source": "device-guides.md",
@@ -153,7 +153,7 @@
     {
       "source": "host-firmware.md",
       "english": "host-firmware.en.md",
-      "source_sha256": "bb393d906aa5ebf1c6ef9c0cafb14e89347133445365e192c8f4d0d0d03eaa8d"
+      "source_sha256": "4386989d44326dbd3ca14ec7ac1c6cccdd606d61c3e503e72820a907ea756054"
     },
     {
       "source": "i2c-reference.md",

@@ -103,7 +103,7 @@ Directory responsibilities are described in [project directories and code entry 
 3. Confirm compilation, linking, and pre/post-build checks all succeed in Output.
 
 CS+ automatically runs the existing table-generation, validation, and packaging hooks.
-The optional command-line entry is described in [CS+ builds and optional command line](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build).
+For the IDE build workflow, see [CS+ build and artifact checks](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build).
 
 - Pre-build generates the complete table and metadata.
 - post-build checks the actual linked image, ISR return rules, CRC, and ROM/RAM ranges before producing _update.bin and app_build_report.html.

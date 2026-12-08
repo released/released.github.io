@@ -704,17 +704,14 @@ App sources do not point into another Boot project.
 
 <a id="rl78-command-build"></a>
 
-#### Optional: command-line build
+#### CS+ build and artifact checks
 
-For automated builds, the same `build.ps1` can be used from the selected project's root:
+1. Open the selected project's `.mtpj` in CS+ and select `DefaultBuild`.
+2. Use the project's configured CC-RL and select **Build / Rebuild**.
+3. Check Output for successful compilation, linking and the existing project pre/post-build checks.
+4. Check the selected App project's outputs against the table below.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
-```
-
-This entry uses the existing CS+/CC-RL and the same pre/post-build checks.
-The internal hooks use Windows PowerShell, so their existing configuration must be retained.
-`-Compiler` can select an existing `CubeSuite+.exe` location.
+Keep the existing project hooks configuration; CS+ runs them automatically.
 
 | Outputs | F13 device | F24 device |
 | --- | --- | --- |

@@ -295,16 +295,9 @@ CS+ 會自動執行工程既有的產表、驗證與封裝 hooks。
 
 <a id="rh850-command-build"></a>
 
-##### 選用：命令列建置
+##### CS+ 建置與產物核對
 
-需要自動化建置時，可在所選工程根目錄使用同一份 `build.ps1`：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
-```
-
-此入口使用既有 CS+／CC-RH 及同一組 pre/post-build 檢查。
-內部 hooks 使用 Windows PowerShell，原有設定仍需保留。
+工程既有的 hooks 由 CS+ 自動執行，須保留其設定。
 
 - Classical CAN 與 CAN FD 各工程使用相同的本機建置方式。
 - App 來源、設定與工具均包含在 App 工程中，建置不需要另一份 Boot checkout，也不重建 Boot。

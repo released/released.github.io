@@ -270,11 +270,9 @@ X(0x08, app_aux_irq)
 1. Create a local App project retaining MTPJ, startup, both C header files and source registration.
 2. Pre-build uses `prepare_f24_app_irq.ps1 -AppProject "."`.
 3. Post-build uses `package_f24_bridge.ps1 -Kind app -AppProject "."`.
-4. From the Tool root, build the corresponding App:
-
-```powershell
-.\scripts\build_f24_bridge.ps1 -Kind app -AppProject ".\ProjectA"
-```
+4. Open the selected App project's `.mtpj` in CS+ and select `DefaultBuild`.
+5. Use the project's configured CC-RL and select **Build / Rebuild**.
+6. Check Output for successful compilation, linking and pre/post-build checks.
 
 Packaging outputs `<專案名>_bridge_update.bin` and `<專案名>_flash.mot`.
 Table generation and packaging check App mapping, BR destinations and RETI / RETB.

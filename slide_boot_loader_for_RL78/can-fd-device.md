@@ -204,7 +204,7 @@ SC 重新產生後，核對工程設定並在 CS+ 執行 Rebuild。
 
 - 以 CS+ 開啟所選 FD Boot 或 App 的 `.mtpj`，執行 **Build／Rebuild**。
 - 工程既有的 pre/post-build hooks 自動執行檢查與封裝。
-- 選用命令列入口見 [CS+ 建置與選用命令列](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build)。
+- IDE 建置流程見 [CS+ 建置與產物核對](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build)。
 - 封裝維持至少512-byte Boot餘裕、完整IRQ表、RAM-only RFD與分區界線。
 - App-only建置不改Boot。
 - 操作見 [CAN FD更新](https://released.github.io/slide_simple_renesas_isp_tool/#can-fd-update)。

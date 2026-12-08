@@ -270,11 +270,9 @@ X(0x08, app_aux_irq)
 1. 建立自己的 App 工程，保留 MTPJ、startup、兩份 C header 與來源登錄。
 2. Pre-build 使用 `prepare_f24_app_irq.ps1 -AppProject "."`。
 3. Post-build 使用 `package_f24_bridge.ps1 -Kind app -AppProject "."`。
-4. 在 Tool root 執行對應 App 的建置：
-
-```powershell
-.\scripts\build_f24_bridge.ps1 -Kind app -AppProject ".\ProjectA"
-```
+4. 在 CS+ 開啟所選 App 的 `.mtpj`，選擇 `DefaultBuild`。
+5. 使用工程設定的 CC-RL 執行 **Build／Rebuild**。
+6. 在 Output 確認編譯、連結及 pre/post-build 檢查成功。
 
 封裝輸出 `<專案名>_bridge_update.bin` 與 `<專案名>_flash.mot`。
 產表與封裝會核對 App mapping、BR 目的地及 RETI／RETB。

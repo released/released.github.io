@@ -357,7 +357,7 @@ The Tool retains the original error and also shows `attempts`, `last_tx_result` 
 - Build only FD Transfer, without rebuilding Boot or App.
 - MTPJ pre/post-build hooks automatically run project-local preparation and checks.
 - After SC regeneration, check project configuration and run Rebuild.
-- The optional command-line entry is described in [CS+ builds and optional command line](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build).
+- For the IDE build workflow, see [CS+ build and artifact checks](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build).
 - The formal output is `DefaultBuild/RL78_F24_CAN_FD_Transfer.hex` for programmer installation, not CAN Upgrade input.
 - Installing standalone Transfer replaces the existing board program.
 - Check actual MCU, image and erase range before programming.

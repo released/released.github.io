@@ -304,7 +304,7 @@ flowchart TD
 
 - 以 CS+ 開啟所選工程的 `.mtpj`，執行 **Build／Rebuild**。
 - CS+ 自動執行工程既有的 pre/post-build hooks。
-- 選用命令列入口見 [CS+ 建置與選用命令列](app-development.html#rh850-build-products)。
+- IDE 建置流程見 [CS+ 建置與產物核對](app-development.html#rh850-build-products)。
 - 每次只建置選定工程。
 - App-only不需要Boot checkout，也不重建或改寫Boot產物。
 

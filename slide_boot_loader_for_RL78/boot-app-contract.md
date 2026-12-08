@@ -422,7 +422,7 @@ flowchart TD
 以 CS+ 開啟所選工程的 `.mtpj`，執行 **Build／Rebuild**。
 工程既有的 pre/post-build hooks 自動執行產表、驗證與封裝。
 來源搬移或改名時，source／include／hook、map 與輸出檔名一併調整。
-CS+ 操作與選用命令列集中於 [產生與建置](https://released.github.io/slide_boot_loader_for_RL78/#device-app-build)。
+CS+ 建置與產物核對集中於 [產生與建置](https://released.github.io/slide_boot_loader_for_RL78/#device-app-build)。
 
 <a id="guide-porting-11"></a>
 

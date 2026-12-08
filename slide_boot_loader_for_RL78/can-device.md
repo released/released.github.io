@@ -260,7 +260,7 @@ flowchart TD
 目錄分工見 [工程目錄與程式入口](https://released.github.io/slide_boot_loader_for_RL78/#device-project-entry)。
 
 - 以 CS+ 開啟所選工程的 `.mtpj`，選擇 `DefaultBuild` 並執行 **Build／Rebuild**。
-- 選用命令列入口見 [CS+ 建置與選用命令列](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build)。
+- IDE 建置流程見 [CS+ 建置與產物核對](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build)。
 - CS+ hooks 依序執行產表與封裝。
 - map、ROM／RAM、向量、metadata 與 CRC 由腳本核對。
 

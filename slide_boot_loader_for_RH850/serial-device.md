@@ -143,7 +143,7 @@ Flash、IRQ與RAM執行細節集中於 [移植與Flash](porting.html)。
 3. 在 Output 確認編譯、連結及 pre/post-build 檢查均成功，再核對產物。
 
 CS+ 會自動執行工程既有的產生、驗證與封裝 hooks。
-選用命令列入口見 [CS+ 建置與選用命令列](app-development.html#rh850-build-products)。
+IDE 建置流程見 [CS+ 建置與產物核對](app-development.html#rh850-build-products)。
 
 - 工程保留所選 UART／RIIC 的 Smart Configurator component。
 - 建置使用受控的 clock、system／IRQ projection。

@@ -145,7 +145,7 @@ For formats and usage locations, see [App runtime tags and counter](app-developm
 3. Check Output for successful compilation, linking and pre/post-build checks, then inspect outputs.
 
 CS+ automatically executes the project's existing generation, validation and packaging hooks.
-The optional command-line entry is described in [CS+ builds and optional command line](app-development.html#rh850-build-products).
+For the IDE build workflow, see [CS+ build and artifact checks](app-development.html#rh850-build-products).
 
 - The project retains its selected UART / RIIC Smart Configurator component.
 - Builds use controlled clock and system / IRQ projection.

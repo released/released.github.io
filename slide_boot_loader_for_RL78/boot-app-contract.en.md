@@ -424,7 +424,7 @@ App ISR addition and source lookup are described in [IRQ settings and source ref
 Open the selected project's `.mtpj` in CS+ and run **Build/Rebuild**.
 The existing pre/post-build hooks automatically generate tables, validate, and package outputs.
 When moving or renaming sources, update source/include/hook paths, the map, and output filenames together.
-CS+ operation and the optional command line are owned by [generation and builds](https://released.github.io/slide_boot_loader_for_RL78/#device-app-build).
+CS+ build and artifact checks are covered in [generation and builds](https://released.github.io/slide_boot_loader_for_RL78/#device-app-build).
 
 <a id="guide-porting-11"></a>
 

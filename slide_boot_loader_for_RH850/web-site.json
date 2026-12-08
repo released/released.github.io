@@ -89,7 +89,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "17c9b22624a032e4118cc25f226f801cb2ac570682b6f1da352f2c9a8ea8a59a"
+    "guide-languages.js": "0fe6692aa4c9ec4fef3950b48cc919422adc3e900516538446558f51679d1b8a"
   },
   "dependencies": [
     {
@@ -114,7 +114,7 @@
     {
       "source": "app-development.md",
       "english": "app-development.en.md",
-      "source_sha256": "1acc627cb4e87f38b0c224971851dc17f0e58e0fbf949d16ea9391687952be9a"
+      "source_sha256": "ed3f9c7da4fc54e187d090556bb607aef9f5bf9e68d60410ac200570cea6908a"
     },
     {
       "source": "architecture.md",
@@ -124,7 +124,7 @@
     {
       "source": "boot-app-contract.md",
       "english": "boot-app-contract.en.md",
-      "source_sha256": "2027cd8349f6fc5edfc0ff142595c19959fe41153c3b671bec1126172b77e579"
+      "source_sha256": "96204c86f2a90f3c7eea4b8f82f880d417c12ed3c39491a5ecbeadc3764b98f7"
     },
     {
       "source": "can-device.md",
@@ -194,7 +194,7 @@
     {
       "source": "serial-device.md",
       "english": "serial-device.en.md",
-      "source_sha256": "193a57151fcd053fb9b5f9837f7d98f389d9b50ce4b7e4aa68698ca2bfdddca4"
+      "source_sha256": "391e36cc30e6535f5512d940a53607792397b5d2f578f96adeed6edcc0c00062"
     },
     {
       "source": "serial-protocol.md",

@@ -306,7 +306,7 @@ flowchart TD
 
 - Open the selected project's `.mtpj` in CS+ and run **Build/Rebuild**.
 - CS+ automatically executes the project's existing pre/post-build hooks.
-- The optional command-line entry is described in [CS+ builds and optional command line](app-development.html#rh850-build-products).
+- For the IDE build workflow, see [CS+ build and artifact checks](app-development.html#rh850-build-products).
 - Each run builds only the selected project.
 - App-only needs no Boot checkout and does not rebuild or modify Boot outputs.
 

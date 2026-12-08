@@ -204,7 +204,7 @@ After regenerating SC, check project settings and run Rebuild in CS+.
 
 - Open the selected FD Boot or App `.mtpj` in CS+ and run **Build/Rebuild**.
 - The project's existing pre/post-build hooks automatically perform validation and packaging.
-- The optional command-line entry is described in [CS+ builds and optional command line](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build).
+- For the IDE build workflow, see [CS+ build and artifact checks](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build).
 - Packaging retains at least 512-byte of Boot spare space, the complete IRQ table, RAM-only RFD, and partition boundaries.
 - An App-only build does not modify the Boot.
 - Operation is described in [CAN FD updates](https://released.github.io/slide_simple_renesas_isp_tool/#can-fd-update).

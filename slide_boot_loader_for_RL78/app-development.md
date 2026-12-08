@@ -704,17 +704,14 @@ App 的來源不指向另一份 Boot 工程。
 
 <a id="rl78-command-build"></a>
 
-#### 選用：命令列建置
+#### CS+ 建置與產物核對
 
-需要自動化建置時，可在所選工程根目錄使用同一份 `build.ps1`：
+1. 在 CS+ 開啟所選工程的 `.mtpj`，選擇 `DefaultBuild`。
+2. 使用工程設定的 CC-RL，執行 **Build／Rebuild**。
+3. 在 Output 確認編譯、連結及工程既有的 pre/post-build 檢查成功。
+4. 依下表核對所選 App 工程的輸出。
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
-```
-
-此入口使用既有 CS+／CC-RL 及同一組 pre/post-build 檢查。
-內部 hooks 使用 Windows PowerShell，原有設定仍需保留。
-`-Compiler` 可指定既有 `CubeSuite+.exe` 位置。
+工程既有的 hooks 由 CS+ 自動執行，須保留其設定。
 
 | 產物 | F13 device | F24 device |
 | --- | --- | --- |

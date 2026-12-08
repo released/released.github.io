@@ -260,7 +260,7 @@ Each project owns its `hal` API, configuration header, SC, and MTPJ and builds i
 Directory responsibilities are described in [project directories and code entry points](https://released.github.io/slide_boot_loader_for_RL78/#device-project-entry).
 
 - Open the selected project's `.mtpj` in CS+, select `DefaultBuild`, and run **Build/Rebuild**.
-- The optional command-line entry is described in [CS+ builds and optional command line](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build).
+- For the IDE build workflow, see [CS+ build and artifact checks](https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build).
 - The CS+ hooks run table generation and packaging in order.
 - Scripts check the map, ROM/RAM, vectors, metadata, and CRC.
 
