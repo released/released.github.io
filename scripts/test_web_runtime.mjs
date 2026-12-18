@@ -13,6 +13,7 @@ import {verifyFindability,findabilityResponse} from './guide_findability_checks.
 import {verifyTaskPages} from './guide_task_checks.mjs';
 import {verifyFlashWorkshop} from './flash_workshop_checks.mjs';
 import {verifySiteUX} from './site_ux_checks.mjs';
+import {createAdcFixtures,serveAdcResponse,verifyAdcPilot} from './adc_static_checks.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const out=process.env.WEB_TEST_OUTPUT;
 assert.ok(out,'Use test_web_runtime.ps1 to allocate registered artifacts');
@@ -38,6 +39,8 @@ let useBaseline=false;
 const baselineFiles=new Map();
 const uxMode=process.argv.includes('--site-ux');
 const baselineCommit=process.env.WEB_UX_BASE_COMMIT;
+const adcMode=uxMode&&process.env.WEB_UX_PHASE==='adc';
+const adcFixtures=adcMode?await createAdcFixtures(root,baselineCommit):null;
 if(uxMode && baselineCommit) {
  assert.match(baselineCommit,/^[a-f0-9]{40}$/,'Exact review baseline required');
  for(const path of ['index.html','README.md','assets/app.js','assets/style.css','assets/knowledge-base.svg','notices_can/assets/app.js','notices_can/assets/style.css','slide_RH850/adc.html','slide_RH850/adc.md','option_byte_calculator/rl78/index.html','option_byte_calculator/rh850/index.html','option_byte_calculator/assets/style.css','option_byte_calculator/assets/option-ui.js']) {
@@ -47,6 +50,10 @@ if(uxMode && baselineCommit) {
 const server=createServer(async(req,res)=>{try {
  let path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(path==='/favicon.ico'){res.writeHead(204).end();return;}
+ if(adcMode&&path==='/slide_RH850/adc.html'){
+   const variant=new URL(req.url,'http://localhost').searchParams.get('adc-test');
+   if(variant&&adcFixtures.has(variant)){serveAdcResponse(req,res,'text/html',adcFixtures.get(variant));return;}
+ }
  if(findability){const fixture=await findabilityResponse(path,root);if(fixture){res.writeHead(200,{'Content-Type':fixture.type+'; charset=utf-8'}).end(fixture.body);return;}}
  if(optimization||optimizationBaseline){const fixture=await optimizationResponse(path,root);if(fixture){res.writeHead(200,{'Content-Type':fixture.type+'; charset=utf-8'}).end(fixture.body);return;}}
  if(path==='/__error.html'||path==='/__mermaid.html'||path==='/__missing.html') {
@@ -61,6 +68,7 @@ const server=createServer(async(req,res)=>{try {
  const target=resolve(root,'.'+path);assert.ok(target.startsWith(root+sep));
  const original=useBaseline&&baselineFiles.has(path)?baselineFiles.get(path):await readFile(target);
  const bytes=maintenance&&extname(target)==='.html'?missingRuntimeResponse(new URL(req.url,base),original):original;
+ if(adcMode){serveAdcResponse(req,res,types[extname(target)]||'application/octet-stream',bytes);return;}
  res.writeHead(200,{'Content-Type':(types[extname(target)]||'application/octet-stream')+'; charset=utf-8'}).end(bytes);
  }catch{if(!res.headersSent)res.writeHead(404).end('Not found');else res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -194,7 +202,9 @@ try {
  socket.addEventListener('message',({data})=>{const m=JSON.parse(data);if(pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);}});
  await call('Page.enable');await call('Runtime.enable');
  await call('Page.addScriptToEvaluateOnNewDocument',{source:'window.__webTestReady=false;addEventListener("guide:content-ready",()=>performance.mark("guide-content"));addEventListener("guide:ready",()=>{window.__webTestReady=true;performance.mark("guide-complete");});'});
- if(uxMode){
+ if(adcMode){
+  await verifyAdcPilot({root,call,evaluate,wait,navigate,pause,base,out,baselineCommit});
+ }else if(uxMode){
   await verifySiteUX({root,call,evaluate,wait,navigate,pause,base,out,baselineCommit,setBaseline:value=>{useBaseline=value;}});
  }else if(process.argv.includes('--guide-task-pages')){
   await verifyTaskPages({root,call,evaluate,wait,navigate,base,out});

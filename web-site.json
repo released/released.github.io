@@ -471,7 +471,8 @@
     },
     {
       "html": "slide_RH850/adc.html",
-      "source": "slide_RH850/adc.md"
+      "source": "slide_RH850/adc.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/build.html",
@@ -671,9 +672,10 @@
     }
   ],
   "runtimeFiles": {
-    "assets/app.js": "e8a65f52e012299ac7b4c54a903ed1748215f20bc49060d90911256c2de34f24",
+    "assets/app.js": "563fb4def4c6cfc742a5947fbe4cfc0485cedbd50899045f7cbe1a26ec49c69a",
     "assets/guide-language.js": "450f3958be7c3bde0b68ae6149b6156f2854ca2a4736e57e23b545a0c9c67e8b",
     "assets/previews/09e214a4583e111c680cdc24.webp": "09e214a4583e111c680cdc24bf46b9fe7031d6926c9e842cba712b19c7cd368d",
+    "assets/previews/1da03f1ee8c24405bd2b8200.webp": "1da03f1ee8c24405bd2b8200b069b145c0d2f70a82793354345353840f18bab9",
     "assets/previews/2a2b5abf61a3494410532daa.webp": "2a2b5abf61a3494410532daa5be375cc4f978d57978313e641dbaa64b630cd02",
     "assets/previews/2c3cd4d465146738be0fd247.webp": "2c3cd4d465146738be0fd2474284f065ba4d8acb58f1b84c941a4c1ef1a88a8a",
     "assets/previews/2fa6e765fa368bca9276af29.webp": "2fa6e765fa368bca9276af29eb6645f106274453bfaa30c76f6fc5e96de8a253",
@@ -685,12 +687,14 @@
     "assets/previews/4fc3b6303b6c16f77ee15570.webp": "4fc3b6303b6c16f77ee155707c3cf7cecf1a583550b651d1ea22c301fb569eaa",
     "assets/previews/56ee1c967ad4460299dfe959.webp": "56ee1c967ad4460299dfe95969ea895342e0ca7400c07ea98a3b679bfec49cdb",
     "assets/previews/5918f567ffcc485967a3c625.webp": "5918f567ffcc485967a3c6256fa18ecb5ae50bac2423a0ded0ddb3da3b2810b9",
+    "assets/previews/71b21c2f0ba792dea0422a35.webp": "71b21c2f0ba792dea0422a355007d878f8f1334b5f092db2ba02507b3f8fad5f",
     "assets/previews/8b036a18d3768f15ea7d0ea9.webp": "8b036a18d3768f15ea7d0ea9968cdc7d26bf2048f4ba8dbae8318897c1801af7",
+    "assets/previews/b0a7b4d906b184f626790b81.webp": "b0a7b4d906b184f626790b81792d260f983b4293e4dc8836b567aea5030aabe4",
     "assets/previews/bfe4d2e9498e21e7288af0ea.webp": "bfe4d2e9498e21e7288af0ea096c497817b8685aa42cb53c0f68c07a672babcd",
     "assets/previews/ccbc2c58c9d9188c02eb2228.webp": "ccbc2c58c9d9188c02eb2228ddff65ea2878da8b3508ff915f5625cf8a846d38",
     "assets/previews/d7e761d1c35660a601c72218.webp": "d7e761d1c35660a601c722182ef4cf65c26a4cf322380e2bbbe97a0a616e7b05",
     "assets/previews/dfafce5c5207103ee9ccf90a.webp": "dfafce5c5207103ee9ccf90ac2bdd7e6f695439d72eccd50e3aa2c959e3b3d39",
-    "assets/previews/manifest.json": "53ced0c56ace6f95482489229cbf98d1261b781928849e4ee0620cf326471495",
+    "assets/previews/manifest.json": "e4cfa43700bb2d9729068b4bf0d4c749c50a367dadb88e0681346e9aae4c2bbf",
     "assets/site-search.json": "596ebc41f8728dbd4c0e72642eeb3e99e4eb54f42c08e6fa88c97c8a03e1882c",
     "assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "example_code/img/how_to_download.jpg": "c8b71f4aa76299951ff168cd10d056d1f5909882dd44bb424d3933c0db712bfa",
@@ -752,9 +756,9 @@
     "faq_renesas/img/RLIN3_UART_tab03.jpg": "24f372a3081df677340fc42c68884e64b5ca50e053649570d2ec2a0d781f0eee",
     "faq_renesas/img/RLIN3_clock_speed.jpg": "23d9093507a483700a74ad29051b5fb826f73895628246fd1f207c205faf2876",
     "faq_renesas/img/RLIN3_uart_baud_rate_formula.jpg": "71d0ea9b272f8d21583d1c38ba7da8eb19f4468d53a3f0d8e4e2fd996698dafd",
-    "notices_can/assets/app.js": "e8a65f52e012299ac7b4c54a903ed1748215f20bc49060d90911256c2de34f24",
+    "notices_can/assets/app.js": "563fb4def4c6cfc742a5947fbe4cfc0485cedbd50899045f7cbe1a26ec49c69a",
     "notices_can/assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
-    "notices_can_uds/assets/app.js": "e8a65f52e012299ac7b4c54a903ed1748215f20bc49060d90911256c2de34f24",
+    "notices_can_uds/assets/app.js": "563fb4def4c6cfc742a5947fbe4cfc0485cedbd50899045f7cbe1a26ec49c69a",
     "notices_can_uds/assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "notices_i2c/assets/pmbus.png": "8c93ec2e1b2b08da84d4a529b58e802ed945ab4814631cbd186a539d5af1980d",
     "slide_NUC980_Chili_Linux_6_6/assets/01-kernel-menu.png": "5611599b053aae0396540f84bee67cf67f94f15fa41082894bfe00d8a435c18a",

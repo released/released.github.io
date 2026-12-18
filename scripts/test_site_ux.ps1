@@ -1,4 +1,4 @@
-param([ValidateSet('all','benchmark','corpus','journeys','calculator','contracts')][string]$Phase='all', [ValidateSet('all','image')][string]$Sample='all', [string]$BaselineCommit='', [string]$HubRoot='')
+param([ValidateSet('all','benchmark','corpus','journeys','calculator','contracts','adc')][string]$Phase='all', [ValidateSet('all','image')][string]$Sample='all', [string]$BaselineCommit='', [string]$HubRoot='')
 $ErrorActionPreference='Stop'
 $project=Split-Path -Parent $PSScriptRoot
 if(!$HubRoot){$HubRoot=[IO.Path]::GetFullPath((Join-Path $project '..\..\..\python\#READ_ME_FIRST#'))}
@@ -50,7 +50,7 @@ $result=Invoke-HubOwnedTest -ProjectRoot $project -Purpose ('Shared site UX '+$P
     param($run)
     if(Test-Path -LiteralPath $uxEvidenceDir){throw 'Evidence destination already exists'}
     New-Item -ItemType Directory -Path $uxEvidenceDir | Out-Null
-    foreach($name in @('stdout.txt','stderr.txt','browser\ux-performance.json','browser\ux-pages.json','browser\home-mobile.png','browser\diagram-mobile.png','browser\view-failure.png')) {
+    foreach($name in @('stdout.txt','stderr.txt','browser\ux-performance.json','browser\ux-pages.json','browser\home-mobile.png','browser\diagram-mobile.png','browser\view-failure.png','browser\adc-performance.json','browser\adc-desktop.png','browser\adc-mobile.png','browser\adc-preview.png')) {
         $file=Join-Path $run.Work $name
         if(Test-Path -LiteralPath $file){Copy-Item -LiteralPath $file -Destination (Join-Path $uxEvidenceDir (Split-Path -Leaf $file))}
     }

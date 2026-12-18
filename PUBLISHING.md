@@ -30,6 +30,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish_site.ps1
 - 全站查找索引 `assets/site-search.json` 由頁面宣告、標題及中英章節標題產生，開始查找時才載入。
 - `README.html` 保留原有靜態內容、網站連結及書籤，沿用共用樣式；Markdown 渲染器無法載入時仍可閱讀。首頁正文變更時同步其靜態正文，外框由全站宣告產生。
 - 讀取器外框包含原圖尺寸資訊。選定的大型圖片使用 `assets/previews/manifest.json` 對應的 WebP 預覽；原始圖片及連結不變。
+- RH850 ADC 採用預先產生的靜態 HTML。內容原稿仍為 `slide_RH850/adc.md`，正文不需要瀏覽器下載 Markdown 或 Marked；共用目錄及原圖檢視功能維持原有操作。
 
 明確更新內容或共用資源後執行：
 
@@ -43,12 +44,26 @@ node scripts/deploy_web_contracts.mjs
 
 大型圖片預覽由 `scripts/build_image_previews.py` 明確產生（維護端使用 Pillow；瀏覽與一般發布檢查不需要 Pillow）。只有選定原圖變更時才重新產生；根目錄宣告檢查預覽、原圖及其他圖片的雜湊，不會自動壓縮或覆寫原圖。
 
+RH850 ADC 原稿、圖片尺寸或預覽索引變更時，明確更新靜態頁面：
+
+```powershell
+node scripts/build_adc_static.mjs
+node scripts/deploy_web_contracts.mjs
+```
+
+- 靜態產生入口使用既有 Marked 12.0.2 版本與完整性雜湊，僅維護端產生時需要取得該程式庫。
+- 發布檢查以原稿、靜態正文及圖片資訊的雜湊核對版本，維持唯讀且不下載渲染器。
+- 其他主題仍維持現有載入方式；是否拆分章節依內容完整性、資源負擔與實際量測判斷。
+
 共用閱讀器改動可使用隔離 Chromium 檢查：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test_site_ux.ps1 -Phase journeys
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test_site_ux.ps1 -Phase corpus
 ```
+
+ADC 靜態閱讀與拆頁比較可使用 `-Phase adc -BaselineCommit <完整動態版本 SHA>`。
+測試的拆分頁面僅由隔離本機服務提供，不屬於正式網站。
 
 ## 外部文件來源
 

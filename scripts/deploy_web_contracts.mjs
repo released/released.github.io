@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {prepareGuideShell} from './guide_page_metadata.mjs';
 import {buildSearchIndex,prepareLegacyHome} from './site_home_projection.mjs';
+import {verifyStaticReader} from './build_adc_static.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const check=process.argv.includes('--check');
 const catalog=JSON.parse(await readFile(join(root,'site-catalog.json'),'utf8'));
@@ -58,6 +59,8 @@ for(const page of pages) {
  let html=await readFile(path,'utf8');
  if(page.source) {
    html=await prepareGuideShell(html,join(root,page.source),root,runtimeFiles);
+   if(!!page.staticReader!==/<body\b[^>]*\bdata-static-reader="true"/.test(html))throw Error('Static reader declaration differs: '+page.html);
+   if(page.staticReader)verifyStaticReader(html,await readFile(join(root,page.source),'utf8'));
  }
  const marker='<meta name="site-repository" content="released/released.github.io">';
  const updated=html.includes(marker)?html:html.replace('</head>',marker+'\n</head>');

@@ -124,5 +124,26 @@
     "sha256": "56ee1c967ad4460299dfe95969ea895342e0ca7400c07ea98a3b679bfec49cdb",
     "width": 1280,
     "height": 671
+  },
+  "slide_RH850/img/slide_extend_RH850142_1.png": {
+    "source_sha256": "1ef4b549a82c857fd8eb123bf518a168b5e6bfed58e51e709b4aef293dd32475",
+    "path": "assets/previews/1da03f1ee8c24405bd2b8200.webp",
+    "sha256": "1da03f1ee8c24405bd2b8200b069b145c0d2f70a82793354345353840f18bab9",
+    "width": 960,
+    "height": 251
+  },
+  "slide_RH850/img/slide_extend_RH850142_2.png": {
+    "source_sha256": "124857dda10cdec8c65f74447cbf2d3c4829e1708019ddf214eb8db6e39837d1",
+    "path": "assets/previews/b0a7b4d906b184f626790b81.webp",
+    "sha256": "b0a7b4d906b184f626790b81792d260f983b4293e4dc8836b567aea5030aabe4",
+    "width": 960,
+    "height": 336
+  },
+  "slide_RH850/img/slide_extend_RH850143.png": {
+    "source_sha256": "ceecd1c086a61a5bdccbd64a10145b68e3a6c9d20a9ea2fcb9edacb98f8af0fa",
+    "path": "assets/previews/71b21c2f0ba792dea0422a35.webp",
+    "sha256": "71b21c2f0ba792dea0422a355007d878f8f1334b5f092db2ba02507b3f8fad5f",
+    "width": 960,
+    "height": 553
   }
 }

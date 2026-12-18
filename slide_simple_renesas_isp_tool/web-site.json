@@ -98,7 +98,7 @@
   "dependencies": [
     {
       "path": "notices_can/assets/app.js",
-      "sha256": "e8a65f52e012299ac7b4c54a903ed1748215f20bc49060d90911256c2de34f24"
+      "sha256": "563fb4def4c6cfc742a5947fbe4cfc0485cedbd50899045f7cbe1a26ec49c69a"
     },
     {
       "path": "notices_can/assets/style.css",

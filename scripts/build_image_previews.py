@@ -27,7 +27,13 @@ SOURCES = (
     'slide_boot_loader_for_RL78/img/LA_s_3_SIGNATURE_RESPOND_2.jpg',
     'slide_boot_loader_for_RL78/img/boot_i2c_command_packet.jpg',
     'slide_boot_loader_for_RL78/img/boot_i2c_data_packet.jpg',
+    'slide_RH850/img/slide_extend_RH850142_1.png',
+    'slide_RH850/img/slide_extend_RH850142_2.png',
+    'slide_RH850/img/slide_extend_RH850143.png',
 )
+
+# ADC screenshots fit the reader's content width; retain the original in the viewer.
+WIDTH_OVERRIDES = {name: 960 for name in SOURCES if name.startswith('slide_RH850/')}
 
 
 def digest(data):
@@ -44,9 +50,9 @@ def main():
         data = original.read_bytes()
         source_hash = digest(data)
         with Image.open(original) as image:
-            if image.getexif().get(274, 1) != 1 or image.width <= 1280:
+            width = WIDTH_OVERRIDES.get(name, 1280)
+            if image.getexif().get(274, 1) != 1 or image.width <= width:
                 raise ValueError(f'Unexpected image dimensions or orientation: {name}')
-            width = 1280
             height = round(width * image.height / image.width)
             mode = 'RGBA' if 'A' in image.getbands() else 'RGB'
             preview = image.convert(mode).resize((width, height), Image.Resampling.LANCZOS)

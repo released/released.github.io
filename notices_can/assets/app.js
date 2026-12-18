@@ -115,6 +115,12 @@
     viewer.addEventListener("close", function () { if (opener) { opener.focus(); } });
     content.querySelectorAll("img").forEach(function (img) {
       img.decoding = "async";
+      // Static reader images can start loading before the deferred runtime runs.
+      if (staticReader && img.hasAttribute("srcset")) {
+        var useOriginal = function () { img.removeAttribute("srcset"); img.removeAttribute("sizes"); };
+        if (img.complete && !img.naturalWidth) { useOriginal(); }
+        else { img.addEventListener("error", useOriginal, { once: true }); }
+      }
       var link = img.closest("a");
       if (!link) {
         link = document.createElement("a");
