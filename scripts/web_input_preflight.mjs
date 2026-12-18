@@ -40,7 +40,7 @@ export async function preflightWebInputs(root,{jsonInputs=[]}={}){
  for(const name of jsonInputs)await json(local(root,name));
  // The declaration projector writes a verifier into each existing topic directory.
  for(const topic of catalog.topics)assert.ok((await stat(join(root,topic,'scripts'))).isDirectory(),'Required topic output directory: '+topic);
- for(const name of ['README.md','README.html','scripts/sync_web_runtime.mjs','scripts/deploy_web_contracts.mjs','scripts/verify_web.mjs','scripts/guide_page_metadata.mjs','scripts/site_home_projection.mjs','scripts/build_adc_static.mjs','assets/previews/manifest.json'])local(root,name);
+ for(const name of ['README.md','README.html','scripts/sync_web_runtime.mjs','scripts/deploy_web_contracts.mjs','scripts/verify_web.mjs','scripts/guide_page_metadata.mjs','scripts/site_home_projection.mjs','scripts/build_adc_static.mjs','scripts/static_reader_rollout.mjs','scripts/build_static_readers.ps1','assets/previews/manifest.json'])local(root,name);
  for(const path of required)assert.ok((await stat(path)).isFile(),'Required regular input: '+path);
  await verifyImagePreviews(root);
  return {declarations:declarations.length,files:required.size};

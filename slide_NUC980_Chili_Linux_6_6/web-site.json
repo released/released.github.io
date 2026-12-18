@@ -5,42 +5,50 @@
   "pages": [
     {
       "html": "index.html",
-      "source": "index.md"
+      "source": "index.md",
+      "staticReader": true
     },
     {
       "html": "environment.html",
-      "source": "environment.md"
+      "source": "environment.md",
+      "staticReader": true
     },
     {
       "html": "configuration.html",
-      "source": "configuration.md"
+      "source": "configuration.md",
+      "staticReader": true
     },
     {
       "html": "build.html",
-      "source": "build.md"
+      "source": "build.md",
+      "staticReader": true
     },
     {
       "html": "board.html",
-      "source": "board.md"
+      "source": "board.md",
+      "staticReader": true
     },
     {
       "html": "libusb.html",
-      "source": "libusb.md"
+      "source": "libusb.md",
+      "staticReader": true
     },
     {
       "html": "product-uart.html",
-      "source": "product-uart.md"
+      "source": "product-uart.md",
+      "staticReader": true
     },
     {
       "html": "usb-protocol.html",
-      "source": "usb-protocol.md"
+      "source": "usb-protocol.md",
+      "staticReader": true
     }
   ],
   "runtimeFiles": {},
   "dependencies": [
     {
       "path": "notices_can/assets/app.js",
-      "sha256": "563fb4def4c6cfc742a5947fbe4cfc0485cedbd50899045f7cbe1a26ec49c69a"
+      "sha256": "a58abe5a14cdc44f9d44585b83f22d6140aa91fdf56ab7854d6a783bb978aaea"
     },
     {
       "path": "notices_can/assets/style.css",

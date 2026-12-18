@@ -1,3 +1,180 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="UDS、ISO-TP 與 ECU Bootloader 知識庫"><meta name="theme-color" content="#17324d"><title>UDS / ISO-TP / Bootloader Knowledge Base</title><link rel="icon" href="assets/uds.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"><meta name="site-repository" content="released/released.github.io">
-</head><body data-guide-runtime="2.0">
-  <a class="skip-link" href="#content">跳至正文</a><header class="site-header"><a class="brand" href="./"><img src="assets/uds.svg" alt="U"><strong>UDS Knowledge Base</strong></a><nav id="site-nav" aria-label="主題導覽"></nav></header><aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄"><nav id="toc" class="md-toc"></nav></aside><main tabindex="-1" id="content" class="crossnote markdown-preview"><p class="loading">Loading knowledge base…</p></main><button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button><a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a><noscript><p class="noscript">請啟用 JavaScript，或直接閱讀 <a href="index.md">index.md</a>。</p></noscript><script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script><script src="assets/app.js"></script></body></html>
+</head><body data-markdown="index.md" data-static-reader="true" data-guide-runtime="2.0">
+  <a class="skip-link" href="#content">跳至正文</a><header class="site-header"><a class="brand" href="./"><img src="assets/uds.svg" alt="U"><strong>UDS Knowledge Base</strong></a><nav id="site-nav" aria-label="主題導覽"></nav></header><aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄"><nav id="toc" class="md-toc"></nav></aside><main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS d57c871fef4b7398432fa25352dbdbf0c2996d98bb4ead025ab385f7796860eb 4bb5451c638f81c9ec4ae98c1cd9e3cbad7090e46b8ee39aa37d4088fa2b20f1 d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到總索引</a> · <a href="https://released.github.io/notices_can/">CAN / CAN FD 知識庫</a></p>
+
+<h1 id="article_top">UDS / ISO-TP / ECU Bootloader 知識庫</h1>
+<blockquote>
+<p>整理 UDS、ISO-TP、診斷服務、ECU Bootloader 與實作驗證內容。最後更新：2026-07-12。</p>
+</blockquote>
+<p>本知識庫整理 <strong>UDS 元件角色、協定分層、診斷服務，以及 ECU firmware upgrade 的整合方式</strong>。各頁可依主題獨立查閱。</p>
+<h2 id="內容分類">內容分類</h2>
+<table>
+<thead>
+<tr>
+<th>類別</th>
+<th>頁面</th>
+<th>內容說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>元件角色</td>
+<td><a href="roles/">Diagnostic Tester、CAN Interface 與 ECU</a></td>
+<td>EcuBus Pro、PCAN-USB、MCU／ECU 與 standalone programmer 的責任邊界</td>
+</tr>
+<tr>
+<td>協定與實作分層</td>
+<td><a href="layers/">UDS、ISO-TP、CAN/CAN FD 與 Driver</a></td>
+<td>Application、Transport、Data Link、Physical 與軟硬體介面</td>
+</tr>
+<tr>
+<td>診斷服務</td>
+<td>本頁、<a href="services/">UDS Services</a></td>
+<td>Request/Response、SID、NRC、Session、DID、DTC</td>
+</tr>
+<tr>
+<td>規範與 transport</td>
+<td><a href="iso/">ISO 標準與 ISO-TP</a></td>
+<td>ISO 14229-1/-2/-3、ISO 15765-2、SF/FF/CF/FC、timing</td>
+</tr>
+<tr>
+<td>Firmware update</td>
+<td><a href="bootloader/">UDS Bootloader</a></td>
+<td>Programming Session、下載、寫入、驗證與復原</td>
+</tr>
+<tr>
+<td>實作與驗證</td>
+<td><a href="implementation/">ECU/Tester 實作與測試</a></td>
+<td>DCM/DEM/CanTp、PCAN mapping、測試矩陣</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    ROLE[Client / Interface / Server] --&gt; LAYER[UDS / ISO-TP / CAN 分層]
+    LAYER --&gt; ISO[ISO 14229 + ISO 15765-2]
+    ISO --&gt; SVC[UDS Services]
+    SVC --&gt; BL[Bootloader Upgrade]
+    BL --&gt; IMPL[ECU / Tester Implementation]
+    IMPL --&gt; TEST[Validation + Recovery Test]
+</code></pre>
+<h2 id="1-uds-是什麼">1. UDS 是什麼</h2>
+<p>Unified Diagnostic Services（UDS）是 tester/client 與 ECU/server 之間的診斷應用層協定。它描述「要 ECU 做什麼」以及 request/response 的語意，但不綁定單一實體網路。</p>
+<p>UDS 可透過不同 transport 使用：</p>
+<ul>
+<li>CAN／CAN FD：通常搭配 ISO-TP（ISO 15765-2）。</li>
+<li>Automotive Ethernet：通常搭配 DoIP（ISO 13400）。</li>
+<li>其他 transport：依 ISO 14229 對應的 implementation part 與專案規範。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TB
+    TESTER[Tester / Diagnostic Client] --&gt; APP[UDS · ISO 14229-1]
+    APP --&gt; SESSION[Session services · ISO 14229-2]
+    SESSION --&gt; PROFILE[UDSonCAN profile · ISO 14229-3]
+    PROFILE --&gt; TP[DoCAN / ISO-TP · ISO 15765-2]
+    TP --&gt; CAN[CAN / CAN FD · ISO 11898]
+    CAN --&gt; ECU[ECU Diagnostic Server]
+</code></pre>
+<h2 id="2-uds-可以做什麼">2. UDS 可以做什麼</h2>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>常見服務</th>
+<th>實際用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>會話與 ECU 控制</td>
+<td><code>0x10</code>, <code>0x11</code>, <code>0x3E</code></td>
+<td>切換診斷模式、reset、保持 session</td>
+</tr>
+<tr>
+<td>ECU 資料</td>
+<td><code>0x22</code>, <code>0x2E</code>, <code>0x2F</code></td>
+<td>讀版本/VIN/量測值、寫設定、控制 actuator</td>
+</tr>
+<tr>
+<td>故障診斷</td>
+<td><code>0x19</code>, <code>0x14</code>, <code>0x85</code></td>
+<td>讀 DTC、snapshot、extended data、清除或暫停紀錄</td>
+</tr>
+<tr>
+<td>安全與身份</td>
+<td><code>0x27</code>, <code>0x29</code></td>
+<td>Seed/Key 解鎖、憑證或 challenge-based authentication</td>
+</tr>
+<tr>
+<td>Routine</td>
+<td><code>0x31</code></td>
+<td>erase、checksum、dependency check、硬體自測</td>
+</tr>
+<tr>
+<td>記憶體與檔案</td>
+<td><code>0x23</code>, <code>0x3D</code>, <code>0x38</code></td>
+<td>受控 memory access、file transfer</td>
+</tr>
+<tr>
+<td>Firmware transfer</td>
+<td><code>0x34</code>–<code>0x37</code></td>
+<td>RequestDownload、TransferData、TransferExit</td>
+</tr>
+<tr>
+<td>通訊管理</td>
+<td><code>0x28</code>, <code>0x83</code>, <code>0x87</code></td>
+<td>控制訊息收送、timing、link transition</td>
+</tr>
+</tbody></table>
+<p>UDS <strong>不會</strong>自動定義專案的 CAN ID、DID/RID 意義、Flash layout、SecurityAccess 演算法或每個 service 的權限。這些必須由 ECU diagnostic specification、ODX 與 OEM safety/security policy 補足。</p>
+<h2 id="3-最小訊息模型">3. 最小訊息模型</h2>
+<pre><code class="language-text">Request:           [SID] [parameters...] [data...]
+Positive response: [SID + 0x40] [response parameters...] [data...]
+Negative response: [0x7F] [request SID] [NRC]
+</code></pre>
+<p>範例：讀取 DID <code>F190</code>。</p>
+<pre><code class="language-text">Request:   22 F1 90
+Positive:  62 F1 90 &lt;VIN bytes...&gt;
+Negative:  7F 22 31
+</code></pre>
+<p>這裡的 UDS PDU 還不是 CAN frame。若 PDU 放不進一個 CAN/CAN FD frame，ISO-TP 會以 First Frame、Flow Control 與 Consecutive Frame 完成 segmentation/reassembly。</p>
+<h2 id="4-三條核心狀態線">4. 三條核心狀態線</h2>
+<p>UDS communication 可分別觀察三種狀態：</p>
+<ol>
+<li><strong>Transport state</strong>：目前是 SF 還是 multi-frame？是否正在等 FC、CF 或 timeout？</li>
+<li><strong>Diagnostic state</strong>：目前 session、安全層級、S3 timer 與 service sequence 為何？</li>
+<li><strong>ECU job state</strong>：Flash erase、write、verify 或 routine 是否仍在執行？</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    R[UDS Request Complete] --&gt; A{Format / SID valid?}
+    A --&gt;|No| N1[7F SID NRC]
+    A --&gt;|Yes| B{Session + Security allowed?}
+    B --&gt;|No| N2[7F SID 7E/7F/33]
+    B --&gt;|Yes| C{Conditions + Sequence valid?}
+    C --&gt;|No| N3[7F SID 22/24/31]
+    C --&gt;|Yes| D{Job completes within P2?}
+    D --&gt;|Yes| P[Positive Response]
+    D --&gt;|No| RP[7F SID 78]
+    RP --&gt; D
+</code></pre>
+<h2 id="5-uds-bootloader-的位置">5. UDS Bootloader 的位置</h2>
+<p>UDS Bootloader 是 ECU 在 boot/programming environment 中提供的一組診斷服務。它接收 tester 傳來的 firmware，控制 Flash erase/program，驗證 image，再決定是否啟動新 application。</p>
+<p>典型主鏈：</p>
+<pre><code class="language-text">10 02 → 27 xx → 31 Erase → 34 Download
+      → 36 Blocks → 37 Exit → 31 Verify → 11 Reset
+</code></pre>
+<p>詳細流程、封包、失敗復原與 firmware container 安全設計請見 <a href="bootloader/">UDS Bootloader Upgrade</a>。</p>
+<h2 id="6-本站頁面">6. 本站頁面</h2>
+<ul>
+<li><a href="roles/">Diagnostic Tester、CAN Interface 與 ECU</a>：EcuBus Pro、PCAN-USB、MCU／ECU 與 standalone programmer 的角色。</li>
+<li><a href="layers/">UDS、ISO-TP、CAN/CAN FD 與 Driver</a>：OSI 對照、資料單位與軟硬體責任邊界。</li>
+<li><a href="iso/">ISO 14229 與 ISO 15765-2</a>：四份核心標準如何分工。</li>
+<li><a href="services/">UDS Services</a>：SID、command、NRC、DID、DTC 與 Routine。</li>
+<li><a href="bootloader/">UDS Bootloader</a>：完整 ECU upgrade flow。</li>
+<li><a href="implementation/">實作與測試</a>：AUTOSAR DCM、PCAN、XMT、測試矩陣。</li>
+<li><a href="references/">來源與授權</a>：官方標準、原作者資源、網路來源與改寫原則。</li>
+</ul>
+<hr>
+<h2 id="english-summary">English Summary</h2>
+<p>UDS is a transport-independent diagnostic application protocol. ISO 14229 defines diagnostic service semantics and session behavior; ISO 15765-2 provides DoCAN transport and network-layer services for CAN/CAN FD. This site separates service semantics, standards, programming flow, and implementation/testing so that each topic can be referenced independently.</p>
+<p><a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
+  </main><button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button><a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a><noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript><script src="assets/app.js" defer></script></body></html>

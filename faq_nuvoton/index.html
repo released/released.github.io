@@ -10,7 +10,7 @@
   <style>:root { --accent: #176b87; --accent-dark: #0d4f69; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,71 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS b7397983858ba3f9eb65827053697960028be4084e355a0ac59bcea9b2e40dde 0743dd96edd54e17f10f6d4dda5a97208aac63d98f269d0af4d6f94071af093c 0bc019aa1d9d906ea0d97df09f9a05bb6855ed53daaece9c726e1cb863e81c40 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到知識庫總索引</a></p>
+
+<h1 id="article_top">FAQ (Nuvoton)</h1>
+<blockquote>
+<p>以 Nuvoton ICP Programming Tool 為主，說明如何重新載入 MCU 的預設或目前 Config Bits。寫入前請先保存現有設定，並確認 erase 動作是否會清除 APROM、LDROM 或 Data Flash。</p>
+</blockquote>
+<h2 id="config-bits-操作流程">Config Bits 操作流程</h2>
+<pre><code class="language-mermaid">flowchart LR
+    CONNECT["連接 Nu-Link 與 Target"] --&gt; READ["讀取並保存目前設定"]
+    READ --&gt; MODE{"需要 Default 或 Current？"}
+    MODE --&gt;|Default| ERASE["Erase 後載入 On-board Config"]
+    MODE --&gt;|Current| HISTORY["從 Update History 重新讀取"]
+    ERASE --&gt; VERIFY["檢查 Config Bits"]
+    HISTORY --&gt; VERIFY
+</code></pre>
+<ul>
+<li><p><a href="#default_config">MCU default config</a></p>
+</li>
+<li><p><a href="#current_config">MCU current config</a></p>
+</li>
+</ul>
+<hr>
+
+<h1 id="default_config">How to reload DEFAULT config from MCU by using ICP tool</h1>
+<ul>
+<li><strong>step 1 : erase MCU flash</strong></li>
+</ul>
+<p><a href="img/ICP_erase_whole_target_chip.jpg"><img src="img/ICP_erase_whole_target_chip.jpg" alt="ICP Erase 選項與整顆 Flash 擦除範圍" width="640" height="194" loading="eager" decoding="async"></a></p>
+<ul>
+<li><strong>step 2 : by select On-board Config under Update History , to reload config from MCU</strong></li>
+</ul>
+<p><a href="img/ICP_display_config_default2.jpg"><img src="img/ICP_display_config_default2.jpg" alt="Update History 的 On-board Config 入口" width="1322" height="540" loading="lazy" decoding="async"></a></p>
+<p><a href="img/ICP_display_config_before_entry.jpg"><img src="img/ICP_display_config_before_entry.jpg" alt="重新讀取目標 MCU Config 的畫面" width="897" height="211" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>step 3 : Select Config Bits Setting , will display default config setting</strong></li>
+</ul>
+<p><a href="img/ICP_display_config_default_M480.jpg"><img src="img/ICP_display_config_default_M480.jpg" alt="M480 Config Bits Setting 欄位" width="511" height="906" loading="lazy" decoding="async"></a></p>
+<p><a href="img/ICP_display_config_default_MS51.jpg"><img src="img/ICP_display_config_default_MS51.jpg" alt="MS51 Config Bits Setting 欄位" width="1040" height="798" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a>   </p>
+<hr>
+
+<h1 id="current_config">How to reload CURRENT config from MCU by using ICP tool</h1>
+<ul>
+<li><strong>step 1 : by select On-board Config under Update History , to reload config from MCU</strong></li>
+</ul>
+<p><a href="img/ICP_display_config_default2.jpg"><img src="img/ICP_display_config_default2.jpg" alt="Update History 的 On-board Config 入口" width="1322" height="540" loading="lazy" decoding="async"></a></p>
+<p><a href="img/ICP_display_config_before_entry.jpg"><img src="img/ICP_display_config_before_entry.jpg" alt="重新讀取目標 MCU Config 的畫面" width="897" height="211" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>step 2 : Select Config Bits Setting to display the configuration read from the MCU</strong></li>
+</ul>
+<p><a href="img/ICP_display_config_default_M480.jpg"><img src="img/ICP_display_config_default_M480.jpg" alt="M480 Config Bits Setting 欄位" width="511" height="906" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a>   </p>
+<hr>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/ICP_erase_whole_target_chip.jpg":[640,194],"img/ICP_display_config_default2.jpg":[1322,540],"img/ICP_display_config_before_entry.jpg":[897,211],"img/ICP_display_config_default_M480.jpg":[511,906],"img/ICP_display_config_default_MS51.jpg":[1040,798]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

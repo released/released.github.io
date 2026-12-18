@@ -46,11 +46,12 @@ async function walk(folder) {
   if(item.isDirectory()){await walk(path);continue;}
   if(!item.name.endsWith('.html')||item.name==='README.html')continue;
   const html=await readFile(path,'utf8');
-  if(!/marked@|option-ui\.js|landing-shell/.test(html))continue;
+  const staticSource=/<body\b[^>]*\bdata-static-reader="true"[^>]*>/.test(html)&&/<body\b[^>]*\bdata-markdown="[^"]+"/.test(html);
+  if(!staticSource&&!/marked@|option-ui\.js|landing-shell/.test(html))continue;
   const name=relative(root,path).split(sep).join('/');
   if(pages.some(p=>p.html===name))continue;
   const source=/data-markdown="([^"]+)"/.exec(html)?.[1]||'index.md';
-  pages.push({html:name,...(/marked@/.test(html)?{source:relative(root,join(folder,source)).split(sep).join('/')}:{})});
+  pages.push({html:name,...(staticSource||/marked@/.test(html)?{source:relative(root,join(folder,source)).split(sep).join('/')}:{}) ,...(staticSource?{staticReader:true}:{})});
  }
 }
 await walk(root);

@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="i2c.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="i2c.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,206 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 796512832bbe61b05557daac81195c174000901d74e64f1a1e14db73227fe9e2 053de805373c825c58f33e3b75ccf4d31ca8ed81ba6f03e6863a2a5a40eecf3e 14a3efcc1c662b0925474c14b134e1c8194ab1f64672e782d5f2ad11b74a1e27 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="i²c／iica">I²C／IICA</h1>
+<!-- CHAPTER_SCOPE -->
+<p>I²C／IICA 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="article_i2c">Smart Configurator：I2C</h2>
+<p><a href="img/slide_extend_RL7884.png"><img src="img/slide_extend_RL7884.png" alt="Smart Config. : I2C — slide extend RL7884" width="607" height="887" loading="eager" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7886.png"><img src="img/slide_extend_RL7886.png" alt="Smart Config. : I2C — slide extend RL7886" width="599" height="885" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7885.png"><img src="img/slide_extend_RL7885.png" alt="Smart Config. : I2C — slide extend RL7885" width="1302" height="454" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL7887.png"><img src="img/slide_extend_RL7887.png" alt="Smart Config. : I2C — slide extend RL7887" width="916" height="750" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL7888.png"><img src="img/slide_extend_RL7888.png" alt="Smart Config. : I2C — slide extend RL7888" width="1343" height="625" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL7889.png"><img src="img/slide_extend_RL7889.png" alt="Smart Config. : I2C — slide extend RL7889" width="254" height="136" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7890.png"><img src="img/slide_extend_RL7890.png" alt="Smart Config. : I2C — slide extend RL7890" width="860" height="67" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7891.png"><img src="img/slide_extend_RL7891.png" alt="Smart Config. : I2C — slide extend RL7891" width="866" height="69" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Read function example :<br><br>
+</span>
+
+<pre><code class="language-c">R_Config_IIC00_Master_Send(…,reg,...)
+R_Config_IIC00_Master_Receive(…,data,...)
+</code></pre>
+<span style="color:#FF0000">
+Write function example :<br><br>
+</span>
+
+
+<pre><code class="language-c">R_Config_IIC00_Master_Send(…,data,...)
+</code></pre>
+
+<h2 id="more-iic-example-refer-to">IIC 範例程式</h2>
+<ul>
+<li><p>RL78 F13</p>
+<ul>
+<li><strong>read</strong> :</li>
+</ul>
+<pre><code class="language-c">MD_STATUS IIC11_I2C_read(unsigned char device_addr,unsigned char reg_addr,unsigned char* rx_xfer_data,unsigned short rx_num)
+</code></pre>
+<ul>
+<li><strong>write</strong> :</li>
+</ul>
+<pre><code class="language-c">MD_STATUS IIC11_I2C_write(unsigned char device_addr,unsigned char reg_addr,unsigned char* tx_xfer_data,unsigned short tx_num)
+</code></pre>
+<ul>
+<li>check /simple_i2c_drive.c in <a href="https://github.com/released/RL78_F13_IIC11_I2C_TCA9548A_DA7280">https://github.com/released/RL78_F13_IIC11_I2C_TCA9548A_DA7280</a></li>
+</ul>
+</li>
+<li><p>RL78 F13</p>
+<ul>
+<li><strong>read</strong> :</li>
+</ul>
+<pre><code class="language-c">MD_STATUS IIC10_I2C_read(unsigned char device_addr,unsigned char reg_addr,unsigned char* rx_xfer_data,unsigned short rx_num)
+</code></pre>
+<ul>
+<li><strong>write</strong> :</li>
+</ul>
+<pre><code class="language-c">MD_STATUS IIC10_I2C_write(unsigned char device_addr,unsigned char reg_addr,unsigned char* tx_xfer_data,unsigned short tx_num)
+</code></pre>
+<ul>
+<li>check /simple_i2c_driver.c in <a href="https://github.com/released/RL78_F13_IIC10_I2C_TCA9548A_DF8100">https://github.com/released/RL78_F13_IIC10_I2C_TCA9548A_DF8100</a></li>
+</ul>
+</li>
+<li><p>RL78 F24</p>
+<ul>
+<li><strong>read</strong> :</li>
+</ul>
+<pre><code class="language-c">MD_STATUS IIC11_read(unsigned char device_addr,unsigned char reg_addr,unsigned char* rx_xfer_data,unsigned short rx_num)
+</code></pre>
+<ul>
+<li><strong>write</strong> :</li>
+</ul>
+<pre><code class="language-c">MD_STATUS IIC11_write(unsigned char device_addr,unsigned char reg_addr,unsigned char* tx_xfer_data,unsigned short tx_num)
+</code></pre>
+<ul>
+<li>check /IIC11_simple_i2c_driver.c in <a href="https://github.com/released/RL78_F24_IICA0_I2C_Slave_IIC_Master">https://github.com/released/RL78_F24_IICA0_I2C_Slave_IIC_Master</a></li>
+</ul>
+</li>
+</ul>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-i2ciica0">Smart Configurator：I2C(IICA0)</h2>
+<p><a href="img/slide_extend_RL7893.png"><img src="img/slide_extend_RL7893.png" alt="Smart Config. : I2C(IICA0) — slide extend RL7893" width="607" height="887" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7892.png"><img src="img/slide_extend_RL7892.png" alt="Smart Config. : I2C(IICA0) — slide extend RL7892" width="600" height="888" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL7894.png"><img src="img/slide_extend_RL7894.png" alt="Smart Config. : I2C(IICA0) — slide extend RL7894" width="1349" height="621" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL7895.png"><img src="img/slide_extend_RL7895.png" alt="Smart Config. : I2C(IICA0) — slide extend RL7895" width="245" height="165" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7896.png"><img src="img/slide_extend_RL7896.png" alt="Smart Config. : I2C(IICA0) — slide extend RL7896" width="1035" height="86" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7897.png"><img src="img/slide_extend_RL7897.png" alt="Smart Config. : I2C(IICA0) — slide extend RL7897" width="1048" height="68" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Read function example :<br><br>
+</span>
+
+<pre><code class="language-c">R_Config_IICA0_Master_Send(…,reg,...)
+R_Config_IICA0_Master_Receive(…,data,...)
+</code></pre>
+<span style="color:#FF0000">
+Write function example :<br><br>
+</span>
+
+<pre><code class="language-c">R_Config_IICA0_Master_Send(…,data,...)
+</code></pre>
+
+<h2 id="more-iica-example-refer-to">IICA 範例程式</h2>
+<ul>
+<li><p>RL78 F24 slave</p>
+<ul>
+<li><strong>read and write</strong> :</li>
+</ul>
+<pre><code class="language-c">void r_Config_IICA0_custom_slave_handler(void)
+</code></pre>
+<ul>
+<li>check /IICA0_slave_driver.c in <a href="https://github.com/released/RL78_F24_IICA0_I2C_Slave_IIC_Master">https://github.com/released/RL78_F24_IICA0_I2C_Slave_IIC_Master</a></li>
+</ul>
+</li>
+<li><p>RL78 F13 slave</p>
+<ul>
+<li><strong>read and write</strong> :</li>
+</ul>
+<pre><code class="language-c">void iica0_custom_slavehandler(void)
+</code></pre>
+<ul>
+<li>check /IICA0_slave_driver.c in <a href="https://github.com/released/RL78_F13_IICA0_I2C_Slave">https://github.com/released/RL78_F13_IICA0_I2C_Slave</a></li>
+</ul>
+</li>
+<li><p>RL78 F24 slave</p>
+<ul>
+<li><strong>read and write</strong> :</li>
+</ul>
+<pre><code class="language-c">void __near I2C_Downloader_routine_IRQ(void)
+</code></pre>
+<ul>
+<li>check /custom_func.c in <a href="https://github.com/released/RL78_F24_IICA0_I2C_Slave_interrupt">https://github.com/released/RL78_F24_IICA0_I2C_Slave_interrupt</a></li>
+</ul>
+</li>
+<li><p>RL78 F24 master</p>
+<ul>
+<li><strong>read</strong> :</li>
+</ul>
+<pre><code class="language-c">MD_STATUS IICA0_read(unsigned char device_addr,unsigned char reg_addr,unsigned char* rx_xfer_data,unsigned short rx_num)
+</code></pre>
+<ul>
+<li><strong>write</strong> :</li>
+</ul>
+<pre><code class="language-c">MD_STATUS IICA0_write(unsigned char device_addr,unsigned char reg_addr,unsigned char* tx_xfer_data,unsigned short tx_num)
+</code></pre>
+<ul>
+<li>check /simple_i2c_driver.c in <a href="https://github.com/released/RL78_F24_IICA0_I2C_Master">https://github.com/released/RL78_F24_IICA0_I2C_Master</a></li>
+</ul>
+</li>
+<li><p>RL78 G16 master</p>
+<ul>
+<li><strong>read</strong> :</li>
+</ul>
+<pre><code class="language-c">MD_STATUS IICA0_read(unsigned char device_addr,unsigned char reg_addr,unsigned char* rx_xfer_data,unsigned short rx_num)
+</code></pre>
+<ul>
+<li><strong>write</strong> :</li>
+</ul>
+<pre><code class="language-c">MD_STATUS IICA0_write(unsigned char device_addr,unsigned char reg_addr,unsigned char* tx_xfer_data,unsigned short tx_num)
+</code></pre>
+<ul>
+<li>check /simple_i2c_driver.cin <a href="https://github.com/released/RL78_G16_IICA0_I2C_Master">https://github.com/released/RL78_G16_IICA0_I2C_Master</a></li>
+</ul>
+</li>
+</ul>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<p><a href="index.html">主題索引</a> · <a href="interrupt.html">上一主題</a> · <a href="spi.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="i2c.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RL7884.png":[607,887],"img/slide_extend_RL7886.png":[599,885],"img/slide_extend_RL7885.png":[1302,454],"img/slide_extend_RL7887.png":[916,750],"img/slide_extend_RL7888.png":[1343,625],"img/slide_extend_RL7889.png":[254,136],"img/slide_extend_RL7890.png":[860,67],"img/slide_extend_RL7891.png":[866,69],"img/slide_extend_RL7893.png":[607,887],"img/slide_extend_RL7892.png":[600,888],"img/slide_extend_RL7894.png":[1349,621],"img/slide_extend_RL7895.png":[245,165],"img/slide_extend_RL7896.png":[1035,86],"img/slide_extend_RL7897.png":[1048,68]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

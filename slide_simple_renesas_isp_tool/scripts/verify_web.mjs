@@ -19,7 +19,7 @@ async function walk(dir) {
     if(item.isDirectory())await walk(path);
     else if(item.name.endsWith('.html')) {
       const html=await readFile(path,'utf8');
-      if(/marked@|option-ui\.js|landing-shell/.test(html))shells.push(relative(root,path).split(sep).join('/'));
+      if(/marked@|option-ui\.js|landing-shell/.test(html)||(/<body\b[^>]*\bdata-static-reader="true"/.test(html)&&/<body\b[^>]*\bdata-markdown="[^"]+"/.test(html)))shells.push(relative(root,path).split(sep).join('/'));
     }
   }
 }
@@ -32,6 +32,7 @@ for(const page of manifest.pages) {
   assert(/<html[^>]+lang=/.test(html),'Missing lang: '+page.html);
   assert(/name="viewport"/.test(html)&&/name="description"/.test(html),'Missing metadata: '+page.html);
   if(page.source) {
+    assert(!!page.staticReader===/<body\b[^>]*\bdata-static-reader="true"/.test(html),'Static reader declaration differs: '+page.html);
     const selected=/data-markdown="([^"]+)"/.exec(html)?.[1]||'index.md';
     assert(resolve(dirname(join(root,page.html)),selected)===resolve(root,page.source),'Markdown source differs from manifest: '+page.html);
     assert(html.includes('data-guide-runtime="2.0"'),'Runtime contract missing: '+page.html);

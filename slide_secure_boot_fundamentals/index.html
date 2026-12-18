@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="assets/learning.css">
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,15 +20,706 @@
     </div>
     <nav id="toc" class="md-toc"></nav>
   </aside>
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">載入 Secure Boot 指南…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 1be8a29b02c75215570f3d730b88de6834825812107f0fb9d661c1793c9b011f 17bb748094b5b118f9a49cafcab4ce682b968c894ec67346b28e5cdf180c44ac 5f9e6ad2b86f15373125b3eb39a490ed546fcb4d9828a59e293d2b7095db23b4 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到知識庫</a> · <a href="https://released.github.io/slide_Nuvoton_secure_boot_operation_M480/">M480 工具操作與範例</a></p>
+
+<h1 id="article_top">Secure Boot 原理、金鑰與安全更新</h1>
+<blockquote>
+<p>從「這份程式能否被信任」出發，整理信任根、映像驗證、金鑰配置、更新回復，以及 Nuvoton M480、Renesas RA／RX 的公開實作。</p>
+</blockquote>
+
+<h2 id="reading-route">內容索引與資料依據</h2>
+<p>本頁面向 MCU 韌體開發者，共 12 章、24 個閱讀單元。藍色表示信任或驗證，綠色表示 firmware，橙色表示金鑰，紅色表示拒絕或恢復路徑；每張圖另以文字標示角色。</p>
+<table>
+<thead>
+<tr>
+<th>主題</th>
+<th>內容連結</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基本概念</td>
+<td><a href="#goals">保護目標</a>、<a href="#roles">角色分工</a>、<a href="#root-of-trust">信任根</a>、<a href="#crypto-lab-section">Hash／驗章示範</a></td>
+</tr>
+<tr>
+<td>產品交付</td>
+<td><a href="#authentication-models">驗證模型</a>、<a href="#image-package">映像打包</a>、<a href="#key-management">金鑰配置</a>、<a href="#secure-update">安全更新</a></td>
+</tr>
+<tr>
+<td>平台與驗收</td>
+<td><a href="#boot-validation">開機驗證</a>、<a href="#recovery">回復與防降版</a>、<a href="#platforms">平台案例</a>、<a href="#acceptance">驗收矩陣</a></td>
+</tr>
+</tbody></table>
+<p>原理、流程與平台差異就近附上官方公開連結；<a href="#references">參考資料</a>標示文件版本與閱讀章節。流程圖為依據文件自行整理的教學模型，平台案例另外列出適用條件。</p>
+
+<h2 id="goals">1. Secure Boot 的保護目標與邊界</h2>
+
+<h3 id="threats">1.1 從三種韌體問題開始</h3>
+<p>產品可正常執行一份 firmware，並不能單憑這個現象判斷其來源、內容及版本是否符合授權政策。</p>
+<table>
+<thead>
+<tr>
+<th>情境</th>
+<th>需要確認的事</th>
+<th>對應機制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Flash 內容被修改</td>
+<td>執行內容是否仍與核准映像相符</td>
+<td>具可信依據的完整性／來源驗證</td>
+</tr>
+<tr>
+<td>換成另一方製作的映像</td>
+<td>簽署者或共享秘密是否被裝置信任</td>
+<td>簽章驗證或平台指定的認證機制</td>
+</tr>
+<tr>
+<td>放回曾經合法的舊版</td>
+<td>該版本是否仍在允許範圍內</td>
+<td>防降版政策與受保護狀態</td>
+</tr>
+</tbody></table>
+<p><strong>Secure Boot 的核心工作，是在交接執行前，依信任資料與政策決定映像是否可被執行。</strong> 機制的可信度同時取決於驗證程式、金鑰來源及保護配置。<a href="https://csrc.nist.gov/pubs/sp/800/193/final">NIST SP 800-193：信任根與韌體保護原則</a>。</p>
+
+<h3 id="security-properties">1.2 完整性、來源、機密性與可用性</h3>
+<table>
+<thead>
+<tr>
+<th>性質</th>
+<th>回答的問題</th>
+<th>設計重點</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>完整性</td>
+<td>受驗證的內容是否改變</td>
+<td>明確的驗證範圍與可信檢查資訊</td>
+</tr>
+<tr>
+<td>來源可信度</td>
+<td>是否由被授權的一方製作</td>
+<td>可信金鑰與正確的認證演算法</td>
+</tr>
+<tr>
+<td>機密性</td>
+<td>未授權的一方能否看見內容</td>
+<td>映像／儲存／通道加密及金鑰保護</td>
+</tr>
+<tr>
+<td>可用性</td>
+<td>更新或異常之後能否恢復服務</td>
+<td>候選區、交易狀態與受控恢復</td>
+</tr>
+</tbody></table>
+<p>已驗證的映像仍可能有程式缺陷；開機驗證也不能單獨保證執行期間沒有漏洞。產品需要將開機保護、執行期隔離與恢復機制一起規劃。<a href="https://csrc.nist.gov/pubs/sp/800/193/final">NIST 的保護、偵測、恢復架構</a>提供這個整體視角。</p>
+
+<h2 id="roles">2. Secure Boot、Bootloader 與 Secure ISP 分工</h2>
+
+<h3 id="two-moments">2.1 開機與更新是兩個執行時機</h3>
+<pre><code class="language-mermaid">flowchart TD
+    subgraph BOOT["上電／完整重置"]
+      A["受保護的第一階段程式"] --&gt; B["驗證下一階段映像"]
+      B --&gt; C{"符合驗證與版本政策？"}
+      C --&gt;|是| D["交接執行 APP"]
+      C --&gt;|否| E["拒絕執行／受控恢復"]
+    end
+    subgraph UPDATE["有更新要求時"]
+      F["更新端取得所需授權"] --&gt; G["接收候選映像與驗證資訊"]
+      G --&gt; H["依更新策略驗證、寫入與啟用"]
+      H --&gt; I["重新啟動並檢查新版"]
+    end
+    I -.-&gt; A
+    classDef trust fill:#e9f3f7,stroke:#176b87,color:#111;
+    classDef firmware fill:#edf7ef,stroke:#287644,color:#111;
+    classDef failure fill:#fff1f1,stroke:#b34040,color:#111;
+    class A,B,C,F trust;
+    class D,G,H,I firmware;
+    class E failure;
+</code></pre>
+<p><a href="assets/diagrams/two-moments.svg">開啟完整尺寸流程圖</a>。這是責任模型；接收、儲存與驗證的實際次序會受到單槽／雙槽及平台 ROM 服務影響。<a href="https://www.nuvoton.com/resource-files/AN_0039_M480_SecureBootloader_TC_Rev1.00.pdf">Nuvoton AN0039 第 2、3 章</a>以同一 ROM 提供開機驗證與更新服務，<a href="https://docs.mcuboot.com/design.html">MCUboot</a>則描述其映像選擇與更新架構。</p>
+
+<h3 id="role-results">2.2 元件責任與可觀察結果</h3>
+<table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>主要責任</th>
+<th>可觀察結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Secure Boot</td>
+<td>執行前判斷映像是否符合信任政策</td>
+<td>允許交接或拒絕執行</td>
+</tr>
+<tr>
+<td>Bootloader</td>
+<td>啟動、選擇映像，或提供更新功能</td>
+<td>依其功能與配置而定</td>
+</tr>
+<tr>
+<td>Secure ISP／更新服務</td>
+<td>授權更新、處理資料與 Flash 操作</td>
+<td>認證結果、寫入與更新結果</td>
+</tr>
+<tr>
+<td>PC Tool／Host</td>
+<td>準備映像、發送命令及顯示結果</td>
+<td>連線、認證、傳輸與工具報告</td>
+</tr>
+<tr>
+<td>APP</td>
+<td>執行功能，必要時提出更新／確認新版</td>
+<td>應用輸出、自我檢查與再次更新</td>
+</tr>
+</tbody></table>
+<p>「連線成功」「寫入成功」「重置後新版可執行」是不同完成條件。M480 的工具與 ROM 分工可交叉閱讀 <a href="https://www.nuvoton.com/resource-files/AN_0039_M480_SecureBootloader_TC_Rev1.00.pdf">AN0039 第 3～5 章</a>；MCUboot 的新版確認行為見 <a href="https://renesas.github.io/fsp/group___r_m___m_c_u_b_o_o_t___p_o_r_t.html">RA FSP 的 Confirming Upgrade</a>。</p>
+
+<h2 id="root-of-trust">3. 信任根與信任鏈</h2>
+
+<h3 id="trust-anchor">3.1 第一個驗證者從哪裡取得信任</h3>
+<p>Root of Trust 是信任判斷的起點。它可能涉及不可變的 ROM、由硬體保護的驗證程式，以及經配置的可信金鑰／金鑰雜湊。具體組合由晶片與產品架構決定。</p>
+<p>公鑰雖可公開，<strong>裝置使用哪一把公鑰</strong>仍是必須保護的決策。若同時允許更新包任意替換驗證程式與可信金鑰，僅成功執行一次驗章不足以建立完整信任鏈。<a href="https://csrc.nist.gov/pubs/sp/800/193/final">NIST SP 800-193</a>說明信任根及其保護；<a href="https://renesas.github.io/fsp/group___r_m___m_c_u_b_o_o_t___p_o_r_t.html">RA FSP</a>亦要求保護 MCUboot 所在 Flash 區域。</p>
+
+<h3 id="chain-of-trust">3.2 每個階段驗證下一個階段</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A["受保護的起點&lt;br/&gt;ROM／受保護 Boot stage"] --&gt; B["可信金鑰或金鑰雜湊"]
+    A --&gt; C["驗證下一階段程式"]
+    B --&gt; C
+    C --&gt; D{"驗證通過？"}
+    D --&gt;|是| E["下一階段驗證 APP"]
+    E --&gt; F{"APP 符合政策？"}
+    F --&gt;|是| G["執行 APP"]
+    D --&gt;|否| X["拒絕交接／受控恢復"]
+    F --&gt;|否| X
+    classDef trust fill:#e9f3f7,stroke:#176b87,color:#111;
+    classDef key fill:#fff4df,stroke:#a96b13,color:#111;
+    classDef firmware fill:#edf7ef,stroke:#287644,color:#111;
+    classDef failure fill:#fff1f1,stroke:#b34040,color:#111;
+    class A,C,D,E,F trust;
+    class B key;
+    class G firmware;
+    class X failure;
+</code></pre>
+<p><a href="assets/diagrams/chain-of-trust.svg">開啟完整尺寸信任鏈</a>。圖中的階段數只是示例，單階段驗證也可構成產品設計。每個執行交接都須保留已建立的保護條件，並核對實際驗證範圍。<a href="https://csrc.nist.gov/pubs/sp/800/193/final">NIST 信任鏈原則</a>。</p>
+
+<h2 id="crypto-basics">4. CRC、Hash、MAC 與數位簽章</h2>
+
+<h3 id="primitive-comparison">4.1 檢查值與認證資訊的差別</h3>
+<table>
+<thead>
+<tr>
+<th>機制</th>
+<th>金鑰需求</th>
+<th>在本主題的用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CRC／一般 checksum</td>
+<td>無秘密金鑰</td>
+<td>偵測資料損壞；可被重新計算</td>
+</tr>
+<tr>
+<td>Cryptographic Hash</td>
+<td>無秘密金鑰</td>
+<td>將明確範圍的資料映射為摘要</td>
+</tr>
+<tr>
+<td>MAC，例如 HMAC</td>
+<td>共享秘密</td>
+<td>讓持有秘密的一方產生可驗證的認證資訊</td>
+</tr>
+<tr>
+<td>數位簽章，例如 ECDSA</td>
+<td>私鑰簽署、公鑰驗章</td>
+<td>將映像與可信簽署者關聯</td>
+</tr>
+</tbody></table>
+<p>CRC 的非密碼學檢查用途可核對 <a href="https://csrc.nist.gov/glossary/term/cyclic_redundancy_check">NIST CRC 定義</a>。</p>
+<p>Hash 本身不判斷產生者。若內容和附帶 Hash 都可被替換，重新計算 Hash 的一方仍能製作「內容與 Hash 一致」的組合。因此需要保護參考值，或以可信金鑰驗證認證資訊。<a href="https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/">W3C Web Cryptography API</a>分別定義 digest、HMAC 與簽章操作；下方以實際運算觀察差異。</p>
+
+<h3 id="crypto-lab-section">4.2 互動：相同 Hash 也可能驗章失敗</h3>
+<p>此示範固定以「裝置信任的公鑰」驗章，切換的是收到的資料／簽章。SHA-256 與 ECDSA P-256 由瀏覽器執行；這是通用非對稱驗章示例，M480 SBK 模型在下一章另述。</p>
+<div class="crypto-lab" id="crypto-lab">
+  <fieldset>
+    <legend>接收到的映像情境</legend>
+    <label><input type="radio" name="lab-scenario" value="valid" checked="" disabled="">合法映像與原簽章</label>
+    <label><input type="radio" name="lab-scenario" value="tampered" disabled="">修改一個 byte，保留原簽章</label>
+    <label><input type="radio" name="lab-scenario" value="wrong-key" disabled="">相同內容，改由另一把私鑰簽署</label>
+  </fieldset>
+  <dl>
+    <dt>可信公鑰指紋</dt><dd><code data-lab-key="">準備中</code></dd>
+    <dt>原始內容 Hash</dt><dd><code data-lab-original="">準備中</code></dd>
+    <dt>收到內容 Hash</dt><dd><code data-lab-current="">準備中</code></dd>
+    <dt>Hash 比較</dt><dd data-lab-hash="">準備中</dd>
+    <dt>可信公鑰驗章</dt><dd data-lab-signature="">準備中</dd>
+  </dl>
+  <p class="lab-result" data-lab-status="" role="status" aria-live="polite">正在建立本次頁面的示範金鑰…</p>
+  <p class="lab-note">示範金鑰只存在頁面記憶體，重新載入後更換；不輸入或傳送產品金鑰。此處的公鑰指紋代表示範信任資料，正式裝置仍需事先安全配置。</p>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>情境</th>
+<th>Hash 與原始內容比較</th>
+<th>可信公鑰驗章</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>合法映像與原簽章</td>
+<td>相同</td>
+<td>通過</td>
+</tr>
+<tr>
+<td>內容修改一個 byte</td>
+<td>不同</td>
+<td>失敗</td>
+</tr>
+<tr>
+<td>相同內容、不同簽署金鑰</td>
+<td>相同</td>
+<td>失敗</td>
+</tr>
+</tbody></table>
+<p>運算規則依據 <a href="https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/">W3C 的 ECDSA sign／verify 與 SHA-256 digest</a>。此示範只展示密碼學驗章，未模擬 MCU Flash、版本計數器或完整開機流程。</p>
+
+<h2 id="authentication-models">5. 對稱與非對稱兩種驗證模型</h2>
+
+<h3 id="m480-symmetric">5.1 M480：SBK 與 IB 檢查資訊</h3>
+<p>AN0039 第 2.5 節描述：受保護區域的 SHA-256 摘要，經 256-bit SBK 作 AES-256 處理後，形成 IB 所記錄的檢查資訊。SBK 是共享秘密型的安全金鑰，與 ECDSA 的簽署私鑰是不同角色。</p>
+<pre><code class="language-mermaid">flowchart TD
+    A["指定的 Firmware 區域"] --&gt; B["SHA-256 摘要"]
+    B --&gt; C["依 M480 契約做 AES-256 處理"]
+    K["SBK：共享秘密金鑰"] --&gt; C
+    C --&gt; D["IB：區域資訊與檢查資訊"]
+    A --&gt; E["Mask ROM 開機驗證"]
+    D --&gt; E
+    K --&gt; E
+    E --&gt; F{"驗證結果"}
+    F --&gt;|通過| G["執行配置的程式"]
+    F --&gt;|失敗| X["ROM Command 模式"]
+    classDef trust fill:#e9f3f7,stroke:#176b87,color:#111;
+    classDef key fill:#fff4df,stroke:#a96b13,color:#111;
+    classDef firmware fill:#edf7ef,stroke:#287644,color:#111;
+    classDef failure fill:#fff1f1,stroke:#b34040,color:#111;
+    class B,C,E,F trust;
+    class K key;
+    class A,D,G firmware;
+    class X failure;
+</code></pre>
+<p><a href="assets/diagrams/m480-sbk.svg">開啟完整尺寸 SBK 模型</a>。這是依 <a href="https://www.nuvoton.com/resource-files/AN_0039_M480_SecureBootloader_TC_Rev1.00.pdf">Nuvoton AN0039 第 7～9 頁</a>整理的角色圖。實際 IB 建立、受保護範圍與驗證條件依原廠工具／ROM 契約；圖中不指定 AES mode 或自行定義新的 IB 格式。</p>
+
+<h3 id="asymmetric-signature">5.2 非對稱：私鑰簽署、可信公鑰驗章</h3>
+<p>簽署端持有私鑰，驗證端使用對應的可信公鑰。裝置只做簽章驗證時，不需要持有簽署私鑰；映像加密的解密金鑰是另一個角色。</p>
+<pre><code class="language-mermaid">flowchart TD
+    A["發行端：待簽映像與 Metadata"] --&gt; S["簽署運算"]
+    K["簽署私鑰&lt;br/&gt;由發行端保管"] --&gt; S
+    S --&gt; P["Firmware 與簽章套件"]
+    P --&gt; V["裝置：驗章運算"]
+    T["事先配置的可信公鑰&lt;br/&gt;或經信任錨核對的公鑰"] --&gt; V
+    V --&gt; R{"內容與簽署者符合？"}
+    R --&gt;|是| G["繼續版本與啟動政策檢查"]
+    R --&gt;|否| X["拒絕該映像"]
+    classDef trust fill:#e9f3f7,stroke:#176b87,color:#111;
+    classDef key fill:#fff4df,stroke:#a96b13,color:#111;
+    classDef firmware fill:#edf7ef,stroke:#287644,color:#111;
+    classDef failure fill:#fff1f1,stroke:#b34040,color:#111;
+    class S,V,R trust;
+    class K,T key;
+    class A,P,G firmware;
+    class X failure;
+</code></pre>
+<p><a href="assets/diagrams/signature-flow.svg">開啟完整尺寸簽署／驗章圖</a>。<a href="https://docs.mcuboot.com/imgtool.html">MCUboot imgtool</a>提供建立金鑰、匯出公鑰及簽署映像的公開工具；簽章演算法須與 Bootloader 配置一致。圖中的角色不表示所有 MCUboot 配置都已啟用簽章。</p>
+
+<h2 id="image-package">6. Firmware 如何簽署與打包</h2>
+
+<h3 id="package-layout">6.1 從 BIN 到可驗證的映像</h3>
+<p>BIN 提供程式資料，更新格式另定義映像長度、版本、驗證資訊與狀態。下圖以 MCUboot 的概念結構為例，不按實際 byte 比例繪製。</p>
+<p><a href="assets/diagrams/image-layout.svg"><img src="assets/diagrams/image-layout.svg" alt="MCUboot 概念映像：Header、Payload、Protected TLV、一般 TLV 與獨立的更新狀態" width="640" height="590" loading="eager" decoding="async"></a></p>
+<p><a href="assets/diagrams/image-layout.svg">開啟完整尺寸映像結構圖</a>。</p>
+<table>
+<thead>
+<tr>
+<th>區塊</th>
+<th>閱讀重點</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Header／Payload</td>
+<td>長度、版本與程式內容的解讀規則</td>
+</tr>
+<tr>
+<td>Protected TLV（如有）</td>
+<td>需要與映像一起受保護的 Metadata，例如安全計數器</td>
+</tr>
+<tr>
+<td>驗證 TLV</td>
+<td>摘要、簽章、金鑰識別等，按格式核對</td>
+</tr>
+<tr>
+<td>Image trailer</td>
+<td>更新／確認狀態，依更新模式使用</td>
+</tr>
+</tbody></table>
+<p>哪些 byte 納入摘要與簽章，必須依格式定義；簽章資料本身與待簽內容不能混為同一範圍。<a href="https://docs.mcuboot.com/design.html">MCUboot Image format／Protected TLVs／Image trailer</a>可用來交叉核對。M480 的 IB 是另一種平台格式。</p>
+
+<h3 id="release-pipeline">6.2 發行端的產物與核對項目</h3>
+<ol>
+<li>建置符合目標位址與 Flash 配置的 APP。</li>
+<li>依 Bootloader 契約設定 Header、slot 大小、對齊與版本等資料。</li>
+<li>用正確的發行金鑰簽署，產生可供該 Bootloader 驗證的映像。</li>
+<li>保留映像、版本與適用裝置的對應紀錄，確認正式驗證配置接受該產物。</li>
+</ol>
+<p>可參考 <a href="https://docs.mcuboot.com/imgtool.html">imgtool 的 keygen、getpub、sign</a>。<code>header-size</code>、<code>slot-size</code> 等參數由專案配置決定；範例命令中的位址和大小不能直接套用到其他 MCU。</p>
+
+<h2 id="boot-validation">7. MCU 開機驗證順序</h2>
+
+<h3 id="validation-flow">7.1 從格式檢查到執行交接</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A["Reset：受保護驗證程式"] --&gt; B{"格式、長度與界限有效？"}
+    B --&gt;|是| C{"驗證金鑰有可信依據？"}
+    C --&gt;|是| D{"內容驗證與簽章符合配置？"}
+    D --&gt;|是| E{"版本與相依政策允許？"}
+    E --&gt;|是| F["整理執行環境並交接 APP"]
+    B --&gt;|否| X["拒絕該映像&lt;br/&gt;依平台進入恢復流程"]
+    C --&gt;|否| X
+    D --&gt;|否| X
+    E --&gt;|否| X
+    classDef trust fill:#e9f3f7,stroke:#176b87,color:#111;
+    classDef firmware fill:#edf7ef,stroke:#287644,color:#111;
+    classDef failure fill:#fff1f1,stroke:#b34040,color:#111;
+    class A,B,C,D,E trust;
+    class F firmware;
+    class X failure;
+</code></pre>
+<p><a href="assets/diagrams/boot-validation.svg">開啟完整尺寸驗證流程</a>。此圖為本頁整理的檢查責任順序，不是所有 ROM 的逐指令流程；各項檢查須對應實際配置。<a href="https://docs.mcuboot.com/design.html">MCUboot 驗證與相依／版本政策</a>。</p>
+
+<h3 id="failure-policy">7.2 驗證失敗之後如何處理</h3>
+<p>失敗的映像不能因為通訊完成就取得執行授權。可採用的後續行為包含保留既有有效映像、停留恢復服務或由 ROM 接管，取決於平台與產品設計。</p>
+<p>M480 AN0039 描述驗證失敗後轉入 HSUSBD／UART1 command mode；MCUboot 則需要結合其 slot、驗證與更新策略判斷可執行映像。<a href="https://www.nuvoton.com/resource-files/AN_0039_M480_SecureBootloader_TC_Rev1.00.pdf">M480 第 2.6～2.7 節</a>、<a href="https://docs.mcuboot.com/design.html">MCUboot 設計</a>。</p>
+<p>恢復服務自身也需要保護：若恢復路徑允許未授權程式直接執行，就會破壞原有信任政策。<a href="https://csrc.nist.gov/pubs/sp/800/193/final">NIST SP 800-193 的恢復原則</a>。</p>
+
+<h2 id="key-management">8. 金鑰建立、配置與生命週期</h2>
+
+<h3 id="key-map">8.1 先用角色辨識金鑰</h3>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>典型所在位置</th>
+<th>需要保護什麼</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>簽署私鑰</td>
+<td>發行流程／受控簽署服務</td>
+<td>機密性與使用權限</td>
+</tr>
+<tr>
+<td>驗證公鑰或其雜湊</td>
+<td>ROM、OTP、受保護 Flash 或安全引擎</td>
+<td>來源可信度與完整性</td>
+</tr>
+<tr>
+<td>M480 SBK</td>
+<td>原廠安全配置及相容工具流程</td>
+<td>共享秘密與使用條件</td>
+</tr>
+<tr>
+<td>M480 KPROM key</td>
+<td>配置紀錄及更新認證流程</td>
+<td>更新授權與保護範圍</td>
+</tr>
+<tr>
+<td>映像加密金鑰</td>
+<td>打包／解密架構指定的位置</td>
+<td>機密性與安全傳遞</td>
+</tr>
+<tr>
+<td>Wrapped key</td>
+<td>安全引擎支援的儲存／注入格式</td>
+<td>wrapping 契約與可使用該 key 的環境</td>
+</tr>
+</tbody></table>
+<p>這張表列的是功能角色，並非所有產品都需要每一項。依據：<a href="https://docs.mcuboot.com/imgtool.html">MCUboot imgtool</a>、<a href="https://www.nuvoton.com/resource-files/AN_0039_M480_SecureBootloader_TC_Rev1.00.pdf">M480 SBK／KPROM</a>、<a href="https://www.renesas.com/en/software-tool/security-key-management-tool">Renesas SKMT</a>。</p>
+
+<h3 id="key-lifecycle">8.2 從研發金鑰到配置與維護</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A["研發：建立測試信任資料"] --&gt; B["發行：建立並保管正式金鑰"]
+    B --&gt; C["製造：配置可信資料與保護選項"]
+    C --&gt; D["交付：只接受符合政策的映像"]
+    D --&gt; E{"需要換鑰／撤銷？"}
+    E --&gt;|否| D
+    E --&gt;|是| F["核對晶片能力與授權轉換流程"]
+    F --&gt; G["依既有信任政策部署新信任資料"]
+    G --&gt; D
+    classDef key fill:#fff4df,stroke:#a96b13,color:#111;
+    classDef trust fill:#e9f3f7,stroke:#176b87,color:#111;
+    class A,B,C,G key;
+    class D,E,F trust;
+</code></pre>
+<p><a href="assets/diagrams/key-lifecycle.svg">開啟完整尺寸生命週期圖</a>。圖中換鑰不代表每種 OTP／SBK 都能原地修改；必須採用該平台支援的轉換方式。<a href="https://www.renesas.com/en/software-tool/security-key-management-tool">Renesas SKMT 公開功能</a>包含金鑰 wrapping、注入與更新；<a href="https://www.nuvoton.com/resource-files/AN_0039_M480_SecureBootloader_TC_Rev1.00.pdf">M480 AN0039 第 2.5.1 節</a>另列出 SBK 的寫入／更新限制。</p>
+
+<h2 id="secure-update">9. Secure Update 與通訊安全</h2>
+
+<h3 id="encryption-boundaries">9.1 四個不同的保護問題</h3>
+<table>
+<thead>
+<tr>
+<th>機制</th>
+<th>保護的對象</th>
+<th>仍需另行處理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>更新端認證</td>
+<td>誰可提出受保護更新操作</td>
+<td>映像內容是否被授權</td>
+</tr>
+<tr>
+<td>通道保護</td>
+<td>傳輸中的資料與會話</td>
+<td>映像離線儲存後的可信度</td>
+</tr>
+<tr>
+<td>映像驗章</td>
+<td>映像與可信簽署者的關聯</td>
+<td>明文內容可能仍可閱讀</td>
+</tr>
+<tr>
+<td>映像加密</td>
+<td>映像內容的機密性</td>
+<td>驗證來源、版本與啟用政策</td>
+</tr>
+</tbody></table>
+<p>例如，MCUboot 可在簽章以外加入映像加密；具體哪些區塊加密、何時解密與驗證，需依其格式與更新模式。<a href="https://docs.mcuboot.com/encrypted_images.html">MCUboot Encrypted images</a>。Renesas 的 wrapped key 則用於安全引擎金鑰管理，與把整份 APP 加密是不同用途。<a href="https://www.renesas.com/en/software-tool/security-key-management-tool">SKMT 說明</a>。</p>
+
+<h3 id="update-sequence">9.2 候選區更新的角色與次序</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant R as 發行端
+    participant H as 更新 Host
+    participant B as 裝置更新服務
+    participant F as 候選 Flash 區
+    R-&gt;&gt;H: 提供符合契約的映像
+    H-&gt;&gt;B: 建立更新會話與所需授權
+    B--&gt;&gt;H: 回報是否允許更新
+    H-&gt;&gt;B: 傳送映像與驗證資訊
+    B-&gt;&gt;F: 儲存候選資料
+    B-&gt;&gt;B: 核對可信來源、界限與版本政策
+    alt 符合政策
+        B-&gt;&gt;F: 記錄可更新狀態
+        B--&gt;&gt;H: 回報此階段完成
+        B-&gt;&gt;B: 重啟、啟用候選與確認結果
+    else 不符合政策
+        B--&gt;&gt;H: 拒絕候選，不授權執行
+    end
+</code></pre>
+<p><a href="assets/diagrams/update-sequence.svg">開啟完整尺寸更新泳道</a>。此圖以有候選區的設計為例；單槽原地更新沒有相同的儲存前提。由 Host 驗證過一次，也不能自動取代裝置端的信任判斷。<a href="https://docs.mcuboot.com/design.html">MCUboot 更新與 slot 架構</a>。</p>
+
+<h2 id="recovery">10. 防降版、斷電與更新回復</h2>
+
+<h3 id="anti-rollback">10.1 版本號與安全計數器</h3>
+<p>一份舊映像可能仍有合法簽章，因此「驗章成功」與「允許這個版本」是兩項判斷。防降版需要核對映像版本／安全計數器與裝置保存的可信狀態。</p>
+<p>MCUboot 的硬體防降版設計會比對 protected TLV 的安全計數器與可信非揮發儲存值；其啟用條件與平台介面須實作。安全計數器與一般版本號可分開管理。<a href="https://docs.mcuboot.com/design.html">MCUboot Downgrade prevention</a>。</p>
+<p>**回復到可用版本（revert）**處理新版失敗；**防止回到不允許的安全版本（anti-rollback）**處理版本政策。兩者需共同決定何時確認新版、何時提升最低允許狀態。</p>
+
+<h3 id="ab-recovery">10.2 單槽與雙槽的恢復條件</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A["既有有效映像 A"] --&gt; B["收到候選映像 B"]
+    B --&gt; C{"候選驗證及政策通過？"}
+    C --&gt;|否| X["保留 A，拒絕候選"]
+    C --&gt;|是| D["記錄測試啟動狀態"]
+    D --&gt; E["按更新策略啟用 B"]
+    E --&gt; F{"B 完成自我檢查並確認？"}
+    F --&gt;|是| G["確認新版與後續安全政策"]
+    F --&gt;|否| H["依可恢復狀態回到允許的 A"]
+    classDef trust fill:#e9f3f7,stroke:#176b87,color:#111;
+    classDef firmware fill:#edf7ef,stroke:#287644,color:#111;
+    classDef failure fill:#fff1f1,stroke:#b34040,color:#111;
+    class C,D,F trust;
+    class A,B,E,G firmware;
+    class X,H failure;
+</code></pre>
+<p><a href="assets/diagrams/ab-recovery.svg">開啟完整尺寸更新／回復圖</a>。</p>
+<ul>
+<li>圖示適用於具回復能力的配置；實際實作可能使用 swap、bank 切換或其他策略。</li>
+<li>斷電恢復需要持久的交易狀態與正確 Flash 操作，僅有兩個 slot 並不足以保證成功。</li>
+<li>配置與確認行為可核對 <a href="https://renesas.github.io/fsp/group___r_m___m_c_u_b_o_o_t___p_o_r_t.html">RA FSP 的 Swap 與新版確認</a>。</li>
+</ul>
+<p>單槽更新可能覆蓋目前 APP，須另外設計映像失效時的恢復入口。驗收時應在接收、擦寫、狀態更新與首次開機等不同階段測試中斷。</p>
+
+<h2 id="platforms">11. Nuvoton 與 Renesas 平台案例</h2>
+
+<h3 id="platform-m480">11.1 M480：ROM 服務與兩種呼叫入口</h3>
+<p>M480 AN0039 描述的 Secure Bootloader 位於 32 KB Mask ROM，並提供開機驗證及 HSUSBD／UART1 更新 API。SBK 參與內容驗證，KPROM 參與受保護更新的授權；兩者角色須分開核對。<a href="https://www.nuvoton.com/resource-files/AN_0039_M480_SecureBootloader_TC_Rev1.00.pdf">AN0039 第 2～3 章</a>。</p>
+<p>既有 M487 範例提供兩個進入 ROM API 的方式：專用 LDROM 轉接，或由 SRAM 模組轉接。改變的是入口程式的執行位置，原廠 Mask ROM 服務仍是更新核心。</p>
+<table>
+<thead>
+<tr>
+<th>範例</th>
+<th>操作說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>專用 LDROM 入口</td>
+<td><a href="https://released.github.io/slide_Nuvoton_secure_boot_operation_M480/#ldrom-example">首次部署兩區、後續更新 APROM</a></td>
+</tr>
+<tr>
+<td>APROM／SRAM 入口</td>
+<td><a href="https://released.github.io/slide_Nuvoton_secure_boot_operation_M480/#sram-operation">SRAM 接管並更新 APROM</a></td>
+</tr>
+</tbody></table>
+<p>公開範例程式：<a href="https://github.com/released/M480BSP_ISP_HID_20_SecureBoot">專用 LDROM 版本</a>、<a href="https://github.com/released/M480BSP_ISP_HID_20_SecureBoot_SRAM">APROM／SRAM 版本</a>，可交叉核對入口與 ROM API 呼叫。</p>
+<p>這兩份範例的 SW2／UART0 數字 <code>1</code> 用於提出更新要求；傳輸與認證流程見<a href="https://released.github.io/slide_Nuvoton_secure_boot_operation_M480/">操作指南</a>。案例不代表其他 Nuvoton 系列具有相同配置與映像格式。</p>
+
+<h3 id="platform-renesas">11.2 Renesas：MCUboot 與安全引擎各有責任</h3>
+<p><strong>RA 案例：</strong></p>
+<ul>
+<li>FSP 的 MCUboot Port 連接映像驗證、Flash 配置與更新流程。</li>
+<li>使用時核對簽章種類、primary image validation、更新模式與 key protection。</li>
+<li><a href="https://renesas.github.io/fsp/group___r_m___m_c_u_b_o_o_t___p_o_r_t.html">FSP 官方文件</a>列出這些配置；使用此模組時仍須逐項核對保護的啟用狀態。</li>
+</ul>
+<p>需要安全引擎 Protected Mode 的案例，另見 <a href="https://www.renesas.com/en/document/apn/ra6-secure-bootloader-using-mcuboot-protected-mode-and-internal-code-flash">R11AN1048 Rev.1.10</a>：該文件的 SCE9 模式與適用裝置有明確範圍，不能概括所有 RA。</p>
+<p><strong>RX 案例：</strong></p>
+<ul>
+<li><a href="https://www.renesas.com/en/document/apn/rx-family-mcuboot-firmware-integration-technology">R01AN7374 Rev.1.02</a>描述 MCUboot FIT 與 TSIP／RSIP 整合；支援裝置及簽章選項依文件核對。</li>
+<li>SKMT 的角色是金鑰 wrapping／注入／更新資料準備，見 <a href="https://www.renesas.com/en/software-tool/security-key-management-tool">SKMT 公開說明</a>。</li>
+<li>傳輸與 Flash 操作由更新架構負責。</li>
+</ul>
+
+<h2 id="acceptance">12. 驗收與適用限制</h2>
+
+<h3 id="negative-tests">12.1 從正確映像到負向情境</h3>
+<p>下表是驗收設計，並非宣稱所有平台或範例都已通過這些測試。</p>
+<table>
+<thead>
+<tr>
+<th>情境</th>
+<th>核對的預期行為</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正確映像與信任資料</td>
+<td>驗證通過，預期 APP 可執行</td>
+</tr>
+<tr>
+<td>修改受保護內容一個 byte</td>
+<td>內容驗證失敗，未授權執行該映像</td>
+</tr>
+<tr>
+<td>錯誤簽署金鑰／錯誤 SBK</td>
+<td>依實際驗證機制拒絕映像</td>
+</tr>
+<tr>
+<td>缺少要求的簽章／驗證資料</td>
+<td>在要求認證的配置中拒絕映像</td>
+</tr>
+<tr>
+<td>格式、長度或目標區錯誤</td>
+<td>依格式與產品契約拒絕，Flash 操作保持在合法範圍</td>
+</tr>
+<tr>
+<td>舊版但簽章合法</td>
+<td>已啟用的版本政策產生預期結果</td>
+</tr>
+<tr>
+<td>傳輸或擦寫途中斷電</td>
+<td>進入已設計且驗證過的恢復狀態</td>
+</tr>
+<tr>
+<td>新版未確認／首次啟動失敗</td>
+<td>依更新模式與安全政策處理</td>
+</tr>
+<tr>
+<td>更新後再次連線</td>
+<td>新版保有預期更新能力</td>
+</tr>
+</tbody></table>
+<p>這些情境依本頁的信任、更新與恢復模型整理；實際測試方法依 <a href="https://docs.mcuboot.com/testplan-mynewt.html">MCUboot 官方測試計畫</a>與平台文件調整。</p>
+
+<h3 id="next-reading">12.2 從原理走到特定產品</h3>
+<ol>
+<li>確認完整 MCU 型號、Boot ROM／Bootloader、可信金鑰與映像格式。</li>
+<li>對照開機配置、Flash／RAM 配置與工具鏈，建立可重現的正式映像。</li>
+<li>分別驗證內容授權、寫入結果、開機交接、新版功能與故障恢復。</li>
+<li>保留對應版本、配置與結果；依產品需求制定換鑰、維修與更新政策。</li>
+</ol>
+<p>M480 的具體接線、ICP、KPROM 視窗與 SW2／KEY1 操作，由 <a href="https://released.github.io/slide_Nuvoton_secure_boot_operation_M480/">M480 Secure Boot ISP 指南</a>承接。MCUboot 的映像與工具設定由 <a href="https://docs.mcuboot.com/imgtool.html">imgtool</a>及對應平台 Port 文件承接。</p>
+
+<h2 id="references">官方公開參考資料</h2>
+<p>資料核對日期：2026-11-06。版本值用於識別本頁案例；動態網頁更新後，仍須核對所使用的 SDK／工具版本。</p>
+<table>
+<thead>
+<tr>
+<th>官方資料</th>
+<th>閱讀位置／適用範圍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.nuvoton.com/resource-files/AN_0039_M480_SecureBootloader_TC_Rev1.00.pdf">Nuvoton AN0039</a></td>
+<td>Rev.1.00；第 2 章 SBK／IB／KPROM，第 3～5 章 API 與工具</td>
+</tr>
+<tr>
+<td><a href="https://docs.mcuboot.com/design.html">MCUboot design</a></td>
+<td>Image format、validation、protected TLVs、trailer、downgrade prevention</td>
+</tr>
+<tr>
+<td><a href="https://docs.mcuboot.com/imgtool.html">MCUboot imgtool</a></td>
+<td>金鑰管理、簽署與打包參數</td>
+</tr>
+<tr>
+<td><a href="https://docs.mcuboot.com/encrypted_images.html">MCUboot encrypted images</a></td>
+<td>映像加密的範圍與金鑰角色</td>
+</tr>
+<tr>
+<td><a href="https://docs.mcuboot.com/testplan-mynewt.html">MCUboot 測試計畫</a></td>
+<td>以特定 Port 為例的更新與負向情境，需依目標平台調整</td>
+</tr>
+<tr>
+<td><a href="https://renesas.github.io/fsp/group___r_m___m_c_u_b_o_o_t___p_o_r_t.html">Renesas RA FSP MCUboot Port</a></td>
+<td>核對時為 FSP 6.6.0；簽章、primary validation、更新與確認</td>
+</tr>
+<tr>
+<td><a href="https://www.renesas.com/en/document/apn/ra6-basic-secure-bootloader-using-mcuboot-and-internal-code-flash">RA6 Basic Secure Bootloader</a></td>
+<td>R11AN0497 Rev.1.40；基本 RA MCUboot 範例</td>
+</tr>
+<tr>
+<td><a href="https://www.renesas.com/en/document/apn/ra6-secure-bootloader-using-mcuboot-protected-mode-and-internal-code-flash">RA SCE9 Protected Mode</a></td>
+<td>R11AN1048 Rev.1.10；安全引擎模式、key provisioning 與適用裝置</td>
+</tr>
+<tr>
+<td><a href="https://www.renesas.com/en/document/apn/rx-family-mcuboot-firmware-integration-technology">RX MCUboot FIT</a></td>
+<td>R01AN7374 Rev.1.02；第 1、2 章範圍與功能</td>
+</tr>
+<tr>
+<td><a href="https://www.renesas.com/en/software-tool/security-key-management-tool">Renesas SKMT</a></td>
+<td>安全引擎金鑰管理、工具及範例版本相容條件</td>
+</tr>
+<tr>
+<td><a href="https://csrc.nist.gov/pubs/sp/800/193/final">NIST SP 800-193</a></td>
+<td>信任根、保護、偵測、恢復原則；非本頁產品認證聲明</td>
+</tr>
+<tr>
+<td><a href="https://csrc.nist.gov/glossary/term/cyclic_redundancy_check">NIST CRC 詞彙定義</a></td>
+<td>CRC 的檢查用途與非密碼學性質</td>
+</tr>
+<tr>
+<td><a href="https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/">W3C Web Cryptography API</a></td>
+<td>SHA-256、ECDSA、金鑰與瀏覽器運算語意</td>
+</tr>
+</tbody></table>
+<p><a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
   </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
-  <noscript><p class="noscript">此頁以 JavaScript 顯示 Markdown；也可以直接閱讀 <a href="index.md">完整原稿</a>。</p></noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
   <script id="guide-image-sizes" type="application/json">{"assets/diagrams/image-layout.svg":[640,590]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
   <script src="assets/learning.js"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

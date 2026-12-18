@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="build.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="build.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,69 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 25e3ac255d1ef8e85eacfe4546c5feb1763e056ba93103f8ff3e886b01c9e551 d0c19dc6c8dd9b1b107b44e8984b124d1aff5474dab434929b577e6f56836420 17be4085b4694c0d9b9e54df32587c9a4eb6ec854aba612281da2ce49fa65691 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="建置與程式整合">建置與程式整合</h1>
+<!-- CHAPTER_SCOPE -->
+<p>建置與程式整合 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="cs-add-root-path-in-path-edit">CS+：Add root path in Path Edit</h2>
+<p><a href="img/slide_extend_RL78140.png"><img src="img/slide_extend_RL78140.png" alt="CS+ : Add root path in Path Edit — slide extend RL78140" width="1422" height="543" loading="eager" decoding="async"></a></p>
+<span style="color:#FF0000">
+add root path under project to fix compile error issue<br><br>
+</span>
+
+<pre><code>.\
+.
+</code></pre>
+<p><a href="img/slide_extend_RL78141.png"><img src="img/slide_extend_RL78141.png" alt="CS+ : Add root path in Path Edit — slide extend RL78141" width="496" height="597" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="cs-add-main-loop">CS+：Add main loop</h2>
+<span style="color:#FF0000">
+Need to manual add enable interrupt <br><br>
+</span>
+
+<pre><code class="language-c">BSP_EI();
+</code></pre>
+<span style="color:#FF0000">
+Need to manual add main loop , ex : <br><br>
+</span>
+
+<pre><code class="language-c">while(1)
+{
+}
+</code></pre>
+<p><a href="img/slide_extend_RL78142.png"><img src="img/slide_extend_RL78142.png" alt="CS+ : Add main loop — slide extend RL78142" width="536" height="393" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<span style="color:#FF0000">
+If not add while loop under main code , program will <b>stop</b> at exit in csstart.asm<br><br>
+</span>&#32;
+
+<p><a href="img/slide_extend_RL78143.png"><img src="img/slide_extend_RL78143.png" alt="CS+ : Add main loop — slide extend RL78143" width="1247" height="533" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<p><a href="index.html">主題索引</a> · <a href="adc.html">上一主題</a> · <a href="debug.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="build.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RL78140.png":[1422,543],"img/slide_extend_RL78141.png":[496,597],"img/slide_extend_RL78142.png":[536,393],"img/slide_extend_RL78143.png":[1247,533]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

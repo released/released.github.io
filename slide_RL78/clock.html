@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="clock.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="clock.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,61 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 9c3574ca101b618ca412b89756cd164a65a429d480d0a899ae8178fa52fa5454 183c536d8a2b4dfcfef4b4fba7d5a38e6a810928d35105ea45a5bc7704c3fea4 8fe94437e1f3dd9216e3a6fcaed86ba91d4073e23133b9646912e207373ee174 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="時脈與元件">時脈與元件</h1>
+<!-- CHAPTER_SCOPE -->
+<p>時脈與元件 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="article_clock">Smart Configurator：Clock</h2>
+<p><a href="img/slide_extend_RL7825.png"><img src="img/slide_extend_RL7825.png" alt="Smart Config. : Clock — slide extend RL7825" width="1352" height="679" loading="eager" decoding="async"></a></p>
+<span style="color:#FF0000">
+Select high speed on chip osc:40MHz<br><br>&#32;
+</span>&#32;&#32;
+
+<span style="color:#FF0000">
+If want to enable PLL , select on chip osc: 20MHz<br><br>
+</span>&#32;&#32;
+
+<p><a href="img/slide_extend_RL7826.png"><img src="img/slide_extend_RL7826.png" alt="Smart Config. : Clock — slide extend RL7826" width="1350" height="829" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7827.png"><img src="img/slide_extend_RL7827.png" alt="Smart Config. : Clock — slide extend RL7827" width="1023" height="301" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7828.png"><img src="img/slide_extend_RL7828.png" alt="Smart Config. : Clock — slide extend RL7828" width="1349" height="593" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL7829.png"><img src="img/slide_extend_RL7829.png" alt="Smart Config. : Clock — slide extend RL7829" width="1331" height="152" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7830.png"><img src="img/slide_extend_RL7830.png" alt="Smart Config. : Clock — slide extend RL7830" width="387" height="172" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Enable X1 osc , will use X1 , X2 pin<br><br>
+</span>&#32;&#32;
+
+<p><a href="img/slide_extend_RL7831.png"><img src="img/slide_extend_RL7831.png" alt="Smart Config. : Clock — slide extend RL7831" width="470" height="146" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-add-component">Smart Configurator：add component</h2>
+<p><a href="img/slide_extend_RL7832.png"><img src="img/slide_extend_RL7832.png" alt="Smart Config. : add component — slide extend RL7832" width="446" height="633" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7833.png"><img src="img/slide_extend_RL7833.png" alt="Smart Config. : add component — slide extend RL7833" width="600" height="881" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<p><a href="index.html">主題索引</a> · <a href="tools.html">上一主題</a> · <a href="timer.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="clock.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RL7825.png":[1352,679],"img/slide_extend_RL7826.png":[1350,829],"img/slide_extend_RL7827.png":[1023,301],"img/slide_extend_RL7828.png":[1349,593],"img/slide_extend_RL7829.png":[1331,152],"img/slide_extend_RL7830.png":[387,172],"img/slide_extend_RL7831.png":[470,146],"img/slide_extend_RL7832.png":[446,633],"img/slide_extend_RL7833.png":[600,881]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

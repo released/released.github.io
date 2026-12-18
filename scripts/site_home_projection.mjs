@@ -45,9 +45,12 @@ export function prepareLegacyHome(legacy,index) {
   const previous=/<div class="crossnote markdown-preview\s*">\s*([^]*?)\s*<\/div>\s*<div class="md-sidebar-toc">/.exec(legacy);
   const body=existing?.[1]??previous?.[1];
   if (!body || !body.includes('RL78_CAN_ENTRY_BEGIN') || !body.includes('id="article_top"')) throw Error('Legacy homepage body missing');
-  let html=index.replace(/<body\b[^>]*>/,tag=>tag.replace(/\sdata-markdown="[^"]*"/,'').replace('<body','<body data-static-reader="true"'));
+  let html=index.replace(/<body\b[^>]*>/,tag=>tag.replace(/\sdata-markdown="[^"]*"/,'').replace(/\sdata-static-reader="[^"]*"/,'').replace('<body','<body data-static-reader="true"'));
   html=html.replace(/<main\b[^>]*id="content"[^>]*>[^]*?<\/main>/,main=>main.slice(0,main.indexOf('>')+1).replace(' aria-live="polite"','')+'\n<!-- LEGACY_STATIC_BODY_BEGIN -->\n'+body+'\n<!-- LEGACY_STATIC_BODY_END -->\n  </main>');
   html=html.replace(/^[\t ]*<script\b[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/marked@[^>]+><\/script>\r?\n/gm,'');
+  // The historic body has no pre-rendered search controls and can keep its
+  // original script URL (also used by the existing local reference verifier).
+  html=html.replace(/src="assets\/app\.js\?v=[a-f0-9]{16}"/,'src="assets/app.js"');
   html=html.replace(/<noscript>[^]*?<\/noscript>/,'<noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style></noscript>');
   return html;
 }

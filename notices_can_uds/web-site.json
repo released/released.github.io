@@ -5,39 +5,47 @@
   "pages": [
     {
       "html": "bootloader/index.html",
-      "source": "bootloader/index.md"
+      "source": "bootloader/index.md",
+      "staticReader": true
     },
     {
       "html": "implementation/index.html",
-      "source": "implementation/index.md"
+      "source": "implementation/index.md",
+      "staticReader": true
     },
     {
       "html": "index.html",
-      "source": "index.md"
+      "source": "index.md",
+      "staticReader": true
     },
     {
       "html": "iso/index.html",
-      "source": "iso/index.md"
+      "source": "iso/index.md",
+      "staticReader": true
     },
     {
       "html": "layers/index.html",
-      "source": "layers/index.md"
+      "source": "layers/index.md",
+      "staticReader": true
     },
     {
       "html": "references/index.html",
-      "source": "references/index.md"
+      "source": "references/index.md",
+      "staticReader": true
     },
     {
       "html": "roles/index.html",
-      "source": "roles/index.md"
+      "source": "roles/index.md",
+      "staticReader": true
     },
     {
       "html": "services/index.html",
-      "source": "services/index.md"
+      "source": "services/index.md",
+      "staticReader": true
     }
   ],
   "runtimeFiles": {
-    "assets/app.js": "563fb4def4c6cfc742a5947fbe4cfc0485cedbd50899045f7cbe1a26ec49c69a",
+    "assets/app.js": "a58abe5a14cdc44f9d44585b83f22d6140aa91fdf56ab7854d6a783bb978aaea",
     "assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0"
   },
   "dependencies": []

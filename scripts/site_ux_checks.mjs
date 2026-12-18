@@ -125,7 +125,8 @@ export async function verifySiteUX({root,call,evaluate,wait,navigate,pause,base,
   await call('Network.setBlockedURLs',{urls:['*marked@12.0.2*']});
   try {
     await call('Network.clearBrowserCache');await call('Page.navigate',{url:base+'/'});
-    await wait(()=>evaluate('!!document.querySelector(".render-error .static-reader-link")'),'Marked fallback link');
+    if(manifest.pages.find(p=>p.html==='index.html')?.staticReader)await wait(()=>evaluate('!!window.__webTestReady&&!!document.querySelector("#content h1")&&!document.querySelector(".render-error")'),'Static home remains readable without Marked');
+    else await wait(()=>evaluate('!!document.querySelector(".render-error .static-reader-link")'),'Marked fallback link');
     await navigate('/README.html#renesas-平台專題');
     assert.ok(await evaluate('document.querySelector("#content h1")&&document.getElementById("renesas-平台專題")&&document.getElementById("renesas")'),'Static reader preserves legacy and canonical IDs without Marked');
   } finally { await call('Network.setBlockedURLs',{urls:[]}); }

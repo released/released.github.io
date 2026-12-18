@@ -1,3 +1,292 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ISO Standards | UDS Knowledge Base</title><link rel="icon" href="../assets/uds.svg"><link rel="stylesheet" href="../assets/style.css"><meta name="description" content="ISO Standards | UDS Knowledge Base"><meta name="site-repository" content="released/released.github.io">
-</head><body data-guide-runtime="2.0">
-  <a class="skip-link" href="#content">跳至正文</a><header class="site-header"><a class="brand" href="../"><img src="../assets/uds.svg" alt="U"><strong>UDS Knowledge Base</strong></a><nav id="site-nav"></nav></header><aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄"><nav id="toc" class="md-toc"></nav></aside><main tabindex="-1" id="content" class="markdown-preview"><p class="loading">Loading…</p></main><button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button><a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a><script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script><script src="../assets/app.js"></script><noscript><p>JavaScript 未啟用，原稿：<a href="index.md">index.md</a></p></noscript></body></html>
+</head><body data-markdown="index.md" data-static-reader="true" data-guide-runtime="2.0">
+  <a class="skip-link" href="#content">跳至正文</a><header class="site-header"><a class="brand" href="../"><img src="../assets/uds.svg" alt="U"><strong>UDS Knowledge Base</strong></a><nav id="site-nav"></nav></header><aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄"><nav id="toc" class="md-toc"></nav></aside><main tabindex="-1" id="content" class="markdown-preview">
+<!-- STATIC_READER_PINS 3b80f61d4f13cc60b2ceceb32ed4572c8fa116f1aab26968727c9a68bb94b02c 3de5e7ce95dc9613661e39de9fd62f71f05dce05e5959e77ca36505b93e3ca65 d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="../">UDS 首頁</a> · <a href="https://released.github.io/notices_can/">CAN / CAN FD</a> · <a href="../services/">UDS Services</a></p>
+
+<h1 id="article_top">ISO 14229 與 ISO 15765-2 完整分層</h1>
+<blockquote>
+<p>本頁說明標準的責任邊界，而非重製付費標準內容。實作時以所購買的正確 edition 與 OEM specification 為準。</p>
+</blockquote>
+<h2 id="1-四份核心標準的關係">1. 四份核心標準的關係</h2>
+<table>
+<thead>
+<tr>
+<th>標準</th>
+<th>目前公開 edition</th>
+<th>核心責任</th>
+<th>不負責</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISO 14229-1</td>
+<td>2026</td>
+<td>UDS application-layer services、request/response、NRC</td>
+<td>CAN frame 與 transport segmentation</td>
+</tr>
+<tr>
+<td>ISO 14229-2</td>
+<td>2021</td>
+<td>Session-layer services 與 transport-independent primitives</td>
+<td>特定 CAN ID 與 ECU service data</td>
+</tr>
+<tr>
+<td>ISO 14229-3</td>
+<td>2022</td>
+<td>UDS on CAN implementation profile、額外要求與限制</td>
+<td>CAN physical-layer 電氣設計</td>
+</tr>
+<tr>
+<td>ISO 15765-2</td>
+<td>2024</td>
+<td>DoCAN transport/network layer、ISO-TP</td>
+<td>UDS SID 的業務語意</td>
+</tr>
+</tbody></table>
+<p>既有 ECU 可能依循 ISO 14229-1:2013、14229-2:2013 或 14229-3:2012 等舊版；新專案則應從 ISO 官方頁面確認現行 edition，再由 OEM/ECU specification 明確指定採用基線。不要因為手邊有舊 PDF 就假設它仍是專案適用版本。</p>
+<pre><code class="language-mermaid">flowchart TB
+    L7[OSI L7 · ISO 14229-1&lt;br/&gt;UDS Application Services]
+    L5[OSI L5 · ISO 14229-2&lt;br/&gt;Session Primitives + Timing]
+    P[UDSonCAN Profile · ISO 14229-3&lt;br/&gt;CAN-specific Requirements]
+    L4[OSI L3/L4 · ISO 15765-2&lt;br/&gt;DoCAN / ISO-TP]
+    L2[OSI L1/L2 · ISO 11898&lt;br/&gt;CAN / CAN FD]
+    L7 --&gt; L5 --&gt; P --&gt; L4 --&gt; L2
+</code></pre>
+<h2 id="2-iso-14229-1application-layer">2. ISO 14229-1：Application Layer</h2>
+<p>ISO 14229-1 定義 tester/client 如何要求 ECU/server 執行診斷功能。其設計為 data-link independent，因此相同 SID 可在 CAN、DoIP 等 transport 上使用。</p>
+<h3 id="21-主要內容">2.1 主要內容</h3>
+<ul>
+<li>Request、positive response、negative response 的 PDU 格式。</li>
+<li>Service Identifier（SID）、sub-function 與 parameter 語意。</li>
+<li>DiagnosticSessionControl、SecurityAccess、DID、DTC、Routine 等服務。</li>
+<li>NRC 的適用條件與處理順序。</li>
+<li>Physical/functional request 的應用層行為。</li>
+<li>Programming/download 服務語意。</li>
+</ul>
+<h3 id="22-application-layer-不等於-ecu-specification">2.2 Application layer 不等於 ECU specification</h3>
+<p>標準只定義通用 service framework。下列項目仍為專案資料：</p>
+<table>
+<thead>
+<tr>
+<th>專案項目</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Network address</td>
+<td>Request <code>0x7E0</code>、Response <code>0x7E8</code> 或其他 ID</td>
+</tr>
+<tr>
+<td>DID/RID/DTC</td>
+<td><code>F190</code>、Erase RID、OEM DTC mapping</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>哪個 session/security level 允許哪個 service</td>
+</tr>
+<tr>
+<td>Data encoding</td>
+<td>endian、scaling、unit、length、valid range</td>
+</tr>
+<tr>
+<td>Programming</td>
+<td>Flash range、erase unit、block size、signature policy</td>
+</tr>
+</tbody></table>
+<h2 id="3-iso-14229-2session-layer-services">3. ISO 14229-2：Session Layer Services</h2>
+<p>ISO 14229-2 的目的，是在 UDS application 與不同 transport/network 之間建立共同 session service interface。它使用 request、indication、response、confirmation 類 service primitives 描述上下層互動。</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as UDS Application
+    participant S as Session Layer
+    participant T as Transport Layer
+    A-&gt;&gt;S: service.request
+    S-&gt;&gt;T: data.request
+    T--&gt;&gt;S: data.confirmation
+    T--&gt;&gt;S: response.indication
+    S--&gt;&gt;A: service.confirmation
+</code></pre>
+<h3 id="31-p2、p2-與-s3">3.1 P2、P2* 與 S3</h3>
+<table>
+<thead>
+<tr>
+<th>Timing</th>
+<th>起訖概念</th>
+<th>Tester/ECU 行為</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P2 server max</td>
+<td>ECU 收完 request 到開始 response</td>
+<td>一般 response deadline</td>
+</tr>
+<tr>
+<td>P2* server max</td>
+<td>NRC <code>0x78</code> 後到下一個 response</td>
+<td>長時間 job 的延伸 deadline</td>
+</tr>
+<tr>
+<td>S3 server</td>
+<td>non-default session 無有效 activity</td>
+<td>到期通常回 Default Session</td>
+</tr>
+<tr>
+<td>TesterPresent period</td>
+<td>Tester 的 keep-alive 週期</td>
+<td>小於 S3 並保留 scheduling margin</td>
+</tr>
+</tbody></table>
+<p><code>0x50</code> session response、ODX 或 ECU specification 的 timing 優先於工具 library 的 default。Tester 必須分開管理 transport timeout 與 UDS P2/P2*。</p>
+<h2 id="4-iso-14229-3udsoncan-profile">4. ISO 14229-3：UDSonCAN Profile</h2>
+<p>ISO 14229-3 連接 application/session requirements 與 CAN implementation。它針對 UDS on CAN 增加要求或限制，但不取代 ISO 15765-2。</p>
+<p>可把它理解為：</p>
+<pre><code class="language-text">ISO 14229-1 說「服務是什麼」
+ISO 14229-2 說「session 與 transport 如何銜接」
+ISO 14229-3 說「在 CAN 上使用 UDS 時的 profile」
+ISO 15765-2 說「UDS PDU 如何用 CAN frame 傳送」
+</code></pre>
+<p>閱讀時應特別確認：</p>
+<ul>
+<li>Physical 與 functional addressing 的允許行為。</li>
+<li>CAN/CAN FD transport 所帶來的長度與 timing 限制。</li>
+<li>Response suppression 與 multi-response scenario。</li>
+<li>Implementation profile 對 individual UDS service 的限制。</li>
+</ul>
+<h2 id="5-iso-15765-2-iso-tp">5. ISO 15765-2 / ISO-TP</h2>
+<p>ISO 15765-2 定義 DoCAN transport protocol 與 network-layer services。它不限於 UDS，但常用來承載 UDS PDU。</p>
+<h3 id="51-四種-pci-frame">5.1 四種 PCI frame</h3>
+<table>
+<thead>
+<tr>
+<th>Frame</th>
+<th align="right">PCI high nibble</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Single Frame（SF）</td>
+<td align="right"><code>0x0</code></td>
+<td>一個 network frame 完成短 PDU</td>
+</tr>
+<tr>
+<td>First Frame（FF）</td>
+<td align="right"><code>0x1</code></td>
+<td>宣告總長度並帶第一段資料</td>
+</tr>
+<tr>
+<td>Consecutive Frame（CF）</td>
+<td align="right"><code>0x2</code></td>
+<td>以 sequence number 傳後續資料</td>
+</tr>
+<tr>
+<td>Flow Control（FC）</td>
+<td align="right"><code>0x3</code></td>
+<td>以 FS、BS、STmin 控制 sender</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant TX as Sender
+    participant RX as Receiver
+    TX-&gt;&gt;RX: First Frame · total length + first data
+    RX--&gt;&gt;TX: Flow Control · CTS, BS, STmin
+    loop One block
+      TX-&gt;&gt;RX: Consecutive Frame · SN + data
+    end
+    RX--&gt;&gt;TX: Next FC if BS reached
+    TX-&gt;&gt;RX: Remaining CFs
+</code></pre>
+<h3 id="52-flow-control">5.2 Flow Control</h3>
+<ul>
+<li><code>FS=CTS</code>：Continue To Send。</li>
+<li><code>FS=WAIT</code>：receiver 暫時未準備好；WAIT 次數需有上限。</li>
+<li><code>FS=OVFLW</code>：receiver 無足夠 buffer，transfer 終止。</li>
+<li><code>BS=0</code>：通常允許 sender 持續送到完成。</li>
+<li><code>STmin</code>：相鄰 CF 的最小 separation；毫秒與微秒 encoding 要分開解析。</li>
+</ul>
+<h3 id="53-sequence-number">5.3 Sequence Number</h3>
+<p>CF 的 SN 由 <code>1</code> 開始，經 <code>15</code> 後回到 <code>0</code>。收到錯誤、遺失或不連續 SN 時，receiver 通常中止整個 N-SDU；ISO-TP 沒有 TCP 式的單一 CF retransmission。</p>
+<h3 id="54-transport-timers">5.4 Transport timers</h3>
+<table>
+<thead>
+<tr>
+<th>Timer</th>
+<th>監督內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>N_As</code></td>
+<td>data frame transmission completion</td>
+</tr>
+<tr>
+<td><code>N_Ar</code></td>
+<td>Flow Control transmission completion</td>
+</tr>
+<tr>
+<td><code>N_Bs</code></td>
+<td>sender 等待 FC</td>
+</tr>
+<tr>
+<td><code>N_Br</code></td>
+<td>receiver 準備 FC 的內部時間</td>
+</tr>
+<tr>
+<td><code>N_Cs</code></td>
+<td>sender 準備下一個 CF</td>
+</tr>
+<tr>
+<td><code>N_Cr</code></td>
+<td>receiver 等待下一個 CF</td>
+</tr>
+</tbody></table>
+<h3 id="55-addressing-format">5.5 Addressing format</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Address 所在位置</th>
+<th>每 frame payload 影響</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Normal</td>
+<td>由 CAN-ID mapping 辨識 connection</td>
+<td>無額外 address byte</td>
+</tr>
+<tr>
+<td>Normal Fixed</td>
+<td>source/target 編入 29-bit ID</td>
+<td>無額外 address byte</td>
+</tr>
+<tr>
+<td>Extended</td>
+<td>data field 先放 target address</td>
+<td>少一 byte</td>
+</tr>
+<tr>
+<td>Mixed</td>
+<td>CAN ID 與 address extension 共同辨識</td>
+<td>少一 byte</td>
+</tr>
+</tbody></table>
+<p>Addressing format 與 physical/functional target type 是兩個獨立維度。Functional request 通常限制在 Single Frame；各 ECU 的 response 則使用自己的 physical response connection。</p>
+<h2 id="6-classical-can-與-can-fd">6. Classical CAN 與 CAN FD</h2>
+<p>ISO-TP 可用於 Classical CAN 與 CAN FD。CAN FD 提供較大的 frame payload 與可選 BRS，能降低 FF/CF 數量，但不會消除 UDS 的 session、安全、block counter 或 Flash programming state machine。</p>
+<p>實作時要明確設定：</p>
+<ul>
+<li>CAN CC 或 CAN FD frame type。</li>
+<li>Nominal/Data bit rate 與 BRS。</li>
+<li>CAN DLC 與 ISO-TP link-layer data length。</li>
+<li>Padding policy。</li>
+<li>最大 N-SDU 長度與 buffer policy。</li>
+</ul>
+<h2 id="7-標準閱讀順序">7. 標準閱讀順序</h2>
+<ol>
+<li>先讀 ISO 14229-1 的 message model、session 與常用 services。</li>
+<li>再讀 ISO 14229-2 的 primitives 與 P2/P2*/S3。</li>
+<li>以 ISO 14229-3 確認 UDSonCAN profile。</li>
+<li>用 ISO 15765-2 實作 segmentation、flow control、timers 與 addressing。</li>
+<li>最後套用 ECU specification/ODX 的 CAN ID、DID、RID、security 與 timing。</li>
+</ol>
+<p><a href="../services/">下一頁：UDS Services</a> · <a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
+  </main><button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button><a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a><script src="../assets/app.js" defer></script><noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript></body></html>

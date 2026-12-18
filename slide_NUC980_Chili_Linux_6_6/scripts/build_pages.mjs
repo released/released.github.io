@@ -3,6 +3,7 @@ import {readFile, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {prepareGuideShell} from '../../scripts/guide_page_metadata.mjs';
+import {applyStaticReaderBody,verifyStaticReader} from '../../scripts/build_adc_static.mjs';
 const topic = new URL('../', import.meta.url);
 const root = new URL('../../', import.meta.url);
 const pages = [
@@ -17,6 +18,8 @@ const pages = [
 ];
 const navigation = Object.fromEntries(pages.map(([name, title]) => [name, {title}]));
 const check = process.argv.includes('--check');
+const existing=JSON.parse(await readFile(new URL('web-site.json',topic),'utf8'));
+const optedIn=new Set(existing.pages.filter(p=>p.staticReader).map(p=>p.html));
 async function project(name, text) {
   const path = new URL(name, topic);
   if (check) {
@@ -58,8 +61,14 @@ for (const [name, title, description] of pages) {
 </body>
 </html>
 `;
-  await project(name + '.html', await prepareGuideShell(shell,
-    fileURLToPath(new URL(name + '.md', topic)), fileURLToPath(root)));
+  const sourcePath=fileURLToPath(new URL(name+'.md',topic));
+  let projected=await prepareGuideShell(shell,sourcePath,fileURLToPath(root));
+  if(optedIn.has(name+'.html')){
+    const source=await readFile(sourcePath,'utf8');
+    const current=await prepareGuideShell(await readFile(new URL(name+'.html',topic),'utf8'),sourcePath,fileURLToPath(root));
+    projected=applyStaticReaderBody(projected,source,verifyStaticReader(current,source),name+'.md');
+  }
+  await project(name+'.html',projected);
 }
 const dependencies = [];
 for (const name of ['app.js', 'style.css']) {
@@ -71,7 +80,7 @@ for (const name of ['app.js', 'style.css']) {
     sha256: createHash('sha256').update(bytes.replace(/\r\n/g, '\n')).digest('hex')});
 }
 await project('web-site.json', JSON.stringify({schema: 1, site: 'slide_NUC980_Chili_Linux_6_6',
-  runtime: '2.0', pages: pages.map(([name]) => ({html: name + '.html', source: name + '.md'})),
+  runtime: '2.0', pages: pages.map(([name]) => ({html: name + '.html', source: name + '.md',...(optedIn.has(name+'.html')?{staticReader:true}:{})})),
   runtimeFiles: {}, dependencies,
   sections: [{source: 'configuration.md', groups: [
     {start: 'linux-version', end: 'libusb-package', images: ['assets/01-kernel-menu.png']},

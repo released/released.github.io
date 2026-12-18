@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,434 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS fc0692aa84c18b7a381ea301c9cad65eaee41e01cf030cea888698dbd5271f3e b1496d2baf56c00e739be28d0442e9c05d6356141c489ac007cfaef7c5bd1d64 69f96b87c34144ace208d4cad418d73ea5872282beb9c56ee1a61c43f76d52d6 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到知識庫總索引</a></p>
+
+<h1 id="article_top">FAQ (Renesas)</h1>
+<blockquote>
+<p>彙整 Renesas 官方知識庫與常用工具入口，並整理 RH850 UART、RL78 PWM、RH850 / RL78 CAN 等常見計算與設定問題。套用數值前，請以目標 MCU 的 User's Manual 與實際 module clock 為準。</p>
+</blockquote>
+<h2 id="問題定位路徑">問題定位路徑</h2>
+<pre><code class="language-mermaid">flowchart LR
+    ISSUE["確認 MCU / Tool / Peripheral"] --&gt; DOC["查 User's Manual 與官方 KB"]
+    DOC --&gt; CLOCK["核對 Clock / Pin / Register"]
+    CLOCK --&gt; CALC["重新計算 Baud / PWM / Bit Timing"]
+    CALC --&gt; MEASURE["Debugger / Analyzer / Oscilloscope 驗證"]
+    MEASURE --&gt; MINIMAL["以最小範例重現"]
+</code></pre>
+<ul>
+<li><p><a href="#notice_Knowledge_Base">Knowledge Base in Renesas</a></p>
+</li>
+<li><p><a href="#notice_quick_link">Quick link</a></p>
+</li>
+<li><p><a href="#calculate_uart_baud_rate">How to get RH850 RLIN3 (UART) lowest error rate</a></p>
+</li>
+<li><p><a href="#calculate_RL_78_pwm_duty">How to get RL78 slave PWM TDR/duty value</a></p>
+</li>
+<li><p><a href="#notice_RH850_RL78_CAN">Notice about RH850/RL78 CAN</a></p>
+</li>
+</ul>
+<hr>
+
+<h1 id="notice_Knowledge_Base">Collect some Knowledge Base from Renesas</h1>
+<p><a href="https://en.na4.teamsupport.com/knowledgeBase/21153498">RL78 Replace an L Grade device with K Grade device</a></p>
+<p><a href="https://en.na4.teamsupport.com/knowledgeBase/21633589">How can I issue a software reset on a RL78 device ?</a></p>
+<p><a href="https://en.na4.teamsupport.com/knowledgeBase/19957730">RL78/F1x compatibility to ISO26262</a></p>
+<p><a href="#article_top">back to top</a>   </p>
+<hr>
+
+<h1 id="notice_quick_link">Some common tool</h1>
+<h3 id="ide">IDE</h3>
+<p><a href="https://www.renesas.com/en/software-tool/cs">CS+ (IDE and Coding Tool)</a></p>
+<p><a href="https://www.renesas.com/en/software-tool/e2-studio">e² studio (IDE and Coding Tool)</a></p>
+<h3 id="compiler">Compiler</h3>
+<p><a href="https://www.renesas.com/en/software-tool/c-compiler-package-rl78-family-cc-rl">C Compiler Package for RL78 Family [CC-RL]</a></p>
+<p><a href="https://www.renesas.com/en/software-tool/c-compiler-package-rh850-family-cc-rh">C Compiler Package for RH850 Family [CC-RH]</a></p>
+<p><a href="https://www.renesas.com/en/software-tool/compiler-licenses">Compiler Licenses</a></p>
+<h3 id="emulator">Emulator</h3>
+<p><a href="https://www.renesas.com/en/software-tool/e2-emulator-rte0t00020kce00000r">E2 emulator</a></p>
+<p><a href="https://www.renesas.com/en/software-tool/e2-emulator-lite-rte0t0002lkce00000r">E2 emulator Lite</a></p>
+<p><a href="https://www.renesas.com/en/software-tool/e1-emulator-r0e000010kce00-discontinued-product?srsltid=AfmBOoqJKznog1FmVJWPU_Tjsmq14wKJFkvDvX9xyrK_vsqT1W7NWS3t">E1 emulator</a></p>
+<h3 id="flash-programmer">Flash programmer</h3>
+<p><a href="https://www.renesas.com/en/software-tool/renesas-flash-programmer-programming-gui">Renesas flash programmer</a></p>
+<h1 id="some-links-for-manual-document">Some links for manual document</h1>
+<p><a href="https://www.renesas.com/en/support/document-search?page=0">&gt;&gt;&gt;Documentation &amp; Downloads Search&lt;&lt;&lt;</a></p>
+<p><strong>Compilers</strong>
+<a href="https://www.renesas.com/en/document/mat/cc-rl-compiler-users-manual">CC-RL compilers user’s manual</a></p>
+<p><a href="https://www.renesas.com/document/mat/cc-rh-compiler-users-manual">CC-RH Compiler User's Manual</a></p>
+<p><a href="https://www.renesas.com/document/apn/renesas-compilers-professional-editions">Renesas Compilers Professional Editions</a></p>
+<p><a href="https://www.renesas.com/document/mat/how-execute-program-ramcc-rl">How to Execute a Program in RAM(CC-RL)</a></p>
+<p><strong>Core</strong>
+<a href="https://www.renesas.com/document/mah/rl78-family-users-manual-software-rev230">RL78 Family User's Manual: Software</a></p>
+<p><a href="https://www.renesas.com/en/document/mas/rh850g3kh-users-manual-software">RH850/G3KH User's Manual: Software</a></p>
+<p><a href="https://www.renesas.com/en/document/mas/rh850g4mh-users-manual-software">RH850G4MH User's Manual: Software</a></p>
+<p><strong>Programming Techniques</strong></p>
+<p><a href="https://www.renesas.com/document/apn/rl78-family-c-compiler-cc-rl-programming-techniques-rev110">RL78 Family C compiler CC-RL Programming Techniques Rev.1.10</a></p>
+<p><a href="https://www.renesas.com/document/apn/application-guide-cc-rh-v2-c-compiler-rh850-devices-programming-techniques">Application Guide for the CC-RH V2 C Compiler for RH850 Devices: Programming Techniques</a></p>
+<p><a href="https://www.renesas.com/document/mat/application-guide-cc-rh-c-compiler-rh850-devices-programming-techniques">Application Guide for the CC-RH C Compiler for RH850 Devices: Programming Techniques</a></p>
+<p><strong>Smart Configurator</strong>
+<a href="https://www.renesas.com/en/document/man/rl78-smart-configurator-users-guide-cs">RL78 Smart Configurator User's Guide: CS+</a></p>
+<p><a href="https://www.renesas.com/document/mat/rh850-smart-configurator-users-guide-cs">RH850 Smart Configurator User's Guide: CS+</a></p>
+<p><a href="https://www.renesas.com/document/mat/rh850-smart-configurator-users-guide-e-studio">RH850 Smart Configurator User's Guide: e² studio</a></p>
+<p><strong>Boot/application</strong>
+<a href="https://www.renesas.com/document/mat/rl78-family-c-compiler-package-cc-rl-how-divide-boot-and-flash-areas">RL78 Family C Compiler Package (CC-RL) How to Divide Boot and Flash Areas</a></p>
+<p><a href="https://www.renesas.com/document/apn/rh850-family-c-compiler-package-cc-rh-how-divide-boot-and-flash-areas">RH850 Family C Compiler Package (CC-RH) How to Divide Boot and Flash Areas</a></p>
+<p><strong>CS+</strong>
+<a href="https://www.renesas.com/document/mat/cs-integrated-development-environment-users-manual-cc-rl-build-tool-operation">CS+ Integrated Development Environment User's Manual: CC-RL Build Tool Operation</a></p>
+<p><a href="https://www.renesas.com/document/mat/cs-integrated-development-environment-users-manual-cc-rh-build-tool-operation">CS+ Integrated Development Environment User's Manual: CC-RH Build Tool Operation</a></p>
+<p><strong>RL78 F23/F24</strong>
+<a href="https://www.renesas.com/document/apn/rl78f23-f24-safety-function-rev110">RL78/F23, F24 Safety Function</a>
+<a href="https://www.renesas.com/document/apn/rl78f23-f24-option-byte-setting-rev110">RL78/F23, F24 Option Byte Setting</a>
+<a href="https://www.renesas.com/document/gde/rl78f24-guide-engineer">RL78/F24 Guide for Engineer</a>
+<a href="https://www.renesas.com/document/gde/rl78f23-guide-engineer">RL78/F23 Guide for Engineer</a>
+<a href="https://www.renesas.com/document/apn/rl78f23-f24-hardware-design-guide-rev200">RL78/F23, F24 Hardware Design Guide</a></p>
+<p><strong>RL78 F1x</strong>
+<a href="https://www.renesas.com/document/apn/rl78f13-f14-f15-option-byte-setting-rev101">RL78/F13, F14, F15 Option Byte Setting</a>
+<a href="https://www.renesas.com/document/apn/rl78f12-option-byte-setting-rev100">RL78/F12 Option Byte Setting</a></p>
+<p><strong>RH850</strong>
+<a href="https://www.renesas.com/document/apn/rh850f1kx-rh850f1k-series-hardware-design-guide">RH850/F1Kx, RH850/F1K Series Hardware Design Guide</a>
+<a href="https://www.renesas.com/document/apn/rh850f1kx-rh850f1k-series-hardware-design-guide">RH850/F1Kx Hardware Design Guide</a></p>
+<p><strong>Product Part Number Guide</strong>
+<a href="https://www.renesas.com/document/gde/rl78-family-product-part-number-guide">RL78 Family Product Part Number Guide</a>
+<a href="https://www.renesas.com/en/document/gde/rh850-family-product-part-number-guide">RH850 Family Product Part Number Guide</a></p>
+<p><strong>Simplified IIC</strong>
+<a href="https://www.renesas.com/document/apn/rl78g23-serial-array-unit-sau-eeprom-control-using-simplified-iic-rev100">RL78/G23 Serial Array Unit (SAU) (EEPROM Control Using Simplified IIC)</a></p>
+<p><strong>CAN</strong>
+<a href="https://www.renesas.com/en/document/apn/can-controller-usage-applications-and-frequently-asked-questions-rev203">CAN Controller Usage: Applications and Frequently Asked Questions</a></p>
+<p><a href="#article_top">back to top</a>   </p>
+<hr>
+
+<h1 id="calculate_uart_baud_rate">How to get the lowest error rate according to current UART baud rate</h1>
+<ul>
+<li><strong>RH850 RLIN3 (UART) clock max speed</strong></li>
+</ul>
+<p><a href="img/RLIN3_clock_speed.jpg"><img src="img/RLIN3_clock_speed.jpg" alt="RH850 RLIN3 module clock 條件" width="1240" height="837" loading="eager" decoding="async"></a></p>
+<ul>
+<li><strong>RH850 RLIN3 (UART) baud rate calculate formula</strong></li>
+</ul>
+<p><a href="img/RLIN3_uart_baud_rate_formula.jpg"><img src="img/RLIN3_uart_baud_rate_formula.jpg" alt="RLIN3 baud rate 與分頻參數公式" width="993" height="843" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a>   </p>
+<hr>
+<p><a href="./python/RH850_uart_gui.pyw">download(python)</a></p>
+<ul>
+<li><p><strong>use tab 3:Best Match Finder, to get best match</strong></p>
+<ul>
+<li>input target baud rate </li>
+<li>input target error rate</li>
+<li>tool will try to find best match , base on freq : <ul>
+<li>8MHz,16MHz,20MHz,24MHz,40MHz,80MHz,96MHz,120MHz</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/RLIN3_UART_tab03.jpg"><img src="img/RLIN3_UART_tab03.jpg" alt="Best Match Finder 的 baud rate 與 error rate 搜尋" width="1002" height="639" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><p><strong>use tab 2:Manual Calculate, to calculate error rate</strong></p>
+<ul>
+<li>input target Base Frequency </li>
+<li>input target LPRS/BRP0/NSPB </li>
+<li>input target baud rate</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/RLIN3_UART_tab02.jpg"><img src="img/RLIN3_UART_tab02.jpg" alt="Manual Calculate 的 LPRS、BRP0 與 NSPB 欄位" width="1000" height="638" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><p><strong>use tab 1:Auto Calculate, to calculate error rate</strong></p>
+<ul>
+<li>input target Base Frequency </li>
+<li>input target baud rate </li>
+<li>input target display result</li>
+</ul>
+</li>
+</ul>
+<p>below is error rate result , when Base Frequency:40MHz
+<a href="img/RLIN3_UART_tab01_40MHz.jpg"><img src="img/RLIN3_UART_tab01_40MHz.jpg" alt="40 MHz RLIN3 自動計算結果" width="1002" height="639" loading="lazy" decoding="async"></a></p>
+<p>below is error rate result , when Base Frequency:24MHz
+<a href="img/RLIN3_UART_tab01_24MHz.jpg"><img src="img/RLIN3_UART_tab01_24MHz.jpg" alt="24 MHz RLIN3 自動計算結果" width="1001" height="638" loading="lazy" decoding="async"></a></p>
+<p>below is error rate result , when Base Frequency:16MHz
+<a href="img/RLIN3_UART_tab01_16MHz.jpg"><img src="img/RLIN3_UART_tab01_16MHz.jpg" alt="16 MHz RLIN3 自動計算結果" width="1001" height="639" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a>   </p>
+<hr>
+
+<h1 id="calculate_RL_78_pwm_duty">How to get RL78 slave PWM TDR/duty value</h1>
+<ul>
+<li><strong>RL78 TDR formula</strong></li>
+</ul>
+<p><a href="img/RL78_PWM_0.jpg"><img src="img/RL78_PWM_0.jpg" alt="RL78 PWM master、slave TDR 與 duty 關係" width="758" height="258" loading="lazy" decoding="async"></a></p>
+<p><a href="./python/RL78_pwm_gui.pyw">download(python)</a></p>
+<ul>
+<li><p><strong>use tab 1:manual input</strong></p>
+<ul>
+<li>input pwm master TDR value (hex)</li>
+<li>input pwm slave TDR value (hex) , to calculate duty</li>
+<li>input pwm slave duty , to calculate slave TDR</li>
+<li>select check box , to enable auto calculate master TDR</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/RL78_PWM_1.jpg"><img src="img/RL78_PWM_1.jpg" alt="PWM TDR 手動輸入欄位" width="1024" height="349" loading="lazy" decoding="async"></a></p>
+<p><a href="img/RL78_PWM_2.jpg"><img src="img/RL78_PWM_2.jpg" alt="由 slave TDR 計算 PWM duty" width="1028" height="349" loading="lazy" decoding="async"></a></p>
+<p><a href="img/RL78_PWM_2_1.jpg"><img src="img/RL78_PWM_2_1.jpg" alt="由 PWM duty 計算 slave TDR" width="1020" height="307" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><p><strong>use tab 2:calculate all TDR/duty value</strong></p>
+<ul>
+<li>input pwm master TDR value (hex)</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/RL78_PWM_3.jpg"><img src="img/RL78_PWM_3.jpg" alt="固定 master TDR 的全部 duty 組合" width="1027" height="877" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a>   </p>
+<hr>
+
+<h1 id="notice_RH850_RL78_CAN">Notice about RH850/RL78 CAN module</h1>
+<span style="color:#FF0000">
+<b>* enable TDC when data phase with high baud rate</b><br><br>
+</span>
+
+
+<ul>
+<li><strong>TDC_in_RL78</strong></li>
+</ul>
+<p><a href="img/RL78_CAN_TDC_1.jpg"><img src="img/RL78_CAN_TDC_1.jpg" alt="RL78 CAN FD TDC 設定位元" width="1238" height="356" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>TDC_in_RH850</strong></li>
+</ul>
+<p><a href="img/RH850_CAN_TDC_1.jpg"><img src="img/RH850_CAN_TDC_1.jpg" alt="RH850 CAN FD TDC 設定位元" width="1489" height="826" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a>  </p>
+<hr>
+<ul>
+<li><strong>Nominal Bit Timing_in_RH850</strong></li>
+</ul>
+<pre><code>NTSEG1[6:0] Bits : 4 to 128 Tq
+NTSEG2[4:0] Bits : 2 Tq to 32 Tq
+NSJW[4:0] Bits : 1 to 32 Tq
+</code></pre>
+<p><a href="img/RH850_CAN_NOMINAL_BIT_1.jpg"><img src="img/RH850_CAN_NOMINAL_BIT_1.jpg" alt="RH850 Nominal bit timing 參數與限制，圖 1" width="1485" height="748" loading="lazy" decoding="async"></a>
+<a href="img/RH850_CAN_NOMINAL_BIT_2.jpg"><img src="img/RH850_CAN_NOMINAL_BIT_2.jpg" alt="RH850 Nominal bit timing 參數與限制，圖 2" width="1489" height="352" loading="lazy" decoding="async"></a>
+<a href="img/RH850_CAN_NOMINAL_BIT_3.jpg"><img src="img/RH850_CAN_NOMINAL_BIT_3.jpg" alt="RH850 Nominal bit timing 參數與限制，圖 3" width="1482" height="243" loading="lazy" decoding="async"></a>
+<a href="img/RH850_CAN_NOMINAL_BIT_4.jpg"><img src="img/RH850_CAN_NOMINAL_BIT_4.jpg" alt="RH850 Nominal bit timing 參數與限制，圖 4" width="1489" height="302" loading="lazy" decoding="async"></a>
+<a href="img/RH850_CAN_NOMINAL_BIT_5.jpg"><img src="img/RH850_CAN_NOMINAL_BIT_5.jpg" alt="RH850 Nominal bit timing 參數與限制，圖 5" width="1486" height="272" loading="lazy" decoding="async"></a>
+<a href="img/RH850_CAN_NOMINAL_BIT_6.jpg"><img src="img/RH850_CAN_NOMINAL_BIT_6.jpg" alt="RH850 Nominal bit timing 參數與限制，圖 6" width="1488" height="67" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a>  </p>
+<hr>
+<ul>
+<li><strong>Data Bit Timing_in_RH850</strong></li>
+</ul>
+<pre><code>DTSEG1[3:0] Bits : 2 to 16 Tq
+DTSEG2[2:0] Bits : 2 to 8 Tq
+DSJW[2:0] Bits Bits : 1 to 8 Tq
+</code></pre>
+<p><a href="img/RH850_CAN_DATA_BIT_1.jpg"><img src="img/RH850_CAN_DATA_BIT_1.jpg" alt="RH850 Data bit timing 參數與限制，圖 1" width="1491" height="938" srcset="/assets/previews/c735557527fcc4fd171f12b1.webp 1280w, img/RH850_CAN_DATA_BIT_1.jpg 1491w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a>
+<a href="img/RH850_CAN_DATA_BIT_2.jpg"><img src="img/RH850_CAN_DATA_BIT_2.jpg" alt="RH850 Data bit timing 參數與限制，圖 2" width="1489" height="350" loading="lazy" decoding="async"></a>
+<a href="img/RH850_CAN_DATA_BIT_3.jpg"><img src="img/RH850_CAN_DATA_BIT_3.jpg" alt="RH850 Data bit timing 參數與限制，圖 3" width="1488" height="301" loading="lazy" decoding="async"></a>
+<a href="img/RH850_CAN_DATA_BIT_4.jpg"><img src="img/RH850_CAN_DATA_BIT_4.jpg" alt="RH850 Data bit timing 參數與限制，圖 4" width="1490" height="304" loading="lazy" decoding="async"></a>
+<a href="img/RH850_CAN_DATA_BIT_5.jpg"><img src="img/RH850_CAN_DATA_BIT_5.jpg" alt="RH850 Data bit timing 參數與限制，圖 5" width="1487" height="541" loading="lazy" decoding="async"></a>
+<a href="img/RH850_CAN_DATA_BIT_6.jpg"><img src="img/RH850_CAN_DATA_BIT_6.jpg" alt="RH850 Data bit timing 參數與限制，圖 6" width="1487" height="66" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a>   </p>
+<hr>
+<ul>
+<li><p><strong>use tool to calcualte CAN FD timing</strong>
+<a href="https://www.peak-system.com/Bit-Rate-Calculation-Tool.496.0.html?&amp;L=1">Bit-Rate-Calculation-Tool</a></p>
+</li>
+<li><p><strong>use web site to calcualte CAN FD timing</strong>
+<a href="https://www.kvaser.cn/support/calculators/bit-timing-calculator-can-fd/">bit-timing-calculator-can-fd</a></p>
+</li>
+<li><p><strong>Timing_setting_in_RH850</strong></p>
+</li>
+</ul>
+<span style="color:#FF0000">
+<b>&#32;
+* NBRP[9:0] = DBRP[7:0] </b><br>
+<b>&#32;
+* when TDCE enable , NBRP[9:0] and DBRP[7:0] must equal vaule of 1 or less
+</b><br><br>
+
+</span>
+
+<p><a href="img/RH850_CAN_TDC_2.jpg"><img src="img/RH850_CAN_TDC_2.jpg" alt="RH850 TDC 啟用時的 prescaler 條件" width="1490" height="576" srcset="/assets/previews/ef2cfb968afd05c00881c89e.webp 1280w, img/RH850_CAN_TDC_2.jpg 1490w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a>  </p>
+<hr>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_CAN_FD_RX_Polling_No_Rule">Sample_Project_RH850_S1_CAN_FD_RX_Polling_No_Rule</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_CAN_FD_RX_Polling_No_Rule_5M">Sample_Project_RH850_S1_CAN_FD_RX_Polling_No_Rule_5M</a></p>
+<ul>
+<li><p><strong>How_to_enable_TDC_in_RH850</strong></p>
+<ul>
+<li>need to set ==<strong>TDCE</strong>== and ==<strong>TDCOC</strong>==</li>
+<li>need to set ==<strong>TDCO[6:0]</strong>==<ul>
+<li>TDCO = SSP</li>
+</ul>
+</li>
+<li>add below code in ==<strong>static void can_normal_mode_set(..)</strong>==</li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">    CAN_REG_SET(cst2[channel].CxFDCFG.UINT32,CAN_REG_BIT9,CAN_REG_LENGTH_1);    // TDCE = 1
+    CAN_REG_SET(cst2[channel].CxFDCFG.UINT32,CAN_REG_BIT8,CAN_REG_LENGTH_1);    // TDCOC = 1
+    //The SSP offset value = (set value of TDCO[6:0] bits + 1).&#32;
+    CAN_REG_SET(cst2[channel].CxFDCFG.UINT32,CAN_REG_BIT16,6);   // TDCO[6:0]&#32;
+</code></pre>
+<p><a href="img/RH850_CAN_TDCE_1.jpg"><img src="img/RH850_CAN_TDCE_1.jpg" alt="RH850 TDCE、TDCOC 與 SSP offset 設定" width="958" height="423" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>Below is PCAN tool setting to test 500K/5M</li>
+</ul>
+<p><a href="img/RH850_CAN_TDCE_2.jpg"><img src="img/RH850_CAN_TDCE_2.jpg" alt="PCAN 的 500 kbit/s 與 5 Mbit/s 設定" width="1419" height="608" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>modify below code in ==<strong>const CAN_BUS_PARAMETER_T can_bus_parameter_ch1</strong>==</li>
+</ul>
+<pre><code class="language-c">    .NBRP                   = CAN_NBRP_1,
+    .NTSEG1                 = CAN_NTSEG1_59TQ,
+    .NTSEG2                 = CAN_NTSEG2_20TQ,
+    .NSJW                   = CAN_NSJW_20TQ,
+
+    .DBRP                   = CAN_DBRP_1,
+    .DTSEG1                 = CAN_DTSEG1_5TQ,
+    .DTSEG2                 = CAN_DTSEG2_2TQ,
+    .DSJW                   = CAN_DSJW_2TQ,
+</code></pre>
+<pre><code>    40MHz
+    nominal : 500k
+        sample rate : 75
+        pre-scale : 1
+        TSEG1 : 59
+        TSEG2 : 20
+        SJW : 20
+
+    data : 5M
+        sample rate : 75
+        pre-scale : 1
+        TSEG1 : 5
+        TSEG2 : 2
+        SJW : 5&#32;&#32;
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        SSP : 6
+</code></pre>
+<p><a href="#article_top">back to top</a>  </p>
+<hr>
+<ul>
+<li><strong>other Nominal Data Bit timing 1</strong><ul>
+<li>nominal : 500K , 75%</li>
+<li>data : 2M , 75%</li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">    .NBRP                   = CAN_NBRP_1,
+    .NTSEG1                 = CAN_NTSEG1_59TQ,
+    .NTSEG2                 = CAN_NTSEG2_20TQ,
+    .NSJW                   = CAN_NSJW_20TQ,
+
+    .DBRP                   = CAN_DBRP_1,
+    .DTSEG1                 = CAN_DTSEG1_14TQ,
+    .DTSEG2                 = CAN_DTSEG2_5TQ,
+    .DSJW                   = CAN_DSJW_5TQ,
+</code></pre>
+<pre><code>    40MHz
+    nominal : 500k
+        sample rate : 75
+        pre-scale : 1
+        TSEG1 : 59
+        TSEG2 : 20
+        SJW : 20
+
+    data : 2M
+        sample rate : 75
+        pre-scale : 1
+        TSEG1 : 14
+        TSEG2 : 5
+        SJW : 5&#32;
+</code></pre>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+<ul>
+<li><strong>other Nominal Data Bit timing 2</strong><ul>
+<li>nominal : 500K , 80%</li>
+<li>data : 2M , 70%</li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">    .NBRP                   = CAN_NBRP_1,       //1U - 1U,
+    .NTSEG1                 = CAN_NTSEG1_63TQ,  //63U - 1U,
+    .NTSEG2                 = CAN_NTSEG2_16TQ,  //16U - 1U,
+    .NSJW                   = CAN_NSJW_16TQ,    //16U - 1U,
+
+    .DBRP                   = CAN_DBRP_1,       //1U - 1U,
+    .DTSEG1                 = CAN_DTSEG1_13TQ,  //13U - 1U,
+    .DTSEG2                 = CAN_DTSEG2_6TQ,   //6U - 1U,
+    .DSJW                   = CAN_DSJW_6TQ,     //6U - 1U,
+</code></pre>
+<pre><code>    40MHz
+    nominal : 500k
+        sample rate : 80
+        pre-scale : 1
+        TSEG1 : 63
+        TSEG2 : 16
+        SJW : 16
+
+    data : 2M
+        sample rate : 70
+        pre-scale : 1
+        TSEG1 : 13
+        TSEG2 : 6
+        SJW : 6
+</code></pre>
+<p><a href="img/RH850_CAN_TDCE_3.jpg"><img src="img/RH850_CAN_TDCE_3.jpg" alt="RH850 500 kbit/s 與 2 Mbit/s timing 對照" width="947" height="570" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_CAN_RX_Polling_No_Rule">Sample_Project_RH850_S1_CAN_RX_Polling_No_Rule</a></p>
+<ul>
+<li><strong>How to set CAN frame or CAN FD frame</strong><ul>
+<li>modify CAN_FD_MODE_e mode to output classical CAN frame or CAN FD frame</li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">typedef enum
+{
+    CAN_FD_MIX_MODE=0,
+    CAN_FD_ONLY_MODE=1,
+    CAN_STANDARD_MODE=2
+}CAN_FD_MODE_e;
+</code></pre>
+<p><a href="img/RH850_CAN_TDCE_4.jpg"><img src="img/RH850_CAN_TDCE_4.jpg" alt="Classical CAN 與 CAN FD 模式列舉" width="1420" height="430" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+<ul>
+<li><strong>Some example code</strong></li>
+</ul>
+<p>==<strong>RH850</strong>==</p>
+<p>single CH (CAN1)
+<a href="https://github.com/released/Sample_Project_RH850_S1_CAN_FD_RX_Polling_No_Rule">Sample_Project_RH850_S1_CAN_FD_RX_Polling_No_Rule</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_CAN_FD_RX_Polling_With_Rule">Sample_Project_RH850_S1_CAN_FD_RX_Polling_With_Rule</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_CAN_FD_RX_Interrupt_No_Rule">Sample_Project_RH850_S1_CAN_FD_RX_Interrupt_No_Rule</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_CAN_FD_RX_Interrupt_With_Rule">Sample_Project_RH850_S1_CAN_FD_RX_Interrupt_With_Rule</a></p>
+<p>single CH (CAN1 , high baud rate)
+<a href="https://github.com/released/Sample_Project_RH850_S1_CAN_FD_RX_Polling_No_Rule_5M">Sample_Project_RH850_S1_CAN_FD_RX_Polling_No_Rule_5M</a></p>
+<p>single CH (CAN4)
+<a href="https://github.com/released/Sample_Project_RH850_S1_CAN_FD_RX_No_Rule_CH4">Sample_Project_RH850_S1_CAN_FD_RX_No_Rule_CH4</a></p>
+<p>single CH (CAN1 , CAN frame)
+<a href="https://github.com/released/Sample_Project_RH850_S1_CAN_RX_Polling_No_Rule">Sample_Project_RH850_S1_CAN_RX_Polling_No_Rule</a></p>
+<p>multi CH (CAN1 , CAN4)
+<a href="https://github.com/released/Sample_Project_RH850_S1_CAN_FD_MultiCH">Sample_Project_RH850_S1_CAN_FD_MultiCH</a></p>
+<p>multi CH (CAN0 , CAN2)
+<a href="https://github.com/released/Sample_Project_RH850_S1_CAN_FD_MultiCH_CAN0_CAN2">Sample_Project_RH850_S1_CAN_FD_MultiCH_CAN0_CAN2</a></p>
+<p>multi CH (CAN0 , CAN2 , re-arrange driver structure , for easy enable multi channel)
+<a href="https://github.com/released/Sample_Project_RH850_S1_CAN_FD_MultiCHv2">Sample_Project_RH850_S1_CAN_FD_MultiCHv2</a></p>
+<p>==<strong>RL78</strong>==</p>
+<p><a href="https://github.com/released/RL78_F24_CAN_FD">RL78_F24_CAN_FD</a></p>
+<p><a href="https://github.com/released/RL78_F24_CAN">RL78_F24_CAN</a></p>
+<p><a href="https://github.com/released/RL78_F13_CAN">RL78_F13_CAN</a></p>
+<p><a href="#article_top">back to top</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
+  <script id="guide-image-previews" type="application/json">{"img/RH850_CAN_DATA_BIT_1.jpg":["/assets/previews/c735557527fcc4fd171f12b1.webp",1280],"img/RH850_CAN_TDC_2.jpg":["/assets/previews/ef2cfb968afd05c00881c89e.webp",1280]}</script>
   <script id="guide-image-sizes" type="application/json">{"img/RLIN3_clock_speed.jpg":[1240,837],"img/RLIN3_uart_baud_rate_formula.jpg":[993,843],"img/RLIN3_UART_tab03.jpg":[1002,639],"img/RLIN3_UART_tab02.jpg":[1000,638],"img/RLIN3_UART_tab01_40MHz.jpg":[1002,639],"img/RLIN3_UART_tab01_24MHz.jpg":[1001,638],"img/RLIN3_UART_tab01_16MHz.jpg":[1001,639],"img/RL78_PWM_0.jpg":[758,258],"img/RL78_PWM_1.jpg":[1024,349],"img/RL78_PWM_2.jpg":[1028,349],"img/RL78_PWM_2_1.jpg":[1020,307],"img/RL78_PWM_3.jpg":[1027,877],"img/RL78_CAN_TDC_1.jpg":[1238,356],"img/RH850_CAN_TDC_1.jpg":[1489,826],"img/RH850_CAN_NOMINAL_BIT_1.jpg":[1485,748],"img/RH850_CAN_NOMINAL_BIT_2.jpg":[1489,352],"img/RH850_CAN_NOMINAL_BIT_3.jpg":[1482,243],"img/RH850_CAN_NOMINAL_BIT_4.jpg":[1489,302],"img/RH850_CAN_NOMINAL_BIT_5.jpg":[1486,272],"img/RH850_CAN_NOMINAL_BIT_6.jpg":[1488,67],"img/RH850_CAN_DATA_BIT_1.jpg":[1491,938],"img/RH850_CAN_DATA_BIT_2.jpg":[1489,350],"img/RH850_CAN_DATA_BIT_3.jpg":[1488,301],"img/RH850_CAN_DATA_BIT_4.jpg":[1490,304],"img/RH850_CAN_DATA_BIT_5.jpg":[1487,541],"img/RH850_CAN_DATA_BIT_6.jpg":[1487,66],"img/RH850_CAN_TDC_2.jpg":[1490,576],"img/RH850_CAN_TDCE_1.jpg":[958,423],"img/RH850_CAN_TDCE_2.jpg":[1419,608],"img/RH850_CAN_TDCE_3.jpg":[947,570],"img/RH850_CAN_TDCE_4.jpg":[1420,430]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="tools.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="tools.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,125 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 998a6c66154cf6e13ce3ba2d5c88190f9f62e0cc9b74790e390d4b01242138b7 e578d3847765474a879e87171e80b2f271fe4cffe5ff27fb1cb9f8b97c55fc3c 7a5f884d40cb8f986661c50a129ea2cfdb5fac3103e4e3f6461ff623a972f465 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="開發環境與專案">開發環境與專案</h1>
+<!-- CHAPTER_SCOPE -->
+<p>開發環境與專案 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="ide-debug-tool">IDE &amp; Debug tool</h2>
+<p><a href="https://www.renesas.com/us/en/software-tool/e2-emulator-rte0t00020kce00000r">Debug &amp; programmer - E2 emulator</a></p>
+<p><a href="https://www.renesas.com/us/en/software-tool/e2-emulator-lite-rte0t0002lkce00000r">Debug &amp; programmer - E2 emulator lite for RL78</a></p>
+<p><a href="https://www.renesas.com/en/software-tool/cs">IDE – CS+</a></p>
+<p><a href="https://www.renesas.com/en/software-tool/e-studio">IDE – e² studio</a></p>
+<p><a href="img/slide_extend_RH8500.png"><img src="img/slide_extend_RH8500.png" alt="IDE &amp; Debug tool — slide extend RH8500" width="921" height="414" loading="eager" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH8501.png"><img src="img/slide_extend_RH8501.png" alt="IDE &amp; Debug tool — slide extend RH8501" width="960" height="494" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="user-manual-cs">User manual : CS+</h2>
+<p><a href="https://www.renesas.com/en/software-tool/cs">CS+ User’s Manual</a></p>
+<p><a href="img/slide_extend_RH8502.png"><img src="img/slide_extend_RH8502.png" alt="User manual : CS+ — slide extend RH8502" width="730" height="410" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH8503.png"><img src="img/slide_extend_RH8503.png" alt="User manual : CS+ — slide extend RH8503" width="1009" height="622" loading="lazy" decoding="async"></a></p>
+<p><u>Integrated Development Environment User's Manual: RH850 Debug Tool</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="user-manual-e²-studio">User manual : e² studio</h2>
+<p><a href="https://www.renesas.com/en/software-tool/e-studio">e² studio User’s Manual</a></p>
+<p><a href="img/slide_extend_RH8504.png"><img src="img/slide_extend_RH8504.png" alt="User manual : e² studio — slide extend RH8504" width="699" height="391" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH8505.png"><img src="img/slide_extend_RH8505.png" alt="User manual : e² studio — slide extend RH8505" width="980" height="633" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="compiler-cc-rh-for-rh850">Compiler : CC-RH for RH850</h2>
+<p><a href="https://www.renesas.com/en/software-tool/c-compiler-package-rh850-family">Compiler – C Compiler Package for RH850 Family [CC-RH] </a></p>
+<p>依 IDE 選擇對應 compiler 套件（ RH850 Compiler CC-RH for CS+ or for e² studio）。</p>
+<p><a href="https://www.renesas.com/en/software-tool/compiler-licenses">Compiler Licenses</a></p>
+<p><a href="img/slide_extend_RH8506.png"><img src="img/slide_extend_RH8506.png" alt="Compiler : CC-RH for RH850 — slide extend RH8506" width="1291" height="539" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH8507.png"><img src="img/slide_extend_RH8507.png" alt="Compiler : CC-RH for RH850 — slide extend RH8507" width="1327" height="400" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="user-manual-cc-rh-for-rh850">User manual : CC-RH for RH850</h2>
+<p><a href="https://www.renesas.com/en/software-tool/c-compiler-package-rh850-family">Compiler CC-RH User’s Manual</a></p>
+<p><a href="img/slide_extend_RH8508.png"><img src="img/slide_extend_RH8508.png" alt="User manual : CC-RH for RH850 — slide extend RH8508" width="733" height="328" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH8509.png"><img src="img/slide_extend_RH8509.png" alt="User manual : CC-RH for RH850 — slide extend RH8509" width="818" height="644" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="smart-configurator-main-window">Smart Configurator main window</h2>
+<p><a href="https://www.renesas.com/en/software-tool/smart-configurator">IDE plug in  – Smart Configurator</a></p>
+<p>Smart Configurator 套件與所選 IDE 對應。</p>
+<p><a href="https://www.renesas.com/en/software-tool/rh850-smart-configurator">https://www.renesas.com/en/software-tool/rh850-smart-configurator</a></p>
+<p><a href="img/slide_extend_RH85014.png"><img src="img/slide_extend_RH85014.png" alt="Smart Configurator main window — slide extend RH85014" width="1912" height="785" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="renesas-flash-programmer">Renesas Flash Programmer</h2>
+<p><a href="https://www.renesas.com/en/software-tool/renesas-flash-programmer-programming-gui">Renesas Flash Programmer (Programming GUI)</a></p>
+<p><a href="img/slide_extend_RH85015.png"><img src="img/slide_extend_RH85015.png" alt="Renesas Flash Programmer — slide extend RH85015" width="677" height="661" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH85016.png"><img src="img/slide_extend_RH85016.png" alt="Renesas Flash Programmer — slide extend RH85016" width="628" height="272" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="create-project-by-cs-rh850">Create project by CS+ (RH850)</h2>
+<p><a href="img/slide_extend_RH85018.png"><img src="img/slide_extend_RH85018.png" alt="Create project by CS+ (RH850) — slide extend RH85018" width="556" height="218" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH85017.png"><img src="img/slide_extend_RH85017.png" alt="Create project by CS+ (RH850) — slide extend RH85017" width="679" height="754" loading="lazy" decoding="async"></a></p>
+<p><u>Integrated Development Environment User's Manual: Project Operation</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="cs-rh850-main-window">CS+ (RH850) : main window</h2>
+<p><a href="img/slide_extend_RH85019.png"><img src="img/slide_extend_RH85019.png" alt="CS+ (RH850) : main window — slide extend RH85019" width="986" height="575" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="cs-rh850-open-smart-configurator">CS+ (RH850) : open smart configurator</h2>
+<p><a href="img/slide_extend_RH85020.png"><img src="img/slide_extend_RH85020.png" alt="CS+ (RH850) : open smart configurator — slide extend RH85020" width="354" height="262" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Open smart configurator from IDE (CS+)<br><br>&#32;
+</span>
+
+<p><a href="img/slide_extend_RH85021.png"><img src="img/slide_extend_RH85021.png" alt="CS+ (RH850) : open smart configurator — slide extend RH85021" width="1919" height="1029" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<u>Smart Configurator User's Manual: RH850 API Reference</u>
+<u>Smart Configurator Guide on Sample Projects for RH850/F1KM Devices</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="cs-rh850-–-cc-rh-options">CS+ (RH850) – CC-RH options</h2>
+<p><a href="img/slide_extend_RH85022.png"><img src="img/slide_extend_RH85022.png" alt="CS+ (RH850) – CC-RH options — slide extend RH85022" width="359" height="260" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH85023.png"><img src="img/slide_extend_RH85023.png" alt="CS+ (RH850) – CC-RH options — slide extend RH85023" width="1378" height="577" loading="lazy" decoding="async"></a></p>
+<p><u>Integrated Development Environment User's Manual: RH850 Debug Tool</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="cs-rh850-–-debug-tool-options">CS+ (RH850) – Debug Tool options</h2>
+<span style="color:#FF0000">
+Select Debug Tool<br><br>
+</span>
+
+<p><a href="img/slide_extend_RH85024.png"><img src="img/slide_extend_RH85024.png" alt="CS+ (RH850) – Debug Tool options — slide extend RH85024" width="614" height="336" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH85025.png"><img src="img/slide_extend_RH85025.png" alt="CS+ (RH850) – Debug Tool options — slide extend RH85025" width="1373" height="584" loading="lazy" decoding="async"></a></p>
+<p><u>Integrated Development Environment User's Manual: RH850 Debug Tool</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="smart-config-main-window-rh850">Smart Configurator：main window (RH850)</h2>
+<p><a href="img/slide_extend_RH85026.png"><img src="img/slide_extend_RH85026.png" alt="Smart Config. : main window (RH850) — slide extend RH85026" width="1917" height="1027" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a> </p>
+<p><a href="index.html">主題索引</a> · <a href="clock.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="tools.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RH8500.png":[921,414],"img/slide_extend_RH8501.png":[960,494],"img/slide_extend_RH8502.png":[730,410],"img/slide_extend_RH8503.png":[1009,622],"img/slide_extend_RH8504.png":[699,391],"img/slide_extend_RH8505.png":[980,633],"img/slide_extend_RH8506.png":[1291,539],"img/slide_extend_RH8507.png":[1327,400],"img/slide_extend_RH8508.png":[733,328],"img/slide_extend_RH8509.png":[818,644],"img/slide_extend_RH85014.png":[1912,785],"img/slide_extend_RH85015.png":[677,661],"img/slide_extend_RH85016.png":[628,272],"img/slide_extend_RH85018.png":[556,218],"img/slide_extend_RH85017.png":[679,754],"img/slide_extend_RH85019.png":[986,575],"img/slide_extend_RH85020.png":[354,262],"img/slide_extend_RH85021.png":[1919,1029],"img/slide_extend_RH85022.png":[359,260],"img/slide_extend_RH85023.png":[1378,577],"img/slide_extend_RH85024.png":[614,336],"img/slide_extend_RH85025.png":[1373,584],"img/slide_extend_RH85026.png":[1917,1027]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

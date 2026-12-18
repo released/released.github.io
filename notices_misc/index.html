@@ -10,7 +10,7 @@
   <style>:root { --accent: #526d78; --accent-dark: #344a53; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,18 +20,67 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 4812438564e4d6a3d1508608336dbe867d678c64d8807b5f0ef326ea998747df 4d9926a1c7bd2503725124e1c5c2c7f3aa37a74f30e93602dfe22d0ed2ef8d33 d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到知識庫總索引</a></p>
+
+<h1 id="article_top">開發工具與流程筆記</h1>
+<p>以批次入口同步多個既有 Git checkout。同步只從已設定的 origin upstream
+進行 fast-forward，不提交或推送本機內容。</p>
+<h2 id="github-同步流程">GitHub 同步流程</h2>
+<pre><code class="language-mermaid">flowchart TD
+    CHECK{範圍有效且本機乾淨？} --&gt;|是| REVIEW[列出 repository、branch 與 origin]
+    CHECK --&gt;|否| STOP[保留原狀]
+    REVIEW --&gt; CONFIRM{明確確認 SYNC}
+    CONFIRM --&gt;|取消| STOP[保留原狀]
+    CONFIRM --&gt;|確認| FETCH[Fetch 指定 upstream]
+    FETCH --&gt; HISTORY{歷史可快轉或本機已領先}
+    HISTORY --&gt;|分岔| STOP
+    HISTORY --&gt;|可快轉| FF[Fast-forward；保護 ignored 檔案]
+    HISTORY --&gt;|已領先或相同| KEEP[保留目前 HEAD]
+    FF --&gt; VERIFY[核對 SHA]
+    KEEP --&gt; VERIFY
+</code></pre>
+
+<h2 id="notice_github_sync">批次入口與使用範圍</h2>
+<ol>
+<li>安裝 Git for Windows，並完成所需的 GitHub 登入設定。</li>
+<li>將 <a href="examples/sync_all_repo.bat">sync_all_repo.bat</a> 與
+<a href="examples/sync_repositories.ps1">sync_repositories.ps1</a> 放在 checkout 的共同上層。</li>
+<li>每個 repository 先設定明確的 origin upstream，並保存工作內容。</li>
+<li>執行預覽，核對資料夾、目前分支、origin 與遠端分支。</li>
+<li>加上 Apply 後再次檢視範圍，輸入 SYNC 才開始 fetch 與快轉。</li>
+</ol>
+<pre><code class="language-powershell"># 預覽：不 fetch、不修改 index 或工作檔
+.\sync_all_repo.bat
+
+# 執行：列出範圍後要求 SYNC 確認
+.\sync_all_repo.bat -Apply
+</code></pre>
+<p>也可直接指定範圍：</p>
+<pre><code class="language-powershell">powershell -NoProfile -ExecutionPolicy Bypass -File .\sync_repositories.ps1 -Root 'D:\Projects' -Apply
+</code></pre>
+<h2 id="保留與停止條件">保留與停止條件</h2>
+<ul>
+<li>選定根目錄本身是 repository 時，只處理該 repository；否則搜尋兩層直屬資料夾。</li>
+<li>有已追蹤修改、未追蹤檔案、暫存內容或未完成 Git 操作時，停止並保留原狀。</li>
+<li>不猜測 main/master，不切換分支，也不重設 origin。</li>
+<li>遠端與本機歷史分岔時停止；本機已領先時保留 HEAD，不自行推送。</li>
+<li>不執行 reset、clean 或自動 stash。被忽略的本機檔案與新遠端檔案衝突時停止。</li>
+<li>拒絕連結目錄與非獨立 Git checkout，避免範圍延伸到其他位置。</li>
+<li>多個 repository 不構成單一交易；後續失敗時，已完成的快轉不自動回復。依輸出核對狀態後重跑。</li>
+</ul>
+<p>同步範例與本站的 github_push.bat 分開：前者取得既有遠端更新，後者發布本站內容。</p>
+<p><a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

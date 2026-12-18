@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/notices_can/assets/style.css">
   <style>@media (max-width: 760px) { .mermaid svg { min-width: 640px; max-width: none !important; } }</style>
 </head>
-<body for="html-export" data-markdown="environment.md" data-guide-runtime="2.0">
+<body data-static-reader="true" for="html-export" data-markdown="environment.md" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -19,14 +19,244 @@
     </div>
     <nav id="toc" class="md-toc"></nav>
   </aside>
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">載入 NUC980 Chili 教學…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 3dad7889c115d4afaed56e47d3127f106c138228a2f30684712de50f56d723fe bb09923bc4f2a7a0c1425a1ccfda3a2db8cfac8e76f90f519965e449d74bbdb7 d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">指南首頁</a> · <a href="configuration.html">下一章：Buildroot 與 Chili 設定</a></p>
+
+<h1 id="article_top">Ubuntu VM 開發環境</h1>
+<p>本章建立用來編譯 BSP 的 Ubuntu Host。NUC980 Chili 是後續執行 ARM Linux 的 Target。</p>
+
+<h2 id="vm">1. 啟動原廠 VMware image</h2>
+<ol>
+<li>由 <a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW182022101516122042">Nuvoton VMware image 下載入口</a>取得環境，解壓至有足夠容量的磁碟。</li>
+<li>在 VMware 開啟解壓後的 <code>.vmx</code>，啟動 Ubuntu。</li>
+<li>依該下載版本的說明或已設定的帳號登入。</li>
+<li>Ubuntu 桌面按 <code>Ctrl+Alt+T</code> 開啟 Terminal。</li>
+</ol>
+<p>VM 硬體調整應在正常關機後進行。此流程使用 Ubuntu 20.04.6、8 vCPU、約 8 GiB RAM 的環境作設定說明；其他 Host 版本需確認 BSP 的工具相容條件與系統維護狀態。</p>
+<table>
+<thead>
+<tr>
+<th>資源</th>
+<th>影響</th>
+<th>建置期間的判讀</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>vCPU</td>
+<td>編譯的並行能力</td>
+<td>工作數太多仍可能受 RAM 或磁碟限制</td>
+</tr>
+<tr>
+<td>RAM／Swap</td>
+<td>GCC、Kernel 與 linker 的工作空間</td>
+<td><code>Killed</code>／OOM 訊息需檢查記憶體</td>
+</tr>
+<tr>
+<td>可用磁碟</td>
+<td>保存下載、展開 source、toolchain 與 images</td>
+<td>空間不足會造成解壓或寫檔失敗</td>
+</tr>
+<tr>
+<td>網路</td>
+<td>Git、APT 與 source download</td>
+<td>DNS、TLS、proxy 與上游站點均可能影響下載</td>
+</tr>
+</tbody></table>
+<p>USB passthrough 只在 Ubuntu VM 需要直接接管 PC 上的 USB device 時使用。後續 M032 接在 Chili 的 USB Host port，資料由 Chili 傳送。</p>
+
+<h2 id="terminal">2. Terminal 與 exit status</h2>
+<table>
+<thead>
+<tr>
+<th>操作／符號</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pwd</code></td>
+<td>顯示目前工作目錄；確認命令作用位置</td>
+</tr>
+<tr>
+<td><code>cd 目錄</code></td>
+<td>切換工作目錄</td>
+</tr>
+<tr>
+<td><code>~</code></td>
+<td>目前 Ubuntu 帳號的 Home directory</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+V</code></td>
+<td>Ubuntu Terminal 貼上文字</td>
+</tr>
+<tr>
+<td><code>sudo</code></td>
+<td>以較高權限執行需要管理權限的命令</td>
+</tr>
+<tr>
+<td><code>Ctrl+C</code></td>
+<td>對前景程序提出中斷；背景 service 需另外確認</td>
+</tr>
+<tr>
+<td><code>$?</code></td>
+<td>上一個命令／pipeline 的結束狀態</td>
+</tr>
+</tbody></table>
+<p>一般情況下，exit status <code>0</code> 表示成功，非零表示失敗。指令無輸出時仍可成功；應在命令結束後立即檢查狀態，因為後續命令會覆蓋 <code>$?</code>。</p>
+<pre><code class="language-bash">make dependencies
+rc=$?
+printf 'dependencies exit=%s\n' "$rc"
+</code></pre>
+<p><code>rc=$?</code> 保存剛結束的狀態。輸入 sudo 密碼時 Terminal 不顯示字元屬正常行為；密碼不放入 log 或 Git。</p>
+
+<h2 id="host-checks">3. 檢查 Host 資源與工具</h2>
+<p>執行位置：Ubuntu Terminal。</p>
+<pre><code class="language-bash">lsb_release -a
+uname -m
+nproc
+free -h
+df -h /
+gcc --version
+git --version
+python3 --version
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>為什麼執行</th>
+<th>要觀察的結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>lsb_release -a</code></td>
+<td>確認 Ubuntu release，便於對照相依套件</td>
+<td>Distribution／Release／Codename</td>
+</tr>
+<tr>
+<td><code>uname -m</code></td>
+<td>確認 Host CPU 架構</td>
+<td>此 VM 為 <code>x86_64</code></td>
+</tr>
+<tr>
+<td><code>nproc</code></td>
+<td>查可用處理器數量</td>
+<td>規劃並行工作數的參考</td>
+</tr>
+<tr>
+<td><code>free -h</code></td>
+<td>查 RAM、available memory 與 Swap</td>
+<td>建置前與高負載時比較</td>
+</tr>
+<tr>
+<td><code>df -h /</code></td>
+<td>查根檔案系統容量</td>
+<td><code>Avail</code> 需容納後續產物</td>
+</tr>
+<tr>
+<td><code>gcc --version</code></td>
+<td>確認可建置 Host 工具</td>
+<td>顯示 Ubuntu GCC；此時不是 ARM compiler</td>
+</tr>
+<tr>
+<td><code>git --version</code></td>
+<td>確認 source 取得工具</td>
+<td>可執行、版本可記錄</td>
+</tr>
+<tr>
+<td><code>python3 --version</code></td>
+<td>確認 BSP scripts 常用 runtime</td>
+<td>可執行且符合所選 BSP 需求</td>
+</tr>
+</tbody></table>
+<p><code>No LSB modules are available.</code> 這行訊息不會阻止後續 Ubuntu 版本欄位顯示。Host GCC 與 Target ARM GCC 是不同工具；開發 VM 裡有 GCC，不等於 NUC980 toolchain 已建好。</p>
+
+<h2 id="ncurses">4. menuconfig 的 ncurses 相依項目</h2>
+<p><code>make menuconfig</code> 使用文字選單。若出現下列錯誤，需補 Host 的 ncurses development package：</p>
+<pre><code class="language-text">Unable to find the ncurses libraries or the required header files.
+'make menuconfig' requires the ncurses libraries.
+</code></pre>
+<p>Ubuntu 上執行：</p>
+<pre><code class="language-bash">sudo apt update
+sudo apt install libncurses-dev
+</code></pre>
+<ul>
+<li><code>apt update</code> 更新套件索引，讓套件管理器知道可取得的版本。</li>
+<li><code>apt install</code> 安裝選單工具所需的 header 與 library；依 Terminal 顯示確認安裝內容。</li>
+<li>再次執行 <code>make menuconfig</code>，能進入 Buildroot 選單即形成直接的功能確認。</li>
+</ul>
+<p>其他 Host packages 由 BSP 與實際錯誤決定。先檢查 <code>make dependencies</code>，遇到缺工具時再補對應項目，避免以全面升級代替診斷。<a href="https://buildroot.org/downloads/manual/manual.html#requirement">Buildroot Host requirements</a>提供上游工具需求；廠商 fork 仍以自身版本為準。</p>
+
+<h2 id="apt-lock">5. APT lock 的原因與處理</h2>
+<pre><code class="language-text">Waiting for cache lock: Could not get lock /var/lib/dpkg/lock-frontend
+</code></pre>
+<p>這表示另一個套件程序正在持有 lock。lock 保護套件資料庫，同時存在多個安裝者可能破壞交易一致性。</p>
+<p>先執行只讀查詢：</p>
+<pre><code class="language-bash">sudo fuser -v /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock
+ps -eo pid,ppid,stat,pcpu,args | grep -E 'apt|dpkg|unattended'
+systemctl list-jobs
+systemctl list-timers --all | grep apt
+sudo tail -n 30 /var/log/unattended-upgrades/unattended-upgrades.log
+sudo tail -n 30 /var/log/dpkg.log
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>查詢</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>fuser</code></td>
+<td>找出目前的 lock 持有者；PID 每次都可能不同</td>
+</tr>
+<tr>
+<td><code>ps</code></td>
+<td>觀察程序、父程序及目前命令</td>
+</tr>
+<tr>
+<td><code>systemctl list-jobs</code>／<code>list-timers</code></td>
+<td>查服務工作與自動更新排程</td>
+</tr>
+<tr>
+<td><code>tail</code></td>
+<td>讀取最近的 log，確認是否仍有進度</td>
+</tr>
+</tbody></table>
+<p>正常更新可等待結束。高 CPU 或短時間 log 不變不能單獨證明卡死；不要直接刪 lock file。需要中止更新時，應先確認持有者與交易狀態，依正常服務停止流程處理。<a href="https://wiki.debian.org/Teams/Dpkg/FAQ#Q:_What_can_be_done_when_the_dpkg_lock_is_held.3F">Debian dpkg FAQ</a>說明程序鎖與 lock file 的差別。</p>
+<p>確認沒有其他套件管理程序後，若先前安裝曾被中斷，可檢查：</p>
+<pre><code class="language-bash">sudo dpkg --configure -a
+sudo dpkg --audit
+sudo apt-get check
+</code></pre>
+<ul>
+<li><code>dpkg --configure -a</code> 完成已解包但尚未配置的套件。</li>
+<li><code>dpkg --audit</code> 查詢部分安裝或資料庫問題。</li>
+<li><code>apt-get check</code> 檢查套件相依性。</li>
+</ul>
+<p>這些命令仍需要套件管理器可以取得 lock。修復完成後，再執行原本的套件安裝。</p>
+
+<h2 id="apt-restore">6. 曾使用 runtime mask 時的恢復</h2>
+<p>本節僅適用於曾為排錯設定 runtime mask 的環境。<code>mask --runtime</code> 在當次開機阻止 unit 啟動，單純 <code>start</code> 無法解除 mask。</p>
+<p>先檢查目前狀態：</p>
+<pre><code class="language-bash">systemctl is-enabled apt-daily.service apt-daily-upgrade.service apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service
+systemctl list-timers --all | grep apt
+</code></pre>
+<p>確認是此次排錯建立的 runtime mask，才解除並恢復原有排程：</p>
+<pre><code class="language-bash">sudo systemctl unmask --runtime apt-daily.service apt-daily-upgrade.service apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service
+sudo systemctl daemon-reload
+sudo systemctl start apt-daily.timer apt-daily-upgrade.timer
+systemctl list-timers --all | grep apt
+</code></pre>
+<p><code>daemon-reload</code> 重新讀取 systemd unit 狀態。原本另有管理政策或永久 mask 的環境需保留其設定；開發 VM 的安全更新排程與 BSP 建置應分別管理。</p>
+<p><a href="configuration.html">下一章：Buildroot 與 Chili 設定 →</a></p>
+<!-- STATIC_READER_END -->
   </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
-  <noscript><p class="noscript">此頁以 JavaScript 顯示 Markdown；也可直接閱讀 <a href="environment.md">章節原稿</a>。</p></noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="environment.md">Markdown 原稿</a></p></noscript>
   <script>window.webGuideNavigation = {"index":{"title":"NUC980 安裝過程紀錄（Chili board）"},"environment":{"title":"1. Ubuntu VM 開發環境"},"configuration":{"title":"2. Buildroot 與 Chili 設定"},"build":{"title":"3. Kernel configure 與 BSP 編譯"},"board":{"title":"4. Chili 開機與 USB Host"},"libusb":{"title":"5. libusb 與 M032 LED"},"product-uart":{"title":"6. 產品映像、UART 更新與 RGB 控制"},"usb-protocol":{"title":"7. USB 逐 byte 格式與 RGB 亮度"}};</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

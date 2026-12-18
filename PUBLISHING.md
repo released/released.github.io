@@ -26,16 +26,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish_site.ps1
 - 入口站內的其他頁面由根目錄宣告管理。
 - `assets/app.js` 與 `assets/style.css` 是共用 runtime 原稿。
 - `notices_can/assets` 與 `notices_can_uds/assets` 保留相容網址，其內容由同步入口產生。
-- Markdown 取得後依實際流程圖需求載入 Mermaid；無流程圖頁面不下載該元件。
+- 靜態正文或 Markdown 讀取完成後依實際流程圖需求載入 Mermaid；無流程圖頁面不下載該元件。
 - 全站查找索引 `assets/site-search.json` 由頁面宣告、標題及中英章節標題產生，開始查找時才載入。
+- 首頁搜尋欄在初始 HTML 中預留位置，待共用程式就緒後啟用；首頁的 runtime URL 使用內容版本值，避免舊快取與新表單不相容。
 - `README.html` 保留原有靜態內容、網站連結及書籤，沿用共用樣式；Markdown 渲染器無法載入時仍可閱讀。首頁正文變更時同步其靜態正文，外框由全站宣告產生。
 - 讀取器外框包含原圖尺寸資訊。選定的大型圖片使用 `assets/previews/manifest.json` 對應的 WebP 預覽；原始圖片及連結不變。
-- RH850 ADC 採用預先產生的靜態 HTML。內容原稿仍為 `slide_RH850/adc.md`，正文不需要瀏覽器下載 Markdown 或 Marked；共用目錄及原圖檢視功能維持原有操作。
+- 首頁及單語閱讀頁採用預先產生的靜態 HTML（頁面宣告 `staticReader: true`）。Markdown 仍為內容原稿，正文不需要瀏覽器下載 Markdown 或 Marked；共用目錄及原圖檢視維持原有操作。雙語來源綁定的指南維持原有閱讀方式。
 
 明確更新內容或共用資源後執行：
 
 ```powershell
 node scripts/sync_web_runtime.mjs
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build_static_readers.ps1
 node scripts/deploy_web_contracts.mjs
 .\github_push.bat --check
 ```
@@ -44,16 +46,17 @@ node scripts/deploy_web_contracts.mjs
 
 大型圖片預覽由 `scripts/build_image_previews.py` 明確產生（維護端使用 Pillow；瀏覽與一般發布檢查不需要 Pillow）。只有選定原圖變更時才重新產生；根目錄宣告檢查預覽、原圖及其他圖片的雜湊，不會自動壓縮或覆寫原圖。
 
-RH850 ADC 原稿、圖片尺寸或預覽索引變更時，明確更新靜態頁面：
+靜態閱讀頁的原稿、圖片尺寸或預覽索引變更時，明確更新其 HTML：
 
 ```powershell
-node scripts/build_adc_static.mjs
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build_static_readers.ps1
 node scripts/deploy_web_contracts.mjs
 ```
 
-- 靜態產生入口使用既有 Marked 12.0.2 版本與完整性雜湊，僅維護端產生時需要取得該程式庫。
+- 靜態產生入口使用既有 Marked 12.0.2 版本與完整性雜湊，以及已安裝的 Chromium 進行 HTML 片段解析；只有維護端產生時需要取得該程式庫。
 - 發布檢查以原稿、靜態正文及圖片資訊的雜湊核對版本，維持唯讀且不下載渲染器。
-- 其他主題仍維持現有載入方式；是否拆分章節依內容完整性、資源負擔與實際量測判斷。
+- 新增單語閱讀頁後，先以 `deploy_web_contracts.mjs` 彙整新頁宣告，再明確使用 `build_static_readers.ps1 -MigrateSingleLanguage` 加入靜態產生範圍；一般更新僅處理已宣告的頁面。NUC980 的外框仍由 `slide_NUC980_Chili_Linux_6_6/scripts/build_pages.mjs` 維護。
+- 是否拆分章節依內容完整性、資源負擔與實際量測判斷，保留舊網址及章節錨點。
 
 共用閱讀器改動可使用隔離 Chromium 檢查：
 
@@ -64,6 +67,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test_site_ux.ps1 -
 
 ADC 靜態閱讀與拆頁比較可使用 `-Phase adc -BaselineCommit <完整動態版本 SHA>`。
 測試的拆分頁面僅由隔離本機服務提供，不屬於正式網站。
+
+靜態閱讀頁的逐頁內容與版面比較使用 `-Phase static-corpus -BaselineCommit <完整基準 SHA>`；代表性載入及拆頁原型使用 `-Phase static-benchmark`，同樣提供完整基準 SHA。
 
 ## 外部文件來源
 

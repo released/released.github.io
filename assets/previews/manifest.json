@@ -145,5 +145,89 @@
     "sha256": "71b21c2f0ba792dea0422a355007d878f8f1334b5f092db2ba02507b3f8fad5f",
     "width": 960,
     "height": 553
+  },
+  "slide_Nuvoton_secure_boot_operation_M480/assets/screenshots/icp-main-redacted.png": {
+    "source_sha256": "1910ec683a3217c0540912a287b752d2b6c39011ab07a85ae8a57fb653610f31",
+    "path": "assets/previews/3f2ac53fd46d0cd7d0cfc44d.webp",
+    "sha256": "3f2ac53fd46d0cd7d0cfc44d0a868c037492c7ae0128721093da0d653093c934",
+    "width": 960,
+    "height": 1217
+  },
+  "slide_Nuvoton_DSpotter_operation/img/dsmt-open-project.png": {
+    "source_sha256": "c9e566fb6df602c499eb6e07a74bdadedc43e26d9ddec4e03ec6eb72d712a5f2",
+    "path": "assets/previews/be1b5b428092c2e844ddbc56.webp",
+    "sha256": "be1b5b428092c2e844ddbc56409ee316e01c47631444fb2e32fb111b7fa3bc2b",
+    "width": 960,
+    "height": 635
+  },
+  "slide_Nuvoton_peripheral_view_under_debug_mode/img/nueclipse_open_peripheral_view_1.jpg": {
+    "source_sha256": "946775dc352054fdd83d9efdf16c1d6d8ea70768a2a636b916c690e41f393a2e",
+    "path": "assets/previews/951f10ce11c6471009fade67.webp",
+    "sha256": "951f10ce11c6471009fade67cae3c6514eb2e6441ecb7876cabdb155fbc7fcb7",
+    "width": 1280,
+    "height": 505
+  },
+  "slide_Nuvoton_peripheral_view_under_debug_mode/img/nueclipse_open_peripheral_view_6_pwm0.jpg": {
+    "source_sha256": "9372c91ef03b60542b7d3850467819e8e358791a50f05d554dceb314d140efbf",
+    "path": "assets/previews/55dbacfc6a396befe7eeeff8.webp",
+    "sha256": "55dbacfc6a396befe7eeeff8f0f39a5b718cb06fc03fb0efbe4b8f68611b69c2",
+    "width": 1280,
+    "height": 588
+  },
+  "slide_RH850_F1KM_Memory_map/img/Memory_Map_F1KM_S4.jpg": {
+    "source_sha256": "23bc4a53bb20e5d1e95bf57238653ad4f2f5820c4c66ca6167f9d014941eaab1",
+    "path": "assets/previews/9933e48445acab7e66c39be9.webp",
+    "sha256": "9933e48445acab7e66c39be9f3abb65f1aad64e03f09e80e06ca551d99be8e76",
+    "width": 1280,
+    "height": 1810
+  },
+  "slide_RH850_UART_DMA/img/Memory_Map_F1KM_S4.jpg": {
+    "source_sha256": "23bc4a53bb20e5d1e95bf57238653ad4f2f5820c4c66ca6167f9d014941eaab1",
+    "path": "assets/previews/9933e48445acab7e66c39be9.webp",
+    "sha256": "9933e48445acab7e66c39be9f3abb65f1aad64e03f09e80e06ca551d99be8e76",
+    "width": 1280,
+    "height": 1810
+  },
+  "slide_Nuvoton_peripheral_view_under_debug_mode/img/nueclipse_open_peripheral_view_7_pwm0.jpg": {
+    "source_sha256": "b2bbb4f35dea01ac7c1e694967e4662683cdcdbb2d4d187eec6a7d30fecf63f2",
+    "path": "assets/previews/e198487e40585c2670e8cca1.webp",
+    "sha256": "e198487e40585c2670e8cca1acd2a002ddf14fccffb656344e09f322da25c4e0",
+    "width": 1280,
+    "height": 580
+  },
+  "slide_Nuvoton_peripheral_view_under_debug_mode/img/nueclipse_open_peripheral_view_5_sys.jpg": {
+    "source_sha256": "57403a52e84503f8bb885b7aa0acc0b623903ca07000a5cceafc9c0bb57b2dd8",
+    "path": "assets/previews/a3971e614e7929bfcd52470f.webp",
+    "sha256": "a3971e614e7929bfcd52470fdf90e02a27828588f31a36bc64d0ba40f3c5581c",
+    "width": 1280,
+    "height": 610
+  },
+  "faq_renesas/img/RH850_CAN_TDC_2.jpg": {
+    "source_sha256": "339f3dde803651d7f93b7093177200372b8c6bc53597b1b0edd62637e3668e7e",
+    "path": "assets/previews/ef2cfb968afd05c00881c89e.webp",
+    "sha256": "ef2cfb968afd05c00881c89e43e97eaba4827e1623e983a15b7aa0a3cb257257",
+    "width": 1280,
+    "height": 495
+  },
+  "slide_Nuvoton_peripheral_view_under_debug_mode/img/nueclipse_open_peripheral_view_8_pwm0.jpg": {
+    "source_sha256": "c8b39f5532589a4853482cd735e705761787f6f411fcde798a5781ee579e5ec6",
+    "path": "assets/previews/7057755155e99532660577b3.webp",
+    "sha256": "7057755155e99532660577b3e12522f31507283af54f83613d21a389689fc929",
+    "width": 1280,
+    "height": 590
+  },
+  "faq_renesas/img/RH850_CAN_DATA_BIT_1.jpg": {
+    "source_sha256": "3f9abdf7bfa30a1245b282c58ca222530577534afb2775de3bcbb0e2c11f5235",
+    "path": "assets/previews/c735557527fcc4fd171f12b1.webp",
+    "sha256": "c735557527fcc4fd171f12b1123366edc250e87409b25c09794d365758b764ef",
+    "width": 1280,
+    "height": 805
+  },
+  "slide_Nuvoton_peripheral_view_under_debug_mode/img/nueclipse_open_peripheral_view_2_clk.jpg": {
+    "source_sha256": "8236ade0ff09de7f4f0694ddd45bc672ce0ac7538288838e7fded5e0df027e96",
+    "path": "assets/previews/0d192d832bfb22aa7d516577.webp",
+    "sha256": "0d192d832bfb22aa7d516577e24f2e6375a9d6863e48a67f04fba1bf594c8f94",
+    "width": 1280,
+    "height": 612
   }
 }

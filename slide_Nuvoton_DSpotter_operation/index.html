@@ -11,7 +11,7 @@
   <style>:root { --accent: #147d72; --accent-dark: #0c584f; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-markdown="index.md" data-guide-runtime="2.0">
+<body data-static-reader="true" for="html-export" data-markdown="index.md" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,18 +20,503 @@
     </div>
     <nav id="toc" class="md-toc"></nav>
   </aside>
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">載入語音操作指南…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS a7f632558f1acbf882d7f925364b1336dd7f5595f308f2d37531354d7e2502c6 ecc6f45f54d0f10ddffa59c3b6d330e18f28886bf7c9392ddea09f0f459bd83c 14033d22f694485c0d4d56da17b2456a4e2c4d514f35248638e22cc57f36df26 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到知識庫總索引</a></p>
+
+<h1 id="article_top">I94124 DSpotter 國語／台語語音操作指南</h1>
+<p>I94124 與 NAU88C22 語音控制範例同時辨識國語及台語。命令辨識成功後，播放國語回覆、觸發 LED，並由 UART 輸出功能與參數；實際冷氣通訊或 GPIO 控制由應用層整合。</p>
+<p>本指南包含 INI、DSMT、Audio Tool 與燒錄流程的介面截圖。圖片可點擊放大；圖中的帳號與本機路徑已裁除或遮蔽。</p>
+<table>
+<thead>
+<tr>
+<th>操作目的</th>
+<th>入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>新增、修改、刪除辨識詞條</td>
+<td><a href="#ini">編輯 INI</a> → <a href="#dsmt-open">DSMT 載入與匯入</a></td>
+</tr>
+<tr>
+<td>調整台語發音或增加口音候選</td>
+<td><a href="#phoneme">台語音素與試聽</a></td>
+</tr>
+<tr>
+<td>修改回覆文字或錄音</td>
+<td><a href="#reply">回覆來源</a> → <a href="#encode">Audio Tool 編碼</a></td>
+</tr>
+<tr>
+<td>產生最新 BIN</td>
+<td><a href="#merge">一鍵合併與燒錄</a></td>
+</tr>
+<tr>
+<td>核對每一項命令</td>
+<td><a href="#test">語音、LED 與 UART 測試</a></td>
+</tr>
+</tbody></table>
+<p>範例工程：<a href="https://github.com/released/I94100BSP_VR_DSpotter">I94100BSP_VR_DSpotter</a>。完整欄位與操作定義見工程內的 <a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/DSMT_OPERATION_GUIDE.md">DSMT 指南</a>及 <a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/AUDIO_TOOL_GUIDE.md">Audio Tool 指南</a>。</p>
+
+<h2 id="pipeline">1. 工具分工與整體流程</h2>
+<table>
+<thead>
+<tr>
+<th>工具／來源</th>
+<th>負責內容</th>
+<th>完成結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DSMT/VoiceCommands.ini</code></td>
+<td>語系、GROUP、詞條、參數、MapID、音素</td>
+<td>辨識規格與匯入資料</td>
+</tr>
+<tr>
+<td>Cyberon DSMT V2</td>
+<td>取得發音、試聽、儲存模型</td>
+<td>兩語原生工程與模型</td>
+</tr>
+<tr>
+<td>回覆 Profile／WAV</td>
+<td>回覆文字或真人錄音</td>
+<td>16 kHz、16-bit PCM、單聲道 WAV</td>
+</tr>
+<tr>
+<td>Nuvoton Audio Tool</td>
+<td>UID 與 F7 編碼</td>
+<td>ROM 與音訊索引標頭</td>
+</tr>
+<tr>
+<td><code>BuildLatestModel.cmd</code></td>
+<td>核對來源、模型、音訊與容量，封裝整合</td>
+<td><code>AirconDataFlash.bin</code>、容量報告與測試表</td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart TD
+    INI["修改 VoiceCommands.ini"] --&gt; Import["一鍵工具產生匯入檔"]
+    Import --&gt; DSMT["DSMT 匯入 發音 試聽 儲存模型"]
+    Profile["修改回覆文字或 WAV"] --&gt; Audio["Audio Tool UID 與 F7 編碼"]
+    DSMT --&gt; Build["BuildLatestModel.cmd"]
+    Audio --&gt; Build
+    Build --&gt; Check{"來源 模型 音訊 容量核對"}
+    Check --&gt;|通過| BIN["AirconDataFlash.bin"]
+    Check --&gt;|待更新| Return["依提示完成 DSMT 或 Audio Tool"]
+    Return --&gt; Build
+    BIN --&gt; ICP["ICP 燒錄 Verify 重啟"]
+    ICP --&gt; Test["語音 LED UART 對照測試表"]
+</code></pre>
+<p>一鍵產生使用 Windows PowerShell 5.1 與隨工程提供的 .NET 執行檔，不需安裝 Python。DSMT 需可用帳號；回覆文字自動合成使用已安裝的 Windows 桌面語音，自錄 WAV 可直接交由 Audio Tool 編碼。</p>
+
+<h2 id="ini">2. 在 INI 新增、修改或刪除說法</h2>
+<p>範例：新增國語「開啟冷氣」，沿用開機功能 <code>MapID=1</code>。</p>
+<ol>
+<li>以 UTF-8 編輯 <code>DSMT/VoiceCommands.ini</code>。</li>
+<li>找到 <code>[ChineseTWN.Group_2_Power]</code>，使用未占用的 No；隨附範例可使用 6。</li>
+<li>加入新詞。Phoneme 留白時保留最後一個 <code>|</code>，由 DSMT 取得發音。</li>
+<li>執行根目錄 <code>BuildLatestModel.cmd</code>，依提示更新待套用群組。</li>
+</ol>
+<pre><code class="language-ini">[ChineseTWN.Group_2_Power]
+; No=Command|Reward|SGReward|ExtEnd|MapID|FastSpeech|Phoneme
+6=開啟冷氣|0|0|0|1|N|
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>修改內容</th>
+<th>維護方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>調整詞條或辨識參數</td>
+<td>修改該語系、GROUP 與 No 的原列，再由 DSMT 重新匯入及儲存模型</td>
+</tr>
+<tr>
+<td>同 MapID 增加別名</td>
+<td>新增未占用 No，沿用功能 MapID，共用原有回覆</td>
+</tr>
+<tr>
+<td>同句增加發音候選</td>
+<td>使用新 No、相同 Command／MapID 與另一組完整 Phoneme</td>
+</tr>
+<tr>
+<td>刪除別名</td>
+<td>刪除該句全部候選列，保留功能的其他說法，再更新該群組</td>
+</tr>
+<tr>
+<td>全新功能或移除整個功能</td>
+<td>同步韌體解碼、回覆、播放索引與封裝配置，見<a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/docs/DEVELOPMENT.md">工程維護</a></td>
+</tr>
+</tbody></table>
+<p><code>No</code> 用於排序，<code>MapID</code> 對應 UART 功能。各列保留七欄，語系、群組與實際工程一致。</p>
+
+<h2 id="dsmt-open">3. DSMT 登入與載入工程</h2>
+<ol>
+<li>啟動 Cyberon DSpotter Modeling Tool V2，完成登入。</li>
+<li>選擇「檔案 → 載入專案」。</li>
+<li>依修改語系選擇下列工程。兩語分開編輯，整合後由韌體同時啟用。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>語系</th>
+<th>工程相對路徑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>國語</td>
+<td><code>DSMT/Combine/Working/ChineseTWN/AirconZHTW.dsmt</code></td>
+</tr>
+<tr>
+<td>台語</td>
+<td><code>DSMT/Combine/Working/Taiwanese/Taiwanese.dsmt</code></td>
+</tr>
+</tbody></table>
+<p><a href="img/dsmt-open-project.png"><img src="img/dsmt-open-project.png" alt="DSMT 檔案選單：載入專案" width="998" height="660" srcset="/assets/previews/be1b5b428092c2e844ddbc56.webp 960w, img/dsmt-open-project.png 998w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="eager" decoding="async"></a></p>
+
+<h2 id="groups">4. 依功能選擇群組</h2>
+<p>上方頁籤對應九個分類。只更新工具列出的待套用群組，保留其他群組、順序與 Global 設定。</p>
+<table>
+<thead>
+<tr>
+<th>群組</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Group_1_Wake</code></td>
+<td>房間、客廳等喚醒詞；位於第一組</td>
+</tr>
+<tr>
+<td><code>Group_2_Power</code></td>
+<td>開機、關機</td>
+</tr>
+<tr>
+<td><code>Group_3_Mode</code>／<code>Group_4_Temperature</code></td>
+<td>模式、溫度</td>
+</tr>
+<tr>
+<td><code>Group_5_Fan</code>／<code>Group_6_Swing</code></td>
+<td>風量、風向</td>
+</tr>
+<tr>
+<td><code>Group_7_Health</code>／<code>Group_8_Volume</code>／<code>Group_9_Timer</code></td>
+<td>健康、音量、定時</td>
+</tr>
+</tbody></table>
+<p><a href="img/dsmt-groups.png"><img src="img/dsmt-groups.png" alt="DSMT 九個分類頁籤與第一組喚醒詞" width="998" height="630" loading="lazy" decoding="async"></a></p>
+<p>韌體在喚醒階段啟用第一組；喚醒成功後，同時啟用其餘八組。</p>
+
+<h2 id="batch">5. 批次套用完整群組</h2>
+<p>以國語 <code>Group_2_Power</code> 為例：</p>
+<ol>
+<li>在 DSMT 選取 <code>Group_2_Power</code>。</li>
+<li>在指令列表選第一列，按住 Shift 選最後一列，再按「刪除」清空該組詞條，保留群組及 Global 設定。</li>
+<li>按「批次新增」，讀取 <code>DSMT/Import/ChineseTWN/Group_2_Power.BatchAdd.txt</code>。</li>
+<li>核對保留說法、新詞、MapID 與參數。匯入檔包含該群組全部詞條。</li>
+</ol>
+<p><a href="img/dsmt-batch-entry.png"><img src="img/dsmt-batch-entry.png" alt="電源群組的詞條列表、批次新增與刪除按鈕" width="505" height="306" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><code>.BatchAdd.txt</code>：詞條資料，供現有群組的「批次新增」使用。</li>
+<li><code>.txt</code>：含官方 XML 設定，供「匯入群組」使用。</li>
+<li>台語使用 <code>DSMT/Import/Taiwanese/</code> 的對應檔案。</li>
+</ul>
+
+<h2 id="mapid">6. 共用 MapID 與參數核對</h2>
+<p>同功能的兩語說法、別名及口音候選使用相同 MapID。例如「開機／開冷氣／開啟冷氣」均對應 <code>1</code>，由韌體解碼為 <code>POWER_ON</code>。</p>
+<p><a href="img/dsmt-mapid.png"><img src="img/dsmt-mapid.png" alt="DSMT 電源群組：多個開機說法共用 MapID 1" width="998" height="630" loading="lazy" decoding="async"></a></p>
+<p>選取詞條後按「修改」，可核對 CmdMapID 與 Fast speech enhancement。畫面設定與 INI 保持一致。</p>
+<p><a href="img/dsmt-edit-mapid.png"><img src="img/dsmt-edit-mapid.png" alt="修改指令對話框中的 CmdMapID 1 與 Fast speech enhancement" width="272" height="326" loading="lazy" decoding="async"></a></p>
+<table>
+<thead>
+<tr>
+<th>INI 欄位</th>
+<th>DSMT 對應／用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Reward</td>
+<td>Confi. Reward，詞條調整值</td>
+</tr>
+<tr>
+<td>SGReward</td>
+<td>SG Diff. Reward，詞條調整值</td>
+</tr>
+<tr>
+<td>ExtEnd</td>
+<td>Extra Ending，單位秒；每格 0.03 秒，範圍 0～0.48</td>
+</tr>
+<tr>
+<td>FastSpeech</td>
+<td><code>Y</code> 啟用、<code>N</code> 停用</td>
+</tr>
+<tr>
+<td>Phoneme</td>
+<td>包含語系前綴的完整音素；新詞可留白</td>
+</tr>
+</tbody></table>
+<p>參數變更也需要重新產生模型。調整後測試原命令、相近說法、背景對話及兩語交叉辨識。</p>
+
+<h2 id="phoneme">7. 台語發音、候選與試聽</h2>
+<ol>
+<li>選擇台語工程的對應群組與詞條。</li>
+<li>核對下方「指令發音」；例：「溫度攑懸」使用 <code>&lt;zh-NAN&gt;un7.too7.gia3.kuan5</code>，MapID 為 <code>7</code>。</li>
+<li>按「播音」試聽。修改完整音素後按「更新」，再試聽。</li>
+<li>儲存工程與模型，再完成一鍵產生。</li>
+</ol>
+<p><a href="img/dsmt-taiwanese-phoneme.png"><img src="img/dsmt-taiwanese-phoneme.png" alt="台語溫度攑懸的音素、播音與更新按鈕" width="998" height="630" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><code>gia3</code> 為第三調低降；音節後方數字表示聲調。</li>
+<li>畫面上的 <code>^1</code>、<code>^2</code> 表示候選序號，口說仍使用原詞條。</li>
+<li>已知音素可直接修改 INI。先在 DSMT 試音時，依完整指南將該句 Phoneme 留白；成功產生時，工具將實際候選寫回 INI。</li>
+<li>同句不同口音可增加候選，沿用相同 MapID。</li>
+</ul>
+<p>完整讀法見<a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/DSMT/Test/TaiwanesePronunciation.md">台語音素與全部候選</a>。</p>
+
+<h2 id="model">8. 聲學與平台格式</h2>
+<p>從「檔案 → 修改專案設定」核對聲學條件，沿用本範例的 SDK 與韌體配置。</p>
+<table>
+<thead>
+<tr>
+<th>設定</th>
+<th>範例值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sample Rate</td>
+<td>16 kHz</td>
+</tr>
+<tr>
+<td>Feature Dimension</td>
+<td>23d</td>
+</tr>
+<tr>
+<td>Frame Rate</td>
+<td>100 fps</td>
+</tr>
+<tr>
+<td>Model Size Level</td>
+<td>1</td>
+</tr>
+<tr>
+<td>平台配置</td>
+<td>32-bit、4-byte alignment；Alignment 在工程主畫面核對</td>
+</tr>
+</tbody></table>
+<p><a href="img/dsmt-project-settings.png"><img src="img/dsmt-project-settings.png" alt="DSMT 工程設定：16k、23d、100 frames/sec、Level 1" width="372" height="300" loading="lazy" decoding="async"></a></p>
+<p>INI 的 ExtEnd 以 0.03 秒為一格，與此處聲學 Frame Rate 為不同設定。完整欄位與匯入格式見 <a href="https://tool.cyberon.com.tw/DSMT_V2/index.php?lang=en">Cyberon DSMT 操作指南</a>。</p>
+
+<h2 id="dsmt-save">9. 儲存工程並更新模型</h2>
+<ol>
+<li>核對文字、發音、MapID、Reward、SGReward、ExtEnd 與 FastSpeech。</li>
+<li>選擇「檔案 → 儲存專案」或按 Ctrl+S，等待模型產生完成。</li>
+<li>回到一鍵工具按 Enter；視窗已關閉時，再次執行 <code>BuildLatestModel.cmd</code>。</li>
+</ol>
+<p><a href="img/dsmt-save-menu.png"><img src="img/dsmt-save-menu.png" alt="DSMT 檔案選單中的儲存專案與 Ctrl+S" width="998" height="630" loading="lazy" decoding="async"></a></p>
+<p>若仍列出待套用群組，核對載入工程、匯入檔、發音與儲存狀態。顯示「模型尚未更新」時，在 DSMT 完成儲存及建模後再執行同一入口。</p>
+
+<h2 id="reply">10. 修改回覆文字或錄音</h2>
+<p>國語與台語命令共用國語回覆，以前綴「好的，」加功能主句組成。主句 WAV 只包含主句。</p>
+<table>
+<thead>
+<tr>
+<th>來源</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows 文字合成</td>
+<td>修改 <code>AudioRes/ReplyPhrases/ReplyProfile.json</code> 的既有 <code>text</code>，保留檔名、索引與 MapID；執行一鍵工具產生 WAV，再依提示完成 F7</td>
+</tr>
+<tr>
+<td>自錄或匯入 WAV</td>
+<td>替換 <code>WavSrc/</code> 的同名 WAV，使用 16 kHz、16-bit PCM、單聲道，並同步 Profile 的主句文字，再由 Audio Tool 編碼</td>
+</tr>
+</tbody></table>
+<p>例如將開機回覆主句改為「冷氣已開機」：</p>
+<pre><code class="language-json">{
+  "file": "reply_power_on.wav",
+  "text": "冷氣已開機",
+  "map_ids": [1]
+}
+</code></pre>
+<p>此片段表示修改欄位；編輯既有 Profile 時保留其餘欄位與合法逗號。合成聲音使用該電腦已安裝的桌面語音，自錄來源由工具保留。</p>
+<p>新增同 MapID 的辨識別名時共用原回覆。增加獨立音訊片段或移除整個功能時，同步 UID、Profile、播放索引、片段數與封裝配置，見 <a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/AUDIO_TOOL_GUIDE.md">Audio Tool 完整指南</a>。</p>
+
+<h2 id="audio-open">11. Audio Tool 開啟 WBA 與 UID</h2>
+<ol>
+<li>選擇 File → Open，開啟 <code>AudioRes/ReplyPhrases/AirconReplies.wba</code>。</li>
+<li>在左側 Project Workspace 展開工程，雙擊 <code>AirconReplies.uid</code>。</li>
+</ol>
+<p><a href="img/audio-open-project.png"><img src="img/audio-open-project.png" alt="Audio Tool File 選單中的 Open 與 Ctrl+O" width="540" height="335" loading="lazy" decoding="async"></a></p>
+<p><a href="img/audio-workspace.png"><img src="img/audio-workspace.png" alt="Audio Tool Project Workspace 中的 AirconReplies.uid" width="400" height="350" loading="lazy" decoding="async"></a></p>
+
+<h2 id="uid">12. UID 的檔名、順序與編碼</h2>
+<p>UID 的 <code>[Audio]</code> 每列對應一個 WAV，檔名不含 <code>.wav</code>：</p>
+<pre><code class="language-text">[Audio]
+defaud wake_ok &lt;ext=0, format=NUO, bitrate=1.0&gt;
+defaud reply_prefix &lt;ext=0, format=NUO, bitrate=1.0&gt;
+defaud reply_power_on &lt;ext=0, format=NUO, bitrate=1.0&gt;
+</code></pre>
+<p><a href="img/audio-uid.png"><img src="img/audio-uid.png" alt="UID Audio 區段中的回覆檔名與 NuOne 編碼參數" width="780" height="336" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><code>format=NUO</code>：NuOne 編碼。</li>
+<li><code>bitrate=1.0</code>：1.0 bits/sample；來源 WAV 維持 16 kHz。</li>
+<li>既有順序對應韌體播放索引；增減片段時同步韌體與封裝配置。</li>
+</ul>
+<p>音檔名稱、主句、索引及 MapID 見<a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/AUDIO_TOOL_GUIDE.md#5-%E5%9B%9E%E8%A6%86%E9%9F%B3%E6%AA%94%E5%B0%8D%E7%85%A7">完整回覆對照表</a>。</p>
+
+<h2 id="directories">13. 搜尋目錄與輸出目錄</h2>
+<ol>
+<li>選擇 Project → Options，進入 Directories。</li>
+<li>Output file Directory 指向本音訊工程的 <code>Output</code> 資料夾。</li>
+<li>若找不到 WAV，在 Resource files 的 Directories 加入本工程 <code>WavSrc</code>。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>專案相對路徑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WAV 與 UID 來源</td>
+<td><code>AudioRes/ReplyPhrases/WavSrc/</code></td>
+</tr>
+<tr>
+<td>ROM 與索引標頭輸出</td>
+<td><code>AudioRes/ReplyPhrases/Output/</code></td>
+</tr>
+</tbody></table>
+<p><a href="img/audio-options.png"><img src="img/audio-options.png" alt="Project Options 的輸出目錄與資源搜尋列表；本機路徑已遮蔽" width="394" height="285" loading="lazy" decoding="async"></a></p>
+<p>圖中灰色區域為已遮蔽的本機輸出路徑；依實際工程位置設定。圖中的搜尋列表為空，缺少來源時可加入 WavSrc。</p>
+
+<h2 id="encode">14. F7 編碼</h2>
+<ol>
+<li>完成回覆文字、WAV 與 UID 修改，核對功能一致。</li>
+<li>選擇 Project → Build 或按 F7；完整重建使用 Rebuild All。</li>
+<li>查看下方輸出視窗。有錯誤時先處理來源檔、搜尋路徑或格式，再重新編碼。</li>
+</ol>
+<p><a href="img/audio-build-menu.png"><img src="img/audio-build-menu.png" alt="Audio Tool Project 選單中的 Build F7、Rebuild All 與 Options" width="650" height="420" loading="lazy" decoding="async"></a></p>
+<p>若一鍵工具正在等待 Audio Tool 編碼，完成 F7 後回原視窗按 Enter，即可接續核對與封裝。</p>
+
+<h2 id="audio-result">15. 核對編碼結果與產物</h2>
+<p><a href="img/audio-build-result.png"><img src="img/audio-build-result.png" alt="Audio Tool 的 Resource convert successfully 完成訊息；本機命令與路徑已遮蔽" width="1138" height="105" loading="lazy" decoding="async"></a></p>
+<p>此工具畫面的完成訊息為 <code>Resource convert successfully.</code>。完成訊息與下列產物一併核對：</p>
+<table>
+<thead>
+<tr>
+<th>Output 內的檔案</th>
+<th>核對內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AirconReplies_AudioInfoMerge.ROM</code></td>
+<td>音訊與索引的編碼產物，更新時間對應該次編碼</td>
+</tr>
+<tr>
+<td><code>AirconReplies_AudioInfo.h</code></td>
+<td>音檔名稱與實際索引；增減片段時核對韌體對應</td>
+</tr>
+</tbody></table>
+<p>執行 <code>BuildLatestModel.cmd</code> 後，工具核對 Profile、WAV、UID、標頭、ROM 及容量，中間封裝檔由工具處理。</p>
+
+<h2 id="merge">16. 一鍵合併與燒錄</h2>
+<p>完成 DSMT 儲存與 Audio Tool 編碼後，執行根目錄 <code>BuildLatestModel.cmd</code>。最新產物位於 <code>CMDSet/ReleaseV005/</code>。</p>
+<pre><code class="language-mermaid">flowchart TD
+    ZH["國語模型"] --&gt; Models["AirconModels.bundle.bin"]
+    TW["台語模型"] --&gt; Models
+    ROM["Audio Tool ROM 與索引標頭"] --&gt; Replies["AirconReplies.bin"]
+    Models --&gt; DF["AirconDataFlash.bin"]
+    Replies --&gt; DF
+    DF --&gt; Address["DataFlash 0x15000"]
+    Keil["Keil APP"] --&gt; APP["DNN_NuOne_UAC.bin"]
+    APP --&gt; APROM["APROM 0x00000000"]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>燒錄區域</th>
+<th>起點</th>
+<th>發布目錄中的檔案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>APROM</td>
+<td><code>0x00000000</code></td>
+<td><code>DNN_NuOne_UAC.bin</code></td>
+</tr>
+<tr>
+<td>DataFlash</td>
+<td><code>0x00015000</code></td>
+<td><code>AirconDataFlash.bin</code></td>
+</tr>
+</tbody></table>
+<ol>
+<li>在 NuMicro ICP 選擇 I94124，核對板卡與 Config，DataFlash 起點為 <code>0x15000</code>。</li>
+<li>首次使用或韌體有變動時更新 APROM 與 DataFlash；板上已有相容韌體、僅變更模型或回覆時，可只更新 DataFlash。</li>
+<li>完成燒錄、Verify 與重啟。</li>
+<li>依 <a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/CMDSet/ReleaseV005/BuildReport.md">BuildReport.md</a>核對容量與檔案指紋。</li>
+</ol>
+<p>模型使用 <code>0x15000</code> 起的區域，回覆音訊位於 <code>0x70000</code>。DataFlash 整合檔不含 APROM；程式有修改時，先由 Keil 產生 APP，再由一鍵工具更新發布目錄。</p>
+
+<h2 id="test">17. 語音、LED 與 UART 測試</h2>
+<ol>
+<li>UART 設為 115200、8N1，核對兩語及音訊就緒訊息。</li>
+<li>說國語「房間冷氣」，等待喚醒提示音與 LED 短閃。</li>
+<li>說「開機」，核對回覆「好的，為您開機」、LED 短閃與 UART 的功能。</li>
+<li>等回覆播完再說下一句，依台語音素表測試台語命令。</li>
+<li>完成全部別名、16～30 度、1～12 小時及兩語喚醒／命令交叉組合。</li>
+</ol>
+<p>UART 對照範例摘錄：</p>
+<pre><code class="language-text">map_id=1 category=Power command=POWER_ON
+</code></pre>
+<ul>
+<li>控制視窗預設 60 秒。一般漏辨可直接重說；回到等待喚醒後重新說喚醒詞。</li>
+<li>回覆播放期間等待整句結束，再說下一句。</li>
+<li>範例以 UART 輸出解碼結果；冷氣通訊、GPIO、定時及音量狀態由應用層整合。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/DSMT/Test/UserCommandTestGuide.txt">逐句測試表</a></td>
+<td>全部別名、溫度、定時與兩語組合</td>
+</tr>
+<tr>
+<td><a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/DSMT/Test/CommandMapIDQuickReference.md">MapID 快速對照</a></td>
+<td>命令、功能與回覆</td>
+</tr>
+<tr>
+<td><a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/DSMT/Test/TaiwanesePronunciation.md">台語發音表</a></td>
+<td>實際音素與完整候選</td>
+</tr>
+</tbody></table>
+
+<h2 id="references">18. 來源與完整操作定義</h2>
+<ul>
+<li><a href="https://github.com/released/I94100BSP_VR_DSpotter">範例工程與 README</a>：環境、硬體、程式流程與燒錄條件。</li>
+<li><a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/DSMT_OPERATION_GUIDE.md">INI／DSMT 操作指南</a>：欄位、候選、參數與完整修改流程。</li>
+<li><a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/AUDIO_TOOL_GUIDE.md">Audio Tool 操作指南</a>：文字合成、自錄、音檔對照與新增／刪除回覆。</li>
+<li><a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/docs/DEVELOPMENT.md">工程維護</a>：新功能、MapID、播放索引及韌體修改位置。</li>
+<li><a href="https://github.com/released/I94100BSP_VR_DSpotter/blob/main/THIRD_PARTY_NOTICES.md">第三方元件告知</a>：SDK、模型、NuOne 與音訊來源。</li>
+</ul>
+<p><a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
   </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
-  <noscript><p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p></noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
   <dialog id="image-viewer" aria-labelledby="image-caption">
     <header><span id="image-caption"></span><a id="image-original" href="" target="_blank" rel="noopener">開啟原圖</a><button id="image-close" type="button">關閉 ×</button></header>
     <div class="image-canvas"><img id="image-full" alt=""></div>
   </dialog>
+  <script id="guide-image-previews" type="application/json">{"img/dsmt-open-project.png":["/assets/previews/be1b5b428092c2e844ddbc56.webp",960]}</script>
   <script id="guide-image-sizes" type="application/json">{"img/dsmt-open-project.png":[998,660],"img/dsmt-groups.png":[998,630],"img/dsmt-batch-entry.png":[505,306],"img/dsmt-mapid.png":[998,630],"img/dsmt-edit-mapid.png":[272,326],"img/dsmt-taiwanese-phoneme.png":[998,630],"img/dsmt-project-settings.png":[372,300],"img/dsmt-save-menu.png":[998,630],"img/audio-open-project.png":[540,335],"img/audio-workspace.png":[400,350],"img/audio-uid.png":[780,336],"img/audio-options.png":[394,285],"img/audio-build-menu.png":[650,420],"img/audio-build-result.png":[1138,105]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

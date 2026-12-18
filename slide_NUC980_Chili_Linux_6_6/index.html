@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/notices_can/assets/style.css">
   <style>@media (max-width: 760px) { .mermaid svg { min-width: 640px; max-width: none !important; } }</style>
 </head>
-<body for="html-export" data-markdown="index.md" data-guide-runtime="2.0">
+<body data-static-reader="true" for="html-export" data-markdown="index.md" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -19,14 +19,212 @@
     </div>
     <nav id="toc" class="md-toc"></nav>
   </aside>
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">載入 NUC980 Chili 教學…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 38c10750419612fbf0edaa5805a50a4967db427f96f1cac257afdfbd55770bf2 bd916889778ecaa2f959d825e2bcc3900cc2fc6da136172bd20d830df3c04286 d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="../index.html">知識庫首頁</a> · <a href="../index.html#nuvoton">Nuvoton 平台專題</a></p>
+
+<h1 id="article_top">NUC980 安裝過程紀錄（Chili board）</h1>
+<p>從 Ubuntu 虛擬機開始，建立 NUC980 Chili board 的 Buildroot 與 Linux 6.6 開發環境，再理解 USB Host 如何透過 libusb 控制 M032 RGB LED。</p>
+
+<h2 id="quick-links">下載與操作入口</h2>
+<ul>
+<li><strong>Linux 範例程式導讀</strong>：<a href="libusb.html#cross-build">主程式入口與檔案分工</a>，從 <code>usb_control.c</code> 開始，接續 USB session 與封包組合。</li>
+<li><strong>Linux host 範例</strong>：<a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update">NUC980_Linux_USB_RGB_UART_Update</a>，包含 libusb 程式、UART 接收服務與完整映像建置腳本。</li>
+<li><strong>Windows UART updater</strong>：<a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/archive/refs/heads/main.zip">下載完整 ZIP（含 EXE）</a>，解壓後執行 <code>build/NUC980AppUpdater.exe</code>。</li>
+<li><strong>官方 M032 LED 範例</strong>：<a href="https://forum.nuvoton.com/zh/mcu-nudeveloper-ecosystem/bsp-example-code/12502">EC_M032_SPI_WS2812B_LED_Strip_V1.00</a>，搭配 Linux <code>vendor</code> 命令。</li>
+<li><strong>自製 M032 LED 範例</strong>：<a href="https://github.com/released/M031BSP_RGBLED_SPI_PDMA_USB">M032TD2AE USB RGB firmware</a>，搭配 Linux <code>custom</code> 命令及 <a href="https://github.com/released/simple_rgb_led_tool">simple_rgb_led_tool</a>。</li>
+</ul>
+<p>官方範例的 <a href="product-uart.html#vendor-data-flash">Data Flash 配置</a>依 M032KI／SE／LD 容量選擇。
+各程式的執行平台與配對關係見<a href="product-uart.html#firmware-examples">範例與工具</a>。</p>
+
+<h2 id="board-scope">適用板卡與設定基準</h2>
+<p><strong>本指南使用 NUC980 Chili board（NuMaker-RTU-NUC980）。</strong> Board configuration 與 Device Tree 均選擇 Chili；其他 NUC980 EVB 的接頭、記憶體、DTS、儲存與開機配置需依各自手冊調整。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>本指南使用的值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Buildroot</td>
+<td>OpenNuvoton <code>buildroot_2024</code>，2024.02 系列</td>
+<td>整合 toolchain、Kernel、bootloader、rootfs 與套件</td>
+</tr>
+<tr>
+<td>Board defconfig</td>
+<td><code>nuvoton_nuc980_chili_defconfig</code></td>
+<td>載入 Chili 的整體系統設定起點</td>
+</tr>
+<tr>
+<td>Kernel</td>
+<td>OpenNuvoton <code>NUC980-linux-6.6.y</code></td>
+<td>含 NUC980 平台與周邊驅動的廠商 BSP</td>
+</tr>
+<tr>
+<td>Kernel defconfig</td>
+<td><code>nuc980</code></td>
+<td>對應 Kernel 內的 <code>nuc980_defconfig</code></td>
+</tr>
+<tr>
+<td>In-tree DTS name</td>
+<td><code>nuvoton/nuc980-chili</code></td>
+<td>指定 Chili 板級硬體描述</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>ARM926EJ-S／ARMv5TE，soft-float</td>
+<td>選擇正確的 ARM compiler 與 ABI</td>
+</tr>
+<tr>
+<td>Rootfs</td>
+<td>BusyBox init、mdev</td>
+<td>啟動使用者空間與管理裝置節點</td>
+</tr>
+<tr>
+<td>USB application</td>
+<td>libusb-1.0</td>
+<td>使用者空間存取 USB interface／endpoints</td>
+</tr>
+</tbody></table>
+<p>Buildroot 的版本、Kernel 的版本與板卡 revision 分別管理。<code>master</code> 是可變分支；可重現建置需要另存完整 commit／下載版本與設定。板卡與 BSP 入口見 <a href="https://github.com/OpenNuvoton/MPU-Family#nuc980">Nuvoton MPU resources</a>及 <a href="https://www.nuvoton.com/products/iot-solution/iot-platform/numaker-rtu-nuc980/">Chili 產品資料</a>。</p>
+
+<h2 id="reading-route">閱讀順序</h2>
+<table>
+<thead>
+<tr>
+<th>章節</th>
+<th>可完成的工作</th>
+<th>主要執行位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="environment.html">1. Ubuntu VM 開發環境</a></td>
+<td>啟動 VM、檢查資源、理解 Terminal 與 Host dependencies</td>
+<td>Windows／Ubuntu VM</td>
+</tr>
+<tr>
+<td><a href="configuration.html">2. Buildroot 與 Chili 設定</a></td>
+<td>選 Linux 6.6、Chili DTS、libusb，保存設定</td>
+<td>Ubuntu VM</td>
+</tr>
+<tr>
+<td><a href="build.html">3. Kernel configure 與 BSP 編譯</a></td>
+<td>理解首次耗時、保存 log、核對 Kernel config 與 images</td>
+<td>Ubuntu VM</td>
+</tr>
+<tr>
+<td><a href="board.html">4. Chili 開機與 USB Host</a></td>
+<td>建立 UART baseline，理解映像及 USB 枚舉的確認方式</td>
+<td>Chili UART／Ubuntu VM</td>
+</tr>
+<tr>
+<td><a href="libusb.html">5. libusb 與 M032 LED</a></td>
+<td>理解 USB 資源接管、兩種協定與現有程式能力</td>
+<td>Linux host／Chili</td>
+</tr>
+<tr>
+<td><a href="product-uart.html">6. 產品映像、UART 更新與 RGB 控制</a></td>
+<td>完整安裝、UART4 更新、自製／官方命令與 log、Linux 原始碼</td>
+<td>Ubuntu VM／Windows／Chili</td>
+</tr>
+<tr>
+<td><a href="usb-protocol.html">7. USB 逐 byte 格式與 RGB 亮度</a></td>
+<td>64／8-byte 格式、Report ID、CRC、RGB 與亮度換算</td>
+<td>Linux host／協定整合</td>
+</tr>
+</tbody></table>
+<p>RGB 操作可直接閱讀<a href="product-uart.html#rgb-command-list">自製命令與 log</a>、
+<a href="product-uart.html#vendor-command-list">官方模式與封包</a>及<a href="product-uart.html#linux-source">Linux 端原始碼</a>。
+每個 byte 的定義及色彩縮放見 <a href="usb-protocol.html">USB 協定參考</a>。</p>
+<p>從空白 Flash 開始時，先完成第 1～3 章的 BSP／toolchain 準備，再依第 6 章產生及安裝完整產品映像。
+第 4 章提供 UART、開機與 USB 查詢方法；已有可開機產品映像時，可直接用第 6 章驗證控制命令。</p>
+<p>本範例的產品 Kernel 分區為 <strong>16 MiB</strong>，位址由 <code>board/chili/layout.json</code> 定義。
+映像、environment、DTB 與 Flash 配置需成套使用；其他板卡或原廠預設配置另行核對。</p>
+
+<h2 id="roles">四個角色與資料方向</h2>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: NUC980 Chili 開發及 LED 控制角色
+    accDescr: Windows 承載 Ubuntu VM。Ubuntu 交叉編譯 ARM images 給 Chili。Chili 上的 libusb application 經 USB 傳命令給 M032，再由 M032 的 SPI 與 PDMA 控制 LED。
+    W["Windows PC&lt;br/&gt;VMware／UART／文件"] --&gt; U["Ubuntu VM：Build Host&lt;br/&gt;Buildroot／ARM Cross Compiler"]
+    U --&gt; I["Kernel／DTB／Rootfs／Application"]
+    I --&gt; N["NUC980 Chili：Target&lt;br/&gt;Linux 6.6／libusb"]
+    N --&gt;|"USB 命令"| M["M032：USB Device&lt;br/&gt;命令解析／SPI + PDMA"]
+    M --&gt; L["RGB LED chain"]
+</code></pre>
+<ul>
+<li>Ubuntu VM 負責建置，在 x86_64 上產生 ARM 程式。</li>
+<li>NUC980 執行 libusb 控制程式，傳送靜態色、亮度與內建效果參數。</li>
+<li>M032 持續產生選定效果；檔案逐幀播放的現有入口及範圍見 <a href="libusb.html#playback">libusb 章節</a>。</li>
+<li>M032 負責微秒等級的 LED 訊號時序。</li>
+<li>Windows PC tool 與 NUC980 是不同 USB host 使用情境；同一個 M032 USB device port 每次連接一個 host。</li>
+</ul>
+<p>Linux User Space 的排程與 USB 傳輸存在延遲，適合安排動畫 frame；WS2812 的高低脈衝由 M032 產生。</p>
+
+<h2 id="terms">名稱與執行位置</h2>
+<table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>含義</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Host</td>
+<td>建置 BSP 的 Ubuntu VM</td>
+<td><code>make menuconfig</code>、<code>make linux-configure</code></td>
+</tr>
+<tr>
+<td>Target</td>
+<td>執行產物的 Chili Linux</td>
+<td><code>uname -r</code>、USB application</td>
+</tr>
+<tr>
+<td>Cross Compiler</td>
+<td>在 Host 執行、產生 Target code 的工具</td>
+<td><code>arm-nuvoton-linux-gnueabi-gcc</code>，以實際檔名為準</td>
+</tr>
+<tr>
+<td>Kernel</td>
+<td>管理 CPU、記憶體與裝置驅動</td>
+<td>USB Host controller、filesystem</td>
+</tr>
+<tr>
+<td>Device Tree</td>
+<td>描述板級硬體連接與配置</td>
+<td><code>.dts</code> 原始碼、<code>.dtb</code> 編譯產物</td>
+</tr>
+<tr>
+<td>Root filesystem</td>
+<td>Linux 使用者空間的檔案系統</td>
+<td>BusyBox、啟動腳本、libusb、application</td>
+</tr>
+<tr>
+<td>U-Boot</td>
+<td>Linux 前面的 bootloader</td>
+<td>載入 Kernel／DTB 並交接執行</td>
+</tr>
+</tbody></table>
+<p>本指南在指令前標明位置。Shell prompt（例如 <code>user@ubuntu:...$</code>）不是輸入內容；本文的 log 範例用來說明判讀，不能代替當次執行結果。</p>
+
+<h2 id="sources">原廠與介面參考</h2>
+<ul>
+<li><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update">Sample code：NUC980_Linux_USB_RGB_UART_Update</a>：Linux libusb 控制、UART 接收服務、Windows 更新工具與 Chili 建置腳本。原始碼取得及各元件入口見<a href="product-uart.html#sample-source">產品安裝章節</a>。</li>
+<li><a href="https://github.com/OpenNuvoton/NUC980-linux-6.6.y">NUC980 Linux 6.6.y</a>：Kernel source、defconfig 與 DTS。</li>
+<li><a href="https://github.com/OpenNuvoton/buildroot_2024">OpenNuvoton Buildroot 2024</a>：板卡系統配置與套件整合。</li>
+<li><a href="https://buildroot.org/downloads/manual/manual.html">Buildroot manual</a>：建置、設定保存、rootfs customization 與 package 流程。</li>
+<li><a href="https://libusb.sourceforge.io/api-1.0/">libusb API</a>：裝置枚舉、interface 與 transfer API。</li>
+</ul>
+<p><a href="environment.html">開始：Ubuntu VM 開發環境 →</a></p>
+<!-- STATIC_READER_END -->
   </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
-  <noscript><p class="noscript">此頁以 JavaScript 顯示 Markdown；也可直接閱讀 <a href="index.md">章節原稿</a>。</p></noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
   <script>window.webGuideNavigation = {"index":{"title":"NUC980 安裝過程紀錄（Chili board）"},"environment":{"title":"1. Ubuntu VM 開發環境"},"configuration":{"title":"2. Buildroot 與 Chili 設定"},"build":{"title":"3. Kernel configure 與 BSP 編譯"},"board":{"title":"4. Chili 開機與 USB Host"},"libusb":{"title":"5. libusb 與 M032 LED"},"product-uart":{"title":"6. 產品映像、UART 更新與 RGB 控制"},"usb-protocol":{"title":"7. USB 逐 byte 格式與 RGB 亮度"}};</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

@@ -25,13 +25,14 @@ export function verifyStaticReader(html,source){
   assert.ok(!/<body\b[^>]*\bdata-language-page\b/.test(normalized),'Localized readers retain their existing language/source contract');
   assert.ok(main.exec(normalized)?.[0].includes(match[0]),'Static body must be in the reading area');
   assert.ok(!/<script\b[^>]*src=["'][^"']*marked@/i.test(normalized),'Static reader must not require Marked');
+  assert.ok(!/<(?:script|base)\b|<meta\b[^>]*\bhttp-equiv=/i.test(match[4]),'Active markup requires separate static review');
   assert.equal(match[1],sha(source),'Stale static reader source; regenerate explicitly');
   assert.equal(match[2],sha(match[4]),'Static reader body differs; regenerate explicitly');
   assert.equal(match[3],sha(imageBindings(normalized)),'Stale static reader image hints; regenerate explicitly');
   return match[4];
 }
 
-async function loadMarked(){
+export async function loadMarked(){
   const response=await fetch(MARKED_URL,{redirect:'error',signal:AbortSignal.timeout(30000)});
   assert.ok(response.ok,'Marked download HTTP '+response.status);
   const bytes=Buffer.from(await response.arrayBuffer());
@@ -68,18 +69,24 @@ export function renderAdcBody(markdown,marked,html){
   return body;
 }
 
-export function applyStaticAdcBody(html,source,body){
+export function applyStaticReaderBody(html,source,body,sourceLink='index.md'){
   html=lf(html);
+  assert.match(sourceLink,/^[\w./-]+\.md$/,'Literal declared Markdown link required');
   const pinned=`<!-- STATIC_READER_PINS ${sha(source)} ${sha(body)} ${sha(imageBindings(html))} -->\n<!-- STATIC_READER_BEGIN -->\n${body}\n<!-- STATIC_READER_END -->`;
   if(!html.includes('data-static-reader="true"'))html=html.replace(/<body\b/,'<body data-static-reader="true"');
+  if(!/<body\b[^>]*\bdata-markdown=/.test(html))html=html.replace(/<body\b/,'<body data-markdown="'+sourceLink+'"');
   assert.ok(main.test(html),'Missing ADC reader shell');
   html=html.replace(main,tag=>tag.slice(0,tag.indexOf('>')+1).replace(' aria-live="polite"','')+'\n'+pinned+'\n  </main>');
   html=html.replace(/^[\t ]*<script\b[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/marked@[^>]+><\/script>\r?\n/gm,'');
-  html=html.replace(/<script src="\/notices_can\/assets\/app\.js"(?: defer)?><\/script>/,'<script src="/notices_can/assets/app.js" defer></script>');
-  html=html.replace(/<noscript>[^]*?<\/noscript>/,'<noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="adc.md">Markdown 原稿</a></p></noscript>');
+  html=html.replace(/<script\b[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/marked@[^>]+><\/script>/g,'');
+  html=html.replace(/<script\b[^>]*src="[^" ]*assets\/app\.js(?:\?v=[a-f0-9]{16})?"[^>]*>/,tag=>/\bdefer\b/.test(tag)?tag:tag.replace(/>$/,' defer>'));
+  const fallback='<noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="'+sourceLink+'">Markdown 原稿</a></p></noscript>';
+  html=/<noscript>/.test(html)?html.replace(/<noscript>[^]*?<\/noscript>/,fallback):html.replace('</body>',fallback+'\n</body>');
   verifyStaticReader(html,source);
   return html;
 }
+
+export function applyStaticAdcBody(html,source,body){return applyStaticReaderBody(html,source,body,'adc.md');}
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const root=resolve(fileURLToPath(new URL('../',import.meta.url))),path=join(root,'slide_RH850/adc.html'),sourcePath=join(root,'slide_RH850/adc.md');

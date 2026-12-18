@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/notices_can/assets/style.css">
   <style>@media (max-width: 760px) { .mermaid svg { min-width: 640px; max-width: none !important; } }</style>
 </head>
-<body for="html-export" data-markdown="libusb.md" data-guide-runtime="2.0">
+<body data-static-reader="true" for="html-export" data-markdown="libusb.md" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -19,14 +19,361 @@
     </div>
     <nav id="toc" class="md-toc"></nav>
   </aside>
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">載入 NUC980 Chili 教學…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 6c253ea0a0a4da1dda4e0ac99b58d8d4b8f98901c34155ce21d5f8e4bff595f7 4a36dd7dccfcd5290b59225852041da419489c5e69ffebf3c1e4cf3ff04bc810 d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">指南首頁</a> · <a href="board.html">上一章：Chili 開機與 USB</a> · <a href="product-uart.html">下一章：完整安裝與 RGB 操作</a></p>
+
+<h1 id="article_top">libusb 與 M032 LED</h1>
+<p><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/LinuxHost">Linux host 範例</a>使用
+libusb-1.0 控制官方或自製 M032 firmware。NUC980 Chili 是參考平台；其他 Linux SoC 使用相符的 compiler、ABI 與 libusb 重新建置。</p>
+<p>Linux 範例的主程式入口、檔案分工與編譯方式，集中於本章<a href="#cross-build">第 6 節：原始碼與交叉編譯</a>。</p>
+<table>
+<thead>
+<tr>
+<th>程式</th>
+<th>目前提供的入口</th>
+<th>傳輸方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>m032_rgb_usb</code></td>
+<td><code>custom/vendor check</code>、<code>static</code>、<code>effect</code>、<code>off</code></td>
+<td><strong>libusb</strong>，本指南主要流程</td>
+</tr>
+<tr>
+<td><code>m032_usb_probe</code></td>
+<td>獨立 descriptor 診斷入口</td>
+<td>libusb，與主程式共用 session source</td>
+</tr>
+<tr>
+<td><code>m032_rgb_host</code></td>
+<td>既有 <code>.rgbpat</code> 檔案逐幀播放</td>
+<td>hidraw，需另外配置 Kernel 支援及權限</td>
+</tr>
+</tbody></table>
+<p>主程式的完整命令與 log 見<a href="product-uart.html#rgb-command-list">操作章節</a>；逐 byte 格式集中於 <a href="usb-protocol.html">USB 協定參考</a>。</p>
+
+<h2 id="kernel-path">1. HID interface 與 libusb 的關係</h2>
+<p>HID 是 USB interface class；libusb 是 Linux application 存取 USB 的函式庫。
+程式取得 interface 後，使用其 Interrupt endpoints 傳送命令。</p>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: libusb 控制 M032 的資料路徑
+    accDescr: Linux application 編碼 LED 命令，經 libusb、USB device node、Kernel USB Core 與 Host controller 傳到 M032。既有 HID driver 的 interface ownership 在 claim 前協調，結束時釋放及恢復。
+    A["m032_rgb_usb：驗證與編碼命令"] --&gt; B["libusb／USB device node"]
+    B --&gt; C["Kernel USB Core／Host controller"]
+    C --&gt; D["M032 HID interface 0"]
+    D --&gt; E["命令解析／SPI + PDMA／LED"]
+    H["既有 usbhid driver"] -. "受控 detach／reattach" .-&gt; B
+</code></pre>
+<ul>
+<li>Kernel 與 DTS 需啟用正確 USB Host controller，且 <code>/dev/bus/usb/</code> 下有可存取的裝置節點。</li>
+<li>libusb 主流程不需要 <code>/dev/hidrawN</code>，也不以 <code>CONFIG_HIDRAW</code> 作必要條件。</li>
+<li>若核心 driver 已占用 interface，先協調 ownership；同一 interface 不交由兩方同時操作。</li>
+</ul>
+<p>依據：<a href="https://libusb.sourceforge.io/api-1.0/group__libusb__dev.html">libusb device handling</a>。</p>
+
+<h2 id="endpoints">2. 裝置、interface 與 endpoints</h2>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>契約值</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VID／PID</td>
+<td><code>0416:0125</code></td>
+<td>兩種 firmware 共用，不能單獨判定 protocol</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td><code>1</code></td>
+<td>使用中的配置</td>
+</tr>
+<tr>
+<td>Interface／Alternate</td>
+<td><code>0</code>／<code>0</code></td>
+<td>程式取得的 HID interface</td>
+</tr>
+<tr>
+<td>Class</td>
+<td><code>03</code></td>
+<td>HID</td>
+</tr>
+<tr>
+<td>Interrupt OUT</td>
+<td><code>0x02</code></td>
+<td>Host → M032</td>
+</tr>
+<tr>
+<td>Interrupt IN</td>
+<td><code>0x81</code></td>
+<td>M032 → Host</td>
+</tr>
+<tr>
+<td>Endpoint 最大封包</td>
+<td>64 bytes</td>
+<td>與各 report 的完整長度分開判讀</td>
+</tr>
+</tbody></table>
+<p>IN／OUT 以 host 的方向定義。MCU source 的 <code>EP2</code>／<code>EP3</code> 可能是 controller 內部 slot 名稱，
+不能當作 libusb endpoint address。</p>
+
+<h3 id="protocol-pairing">官方與自製 firmware 配對</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th><code>custom</code> 自製範例</th>
+<th><code>vendor</code> 官方範例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU source</td>
+<td><a href="https://github.com/released/M031BSP_RGBLED_SPI_PDMA_USB">M032TD2AE USB RGB</a></td>
+<td><a href="https://forum.nuvoton.com/zh/mcu-nudeveloper-ecosystem/bsp-example-code/12502">EC_M032_SPI_WS2812B_LED_Strip_V1.00</a></td>
+</tr>
+<tr>
+<td>Report descriptor</td>
+<td>27 bytes</td>
+<td>84 bytes</td>
+</tr>
+<tr>
+<td>基本命令</td>
+<td>固定 64 bytes，無 Report ID，A5 header／CRC-8</td>
+<td>固定 8 bytes，含 Report ID</td>
+</tr>
+<tr>
+<td>設定／效果</td>
+<td>SET_CONFIG／SET_EFFECT／STOP</td>
+<td>SET_STRIPE／SET_MODE</td>
+</tr>
+<tr>
+<td>設定保存</td>
+<td>目前基本 USB 控制使用執行期狀態</td>
+<td>設定 handler 會寫入 MCU Data Flash</td>
+</tr>
+</tbody></table>
+<p>官方 Data Flash 依機種選用 <code>0x7F800</code>／<code>0x1F800</code>／<code>0xF800</code>；完整巨集與容量條件見
+<a href="product-uart.html#vendor-data-flash">Global_Variable.h 配置</a>。切換 firmware 後，Linux 程式仍需選擇相符 profile。</p>
+<p>Windows 自製 <a href="https://github.com/released/simple_rgb_led_tool">simple_rgb_led_tool</a> 的 Control 分頁使用自製協定。
+Windows HID API 的 report-ID 包裝 byte 與 libusb wire data 分開；不能將其 65-byte API buffer 原樣當作 64-byte USB report 傳送。</p>
+
+<h2 id="ownership">3. 範例的 USB session</h2>
+<table>
+<thead>
+<tr>
+<th>階段</th>
+<th>原始碼中的動作</th>
+<th>用途與失敗出口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>枚舉</td>
+<td><code>libusb_get_device_list</code>、device descriptor</td>
+<td>只接受一個 <code>0416:0125</code>；零個或多個時結束</td>
+</tr>
+<tr>
+<td>配置核對</td>
+<td>active configuration、interface、endpoint／HID descriptors</td>
+<td>格式不符時停止，不送 LED 命令</td>
+</tr>
+<tr>
+<td>開啟</td>
+<td><code>libusb_open</code></td>
+<td>權限、離線與其他錯誤保留原始 error</td>
+</tr>
+<tr>
+<td>取得介面</td>
+<td>查 driver，必要時 manual detach，再 claim interface 0</td>
+<td>只記錄並恢復本程序 detach 的 driver</td>
+</tr>
+<tr>
+<td>Report 核對</td>
+<td>EP0 Standard Interface GET_DESCRIPTOR</td>
+<td>將完整 27／84 bytes 與指定 profile 比對</td>
+</tr>
+<tr>
+<td>操作</td>
+<td><code>libusb_interrupt_transfer</code></td>
+<td>檢查 return code 與實際 transferred 長度</td>
+</tr>
+<tr>
+<td>結束</td>
+<td>release、reattach、close、free、exit</td>
+<td>成功與錯誤出口都釋放資源；cleanup 失敗回傳非零</td>
+</tr>
+</tbody></table>
+<p>本範例使用受控的 manual detach。libusb 另有 auto-detach API；整合時需依實際流程維持 claim／release 的責任。
+拔線或強制終止可能使 driver 恢復無法完成，需保留實際錯誤，不能將逾時當作命令未執行。</p>
+
+<h3 id="usb-probe">用 check 直接讀取 descriptor</h3>
+<p>在已部署應用程式的 <strong>Chili UART0 shell</strong>，依 MCU firmware 選其中一條：</p>
+<pre><code class="language-sh">m032_rgb_usb custom check
+</code></pre>
+<pre><code class="language-sh">m032_rgb_usb vendor check
+</code></pre>
+<ul>
+<li><code>check</code> 不送 LED mode、設定或 ISP 命令；它會取得 interface 並直接讀 report descriptor。</li>
+<li>預期 <code>Custom RGB descriptor matched</code> 或 <code>Vendor LED descriptor matched</code>，以及 session 成功結束。</li>
+<li>立即輸入 <code>echo $?</code> 取得當次結束碼；成功為 <code>0</code>，中間執行其他命令會覆蓋狀態。</li>
+<li>descriptor 成功後，再依<a href="product-uart.html#rgb-command-list">完整命令表</a>測色彩／效果；USB transfer 成功與 LED 實際結果分別確認。</li>
+</ul>
+
+<h3 id="nuwriter-application">首次映像安裝與後續應用程式更新</h3>
+<table>
+<thead>
+<tr>
+<th>路徑</th>
+<th>輸入</th>
+<th>適用工作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NuWriter USB ISP</td>
+<td>完整五項映像組，內含 rootfs、receiver 與 factory app</td>
+<td>空白 SPI NOR／完整系統安裝</td>
+</tr>
+<tr>
+<td>UART4 updater</td>
+<td><code>m032_rgb_usb</code> ARM ELF</td>
+<td>Linux 已開機後更換單一應用程式</td>
+</tr>
+</tbody></table>
+<p>本產品 rootfs 內建於 <code>uImage</code>，因此首次 NuWriter 安裝也會帶入應用程式。
+Linux 開機後，程式仍是 filesystem 裡的 ELF，由 shell／init 執行；不能把單一 ELF 當作 Kernel 映像寫入。</p>
+<p><a id="application-update"></a></p>
+<p>UART 接收端將版本保存在 JFFS2，通過完整性及 ELF 檢查後切換 active 狀態。
+下一次執行才使用新版本；不自動終止既有程序。完整建置、NuWriter 位址及 UART 操作見<a href="product-uart.html">產品安裝章節</a>。</p>
+
+<h2 id="frame">4. RGB、亮度與封包</h2>
+<ul>
+<li>RGB 每通道 <code>0..255</code>；brightness 亦為 <code>0..255</code>，由 firmware 套用縮放。</li>
+<li>WS2812 使用 GRB 線序，LTST-E563CEGBW 使用 RGB；host 參數仍填 logical R、G、B。</li>
+<li>自製 frame 固定 64 bytes，結尾為 CRC-8；官方基本 report 為含 Report ID 的 8 bytes。</li>
+<li>自製 <code>GET_INFO</code> 為保留 ID，已發布 firmware 沒有 INFO 回覆；識別使用 descriptor <code>check</code>。</li>
+<li>基本設定沒有 application ACK。範例檢查傳輸狀態並保留錯誤，不自動重送。</li>
+</ul>
+<p>欄位位置、CRC、色彩縮放、兩種 effect 編號與官方擴充格式見 <a href="usb-protocol.html">USB 逐 byte 參考</a>。
+自製範例每個 report 後等待 100 ms，是前景處理／UART log 的傳送節奏，不代表 MCU ACK 或最差處理時間保證。</p>
+
+<h2 id="playback">5. 內建效果與逐幀檔案播放</h2>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>現有入口</th>
+<th>資料與執行位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>靜態／呼吸／閃爍／漸層／流動</td>
+<td><code>m032_rgb_usb ... static/effect</code></td>
+<td>Host 傳參數，MCU 持續生成效果</td>
+</tr>
+<tr>
+<td><code>.rgbpat</code> 檔案播放</td>
+<td>獨立 <code>m032_rgb_host</code> hidraw player</td>
+<td>Linux 排程 frame，再送 SET_PIXELS；需另外驗證傳送節奏</td>
+</tr>
+<tr>
+<td>編輯、預覽與 MCU 程式碼輸出</td>
+<td>Windows RGB tool 的 Pattern / Code 分頁</td>
+<td>預覽離線 frame，輸出供 MCU 整合的 C code</td>
+</tr>
+</tbody></table>
+<p>目前 libusb CLI 沒有 <code>play</code> 或逐顆像素子命令。整合 libusb 逐幀播放時，需將 SET_PIXELS 編碼、
+frame duration 與傳送排程接入 session callback，並確認 MCU 接收能力。
+hidraw 檔案格式與既有入口見<a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/docs/HIDRAW_PLAYER.md">原始碼說明</a>。</p>
+<ul>
+<li>Host 排程使用 monotonic clock 可避免系統校時干擾 duration；Linux／USB 仍存在 jitter。</li>
+<li>官方 SET_STRIPE／SET_MODE 會保存 Flash，不能作高頻 frame 串流。</li>
+<li>官方 AP Sync 是另一個 302-byte Feature report，目前基本 CLI 沒有對應入口。</li>
+<li>Host 離線後無法保證送出 STOP，LED 可能保留最後狀態；失聯熄燈需另有 MCU timeout 機制。</li>
+</ul>
+
+<h2 id="cross-build">6. 原始碼與交叉編譯</h2>
+<p>Linux 範例位於 <a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/LinuxHost/src"><code>LinuxHost/src</code></a>。
+建議閱讀順序為 <code>usb_control.c</code> → <code>usb_probe.c</code> → <code>rgb_protocol.c</code>。</p>
+<table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/LinuxHost/src/usb_control.c"><code>usb_control.c</code></a></td>
+<td><strong>主程式入口</strong>；解析 custom／vendor 命令並送出 USB 封包</td>
+</tr>
+<tr>
+<td><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/LinuxHost/src/usb_probe.c"><code>usb_probe.c</code></a></td>
+<td>尋找裝置、確認 descriptor、取得與釋放 USB interface</td>
+</tr>
+<tr>
+<td><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/LinuxHost/src/rgb_protocol.c"><code>rgb_protocol.c</code></a></td>
+<td>自製協定的封包組合與 CRC-8</td>
+</tr>
+</tbody></table>
+<p><code>usb_control.c</code> 的 <code>main()</code> 呼叫 <code>rgb_usb_control_run()</code>，再依命令使用共用的 USB session。
+<code>LinuxHost/src/main.c</code> 則是既有 hidraw player 的入口。</p>
+<p>USB 封包每個 byte 的定義，搭配<a href="usb-protocol.html">第 7 章：USB 逐 byte 格式與 RGB 亮度</a>閱讀。</p>
+<p><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/LinuxHost/Makefile"><code>LinuxHost/Makefile</code></a> 的 <code>usb</code> 目標會建置 <code>m032_rgb_usb</code>。
+Makefile 的預設目標為 <code>m032_rgb_host</code>（hidraw player）；以下明確指定 <code>usb</code> 目標。
+具備 compiler、pkg-config 與 libusb development files 的 Linux host，可在專案根目錄執行：</p>
+<pre><code class="language-sh">make -C LinuxHost usb
+</code></pre>
+<p>NUC980 使用其 Buildroot ARM compiler／sysroot；其他 SoC 換成各自的 compiler、ABI 與 library。
+先用 <code>file</code>、對應 toolchain 的 <code>readelf -h</code>／<code>readelf -d</code> 核對 ELF、interpreter 與 shared-library 需求。</p>
+<p>Chili 每次產品建置仍使用<a href="product-uart.html">完整產品流程</a>，輸出 NuWriter 檔案組及 UART 更新用 ELF。
+sysroot 是編譯／連結輸入，Target rootfs 才是執行時的 library 與檔案；不能混用 Ubuntu x86_64 library。</p>
+
+<h2 id="permissions">7. 權限與錯誤出口</h2>
+<table>
+<thead>
+<tr>
+<th>結果</th>
+<th>常見原因</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LIBUSB_ERROR_ACCESS</code></td>
+<td>USB node 權限不足</td>
+<td>查 owner／mode，依實際 mdev／udev 設定</td>
+</tr>
+<tr>
+<td><code>LIBUSB_ERROR_BUSY</code></td>
+<td>interface 被占用</td>
+<td>查 driver binding／其他程序</td>
+</tr>
+<tr>
+<td><code>LIBUSB_ERROR_NO_DEVICE</code></td>
+<td>裝置離線</td>
+<td>停止本次傳輸，重新枚舉及核對 identity</td>
+</tr>
+<tr>
+<td><code>LIBUSB_ERROR_TIMEOUT</code></td>
+<td>時限內未完成</td>
+<td>保存 transferred／命令內容，先確認可能的部分執行</td>
+</tr>
+<tr>
+<td><code>LIBUSB_ERROR_PIPE</code></td>
+<td>Stall 或請求不符</td>
+<td>核對 interface、endpoint、長度與 firmware 支援</td>
+</tr>
+</tbody></table>
+<p>Chili 預設使用 mdev，不能直接將 udev 規則當成 mdev 配置。產品權限限定於目標裝置，
+不對全部 USB nodes 開放寫入。API 語意見 <a href="https://libusb.sourceforge.io/api-1.0/group__libusb__syncio.html">libusb synchronous I/O</a>。</p>
+<p><a href="product-uart.html">下一章：產品安裝、UART 更新與完整 RGB 命令 →</a></p>
+<!-- STATIC_READER_END -->
   </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
-  <noscript><p class="noscript">此頁以 JavaScript 顯示 Markdown；也可直接閱讀 <a href="libusb.md">章節原稿</a>。</p></noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="libusb.md">Markdown 原稿</a></p></noscript>
   <script>window.webGuideNavigation = {"index":{"title":"NUC980 安裝過程紀錄（Chili board）"},"environment":{"title":"1. Ubuntu VM 開發環境"},"configuration":{"title":"2. Buildroot 與 Chili 設定"},"build":{"title":"3. Kernel configure 與 BSP 編譯"},"board":{"title":"4. Chili 開機與 USB Host"},"libusb":{"title":"5. libusb 與 M032 LED"},"product-uart":{"title":"6. 產品映像、UART 更新與 RGB 控制"},"usb-protocol":{"title":"7. USB 逐 byte 格式與 RGB 亮度"}};</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

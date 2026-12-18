@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="build.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="build.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,216 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 77d218c31b42af0d87b23c26ef3fc66a495a43be9155da6950dc490bd7483068 dd89338eda18f7b6538cd7d947af784fa6f92dc3abfe6caf1130c0fde2a74635 36bb441103d6dbc370094a2330a4a3002f2c0f5737ee170fca08d931501f06b6 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="建置與中斷設定">建置與中斷設定</h1>
+<!-- CHAPTER_SCOPE -->
+<p>建置與中斷設定 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="add-root-path-in-path-edit">Add root path in Path Edit</h2>
+<span style="color:#FF0000">
+After generate driver code , compile project under CS+ , if meet compile error (not open iodefine.h) , save and close CS+ project and re-open<br><br>
+</span>
+
+<p><a href="img/slide_extend_RH850150.png"><img src="img/slide_extend_RH850150.png" alt="Add root path in Path Edit — slide extend RH850150" width="470" height="150" loading="eager" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850151.png"><img src="img/slide_extend_RH850151.png" alt="Add root path in Path Edit — slide extend RH850151" width="1381" height="332" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Check CC-RH (Build Tool) &gt; Common Options &gt; Additional include paths , make sure already include the new add driver path (ex : TAUJ0_0 )<br><br>
+</span>
+
+<p><a href="img/slide_extend_RH850153.png"><img src="img/slide_extend_RH850153.png" alt="Add root path in Path Edit — slide extend RH850153" width="1374" height="354" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+add root path under project to fix compile error issue<br><br>
+</span>
+
+<pre><code>.\
+.
+</code></pre>
+<p><a href="img/slide_extend_RH850152.png"><img src="img/slide_extend_RH850152.png" alt="Add root path in Path Edit — slide extend RH850152" width="492" height="237" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="add-main-loop">Add main loop</h2>
+<span style="color:#FF0000">
+Need to manual add main loop , ex : <br><br>
+</span>
+
+<pre><code>while(1)
+{
+}
+</code></pre>
+<p><a href="img/slide_extend_RH850154.png"><img src="img/slide_extend_RH850154.png" alt="Add main loop — slide extend RH850154" width="744" height="478" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<span style="color:#FF0000">
+If not add while loop under main code , program will <b>stop</b> at exit in csstart.asm<br><br>
+</span>&#32;
+
+<p><a href="img/slide_extend_RH850155.png"><img src="img/slide_extend_RH850155.png" alt="Add main loop — slide extend RH850155" width="1247" height="533" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="to-fix-interrupt-not-work-issue">中斷設定與觸發條件</h2>
+<span style="color:#FF0000">
+Remove [ ; ] , to enable table reference method<br><br>
+</span>
+
+<pre><code>USE_TABLE_REFERENCE_METHOD .set 1
+</code></pre>
+<p><a href="img/slide_extend_RH850156.png"><img src="img/slide_extend_RH850156.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850156" width="558" height="287" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850157.png"><img src="img/slide_extend_RH850157.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850157" width="542" height="289" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RH850160.png"><img src="img/slide_extend_RH850160.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850160" width="774" height="284" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Add [ .const ]<br><br>&#32;&#32;&#32;
+</span>
+
+<pre><code>mov #__sEIINTTBL.const , r6&#32;
+</code></pre>
+<p><a href="img/slide_extend_RH850161.png"><img src="img/slide_extend_RH850161.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850161" width="772" height="278" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<span style="color:#FF0000">
+Add [ ; ] , to disable default interrupt<br><br>&#32;
+</span>
+
+<pre><code>;.section "EIINTTBL", const
+;.align 512
+;.dw #_Dummy_EI ; INT0
+;.dw #_Dummy_EI ; INT1
+;.dw #_Dummy_EI ; INT2
+;.rept 512 - 3
+;.dw #_Dummy_EI ; INTn
+;.endm
+</code></pre>
+<p><a href="img/slide_extend_RH850158.png"><img src="img/slide_extend_RH850158.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850158" width="391" height="268" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850159.png"><img src="img/slide_extend_RH850159.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850159" width="426" height="268" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<span style="color:#FF0000">
+Open [<b>Section</b>] modify under [<b>Link Options</b>] in [<b>CC-RH Property</b>]<br><br>
+</span>
+
+<p><a href="img/slide_extend_RH850162.png"><img src="img/slide_extend_RH850162.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850162" width="1556" height="507" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<span style="color:#FF0000">
+REMOVE [<b>EIINTTBL</b>] in Section Settings<br>
+
+<ol>
+<li><p>Select [on Section : EIINTTBL]<br></p>
+</li>
+<li><p>Select [Remove]<br></p>
+</li>
+</ol>
+</span>
+
+<p><a href="img/slide_extend_RH850164.png"><img src="img/slide_extend_RH850164.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850164" width="531" height="447" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+ADD [address 0x200] in Section Settings<br>
+
+<ol>
+<li><p>Select on [blank in Address]<br></p>
+</li>
+<li><p>Select [Add]<br></p>
+</li>
+<li><p>Key in [200]<br><br></p>
+</li>
+</ol>
+</span>
+
+<p><a href="img/slide_extend_RH850163.png"><img src="img/slide_extend_RH850163.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850163" width="524" height="439" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+ADD [<b>EIINTTBL.const</b>] in Section Settings<br>
+
+<ol>
+<li><p>Select on [blank in Section] (addr : 0x200)<br> </p>
+</li>
+<li><p>Select [Add]<br></p>
+</li>
+<li><p>Key in [EIINTTBL.const]<br><br></p>
+</li>
+</ol>
+</span>
+
+<p><a href="img/slide_extend_RH850165.png"><img src="img/slide_extend_RH850165.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850165" width="518" height="442" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Final section table result<br><br>
+</span>
+
+<p><a href="img/slide_extend_RH850166.png"><img src="img/slide_extend_RH850166.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850166" width="524" height="436" loading="lazy" decoding="async"></a></p>
+<p>section : 0x200 in map file , must be reserved (SECTION:RESET)</p>
+<p><a href="img/slide_extend_RH850166_4.png"><img src="img/slide_extend_RH850166_4.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850166 4" width="776" height="173" loading="lazy" decoding="async"></a></p>
+<p><a href="https://community.renesas.com/cfs-file/__key/communityserver-discussions-components-files/259/8867.Interrupt--setting.pdf">reference link</a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<ul>
+<li><strong>Another method</strong></li>
+</ul>
+<span style="color:#FF0000">
+Add [ ; ] , to disable default interrupt<br><br>&#32;
+</span>
+
+<pre><code>.section "EIINTTBL", const
+.align 512
+;.dw #_Dummy_EI ; INT0
+;.dw #_Dummy_EI ; INT1
+;.dw #_Dummy_EI ; INT2
+;.rept 512 - 3
+;.dw #_Dummy_EI ; INTn
+;.endm
+</code></pre>
+<p><a href="img/slide_extend_RH850166_0.png"><img src="img/slide_extend_RH850166_0.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850166 0" width="420" height="318" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Open [<b>Section</b>] modify under [<b>Link Options</b>] in [<b>CC-RH Property</b>]<br><br>
+</span>
+
+<p><a href="img/slide_extend_RH850166_2.png"><img src="img/slide_extend_RH850166_2.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850166 2" width="1530" height="560" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+ADD [<b>EIINTTBL.const</b>] in Section Settings<br>
+
+<ol>
+<li><p>Select on [blank in Section]<br></p>
+</li>
+<li><p>Select [Add]<br></p>
+</li>
+<li><p>Key in [EIINTTBL.const]<br><br></p>
+</li>
+</ol>
+</span>
+
+<p><a href="img/slide_extend_RH850166_3.png"><img src="img/slide_extend_RH850166_3.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850166 3" width="414" height="346" loading="lazy" decoding="async"></a></p>
+<p>section : 0x200 in map file , must be reserved (SECTION:RESET)</p>
+<p><a href="img/slide_extend_RH850166_1.png"><img src="img/slide_extend_RH850166_1.png" alt="To fix INTERRUPT NOT WORK ISSUE — slide extend RH850166 1" width="824" height="192" loading="lazy" decoding="async"></a></p>
+<p><a href="https://blog.csdn.net/laifengyuan1/article/details/125165618">reference link</a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<p><a href="index.html">主題索引</a> · <a href="flash-can.html">上一主題</a> · <a href="debug.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="build.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RH850150.png":[470,150],"img/slide_extend_RH850151.png":[1381,332],"img/slide_extend_RH850153.png":[1374,354],"img/slide_extend_RH850152.png":[492,237],"img/slide_extend_RH850154.png":[744,478],"img/slide_extend_RH850155.png":[1247,533],"img/slide_extend_RH850156.png":[558,287],"img/slide_extend_RH850157.png":[542,289],"img/slide_extend_RH850160.png":[774,284],"img/slide_extend_RH850161.png":[772,278],"img/slide_extend_RH850158.png":[391,268],"img/slide_extend_RH850159.png":[426,268],"img/slide_extend_RH850162.png":[1556,507],"img/slide_extend_RH850164.png":[531,447],"img/slide_extend_RH850163.png":[524,439],"img/slide_extend_RH850165.png":[518,442],"img/slide_extend_RH850166.png":[524,436],"img/slide_extend_RH850166_4.png":[776,173],"img/slide_extend_RH850166_0.png":[420,318],"img/slide_extend_RH850166_2.png":[1530,560],"img/slide_extend_RH850166_3.png":[414,346],"img/slide_extend_RH850166_1.png":[824,192]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

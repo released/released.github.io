@@ -11,7 +11,7 @@
   <style>:root { --accent: #176b87; --accent-dark: #0d4f69; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -21,20 +21,176 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 736cacd4173f640f38969cee37f307ce681ab27b29fbd3fa5cf22dc8c00ed7a9 0872c3f79d7f0f28d2e87423ee64aef384f9429e614b1069d5bf5810980c4dcf 8ea91ae774e05976240f6ead75e08d0a64f34a2af0a110ec4ae141ef22d38ad0 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="../">回到知識庫總索引</a> · <a href="smbus/">SMBus</a> · <a href="pmbus/">PMBus</a></p>
+
+<h1 id="article_top">I²C → SMBus → PMBus 知識庫</h1>
+<blockquote>
+<p>整理 I²C electrical／frame／controller-target、SMBus transaction 與 PMBus command language 的分層關係。最後更新：2026-07-12。</p>
+</blockquote>
+<h2 id="協定層次">協定層次</h2>
+<table>
+<thead>
+<tr>
+<th>層次</th>
+<th>內容</th>
+<th>連結</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I²C</td>
+<td>SDA/SCL、START/STOP、address、ACK、repeated START 如何工作？</td>
+<td>本頁</td>
+</tr>
+<tr>
+<td>SMBus</td>
+<td>如何增加標準 transaction、PEC、timeout、ALERT 與 recovery？</td>
+<td><a href="smbus/">SMBus 詳細指南</a></td>
+</tr>
+<tr>
+<td>PMBus</td>
+<td>如何在 SMBus 上建立 power command、telemetry、status 與 profiles？</td>
+<td><a href="pmbus/">PMBus 詳細指南</a></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    PHY["I²C Physical + Frame"] --&gt; I2C["I²C Transactions"]
+    I2C --&gt; SMB["SMBus Protocols + PEC + Timeout"]
+    SMB --&gt; PMB["PMBus Commands + Data Formats"]
+    PMB --&gt; PRODUCT["Power Product / Profile Policy"]
+</code></pre>
+<h2 id="1-協定分層全貌">1. 協定分層全貌</h2>
+<p>下圖來自 <code>M031BSP_I2C_Slave_PMBus</code>，清楚呈現 I²C physical layer、SMBus/I²C transport、PMBus standard/extension commands 與產品 application 之間的責任邊界。</p>
+<p><a href="assets/pmbus.png"><img src="assets/pmbus.png" alt="I2C、SMBus、PMBus 分層與應用關係" width="1536" height="1024" srcset="/assets/previews/2fa6e765fa368bca9276af29.webp 1280w, assets/pmbus.png 1536w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="eager" decoding="async"></a></p>
+<p>重點不是「三個名稱可以互換」，而是逐層增加契約：</p>
+<ul>
+<li>I²C 定義兩線 bus、addressed byte transfer 與 arbitration／clock behavior。</li>
+<li>SMBus 以 I²C 為基礎，定義更明確的 electrical/timing 與 transaction protocols，並加入 PEC、timeout、SMBALERT# 等機制。</li>
+<li>PMBus 再使用 SMBus transport 定義 power-system command language、data formats、status 與 application profiles。</li>
+</ul>
+<h2 id="2-i²c-electrical-基礎">2. I²C electrical 基礎</h2>
+<p><code>SDA</code> 與 <code>SCL</code> 為 bidirectional open-drain／open-collector lines，必須有合適 pull-up。裝置輸出 <code>0</code> 時拉低；輸出 <code>1</code> 時釋放，由 pull-up 拉高，因此能形成 wired-AND、arbitration 與 clock synchronization。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>實作重點</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pull-up</td>
+<td>依 bus voltage、sink current、capacitance 與 rise-time 選擇；不能只沿用任意常見阻值</td>
+</tr>
+<tr>
+<td>Bus idle</td>
+<td><code>SDA=1</code> 且 <code>SCL=1</code></td>
+</tr>
+<tr>
+<td>START</td>
+<td><code>SCL=1</code> 時 <code>SDA: 1→0</code></td>
+</tr>
+<tr>
+<td>STOP</td>
+<td><code>SCL=1</code> 時 <code>SDA: 0→1</code></td>
+</tr>
+<tr>
+<td>Data valid</td>
+<td>一般 data bit 在 <code>SCL=1</code> 期間保持穩定</td>
+</tr>
+<tr>
+<td>Clock stretching</td>
+<td>Target 可依規範／controller 支援能力延長 SCL low</td>
+</tr>
+</tbody></table>
+<p>常見 mode：Standard-mode 100 kbit/s、Fast-mode 400 kbit/s、Fast-mode Plus 1 Mbit/s、High-speed mode 3.4 Mbit/s。不要只設定 register divider；必須連同 rise/fall time、filter、pull-up 與 target capability 驗證。</p>
+<h2 id="3-address-與-byte-transfer">3. Address 與 byte transfer</h2>
+<p>每個 byte 為 8 data bits 加第 9 個 ACK/NACK clock。最常見為 7-bit address；wire 上第一個 byte 是：</p>
+<pre><code class="language-text">address_byte = (address_7bit &lt;&lt; 1) | direction
+direction: 0 = write, 1 = read
+</code></pre>
+<p>例如 7-bit address <code>0x5A</code>：write byte 為 <code>0xB4</code>，read byte 為 <code>0xB5</code>。Driver API 若要求 7-bit address，就不能再傳已 shift 的 <code>0xB4</code>；這是最常見的 address 錯誤之一。</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Controller
+    participant T as Target 0x5A
+    C-&gt;&gt;T: START + 0xB4 (write)
+    T--&gt;&gt;C: ACK
+    C-&gt;&gt;T: Register / Command
+    T--&gt;&gt;C: ACK
+    C-&gt;&gt;T: Repeated START + 0xB5 (read)
+    T--&gt;&gt;C: ACK
+    T--&gt;&gt;C: Data byte(s)
+    C-&gt;&gt;T: NACK on final byte
+    C-&gt;&gt;T: STOP
+</code></pre>
+<h2 id="4-repeated-start、arbitration-與-state-machine">4. Repeated START、arbitration 與 state machine</h2>
+<ul>
+<li>Repeated START 在不釋放 bus 的情況下切換 direction，常用於 register read 與 SMBus combined-format transaction。</li>
+<li>多 controller 同時傳送時，輸出 recessive/high 卻讀到 low 的 controller 失去 arbitration；不要把 arbitration lost 當作一般 NACK。</li>
+<li>Target firmware 應以 peripheral status／event 驅動 state machine，明確處理 address match、RX、TX、STOP、repeated START、NACK 與 bus error。</li>
+<li>ISR 應快速準備下一 byte；大量 log 與 product work 放到 background queue。</li>
+</ul>
+<h2 id="5-acknack-的語意">5. ACK/NACK 的語意</h2>
+<p>NACK 不是單一錯誤原因：</p>
+<ul>
+<li>Address NACK：無 target、address 錯、target 未 ready、voltage／wiring 問題。</li>
+<li>Data NACK：target 拒絕內容、buffer 滿、command／state 不合法。</li>
+<li>Read final-byte NACK：controller 用來表示「不再讀」，通常是正常 transaction ending。</li>
+</ul>
+<p>除錯時要同時記錄「發生在哪一個 byte」與 peripheral status，而不是只顯示 <code>I2C fail</code>。</p>
+<h2 id="6-firmware-架構">6. Firmware 架構</h2>
+<pre><code class="language-mermaid">flowchart TD
+    HW["I²C IRQ / Peripheral Status"] --&gt; PORT["Port Adapter"]
+    PORT --&gt; RX["RX Transaction Context"]
+    RX --&gt; DISPATCH["Command / Register Dispatch"]
+    DISPATCH --&gt; TX["Prepare TX Payload"]
+    TX --&gt; PORT
+    PORT --&gt; EVENT["Queue Debug / Error Event"]
+    EVENT --&gt; BG["Background Log + Recovery"]
+</code></pre>
+<ul>
+<li>每個 I²C instance 應有獨立 transaction context。</li>
+<li>Buffer 採固定上限並驗證 length，避免 malformed block 造成 overflow。</li>
+<li>timeout／bus clear 與 normal TX cleanup 必須分開判斷。</li>
+<li>在 analyzer 上確認 first TX data byte，不要把 read address byte 誤放進 response buffer。</li>
+</ul>
+<h2 id="7-i²c-與-smbus／pmbus-的關聯">7. I²C 與 SMBus／PMBus 的關聯</h2>
+<ul>
+<li><a href="smbus/">SMBus 詳細指南</a>：transaction protocols、PEC、timeout/recovery、SMBALERT#/ARA。</li>
+<li><a href="pmbus/">PMBus 詳細指南</a>：power command、telemetry、status、profiles 與 validation。</li>
+</ul>
+<h3 id="對應工具">對應工具</h3>
+<ul>
+<li><a href="https://github.com/released/simple_pmbus_smbus_tool">simple_pmbus_smbus_tool</a>：包含 generic I²C master/slave tab、SMBus 與 PMBus validation。</li>
+<li><a href="https://github.com/released/simple_pmbus_gui_tool">simple_pmbus_gui_tool</a>：較聚焦的 PMBus GUI 與 HID bridge reference。</li>
+</ul>
+<h2 id="8-i²c-除錯順序">8. I²C 除錯順序</h2>
+<ol>
+<li>量測 SDA/SCL idle voltage、pull-up、GND 與 voltage domain。</li>
+<li>確認使用 7-bit 或 8-bit address 表示法。</li>
+<li>找出 NACK 發生在 address、command 還是 data。</li>
+<li>核對 repeated START／STOP 是否符合 target 預期。</li>
+<li>觀察 SCL stretching、rise time 與 bus stuck-low。</li>
+<li>比對 MCU status、raw analyzer trace 與 application log。</li>
+</ol>
+<h2 id="9-主要規範">9. 主要規範</h2>
+<ul>
+<li><a href="https://www.nxp.com/docs/en/user-guide/UM10204.pdf">NXP UM10204：I²C-bus specification and user manual</a></li>
+<li><a href="https://www.smbus.org/specs/">SMBus current specifications</a></li>
+<li><a href="https://pmbus.org/current-specifications/">PMBus current specifications</a></li>
+</ul>
+<p><a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-previews" type="application/json">{"assets/pmbus.png":["/assets/previews/2fa6e765fa368bca9276af29.webp",1280]}</script>
   <script id="guide-image-sizes" type="application/json">{"assets/pmbus.png":[1536,1024]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="../assets/app.js"></script>
+  <script src="../assets/app.js" defer></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
   <style>:root { --accent: #176b87; --accent-dark: #0d4f69; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -21,19 +21,821 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">載入操作指南…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 5a67a8572c1eadf0f966cbb6f1d4a3a5a6d8622226b1f8272104fe984a9f9b55 a2fe398d14e5cab1a73568ade57452185efef4a8b3d79a72319f8297b645b96c bf9d4c258002478096481d1b7475aaeca7969982496e13005134b41835e75398 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到知識庫總索引</a></p>
+
+<h1 id="article_top">M480 Secure Boot ISP 更新流程</h1>
+<blockquote>
+<p>使用 Secure Boot 驗證 firmware 的合法性與完整性，透過 Secure ISP 完成授權更新。先用 ICP 配置開機選項與金鑰，再以 HSUSB SecureBootTool 部署韌體；APROM 保留 SW2／UART <code>1</code> 入口，供後續更新使用。</p>
+</blockquote>
+<p>Secure Boot 的信任根、Hash／驗章、金鑰角色與更新回復，見<a href="../slide_secure_boot_fundamentals/">原理與金鑰指南</a>。本頁提供 M480 工具與範例的實際操作。</p>
+
+<h2 id="scope">適用範圍與閱讀順序</h2>
+<p>參考環境為 <strong>M487JIDAE、NuMaker-PFM-M487 V3.0、ICP Programming Tool 3.23</strong> 與 <strong><code>[0213 0921] SecureBootTool.exe</code></strong>。其他 M480 型號、工具版本及客製板須核對其 ROM API、記憶體與 USB 條件。</p>
+<table>
+<thead>
+<tr>
+<th>專案情況</th>
+<th>閱讀位置</th>
+<th>狀態</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>使用專用 LDROM 作為 Secure ISP 入口</td>
+<td><a href="#ldrom-example">LDROM 範例</a> → <a href="#icp-setup">ICP 配置</a> → <a href="#first-programming">首次部署</a> → <a href="#repeat-update">重複更新</a></td>
+<td>SW2 更新循環有實機測試回報</td>
+</tr>
+<tr>
+<td>使用 APROM／SRAM 入口，不部署專用 LDROM</td>
+<td><a href="#sram-example">SRAM 範例</a> → <a href="#icp-setup">ICP 配置</a> → <a href="#sram-operation">SRAM 部署與更新</a></td>
+<td>SRAM 範例有實機測試回報</td>
+</tr>
+<tr>
+<td>USB 連線或更新後啟動失敗</td>
+<td><a href="#troubleshooting">分階段排查</a></td>
+<td>依目前可觀察狀態確認</td>
+</tr>
+</tbody></table>
+<p><strong>範例金鑰：</strong> 截圖中顯示的 Secure Boot key 與 KPROM key 為公開教學範例，用來對照兩套工具的輸入。實際產品使用專案自己的金鑰與匯出紀錄；圖片中的個人路徑已遮蔽。</p>
+
+<h2 id="examples">兩份範例的功能與檔案</h2>
+<p>兩份範例都使用晶片內建的 Mask ROM Secure Boot／Secure ISP、相同的 <code>[0213 0921] SecureBootTool.exe</code> 與 CON1 HSUSB。SW2 或 KEY1 是進入更新模式的要求；UART0 本身不傳送韌體。</p>
+<table>
+<thead>
+<tr>
+<th>範例與操作連結</th>
+<th>更新執行位置</th>
+<th>使用映像</th>
+<th>部署與更新方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#ldrom-example">M480BSP_ISP_HID_20_SecureBoot</a></td>
+<td>專用 LDROM 入口轉接 Mask ROM API</td>
+<td><code>secure_boot_loader.bin</code>、<code>template.bin</code>；路徑見<a href="#build-examples">建置對照</a></td>
+<td>首次部署 LDROM＋APROM；後續只勾 APROM</td>
+</tr>
+<tr>
+<td><a href="#sram-example">M480BSP_ISP_HID_20_SecureBoot_SRAM</a></td>
+<td>SRAM 向量、wrapper、USB ISR 與 stack 轉接 Mask ROM API</td>
+<td><code>secure_boot_sram.bin</code>；路徑見<a href="#build-examples">建置對照</a></td>
+<td>更新模組隨 APROM 部署；工具只勾 APROM，不需部署專用 LDROM</td>
+</tr>
+</tbody></table>
+<p>原始碼：<a href="https://github.com/released/M480BSP_ISP_HID_20_SecureBoot">專用 LDROM 範例 GitHub repository</a>、<a href="https://github.com/released/M480BSP_ISP_HID_20_SecureBoot_SRAM">APROM／SRAM 範例 GitHub repository</a>。兩份範例以 Keil 直接建置；下方提供其功能與完整操作流程。</p>
+
+<h3 id="ldrom-example">專用 LDROM 範例</h3>
+<p><code>M480BSP_ISP_HID_20_SecureBoot</code> 的 APROM 處理正常功能及更新要求。SW2／KEY1 觸發後，主迴圈檢查 IAP 與 LDROM 向量，再以 VECMAP＋CPU-only reset 切至 LDROM；LDROM 初始化 HSUSB 並呼叫 <code>HSUSBD_ISP()</code>。</p>
+<p>使用 Keil 開啟 <code>SampleCode/AP/Keil/Template.uvprojx</code> 與 <code>SampleCode/LDROM/Keil/SecureBootLoader.uvprojx</code> 建置兩份 BIN，完整路徑見<a href="#build-examples">建置對照</a>。首次操作見 <a href="#first-programming">第 5 節</a>，日常更新見 <a href="#repeat-update">第 6 節</a>。</p>
+
+<h3 id="sram-example">APROM／SRAM 範例</h3>
+<p><code>M480BSP_ISP_HID_20_SecureBoot_SRAM</code> 在 APROM 保留更新模組的載入映像。</p>
+<ul>
+<li><p>啟動時：C runtime 初始化 SRAM 內的向量、ROM API wrapper、USB ISR、資料與專用 stack。</p>
+</li>
+<li><p>觸發時：SW2／KEY1 提出要求，切至 SRAM 後呼叫 <code>HSUSBD_ISP()</code>。</p>
+</li>
+<li><p>更新期間：不依賴 LDROM，也不返回已被改寫的 APROM。</p>
+</li>
+<li><p>建置：開啟 <code>SampleCode/AP/Keil/SecureBootSRAM.uvprojx</code>，target 為 <code>SecureBootSRAM</code>；產生 <code>secure_boot_sram.bin</code>，完整路徑見<a href="#build-examples">建置對照</a>。</p>
+</li>
+<li><p>開機配置：此例不產生 LDROM BIN，正常開機目的地須為 APROM（<code>CONFIG0[7]=1</code>）。</p>
+</li>
+<li><p>操作：完整部署、觸發與更新步驟見<a href="#sram-operation">第 7 節</a>。</p>
+</li>
+</ul>
+
+<h3 id="build-examples">建置環境與輸出</h3>
+<p>兩份範例均使用 <strong>Keil uVision 5、Arm Compiler 6.22</strong>，沿用專案內 BSP 與 <code>BootIspLib_Keil.lib</code>。以 Keil 直接建置：</p>
+<ol>
+<li>開啟下表的 <code>.uvprojx</code>，選擇對應 target，確認使用 Arm Compiler 6.22。</li>
+<li>按 <strong>F7（Build）</strong>；需要完整重建時，使用 <strong>Rebuild all target files</strong>。</li>
+<li>確認 Build Output 為 <strong>0 Error(s), 0 Warning(s)</strong>。專案的 After Build 會透過 <code>fromelf</code> 產生 BIN，位置如下。</li>
+<li>在 SecureBootTool 的 Load File 選擇該 BIN。F7 僅建置，不會執行 ICP 配置或下載韌體。</li>
+</ol>
+<p>專案檔與 BIN 路徑皆相對該列的 Keil 目錄；目錄則相對各範例根目錄。</p>
+<table>
+<thead>
+<tr>
+<th>範例／用途</th>
+<th>專案與產物</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>專用 LDROM 版<br>APROM</td>
+<td>目錄：<code>SampleCode/AP/Keil/</code><br>專案：<code>Template.uvprojx</code><br>Target：<code>Template</code><br>BIN：<code>obj/template.bin</code></td>
+</tr>
+<tr>
+<td>專用 LDROM 版<br>LDROM</td>
+<td>目錄：<code>SampleCode/LDROM/Keil/</code><br>專案：<code>SecureBootLoader.uvprojx</code><br>Target：<code>SecureBootLoader</code><br>BIN：<code>obj/secure_boot_loader.bin</code></td>
+</tr>
+<tr>
+<td>SRAM 版<br>APROM</td>
+<td>目錄：<code>SampleCode/AP/Keil/</code><br>專案：<code>SecureBootSRAM.uvprojx</code><br>Target：<code>SecureBootSRAM</code><br>BIN：<code>obj/secure_boot_sram.bin</code></td>
+</tr>
+</tbody></table>
+<p>保留各專案使用的 <code>.sct</code> 與啟動程式。建置錯誤時先處理工具鏈、BSP／library 位置與 linker 訊息，待成功後再進行更新。</p>
+<p>驗證版本切換時，在應用程式 UART 訊息加入可辨識的版號，再重新建置。</p>
+<ul>
+<li>每份新版都保留其更新入口與 linker 配置。</li>
+<li>專用 LDROM 版保留 <code>secure_update.c/.h</code>。</li>
+<li>SRAM 版還須包含 <code>secure_isp_ram.c/.h</code>、<code>secure_isp_transfer.s</code>，以及 SRAM 的 ROM wrapper／向量／stack 配置。</li>
+</ul>
+
+<h2 id="roles">1. 工具、記憶體與金鑰分工</h2>
+
+<h3 id="secure-boot-vs-isp">Secure Boot 與 Secure ISP</h3>
+<p><strong>Secure Boot</strong> 用來確認 MCU 即將執行的 firmware 符合已配置的驗證資訊，且內容未遭竄改。驗證範圍可以包含 LDROM、APROM 或其他支援的程式區域，依 IB／保護配置決定。</p>
+<p><strong>Secure ISP</strong> 用來限制 firmware 更新的授權，並執行擦除、寫入與相關驗證資料更新。授權效果取決於認證及寫入保護是否有正確配置；本範例使用 KPROM 認證，並由相同 SBK 產生映像的驗證資訊。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>Secure Boot</th>
+<th>Secure ISP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主要目的</td>
+<td>驗證 firmware 合法性與完整性</td>
+<td>安全更新 firmware</td>
+</tr>
+<tr>
+<td>執行時機</td>
+<td>MCU Power On／Reset</td>
+<td>需要更新 firmware 時</td>
+</tr>
+<tr>
+<td>主要操作</td>
+<td>Firmware Authentication</td>
+<td>Firmware Erase／Program</td>
+</tr>
+<tr>
+<td>驗證對象</td>
+<td>Firmware Image</td>
+<td>更新端授權、更新資料，依更新架構實作</td>
+</tr>
+<tr>
+<td>使用者</td>
+<td>MCU 自動執行</td>
+<td>PC Tool、維修工具或更新系統</td>
+</tr>
+<tr>
+<td>是否需要 PC</td>
+<td>不需要</td>
+<td>不一定，取決於更新架構；本範例使用 PC 工具</td>
+</tr>
+<tr>
+<td>是否修改 Flash</td>
+<td>驗證流程通常不修改</td>
+<td>更新時會修改</td>
+</tr>
+<tr>
+<td>是否每次開機執行</td>
+<td>啟用對應驗證機制後通常會</td>
+<td>不需要</td>
+</tr>
+</tbody></table>
+
+<h3 id="secure-boot-work">開機時：Secure Boot 驗證什麼</h3>
+<ol>
+<li>首次以 ICP 配置 Boot Loader、Secure Boot 驗證設定、SBK 及保護選項，決定此裝置的開機與保護條件。</li>
+<li>MCU 上電或完整重置後，由 <strong>Mask ROM</strong> 的安全開機流程，依 Information Block（IB）內的驗證資訊與實際保護配置，檢查指定區域的 firmware。</li>
+<li>受保護映像通過驗證後，才依開機配置執行程式；本頁兩份範例的正常目的地皆為 APROM。驗證失敗時，後續處理由該型號 ROM 與安全配置決定。</li>
+</ol>
+<p>這個階段的目的，是檢查即將執行的 firmware；不需要每次連 PC、輸入 KPROM key 或重新燒錄。驗證哪些區域取決於 IB／配置，不能僅由「IB 放在 APROM」推論只有 APROM 受驗證。<a href="#references">原廠說明與 AN0039</a></p>
+
+<h3 id="secure-tool-work">更新時：SecureBootTool 與 MCU 各做什麼</h3>
+<p><code>[0213 0921] SecureBootTool.exe</code> 是 PC 端操作工具；目標 MCU 必須先執行 ROM command mode，或由本頁的 LDROM／SRAM 入口呼叫 ROM Secure ISP API，工具才能與其連線。</p>
+<ol>
+<li><strong>建立通訊：</strong> PC 經 CON1 HSUSB 連線，等待 Waiting／Loading。SW2／KEY1 只提出切換到此模式的要求。</li>
+<li><strong>授權解鎖：</strong> 工具取得輸入的 KPROM Key0／Key1／Key2，與 MCU 完成認證及所需的寫入解鎖。出現輸入視窗尚未代表認證通過。</li>
+<li><strong>準備驗證資訊：</strong> Key Options 提供與 ICP 配置相符的 SBK；工具依所選映像與部署設定產生相應的 IB 驗證資訊。SBK 和 KPROM 的用途不同。</li>
+<li><strong>更新 Flash：</strong> 工具傳送所選 LDROM／APROM 資料及更新命令；MCU 的 ROM Secure ISP 服務執行擦除、寫入與相關驗證資料更新，再將結果回傳工具。</li>
+<li><strong>驗證啟動與再次更新：</strong> 工具回報成功後 Disconnect，使用板上 RESET 或重新上電，讓 Mask ROM 重新驗證，再確認 APP 執行及更新入口。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>可觀察狀態</th>
+<th>代表完成的工作</th>
+<th>接著核對</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>出現 KPROM 視窗</td>
+<td>已到達認證入口</td>
+<td>相符金鑰通過認證並進入 Connected</td>
+</tr>
+<tr>
+<td>Programming flash, OK</td>
+<td>工具回報本次寫入流程完成</td>
+<td>完整重置後，預期 APP 能執行</td>
+</tr>
+<tr>
+<td>新版 APP 正常執行</td>
+<td>已進入預期的應用程式</td>
+<td>SW2／KEY1 可再次連線，保留下一次更新能力</td>
+</tr>
+</tbody></table>
+<p>APROM → LDROM 所用的 <strong>CPU-only reset</strong> 是受控執行切換，並不代表重新執行整個開機驗證。更新完成後，以板上 RESET 或重新上電檢查 Secure Boot 啟動流程。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>負責工作</th>
+<th>本參考流程的輸入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ICP Tool＋Nu-Link</td>
+<td>首次寫入 CONFIG、KPROM、Secure Boot key</td>
+<td>Boot Loader、Security Lock、Boot Option、兩類金鑰</td>
+</tr>
+<tr>
+<td>MCU Mask ROM Secure Bootloader</td>
+<td>開機驗證、Secure ISP command mode、更新 API</td>
+<td>晶片內建，不佔用使用者 LDROM 程式空間</td>
+</tr>
+<tr>
+<td>專用 LDROM 入口</td>
+<td>LDROM 範例收到要求後，初始化 HSUSB 並呼叫 ROM API</td>
+<td><code>secure_boot_loader.bin</code>；更新 wrapper 的橋接程式</td>
+</tr>
+<tr>
+<td>SRAM 更新入口</td>
+<td>SRAM 範例接管向量、USB ISR 與 stack，再呼叫 ROM API</td>
+<td>隨 <code>secure_boot_sram.bin</code> 載入，不需專用 LDROM</td>
+</tr>
+<tr>
+<td>APROM 應用程式</td>
+<td>正常功能與 SW2／KEY1 更新要求</td>
+<td><code>template.bin</code> 或 <code>secure_boot_sram.bin</code>；每個版本均保留對應入口</td>
+</tr>
+<tr>
+<td>SecureBootTool</td>
+<td>KPROM 認證、韌體傳輸與驗證資訊更新</td>
+<td>Key0／Key1／Key2、Key Options 的 SBK、目標 BIN</td>
+</tr>
+</tbody></table>
+<h3 id="兩類金鑰的用途">兩類金鑰的用途</h3>
+<table>
+<thead>
+<tr>
+<th>金鑰</th>
+<th>內容</th>
+<th>設定位置</th>
+<th>更新時如何使用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>KPROM key</td>
+<td>96-bit；三個 32-bit word</td>
+<td>ICP 的 KPROM Options</td>
+<td>工具連線時，在認證視窗依序輸入 Key0、Key1、Key2，解除所需寫入保護</td>
+</tr>
+<tr>
+<td>Secure Boot key（SBK）</td>
+<td>256-bit</td>
+<td>ICP 的 Secure Key；可匯出為 key BIN</td>
+<td>在 SecureBootTool 的 <strong>Key Options</strong> 提供同一把 key，產生對應映像驗證資訊</td>
+</tr>
+</tbody></table>
+<p>KPROM key 與 SBK 不能互相代用。SBK 與 Information Block（IB）參與開機驗證；載入 SBK 檔案與勾選韌體更新區是不同操作。</p>
+<h3 id="ldrom-內的-library-與-rom-api">LDROM 內的 library 與 ROM API</h3>
+<p>LDROM 使用 <code>BootIspLib.h</code>，並連結原廠 <code>BootIspLib_Keil.lib</code>。此 library 提供呼叫 Mask ROM 的 API wrapper；本範例呼叫 <code>HSUSBD_ISP()</code>，並由 <code>USBD20_IRQHandler()</code> 轉接至 <code>HSUSBD_ISR()</code>。HSUSB 初始化、向量及精簡停等程式也包含在 <code>secure_boot_loader.bin</code> 中。</p>
+<p>完整的 Secure Boot／ISP 引擎位於晶片出廠 Mask ROM；LDROM 不是該引擎的原始碼副本。本 M487 路徑的 <code>BootIspLib.h</code> 列出 HSUSBD 與 UART1 的四個 API；其他型號或 FSUSB 是否有相同 ROM 服務，需依該型號文件核對。</p>
+<p>UART0 terminal 的 <code>1</code> 只觸發入口，並未增加 UART0 的 Secure ISP 傳輸協定。</p>
+<h3 id="hsusb-接線與首次狀態">HSUSB 接線與首次狀態</h3>
+<ul>
+<li>PC 資料線接 <strong>CON1（MCU HSUSB）</strong>；CON2 為另一組 USB，Nu-Link USB 則供 ICP／除錯使用。</li>
+<li>Nu-Link 可維持原有供電連接；切至 SecureBootTool 前，ICP 須 <strong>Disconnect</strong>，並結束會保持 MCU reset／halt 的 debug session。</li>
+<li>兩份範例的 HSUSB 均使用板上 <strong>12 MHz HXT</strong>，系統準備 192 MHz 時鐘。其他電路板的時鐘與 HSUSB 接法須另外核對。</li>
+<li>首次 APROM／LDROM 尚未安裝時，不依賴 SW2。SW2 是 APROM 程式執行後才提供的入口。</li>
+</ul>
+
+<h2 id="operation-overview">2. 專用 LDROM 範例的操作總覽</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A["ICP 連線與初始配置"] --&gt; B["Boot Loader、Security Lock&lt;br/&gt;Boot Option、SBK、KPROM"]
+    B --&gt; C["Programming 勾選&lt;br/&gt;Config、KPROM&lt;br/&gt;Secure Key"]
+    C --&gt; D["Start 完成後 Disconnect&lt;br/&gt;PC 接 CON1 HSUSB&lt;br/&gt;重置目標 MCU"]
+    D --&gt; E["首次 ROM 連線&lt;br/&gt;Waiting、Loading&lt;br/&gt;KPROM 認證"]
+    E --&gt; F["Key Options 提供相同 SBK"]
+    F --&gt; G["首次載入 LDROM 與 APROM&lt;br/&gt;勾選兩區，Start"]
+    G --&gt; H{"工具回報成功？"}
+    H --&gt;|否| X["保留錯誤訊息&lt;br/&gt;依失敗階段排查"]
+    H --&gt;|是| I["Disconnect&lt;br/&gt;放開 SW2、RESET&lt;br/&gt;確認 APROM 執行"]
+    I --&gt; J["SW2 至少 30 ms&lt;br/&gt;或 UART0 字元 1&lt;br/&gt;APROM 切至 LDROM"]
+    J --&gt; K["重新連線與認證&lt;br/&gt;Key Options 核對 SBK"]
+    K --&gt; L["後續只更新 APROM&lt;br/&gt;成功後重置&lt;br/&gt;再次確認更新入口"]
+    L --&gt; I
+</code></pre>
+<p>此圖對應 <a href="#ldrom-example">專用 LDROM 範例</a>；後續 APROM 更新仍使用相同入口與 SecureBootTool。<a href="#sram-operation">SRAM 範例流程</a> 不經過這個 LDROM 切換步驟。</p>
+<p><a href="assets/diagrams/operation-overview.svg">開啟完整尺寸的操作總覽圖</a>。</p>
+
+<h2 id="icp-setup">3. ICP：CONFIG、Secure Boot key 與 KPROM</h2>
+<h3 id="31-連線並開啟-config-bits">3.1 連線並開啟 Config Bits</h3>
+<ol>
+<li>用 Nu-Link 連接目標 MCU，ICP 選擇對應 M480 型號並 Connect。</li>
+<li>確認 Part No. 為預期晶片。</li>
+<li>在 <strong>Config Bits → Setting</strong> 開啟 Chip Settings。</li>
+</ol>
+<a href="assets/screenshots/icp-main-redacted.png"><img src="assets/screenshots/icp-main-redacted.png" alt="ICP 主畫面與 Config Bits Setting；路徑及 Nu-Link 識別資料已遮蔽" style="width:100%;max-width:515px;height:auto" width="1114" height="1412" srcset="/assets/previews/3f2ac53fd46d0cd7d0cfc44d.webp 960w, assets/screenshots/icp-main-redacted.png 1114w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="eager" decoding="async"></a>
+
+<p>畫面中的韌體檔案欄位可能保留先前載入項目；實際寫入範圍由下方 Programming 勾選決定。</p>
+<h3 id="32-boot-loader、security-lock-與-boot-option">3.2 Boot Loader、Security Lock 與 Boot Option</h3>
+<ol>
+<li>勾選 <strong>Boot Loader</strong>。</li>
+<li>勾選 <strong>Security Lock</strong>。</li>
+<li>選擇產品需要的 <strong>Boot Option</strong>；本已驗證範例的正常目的地為 <strong>APROM</strong>。</li>
+<li>確認後按 OK，回到 ICP 主畫面。</li>
+</ol>
+<p><a href="assets/screenshots/icp-chip-settings.jpg"><img src="assets/screenshots/icp-chip-settings.jpg" alt="ICP Chip Settings：Boot Loader、Security Lock 與開機選項" width="507" height="902" loading="lazy" decoding="async"></a></p>
+<p><strong>ICP 3.23 介面行為：</strong> 勾選 Boot Loader 後，工具會將 Secure Boot key 的寫入項目強制勾選並反灰，要求提供相關 key。Programming 中 Secure Key 為灰色勾選，仍代表該項目需要寫入。</p>
+<p>Security Lock 與 Secure Boot 驗證的底層設定屬不同欄位。核對實際 CONFIG 與工具流程，才能確認完整安全配置。本範例的設定紀錄如下，僅適用此參考環境：</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>參考值／意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CONFIG0</td>
+<td><code>0xFFFFFFDD</code>；MBS=0、CBS=3，GUI 為 APROM＋Boot Loader</td>
+</tr>
+<tr>
+<td>CONFIG2</td>
+<td><code>0xFFFF0000</code>；SBLOCK=0，啟用此型號的 Secure Boot 驗證</td>
+</tr>
+<tr>
+<td>正常開機目的地</td>
+<td>CONFIG0[7]=1；驗證後進入 APROM</td>
+</tr>
+<tr>
+<td>IAP</td>
+<td>此 Mask ROM／Secure Boot 路徑會啟用 IAP；直接開機模式則須另核對 IAP 選項</td>
+</tr>
+</tbody></table>
+<p>Boot Option 可選 APROM、LDROM、APROM with IAP 或 LDROM with IAP；本頁兩份範例均以 APROM 為正常開機目的地。另需符合實際 IAP／安全保護條件；設定值不能跨型號直接套用。SRAM 範例會檢查 <code>CONFIG0[7]=1</code>，條件不符時回報 <code>-5</code>。</p>
+<h3 id="33-建立、匯出並載入-secure-boot-key">3.3 建立、匯出並載入 Secure Boot key</h3>
+<ol>
+<li>開啟 <strong>Tool → Create Secure Boot Key File (M480 Only)</strong>。</li>
+</ol>
+<p><a href="assets/screenshots/icp-key-menu.jpg"><img src="assets/screenshots/icp-key-menu.jpg" alt="ICP Tool 選單：建立 M480 Secure Boot key 檔案" width="527" height="182" loading="lazy" decoding="async"></a></p>
+<ol start="2">
+<li>使用專案既有 key，或於首次建立時按 <strong>Generate</strong> 產生 256-bit key。</li>
+</ol>
+<p><a href="assets/screenshots/icp-key-generate.jpg"><img src="assets/screenshots/icp-key-generate.jpg" alt="Secure Boot key 產生視窗；畫面為教學用範例金鑰" width="642" height="408" loading="lazy" decoding="async"></a></p>
+<ol start="3">
+<li>按 <strong>Export</strong> 儲存 key BIN，例如 <code>secure_boot_key.bin</code>，並保管其對應產品／批次紀錄。</li>
+</ol>
+<p><a href="assets/screenshots/icp-key-export.jpg"><img src="assets/screenshots/icp-key-export.jpg" alt="Secure Boot key 匯出 BIN；儲存路徑已遮蔽" width="632" height="403" loading="lazy" decoding="async"></a></p>
+<ol start="4">
+<li>回到 ICP 主畫面，按 <strong>Secure Key</strong> 載入該 key BIN。後續 SecureBootTool 的 Key Options 使用相同 SBK 內容。</li>
+</ol>
+<p>已配置 SBK 的晶片後續更新沿用原 key；重新產生另一把 key 不會改變晶片中既有的 SBK。</p>
+<h3 id="34-填寫-kprom-key">3.4 填寫 KPROM key</h3>
+<ol>
+<li>開啟 <strong>KPROM Options</strong>。</li>
+<li>依產品金鑰紀錄填入 <strong>Key0、Key1、Key2</strong>，三個欄位各為一個 32-bit word。</li>
+<li>依產品需求設定寫入保護範圍與錯誤認證次數限制。</li>
+<li>使用 Export 保管對應紀錄，再按 OK。後續認證視窗維持相同 word 順序。</li>
+</ol>
+<p><a href="assets/screenshots/icp-kprom-example.jpg"><img src="assets/screenshots/icp-kprom-example.jpg" alt="ICP KPROM Options；Key0、Key1、Key2 為教學用範例" width="555" height="406" loading="lazy" decoding="async"></a></p>
+<p>錯誤次數限制與保護範圍由產品決定；圖中數值屬範例配置，不是所有專案的固定要求。</p>
+<h3 id="35-勾選寫入項目並-start">3.5 勾選寫入項目並 Start</h3>
+<p>本參考流程由 ICP 寫入安全配置，再由 SecureBootTool 部署 LDROM／APROM：</p>
+<table>
+<thead>
+<tr>
+<th>ICP Programming 項目</th>
+<th>本次首次配置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Config（Option Bytes／CONFIG）</td>
+<td>勾選</td>
+</tr>
+<tr>
+<td>KPROM</td>
+<td>勾選</td>
+</tr>
+<tr>
+<td>Secure Key</td>
+<td>勾選；此介面會因 Boot Loader 設定而強制勾選並反灰</td>
+</tr>
+<tr>
+<td>APROM、LDROM</td>
+<td>此階段不勾選；兩份韌體在 SecureBootTool 階段部署</td>
+</tr>
+<tr>
+<td>其他記憶體區</td>
+<td>依產品需求；本參考流程不更新</td>
+</tr>
+</tbody></table>
+<p><a href="assets/screenshots/icp-programming.jpg"><img src="assets/screenshots/icp-programming.jpg" alt="ICP Programming：Config、KPROM、Secure Key 與 Start" width="1108" height="157" loading="lazy" decoding="async"></a></p>
+<ol>
+<li>核對已載入的 SBK、KPROM 設定及 Programming 勾選。</li>
+<li>按 <strong>Start</strong>，等待工具回報完成。</li>
+<li>按 <strong>Disconnect</strong>，結束 ICP 連線，再重置或重新上電，進入下一節。</li>
+</ol>
+<p><strong>首次狀態條件：</strong> 本流程以僅配置金鑰／CONFIG、APROM 與 LDROM 均空白的測試板開始，再由 SecureBootTool 部署映像。先單獨燒入 LDROM、APROM 仍空白的狀態，不在此首次連線條件內；已有韌體時，先確認其實際可用的更新入口。</p>
+<h3 id="36-安全鎖定後的-icp-提示">3.6 安全鎖定後的 ICP 提示</h3>
+<p><a href="assets/screenshots/icp-security-lock-message.jpg"><img src="assets/screenshots/icp-security-lock-message.jpg" alt="ICP 提示目標位於 Security Boot Lock mode，並詢問是否整片擦除" width="466" height="389" loading="lazy" decoding="async"></a></p>
+<p>若 ICP 顯示 <strong>Target flash is in security boot lock mode</strong> 並詢問 whole-chip erase，代表這次 ICP 連線受到安全配置限制。維護既有產品時依核准的恢復程序處理；日常 Secure ISP 更新直接使用後續流程。整片擦除會涉及既有韌體與金鑰，不作為一般更新的連線步驟。</p>
+
+<h2 id="secure-tool-connection">4. SecureBootTool：連線、認證與 Key Options</h2>
+<p>本節是首次部署與後續更新共用的連線流程。依目前狀態先使用 <a href="#first-programming">首次入口</a> 或 <a href="#repeat-update">SW2 入口</a>，再進行下列操作。</p>
+<h3 id="41-選-usb依序等待-waiting-與-loading">4.1 選 USB，依序等待 Waiting 與 Loading</h3>
+<ol>
+<li>開啟 <strong><code>[0213 0921] SecureBootTool.exe</code></strong>。</li>
+<li>Connection Interface 選 <strong>USB</strong>，按 <strong>Connect</strong>。</li>
+<li>等待工具取得 MCU HSUSB 裝置。此時按鈕顯示 Stop check，狀態為 <strong>Waiting for usb connection ...</strong>。</li>
+</ol>
+<p><a href="assets/screenshots/isp-waiting.jpg"><img src="assets/screenshots/isp-waiting.jpg" alt="SecureBootTool 等待目標 MCU USB 連線" width="746" height="109" loading="lazy" decoding="async"></a></p>
+<ol start="4">
+<li>取得裝置後會進入 <strong>Loading ...</strong>，等待通訊建立完成。</li>
+</ol>
+<p><a href="assets/screenshots/isp-loading.jpg"><img src="assets/screenshots/isp-loading.jpg" alt="SecureBootTool Loading 階段" width="748" height="108" loading="lazy" decoding="async"></a></p>
+<ol start="5">
+<li>接著狀態進入 <strong>Verifying KPROM Key ...</strong>，並顯示金鑰視窗。</li>
+</ol>
+<p><a href="assets/screenshots/isp-verifying.jpg"><img src="assets/screenshots/isp-verifying.jpg" alt="SecureBootTool 進入 KPROM 認證階段" width="745" height="97" loading="lazy" decoding="async"></a></p>
+<p>停在 Waiting 與已出現 KPROM 視窗是不同階段；處理方式見 <a href="#troubleshooting">排查表</a>。</p>
+<h3 id="42-輸入-icp-配置的-kprom-key">4.2 輸入 ICP 配置的 KPROM key</h3>
+<ol>
+<li>在 <strong>Input Key of KPROM to Unlock</strong> 視窗，依 ICP 匯出紀錄填入 Key0、Key1、Key2。</li>
+<li>按 <strong>OK</strong>，等待驗證及晶片資訊讀取。</li>
+</ol>
+<p><a href="assets/screenshots/isp-kprom-example.jpg"><img src="assets/screenshots/isp-kprom-example.jpg" alt="SecureBootTool KPROM 認證；示例數值與 ICP 對應" width="439" height="275" loading="lazy" decoding="async"></a></p>
+<ol start="3">
+<li>確認狀態為 <strong>Connected</strong>，Part No. 與 APROM／LDROM 容量符合目標晶片。</li>
+</ol>
+<p><a href="assets/screenshots/isp-connected.jpg"><img src="assets/screenshots/isp-connected.jpg" alt="認證後 Connected 與晶片資訊" width="751" height="109" loading="lazy" decoding="async"></a></p>
+<p>金鑰驗證失敗時，先核對原始紀錄與 word 順序；KPROM 可能配置錯誤次數限制，不使用猜測方式重試。</p>
+<h3 id="43-從-key-options-提供同一把-secure-boot-key">4.3 從 Key Options 提供同一把 Secure Boot key</h3>
+<ol>
+<li>點 Programming 區的 <strong>Key Options</strong>。</li>
+</ol>
+<p><a href="assets/screenshots/isp-key-options-button.jpg"><img src="assets/screenshots/isp-key-options-button.jpg" alt="Programming 區的 Key Options 入口" width="744" height="87" loading="lazy" decoding="async"></a></p>
+<ol start="2">
+<li>在 <strong>Provide 256-bit key</strong> 欄位提供 ICP 寫入的相同 SBK 內容，與保管的 <code>secure_boot_key.bin</code> 對應。本教學截圖以可見的 key 內容示範對照。</li>
+<li>按 <strong>OK</strong>，回到主畫面。</li>
+</ol>
+<p><a href="assets/screenshots/isp-key-example.jpg"><img src="assets/screenshots/isp-key-example.jpg" alt="Key Options：填入與 ICP 相同的教學範例 SBK" width="636" height="267" loading="lazy" decoding="async"></a></p>
+<p>此工具介面使用 <strong>Key Options</strong>，Programming 列沒有獨立的 Signature 勾選框。SBK 由工具用於映像驗證資訊；KPROM 認證成功後仍須完成此項設定。</p>
+
+<h2 id="first-programming">5. 首次部署：寫入專用 LDROM 入口與 APROM</h2>
+<p><strong>適用範例：</strong> <a href="#ldrom-example">M480BSP_ISP_HID_20_SecureBoot</a>。SRAM 範例依 <a href="#sram-operation">第 7 節</a> 部署。</p>
+<p><strong>前置條件：</strong> 完成第 3 節的首次 ICP 配置，使用已確認可連線的空白 APROM／LDROM 基準。APROM 尚未執行，因此首次連線使用 ROM 入口，不需要 SW2。</p>
+<ol>
+<li>接妥 CON1，ICP Disconnect 後重置或重新上電。</li>
+<li>依 <a href="#secure-tool-connection">第 4 節</a> 等待 Waiting → Loading → KPROM 視窗，完成認證及 Key Options。</li>
+<li>在 <strong>Load File → LDROM</strong> 載入含 BootIspLib wrapper、HSUSB 初始化及 ISR 轉接的專用入口 <code>SampleCode/LDROM/Keil/obj/secure_boot_loader.bin</code>。</li>
+<li>在 <strong>Load File → APROM</strong> 載入含 SW2／KEY1 入口的 <code>SampleCode/AP/Keil/obj/template.bin</code>。</li>
+</ol>
+<p><a href="assets/screenshots/isp-load-files.jpg"><img src="assets/screenshots/isp-load-files.jpg" alt="Load File 區：分別載入 LDROM 與 APROM 的位置" width="755" height="294" loading="lazy" decoding="async"></a></p>
+<ol start="5">
+<li>Programming <strong>同時勾選 LDROM 與 APROM</strong>；確認兩份映像均已載入，按 <strong>Start</strong>。</li>
+<li>等待工具明確回報成功，再 Disconnect。放開 SW2，按板上 RESET 或重新上電。</li>
+<li>確認 APROM 正常輸出 log，且可使用下一節的 SW2／KEY1 入口。</li>
+</ol>
+<p>此 Load File 圖用於辨識欄位；實際檔案大小依建置產物而定。LDROM 使用本方案呼叫原廠 ROM API 的專用入口。</p>
+
+<h2 id="repeat-update">6. 後續更新：SW2／UART 進入、只更新 APROM</h2>
+<p><strong>適用範例：</strong> <a href="#ldrom-example">專用 LDROM 版</a>。SRAM 版的共用按鍵／terminal 設定見下表，執行切換與更新步驟見 <a href="#sram-operation">第 7 節</a>。</p>
+<p><strong>前置條件：</strong> 專用 LDROM 入口與可運行的 APROM 已部署完成；目前及新版 APROM 均保留更新功能。</p>
+
+<h3 id="entry-triggers">SW2 與 KEY1：兩份範例共用的觸發方式</h3>
+<table>
+<thead>
+<tr>
+<th>入口</th>
+<th>操作</th>
+<th>程式行為</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SW2</td>
+<td>M487 PFM EVB 的 PG.15 按住至少 30 ms，進入後放開</td>
+<td>消抖後由主迴圈處理更新要求</td>
+</tr>
+<tr>
+<td>KEY1（UART0 terminal）</td>
+<td>PB.12 RX／PB.13 TX、115200、8-N-1，按數字 <code>1</code>（ASCII <code>0x31</code>）</td>
+<td>UART ISR 呼叫 <code>SecureUpdate_Request()</code>，主迴圈執行切換</td>
+</tr>
+</tbody></table>
+<p>接線與 terminal 設定適用於兩份範例。KEY1 用於觸發與 log；接著在 SecureBootTool 選 <strong>USB</strong>，韌體經 CON1 HSUSB 傳輸，並依序完成 Loading、KPROM 認證與 Key Options。</p>
+<pre><code class="language-mermaid">flowchart TD
+    A["APROM 正常運行"] --&gt; B["SW2／PG.15 至少 30 ms&lt;br/&gt;或 UART0 傳送字元 1"]
+    B --&gt; C{"IAP／LDROM 向量&lt;br/&gt;檢查通過？"}
+    C --&gt;|否| X["回報錯誤，保留 APROM&lt;br/&gt;核對配置／LDROM 映像"]
+    C --&gt;|是| D["停止 AP 中斷來源&lt;br/&gt;VECMAP 切至 LDROM&lt;br/&gt;CPU-only reset"]
+    D --&gt; E["LDROM 初始化 HSUSB&lt;br/&gt;呼叫 HSUSBD_ISP"]
+    E --&gt; F["放開 SW2、Connect&lt;br/&gt;等待 Loading&lt;br/&gt;完成 KPROM 認證"]
+    F --&gt; G["Key Options 核對 SBK&lt;br/&gt;載入新版 APROM&lt;br/&gt;只勾 APROM"]
+    G --&gt; H{"Start 更新成功？"}
+    H --&gt;|否| Y["保留工具錯誤訊息&lt;br/&gt;檢查金鑰／檔案／階段"]
+    H --&gt;|是| I["Disconnect&lt;br/&gt;放開 SW2、RESET"]
+    I --&gt; J{"APROM 可執行？"}
+    J --&gt;|是| A
+    J --&gt;|否| Z["依產品恢復流程&lt;br/&gt;核對 IB／SBK&lt;br/&gt;確認開機目的地"]
+</code></pre>
+<p><a href="assets/diagrams/repeat-update.svg">開啟完整尺寸的 SW2 更新流程圖</a>。</p>
+<ol>
+<li>APROM 執行時，按住 <strong>SW2（PG.15）至少 30 ms</strong> 再放開，或用 <strong>UART0 terminal，115200、8-N-1，傳送 ASCII <code>1</code></strong>。</li>
+<li>UART ISR 只呼叫 <code>SecureUpdate_Request()</code>。主迴圈處理要求、檢查 IAP／向量、停止現有中斷來源，再以 VECMAP＋CPU-only reset 切至 LDROM。SW2 也使用相同的檢查與切換流程。</li>
+<li>使用 SecureBootTool Connect，完成 <a href="#secure-tool-connection">認證與 Key Options</a>。</li>
+<li>載入新版 APROM。Programming <strong>只勾 APROM</strong>，保留既有 LDROM 入口，按 Start。</li>
+</ol>
+<p><a href="assets/screenshots/isp-aprom-only.jpg"><img src="assets/screenshots/isp-aprom-only.jpg" alt="Programming 只勾 APROM，按 Start" width="762" height="114" loading="lazy" decoding="async"></a></p>
+<ol start="5">
+<li>等待 <strong>Programming flash, OK</strong> 及進度完成，再 Disconnect。</li>
+</ol>
+<p><a href="assets/screenshots/isp-programming-success.jpg"><img src="assets/screenshots/isp-programming-success.jpg" alt="SecureBootTool 顯示 Programming flash, OK 與完成進度" width="756" height="514" loading="lazy" decoding="async"></a></p>
+<ol start="6">
+<li>放開 SW2，再 RESET 或重新上電，確認應用程式正常運行。</li>
+</ol>
+<p><a href="assets/screenshots/isp-runtime.jpg"><img src="assets/screenshots/isp-runtime.jpg" alt="APROM 啟動後的 UART task 與 timer 輸出示意" width="819" height="690" loading="lazy" decoding="async"></a></p>
+<ol start="7">
+<li>再用 SW2 或 UART <code>1</code>、重新 Connect，確認仍能進入 KPROM 視窗，保有下一次更新入口。</li>
+</ol>
+<p>本參考實作在 UART 回報 <code>-1</code> 時表示 IAP 條件不符，<code>-2</code> 表示 LDROM 初始 MSP／reset vector 不符合入口配置。此行為屬目前範例；移植到其他 APROM 時，需調整周邊停止、RTOS／DMA 及向量配置。</p>
+<h3 id="範例-app-的更新入口">範例 APP 的更新入口</h3>
+<p><code>M480BSP_ISP_HID_20_SecureBoot</code> 為專用 LDROM 方案。APP 加入 <code>secure_update.c/.h</code>，include <code>secure_update.h</code>，並連結所需的 FMC／BSP driver；APP 本身不直接呼叫 BootIspLib 的 ROM 更新 API。</p>
+<table>
+<thead>
+<tr>
+<th>APP 修改位置</th>
+<th>呼叫／設定</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>include</td>
+<td><code>#include "secure_update.h"</code></td>
+<td>使用更新要求介面</td>
+</tr>
+<tr>
+<td>初始化</td>
+<td><code>SecureUpdate_Init()</code></td>
+<td>設定範例按鍵與要求狀態</td>
+</tr>
+<tr>
+<td>按鍵、UART ISR 或通訊事件</td>
+<td><code>SecureUpdate_Request()</code></td>
+<td>只排入要求，由主迴圈處理更新切換</td>
+</tr>
+<tr>
+<td>main loop／privileged thread</td>
+<td><code>SecureUpdate_Poll(now_ms)</code></td>
+<td>以毫秒 timestamp 輪詢並執行安全切換，處理負值錯誤碼</td>
+</tr>
+<tr>
+<td>linker 與 startup</td>
+<td>向量區、切換程式位置、IB 與 RAM 配置</td>
+<td>確保重映射及更新期間執行位置有效</td>
+</tr>
+</tbody></table>
+<p>在相同 M487JIDAE、12 MHz HXT、CON1 及記憶體／啟動配置下，可重用此範例建置的 <code>secure_boot_loader.bin</code>，並在 APP 保留上述更新入口。</p>
+<p>APP 移植的配置與停止條件：</p>
+<ul>
+<li>保留第一個 512-byte 向量區，讓重映射後、CPU reset 前的切換指令位於該區之外。</li>
+<li>保留 APROM IB，核對 LDROM 的 MSP／reset vector。</li>
+<li>停止實際使用的 DMA、RTOS、watchdog、USB stack 及周邊；目前範例只處理自身的 Timer1、UART0、SysTick 與 NVIC。</li>
+<li>每個後續 APROM 映像都保留初始化、輪詢與觸發入口。</li>
+</ul>
+
+<h3 id="verification">驗證範圍</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>目前證據</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ICP 配置 Boot Loader、Security Lock、KPROM、SBK；SecureBootTool 寫入 LDROM／APROM</td>
+<td>既有操作回報與指定工具畫面支持此流程</td>
+</tr>
+<tr>
+<td>KPROM 認證、Key Options、APROM-only 更新、重置運行、再次 SW2 連線</td>
+<td>核心更新循環有實機測試回報；逐項覆蓋範圍以下列限制為準</td>
+</tr>
+<tr>
+<td>APROM／SRAM 範例</td>
+<td>有實機測試回報；不代表所有入口、版本與故障情境均已涵蓋</td>
+</tr>
+<tr>
+<td>SW2 與 KEY1 個別入口、不同版本往返</td>
+<td>程式提供兩種入口；目前回報未逐項列出所有入口／版本組合的測試紀錄</td>
+</tr>
+<tr>
+<td>LDROM／CONFIG 逐 byte 保留、不同映像反覆切換、斷電恢復</td>
+<td>尚未驗證</td>
+</tr>
+</tbody></table>
+<p>出現 KPROM 視窗代表到達認證入口；工具回報寫入成功、重置後可執行及再次進入更新，分別是後續驗收步驟。</p>
+
+<h2 id="sram-operation">7. SRAM 範例：只更新 APROM</h2>
+<p><strong>適用範例：</strong> <a href="#sram-example">M480BSP_ISP_HID_20_SecureBoot_SRAM</a>。使用相同 ICP／金鑰配置與 SecureBootTool；更新入口的程式、向量及 stack 改由 SRAM 接管。此範例有實機測試回報；證據涵蓋範圍見<a href="#verification">驗證範圍</a>。</p>
+<h3 id="71-載入-sram-版-aprom">7.1 載入 SRAM 版 APROM</h3>
+<ol>
+<li>完成 <a href="#icp-setup">ICP 配置</a>，確認正常目的地為 APROM、<code>CONFIG0[7]=1</code>，且具備本部署所需的 IAP 條件。金鑰沿用本裝置已配置的 KPROM／SBK。</li>
+<li>先使用板上已可用的 Secure ISP 入口連線；若目前執行專用 LDROM 範例，可依 <a href="#entry-triggers">SW2／KEY1</a> 提出更新要求。首次空白狀態使用已確認可連線的 ROM 基準，不依賴尚未存在的 APP 按鍵入口。</li>
+<li>接妥 CON1 HSUSB，依 <a href="#secure-tool-connection">第 4 節</a> 完成 Loading、KPROM 認證與 Key Options，提供同一把 SBK。</li>
+<li>Load File → APROM 選擇 SRAM 範例的 <strong><code>SampleCode/AP/Keil/obj/secure_boot_sram.bin</code></strong>。Programming <strong>只勾 APROM</strong>；此步不部署 LDROM，也不改 CONFIG／金鑰。</li>
+<li>按 Start，等待工具明確回報 <strong>Programming flash, OK</strong>。Disconnect，放開 SW2，再按板上 RESET 或重新上電。</li>
+<li>確認 UART 出現 <strong><code>Secure update SRAM</code></strong> 提示及應用程式輸出，表示目前執行 SRAM 版 APROM。</li>
+</ol>
+<h3 id="72-觸發-secure-bootloader-並再次更新">7.2 觸發 Secure Bootloader 並再次更新</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A["APROM 正常運行&lt;br/&gt;C runtime 已初始化 SRAM 更新模組"] --&gt; B["SW2 至少 30 ms&lt;br/&gt;或 KEY1：UART0 數字 1"]
+    B --&gt; C["主迴圈檢查 IAP、CONFIG&lt;br/&gt;SRAM 向量及執行條件&lt;br/&gt;準備 HXT／HSUSB"]
+    C --&gt; D{"前置檢查通過？"}
+    D --&gt;|否| X["UART 回報錯誤碼&lt;br/&gt;保留 APROM 執行"]
+    D --&gt;|是| E["停止範例中斷來源&lt;br/&gt;切換 SRAM VTOR、stack&lt;br/&gt;進入 SRAM wrapper"]
+    E --&gt; F["呼叫 Mask ROM HSUSBD_ISP&lt;br/&gt;由 SRAM USB ISR 轉接中斷"]
+    F --&gt; G["SecureBootTool：USB Connect&lt;br/&gt;Loading、KPROM 認證&lt;br/&gt;Key Options 提供相同 SBK"]
+    G --&gt; H["載入含 SRAM 模組的新版 APROM&lt;br/&gt;Programming 只勾 APROM&lt;br/&gt;Start"]
+    H --&gt; I{"工具回報成功？"}
+    I --&gt;|否| Y["保留工具錯誤訊息&lt;br/&gt;依失敗階段排查"]
+    I --&gt;|是| J["Disconnect、放開 SW2&lt;br/&gt;RESET 或重新上電&lt;br/&gt;確認新版執行及再次進入"]
+    J --&gt; A
+</code></pre>
+<p><a href="assets/diagrams/sram-update.svg">開啟完整尺寸的 SRAM 更新流程圖</a>。</p>
+<ol>
+<li>SRAM 版 APROM 正常運行時，用 <a href="#entry-triggers">SW2 或 KEY1</a> 提出要求。主迴圈先檢查配置並準備 HSUSB，再切換 SRAM 向量、wrapper、USB ISR 與 stack。</li>
+<li>用 SecureBootTool USB Connect，完成 <a href="#secure-tool-connection">Loading／KPROM／Key Options</a>。APP 的一般 log 會在交接後停止，後續狀態以工具畫面觀察。</li>
+<li>載入<strong>同樣包含 SRAM 更新模組及觸發入口</strong>的新版 APROM，Programming <strong>只勾 APROM</strong>，按 Start。</li>
+<li>等工具回報成功後 Disconnect，放開 SW2，以 RESET 或重新上電回到 Mask ROM 開機驗證，再確認新版 APROM 輸出。</li>
+<li>分別使用 SW2、KEY1 再次連線，確認新版仍保留更新入口。只重寫同一檔案不等於已驗證不同版本切換，版本往返與故障恢復需另留紀錄。</li>
+</ol>
+<h3 id="73-sram-入口的配置與錯誤處理">7.3 SRAM 入口的配置與錯誤處理</h3>
+<ul>
+<li>初始化與交接：SRAM 更新模組由 APROM 的載入映像初始化；更新開始後不返回被替換的 APROM。</li>
+<li>ROM 服務：<code>BootIspLib_Keil.lib</code> 提供 ROM API wrapper，完整安全更新引擎仍在 Mask ROM。</li>
+<li>記憶體：模組避開 ROM 使用的 <code>0x2000C000..0x2000FFFF</code> 工作區，一般 APP RAM 由 <code>0x20010000</code> 起配置。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>UART 錯誤碼</th>
+<th>核對項目</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-1</code></td>
+<td>IAP／開機條件</td>
+</tr>
+<tr>
+<td><code>-2</code></td>
+<td>SRAM 向量、初始堆疊及 scatter 載入配置</td>
+</tr>
+<tr>
+<td><code>-3</code></td>
+<td>實際切換須在 privileged main loop／thread，ISR 僅排入要求</td>
+</tr>
+<tr>
+<td><code>-4</code></td>
+<td>12 MHz HXT 與 192 MHz clock／HSUSB 準備</td>
+</tr>
+<tr>
+<td><code>-5</code></td>
+<td>CONFIG 讀取結果及正常 APROM 目的地（<code>CONFIG0[7]=1</code>）</td>
+</tr>
+</tbody></table>
+<ul>
+<li>入口條件：APP 仍需能執行更新要求與主迴圈；SW2／KEY1 不提供對已卡死 APP 的獨立救援保證。</li>
+<li>IB 配置：位於 APROM 最後 144 bytes（<code>0x0007FF70..0x0007FFFF</code>）；其儲存位置與驗證區域分別核對。</li>
+<li>LDROM 驗證範圍：不依賴 LDROM 執行，不代表實際 IB 一定未驗證 LDROM。</li>
+<li>寫入範圍：日常更新不另寫 LDROM 檔案。</li>
+</ul>
+
+<h2 id="troubleshooting">8. 依狀態排查連線與更新</h2>
+<table>
+<thead>
+<tr>
+<th>現象</th>
+<th>所在階段</th>
+<th>核對項目與處理方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Waiting for usb connection，尚無 key 視窗</td>
+<td>USB 裝置／入口</td>
+<td>CON1 資料線、供電、ICP Disconnect、debug halt；依範例核對目前是否已切至專用 LDROM 或 SRAM／ROM 更新入口</td>
+</tr>
+<tr>
+<td>Loading 後未繼續</td>
+<td>通訊建立</td>
+<td>工具版本、裝置是否重置或被占用；保留完整狀態與 Windows 裝置資訊</td>
+</tr>
+<tr>
+<td>Verifying KPROM Key，已出現視窗</td>
+<td>認證入口已到達</td>
+<td>輸入對應 Key0／Key1／Key2；尚未代表認證成功</td>
+</tr>
+<tr>
+<td>KPROM 驗證錯誤</td>
+<td>金鑰／保護設定</td>
+<td>核對原始紀錄及順序，留意錯誤次數限制；不以 SBK 代替</td>
+</tr>
+<tr>
+<td>Connected，Start 失敗</td>
+<td>寫入／驗證資訊</td>
+<td>目標區、BIN、Key Options 的 SBK、保護範圍及完整錯誤訊息</td>
+</tr>
+<tr>
+<td>Programming OK，重置後未執行 APROM</td>
+<td>開機／驗證</td>
+<td>正常目的地、IB、SBK、映像與向量；依產品恢復流程處理</td>
+</tr>
+<tr>
+<td>更新後 APROM 正常，但 SW2／KEY1 無反應</td>
+<td>軟體入口</td>
+<td>新版是否保留對應入口與更新模組；核對按鍵消抖、UART 設定、主迴圈／工作執行緒及前置檢查錯誤碼</td>
+</tr>
+<tr>
+<td>僅寫 LDROM、APROM 空白時無法連線</td>
+<td>首次映像與配置組合</td>
+<td>與已可連線的空白基準比對；IB／開機目的地是調查方向，根因未經 IB 讀回證實</td>
+</tr>
+</tbody></table>
+<p>錯誤紀錄保留工具版本、晶片型號、失敗階段、CONFIG／部署範圍與完整訊息。實際產品的金鑰內容不列入一般診斷資料。</p>
+
+<h2 id="acceptance">9. 操作指南的驗收項目</h2>
+<table>
+<thead>
+<tr>
+<th>流程</th>
+<th>可觀察的完成條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ICP 首次配置</td>
+<td>正確型號；CONFIG、KPROM、Secure Key 完成，保存對應部署紀錄</td>
+</tr>
+<tr>
+<td>SecureBootTool 連線</td>
+<td>Loading 完成，KPROM 認證通過，Connected 與晶片資訊正確</td>
+</tr>
+<tr>
+<td>韌體更新</td>
+<td>正確 SBK、映像與目標區；工具明確回報成功</td>
+</tr>
+<tr>
+<td>更新後啟動</td>
+<td>重置後進入預期開機流程，APROM 執行，原有功能可用</td>
+</tr>
+<tr>
+<td>再次更新</td>
+<td>新版仍可進入 Secure ISP；不同版本循環更新可重現</td>
+</tr>
+<tr>
+<td>SRAM 範例</td>
+<td>執行 SRAM 版 APROM，SW2／KEY1 能提出更新要求；工具只更新含相同 SRAM 模組的 APROM，重置後可再次進入</td>
+</tr>
+<tr>
+<td>故障恢復</td>
+<td>APROM 空白／卡死與斷電中斷，均有經測試的對應處理流程</td>
+</tr>
+</tbody></table>
+<p>依實際部署的更新入口、Boot Option、目標區、映像檔與恢復方式，逐項核對上表結果。每個發佈的 APROM 映像都應保留相應更新入口，並驗證更新後仍可再次連線。</p>
+
+<h2 id="references">參考依據</h2>
+<ul>
+<li><p><a href="https://www.nuvoton.com.cn/support/technical-support/technical-articles/TSNuvotonTechBlog-000086/?_t=20732">Nuvoton Secure Boot 解決方案</a>：Secure Boot、映像驗證與授權更新的關係。</p>
+</li>
+<li><p><a href="https://www.nuvoton.com.cn/support/technical-support/technical-articles/TSNuvotonTechBlog-000124/?_t=20736">M480 Trust Boot：每次開機驗證程式</a>：M480 的保護區驗證與 Secure ISP 更新。</p>
+</li>
+<li><p>使用者提供的 ICP／SecureBootTool 操作截圖與硬體回報；範例使用的 Boot Loader／Secure Key 強制勾選行為依此版本介面記錄。</p>
+</li>
+<li><p><a href="https://www.nuvoton.com/resource-files/AN_0039_M480_SecureBootloader_TC_Rev1.00.pdf">Nuvoton AN0039：M480 Secure Bootloader</a>：第 5～9 頁的 ROM／RAM、IB 與金鑰；第 10～14 頁的 API 與使用範例。其其他版本工具畫面需與本頁 Key Options 介面區分。</p>
+</li>
+<li><p><a href="https://www.nuvoton.com/resource-files/UM_ICP_Programming_Tool_EN_Rev2.06.pdf">Nuvoton ICP Programmer User Guide Rev2.06</a>：8.2.3 KPROM、8.2.4 Secure Boot Key 與 IB Programming。</p>
+</li>
+<li><p><a href="https://www.nuvoton.com/export/resource-files/TRM_M480_Series_EN_Rev2.02.pdf">Nuvoton M480 TRM Rev2.02</a>：Boot Selection、IAP 與 FMC flash 配置；具體條件依完整晶片型號核對。</p>
+</li>
+<li><p>Nuvoton BSP 的 <code>SampleCode/SecureBoot/HSUSBD_IAP</code>、<code>HSUSBD_FWUpdate</code> 與 <code>Library/FWUpdate/BootIspLib.h</code>；本參考採 Mask ROM API 路徑。</p>
+</li>
+<li><p><code>M480_SecureBoot_Demo.pdf</code> 第 11～14 頁：連線階段、KPROM 認證及 Key Options；<code>NUMAKER-PFM-M487_V3_0.pdf</code> 第 2～3 頁：SW2／PG.15、12 MHz HXT 與 CON1 HSUSB。</p>
+</li>
+</ul>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown。也可以直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
+  <script id="guide-image-previews" type="application/json">{"assets/screenshots/icp-main-redacted.png":["/assets/previews/3f2ac53fd46d0cd7d0cfc44d.webp",960]}</script>
   <script id="guide-image-sizes" type="application/json">{"assets/screenshots/icp-chip-settings.jpg":[507,902],"assets/screenshots/icp-key-menu.jpg":[527,182],"assets/screenshots/icp-key-generate.jpg":[642,408],"assets/screenshots/icp-key-export.jpg":[632,403],"assets/screenshots/icp-kprom-example.jpg":[555,406],"assets/screenshots/icp-programming.jpg":[1108,157],"assets/screenshots/icp-security-lock-message.jpg":[466,389],"assets/screenshots/isp-waiting.jpg":[746,109],"assets/screenshots/isp-loading.jpg":[748,108],"assets/screenshots/isp-verifying.jpg":[745,97],"assets/screenshots/isp-kprom-example.jpg":[439,275],"assets/screenshots/isp-connected.jpg":[751,109],"assets/screenshots/isp-key-options-button.jpg":[744,87],"assets/screenshots/isp-key-example.jpg":[636,267],"assets/screenshots/isp-load-files.jpg":[755,294],"assets/screenshots/isp-aprom-only.jpg":[762,114],"assets/screenshots/isp-programming-success.jpg":[756,514],"assets/screenshots/isp-runtime.jpg":[819,690],"assets/screenshots/icp-main-redacted.png":[1114,1412]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

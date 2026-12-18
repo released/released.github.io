@@ -8,17 +8,295 @@
   <link rel="stylesheet" href="../assets/style.css">
 <meta name="description" content="UDS、ISO-TP 與 CAN 分層 | UDS Knowledge Base"><meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <header class="site-header">
     <a class="brand" href="../"><img src="../assets/uds.svg" alt="U"><strong>UDS Knowledge Base</strong></a>
     <nav id="site-nav"></nav>
   </header>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄"><nav id="toc" class="md-toc"></nav></aside>
-  <main tabindex="-1" id="content" class="markdown-preview"><p class="loading">Loading…</p></main>
+  <main tabindex="-1" id="content" class="markdown-preview">
+<!-- STATIC_READER_PINS 44a1fd5429338ed2260a9bd6b7a026282e1a35c850af6ccb65fb6ed6f27403f7 f08ee41d79ed33533820cd14fcb8c3ef24c78fc33478d075da67d66ea045bfba d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="../">UDS 首頁</a> · <a href="../roles/">元件角色</a> · <a href="../iso/">ISO 標準</a> · <a href="https://released.github.io/">回到總索引</a></p>
+
+<h1 id="article_top">UDS、ISO-TP、CAN/CAN FD 與 Driver 分層</h1>
+<blockquote>
+<p>本頁以工程實作與 OSI 對照說明 UDS PDU 如何經過 ISO-TP、CAN driver、CAN controller 與 transceiver，在 Diagnostic Tester 與 ECU 之間傳送。</p>
+</blockquote>
+<h2 id="1-分層的核心關係">1. 分層的核心關係</h2>
+<p>UDS、ISO-TP 與 CAN/CAN FD 解決不同問題：</p>
+<table>
+<thead>
+<tr>
+<th>分層</th>
+<th>對應規範或元件</th>
+<th>主要責任</th>
+<th>典型資料單位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Application／Session</td>
+<td>UDS，ISO 14229-1/-2/-3</td>
+<td>Service、SID、parameter、session、NRC 與 diagnostic timing</td>
+<td>UDS PDU</td>
+</tr>
+<tr>
+<td>Transport／Network</td>
+<td>ISO-TP／DoCAN，ISO 15765-2</td>
+<td>Addressing、segmentation、reassembly、flow control 與 transport timeout</td>
+<td>N-PDU、SF／FF／CF／FC</td>
+</tr>
+<tr>
+<td>Data Link</td>
+<td>CAN／CAN FD，ISO 11898-1</td>
+<td>Arbitration、frame format、DLC、CRC、ACK 與 controller error handling</td>
+<td>CAN frame／CAN FD frame</td>
+</tr>
+<tr>
+<td>Physical</td>
+<td>CAN transceiver、bus，ISO 11898-2 等</td>
+<td>Differential signaling、bit timing 的實體傳輸與 network electrical characteristics</td>
+<td>Bus signal</td>
+</tr>
+<tr>
+<td>Implementation interface</td>
+<td>CAN driver／HAL、device API</td>
+<td>在 software stack 與 CAN controller／interface 之間搬移 frame、管理 mailbox、FIFO、interrupt 與 channel state</td>
+<td>Driver structure／buffer</td>
+</tr>
+</tbody></table>
+<p>CAN driver 是實作介面，不是另一種 on-wire diagnostic protocol。它可位於 OSI Data Link implementation 的一部分，具體邊界依 MCU SDK、AUTOSAR stack 或 PC device API 而不同。</p>
+<h2 id="2-osi-對照圖">2. OSI 對照圖</h2>
+<p>以下是工程上的責任對照，並非把所有 OSI 七層逐一建立獨立 module：</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph APP[Application / Session]
+        UDS[UDS · ISO 14229&lt;br/&gt;Service / Session / NRC / Timing]
+    end
+    subgraph TRANS[Transport / Network]
+        ISOTP[ISO-TP · ISO 15765-2&lt;br/&gt;SF / FF / CF / FC]
+    end
+    subgraph LINK[Data Link implementation]
+        DRIVER[CAN Driver / HAL / Device API]
+        CTRL[CAN / CAN FD Controller&lt;br/&gt;Frame / Arbitration / CRC / ACK]
+    end
+    subgraph PHYS[Physical]
+        TRX[CAN Transceiver]
+        BUS[(CANH / CANL Bus)]
+    end
+
+    UDS &lt;--&gt; ISOTP
+    ISOTP &lt;--&gt; DRIVER
+    DRIVER &lt;--&gt; CTRL
+    CTRL &lt;--&gt; TRX
+    TRX &lt;--&gt; BUS
+</code></pre>
+<p>在 PC tester 中，<code>CAN Driver / HAL / Device API</code> 可能是 PCAN driver、PCAN-Basic 或其他 vendor API；在 MCU 中則可能是 vendor BSP、MCAL Can Driver 或自訂 driver。</p>
+<h2 id="3-傳送方向uds-pdu-到-bus">3. 傳送方向：UDS PDU 到 bus</h2>
+<p>以 <code>ReadDataByIdentifier</code> request <code>22 F1 90</code> 為例：</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[UDS Client&lt;br/&gt;22 F1 90] --&gt; B[ISO-TP&lt;br/&gt;建立 Single Frame]
+    B --&gt; C[CAN Driver&lt;br/&gt;設定 ID / DLC / data]
+    C --&gt; D[CAN Controller&lt;br/&gt;arbitration + CRC]
+    D --&gt; E[Transceiver&lt;br/&gt;logic level ↔ differential signal]
+    E --&gt; F[(CAN Bus)]
+</code></pre>
+<p>接收方向執行相反的責任鏈：transceiver 與 controller 收到 frame，driver 取出 ID／DLC／data，ISO-TP 依 addressing 與 PCI 重組完整 PDU，UDS Server 才解析 SID 與 parameters。</p>
+<table>
+<thead>
+<tr>
+<th>階段</th>
+<th>可觀察內容</th>
+<th>不在此階段決定的內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UDS</td>
+<td><code>0x22</code>、DID <code>0xF190</code>、positive／negative response</td>
+<td>CAN arbitration 與 frame CRC</td>
+</tr>
+<tr>
+<td>ISO-TP</td>
+<td>SF／FF／CF／FC、sequence number、block size、STmin</td>
+<td>DID 的業務意義</td>
+</tr>
+<tr>
+<td>Driver</td>
+<td>CAN ID、DLC、data buffer、timestamp、Tx/Rx status</td>
+<td>UDS service sequence</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td>arbitration、ACK、error counter、bus state</td>
+<td>SecurityAccess policy</td>
+</tr>
+<tr>
+<td>Transceiver／bus</td>
+<td>dominant／recessive signal、physical connectivity</td>
+<td>ISO-TP reassembly</td>
+</tr>
+</tbody></table>
+<h2 id="4-single-frame-與-multi-frame">4. Single Frame 與 Multi-frame</h2>
+<p>UDS PDU 較短且符合 ISO-TP Single Frame 容量時，可由一個 CAN/CAN FD frame 承載。較長的 response 或 firmware block 則由 ISO-TP 切分。</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as ISO-TP Sender
+    participant B as CAN / CAN FD Bus
+    participant C as ISO-TP Receiver
+
+    A-&gt;&gt;B: First Frame (FF)
+    B-&gt;&gt;C: FF
+    C-&gt;&gt;B: Flow Control (FC: BS, STmin)
+    B-&gt;&gt;A: FC
+    loop 依 BS 與剩餘資料
+        A-&gt;&gt;B: Consecutive Frame (CF, SN)
+        B-&gt;&gt;C: CF
+    end
+    C-&gt;&gt;C: Reassemble complete UDS PDU
+</code></pre>
+<p>分層後的責任可清楚區分：</p>
+<ul>
+<li>UDS 決定 RequestDownload 或 TransferData 的 service semantics。</li>
+<li>ISO-TP 決定同一個 UDS PDU 需要多少 frame，以及 FC、BS、STmin 與 timeout 行為。</li>
+<li>CAN/CAN FD 負責每一個 frame 的 arbitration 與可靠傳輸機制。</li>
+<li>Driver 將 stack 的 Tx/Rx request 映射到 controller 或 PC interface。</li>
+</ul>
+<h2 id="5-can-與-can-fd-對上層的影響">5. CAN 與 CAN FD 對上層的影響</h2>
+<p>CAN FD frame 可承載比 Classical CAN 更大的 payload，並可在 data phase 使用不同 bit rate。這會改變 ISO-TP 每個 frame 可承載的資料量與 transfer performance，但不會改變 UDS SID 或 Client／Server service semantics。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>Classical CAN</th>
+<th>CAN FD</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Link-layer payload</td>
+<td>最多 8 bytes</td>
+<td>最多 64 bytes</td>
+</tr>
+<tr>
+<td>ISO-TP frame 數量</td>
+<td>相同 PDU 通常需要較多 frame</td>
+<td>相同 PDU 通常可減少 frame 數</td>
+</tr>
+<tr>
+<td>Bit rate</td>
+<td>單一 nominal bit rate</td>
+<td>可選 bit-rate switching；nominal 與 data phase 分開設定</td>
+</tr>
+<tr>
+<td>UDS service</td>
+<td>不因 link type 改變 SID</td>
+<td>不因 link type 改變 SID</td>
+</tr>
+</tbody></table>
+<p>實際可用 payload 仍會受到 ISO-TP addressing format、PCI、padding、CAN FD DLC 編碼與 stack profile 影響。Tester 與 ECU 必須使用一致的 CAN type、bit timing、addressing 與 ISO-TP parameters。</p>
+<h2 id="6-tester-與-ecu-的對稱-stack">6. Tester 與 ECU 的對稱 stack</h2>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph TESTER[Diagnostic Tester]
+        TA[UDS Client] &lt;--&gt; TT[ISO-TP]
+        TT &lt;--&gt; TD[CAN Device Driver / API]
+        TD &lt;--&gt; TI[CAN Interface]
+    end
+
+    TI &lt;--&gt; BUS[(CAN / CAN FD Bus)]
+
+    subgraph ECU[MCU / ECU]
+        EI[CAN Controller + Driver] &lt;--&gt; ET[ISO-TP]
+        ET &lt;--&gt; EA[UDS Server]
+    end
+
+    BUS &lt;--&gt; EI
+</code></pre>
+<p>兩端都有 transport 與 CAN access mechanism，但 UDS application role 不同：Tester 端建立 request，ECU 端處理 request 並建立 response。PC 端可能由 EcuBus Pro 內建 stack 或 vendor API 提供部分功能；MCU 端可能由 AUTOSAR DCM／PduR／CanTp／Can、vendor library 或自訂 module 組成。</p>
+<h2 id="7-driver-與-protocol-stack-的介面">7. Driver 與 protocol stack 的介面</h2>
+<p>Driver interface 至少需要讓上層辨識以下資訊：</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>典型輸入／輸出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISO-TP → Driver</td>
+<td>channel、CAN ID、frame type、DLC／length、payload、Tx confirmation requirement</td>
+</tr>
+<tr>
+<td>Driver → ISO-TP</td>
+<td>Rx CAN ID、frame type、length、payload、timestamp／status</td>
+</tr>
+<tr>
+<td>Driver → System</td>
+<td>bus-off、error passive、queue full、controller state</td>
+</tr>
+<tr>
+<td>System → Driver</td>
+<td>initialization、bit timing、filter、start／stop、recovery policy</td>
+</tr>
+</tbody></table>
+<p>UDS timeout 與 ISO-TP timeout 需分開定位。例如：</p>
+<table>
+<thead>
+<tr>
+<th>現象</th>
+<th>優先觀察層次</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>完全沒有 CAN frame</td>
+<td>Device channel、driver、controller、transceiver、wiring</td>
+</tr>
+<tr>
+<td>有 FF，但沒有 FC</td>
+<td>ISO-TP addressing、Rx routing、FC timing</td>
+</tr>
+<tr>
+<td>CF sequence 中斷</td>
+<td>ISO-TP SN、BS、STmin、queue 或 frame loss</td>
+</tr>
+<tr>
+<td>收到 <code>7F SID 78</code></td>
+<td>UDS Server job 仍在處理；檢查 P2* 與 response handling</td>
+</tr>
+<tr>
+<td>收到其他 <code>7F SID NRC</code></td>
+<td>UDS session、security、format、sequence 或 execution condition</td>
+</tr>
+<tr>
+<td>firmware block 被接受但 image 無法啟動</td>
+<td>Bootloader verify、metadata、vector、rollback／boot policy</td>
+</tr>
+</tbody></table>
+<h2 id="8-與-ecubus-pro／pcan-topology-的銜接">8. 與 EcuBus Pro／PCAN topology 的銜接</h2>
+<p>在 EcuBus Pro + PCAN-USB + MCU 的配置中：</p>
+<pre><code class="language-text">EcuBus Pro UDS Client
+        ↓
+ISO-TP implementation / device integration
+        ↓
+PCAN driver + PCAN-USB interface
+        ↓
+CAN / CAN FD bus
+        ↓
+MCU CAN driver + ISO-TP + UDS Server
+</code></pre>
+<p>PCAN-USB hardware 位於 CAN access 與實體連線的一側；它不取代 EcuBus Pro 的 diagnostic sequence，也不取代 MCU 端的 UDS Server。若 PC application 直接使用 PCAN-ISO-TP 或 PCAN-UDS API，則相應 protocol responsibility 由該 software API 承擔。</p>
+<h2 id="9-官方資料">9. 官方資料</h2>
+<ul>
+<li><a href="https://www.iso.org/standard/87962.html">ISO 14229-1 — Road vehicles — Unified diagnostic services</a></li>
+<li><a href="https://www.iso.org/standard/77322.html">ISO 14229-2 — Session layer services</a></li>
+<li><a href="https://www.iso.org/standard/77323.html">ISO 14229-3 — UDS on CAN implementation requirements</a></li>
+<li><a href="https://www.iso.org/standard/84211.html">ISO 15765-2 — Diagnostic communication over CAN</a></li>
+<li><a href="https://www.peak-system.com/products/hardware/external-pc-interfaces/pcan-usb/">PEAK-System — PCAN-USB</a></li>
+<li><a href="https://www.peak-system.com/produktcd/Pdf/English/PCAN-UDS-API_UserMan_eng.pdf">PEAK-System — PCAN-UDS API User Manual</a></li>
+<li><a href="https://app.whyengineer.com/docs/um/uds/example/example.html">EcuBus Pro — UDS Bootloader Implementation Guide</a></li>
+</ul>
+<p><a href="../roles/">元件角色</a> · <a href="../iso/">ISO 標準</a> · <a href="../">回到 UDS 首頁</a> · <a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
+  </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟本頁目錄" aria-expanded="false">目錄</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="../assets/app.js"></script>
-<noscript><p>JavaScript 未啟用，原稿：<a href="index.md">index.md</a></p></noscript></body>
+  <script src="../assets/app.js" defer></script>
+<noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript></body>
 </html>

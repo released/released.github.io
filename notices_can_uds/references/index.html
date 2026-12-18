@@ -1,3 +1,134 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>References | UDS Knowledge Base</title><link rel="icon" href="../assets/uds.svg"><link rel="stylesheet" href="../assets/style.css"><meta name="description" content="References | UDS Knowledge Base"><meta name="site-repository" content="released/released.github.io">
-</head><body data-guide-runtime="2.0">
-  <a class="skip-link" href="#content">跳至正文</a><header class="site-header"><a class="brand" href="../"><img src="../assets/uds.svg" alt="U"><strong>UDS Knowledge Base</strong></a><nav id="site-nav"></nav></header><aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄"><nav id="toc" class="md-toc"></nav></aside><main tabindex="-1" id="content" class="markdown-preview"><p class="loading">Loading…</p></main><button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button><a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a><script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script><script src="../assets/app.js"></script><noscript><p>JavaScript 未啟用，原稿：<a href="index.md">index.md</a></p></noscript></body></html>
+</head><body data-markdown="index.md" data-static-reader="true" data-guide-runtime="2.0">
+  <a class="skip-link" href="#content">跳至正文</a><header class="site-header"><a class="brand" href="../"><img src="../assets/uds.svg" alt="U"><strong>UDS Knowledge Base</strong></a><nav id="site-nav"></nav></header><aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄"><nav id="toc" class="md-toc"></nav></aside><main tabindex="-1" id="content" class="markdown-preview">
+<!-- STATIC_READER_PINS 4efea3bb82733a90240e7efcf6d05b61c587c33f6adc7bd8c48f2be5ac521c49 250be57859eebdeab6ff37dc3a319fe726daeb1695afd445ded78318b9692a2e d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="../">UDS 首頁</a> · <a href="../iso/">ISO 標準</a> · <a href="../implementation/">實作與測試</a></p>
+
+<h1 id="article_top">網路來源、版本與著作權原則</h1>
+<blockquote>
+<p>本頁只列使用者可直接從網路查證的來源。私人硬碟路徑、離線 PDF 與未公開的內部筆記不作為公開 reference。</p>
+</blockquote>
+<h2 id="1-iso-官方標準頁面">1. ISO 官方標準頁面</h2>
+<table>
+<thead>
+<tr>
+<th>標準</th>
+<th>本站用來說明的範圍</th>
+<th>官方來源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISO 14229-1</td>
+<td>UDS Application Layer、Services、Request/Response/NRC</td>
+<td><a href="https://www.iso.org/standard/87962.html">ISO 14229-1:2026</a></td>
+</tr>
+<tr>
+<td>ISO 14229-2</td>
+<td>Session Layer Services、transport-independent primitives</td>
+<td><a href="https://www.iso.org/standard/77322.html">ISO 14229-2:2021</a></td>
+</tr>
+<tr>
+<td>ISO 14229-3</td>
+<td>UDS on CAN implementation profile</td>
+<td><a href="https://www.iso.org/standard/77323.html">ISO 14229-3:2022</a></td>
+</tr>
+<tr>
+<td>ISO 15765-2</td>
+<td>DoCAN Transport/Network Layer、ISO-TP</td>
+<td><a href="https://www.iso.org/standard/84211.html">ISO 15765-2:2024</a></td>
+</tr>
+</tbody></table>
+<p>ISO 頁面可確認標準名稱、scope、edition 與狀態；完整 normative requirement 仍需由 ISO 或授權經銷管道取得。本站不重製付費標準的條文、表格、state table 或原始圖示。</p>
+<h2 id="2-can-can-fd-官方與產業來源">2. CAN / CAN FD 官方與產業來源</h2>
+<ul>
+<li><a href="https://www.can-cia.org/can-knowledge">CAN in Automation — CAN Knowledge</a>：CAN lower layer、CAN CC/CAN FD 與產業術語入口。</li>
+<li><a href="https://www.bosch-semiconductors.com/products/ip-modules/can-protocols/can-fd/">Bosch — CAN FD Protocol</a>：CAN FD frame、payload 與 bit-rate switch 的原始技術背景。</li>
+<li><a href="https://www.iso.org/ics/43.040.15/x/">ISO 11898 catalogue</a>：CAN data-link/physical-layer 標準狀態。</li>
+<li><a href="https://www.iso.org/standard/90697.html">ISO 11898-2:2026</a>：目前有效的 High-speed CAN physical medium attachment scope；2024 edition 已被此版取代。</li>
+</ul>
+<h2 id="3-peak-pcan-官方來源">3. PEAK / PCAN 官方來源</h2>
+<table>
+<thead>
+<tr>
+<th>主題</th>
+<th>官方來源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PCAN-USB hardware interface</td>
+<td><a href="https://www.peak-system.com/products/hardware/external-pc-interfaces/pcan-usb/">PEAK PCAN-USB</a></td>
+</tr>
+<tr>
+<td>PCAN-UDS product/API</td>
+<td><a href="https://www.peak-system.com/PCAN-UDS-API.370.0.html">PEAK PCAN-UDS API</a></td>
+</tr>
+<tr>
+<td>PCAN-UDS API details</td>
+<td><a href="https://www.peak-system.com/produktcd/Pdf/English/PCAN-UDS-API_UserMan_eng.pdf">PCAN-UDS 2.x User Manual</a></td>
+</tr>
+<tr>
+<td>Raw CAN API</td>
+<td><a href="https://www.peak-system.com/products/software/development-packages/pcan-basic/">PEAK PCAN-Basic</a></td>
+</tr>
+<tr>
+<td>Monitor / transmit list</td>
+<td><a href="https://www.peak-system.com/products/software/analysis-software/pcan-view/?L=1">PEAK PCAN-View</a></td>
+</tr>
+</tbody></table>
+<p>產品版本、API signature 與支援平台會變動。本站只說明架構與能力邊界；實作時應重新查看 PEAK 最新 package、header 與 manual。</p>
+<h2 id="4-ecubus-pro-官方來源">4. EcuBus Pro 官方來源</h2>
+<ul>
+<li><a href="https://app.whyengineer.com/docs/um/uds/example/example.html">UDS Bootloader Implementation Guide</a>：以 EcuBus Pro、USB-CAN interface 與 S32K144 示範診斷服務設定、sequence 與 script。</li>
+<li><a href="https://app.whyengineer.com/examples/nxp_bootloader/readme.html">NXP Bootloader Example</a>：EcuBus Pro、USB-CAN adapter 與 NXP ECU 的公開範例。</li>
+</ul>
+<p>官方範例使用的 adapter、CAN ID、service sequence、DID、RID、memory address 與 security algorithm 屬於該範例配置。標準 SID／sub-function 的定義仍以 ISO 14229 為準；其他 ECU 的專案參數則以各自的 diagnostic specification 與工具設定為準。</p>
+<h2 id="5-autosar-官方規格">5. AUTOSAR 官方規格</h2>
+<ul>
+<li><a href="https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticCommunicationManager.pdf">AUTOSAR Specification of Diagnostic Communication Manager</a></li>
+<li><a href="https://www.autosar.org/fileadmin/standards/R20-11/CP/AUTOSAR_SWS_DiagnosticEventManager.pdf">AUTOSAR Specification of Diagnostic Event Manager</a></li>
+<li><a href="https://www.autosar.org/search">AUTOSAR Standards Search</a></li>
+</ul>
+<p>本站使用 DSL/DSD/DSP、DCM/DEM/CanTp 等名稱來建立責任模型。實際 release 的 API、configuration 與 requirement ID 應以專案採用的 AUTOSAR release 為準。</p>
+<h2 id="6-bootloader、firmware-security-與-recovery">6. Bootloader、Firmware Security 與 Recovery</h2>
+<ul>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/193/final">NIST SP 800-193 — Platform Firmware Resiliency Guidelines</a>：Protection、Detection、Recovery 與 firmware resiliency。</li>
+<li><a href="https://docs.mcuboot.com/design.html">MCUboot Design</a>：Image header/TLV、slot、swap、revert 與 downgrade prevention 的公開實作設計。</li>
+<li><a href="https://uptane.org/docs/latest/all-versions">Uptane Standards Reference Center</a>：車輛 software update 的 metadata、trust 與 compromise-resilient update framework。</li>
+</ul>
+<p>這些來源不是 ISO 14229 Bootloader command specification。它們用來交叉檢查 image authenticity、rollback、power-loss recovery 與 update trust chain；UDS wire protocol 仍以 ISO 14229/15765 與 ECU specification 為準。</p>
+<h2 id="7-原作者與公開參考來源">7. 原作者與公開參考來源</h2>
+<ul>
+<li><a href="https://github.com/Lularible/uds-book">Lularible/uds-book</a>：UDS、ISO-TP、AUTOSAR DCM 與 <code>uds-lite</code> 參考專案。Repository README 標示正文採 CC BY-NC-ND 4.0，<code>uds-lite</code> 採 MIT license。</li>
+<li><a href="https://www.vector.com/cn/zh/products/solutions/diagnostic-standards/uds-unified-diagnostic-services-iso14229/">Vector — UDS / ISO 14229 Overview</a>：UDS 診斷與刷寫應用概覽。</li>
+<li><a href="https://kopherbit.com/knowledge/uds-bootloader-diagnostic-services/">KopherBit — UDS Bootloader Diagnostic Services</a>：Bootloader service chain 與工程輸入範例。</li>
+<li><a href="https://aediscuss.com/1-%E7%B5%B1%E4%B8%80%E8%A8%BA%E6%96%B7%E6%9C%8D%E5%8B%99uds%E6%A6%82%E8%BF%B0/">AEDiscuss — 統一診斷服務 UDS 概述</a>：延伸閱讀；若頁面無法存取，不作為唯一事實來源。</li>
+</ul>
+<p>第三方文章只作為 secondary reference。若與 ISO、AUTOSAR、vendor manual 或 ECU specification 不一致，以後者為準。</p>
+<h2 id="8-內容重新撰寫與著作權政策">8. 內容重新撰寫與著作權政策</h2>
+<p>本站遵循以下編輯原則：</p>
+<ol>
+<li><strong>不直接複製網站段落</strong>：所有說明均以工程觀點重新組織與撰寫。</li>
+<li><strong>不重製付費標準</strong>：只說明標準的 scope、責任邊界與實作時應查閱的主題。</li>
+<li><strong>圖表自行建立</strong>：Mermaid 流程圖、架構圖與 sequence diagram 由本站重新設計，不擷取來源圖片。</li>
+<li><strong>表格重新整理</strong>：比較表以本站的內容分類重新整理，不照搬來源欄位或文字。</li>
+<li><strong>範例資料</strong>：DID、RID、CAN ID、memory address 與 security data 若未明示為標準值，均視為 example/project-defined。</li>
+<li><strong>避免長篇引文</strong>：必要引用只保留極短術語，並連回原始頁面。</li>
+<li><strong>標示版本與來源層級</strong>：區分 normative standard、official vendor documentation、open-source project 與 secondary article。</li>
+</ol>
+<h2 id="9-查證方式">9. 查證方式</h2>
+<p>來源層級：</p>
+<pre><code class="language-text">ISO / AUTOSAR normative source
+        ↓
+ECU Diagnostic Specification / ODX
+        ↓
+MCU and Tool Vendor Manual
+        ↓
+Original Open-Source Repository
+        ↓
+Technical Article / Secondary Reference
+</code></pre>
+<p>網路文章可協助理解，但不能取代專案的 diagnostic specification、ODX、Flash manual 與安全需求。</p>
+<p><a href="../">回到 UDS 首頁</a> · <a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
+  </main><button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button><a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a><script src="../assets/app.js" defer></script><noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript></body></html>

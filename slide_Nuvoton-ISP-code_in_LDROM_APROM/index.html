@@ -10,7 +10,7 @@
   <style>:root { --accent: #176b87; --accent-dark: #0d4f69; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,436 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 94e6dae026578aa847aa34e22684af3c46a2b838b0374d4f697b58efe9bb5315 29e3db6170611f2e2d20115f90f7d33f45391463d88a16da8f9bfbf1ab4dfd35 e1f6429d22984ee9feb96c325070fbb4ce782b828fadfae051ca1e4f3f612211 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到知識庫總索引</a></p>
+
+<h1 id="article_top">Nuvoton M2A23 – UART ISP code custom flow</h1>
+<blockquote>
+<p>說明 boot code 分布於 LDROM 與 APROM 尾端時的 UART ISP 架構，包含 Flash layout、雙 UART 分工、映像檔產生、checksum 與 ICP / ISP 工具操作。</p>
+</blockquote>
+<h2 id="內容摘要">內容摘要</h2>
+<ul>
+<li>先確認 LDROM、APROM application 與 APROM-end boot code 的實際位址範圍。</li>
+<li>再沿著 boot decision、image transfer、erase、program、verify 與 reset 流程閱讀。</li>
+<li>修改 scatter file 或 SRecord 設定後，務必以輸出檔、map file 與實際燒錄結果交叉驗證。</li>
+</ul>
+<h2 id="reference-project">Reference Project</h2>
+<p>This page references the following project:</p>
+<ul>
+<li><a href="https://github.com/released/M2A23BSP_ISP_UART_APROM">M2A23BSP_ISP_UART_APROM</a></li>
+</ul>
+<h2 id="agenda">Agenda</h2>
+<ul>
+<li>System overview Flash layout + dual UART</li>
+<li>Boot code LDROM + APROM-end flow — <strong>custom ISP flow</strong></li>
+<li>Application code flow</li>
+<li>Build &amp; image generation</li>
+<li>Tool settings ICP / ISP</li>
+<li>Runtime notes &amp; pitfalls</li>
+</ul>
+<hr>
+
+<h2 id="article_overview">1. System overview</h2>
+<h3 id="flash-allocation-actual-project">Flash allocation actual project</h3>
+<blockquote>
+<p><strong>Important !!!</strong>&#32;
+<strong>Address is configurable</strong>  </p>
+<ul>
+<li><code>APROM Application</code> start / size  </li>
+<li><code>APROM Boot extension</code> base address example: <code>0x1E000</code></li>
+</ul>
+<p>These addresses are <strong>project-dependent</strong> and <strong>NOT fixed by hardware</strong> , <strong>adjust them</strong> according to:</p>
+<ul>
+<li>actual project application code size requirement</li>
+<li>actual project boot code feature size</li>
+</ul>
+<p>The values used in this project <code>0x1E000</code>, <code>0x1DFFC</code>are <strong>one validated reference only</strong>.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Address</th>
+<th>Size</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>APROM Application</td>
+<td><code>0x0000_0000 ~ 0x0001_DFFF</code></td>
+<td><code>0x1E000</code></td>
+<td>app code</td>
+</tr>
+<tr>
+<td>APROM checksum</td>
+<td><code>0x0001_DFFC</code></td>
+<td>4 bytes</td>
+<td>app code checksum address (CRC32)</td>
+</tr>
+<tr>
+<td>Boot code ext in APROM</td>
+<td><code>0x0001_E000 ~ 0x0001_FFFF</code></td>
+<td>8 KB</td>
+<td>boot code extension</td>
+</tr>
+<tr>
+<td>Boot code in LDROM</td>
+<td><code>0x0010_0000 ~ 0x0010_0FFF</code></td>
+<td>4 KB</td>
+<td>boot code</td>
+</tr>
+</tbody></table>
+<p><a href="img/FLASH_calculate.jpg"><img src="img/FLASH_calculate.jpg" alt="Flash allocation actual project — FLASH calculate" width="1709" height="635" loading="eager" decoding="async"></a></p>
+<h3 id="uart-assignment-hard-separation">UART assignment hard separation</h3>
+<table>
+<thead>
+<tr>
+<th>UART</th>
+<th>Function</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART0 PB12/PB13</td>
+<td>ISP protocol</td>
+<td>Boot only , to upgrade app code</td>
+</tr>
+<tr>
+<td>UART1 PA8/PA9</td>
+<td>printf / progress log</td>
+<td>Boot + App</td>
+</tr>
+</tbody></table>
+<hr>
+
+<h2 id="article_boot_flow">2. Boot code flow (LDROM + end of APROM)</h2>
+<h3 id="source-level-structure-important">Source-level structure important</h3>
+<pre><code>main.c
+ └─ main
+    ├─ SYS_Init
+    ├─ ISP_Init
+    ├─ ISP_check_app
+    └─ while1
+        └─ ISP_process
+
+isp_config.c   ← ★ Custom ISP state &amp; policy
+isp_user.c     ← UART RX / CMD handler
+</code></pre>
+<h3 id="boot-code-flow">Boot code flow</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Reset / Power-on] --&gt; B[SYS_Init + UART Init UART0=ISP, UART1=Log]
+    B --&gt; C[ISP_Init&#32;
+    FMC_Open + ISP Enable]
+    C --&gt; D[ISP_check_app]
+    D --&gt; E{Verify app CRC32 APROM 0..size-4 vs last word}
+    E --&gt;|YES| F[Jump to APROM VECMAP=**APROM start**&#32;
+    CPU reset]
+    E --&gt;|NO| G[Stay in bootloader]
+    G --&gt; H[ISP_process]
+    H --&gt; I[CMD_CONNECT?]
+    I --&gt;|YES| J[Receive packet 64B ParseCmd]
+    J --&gt; K[Execute command Update/Erase/Run/Reset...]
+    K --&gt;|CMD_UPDATE_APROM| L[WriteData]
+    L --&gt; M[Update progress by UART1 log]
+    M --&gt; H&#32;&#32;&#32;&#32;
+    K--&gt;|FINISH : CMD_RUN_APROM| N[SYS_ResetChip restart boot]
+</code></pre>
+<ol>
+<li>Verify app CRC32 APROM (FAIL)</li>
+<li>Verify app CRC32 APROM (OK) </li>
+<li>successful entry app code</li>
+</ol>
+<p><a href="img/LDROM_upgrade_finish.jpg"><img src="img/LDROM_upgrade_finish.jpg" alt="Boot code flow — LDROM upgrade finish" width="1083" height="558" loading="lazy" decoding="async"></a></p>
+<h3 id="implementation-points">Implementation points</h3>
+<ul>
+<li><strong>Protocol parsing and policy are separated</strong><ul>
+<li><code>isp_user.c</code> → packet handling</li>
+<li><code>isp_config.c</code> → CRC check / boot decision / ISP behavior</li>
+</ul>
+</li>
+<li>UART logging is <strong>post-action only</strong>, never <strong>execute printf</strong> during RX parsing</li>
+</ul>
+<hr>
+
+<h2 id="article_app_flow">3. Application code flow</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[App Reset Vector @ 0x0000_0000] --&gt; B[System init
+    peripherals init]
+    B --&gt; C[Normal run]
+    C --&gt; D{Enter update mode? button/command/flag}
+    D --&gt;|Yes| E[Erase checksum @ 0x1DFFC]
+    D --&gt;|NO|C
+    E --&gt; F[SYS_ResetChip]
+    F --&gt; G[return to&#32;
+    Boot @ LDROM
+    compare checksum CRC&#32;
+    FAIL → ISP mode]
+</code></pre>
+<h3 id="practical-triggers-from-reference">Practical triggers from reference</h3>
+<ul>
+<li>Press <strong>'1'</strong> by terminal → erase checksum (under app code)</li>
+</ul>
+<p><a href="img/APROM_erase_checksum.jpg"><img src="img/APROM_erase_checksum.jpg" alt="Practical triggers from reference — APROM erase checksum" width="1084" height="283" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>Press <strong>'Z' / 'z'</strong> by terminal → reset to LDROM (under app code)</li>
+</ul>
+<p><a href="img/APROM_press_Z_to_LDROM.jpg"><img src="img/APROM_press_Z_to_LDROM.jpg" alt="Practical triggers from reference — APROM press Z to LDROM" width="1078" height="400" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>Press <strong>nRESET</strong> PIN on EVM (boot from boot code to app code)</li>
+</ul>
+<p><a href="img/APROM_press_nRESET_to_LDROM.jpg"><img src="img/APROM_press_nRESET_to_LDROM.jpg" alt="Practical triggers from reference — APROM press nRESET to LDROM" width="1076" height="382" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h3 id="article_build">Scatter file in Boot code</h3>
+<p>Boot code project <strong>uses a single scatter file</strong>: <code>uart_iap.sct</code>.</p>
+<ul>
+<li><strong>Modify the address/size macros</strong> if project memory layout changes</li>
+</ul>
+<p>The linker layout for:</p>
+<ul>
+<li>LDROM</li>
+<li>APROM boot extension</li>
+</ul>
+<p><a href="img/LDROM_KEIL_sct.jpg"><img src="img/LDROM_KEIL_sct.jpg" alt="Scatter file in Boot code — LDROM KEIL sct" width="1501" height="592" loading="lazy" decoding="async"></a></p>
+<h2 id="4-build-image-generation">4. Build &amp; image generation</h2>
+<h3 id="keil-targets-recommended">Keil targets recommended</h3>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LDROM_BOOT</td>
+<td><code>LDROM_Bootloader.bin</code></td>
+</tr>
+<tr>
+<td>APROM_BOOT_EXT</td>
+<td><code>APROM_Bootloader.bin</code> @ <code>0x1E000</code></td>
+</tr>
+</tbody></table>
+<h3 id="scatter-file-for-boot-code-uart_iapsct">Scatter file for boot code (uart_iap.sct)</h3>
+<pre><code class="language-c">LOAD_ROM_1  0x100000 0x1000
+{
+    LDROM_Bootloader.bin  0x100000 0x1000
+    {
+        startup_m2a23.o (RESET, +FIRST)
+        .ANY (+RO)
+    }
+&#32;&#32;&#32;&#32;
+    SRAM  0x20000000 0x6000
+    {
+        * (+RW, +ZI)
+    }
+}
+
+LOAD_ROM_2  0x1E000 0x2000
+{
+    APROM_Bootloader.bin  0x1E000 0x2000
+    {
+        .ANY (+RO)
+    }
+}
+</code></pre>
+<h3 id="checksum-strategy-actual-project">Checksum strategy actual project</h3>
+<ul>
+<li>CRC32 over: <code>0x0000_0000 ~ 0x0001_DFFB</code></li>
+<li>Stored at: <code>0x0001_DFFC</code></li>
+<li>Boot compares SW CRC32 vs stored value</li>
+</ul>
+<hr>
+
+<h2 id="article_tools">5. Tool settings</h2>
+<h3 id="icp-tool-mandatory-programming-boot-code">ICP tool mandatory (programming boot code)</h3>
+<ul>
+<li>Program:<ul>
+<li><code>LDROM_Bootloader.bin</code> → LDROM</li>
+<li><code>APROM_Bootloader.bin</code> → APROM @ <code>0x1E000</code></li>
+</ul>
+</li>
+</ul>
+<p><a href="img/LDROM_ICP_Update.jpg"><img src="img/LDROM_ICP_Update.jpg" alt="ICP tool mandatory (programming boot code) — LDROM ICP Update" width="855" height="1009" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>CONFIG:<ul>
+<li><strong>Boot from LDROM WITH IAP</strong></li>
+</ul>
+</li>
+</ul>
+<p><a href="img/LDROM_ICP_Config.jpg"><img src="img/LDROM_ICP_Config.jpg" alt="ICP tool mandatory (programming boot code) — LDROM ICP Config" width="1183" height="839" loading="lazy" decoding="async"></a></p>
+<h3 id="isp-tool-settings-programming-app-code">ISP tool settings (programming app code)</h3>
+<ul>
+<li>Connect ISP UART UART0 (target PCB) to PC USB-to-UART (UART bride)</li>
+<li>Open ISP tool (SW)</li>
+</ul>
+<ol>
+<li>Select UART port &amp; baud rate</li>
+<li>Click “Connect” ( if MCU under boot mode , will stay with connected)</li>
+<li>Load image:<ul>
+<li>APROM: load <code>APROM_application.bin</code></li>
+</ul>
+</li>
+<li>Select <code>APROM</code></li>
+<li>Select <code>Reset and Run</code></li>
+<li>execute Program <code>Start</code></li>
+</ol>
+<p><a href="img/ISP_connect.jpg"><img src="img/ISP_connect.jpg" alt="ISP tool settings (programming app code) — ISP connect" width="747" height="758" loading="lazy" decoding="async"></a></p>
+<ol start="7">
+<li>under ISP code tool , during upgrade application code</li>
+</ol>
+<p><a href="img/ISP_during_update.jpg"><img src="img/ISP_during_update.jpg" alt="ISP tool settings (programming app code) — ISP during update" width="742" height="752" loading="lazy" decoding="async"></a></p>
+<ol start="8">
+<li>under boot code , during upgrade application code</li>
+</ol>
+<p><a href="img/LDROM_during_upgrade.jpg"><img src="img/LDROM_during_upgrade.jpg" alt="ISP tool settings (programming app code) — LDROM during upgrade" width="1084" height="231" loading="lazy" decoding="async"></a></p>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Bootloader may have a timeout window; connect sequence matters.</li>
+<li>After update, ensure CRC word is correct; otherwise boot will stay in ISP.</li>
+</ul>
+<hr>
+
+<h2 id="article_log">6. UART log &amp; progress bar</h2>
+<pre><code class="language-c">
+#define LDROM_DEBUG(format, args...) 		printf("\033[1;36m" "[LDROM]" format "\033[0m", ##args)
+</code></pre>
+<p>Progress bar width=10:</p>
+<pre><code>[LDROM] [#####-----] 50%
+</code></pre>
+<ul>
+<li>Printed <strong>after WriteData only</strong></li>
+</ul>
+<hr>
+
+<h2 id="article_summary">7. Summary</h2>
+<ul>
+<li>Boot is <strong>policy-driven</strong> <code>isp_config.c</code></li>
+<li>Application controls update entry by <strong>checksum invalidation</strong></li>
+</ul>
+<p><a href="img/LDROM_checksum_err.jpg"><img src="img/LDROM_checksum_err.jpg" alt="7. Summary — LDROM checksum err" width="1085" height="172" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>Dual UART avoids ISP/log interference</li>
+<li>CRC32 is the single source of truth for boot decision</li>
+</ul>
+<hr>
+<h1 id="appendix-extended-build-tool-details">Appendix: Extended Build / Tool Details</h1>
+
+<h1 id="appendix_top">Agenda</h1>
+<ul>
+<li>Boot code in LDROM,APROM image generation</li>
+<li>SRecord post-build merge + CRC32</li>
+</ul>
+<hr>
+
+<h1 id="article_split_binary">Boot code: split into 2 binaries LDROM + APROM end @ 0x1E000</h1>
+<h2 id="why-split">Why split?</h2>
+<ul>
+<li><strong>LDROM size is limited</strong> M2A23 LDROM is 4 KB, but a bootloader implementation often needs:<ul>
+<li>protocol + CRC32 + log + timeouts + safety checks</li>
+</ul>
+</li>
+</ul>
+<h2 id="layout-default">layout default</h2>
+<ul>
+<li><code>APP</code>: <code>0x0000_0000</code> ~ <code>0x0001_DFFF</code>  0x1E000 bytes</li>
+<li><code>LDROM ext in APROM</code>: <code>0x0001_E000</code> ~ <code>APROM_END</code>  boot extension, fixed address</li>
+<li><code>LDROM</code>: device LDROM region 4 KB</li>
+</ul>
+<h2 id="output-artifacts">output artifacts</h2>
+<ul>
+<li><code>LDROM_Bootloader.bin</code> boot code stage-1</li>
+<li><code>APROM_Bootloader.bin</code> boot code stage-2, linked at APROM@0x1E000</li>
+</ul>
+<pre><code class="language-c">refer to uart_iap.sct
+</code></pre>
+<ul>
+<li><code>APROM_application.bin</code> app code linked at 0x0000_0000, size ≤ 0x1E000, includes CRC word</li>
+</ul>
+<p><a href="img/APROM_KEIL_output_file.jpg"><img src="img/APROM_KEIL_output_file.jpg" alt="output artifacts — APROM KEIL output file" width="785" height="156" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+
+<h1 id="article_srecord">SRecord settings merge + CRC32 append</h1>
+<h2 id="use-cases">Use cases</h2>
+<ul>
+<li>Fill holes with 0xFF</li>
+<li>KEIL setting : after compile , generate checksum with by batch file
+<a href="img/APROM_KEIL_checksum_calculate.jpg"><img src="img/APROM_KEIL_checksum_calculate.jpg" alt="Use cases — APROM KEIL checksum calculate" width="782" height="582" loading="lazy" decoding="async"></a>
+<a href="img/APROM_SRecord_cmd_file.jpg"><img src="img/APROM_SRecord_cmd_file.jpg" alt="Use cases — APROM SRecord cmd file" width="729" height="586" loading="lazy" decoding="async"></a></li>
+</ul>
+<p><strong>generateChecksum.bat</strong></p>
+<pre><code class="language-c">@echo off
+setlocal EnableDelayedExpansion
+
+:: MODIFY checksum_config.cmd only
+:: Load application layout configuration
+:: Used only during batch execution
+call checksum_config.cmd
+
+:: DO NOT EDIT checksum_flow_gen.cmd
+:: It is auto-generated every build
+:: generate srec script with expanded values
+:: Generate srec_cat script with expanded numeric values
+:: Avoids %VAR% expansion issues in srec_cat
+(
+echo obj\APROM_application.bin -binary
+echo -crop %APP_START% %APP_CRC_END%
+echo -fill 0xFF %APP_START% %APP_CRC_END%
+echo -crc32-l-e %CRC_POS%
+echo -crop %CRC_POS% %CRC_END%
+) &gt; checksum_flow_gen.cmd
+
+:: dump checksum
+:: Execute checksum calculation
+:: Output result as HEX dump to console
+:: Used for verification
+srec_cat @checksum_flow_gen.cmd -Output - -HEX_Dump
+
+:: update binary
+:: Write calculated checksum back into binary
+:: Produces final binary with embedded CRC
+srec_cat @checksum_flow_gen.cmd ^
+    obj\APROM_application.bin -binary ^
+    -fill 0xFF %APP_START% %APP_CRC_END% ^
+    -Output obj\APROM_application.bin -binary
+
+:: generate hex
+:: Convert final binary into Intel HEX format
+:: Used for programming or downstream tools
+srec_cat obj\APROM_application.bin -binary ^
+    -Output obj\APROM_application.hex -intel
+</code></pre>
+<p><strong>checksum_config.cmd</strong> ==(the only file need to modify)==</p>
+<pre><code class="language-c">:: ===== Application layout configuration =====
+
+:: application start
+set APP_START=0x0000
+
+:: checksum calculate end (exclude checksum field)
+set APP_CRC_END=0x1DFFC
+
+:: checksum field start
+set CRC_POS=0x1DFFC
+
+:: checksum field size (CRC32 = 4 bytes)
+set CRC_SIZE=0x0004
+
+:: checksum field end
+set CRC_END=0x1E000
+</code></pre>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/FLASH_calculate.jpg":[1709,635],"img/LDROM_upgrade_finish.jpg":[1083,558],"img/APROM_erase_checksum.jpg":[1084,283],"img/APROM_press_Z_to_LDROM.jpg":[1078,400],"img/APROM_press_nRESET_to_LDROM.jpg":[1076,382],"img/LDROM_KEIL_sct.jpg":[1501,592],"img/LDROM_ICP_Update.jpg":[855,1009],"img/LDROM_ICP_Config.jpg":[1183,839],"img/ISP_connect.jpg":[747,758],"img/ISP_during_update.jpg":[742,752],"img/LDROM_during_upgrade.jpg":[1084,231],"img/LDROM_checksum_err.jpg":[1085,172],"img/APROM_KEIL_output_file.jpg":[785,156],"img/APROM_KEIL_checksum_calculate.jpg":[782,582],"img/APROM_SRecord_cmd_file.jpg":[729,586]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

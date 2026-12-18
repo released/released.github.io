@@ -10,7 +10,7 @@
   <style>:root { --accent: #6650a4; --accent-dark: #49337f; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,20 +20,876 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 185122721986f2eb084d691e1db6d42498934076f4e4f5aa6ad50daa2c8c0762 55efa2ee2e5b87eaf67f63fa475eedaa95231169e22b27f52ef76e5dd82a8d80 ebd63f4d712a5b50e2b08efabfe310fc5bd1a5d92071de7fb4fd927a57d437f7 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到知識庫總索引</a></p>
+
+<h1 id="article_top">RH850 UART0 DMA TX / RX (DMA/interrupt + idle timer)</h1>
+<blockquote>
+<p>以 RH850/F1KM-S1 為例，串接 UART、DMA、interrupt、idle timer、PEG 保護與 SRAM 配置，建立可追蹤的 TX / RX 資料流。</p>
+</blockquote>
+<h2 id="內容摘要">內容摘要</h2>
+<ul>
+<li>先從 system overview 確認 UART、DMA channel、buffer 與 interrupt 的責任分工。</li>
+<li>再核對 bus master、PEG、register base address 與 linker section，確保 DMA 能存取目標 SRAM。</li>
+<li>最後用 watch window、封包紀錄與 idle timeout 驗證資料完整性。</li>
+</ul>
+<h2 id="reference-project">Reference Project</h2>
+<p>This page references the following projects:</p>
+<ul>
+<li><p><a href="https://github.com/released/Sample_Project_RH850_S1_UART_TX_DMA_RX_interrupt">Sample_Project_RH850_S1_UART_TX_DMA_RX_interrupt</a></p>
+</li>
+<li><p><a href="https://github.com/released/Sample_Project_RH850_S1_UART_TX_RX_DMA">Sample_Project_RH850_S1_UART_TX_RX_DMA</a></p>
+</li>
+</ul>
+<h2 id="agenda">Agenda</h2>
+<ul>
+<li><a href="#article_overview">System overview</a></li>
+<li><a href="#article_peg">DMA access: PEG &amp; register update</a></li>
+<li><a href="#article_mem_map">Memory map</a></li>
+<li><a href="#article_sram">SRAM allocation (DMA buffer)</a></li>
+<li><a href="#article_dma_addr">DMA address / register map</a></li>
+<li><a href="#article_uart_addr">UART address / register map</a></li>
+<li><a href="#article_smc">Smart Config settings</a></li>
+<li><a href="#article_code_flow">Code flow: TX DMA / RX interrupt / / RX DMA</a></li>
+<li><a href="#article_rx_idle">RX idle detection timer</a></li>
+<li><a href="#article_watch">Debug watch window</a></li>
+</ul>
+<hr>
+
+<h2 id="article_overview">1. System overview</h2>
+<h3 id="base-board-mcu">Base board &amp; MCU</h3>
+<ul>
+<li>EVM : Y-BLDC-SK-RH850F1KM-S1-V2 (R7F701684/LQFP100/1MB flash)</li>
+<li>project MCU change to R7F7016923 (LQFP64/512K flash)</li>
+</ul>
+<h3 id="peripherals">Peripherals</h3>
+<ul>
+<li><p>TAUJ0_0 : timer interval for 1ms interrupt</p>
+</li>
+<li><p>UART1 : RLIN31 (TX &gt; P10_12 , RX &gt; P10_11) , for printf and receive from keyboard</p>
+</li>
+<li><p>TAUJ1_0 : timer interval for UART1 RX idle byte detection</p>
+<ul>
+<li>baud rate 115200 : 217us</li>
+<li>baud rate 415000 : 60.24us</li>
+</ul>
+</li>
+<li><p>UART0 : RLIN30 (TX &gt; P10_10 , RX &gt; P10_09)</p>
+<ul>
+<li>UART0 TX : DMA</li>
+<li>UART0 RX : DMA/regular interrupt , with timer IRQ for idle detection</li>
+</ul>
+</li>
+<li><p>check below define in app_uart0_config.h</p>
+</li>
+</ul>
+<pre><code class="language-c">/* UART0 RX mode select: 1 = DMA RX, 0 = interrupt RX-only */
+#define APP_UART0_RX_MODE_DMA       (1U)
+```&#9;&#9;
+
+* modify cstart.asm , to increase stack size
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+```c
+;-----------------------------------------------------------------------------
+;	system stack
+;-----------------------------------------------------------------------------
+STACKSIZE	.set	0x1000
+    .section	".stack.bss", bss
+    .align	4
+    .ds	(STACKSIZE)
+    .align	4
+_stacktop:
+</code></pre>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+
+<h2 id="article_peg">2. DMA access: PEG &amp; register update</h2>
+<p>Before using DMA to access SRAM, <strong>PEG registers must be configured</strong>.</p>
+<ul>
+<li>set <code>PEG.SP</code> (SPEN = 1)</li>
+<li>set <code>PEG.GnMK</code></li>
+<li>set <code>PEG.GnBA</code></li>
+<li>set <code>PDMAnDMyiCM</code></li>
+<li>set <code>PDMA0.DM00CM / DM01CM</code> (SPID / PE / supervisor)</li>
+</ul>
+<p><a href="img/PEG_access.jpg"><img src="img/PEG_access.jpg" alt="2. DMA access: PEG &amp; register update — PEG access" width="1484" height="543" loading="eager" decoding="async"></a></p>
+<h3 id="peg-register-references">PEG register references</h3>
+<p><a href="img/PEGSP.jpg"><img src="img/PEGSP.jpg" alt="PEG register references — PEGSP" width="1485" height="229" loading="lazy" decoding="async"></a></p>
+<p><a href="img/PEGGnMK.jpg"><img src="img/PEGGnMK.jpg" alt="PEG register references — PEGGnMK" width="1475" height="197" loading="lazy" decoding="async"></a></p>
+<p><a href="img/Identifiers_for_Slave_Guard_RH850_F1KM_S1.jpg"><img src="img/Identifiers_for_Slave_Guard_RH850_F1KM_S1.jpg" alt="PEG register references — Identifiers for Slave Guard RH850 F1KM S1" width="1234" height="643" loading="lazy" decoding="async"></a></p>
+<p><a href="img/PEGGnBA_1.jpg"><img src="img/PEGGnBA_1.jpg" alt="PEG register references — PEGGnBA 1" width="1240" height="775" loading="lazy" decoding="async"></a></p>
+<p><a href="img/PEGGnBA_2.jpg"><img src="img/PEGGnBA_2.jpg" alt="PEG register references — PEGGnBA 2" width="1239" height="606" loading="lazy" decoding="async"></a></p>
+<p><a href="img/PEGGnBA_3.jpg"><img src="img/PEGGnBA_3.jpg" alt="PEG register references — PEGGnBA 3" width="1242" height="419" loading="lazy" decoding="async"></a></p>
+<h3 id="example-code">Example code</h3>
+<pre><code class="language-c">PDMA0.DM00CM = _DMAC_PE1_SETTING | _DMAC_SPID0_SETTING | _DMAC_SUPERVISON_MODE;&#32;&#32;&#32;&#32;
+PDMA0.DM01CM = _DMAC_PE1_SETTING | _DMAC_SPID0_SETTING | _DMAC_SUPERVISON_MODE;
+PEG.SP.UINT32 = 0x00000001U;                /* SPEN = 1, permit access */
+PEG.G0MK.UINT32 = 0xFFFFF000U;              /* 32KB window mask */
+PEG.G0BA.UINT32 = ADDR_LOCAL_RAM_CPU1 |     /* Base address of PE Guard protection Area (start of Local RAM) */
+                (0x1U&lt;&lt;7U) |                /* Enable Access for SPID 3 */
+                (0x1U&lt;&lt;6U) |                /* Enable Access for SPID 2 */
+                (0x1U&lt;&lt;5U) |                /* Enable Access for SPID 1 */
+                (0x1U&lt;&lt;4U) |                /* Enable Access for SPID 0 */
+                (0x1U&lt;&lt;2U) |                /* Write access is enabled */
+                (0x1U&lt;&lt;1U) |                /* Read access is enabled */
+                (0x1U&lt;&lt;0U);                 /* Settings for access enable conditions are enabled */
+</code></pre>
+<pre><code class="language-c">/* LOCAL_RAM_CPU1 start address (PEG) */
+#define ADDR_LOCAL_RAM_CPU1         (0xFEBF0000)
+</code></pre>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+
+<h2 id="article_mem_map">3. Memory map (RH850/F1KM-S1)</h2>
+<p><a href="img/Memory_Map_F1KM_S1.jpg"><img src="img/Memory_Map_F1KM_S1.jpg" alt="3. Memory map (RH850/F1KM-S1) — Memory Map F1KM S1" width="2481" height="3508" loading="lazy" decoding="async"></a></p>
+<table>
+<thead>
+<tr>
+<th>FLASH</th>
+<th>LOCAL RAM(CPU1)</th>
+<th>RETENTION RAM(CPU1)</th>
+<th>LOCAL RAM(SELF)</th>
+<th>RETENTION RAM(SELF)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>512K</td>
+<td><code>0xFEBF0000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDF0000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+</tr>
+<tr>
+<td>768K</td>
+<td><code>0xFEBE8000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDE8000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+</tr>
+<tr>
+<td>1MB</td>
+<td><code>0xFEBE0000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDE0000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+</tr>
+</tbody></table>
+<h3 id="memory-map-product-lineup-memo">Memory map + Product lineup memo</h3>
+<p>Source:</p>
+<ul>
+<li><code>REN_r01uh0684ej0130-rh850f1kh-rh850f1km_MAH_20210929.pdf</code></li>
+<li>Section <code>1A/1B/1C.3 Product Lineup</code></li>
+<li>Section <code>45.2 Memory Configuration</code> (Figure <code>45.1</code> to <code>45.4</code>)</li>
+</ul>
+<h4 id="f1km-s1">F1KM-S1</h4>
+<p><a href="img/Memory_Map_F1KM_S1.jpg"><img src="img/Memory_Map_F1KM_S1.jpg" alt="F1KM-S1 — Memory Map F1KM S1" width="2481" height="3508" loading="lazy" decoding="async"></a></p>
+<p><a href="img/Product_Lineup_F1KM_S1.jpg"><img src="img/Product_Lineup_F1KM_S1.jpg" alt="F1KM-S1 — Product Lineup F1KM S1" width="1237" height="811" loading="lazy" decoding="async"></a></p>
+<table>
+<thead>
+<tr>
+<th>Series</th>
+<th>Pin count</th>
+<th>Code Flash size</th>
+<th>LOCAL RAM(CPU1)</th>
+<th>RETENTION RAM(CPU1)</th>
+<th>LOCAL RAM(SELF)</th>
+<th>RETENTION RAM(SELF)</th>
+<th>Part Name</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F1KM-S1</td>
+<td>100</td>
+<td>512K</td>
+<td><code>0xFEBF0000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDF0000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+<td><code>105C: R7F7016863AFP-C / 125C: R7F7016864AFP-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S1</td>
+<td>100</td>
+<td>768K</td>
+<td><code>0xFEBE8000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDE8000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+<td><code>105C: R7F7016853AFP-C / 125C: R7F7016854AFP-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S1</td>
+<td>100</td>
+<td>1MB</td>
+<td><code>0xFEBE0000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDE0000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+<td><code>105C: R7F7016843AFP-C / 125C: R7F7016844AFP-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S1</td>
+<td>80</td>
+<td>512K</td>
+<td><code>0xFEBF0000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDF0000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+<td><code>105C: R7F7016893AFP-C / 125C: R7F7016894AFP-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S1</td>
+<td>80</td>
+<td>768K</td>
+<td><code>0xFEBE8000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDE8000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+<td><code>105C: R7F7016883AFP-C / 125C: R7F7016884AFP-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S1</td>
+<td>80</td>
+<td>1MB</td>
+<td><code>0xFEBE0000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDE0000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+<td><code>105C: R7F7016873AFP-C / 125C: R7F7016874AFP-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S1</td>
+<td>64</td>
+<td>512K</td>
+<td><code>0xFEBF0000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDF0000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+<td><code>105C: R7F7016923AFP-C / 125C: R7F7016924AFP-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S1</td>
+<td>64</td>
+<td>768K</td>
+<td><code>0xFEBE8000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDE8000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+<td><code>105C: R7F7016913AFP-C / 125C: R7F7016914AFP-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S1</td>
+<td>64</td>
+<td>1MB</td>
+<td><code>0xFEBE0000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDE0000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+<td><code>105C: R7F7016903AFP-C / 125C: R7F7016904AFP-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S1</td>
+<td>48</td>
+<td>512K</td>
+<td><code>0xFEBF0000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDF0000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+<td><code>105C: R7F7016953AFP-C / 125C: R7F7016954AFP-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S1</td>
+<td>48</td>
+<td>768K</td>
+<td><code>0xFEBE8000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDE8000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+<td><code>105C: R7F7016943AFP-C / 125C: R7F7016944AFP-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S1</td>
+<td>48</td>
+<td>1MB</td>
+<td><code>0xFEBE0000 ~ 0xFEBF7FFF</code></td>
+<td><code>0xFEBF8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDE0000 ~ 0xFEDF7FFF</code></td>
+<td><code>0xFEDF8000 ~ 0xFEDFFFFF</code></td>
+<td><code>105C: R7F7016933AFP-C / 125C: R7F7016934AFP-C</code></td>
+</tr>
+</tbody></table>
+<h4 id="f1km-s2">F1KM-S2</h4>
+<p><a href="img/Memory_Map_F1KM_S2.jpg"><img src="img/Memory_Map_F1KM_S2.jpg" alt="F1KM-S2 — Memory Map F1KM S2" width="2481" height="3508" loading="lazy" decoding="async"></a></p>
+<p><a href="img/Product_Lineup_F1KM_S2.jpg"><img src="img/Product_Lineup_F1KM_S2.jpg" alt="F1KM-S2 — Product Lineup F1KM S2" width="1482" height="355" loading="lazy" decoding="async"></a></p>
+<table>
+<thead>
+<tr>
+<th>Series</th>
+<th>Pin count</th>
+<th>Code Flash size</th>
+<th>LOCAL RAM(CPU1)</th>
+<th>RETENTION RAM(Bank B)</th>
+<th>LOCAL RAM(SELF)</th>
+<th>GLOBAL RAM(Bank A)</th>
+<th>GLOBAL RAM(Bank B)</th>
+<th>Part Name</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F1KM-S2</td>
+<td>100</td>
+<td>2MB</td>
+<td><code>0xFEBE0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF08000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDE0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEF4000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFF4000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7017603AFP-C / 125C: -</code></td>
+</tr>
+<tr>
+<td>F1KM-S2</td>
+<td>144</td>
+<td>2MB</td>
+<td><code>0xFEBE0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF08000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDE0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEF4000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFF4000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7017623AFP-C / 125C: -</code></td>
+</tr>
+<tr>
+<td>F1KM-S2</td>
+<td>176</td>
+<td>2MB</td>
+<td><code>0xFEBE0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF08000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDE0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEF4000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFF4000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7017643AFP-C / 125C: -</code></td>
+</tr>
+</tbody></table>
+<h4 id="f1km-s4">F1KM-S4</h4>
+<p><a href="img/Memory_Map_F1KM_S4.jpg"><img src="img/Memory_Map_F1KM_S4.jpg" alt="F1KM-S4 — Memory Map F1KM S4" width="2481" height="3508" srcset="/assets/previews/9933e48445acab7e66c39be9.webp 1280w, img/Memory_Map_F1KM_S4.jpg 2481w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<p><a href="img/Product_Lineup_F1KM_S4.jpg"><img src="img/Product_Lineup_F1KM_S4.jpg" alt="F1KM-S4 — Product Lineup F1KM S4" width="1483" height="802" loading="lazy" decoding="async"></a></p>
+<table>
+<thead>
+<tr>
+<th>Series</th>
+<th>Pin count</th>
+<th>Code Flash size</th>
+<th>LOCAL RAM(CPU1)</th>
+<th>RETENTION RAM(Bank B)</th>
+<th>LOCAL RAM(SELF)</th>
+<th>GLOBAL RAM(Bank A)</th>
+<th>GLOBAL RAM(Bank B)</th>
+<th>Part Name</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F1KM-S4</td>
+<td>100</td>
+<td>3MB</td>
+<td><code>0xFEBD0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDD0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEF0000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFF0000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7016443AFP-C / 125C: -</code></td>
+</tr>
+<tr>
+<td>F1KM-S4</td>
+<td>100</td>
+<td>4MB</td>
+<td><code>0xFEBC0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDC0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEE8000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFE8000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7016453AFP-C / 125C: -</code></td>
+</tr>
+<tr>
+<td>F1KM-S4</td>
+<td>144</td>
+<td>3MB</td>
+<td><code>0xFEBD0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDD0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEF0000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFF0000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7016463AFP-C / 125C: -</code></td>
+</tr>
+<tr>
+<td>F1KM-S4</td>
+<td>144</td>
+<td>4MB</td>
+<td><code>0xFEBC0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDC0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEE8000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFE8000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7016473AFP-C / 125C: -</code></td>
+</tr>
+<tr>
+<td>F1KM-S4</td>
+<td>176</td>
+<td>3MB</td>
+<td><code>0xFEBD0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDD0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEF0000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFF0000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7016483AFP-C / 125C: -</code></td>
+</tr>
+<tr>
+<td>F1KM-S4</td>
+<td>176</td>
+<td>4MB</td>
+<td><code>0xFEBC0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDC0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEE8000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFE8000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7016493AFP-C / 125C: -</code></td>
+</tr>
+<tr>
+<td>F1KM-S4</td>
+<td>233</td>
+<td>3MB</td>
+<td><code>0xFEBD0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDD0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEF0000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFF0000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7016503ABG-C / 125C: R7F7016504ABG-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S4</td>
+<td>233</td>
+<td>4MB</td>
+<td><code>0xFEBC0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDC0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEE8000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFE8000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7016513ABG-C / 125C: R7F7016514ABG-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S4</td>
+<td>272</td>
+<td>3MB</td>
+<td><code>0xFEBD0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDD0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEF0000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFF0000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7016523ABG-C / 125C: R7F7016524ABG-C</code></td>
+</tr>
+<tr>
+<td>F1KM-S4</td>
+<td>272</td>
+<td>4MB</td>
+<td><code>0xFEBC0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEDC0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEEE8000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFE8000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7016533ABG-C / 125C: R7F7016534ABG-C</code></td>
+</tr>
+</tbody></table>
+<h4 id="f1kh-d8">F1KH-D8</h4>
+<p><a href="img/Memory_Map_F1KH_D8.jpg"><img src="img/Memory_Map_F1KH_D8.jpg" alt="F1KH-D8 — Memory Map F1KH D8" width="2481" height="3508" srcset="/assets/previews/3d1ab29cd7965e4702af3fc6.webp 1280w, img/Memory_Map_F1KH_D8.jpg 2481w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<p><a href="img/Product_Lineup_F1KH_D8.jpg"><img src="img/Product_Lineup_F1KH_D8.jpg" alt="F1KH-D8 — Product Lineup F1KH D8" width="1716" height="645" loading="lazy" decoding="async"></a></p>
+<table>
+<thead>
+<tr>
+<th>Series</th>
+<th>Pin count</th>
+<th>Code Flash size</th>
+<th>LOCAL RAM(CPU1)</th>
+<th>LOCAL RAM(CPU2)</th>
+<th>RETENTION RAM(Bank B)</th>
+<th>GLOBAL RAM(Bank A)</th>
+<th>GLOBAL RAM(Bank B)</th>
+<th>Part Name</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F1KH-D8</td>
+<td>176</td>
+<td>6MB</td>
+<td><code>0xFEBD8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDD8000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEEC0000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFC0000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7017083AFP-C / 125C: -</code></td>
+</tr>
+<tr>
+<td>F1KH-D8</td>
+<td>176</td>
+<td>8MB</td>
+<td><code>0xFEBD0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDD0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEEB8000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFB8000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7017093AFP-C / 125C: -</code></td>
+</tr>
+<tr>
+<td>F1KH-D8</td>
+<td>233</td>
+<td>6MB</td>
+<td><code>0xFEBD8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDD8000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEEC0000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFC0000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7017103ABG-C / 125C: R7F7017104ABG-C</code></td>
+</tr>
+<tr>
+<td>F1KH-D8</td>
+<td>233</td>
+<td>8MB</td>
+<td><code>0xFEBD0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDD0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEEB8000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFB8000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7017113ABG-C / 125C: R7F7017114ABG-C</code></td>
+</tr>
+<tr>
+<td>F1KH-D8</td>
+<td>324</td>
+<td>6MB</td>
+<td><code>0xFEBD8000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDD8000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEEC0000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFC0000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7017143ABG-C / 125C: R7F7017144ABG-C</code></td>
+</tr>
+<tr>
+<td>F1KH-D8</td>
+<td>324</td>
+<td>8MB</td>
+<td><code>0xFEBD0000 ~ 0xFEBFFFFF</code></td>
+<td><code>0xFEDD0000 ~ 0xFEDFFFFF</code></td>
+<td><code>0xFEF00000 ~ 0xFEF0FFFF</code></td>
+<td><code>0xFEEB8000 ~ 0xFEEFFFFF</code></td>
+<td><code>0xFEFB8000 ~ 0xFEFFFFFF</code></td>
+<td><code>105C: R7F7017153ABG-C / 125C: R7F7017154ABG-C</code></td>
+</tr>
+</tbody></table>
+<p>CPU1 area vs Self area</p>
+<p><a href="img/CPU1_area_Self_area_RH850_F1KM_S1.jpg"><img src="img/CPU1_area_Self_area_RH850_F1KM_S1.jpg" alt="F1KH-D8 — CPU1 area Self area RH850 F1KM S1" width="1244" height="582" loading="lazy" decoding="async"></a></p>
+<p>DMA access area (only allow access <strong>CPU1 area</strong>)</p>
+<p><a href="img/Address_Space_Viewed_from_Bus_Master_S1_1M_1.jpg"><img src="img/Address_Space_Viewed_from_Bus_Master_S1_1M_1.jpg" alt="F1KH-D8 — Address Space Viewed from Bus Master S1 1M 1" width="992" height="562" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+
+<h2 id="article_sram">4. SRAM allocation (DMA buffer)</h2>
+<p>Need to allocate SRAM section for DMA buffer.</p>
+<ul>
+<li>Example (FLASH 512K) : <code>dma_buf</code> at <code>0xFEBF0000</code></li>
+</ul>
+<p><a href="img/cs_link_options_section_settings.jpg"><img src="img/cs_link_options_section_settings.jpg" alt="4. SRAM allocation (DMA buffer) — cs link options section settings" width="1411" height="610" loading="lazy" decoding="async"></a></p>
+<p>Define TX / RX DMA buffers in <code>dma_buf</code> section:</p>
+<pre><code class="language-c">#pragma section dma_buf
+volatile uint8_t s_uart0_dma_rx_ring[APP_UART0_DMA_RX_RING_SIZE];
+volatile uint8_t s_uart0_dma_tx_buf[APP_UART0_DMA_TX_BUF_SIZE];
+#pragma section default
+</code></pre>
+<p>DMA buffer allocation result in map file:</p>
+<p><a href="img/map_dma_tx_rx_buffer_addr.jpg"><img src="img/map_dma_tx_rx_buffer_addr.jpg" alt="4. SRAM allocation (DMA buffer) — map dma tx rx buffer addr" width="812" height="211" loading="lazy" decoding="async"></a></p>
+<h3 id="uart-dma-tx-rx-config">UART DMA TX / RX config</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>DMA source address</th>
+<th>DMA source address count direction</th>
+<th>DMA dest. address</th>
+<th>DMA dest. address count direction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TX</td>
+<td><code>s_uart0_dma_tx_buf</code></td>
+<td>increase</td>
+<td><code>APP_UART0_TX_DR</code></td>
+<td>fix</td>
+</tr>
+<tr>
+<td>RX</td>
+<td><code>APP_UART0_RX_DR</code></td>
+<td>fix</td>
+<td><code>s_uart0_dma_rx_ring</code></td>
+<td>increase</td>
+</tr>
+</tbody></table>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+
+<h2 id="article_dma_addr">5. DMA address / register map</h2>
+<p><a href="img/register_base_DMA0.jpg"><img src="img/register_base_DMA0.jpg" alt="5. DMA address / register map — register base DMA0" width="1463" height="359" loading="lazy" decoding="async"></a></p>
+<p><a href="img/DMA_src_dest_addr.jpg"><img src="img/DMA_src_dest_addr.jpg" alt="5. DMA address / register map — DMA src dest addr" width="1484" height="283" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+
+<h2 id="article_uart_addr">6. UART address / register map</h2>
+<p><a href="img/register_base_RLIN3x.jpg"><img src="img/register_base_RLIN3x.jpg" alt="6. UART address / register map — register base RLIN3x" width="1479" height="288" loading="lazy" decoding="async"></a></p>
+<p>TX : <code>RLN3nLUTDR</code></p>
+<p>RX : <code>RLN3nLURDR</code></p>
+<p><a href="img/RLIN3n_register_tx_rx.jpg"><img src="img/RLIN3n_register_tx_rx.jpg" alt="6. UART address / register map — RLIN3n register tx rx" width="1720" height="700" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+
+<h2 id="article_smc">7. Smart Config settings</h2>
+<p>Target trigger source : UART0</p>
+<ul>
+<li><p><code>INTRLIN30UR0</code> : RLIN30 transmit interrupt</p>
+</li>
+<li><p><code>INTRLIN30UR1</code> : RLIN30 receive complete interrupt</p>
+</li>
+</ul>
+<p><a href="img/DMA_trig_source_uart.jpg"><img src="img/DMA_trig_source_uart.jpg" alt="7. Smart Config settings — DMA trig source uart" width="1705" height="415" loading="lazy" decoding="async"></a></p>
+<p>TX configuration</p>
+<ul>
+<li>src : set in code (<code>s_uart0_dma_tx_buf</code>)</li>
+<li>dest : set in code (<code>APP_UART0_TX_DR</code>)</li>
+<li>src count : increase</li>
+<li>dest count : fixed</li>
+</ul>
+<p><a href="img/smc_DMA00_config_tx.jpg"><img src="img/smc_DMA00_config_tx.jpg" alt="7. Smart Config settings — smc DMA00 config tx" width="1005" height="639" loading="lazy" decoding="async"></a></p>
+<p>RX configuration</p>
+<ul>
+<li>src : set in code (<code>APP_UART0_RX_DR</code>)</li>
+<li>dest : set in code (<code>s_uart0_dma_rx_ring</code>)</li>
+<li>src count : fixed</li>
+<li>dest count : increase</li>
+</ul>
+<p><a href="img/smc_DMA01_config_rx.jpg"><img src="img/smc_DMA01_config_rx.jpg" alt="7. Smart Config settings — smc DMA01 config rx" width="987" height="601" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+
+<h2 id="article_code_flow">8. Code flow: TX DMA / RX interrupt</h2>
+<h3 id="tx-dma-uart0">TX DMA (UART0)</h3>
+<p>Goal: CPU prepares a buffer, DMA moves bytes to UART0 TX data register.</p>
+<p>Flow summary:</p>
+<ul>
+<li>Prepare <code>s_uart0_dma_tx_buf[]</code> with payload.</li>
+<li>Configure DMA source = buffer, dest = <code>APP_UART0_TX_DR</code>.</li>
+<li>Set count = payload length, src count increment, dest count fixed.</li>
+<li>Enable DMA channel, UART0 TX trigger kicks DMA per byte.</li>
+<li>TX done interrupt (or DMA end flag) marks completion.</li>
+</ul>
+<p>Notes:</p>
+<ul>
+<li>TX DMA uses <code>INTRLIN30UR0</code> trigger.</li>
+<li><code>PDMA0.DM00CM</code> must include PE/SPID/supervisor settings before start.</li>
+</ul>
+<pre><code class="language-c">
+void APP_UART0_DMA_TxSend(const uint8_t *data, uint16_t len)
+{
+    uint16_t copy_len;
+&#32;
+    // memset(s_uart0_dma_tx_buf, 0xAA, sizeof(s_uart0_dma_tx_buf));
+
+
+    if ((data == 0) || (len == 0U))
+    {
+        return;
+    }
+
+    while (UART0_TX_IS_BUSY())
+    {
+        /* wait until TX can accept data */
+    }
+
+    R_Config_DMAC00_Suspend();
+    R_Config_DMAC00_Stop();
+    (void)DRV_DMA_ClearTcAndErr(APP_UART0_DMA_UNIT, APP_UART0_DMA_TX_CH);
+
+    copy_len = app_uart0_dma_txbuf_write(data, len);
+    if (copy_len == 0U)
+    {
+        return;
+    }
+    // tiny_printf("len2:%u\r\n", len);
+    // tiny_printf("copy_len2:%u\r\n", copy_len);
+
+    APP_UART0_DMA_SetCh0(copy_len);
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+    s_uart0_dma_tx_busy = 1U;
+    R_Config_DMAC00_Resume();
+    R_Config_DMAC00_Start();
+
+    APP_UART0_TX_DR = s_uart0_dma_tx_buf[0];
+
+    // while (! (PDMA0.DCST0 &amp; _DMAC_TRANSFER_COMPLETION_FLAG_CLEAR));
+    while (s_uart0_dma_tx_busy != 0U)
+    {
+        /* optional: add timeout / feed WDT */
+    }
+}
+</code></pre>
+<h3 id="rx-interrupt-uart0">RX interrupt (UART0)</h3>
+<p>Goal: Use UART RX interrupt to capture bytes into a ring buffer, then use idle timer to decide a frame is complete.</p>
+<p>Flow summary:</p>
+<ul>
+<li>Enable UART0 RX interrupt (no DMA for RX).</li>
+<li>RX ISR reads <code>APP_UART0_RX_DR</code> and pushes into <code>s_uart0_dma_rx_ring[]</code>.</li>
+<li>Each RX byte restarts the idle timer.</li>
+<li>Timer expiry =&gt; treat as end-of-frame, stop UART, set <code>g_rcv_data_finish</code>.</li>
+<li>Main loop checks flag, processes buffer, then re-arm UART + timer.</li>
+</ul>
+<p>Notes:</p>
+<ul>
+<li>RX uses <code>INTRLIN30UR1</code> interrupt source.</li>
+<li>RX buffer is in <code>dma_buf</code> section to ensure DMA-safe SRAM layout, even though RX is interrupt based.</li>
+</ul>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+<h3 id="uart-tx-rx-writeread-packet-design-flow">UART TX / RX : WRITE/READ packet design flow</h3>
+<p>Target : communicate with GMSL device</p>
+<ul>
+<li>MCU send WRITE packet to GMSL</li>
+</ul>
+<pre><code class="language-c">/* GMSL UART Base Mode WRITE packet format (MCU -&gt; GMSL):
+ * [0] SYNC        = 0x79
+ * [1] DEV_ADDR_RW = (dev_addr &lt;&lt; 1) | 0
+ * [2] REG_ADDR
+ * [3] LEN         = N (1..255, 256 =&gt; 0x00)
+ * [4..] DATA[0..N-1]
+ *
+ * Response (GMSL -&gt; MCU): ACK 0xC3 only.
+ */
+</code></pre>
+<ul>
+<li>MCU send READ packet to GMSL</li>
+</ul>
+<pre><code class="language-c">
+/* GMSL UART Base Mode READ request format (MCU -&gt; GMSL):
+ * [0] SYNC        = 0x79
+ * [1] DEV_ADDR_RW = (dev_addr &lt;&lt; 1) | 1
+ * [2] REG_ADDR
+ * [3] LEN         = N (1..255, 256 =&gt; 0x00)
+ *
+ * Response (GMSL -&gt; MCU): ACK 0xC3 + DATA[0..N-1].
+ */
+</code></pre>
+<ul>
+<li>WRITE/READ packet design flow</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A["Start: APP_GMSL_TxProcess"] --&gt; B{"Select Command"}
+    B --&gt;|"WRITE"| C["APP_GMSL_BuildWritePacket&lt;br/&gt;SYNC + ADDR[W] + REG + LEN + DATA"]
+    B --&gt;|"READ"| D["APP_GMSL_BuildReadPacket&lt;br/&gt;SYNC + ADDR[R] + REG + LEN"]
+
+    C --&gt; E["TX DMA Send Packet"]
+    D --&gt; E
+
+    E --&gt; F{"RX wait (RX-only or RX-DMA)"}
+    F --&gt;|"WRITE"| G["Expect ACK (0xC3)"]
+    F --&gt;|"READ"| H["Expect ACK (0xC3) + DATA length = LEN"]
+
+    G --&gt; I{"ACK received?"}
+    I --&gt;|"Yes"| J["Log: ACK&lt;br/&gt;End write"]
+    I --&gt;|"No (timeout)"| K["Log: TIMEOUT&lt;br/&gt;End write"]
+
+    H --&gt; L{"ACK valid and DATA len == LEN?"}
+    L --&gt;|"Yes"| M["Log: DATA len&lt;br/&gt;End read"]
+    L --&gt;|"No (timeout)"| N["Log: TIMEOUT&lt;br/&gt;End read"]
+
+    J --&gt; O["Idle / Wait next TX"]
+    K --&gt; O
+    M --&gt; O
+    N --&gt; O
+</code></pre>
+<ul>
+<li>RX only vs RX DMA detail difference</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A["Start: RX Wait State&lt;br/&gt;APP_GMSL_ExpectAck / APP_GMSL_ExpectData"] --&gt; B{"RX Mode?"}
+
+    B --&gt;|"RX-only (IRQ byte)"| C["UART RX ISR: byte-by-byte"]
+    C --&gt; D["Store byte -&gt; buffer&lt;br/&gt;update bufferPos"]
+    D --&gt; E{"Expect type"}
+    E --&gt;|"ACK"| F["Check first byte == 0xC3"]
+    E --&gt;|"DATA"| G["if bufferPos &gt;= (expected_len + 1)"]
+    F --&gt; H["Done: set recv_len / ack_ok&lt;br/&gt;stop UART + stop timer"]
+    G --&gt; H
+    D --&gt; I["Reset idle timer every byte"]
+    I --&gt; J["TAUJ1 idle timeout"]
+    J --&gt; K["Timeout: set error/tmo&lt;br/&gt;finish + stop UART"]
+
+    B --&gt;|"RX-DMA"| L["DMA writes ring buffer"]
+    L --&gt; M["TAUJ1 tick: read DMA write_pos"]
+    M --&gt; N{"write_pos changed?"}
+    N --&gt;|"Yes"| O["update last_pos&lt;br/&gt;reset wait_ticks"]
+    N --&gt;|"No"| P["wait_ticks++"]
+    M --&gt; Q{"Expect type"}
+    Q --&gt;|"ACK"| R["if write_pos &gt;= 1"]
+    Q --&gt;|"DATA"| S["if write_pos &gt;= (expected_len + 1)"]
+    R --&gt; T["Done: set bufferPos&lt;br/&gt;stop DMA + stop timer"]
+    S --&gt; T
+    P --&gt; U{"wait_ticks &gt;= timeout?"}
+    U --&gt;|"Yes"| V["Timeout: set error/tmo&lt;br/&gt;finish + stop DMA"]
+
+    H --&gt; W["Main loop prints log&lt;br/&gt;ACK / DATA / TIMEOUT"]
+    T --&gt; W
+    V --&gt; W
+</code></pre>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+
+<h2 id="article_rx_idle">9. RX idle detection timer</h2>
+<p>RH850 UART has no idle interrupt , need to use timer for idle detection (target: 2.5 bytes).</p>
+<pre><code>for uart rx idle timer isr :
+8N1 , 1 byte = 10 bits
+target : 2.5 bytes = 25 bits
+
+target_isr_timing
+- baud rate 115200 = (25 / 115200)*10^6 = 217.0us
+- baud rate 415000 = (25 / 415000)*10^6 = 60.24us
+
+timer_freq = PCLK(80MHz) / prescaler(1)
+CDR0 = (timer_freq * target_isr_timing/10^6) - 1
+- baud rate 115200 217.0us = (80MHz * 217us/10^6) - 1 = 80 * 217 - 1 = 0x43CF
+- baud rate 415000 60.24us = (80MHz * 60.24us/10^6) - 1 = 80 * 60.24 - 1 = 0x12D3
+</code></pre>
+<pre><code class="language-c">// #define APP_UART0_BAUD              (415000U)
+#define APP_UART0_BAUD              (115200U)
+
+#if (APP_UART0_BAUD == 115200U)
+    TAUJ1.CDR0 = 0x43CFU;   /* 217 us = 2.5 bytes @115200 */
+#elif (APP_UART0_BAUD == 415000U)
+    TAUJ1.CDR0 = 0x12D3U;   /* 60.24 us = 2.5 bytes @415000 */
+#else
+    #error "Unsupported APP_UART0_BAUD"
+#endif
+</code></pre>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+
+<h2 id="article_watch">10. Debug watch window</h2>
+<p>If need to check global variable / array in watch windows, enable <strong>[Access during the execution]</strong> at Debugger Property &gt; Debug Tool Settings tab.</p>
+<p><a href="img/watch_windows.jpg"><img src="img/watch_windows.jpg" alt="10. Debug watch window — watch windows" width="692" height="478" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a></p>
+<hr>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
-  <script id="guide-image-previews" type="application/json">{"img/Memory_Map_F1KH_D8.jpg":["/assets/previews/3d1ab29cd7965e4702af3fc6.webp",1280]}</script>
+  <script id="guide-image-previews" type="application/json">{"img/Memory_Map_F1KM_S4.jpg":["/assets/previews/9933e48445acab7e66c39be9.webp",1280],"img/Memory_Map_F1KH_D8.jpg":["/assets/previews/3d1ab29cd7965e4702af3fc6.webp",1280]}</script>
   <script id="guide-image-sizes" type="application/json">{"img/PEG_access.jpg":[1484,543],"img/PEGSP.jpg":[1485,229],"img/PEGGnMK.jpg":[1475,197],"img/Identifiers_for_Slave_Guard_RH850_F1KM_S1.jpg":[1234,643],"img/PEGGnBA_1.jpg":[1240,775],"img/PEGGnBA_2.jpg":[1239,606],"img/PEGGnBA_3.jpg":[1242,419],"img/Memory_Map_F1KM_S1.jpg":[2481,3508],"img/Product_Lineup_F1KM_S1.jpg":[1237,811],"img/Memory_Map_F1KM_S2.jpg":[2481,3508],"img/Product_Lineup_F1KM_S2.jpg":[1482,355],"img/Memory_Map_F1KM_S4.jpg":[2481,3508],"img/Product_Lineup_F1KM_S4.jpg":[1483,802],"img/Memory_Map_F1KH_D8.jpg":[2481,3508],"img/Product_Lineup_F1KH_D8.jpg":[1716,645],"img/CPU1_area_Self_area_RH850_F1KM_S1.jpg":[1244,582],"img/Address_Space_Viewed_from_Bus_Master_S1_1M_1.jpg":[992,562],"img/cs_link_options_section_settings.jpg":[1411,610],"img/map_dma_tx_rx_buffer_addr.jpg":[812,211],"img/register_base_DMA0.jpg":[1463,359],"img/DMA_src_dest_addr.jpg":[1484,283],"img/register_base_RLIN3x.jpg":[1479,288],"img/RLIN3n_register_tx_rx.jpg":[1720,700],"img/DMA_trig_source_uart.jpg":[1705,415],"img/smc_DMA00_config_tx.jpg":[1005,639],"img/smc_DMA01_config_rx.jpg":[987,601],"img/watch_windows.jpg":[692,478]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

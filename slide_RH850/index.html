@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="index.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="index.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,130 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 785e2ffee919610cff6c441b241eddb6c5ae0a745dc4ce1eb2cb2d445593f30d 72debcc87f9202a6a755c360eb3754405fc889b903a88c49c8eca33e9a94f636 d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到知識庫總索引</a></p>
+
+<h1 id="article_top">RH850 開發工具與周邊實作</h1>
+<blockquote>
+<p>以 Renesas RH850 為核心，整理 CS+、CC-RH、Smart Configurator、Flash Programmer，以及 timer、通訊介面、Flash 與 CAN FD 的完整實作路徑。</p>
+</blockquote>
+
+<h2 id="內容範圍">內容範圍</h2>
+<ul>
+<li>RH850 toolchain、專案結構與 code generation 流程。</li>
+<li>clock、pin、interrupt 與周邊 driver 的應用程式整合。</li>
+<li>memory、register、interrupt flag 與實際通訊資料的除錯對照。</li>
+</ul>
+
+<h2 id="主題關聯">主題關聯</h2>
+<pre><code class="language-mermaid">flowchart LR
+    TOOL["CS+ / CC-RH / Debug Tool"] --&gt; PROJECT["建立 RH850 專案"]
+    PROJECT --&gt; CONFIG["Clock / Pin / Component"]
+    CONFIG --&gt; PERIPHERAL["Timer / GPIO / Serial / ADC"]
+    PERIPHERAL --&gt; MEMORY["Code Flash / Data Flash"]
+    MEMORY --&gt; CAN["CAN / CAN FD"]
+    CAN --&gt; VERIFY["Build / Program / Debug"]
+</code></pre>
+
+<h2 id="內容索引">內容索引</h2>
+<ul>
+<li>IDE 開發工具的安裝&amp;介紹<ul>
+<li>CS+ , e² studio , CCRH , CCRL , Smart Configurator , Renesas Flash programmer</li>
+</ul>
+</li>
+<li>Smart Configurator<ul>
+<li><a href="clock.html#article_clock">Clock tree , Pin configuration , Peripheral configuration</a></li>
+<li><a href="timer.html#article_timer">Timer</a></li>
+<li><a href="gpio.html#article_gpio">GPIO</a></li>
+<li><a href="interrupt.html#article_ext">external pin interrupt</a></li>
+<li><a href="i2c.html#article_i2c">I2C</a></li>
+<li><a href="spi.html#article_spi">SPI</a></li>
+<li><a href="uart.html#article_uart">UART</a></li>
+<li><a href="pwm.html#article_pwm">PWM</a></li>
+<li><a href="adc.html#article_adc">ADC</a></li>
+<li><a href="flash-can.html#article_code_flash">Code flash</a></li>
+<li><a href="flash-can.html#article_data_flash">Data flash</a></li>
+<li><a href="flash-can.html#article_can_fd">CAN FD</a></li>
+</ul>
+</li>
+<li>CS+<ul>
+<li>Code Compiler &amp; programming flow ( from C code to IC ).</li>
+</ul>
+</li>
+<li>Tips</li>
+</ul>
+<h2 id="主題頁">主題頁</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="tools.html">開發環境與專案</a></td>
+<td>開發環境與專案的設定、畫面與來源</td>
+</tr>
+<tr>
+<td><a href="clock.html">時脈與元件</a></td>
+<td>時脈與元件的設定、畫面與來源</td>
+</tr>
+<tr>
+<td><a href="timer.html">Timer 與程式產生</a></td>
+<td>Timer 與程式產生的設定、畫面與來源</td>
+</tr>
+<tr>
+<td><a href="gpio.html">GPIO 與範例</a></td>
+<td>GPIO 與範例的設定、畫面與來源</td>
+</tr>
+<tr>
+<td><a href="interrupt.html">外部中斷</a></td>
+<td>外部中斷的設定、畫面與來源</td>
+</tr>
+<tr>
+<td><a href="i2c.html">I²C</a></td>
+<td>I²C的設定、畫面與來源</td>
+</tr>
+<tr>
+<td><a href="spi.html">SPI／CSIG／CSIH</a></td>
+<td>SPI／CSIG／CSIH的設定、畫面與來源</td>
+</tr>
+<tr>
+<td><a href="uart.html">UART</a></td>
+<td>UART的設定、畫面與來源</td>
+</tr>
+<tr>
+<td><a href="pwm.html">PWM</a></td>
+<td>PWM的設定、畫面與來源</td>
+</tr>
+<tr>
+<td><a href="adc.html">ADC</a></td>
+<td>ADC的設定、畫面與來源</td>
+</tr>
+<tr>
+<td><a href="flash-can.html">Flash 與 CAN FD</a></td>
+<td>Flash 與 CAN FD的設定、畫面與來源</td>
+</tr>
+<tr>
+<td><a href="build.html">建置與中斷設定</a></td>
+<td>建置與中斷設定的設定、畫面與來源</td>
+</tr>
+<tr>
+<td><a href="debug.html">燒錄、除錯與記憶體配置</a></td>
+<td>燒錄、除錯與記憶體配置的設定、畫面與來源</td>
+</tr>
+</tbody></table>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
   <script src="legacy-routes.js"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

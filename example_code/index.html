@@ -10,7 +10,7 @@
   <style>:root { --accent: #2474a6; --accent-dark: #15537a; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,56 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 4d3e76c590e9bf8f8dcdca94f4771bbcb63c3bca2d20c45ecfd8ddb8b1384a9c 5c08c4724537d26b878c3d1e0875f33149af344b978a823013dbbdfb441a23e3 23129cdb83886d9524b599c7b73b1916f60d0b4898d3f2a88daf1387cbb85e3f -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到知識庫總索引</a></p>
+
+<h1 id="article_top">嵌入式範例程式索引</h1>
+<blockquote>
+<p>透過 GitHub repository 搜尋 MCU、周邊與通訊介面的範例程式。下載前先核對晶片型號、toolchain、開發板與 clock / pin 設定，避免直接套用不相容的專案。</p>
+</blockquote>
+<p><a href="https://github.com/released/" title="Browse example code">開啟 released 的 GitHub repositories</a></p>
+<h2 id="搜尋流程">搜尋流程</h2>
+<pre><code class="language-mermaid">flowchart LR
+    REPO["進入 GitHub Repositories"] --&gt; SEARCH["輸入 MCU 或周邊關鍵字"]
+    SEARCH --&gt; FILTER["比對晶片 / IDE / 功能"]
+    FILTER --&gt; README["閱讀 README 與接線說明"]
+    README --&gt; DOWNLOAD["Clone 或 Download ZIP"]
+    DOWNLOAD --&gt; VERIFY["Build 並以最小功能驗證"]
+</code></pre>
+<h2 id="1-進入-repository-清單">1. 進入 repository 清單</h2>
+<p>在 GitHub 個人頁面切換到 <strong>Repositories</strong>，查看目前公開的範例專案。</p>
+<p><a href="img/how_to_search_1.jpg"><img src="img/how_to_search_1.jpg" alt="GitHub Repositories 頁籤與專案清單" width="770" height="116" loading="eager" decoding="async"></a></p>
+<hr>
+<h2 id="2-使用搜尋欄位">2. 使用搜尋欄位</h2>
+<p>在 repository 搜尋欄位輸入功能或 MCU 關鍵字。</p>
+<p><a href="img/how_to_search_2.jpg"><img src="img/how_to_search_2.jpg" alt="GitHub repository 搜尋欄位" width="816" height="196" loading="lazy" decoding="async"></a></p>
+<hr>
+<h2 id="3-使用單一關鍵字">3. 使用單一關鍵字</h2>
+<p>可先搜尋 <code>I2C</code>、<code>ADC</code>、<code>CAN</code> 等周邊名稱，再從結果中核對目標平台。</p>
+<p><a href="img/how_to_search_3.jpg"><img src="img/how_to_search_3.jpg" alt="以周邊名稱搜尋的結果" width="773" height="558" loading="lazy" decoding="async"></a></p>
+<hr>
+<h2 id="4-組合多個關鍵字">4. 組合多個關鍵字</h2>
+<p>結果太多時，加入 MCU 與功能名稱，例如 <code>M031 ADC</code>，縮小專案範圍。</p>
+<p><a href="img/how_to_search_4.jpg"><img src="img/how_to_search_4.jpg" alt="以 MCU 與周邊組合關鍵字搜尋" width="787" height="561" loading="lazy" decoding="async"></a></p>
+<hr>
+<h2 id="5-下載與使用專案">5. 下載與使用專案</h2>
+<p>可使用 Git clone，或在專案頁選擇 <strong>Code → Download ZIP</strong>。</p>
+<p><a href="img/how_to_download.jpg"><img src="img/how_to_download.jpg" alt="Code 選單的 Download ZIP 入口" width="1136" height="514" loading="lazy" decoding="async"></a></p>
+<blockquote>
+<p>導入正式產品前，請重新檢查 license、錯誤處理、timeout、interrupt priority、buffer 邊界與硬體保護條件。範例程式的主要用途是建立可工作的最小起點。</p>
+</blockquote>
+<p><a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/how_to_search_1.jpg":[770,116],"img/how_to_search_2.jpg":[816,196],"img/how_to_search_3.jpg":[773,558],"img/how_to_search_4.jpg":[787,561],"img/how_to_download.jpg":[1136,514]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

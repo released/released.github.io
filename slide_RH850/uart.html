@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="uart.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="uart.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,56 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS c0c1010c7bf0987252c50e9210322336108140dfeb854abe432182ebfe7b96f8 5f3d6457f8a82e107191cab1e24d0ef6f2c001b85ed8bf02112a3115932a3d68 cf1e68888e4fd889cf7eb1d5388b5a57d5860cf6331f3d9c54f40ef99be27679 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="uart">UART</h1>
+<!-- CHAPTER_SCOPE -->
+<p>UART 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="article_uart">Smart Configurator：UART0</h2>
+<p><a href="img/slide_extend_RH850120.png"><img src="img/slide_extend_RH850120.png" alt="Smart Config. – UART0 — slide extend RH850120" width="599" height="768" loading="eager" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850121.png"><img src="img/slide_extend_RH850121.png" alt="Smart Config. – UART0 — slide extend RH850121" width="607" height="767" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RH850122.png"><img src="img/slide_extend_RH850122.png" alt="Smart Config. – UART0 — slide extend RH850122" width="1348" height="609" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_UART_TX_DMA_RX_interrupt">Sample_Project_RH850_S1_UART_TX_DMA_RX_interrupt</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_UART_TX_RX_DMA">Sample_Project_RH850_S1_UART_TX_RX_DMA</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_UART_printf">Sample_Project_RH850_S1_UART_printf</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_UART1_TX_RX">Sample_Project_RH850_S1_UART1_TX_RX</a></p>
+<p><a href="img/slide_extend_RH850123.png"><img src="img/slide_extend_RH850123.png" alt="Smart Config. – UART0 — slide extend RH850123" width="239" height="120" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850124.png"><img src="img/slide_extend_RH850124.png" alt="Smart Config. – UART0 — slide extend RH850124" width="722" height="347" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850125.png"><img src="img/slide_extend_RH850125.png" alt="Smart Config. – UART0 — slide extend RH850125" width="749" height="92" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850127.png"><img src="img/slide_extend_RH850127.png" alt="Smart Config. – UART0 — slide extend RH850127" width="730" height="79" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Need to manual add driver start API , ex : <br><br>
+</span>
+
+<pre><code>R_Config_UART0_Start();
+</code></pre>
+<p><a href="img/slide_extend_RH850126.png"><img src="img/slide_extend_RH850126.png" alt="Smart Config. – UART0 — slide extend RH850126" width="359" height="292" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<p><a href="index.html">主題索引</a> · <a href="spi.html">上一主題</a> · <a href="pwm.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="uart.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RH850120.png":[599,768],"img/slide_extend_RH850121.png":[607,767],"img/slide_extend_RH850122.png":[1348,609],"img/slide_extend_RH850123.png":[239,120],"img/slide_extend_RH850124.png":[722,347],"img/slide_extend_RH850125.png":[749,92],"img/slide_extend_RH850127.png":[730,79],"img/slide_extend_RH850126.png":[359,292]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="i2c.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="i2c.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,60 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 169d4c1ef1c9d89a0dcc39c6cecb05be945faefbfb18cec7a6b415b7a5014b65 5d5df3b5902fd8655709f76a03219b227b5e83b804b75e4d60c8a9387f1a09a9 1ed174f9d49806d41af845b770269018c2d0b809980984a2f680c195d58c595c -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="i²c">I²C</h1>
+<!-- CHAPTER_SCOPE -->
+<p>I²C 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="article_i2c">Smart Configurator：I2C</h2>
+<p><a href="img/slide_extend_RH85090.png"><img src="img/slide_extend_RH85090.png" alt="Smart Config. – I2C — slide extend RH85090" width="604" height="775" loading="eager" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH85091.png"><img src="img/slide_extend_RH85091.png" alt="Smart Config. – I2C — slide extend RH85091" width="602" height="770" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RH85092.png"><img src="img/slide_extend_RH85092.png" alt="Smart Config. – I2C — slide extend RH85092" width="1344" height="627" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RH85093.png"><img src="img/slide_extend_RH85093.png" alt="Smart Config. – I2C — slide extend RH85093" width="1236" height="757" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_RIIC_I2C_Master">Sample_Project_RH850_S1_RIIC_I2C_Master</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_RIIC_I2C_Slave">Sample_Project_RH850_S1_RIIC_I2C_Slave</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_I2C_Master_Slave">Sample_Project_RH850_S1_I2C_Master_Slave</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_RIIC_I2C_Slave_Master_combination">Sample_Project_RH850_S1_RIIC_I2C_Slave_Master_combination</a></p>
+<p><a href="img/slide_extend_RH85094.png"><img src="img/slide_extend_RH85094.png" alt="Smart Config. – I2C — slide extend RH85094" width="249" height="135" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH85095.png"><img src="img/slide_extend_RH85095.png" alt="Smart Config. – I2C — slide extend RH85095" width="618" height="304" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH85096.png"><img src="img/slide_extend_RH85096.png" alt="Smart Config. – I2C — slide extend RH85096" width="948" height="94" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH85097.png"><img src="img/slide_extend_RH85097.png" alt="Smart Config. – I2C — slide extend RH85097" width="944" height="99" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Need to manual add driver start API , ex : <br><br>
+</span>
+
+<pre><code>R_Config_RIIC0_Start();
+</code></pre>
+<p><a href="img/slide_extend_RH85098.png"><img src="img/slide_extend_RH85098.png" alt="Smart Config. – I2C — slide extend RH85098" width="383" height="234" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<p><a href="index.html">主題索引</a> · <a href="interrupt.html">上一主題</a> · <a href="spi.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="i2c.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RH85090.png":[604,775],"img/slide_extend_RH85091.png":[602,770],"img/slide_extend_RH85092.png":[1344,627],"img/slide_extend_RH85093.png":[1236,757],"img/slide_extend_RH85094.png":[249,135],"img/slide_extend_RH85095.png":[618,304],"img/slide_extend_RH85096.png":[948,94],"img/slide_extend_RH85097.png":[944,99],"img/slide_extend_RH85098.png":[383,234]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

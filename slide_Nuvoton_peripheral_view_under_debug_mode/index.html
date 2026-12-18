@@ -13,7 +13,7 @@
   </style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -23,19 +23,794 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 12e4f61243dfc424122f9da9061a8f2368ca4d74732774c273cbcb599f92ac1c 180b30002da05a56c6516875f6213f08b0054ee4f2a6acbc8343d6f9fceed730 a69b4cfbdc6a14fcf955d36ee7b1f6c77f18e0a4e5720b5e066a18fc755707a1 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到知識庫總索引</a></p>
+
+<h1 id="article_top">Nuvoton M031 PWM Register 與 Keil / NuEclipse Peripheral View</h1>
+<blockquote>
+<p>記錄 M031LE3AE 的 PWM0 CH2 設定，對照 PWM clock path、<code>PWM_ConfigOutputChannel()</code> 的計算方式、register mapping，以及 Keil 與 NuEclipse Debug Mode 中的 PWM frequency／duty 觀察結果。</p>
+</blockquote>
+<h2 id="內容範圍">內容範圍</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>設定條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU</td>
+<td>Nuvoton <code>M031LE3AE</code></td>
+</tr>
+<tr>
+<td>PWM module／channel</td>
+<td><code>PWM0</code>／<code>CH2</code></td>
+</tr>
+<tr>
+<td>Output pin</td>
+<td><code>PB.3</code>／<code>PWM0_CH2</code></td>
+</tr>
+<tr>
+<td>Target waveform</td>
+<td><code>30 Hz</code>、<code>50% duty</code></td>
+</tr>
+<tr>
+<td>PWM clock source</td>
+<td><code>PCLK0</code></td>
+</tr>
+<tr>
+<td>Clock condition</td>
+<td>HIRC = HCLK = PCLK0 = <code>48 MHz</code></td>
+</tr>
+<tr>
+<td>IDE</td>
+<td>Keil MDK / µVision、Nuvoton NuEclipse for Windows</td>
+</tr>
+<tr>
+<td>官方 BSP</td>
+<td><a href="https://github.com/OpenNuvoton/M031BSP">OpenNuvoton/M031BSP</a></td>
+</tr>
+<tr>
+<td>參考範例</td>
+<td><a href="https://github.com/OpenNuvoton/M031BSP/tree/master/SampleCode/StdDriver/PWM_OutputWaveform"><code>SampleCode/StdDriver/PWM_OutputWaveform</code></a></td>
+</tr>
+</tbody></table>
+<p>操作內容由官方六通道範例整理為單一 CH2 configuration，driver calculation 與 System Viewer 的 register value 也一併納入對照。</p>
+<h3 id="文件與程式碼依據">文件與程式碼依據</h3>
+<p>硬體規格與 register 定義以 Nuvoton 於 2026-04-20 發布的 Rev 2.03 文件為準；API 行為則對照 M031BSP 原始碼。不同晶片型號、BSP 版本或 clock configuration 可能產生不同數值。</p>
+<table>
+<thead>
+<tr>
+<th>核對項目</th>
+<th>依據</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>M031LE3AE</code>、48 MHz HIRC、PWM 通道特性</td>
+<td><a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=DA00-M031">M031 Series Datasheet Rev 2.03，第 15～22 頁</a></td>
+</tr>
+<tr>
+<td>PB.3 的 <code>PWM0_CH2</code> multi-function</td>
+<td><a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=DA00-M031#page=59">M031 Series Datasheet Rev 2.03，第 36、58～60 頁</a></td>
+</tr>
+<tr>
+<td>HCLK、PCLK0 與 PWM0 clock path</td>
+<td><a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=DA05-M031#page=549">M031/M032 Series TRM Rev 2.03，第 197～210、549～552 頁</a></td>
+</tr>
+<tr>
+<td>Prescaler、counter、period、compare 與 output control</td>
+<td><a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=DA05-M031#page=553">M031/M032 Series TRM Rev 2.03，第 553～555、574～599 頁</a></td>
+</tr>
+<tr>
+<td>Prescaler 搜尋、<code>PERIOD</code> 與 <code>CMPDAT</code> 計算</td>
+<td><a href="https://github.com/OpenNuvoton/M031BSP/blob/master/Library/StdDriver/src/pwm.c#L125-L204"><code>PWM_ConfigOutputChannel()</code> 原始碼</a></td>
+</tr>
+<tr>
+<td>PB.3 function code 與 PWM register index mapping</td>
+<td><a href="https://github.com/OpenNuvoton/M031BSP/blob/master/Library/StdDriver/inc/sys.h#L295-L307"><code>sys.h</code> 的 PB3MFP 定義</a>、<a href="https://github.com/OpenNuvoton/M031BSP/blob/master/Library/StdDriver/inc/pwm.h#L271-L338"><code>pwm.h</code> helper macros</a></td>
+</tr>
+</tbody></table>
+<pre><code class="language-mermaid">flowchart LR
+    SRC[Official PWM_OutputWaveform] --&gt; CFG[CH2-only configuration]
+    CFG --&gt; API[PWM_ConfigOutputChannel]
+    API --&gt; REG[CLKPSC / CTL1 / PERIOD / CMPDAT / WGCTL]
+    REG --&gt; DBG[Keil System Viewer]
+    DBG --&gt; REV[Reverse frequency / duty]
+</code></pre>
+<h2 id="1-單一-ch2-configuration">1. 單一 CH2 configuration</h2>
+<p>與 PWM 相關的核心設定可整理為：</p>
+<pre><code class="language-c">CLK_EnableModuleClock(PWM0_MODULE);
+CLK_SetModuleClock(PWM0_MODULE, CLK_CLKSEL2_PWM0SEL_PCLK0, 0);
+
+SYS-&gt;GPB_MFPL = (SYS-&gt;GPB_MFPL &amp; ~SYS_GPB_MFPL_PB3MFP_Msk) |
+                  SYS_GPB_MFPL_PB3MFP_PWM0_CH2;
+
+PWM_ConfigOutputChannel(PWM0, 2, 30, 50);
+PWM_EnableOutput(PWM0, PWM_CH_2_MASK);
+PWM_Start(PWM0, PWM_CH_2_MASK);
+</code></pre>
+<p>這段 configuration 涉及四個設定面向：</p>
+<ol>
+<li><code>CLK_EnableModuleClock()</code> 開啟 PWM0 peripheral clock gate。</li>
+<li><code>CLK_SetModuleClock()</code> 選擇 PWM0 input clock 為 PCLK0。</li>
+<li><code>GPB_MFPL.PB3MFP</code> 將 PB.3 連到 PWM0_CH2。</li>
+<li>三個 PWM API 分別設定 waveform、開啟 pin output、啟動 counter。</li>
+</ol>
+<h2 id="2-pwm-clock-path">2. PWM clock path</h2>
+<pre><code class="language-mermaid">flowchart LR
+    HIRC[HIRC&lt;br/&gt;48 MHz] --&gt; HSEL[CLKSEL0.HCLKSEL&lt;br/&gt;HIRC]
+    HSEL --&gt; HDIV[CLKDIV0.HCLKDIV&lt;br/&gt;divide by 1]
+    HDIV --&gt; HCLK[HCLK&lt;br/&gt;48 MHz]
+    HCLK --&gt; PDIV[PCLKDIV.APB0DIV&lt;br/&gt;divide by 1]
+    PDIV --&gt; PCLK[PCLK0&lt;br/&gt;48 MHz]
+    PCLK --&gt; PSEL[CLKSEL2.PWM0SEL&lt;br/&gt;PCLK0]
+    PSEL --&gt; GATE[APBCLK1.PWM0CKEN&lt;br/&gt;enabled]
+    GATE --&gt; PSC[CLKPSC 2/3&lt;br/&gt;divide by 25]
+    PSC --&gt; CNTCLK[CH2/CH3 counter clock&lt;br/&gt;1.92 MHz]
+    CNTCLK --&gt; PERIOD[PERIOD2 + 1&lt;br/&gt;64000 counts]
+    PERIOD --&gt; PWM[PWM0_CH2&lt;br/&gt;30 Hz]
+    PWM --&gt; PIN[PB.3]
+</code></pre>
+<p>clock chain 整理如下：</p>
+<pre><code class="language-text">HIRC 48 MHz
+  → HCLK divider /1
+  → HCLK 48 MHz
+  → APB0 divider /1
+  → PCLK0 48 MHz
+  → PWM0 clock source
+</code></pre>
+<p><code>CLK_GetPCLK0Freq()</code> 會讀取 <code>PCLKDIV.APB0DIV</code>，並以 <code>SystemCoreClock &gt;&gt; APB0DIV</code> 取得 PCLK0。當 field value 為 <code>0</code> 時，實際 divider 為 <code>/1</code>。</p>
+<h2 id="3-pwm_configoutputchannel-實際演算法">3. <code>PWM_ConfigOutputChannel()</code> 實際演算法</h2>
+<p>官方 <a href="https://github.com/OpenNuvoton/M031BSP/blob/master/Library/StdDriver/src/pwm.c#L125-L204"><code>Library/StdDriver/src/pwm.c</code></a> 的流程可整理為：</p>
+<pre><code class="language-text">1. 由 CLKSEL2 判斷 PWM clock 來自 PLL 或 PCLK。
+2. PWM0 選擇 PCLK 時，以 CLK_GetPCLK0Freq() 取得 input clock。
+3. Actual Prescaler Divider 從 1 開始遞增。
+4. 計算 floor((PWM_CLK / Target Frequency) / Divider)。
+5. 第一個不超過 65536 counts 的 Divider 即停止搜尋。
+6. 寫入 CLKPSC = Divider - 1。
+7. 寫入 PERIOD = Counts - 1。
+8. 依 duty percentage 寫入 CMPDAT。
+9. 設定 edge-aligned down-count 與 period／compare output action。
+</code></pre>
+<p>對應的核心關係：</p>
+<pre><code class="language-text">Counts candidate = floor((PWM_CLK / Target Frequency) / Divider)
+
+CLKPSC register  = Divider - 1
+PERIOD register  = Counts - 1
+</code></pre>
+<h3 id="30-hz-的-prescaler-搜尋">30 Hz 的 prescaler 搜尋</h3>
+<pre><code class="language-text">PWM_CLK = 48,000,000 Hz
+Target  = 30 Hz
+
+48,000,000 / 30 = 1,600,000 counts before prescaling
+</code></pre>
+<table>
+<thead>
+<tr>
+<th align="right">Actual divider</th>
+<th align="right">Counts candidate</th>
+<th>是否符合 16-bit period</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td align="right">1,600,000</td>
+<td>否</td>
+</tr>
+<tr>
+<td align="right">24</td>
+<td align="right">66,666</td>
+<td>否，仍大於 65,536</td>
+</tr>
+<tr>
+<td align="right">25</td>
+<td align="right">64,000</td>
+<td>是，driver 在此停止</td>
+</tr>
+</tbody></table>
+<p>因此：</p>
+<pre><code class="language-text">Actual Prescaler Divider = 25
+CLKPSC register          = 25 - 1 = 24 = 0x18
+PERIOD + 1               = 64000
+PERIOD register          = 63999 = 0xF9FF
+</code></pre>
+<p>Frequency 驗證：</p>
+<pre><code class="language-text">PWM Frequency
+= 48,000,000 / ((24 + 1) × (63999 + 1))
+= 48,000,000 / (25 × 64000)
+= 30 Hz
+</code></pre>
+<h2 id="4-duty-與-waveform-action">4. Duty 與 waveform action</h2>
+<p>當 <code>Duty = 50%</code>，且未進入 driver 對 <code>0%</code> 或 <code>&gt;= 100%</code> 的特殊分支時，compare calculation 為：</p>
+<pre><code class="language-text">CMPDAT
+= Duty × (PERIOD + 1) / 100
+= 50 × 64000 / 100
+= 32000
+= 0x7D00
+</code></pre>
+<p>由 register 反推：</p>
+<pre><code class="language-text">Duty
+= CMPDAT2 / (PERIOD2 + 1) × 100%
+= 32000 / 64000 × 100%
+= 50%
+</code></pre>
+<p><code>PWM_ConfigOutputChannel()</code> 同時設定 edge-aligned down-count，以及 period point output low、compare-down point output high。上述 duty 換算對應這組 waveform action；<code>WGCTL0</code>、<code>WGCTL1</code> 或 <code>POLCTL</code> 改變時，physical pin 的 high／low duty 需連同 output action 與 polarity 一起判讀。</p>
+<h2 id="5-api-與-register-寫入關係">5. API 與 register 寫入關係</h2>
+<h3 id="pwm_configoutputchannelpwm0-2-30-50-寫入"><code>PWM_ConfigOutputChannel(PWM0, 2, 30, 50)</code> 寫入</h3>
+<table>
+<thead>
+<tr>
+<th>Register／field</th>
+<th align="right">CH2 expected value</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PWM0-&gt;CLKPSC[1]</code></td>
+<td align="right"><code>24</code> (<code>0x18</code>)</td>
+<td>CH2／CH3 counter clock divider = 25</td>
+</tr>
+<tr>
+<td><code>PWM0-&gt;CTL1</code> CH2/3 counter type</td>
+<td align="right">down-count；raw value <code>0x00000010</code></td>
+<td>Edge-aligned counter mode</td>
+</tr>
+<tr>
+<td><code>PWM0-&gt;PERIOD[2]</code></td>
+<td align="right"><code>63999</code> (<code>0xF9FF</code>)</td>
+<td>64000 counter clocks per PWM cycle</td>
+</tr>
+<tr>
+<td><code>PWM0-&gt;CMPDAT[2]</code></td>
+<td align="right"><code>32000</code> (<code>0x7D00</code>)</td>
+<td>CH2 compare point</td>
+</tr>
+<tr>
+<td><code>PWM0-&gt;WGCTL0</code> CH2 period action</td>
+<td align="right">output low；raw value <code>0x00100000</code></td>
+<td>Period point waveform action</td>
+</tr>
+<tr>
+<td><code>PWM0-&gt;WGCTL1</code> CH2 compare-down action</td>
+<td align="right">output high；raw value <code>0x00200000</code></td>
+<td>Compare point waveform action</td>
+</tr>
+</tbody></table>
+<h3 id="其他-initialization-api-寫入">其他 initialization API 寫入</h3>
+<table>
+<thead>
+<tr>
+<th>設定面向</th>
+<th>API／設定</th>
+<th>Register／field</th>
+<th>畫面結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HCLK source</td>
+<td><code>CLK_SetHCLK()</code></td>
+<td><code>CLK-&gt;CLKSEL0.HCLKSEL</code></td>
+<td>HIRC</td>
+</tr>
+<tr>
+<td>HCLK divider</td>
+<td><code>CLK_SetHCLK()</code></td>
+<td><code>CLK-&gt;CLKDIV0.HCLKDIV</code></td>
+<td>field <code>0</code>，actual <code>/1</code></td>
+</tr>
+<tr>
+<td>PCLK0 divider</td>
+<td>Default clock condition</td>
+<td><code>CLK-&gt;PCLKDIV.APB0DIV</code></td>
+<td>field <code>0</code>，actual <code>/1</code></td>
+</tr>
+<tr>
+<td>PWM0 clock source</td>
+<td><code>CLK_SetModuleClock()</code></td>
+<td><code>CLK-&gt;CLKSEL2.PWM0SEL</code></td>
+<td>PCLK0</td>
+</tr>
+<tr>
+<td>PWM0 clock gate</td>
+<td><code>CLK_EnableModuleClock()</code></td>
+<td><code>CLK-&gt;APBCLK1.PWM0CKEN</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>Pin function</td>
+<td><code>SYS-&gt;GPB_MFPL</code> assignment</td>
+<td><code>SYS-&gt;GPB_MFPL.PB3MFP</code></td>
+<td><code>PWM0_CH2</code>；field <code>0x0B</code></td>
+</tr>
+<tr>
+<td>CH2 output enable</td>
+<td><code>PWM_EnableOutput()</code></td>
+<td><code>PWM0-&gt;POEN</code></td>
+<td>bit 2 = <code>1</code>；raw <code>0x00000004</code></td>
+</tr>
+<tr>
+<td>CH2/3 counter start</td>
+<td><code>PWM_Start()</code></td>
+<td><code>PWM0-&gt;CNTEN</code></td>
+<td>pair bit 2 = <code>1</code>；raw <code>0x00000004</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>CH2 與 CH3 共用 <code>PWM0-&gt;CLKPSC[1]</code>、<code>PWM0-&gt;PERIOD[2]</code> 與同一組 counter enable。</strong> <code>CMPDAT[2]</code>／<code>CMPDAT[3]</code> 與 <code>POEN</code> 則保留各 channel 的設定。若 CH3 之後用不同 frequency 再呼叫 <code>PWM_ConfigOutputChannel()</code>，會改動 CH2/CH3 共用的 prescaler 與 period。</p>
+</blockquote>
+<h2 id="6-由-register-反推-pwm">6. 由 register 反推 PWM</h2>
+<h3 id="frequency">Frequency</h3>
+<pre><code class="language-text">Actual Divider = CLKPSC[1] + 1
+Period Counts  = PERIOD[2] + 1
+
+PWM Frequency
+= PWM Source Clock / (Actual Divider × Period Counts)
+</code></pre>
+<p>System Viewer 的 register value 為：</p>
+<pre><code class="language-text">PWM Source Clock = 48,000,000 Hz
+CLKPSC[1]        = 24
+PERIOD[2]        = 63999
+
+PWM Frequency = 48,000,000 / (25 × 64000) = 30 Hz
+</code></pre>
+<h3 id="duty">Duty</h3>
+<pre><code class="language-text">Duty = CMPDAT[2] / (PERIOD[2] + 1) × 100%
+     = 32000 / 64000 × 100%
+     = 50%
+</code></pre>
+<h3 id="register-consistency-chain">Register consistency chain</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A{APBCLK1.PWM0CKEN = 1?} --&gt;|No| X1[PWM0 register may not operate]
+    A --&gt;|Yes| B{CLKSEL2.PWM0SEL = PCLK0?}
+    B --&gt;|No| X2[Recalculate with selected source]
+    B --&gt;|Yes| C[Read HCLKDIV + APB0DIV]
+    C --&gt; D[Derive PWM source clock]
+    D --&gt; E[Read CLKPSC 2/3 + PERIOD2]
+    E --&gt; F[Calculate frequency]
+    F --&gt; G[Read CMPDAT2 + WGCTL + POLCTL]
+    G --&gt; H[Calculate and interpret duty]
+    H --&gt; I[Confirm POEN2 + PB3MFP]
+</code></pre>
+<h2 id="7-keil-debug-mode-操作">7. Keil Debug Mode 操作</h2>
+<h3 id="71-build、download-與進入-debug-mode">7.1 Build、Download 與進入 Debug Mode</h3>
+<pre><code class="language-mermaid">flowchart LR
+    BUILD[Build] --&gt; DOWNLOAD[Download]
+    DOWNLOAD --&gt; DEBUG[Enter Debug Mode]
+    DEBUG --&gt; RUN[Run past PWM_Start]
+    RUN --&gt; STOP[Stop CPU]
+    STOP --&gt; VIEWER[Open System Viewer]
+</code></pre>
+<p>進入 Debug Mode 的 toolbar 位置如下：</p>
+<p><a href="img/keil_entry_debug_mode.jpg"><img src="img/keil_entry_debug_mode.jpg" alt="Keil toolbar：進入 Debug Mode" width="1264" height="98" loading="eager" decoding="async"></a></p>
+<p>完整 initialization 後的 register snapshot，可在 <code>PWM_ConfigOutputChannel()</code>、<code>PWM_EnableOutput()</code> 與 <code>PWM_Start()</code> 都執行完成後讀取。停在 initialization 之前時，PWM0 Viewer 顯示 <code>0</code> 反映的是當下程式狀態，不代表 configuration 失效。</p>
+<h3 id="72-開啟-pwm0-system-viewer">7.2 開啟 PWM0 System Viewer</h3>
+<p>操作畫面中的選單路徑為：</p>
+<pre><code class="language-text">Peripherals → System Viewer → PWM → PWM0
+</code></pre>
+<p><a href="img/keil_open_peripheral_view_1.jpg"><img src="img/keil_open_peripheral_view_1.jpg" alt="Keil Peripherals 選單：開啟 PWM0 System Viewer" width="480" height="782" loading="lazy" decoding="async"></a></p>
+<p>Viewer 開啟後可展開 individual register／field：</p>
+<p><a href="img/keil_open_peripheral_view_2.jpg"><img src="img/keil_open_peripheral_view_2.jpg" alt="Keil PWM0 System Viewer 初始畫面" width="731" height="496" loading="lazy" decoding="async"></a></p>
+<h3 id="73-同時開啟-clk、sys-與-pwm0">7.3 同時開啟 CLK、SYS 與 PWM0</h3>
+<pre><code class="language-text">Peripherals → System Viewer → CLK
+Peripherals → System Viewer → SYS
+Peripherals → System Viewer → PWM → PWM0
+</code></pre>
+<p><a href="img/keil_open_peripheral_view_3.jpg"><img src="img/keil_open_peripheral_view_3.jpg" alt="Keil System Viewer：開啟 CLK 與 SYS" width="366" height="788" loading="lazy" decoding="async"></a></p>
+<p>三個 Viewer 的用途：</p>
+<pre><code class="language-text">System Viewer
+├─ CLK
+│  ├─ CLKSEL0      HCLK source
+│  ├─ CLKSEL2      PWM0 source
+│  ├─ CLKDIV0      HCLK divider
+│  ├─ PCLKDIV      PCLK0 divider
+│  └─ APBCLK1      PWM0 clock enable
+│
+├─ PWM0
+│  ├─ CLKPSC       CH2/CH3 prescaler
+│  ├─ PERIOD2      CH2/CH3 period
+│  ├─ CMPDAT2      CH2 compare
+│  ├─ CTL1         counter type
+│  ├─ WGCTL0/1     waveform action
+│  ├─ CNTEN        counter running state
+│  └─ POEN         pin output enable
+│
+└─ SYS
+   └─ GPB_MFPL     PB.3 = PWM0_CH2
+</code></pre>
+<h2 id="8-keil-register-screenshots">8. Keil register screenshots</h2>
+<h3 id="clk">CLK</h3>
+<p>CLK Viewer 可確認：</p>
+<ul>
+<li><code>APBCLK1.PWM0CKEN = 1</code></li>
+<li><code>CLKSEL0.HCLKSEL = HIRC</code></li>
+<li><code>CLKSEL2.PWM0SEL = PCLK0</code></li>
+<li><code>CLKDIV0.HCLKDIV = 0</code>，actual divider <code>/1</code></li>
+<li><code>PCLKDIV.APB0DIV = 0</code>，actual divider <code>/1</code></li>
+</ul>
+<p><a href="img/keil_open_peripheral_view_4_clk.jpg"><img src="img/keil_open_peripheral_view_4_clk.jpg" alt="Keil CLK System Viewer" width="723" height="838" loading="lazy" decoding="async"></a></p>
+<h3 id="sys-pin-function">SYS pin function</h3>
+<p><code>SYS_GPB_MFPL.PB3MFP = 0x0B</code> 對應 <code>PWM0_CH2</code>。畫面中的 <code>SYS_GPB_MFPL</code> raw value 為 <code>0x0000B000</code>。</p>
+<p><a href="img/keil_open_peripheral_view_5_sys.jpg"><img src="img/keil_open_peripheral_view_5_sys.jpg" alt="Keil SYS System Viewer：PB3MFP" width="721" height="871" loading="lazy" decoding="async"></a></p>
+<h3 id="pwm0-calculation-registers">PWM0 calculation registers</h3>
+<p>畫面中的主要值：</p>
+<table>
+<thead>
+<tr>
+<th>Keil label</th>
+<th align="right">Raw value</th>
+<th>Decimal／meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PWM_CLKPSC2_3</code></td>
+<td align="right"><code>0x00000018</code></td>
+<td>register 24，actual divider 25</td>
+</tr>
+<tr>
+<td><code>PWM_CTL1</code></td>
+<td align="right"><code>0x00000010</code></td>
+<td>CH2/3 down-count configuration</td>
+</tr>
+<tr>
+<td><code>PWM_PERIOD2</code></td>
+<td align="right"><code>0x0000F9FF</code></td>
+<td>63999</td>
+</tr>
+<tr>
+<td><code>PWM_CMPDAT2</code></td>
+<td align="right"><code>0x00007D00</code></td>
+<td>32000</td>
+</tr>
+<tr>
+<td><code>PWM_CNTEN</code></td>
+<td align="right"><code>0x00000004</code></td>
+<td>CH2/3 counter running</td>
+</tr>
+</tbody></table>
+<p><a href="img/keil_open_peripheral_view_6_pwm0.jpg"><img src="img/keil_open_peripheral_view_6_pwm0.jpg" alt="Keil PWM0 System Viewer：prescaler、period 與 compare" width="732" height="861" loading="lazy" decoding="async"></a></p>
+<h3 id="pwm0-output-state">PWM0 output state</h3>
+<p><code>PWM_POEN = 0x00000004</code> 表示 CH2 output enabled。<code>PWM_CNT2</code> 是執行中的 counter snapshot，CPU／peripheral 持續運行時數值會變動。</p>
+<p><a href="img/keil_open_peripheral_view_7_pwm0.jpg"><img src="img/keil_open_peripheral_view_7_pwm0.jpg" alt="Keil PWM0 System Viewer：counter 與 output enable" width="724" height="865" loading="lazy" decoding="async"></a></p>
+<h3 id="periodic-window-update">Periodic Window Update</h3>
+<p>CPU running 時要持續刷新 Viewer，可開啟：</p>
+<pre><code class="language-text">View → Periodic Window Update
+</code></pre>
+<p><a href="img/keil_enable_periodic_window_update.jpg"><img src="img/keil_enable_periodic_window_update.jpg" alt="Keil View 選單：Periodic Window Update" width="356" height="694" loading="lazy" decoding="async"></a></p>
+<p>一致的 static snapshot 可在 PWM initialization 完成後停止 CPU 再讀取；dynamic counter 則可透過 periodic update 觀察。</p>
+<h2 id="9-viewer-顯示與程式狀態的關係">9. Viewer 顯示與程式狀態的關係</h2>
+<table>
+<thead>
+<tr>
+<th>現象</th>
+<th>可核對內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PWM0 Viewer 全部為 0</td>
+<td>程式是否已執行到 PWM configuration、target device／pack 是否正確</td>
+</tr>
+<tr>
+<td><code>PWM0CKEN = 0</code></td>
+<td><code>CLK_EnableModuleClock(PWM0_MODULE)</code> 是否已執行</td>
+</tr>
+<tr>
+<td>Prescaler／period 正確但 PB.3 無波形</td>
+<td><code>POEN2</code>、<code>PB3MFP</code>、pin wiring 與量測點</td>
+</tr>
+<tr>
+<td>Frequency 不符</td>
+<td>PWM source、HCLKDIV、APB0DIV、CLKPSC 與 PERIOD 是否用 actual divider 解碼</td>
+</tr>
+<tr>
+<td>CH2 frequency 被其他設定改變</td>
+<td>CH3 是否再次設定共用的 CLKPSC／PERIOD</td>
+</tr>
+<tr>
+<td>Duty 計算與 pin high time 相反</td>
+<td><code>WGCTL0</code>、<code>WGCTL1</code>、<code>POLCTL</code> 與量測定義</td>
+</tr>
+<tr>
+<td><code>CNT2</code> 持續變動</td>
+<td>Counter 正常運行；frequency 應由 clock、prescaler 與 PERIOD 計算</td>
+</tr>
+</tbody></table>
+<h2 id="10-nueclipse-peripheral-registers-view">10. NuEclipse Peripheral Registers View</h2>
+<p>NuEclipse 使用 <strong>Packs</strong> 機制取得 special function register（SFR）描述，並依專案選擇的 device 建立 Peripheral Registers View。官方 User Manual Rev 1.02.027 的 4.6.4 節將流程分為 Packs Perspective、package definition 更新、SFR 安裝、device selection 與 debug register monitoring。</p>
+<h3 id="101-官方資源與操作條件">10.1 官方資源與操作條件</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NuEclipse Windows</td>
+<td><a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW132022111608043510">Nuvoton 官方下載頁</a></td>
+</tr>
+<tr>
+<td>User Manual</td>
+<td><a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=UG1320211217144816">NuEclipse User Manual</a></td>
+</tr>
+<tr>
+<td>手冊對應章節</td>
+<td><code>4.6.4 Peripheral Registers View</code>，PDF 第 24～29 頁</td>
+</tr>
+<tr>
+<td>Target device</td>
+<td><code>M031LE3AE</code></td>
+</tr>
+<tr>
+<td>Pack 更新紀錄</td>
+<td>更新全部 package definitions 約 10 分鐘；這不是固定時間，會隨網路與 repository 狀態變動</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Windows 操作注意：</strong> 進行 Packs 更新時，以滑鼠右鍵選擇「<strong>以系統管理員身分執行</strong>」開啟 NuEclipse，再執行後續操作，以避免安裝目錄或 pack cache 寫入權限不足。</p>
+</blockquote>
+<pre><code class="language-mermaid">flowchart LR
+    ADMIN[Run NuEclipse&lt;br/&gt;as administrator] --&gt; PACKS[Open Packs Perspective]
+    PACKS --&gt; UPDATE[Update package definitions]
+    UPDATE --&gt; DEVICE[Select M031LE3AE]
+    DEVICE --&gt; DEBUG[Enter Debug]
+    DEBUG --&gt; PERIPH[Peripheral View]
+    PERIPH --&gt; CHECK[CLK / SYS / PWM0]
+</code></pre>
+<h3 id="102-開啟-packs-perspective">10.2 開啟 Packs Perspective</h3>
+<p>選單路徑：</p>
+<pre><code class="language-text">Window → Perspective → Open Perspective → Other… → Packs
+</code></pre>
+<p><a href="img/nueclipse_perspective_1.jpg"><img src="img/nueclipse_perspective_1.jpg" alt="NuEclipse：開啟 Perspective 選單" width="750" height="331" loading="lazy" decoding="async"></a></p>
+<p>在 Open Perspective 對話框選擇 <code>Packs</code>：</p>
+<p><a href="img/nueclipse_perspective_2.jpg"><img src="img/nueclipse_perspective_2.jpg" alt="NuEclipse：選擇 Packs Perspective" width="441" height="497" loading="lazy" decoding="async"></a></p>
+<h3 id="103-更新-package-definitions">10.3 更新 package definitions</h3>
+<p>Packs Perspective 右上角的按鈕名稱為：</p>
+<pre><code class="language-text">Update the packages definitions from all repositories
+</code></pre>
+<p><a href="img/nueclipse_perspective_3.jpg"><img src="img/nueclipse_perspective_3.jpg" alt="NuEclipse Packs：更新所有 repository 的 package definitions" width="1327" height="489" loading="lazy" decoding="async"></a></p>
+<p>按下後，NuEclipse 會從 online repository 下載 package 與 SFR 資訊。實際操作的更新時間約為 10 分鐘，過程中 NuEclipse 維持執行，直到進度完成。</p>
+<p>官方手冊補充兩項狀態資訊：</p>
+<ul>
+<li>Packs Perspective 初始內容由 NuEclipse installer 提供；若預設內容完全缺少，可使用新的 workspace 交叉確認。</li>
+<li>Repository 位置可在 <code>Window → Preferences → C/C++ → Packages → Repositories</code> 查看；手冊所示預設來源為 Keil CMSIS Pack repository。</li>
+</ul>
+<p>下載完成後，Nuvoton device family 的 SFR package 會出現在 Packs 清單，對應版本也可由清單安裝。</p>
+<h3 id="104-指定專案-device">10.4 指定專案 Device</h3>
+<p>開啟專案 Properties，進入：</p>
+<pre><code class="language-text">C/C++ Build → Settings → Devices
+</code></pre>
+<p>選擇與實體 MCU 相同的 <code>M031LE3AE</code>，再套用設定。Device 選擇決定 Peripheral View 使用哪一份 SFR register map；畫面中的 memory map 僅供這個 device selection 頁面參考，並不取代 linker script。</p>
+<p><a href="img/nueclipse_perspective_4.jpg"><img src="img/nueclipse_perspective_4.jpg" alt="NuEclipse Project Properties：選擇 M031LE3AE" width="1128" height="616" loading="lazy" decoding="async"></a></p>
+<h3 id="105-在-debug-mode-加入-peripheral-monitors">10.5 在 Debug Mode 加入 Peripheral Monitors</h3>
+<p>Debug Mode 中，程式執行到 PWM initialization 後暫停 CPU。Peripheral pane 選取的觀察 module 為：</p>
+<ul>
+<li><code>CLK</code></li>
+<li><code>PWM0</code></li>
+<li><code>SYS</code></li>
+</ul>
+<p>勾選後，對應項目會出現在下方 <code>Monitors</code>，點選 module 即可切換 register rendering。</p>
+<p><a href="img/nueclipse_open_peripheral_view_1.jpg"><img src="img/nueclipse_open_peripheral_view_1.jpg" alt="NuEclipse Debug：加入 CLK、PWM0 與 SYS Peripheral Monitor" width="1410" height="556" srcset="/assets/previews/951f10ce11c6471009fade67.webp 1280w, img/nueclipse_open_peripheral_view_1.jpg 1410w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<h3 id="106-clk-register-對照">10.6 CLK register 對照</h3>
+<p>NuEclipse 顯示的是 pack 內的 SFR 名稱；與 C code 的對照如下：</p>
+<table>
+<thead>
+<tr>
+<th>NuEclipse label</th>
+<th>C register／field</th>
+<th align="right">畫面值</th>
+<th>解讀</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CLK_APBCLK1.PWM0CKEN</code></td>
+<td><code>CLK-&gt;APBCLK1.PWM0CKEN</code></td>
+<td align="right">bit 16 = <code>1</code></td>
+<td>PWM0 module clock enabled</td>
+</tr>
+<tr>
+<td><code>CLK_CLKSEL0.HCLKSEL</code></td>
+<td><code>CLK-&gt;CLKSEL0.HCLKSEL</code></td>
+<td align="right"><code>0x7</code></td>
+<td>HCLK source = HIRC</td>
+</tr>
+<tr>
+<td><code>CLK_CLKSEL2.PWM0SEL</code></td>
+<td><code>CLK-&gt;CLKSEL2.PWM0SEL</code></td>
+<td align="right"><code>1</code></td>
+<td>PWM0 source = PCLK0</td>
+</tr>
+<tr>
+<td><code>CLK_CLKDIV0</code></td>
+<td><code>CLK-&gt;CLKDIV0.HCLKDIV</code></td>
+<td align="right"><code>0</code></td>
+<td>actual HCLK divider <code>/1</code></td>
+</tr>
+<tr>
+<td><code>CLK_PCLKDIV</code></td>
+<td><code>CLK-&gt;PCLKDIV.APB0DIV</code></td>
+<td align="right"><code>0</code></td>
+<td>actual PCLK0 divider <code>/1</code></td>
+</tr>
+<tr>
+<td><code>CLK_PWRCTL.HIRCEN</code></td>
+<td><code>CLK-&gt;PWRCTL.HIRCEN</code></td>
+<td align="right"><code>1</code></td>
+<td>HIRC enabled</td>
+</tr>
+<tr>
+<td><code>CLK_STATUS.HIRCSTB</code></td>
+<td><code>CLK-&gt;STATUS.HIRCSTB</code></td>
+<td align="right"><code>1</code></td>
+<td>HIRC stable</td>
+</tr>
+</tbody></table>
+<p><a href="img/nueclipse_open_peripheral_view_2_clk.jpg"><img src="img/nueclipse_open_peripheral_view_2_clk.jpg" alt="NuEclipse CLK：APBCLK1、CLKSEL0 與 CLKSEL2" width="1417" height="677" srcset="/assets/previews/0d192d832bfb22aa7d516577.webp 1280w, img/nueclipse_open_peripheral_view_2_clk.jpg 1417w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<p><a href="img/nueclipse_open_peripheral_view_3_clk.jpg"><img src="img/nueclipse_open_peripheral_view_3_clk.jpg" alt="NuEclipse CLK：PWM0SEL、PCLKDIV 與 PWRCTL" width="1411" height="648" loading="lazy" decoding="async"></a></p>
+<p><a href="img/nueclipse_open_peripheral_view_4_clk.jpg"><img src="img/nueclipse_open_peripheral_view_4_clk.jpg" alt="NuEclipse CLK：HIRC clock status" width="1415" height="646" loading="lazy" decoding="async"></a></p>
+<h3 id="107-sys-pin-function-對照">10.7 SYS pin function 對照</h3>
+<p><code>SYS_GPB_MFPL = 0x0000B000</code>，其中 <code>PB3MFP = 0xB</code>，對應 PB.3 的 <code>PWM0_CH2</code> pin function。這與 Keil System Viewer 讀到的 register value 相同。</p>
+<p><a href="img/nueclipse_open_peripheral_view_5_sys.jpg"><img src="img/nueclipse_open_peripheral_view_5_sys.jpg" alt="NuEclipse SYS：GPB_MFPL 與 PB3MFP" width="1417" height="675" srcset="/assets/previews/a3971e614e7929bfcd52470f.webp 1280w, img/nueclipse_open_peripheral_view_5_sys.jpg 1417w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<h3 id="108-pwm0-register-對照">10.8 PWM0 register 對照</h3>
+<table>
+<thead>
+<tr>
+<th>NuEclipse label</th>
+<th>C register</th>
+<th align="right">畫面值</th>
+<th>解讀</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PWM_CLKPSC2_3</code></td>
+<td><code>PWM0-&gt;CLKPSC[1]</code></td>
+<td align="right"><code>0x18</code></td>
+<td>register 24，actual divider 25</td>
+</tr>
+<tr>
+<td><code>PWM_CMPDAT2</code></td>
+<td><code>PWM0-&gt;CMPDAT[2]</code></td>
+<td align="right"><code>0x7D00</code></td>
+<td>32000，CH2 compare</td>
+</tr>
+<tr>
+<td><code>PWM_CTL1.CNTTYPE2</code></td>
+<td><code>PWM0-&gt;CTL1</code></td>
+<td align="right">raw <code>0x10</code></td>
+<td>CH2/3 down-count</td>
+</tr>
+<tr>
+<td><code>PWM_PERIOD2</code></td>
+<td><code>PWM0-&gt;PERIOD[2]</code></td>
+<td align="right"><code>0xF9FF</code></td>
+<td>63999，period counts = 64000</td>
+</tr>
+<tr>
+<td><code>PWM_POEN.POEN2</code></td>
+<td><code>PWM0-&gt;POEN</code></td>
+<td align="right">raw <code>0x4</code></td>
+<td>CH2 output enabled</td>
+</tr>
+<tr>
+<td><code>PWM_WGCTL0</code></td>
+<td><code>PWM0-&gt;WGCTL0</code></td>
+<td align="right"><code>0x00100000</code></td>
+<td>CH2 period action = low</td>
+</tr>
+<tr>
+<td><code>PWM_WGCTL1</code></td>
+<td><code>PWM0-&gt;WGCTL1</code></td>
+<td align="right"><code>0x00200000</code></td>
+<td>CH2 compare-down action = high</td>
+</tr>
+</tbody></table>
+<p><a href="img/nueclipse_open_peripheral_view_6_pwm0.jpg"><img src="img/nueclipse_open_peripheral_view_6_pwm0.jpg" alt="NuEclipse PWM0：CLKPSC2_3" width="1418" height="651" srcset="/assets/previews/55dbacfc6a396befe7eeeff8.webp 1280w, img/nueclipse_open_peripheral_view_6_pwm0.jpg 1418w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<p><a href="img/nueclipse_open_peripheral_view_7_pwm0.jpg"><img src="img/nueclipse_open_peripheral_view_7_pwm0.jpg" alt="NuEclipse PWM0：CMPDAT2 與 CTL1" width="1415" height="641" srcset="/assets/previews/e198487e40585c2670e8cca1.webp 1280w, img/nueclipse_open_peripheral_view_7_pwm0.jpg 1415w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<p><a href="img/nueclipse_open_peripheral_view_8_pwm0.jpg"><img src="img/nueclipse_open_peripheral_view_8_pwm0.jpg" alt="NuEclipse PWM0：PERIOD2、POEN 與 WGCTL" width="1411" height="650" srcset="/assets/previews/7057755155e99532660577b3.webp 1280w, img/nueclipse_open_peripheral_view_8_pwm0.jpg 1411w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<p>NuEclipse 畫面中的 <code>PWM_CNTEN</code> snapshot 為 <code>0x00000000</code>，表示擷取畫面時未呈現 counter enabled。<code>PWM_Start(PWM0, PWM_CH_2_MASK)</code> 執行完成後，對應的 <code>PWM0-&gt;CNTEN</code> bit 2 為 <code>1</code>、raw value 為 <code>0x00000004</code>。重新暫停並刷新後若仍為 <code>0</code>，可由 breakpoint／program counter 對照程式是否已越過 <code>PWM_Start()</code>。</p>
+<h3 id="109-keil-與-nueclipse-名稱對照">10.9 Keil 與 NuEclipse 名稱對照</h3>
+<table>
+<thead>
+<tr>
+<th>觀察項目</th>
+<th>Keil System Viewer</th>
+<th>NuEclipse Peripheral View</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PWM0 clock gate</td>
+<td><code>CLK_APBCLK1.PWM0CKEN</code></td>
+<td><code>CLK_APBCLK1.PWM0CKEN</code></td>
+</tr>
+<tr>
+<td>PWM0 source</td>
+<td><code>CLK_CLKSEL2.PWM0SEL</code></td>
+<td><code>CLK_CLKSEL2.PWM0SEL</code></td>
+</tr>
+<tr>
+<td>CH2/3 prescaler</td>
+<td><code>PWM_CLKPSC2_3</code></td>
+<td><code>PWM_CLKPSC2_3</code></td>
+</tr>
+<tr>
+<td>CH2/3 period</td>
+<td><code>PWM_PERIOD2</code></td>
+<td><code>PWM_PERIOD2</code></td>
+</tr>
+<tr>
+<td>CH2 compare</td>
+<td><code>PWM_CMPDAT2</code></td>
+<td><code>PWM_CMPDAT2</code></td>
+</tr>
+<tr>
+<td>PB.3 pin function</td>
+<td><code>SYS_GPB_MFPL.PB3MFP</code></td>
+<td><code>SYS_GPB_MFPL.PB3MFP</code></td>
+</tr>
+</tbody></table>
+<p>兩套 IDE 的 UI 位置不同，但 register address、raw value 與 frequency／duty 反推公式相同。</p>
+<h3 id="1010-常見狀態核對">10.10 常見狀態核對</h3>
+<table>
+<thead>
+<tr>
+<th>現象</th>
+<th>可核對內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Packs Perspective 沒有初始內容</td>
+<td>使用新的 workspace 交叉確認 installer 提供的預設內容</td>
+</tr>
+<tr>
+<td>清單沒有 M031LE3AE</td>
+<td>package definitions 是否更新完成、Nuvoton SFR pack 是否已安裝</td>
+</tr>
+<tr>
+<td>Peripheral panel 沒有正確 register map</td>
+<td>Project Properties 的 Device 是否為 <code>M031LE3AE</code>，設定是否已 Apply</td>
+</tr>
+<tr>
+<td>CLK／PWM0／SYS 沒有出現在 Monitors</td>
+<td>Peripheral pane 的 module checkbox 是否已勾選</td>
+</tr>
+<tr>
+<td>Register 顯示舊值</td>
+<td>CPU 暫停時點與 rendering refresh 狀態</td>
+</tr>
+<tr>
+<td><code>CNTEN = 0</code></td>
+<td>程式是否已執行 <code>PWM_Start()</code>，以及 snapshot 是否已重新整理</td>
+</tr>
+</tbody></table>
+<h2 id="11-官方來源">11. 官方來源</h2>
+<ul>
+<li><a href="https://github.com/OpenNuvoton/M031BSP">OpenNuvoton M031BSP</a></li>
+<li><a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=DA00-M031">M031 Series Datasheet Rev 2.03</a></li>
+<li><a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=DA05-M031">M031/M032 Series Technical Reference Manual Rev 2.03</a></li>
+<li><a href="https://github.com/OpenNuvoton/M031BSP/blob/master/SampleCode/StdDriver/PWM_OutputWaveform/main.c">PWM_OutputWaveform <code>main.c</code></a></li>
+<li><a href="https://github.com/OpenNuvoton/M031BSP/blob/master/Library/StdDriver/src/pwm.c#L125-L204"><code>PWM_ConfigOutputChannel()</code> — <code>pwm.c</code></a></li>
+<li><a href="https://github.com/OpenNuvoton/M031BSP/blob/master/Library/StdDriver/inc/pwm.h#L271-L338">PWM register helper macros — <code>pwm.h</code></a></li>
+<li><a href="https://github.com/OpenNuvoton/M031BSP/blob/master/Library/StdDriver/inc/sys.h#L295-L307">PB.3 multi-function definition — <code>sys.h</code></a></li>
+<li><a href="https://github.com/OpenNuvoton/M031BSP/blob/master/Library/StdDriver/src/clk.c#L147-L159"><code>CLK_GetPCLK0Freq()</code> — <code>clk.c</code></a></li>
+<li><a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW132022111608043510">NuEclipse Windows — Nuvoton download</a></li>
+<li><a href="https://www.nuvoton.com/export/resource-files/en-us--UM_NuEclipse_EN.pdf#page=24">NuEclipse User Manual — 4.6.4 Peripheral Registers View</a></li>
+</ul>
+<p><code>30 Hz</code>、<code>50%</code> 與單一 CH2 configuration 是由官方範例整理出的操作條件；register value 以列出的 clock condition 為前提。</p>
+<hr>
+<h2 id="english-summary">English Summary</h2>
+<p>This page maps a single M031LE3AE PWM0 CH2 configuration to the clock tree, BSP driver algorithm, peripheral registers, Keil System Viewer, and NuEclipse Peripheral Registers View. With PCLK0 at 48 MHz, the driver selects an actual prescaler divider of 25, writes <code>CLKPSC = 24</code>, <code>PERIOD2 = 63999</code>, and <code>CMPDAT2 = 32000</code>, producing 30 Hz at 50% duty on PB.3.</p>
+<p><a href="https://released.github.io/">回到知識庫總索引</a> · <a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁使用 JavaScript 轉換 Markdown；原始內容亦可由 <a href="index.md">index.md</a> 開啟。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
+  <script id="guide-image-previews" type="application/json">{"img/nueclipse_open_peripheral_view_1.jpg":["/assets/previews/951f10ce11c6471009fade67.webp",1280],"img/nueclipse_open_peripheral_view_2_clk.jpg":["/assets/previews/0d192d832bfb22aa7d516577.webp",1280],"img/nueclipse_open_peripheral_view_5_sys.jpg":["/assets/previews/a3971e614e7929bfcd52470f.webp",1280],"img/nueclipse_open_peripheral_view_6_pwm0.jpg":["/assets/previews/55dbacfc6a396befe7eeeff8.webp",1280],"img/nueclipse_open_peripheral_view_7_pwm0.jpg":["/assets/previews/e198487e40585c2670e8cca1.webp",1280],"img/nueclipse_open_peripheral_view_8_pwm0.jpg":["/assets/previews/7057755155e99532660577b3.webp",1280]}</script>
   <script id="guide-image-sizes" type="application/json">{"img/keil_entry_debug_mode.jpg":[1264,98],"img/keil_open_peripheral_view_1.jpg":[480,782],"img/keil_open_peripheral_view_2.jpg":[731,496],"img/keil_open_peripheral_view_3.jpg":[366,788],"img/keil_open_peripheral_view_4_clk.jpg":[723,838],"img/keil_open_peripheral_view_5_sys.jpg":[721,871],"img/keil_open_peripheral_view_6_pwm0.jpg":[732,861],"img/keil_open_peripheral_view_7_pwm0.jpg":[724,865],"img/keil_enable_periodic_window_update.jpg":[356,694],"img/nueclipse_perspective_1.jpg":[750,331],"img/nueclipse_perspective_2.jpg":[441,497],"img/nueclipse_perspective_3.jpg":[1327,489],"img/nueclipse_perspective_4.jpg":[1128,616],"img/nueclipse_open_peripheral_view_1.jpg":[1410,556],"img/nueclipse_open_peripheral_view_2_clk.jpg":[1417,677],"img/nueclipse_open_peripheral_view_3_clk.jpg":[1411,648],"img/nueclipse_open_peripheral_view_4_clk.jpg":[1415,646],"img/nueclipse_open_peripheral_view_5_sys.jpg":[1417,675],"img/nueclipse_open_peripheral_view_6_pwm0.jpg":[1418,651],"img/nueclipse_open_peripheral_view_7_pwm0.jpg":[1415,641],"img/nueclipse_open_peripheral_view_8_pwm0.jpg":[1411,650]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

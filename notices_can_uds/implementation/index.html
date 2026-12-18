@@ -1,3 +1,279 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Implementation and Testing | UDS Knowledge Base</title><link rel="icon" href="../assets/uds.svg"><link rel="stylesheet" href="../assets/style.css"><meta name="description" content="Implementation and Testing | UDS Knowledge Base"><meta name="site-repository" content="released/released.github.io">
-</head><body data-guide-runtime="2.0">
-  <a class="skip-link" href="#content">跳至正文</a><header class="site-header"><a class="brand" href="../"><img src="../assets/uds.svg" alt="U"><strong>UDS Knowledge Base</strong></a><nav id="site-nav"></nav></header><aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄"><nav id="toc" class="md-toc"></nav></aside><main tabindex="-1" id="content" class="markdown-preview"><p class="loading">Loading…</p></main><button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button><a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a><script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script><script src="../assets/app.js"></script><noscript><p>JavaScript 未啟用，原稿：<a href="index.md">index.md</a></p></noscript></body></html>
+</head><body data-markdown="index.md" data-static-reader="true" data-guide-runtime="2.0">
+  <a class="skip-link" href="#content">跳至正文</a><header class="site-header"><a class="brand" href="../"><img src="../assets/uds.svg" alt="U"><strong>UDS Knowledge Base</strong></a><nav id="site-nav"></nav></header><aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄"><nav id="toc" class="md-toc"></nav></aside><main tabindex="-1" id="content" class="markdown-preview">
+<!-- STATIC_READER_PINS c5a95000e84213631c87713a0fb0756f243d8f495d1865c73c31b2d13c81827d a366f34113ce44313d5d2a63b2a809019a0b8d70cd613568066aa7a740a904cc d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="../">UDS 首頁</a> · <a href="../bootloader/">上一頁：Bootloader</a> · <a href="../references/">來源與授權</a></p>
+
+<h1 id="article_top">ECU / Tester 實作與驗證</h1>
+<h2 id="1-ecu-software-architecture">1. ECU Software Architecture</h2>
+<pre><code class="language-mermaid">flowchart TB
+    CAN[CAN Driver / CanIf] --&gt; TP[CanTp · ISO-TP]
+    TP --&gt; PDUR[PduR · PDU Routing]
+    PDUR --&gt; DSL[DCM DSL · Buffer / Protocol / Timing]
+    DSL --&gt; DSD[DCM DSD · SID Routing / Authorization]
+    DSD --&gt; DSP[DCM DSP · Service Processing]
+    DSP --&gt; DEM[DEM · DTC / Snapshot / Aging]
+    DSP --&gt; APP[RTE / Application Callbacks]
+    DSP --&gt; HAL[Flash / Memory / Crypto HAL]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>模組</th>
+<th>核心責任</th>
+<th>不應承擔</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CanTp</td>
+<td>segmentation、FC、SN、N_* timers</td>
+<td>SID/DID/security policy</td>
+</tr>
+<tr>
+<td>PduR</td>
+<td>PDU route 與上/下層 callback</td>
+<td>Flash programming</td>
+</tr>
+<tr>
+<td>DSL</td>
+<td>Rx/Tx buffer、protocol、P2/S3、session</td>
+<td>MCU register 細節</td>
+</tr>
+<tr>
+<td>DSD</td>
+<td>SID/sub-function table、session/security authorization</td>
+<td>寫 Flash</td>
+</tr>
+<tr>
+<td>DSP</td>
+<td>UDS service state machine、application callback</td>
+<td>raw CAN driver</td>
+</tr>
+<tr>
+<td>DEM</td>
+<td>event、debounce、DTC status、snapshot、aging</td>
+<td>ISO-TP framing</td>
+</tr>
+<tr>
+<td>HAL</td>
+<td>range/alignment、Flash/Crypto/NVM 操作</td>
+<td>UI command format</td>
+</tr>
+</tbody></table>
+<p><code>uds-lite</code> 使用 static table 與 <code>switch(SID)</code>，用途是協定示範與 unit test。量產 ECU 仍要補 asynchronous job、S3/P2 timer、reentrancy、NVM、watchdog、power-loss recovery、secure key handling 與 memory protection。</p>
+<h2 id="2-tester-architecture">2. Tester Architecture</h2>
+<pre><code class="language-mermaid">flowchart TB
+    UI[MFC / CLI / Automation] --&gt; FLOW[Service and Bootloader Flow]
+    FLOW --&gt; UDS[UDS Client · SID/NRC/P2/P2*]
+    UDS --&gt; ISOTP[ISO-TP Client · SF/FF/CF/FC]
+    ISOTP --&gt; ADAPTER[PCAN Adapter]
+    ADAPTER --&gt; DRIVER[PEAK Driver + PCAN-USB]
+    FLOW --&gt; LOG[Trace + Decoded Result]
+</code></pre>
+<p>應用層不要直接依賴 vendor DLL export。以 adapter/interface 隔離 PCANBasic、PCAN-ISO-TP 或 PCAN-UDS，可讓 service flow 與 UI 測試不依賴真實 hardware。</p>
+<h2 id="3-pcan-api-選型">3. PCAN API 選型</h2>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>Library 負責</th>
+<th>Application 負責</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PCANBasic</td>
+<td>raw CAN/CAN FD read/write</td>
+<td>ISO-TP、UDS、mapping、timing、matching</td>
+</tr>
+<tr>
+<td>PCAN-ISO-TP</td>
+<td>segmentation、address mapping、transport timing</td>
+<td>UDS SID、session、NRC、workflow</td>
+</tr>
+<tr>
+<td>PCAN-UDS</td>
+<td>network address、service request、wait workflow</td>
+<td>ECU-specific data、sequence、business validation</td>
+</tr>
+</tbody></table>
+<p>目前 <code>simple_can_uds_tool</code> 的 MFC architecture 採 PCANBasic adapter，自行實作 Classical CAN normal addressing 的 ISO-TP 與 UDS client，原因是原始 repository 沒有完整的官方 C/C++ SDK header/import library。未來切換官方 SDK 時，應只替換 transport adapter。</p>
+<h3 id="31-current-mfc-scope">3.1 Current MFC scope</h3>
+<ul>
+<li>Classical CAN 8-byte frame。</li>
+<li>11-bit 或 29-bit normal addressing。</li>
+<li>12-bit ISO-TP length，最多 4095 bytes。</li>
+<li>FC CTS、Block Size、STmin。</li>
+<li>UDS NRC <code>0x78</code> 與 P2* timeout。</li>
+<li>CAN FD、extended/mixed addressing 與 &gt;4095-byte transport 尚不在第一版範圍。</li>
+</ul>
+<h2 id="4-pcan-uds-mapping">4. PCAN-UDS Mapping</h2>
+<p>Mapping 不只是 request CAN ID。它通常同時綁定：</p>
+<pre><code class="language-text">CAN ID
+Flow Control / reverse CAN ID
+Standard or Extended CAN frame
+Default TX DLC
+UDS / ISO-TP protocol format
+Source address
+Target address
+Physical or Functional target type
+Extension address
+</code></pre>
+<p>Physical request/response 通常需要成對 mapping。Functional request 需要一筆 transmit mapping，以及每個可能 response ECU 的 receive mapping。</p>
+<p>PCAN-UDS 的常見預設包括：</p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th align="right">CAN ID</th>
+<th>Network address 概念</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OBD functional request</td>
+<td align="right"><code>0x7DF</code></td>
+<td>Tester <code>F1</code> → Functional <code>33</code></td>
+</tr>
+<tr>
+<td>ECU #1 physical request</td>
+<td align="right"><code>0x7E0</code></td>
+<td>Tester <code>F1</code> → ECU <code>01</code></td>
+</tr>
+<tr>
+<td>ECU #1 physical response</td>
+<td align="right"><code>0x7E8</code></td>
+<td>ECU <code>01</code> → Tester <code>F1</code></td>
+</tr>
+</tbody></table>
+<p>這些是常用 standardized mapping，不是所有 OEM ECU 的固定 ID。非標準 ID 需要明確加入 mapping，且要同步處理 reverse/FC ID。</p>
+<h2 id="5-pcan-uds-client-flow">5. PCAN-UDS Client Flow</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Initialize Channel] --&gt; B[Configure Address / Mapping / Filter]
+    B --&gt; C[Allocate and Build Request]
+    C --&gt; D[Write / Service API]
+    D --&gt; E[Wait TX Confirmation]
+    E --&gt; F[Wait Matching Response]
+    F --&gt; G[Validate SID + DID/RID/Sub-function]
+    G --&gt; H[Decode Positive / NRC]
+    H --&gt; I[Free Message Buffer]
+    I --&gt; J[Uninitialize]
+</code></pre>
+<p>PCAN-UDS 的 wait matching 主要依 network address information 與 SID。同一 SID 若同時發多個 DID/RID request，application 還要比對 response parameter，避免將 response 配錯 request。</p>
+<p>不要讓 event-driven reader 與 <code>WaitForService*</code> 同時消費同一 channel receive queue，否則兩個 consumer 會互相搶訊息。選擇單一 receive owner，或在同步 wait 期間暫停背景 reader。</p>
+<h2 id="6-pcan-view-xmt-profile">6. PCAN-View XMT Profile</h2>
+<p>XMT 是 transmit list，不是 diagnostic scripting engine。</p>
+<table>
+<thead>
+<tr>
+<th>可以做</th>
+<th>無法自動完成</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>手動送 <code>0x10/0x11/0x22/0x3E</code> 單幀</td>
+<td>解析 response 與 pass/fail</td>
+</tr>
+<tr>
+<td>送預填的 negative-test key</td>
+<td>由 seed 計算 <code>0x27</code> key</td>
+</tr>
+<tr>
+<td>人工送 FF，看到 FC 後再送 CF</td>
+<td>自動遵守 BS/STmin/SN/timer</td>
+</tr>
+<tr>
+<td>在正確 context 下送固定 <code>0x36</code></td>
+<td>從 BIN 分 block、更新 counter、retry</td>
+</tr>
+</tbody></table>
+<p>因此 <code>can_uds.xmt</code> 的用途限於 smoke test 與 raw frame 示範。完整 programming 應由有 state machine、timeout、response validation、file parser 與 log 的工具執行。</p>
+<h2 id="7-state-ownership">7. State Ownership</h2>
+<p>Tester 至少要追蹤：</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Channel</td>
+<td>open/closed、baud、CAN FD mode、bus-off</td>
+</tr>
+<tr>
+<td>ISO-TP</td>
+<td>idle、wait FC、wait STmin、send CF、wait CF</td>
+</tr>
+<tr>
+<td>UDS</td>
+<td>session、security、P2/P2*、S3 keep-alive</td>
+</tr>
+<tr>
+<td>Programming</td>
+<td>erase、download active、counter、remaining bytes、verify</td>
+</tr>
+<tr>
+<td>UI</td>
+<td>operation cancellation、progress、log、user controls</td>
+</tr>
+</tbody></table>
+<p>取消 programming 不等於立即中止任意 Flash operation。UI 應發 cancellation request，由 flow 在安全 checkpoint 停止，並清楚告知 ECU 可能仍處於 erased/incomplete state。</p>
+<h2 id="8-logging">8. Logging</h2>
+<p>Trace 欄位包括：</p>
+<pre><code class="language-text">timestamp
+channel / baud / frame type
+direction
+CAN ID / DLC / raw bytes
+ISO-TP direction and PDU length
+UDS SID / sub-function / DID / RID / NRC
+session / security / transfer state
+operation result and elapsed time
+</code></pre>
+<p>Log 不應輸出 production secret、private key、完整 authentication material 或未遮蔽的敏感識別資料。</p>
+<h2 id="9-validation-matrix">9. Validation Matrix</h2>
+<h3 id="91-can-iso-tp">9.1 CAN / ISO-TP</h3>
+<ul>
+<li><input disabled="" type="checkbox"> 11/29-bit、standard/extended mapping、wrong response ID。</li>
+<li><input disabled="" type="checkbox"> SF、FF/CF、BS=0/非零、STmin 毫秒/微秒 encoding。</li>
+<li><input disabled="" type="checkbox"> Wrong SN、lost CF、duplicate CF、FC WAIT/OVFLW。</li>
+<li><input disabled="" type="checkbox"> N_As/N_Bs/N_Cr timeout、bus-off、reconnect。</li>
+<li><input disabled="" type="checkbox"> Padding、DLC、Classical CAN/CAN FD mismatch。</li>
+</ul>
+<h3 id="92-uds-services">9.2 UDS Services</h3>
+<ul>
+<li><input disabled="" type="checkbox"> 每個 SID 的 positive response 與所有適用 NRC。</li>
+<li><input disabled="" type="checkbox"> Session × security × addressing permission matrix。</li>
+<li><input disabled="" type="checkbox"> Suppress positive response bit。</li>
+<li><input disabled="" type="checkbox"> Malformed length、unsupported SID/sub-function、out-of-range DID/RID。</li>
+<li><input disabled="" type="checkbox"> P2、P2*、多次 <code>0x78</code> 與 S3 timeout。</li>
+</ul>
+<h3 id="93-programming">9.3 Programming</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Wrong DFI/ALFID/address/size、range overflow、unaligned data。</li>
+<li><input disabled="" type="checkbox"> Block length 0/max/over max、counter wrap、retry。</li>
+<li><input disabled="" type="checkbox"> Erase/write/verify failure mapping 到正確 NRC。</li>
+<li><input disabled="" type="checkbox"> 每個 Flash 階段斷電與 watchdog reset。</li>
+<li><input disabled="" type="checkbox"> Invalid target/version/hash/signature/rollback counter。</li>
+<li><input disabled="" type="checkbox"> Application 啟動失敗與 recovery mode。</li>
+</ul>
+<h2 id="10-definition-of-done">10. Definition of Done</h2>
+<p>一個 UDS/Bootloader implementation 至少需要：</p>
+<ol>
+<li>ECU diagnostic specification 與權限矩陣。</li>
+<li>Transport timing/mapping specification。</li>
+<li>Memory/Flash/crypto design review。</li>
+<li>Tester 與 ECU unit/integration tests。</li>
+<li>Fault injection 與 power-loss evidence。</li>
+<li>可追溯 raw trace、decoded result 與版本資訊。</li>
+</ol>
+<h2 id="11-官方延伸閱讀">11. 官方延伸閱讀</h2>
+<ul>
+<li><a href="https://www.peak-system.com/PCAN-UDS-API.370.0.html">PEAK PCAN-UDS API</a> 與 <a href="https://www.peak-system.com/produktcd/Pdf/English/PCAN-UDS-API_UserMan_eng.pdf">PCAN-UDS User Manual</a></li>
+<li><a href="https://www.peak-system.com/products/software/development-packages/pcan-basic/">PEAK PCAN-Basic</a></li>
+<li><a href="https://www.peak-system.com/products/software/analysis-software/pcan-view/?L=1">PEAK PCAN-View</a></li>
+<li><a href="https://www.autosar.org/fileadmin/standards/R22-11/CP/AUTOSAR_SWS_DiagnosticCommunicationManager.pdf">AUTOSAR Diagnostic Communication Manager</a></li>
+<li><a href="https://www.autosar.org/fileadmin/standards/R20-11/CP/AUTOSAR_SWS_DiagnosticEventManager.pdf">AUTOSAR Diagnostic Event Manager</a></li>
+</ul>
+<p><a href="../references/">來源與授權</a> · <a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
+  </main><button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button><a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a><script src="../assets/app.js" defer></script><noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript></body></html>

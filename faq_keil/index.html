@@ -10,7 +10,7 @@
   <style>:root { --accent: #255fa8; --accent-dark: #194477; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,208 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 007747bdb2391d705df92fa218857c7495ca03795eba20a1995e6d3a83014973 7cec6140e7fa469886cdc85bbb5decad1df58e3c1702f0b2791551692d37ba91 d962f5134819adfe2c6dd12d02e1dfe3b90ebdd651c79d5ea4769be2489eb59c -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到知識庫總索引</a></p>
+
+<h1 id="article_top">FAQ (IDE-KEIL)</h1>
+<blockquote>
+<p>整理 Keil MDK 搭配 Nu-Link 的 driver 安裝、進入 debug mode 與 Watch Window 操作。異常紀錄包含 MCU 型號、Keil 版本、Nu-Link firmware 與完整錯誤訊息。</p>
+</blockquote>
+<h2 id="快速診斷流程">快速診斷流程</h2>
+<pre><code class="language-mermaid">flowchart LR
+    DRIVER["更新 Nu-Link / Device Driver"] --&gt; CONNECT["確認 Debug Adapter 與 Target Power"]
+    CONNECT --&gt; BUILD["確認 Device / Scatter / Build"]
+    BUILD --&gt; DEBUG["進入 Debug Mode"]
+    DEBUG --&gt; WATCH["Watch / Register / Memory 驗證"]
+</code></pre>
+<ul>
+<li><p><a href="#common_driver">Necessary driver install</a></p>
+</li>
+<li><p><a href="#entry_debug_mode">Entry debug mode</a></p>
+</li>
+<li><p><a href="#watch_window">Watch Window</a></p>
+</li>
+</ul>
+<hr>
+
+<h1 id="common_driver">Make sure driver installed is latest</h1>
+<ul>
+<li><strong>step 1 : install necessary driver</strong></li>
+</ul>
+<p>Nu-Link_Keil_Driver  , driver for KEILC (為了要讓KEILC 知道 , 目前要支援哪些新唐MCU list的driver)
+<a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW1120200221180521">https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW1120200221180521</a></p>
+<p>ICP_Programming_Tool  (PC GUI , programming with NULINK)
+<a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW1720200221181328">https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW1720200221181328</a></p>
+<p>NuTool-PinConfigure (PC GUI , arrange MCU PIN define )
+<a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW1320200319135912">https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW1320200319135912</a></p>
+<p>NuMicro_ISP_Programming_Tool (PC GUI programming tool ,  without NULINK , programming by MCU interfae : USB , UART etc)
+<a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW1720201209134839">https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW1720201209134839</a></p>
+<ul>
+<li><strong>step 2 : some other useful link for user manual , driver</strong></li>
+</ul>
+<p>[user manual] Nu-Link_Keil_Driver (cortex-M)
+<a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=UG1320220111160454">https://www.nuvoton.com/resource-download.jsp?tp_GUID=UG1320220111160454</a></p>
+<p>[user manual] Nu-Link_Keil_Driver (8051)
+<a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=UG1320220111160909">https://www.nuvoton.com/resource-download.jsp?tp_GUID=UG1320220111160909</a></p>
+<p>Nu-Link_IAR_Driver  , driver for IAR
+<a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW1120200221180914">https://www.nuvoton.com/resource-download.jsp?tp_GUID=SW1120200221180914</a></p>
+<p>[user manual] Nu-Link_IAR_Driver (cortex-M)
+<a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=UG1320220111161317">https://www.nuvoton.com/resource-download.jsp?tp_GUID=UG1320220111161317</a></p>
+<p>[user manual] Nu-Link_IAR_Driver (8051)
+<a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=UG1320211228183307">https://www.nuvoton.com/resource-download.jsp?tp_GUID=UG1320211228183307</a></p>
+<p>[user manual] ICP_Programming_Tool&#32;
+安裝目錄內的 <code>ICPTool/Nuvoton NuMicro ICP Programmer User Guide.pdf</code>；實際位置依安裝設定而異。</p>
+<p>[user manual] NuTool-PinConfigure
+<a href="https://www.nuvoton.com/resource-download.jsp?tp_GUID=UG1320220401093634">https://www.nuvoton.com/resource-download.jsp?tp_GUID=UG1320220401093634</a></p>
+<p>[user manual] NuMicro_ISP_Programming_Tool (解壓縮開資料夾底下)
+NuMicro_ISP_Programming_Tool\User Manual\UM_ISP_Programming_Tool_Rev*.**.pdf</p>
+<p><a href="#article_top">back to top</a>   </p>
+<hr>
+
+<h1 id="entry_debug_mode">How to entry debug mode in KEIL</h1>
+<ul>
+<li><strong>step 1 : check KEIL option setting</strong></li>
+</ul>
+<p><a href="img/entry_debug_000.jpg"><img src="img/entry_debug_000.jpg" alt="Keil Options for Target 設定入口" width="275" height="169" loading="eager" decoding="async"></a></p>
+<ul>
+<li>Option for Target &gt; Output &gt; Select , <ul>
+<li>Debug Information</li>
+<li>Create HEX File</li>
+<li>Browse Information</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/entry_debug_001.jpg"><img src="img/entry_debug_001.jpg" alt="Output 的 Debug Information、HEX 與 Browse 選項" width="782" height="330" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>Option for Target &gt; Debug &gt; Select ,<ul>
+<li>Nuvoton Nu-Link Debugger</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/entry_debug_002.jpg"><img src="img/entry_debug_002.jpg" alt="Debug 選擇 Nuvoton Nu-Link Debugger" width="780" height="144" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>Option for Target &gt; Debug &gt; Select , <ul>
+<li>Settings</li>
+<li>Update Nu-Link firmware , if the Nu-Link firmware version not same as KEIL driver</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/entry_debug_003.jpg"><img src="img/entry_debug_003.jpg" alt="Nu-Link Settings 與 firmware 更新" width="578" height="365" loading="lazy" decoding="async"></a></p>
+<p>make sure </p>
+<ul>
+<li><p>MCU Series selection is correct</p>
+</li>
+<li><p>Reset Options &gt; Connect &gt; Select , </p>
+<ul>
+<li>==Connect : Under Reset==</li>
+<li>purpose : KEIL will be able to reset MCU with nRESET pin <strong>before</strong> entry debug mode</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/entry_debug_004.jpg"><img src="img/entry_debug_004.jpg" alt="MCU Series 與 Connect Under Reset" width="898" height="558" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>Option for Target &gt; Utilities &gt; Select ,<ul>
+<li>Use Debug Driver</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/entry_debug_005.jpg"><img src="img/entry_debug_005.jpg" alt="Utilities 選擇 Use Debug Driver" width="778" height="223" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>Option for Target &gt; Utilities &gt; Select , <ul>
+<li>Settings</li>
+</ul>
+</li>
+</ul>
+<p>make sure </p>
+<ul>
+<li>Download Function &gt; Select ,  <ul>
+<li>==Reset and Run==</li>
+<li>KEIL will be able to reset MCU <strong>after</strong> update MCU firmware</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/entry_debug_006.jpg"><img src="img/entry_debug_006.jpg" alt="Download Function 的 Reset and Run 選項" width="731" height="419" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>step 2 : make sure project is compiled successfully</strong></li>
+</ul>
+<p><a href="img/entry_debug_007.jpg"><img src="img/entry_debug_007.jpg" alt="Keil Build 結果與錯誤訊息" width="1022" height="359" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>step 3 : entry debug mode</strong></li>
+</ul>
+<p><a href="img/entry_debug_008.jpg"><img src="img/entry_debug_008.jpg" alt="Keil Start Debug Session 入口" width="959" height="130" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>step 4 : will stop at main</strong></li>
+</ul>
+<p><a href="img/entry_debug_009.jpg"><img src="img/entry_debug_009.jpg" alt="Debugger 停止於 main 的位置" width="562" height="311" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>step 5 : some debug mode function</strong></li>
+</ul>
+<ul>
+<li>press Run , to start code process</li>
+</ul>
+<p><a href="img/entry_debug_010.jpg"><img src="img/entry_debug_010.jpg" alt="Debugger Run 控制" width="285" height="100" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>press Reset , to reset MCU to main code</li>
+</ul>
+<p><a href="img/entry_debug_011.jpg"><img src="img/entry_debug_011.jpg" alt="Debugger Reset 控制" width="284" height="90" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>trace code , by Step in or Step Over</li>
+</ul>
+<p><a href="img/entry_debug_012.jpg"><img src="img/entry_debug_012.jpg" alt="Step Into 與 Step Over 單步執行" width="366" height="227" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>step 6 : How to jump to function prototype</strong></li>
+</ul>
+<ul>
+<li>Right click function name and select , <ul>
+<li>Go To Definition Of xxx</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/entry_debug_017.jpg"><img src="img/entry_debug_017.jpg" alt="函式右鍵選單的 Go To Definition" width="776" height="760" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a>   </p>
+<hr>
+
+<h1 id="watch_window">How to monitor variables/structure in watch window</h1>
+<ul>
+<li><strong>step 1 : check KEIL setting</strong></li>
+</ul>
+<ul>
+<li><p>View &gt; Select</p>
+<ul>
+<li>Periodic Window Update</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/entry_debug_013.jpg"><img src="img/entry_debug_013.jpg" alt="View 的 Periodic Window Update" width="259" height="705" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>step 2 : select variable/structure and right click</strong></li>
+</ul>
+<ul>
+<li>Add the desired variable/structure into watch window</li>
+</ul>
+<p><a href="img/entry_debug_014.jpg"><img src="img/entry_debug_014.jpg" alt="變數右鍵選單的 Add to Watch" width="1083" height="596" loading="lazy" decoding="async"></a></p>
+<p><a href="img/entry_debug_015.jpg"><img src="img/entry_debug_015.jpg" alt="Watch Window 中的變數與結構" width="562" height="151" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>press Run , to start code process</li>
+</ul>
+<p><a href="img/entry_debug_010.jpg"><img src="img/entry_debug_010.jpg" alt="Debugger Run 控制" width="285" height="100" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>will see the value change in real time</li>
+</ul>
+<p><a href="img/entry_debug_016.jpg"><img src="img/entry_debug_016.jpg" alt="程式執行時 Watch Window 的數值" width="561" height="340" loading="lazy" decoding="async"></a></p>
+<p><a href="#article_top">back to top</a>   </p>
+<hr>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/entry_debug_000.jpg":[275,169],"img/entry_debug_001.jpg":[782,330],"img/entry_debug_002.jpg":[780,144],"img/entry_debug_003.jpg":[578,365],"img/entry_debug_004.jpg":[898,558],"img/entry_debug_005.jpg":[778,223],"img/entry_debug_006.jpg":[731,419],"img/entry_debug_007.jpg":[1022,359],"img/entry_debug_008.jpg":[959,130],"img/entry_debug_009.jpg":[562,311],"img/entry_debug_010.jpg":[285,100],"img/entry_debug_011.jpg":[284,90],"img/entry_debug_012.jpg":[366,227],"img/entry_debug_017.jpg":[776,760],"img/entry_debug_013.jpg":[259,705],"img/entry_debug_014.jpg":[1083,596],"img/entry_debug_015.jpg":[562,151],"img/entry_debug_016.jpg":[561,340]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

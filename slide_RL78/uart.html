@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="uart.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="uart.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,156 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 88784454815e3ec549fc9bd894debb6430fcc32a0715b971a264b784cca97210 225438c2bceed7b763e601be1bbb59a97530b65abd5033ebaa9828ff3090a351 097778c48de8b275b1c75d2e49373c2304d7d93ee26996b97c07f9ae95676ffd -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="uart">UART</h1>
+<!-- CHAPTER_SCOPE -->
+<p>UART 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="article_uart">Smart Configurator：UART</h2>
+<p><a href="img/slide_extend_RL78109.png"><img src="img/slide_extend_RL78109.png" alt="Smart Config. : UART — slide extend RL78109" width="601" height="892" loading="eager" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78110.png"><img src="img/slide_extend_RL78110.png" alt="Smart Config. : UART — slide extend RL78110" width="599" height="890" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL78111.png"><img src="img/slide_extend_RL78111.png" alt="Smart Config. : UART — slide extend RL78111" width="1350" height="705" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL78112.png"><img src="img/slide_extend_RL78112.png" alt="Smart Config. : UART — slide extend RL78112" width="252" height="122" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78113.png"><img src="img/slide_extend_RL78113.png" alt="Smart Config. : UART — slide extend RL78113" width="587" height="190" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78114.png"><img src="img/slide_extend_RL78114.png" alt="Smart Config. : UART — slide extend RL78114" width="707" height="192" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Need to manual add driver start API , ex : <br><br>
+</span>
+
+<pre><code class="language-c">R_Config_UART1_Start();
+</code></pre>
+<p><a href="img/slide_extend_RL78115.png"><img src="img/slide_extend_RL78115.png" alt="Smart Config. : UART — slide extend RL78115" width="486" height="272" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-uart-printf-redirect">Smart Configurator：UART , printf redirect</h2>
+<span style="color:#FF0000">
+Add printf function
+
+<ol>
+<li>Add include &lt;stdio.h&gt;</li>
+<li>Enable library config : C90/C99</li>
+<li>redirect putchar function</li>
+</ol>
+<p><a href="img/slide_extend_RL78116.png"><img src="img/slide_extend_RL78116.png" alt="Smart Config. : UART , printf redirect — slide extend RL78116" width="1425" height="545" loading="lazy" decoding="async"></a></p>
+<span style="color:#000000">
+Ex : redirect putchar in UART<span style="color:#FF0000"><b>0</b></span>&#32;
+
+<p>STMK<span style="color:#FF0000"><b>0</b></span> = 1U;  /* disable INTST0 interrupt */
+SDR<span style="color:#FF0000"><b>00L</b></span> = (unsigned char)c;
+while(STIF<span style="color:#FF0000"><b>0</b></span>  == 0)
+{
+}
+STIF<span style="color:#FF0000"><b>0</b></span>  = 0U;  /* clear INTST0 interrupt flag */
+</p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-uart-tx-rx---polling-example">Smart Configurator：UART tx , rx - polling example</h2>
+<p>uart1 tx</p>
+<pre><code class="language-c">void UART1_SendByte(int c)
+{
+    STMK1 = 1U;    /* disable interrupt */
+    SDR10L = (unsigned char)c;
+    // STIF1 = 0U;    /* clear interrupt flag */&#32;&#32;
+    while(STIF1 == 0)
+    {
+
+    }
+    STIF1 = 0U;    /* clear interrupt flag */&#32;&#32;
+}
+</code></pre>
+<pre><code class="language-c">void UART1_sendString(unsigned char* str)
+{
+    while (*str)&#32;
+    {
+        UART1_SendByte(*str++);
+    }
+}
+</code></pre>
+<p>uart1 rx</p>
+<pre><code class="language-c">int UART1_Get(void)
+{&#32;&#32;
+    unsigned char c = 0;&#32;&#32;
+    while (SRIF1 == 0);
+    SRIF1 = 0;
+    c = SDR11L;
+    return c;
+}
+</code></pre>
+<pre><code class="language-c">// 115200 : 1 bytes (10bit) = 0.08ms
+// set timer interval delay , clock src 2500KHz , fCLK/2^4 , 1ms
+int boot_UART1_Get_withTimeOut(unsigned long timeout, unsigned char *data)
+{
+    unsigned long tick_count;
+
+    tick_count = timeout;
+    R_Config_TAU0_0_Start();
+
+    /* wait for a byte to arrive */
+    while ((SRIF1 == 0) &amp;&amp; (tick_count))
+    {
+      if (TMIF00 == 1)
+      {
+        TMIF00 = 0;
+        R_Config_TAU0_0_Stop();
+        if (--tick_count)
+        {
+          R_Config_TAU0_0_Start();
+        }
+      }
+    }
+
+    if (tick_count == 0)
+    {
+      *data = '0';
+      return FALSE;
+    }
+
+    *data=(uint8_t) SDR11L;
+    SRIF1 = 0;
+
+
+    return TRUE;
+}
+</code></pre>
+
+<h2 id="more-uart-example-refer-to">UART 範例程式</h2>
+<ul>
+<li>RL78 G16 <ul>
+<li><strong>UART TX and RX</strong> : check /drv/drv_uart.c in <a href="https://github.com/released/RL78_G16_ADC_PWM_Input_Pulse_UART_1M">RL78_G16_ADC_PWM_Input_Pulse_UART_1M</a></li>
+</ul>
+</li>
+</ul>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<p><a href="index.html">主題索引</a> · <a href="spi.html">上一主題</a> · <a href="pwm.html">下一主題</a></p>
+</span></span>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="uart.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RL78109.png":[601,892],"img/slide_extend_RL78110.png":[599,890],"img/slide_extend_RL78111.png":[1350,705],"img/slide_extend_RL78112.png":[252,122],"img/slide_extend_RL78113.png":[587,190],"img/slide_extend_RL78114.png":[707,192],"img/slide_extend_RL78115.png":[486,272],"img/slide_extend_RL78116.png":[1425,545]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/notices_can/assets/style.css">
   <style>@media (max-width: 760px) { .mermaid svg { min-width: 640px; max-width: none !important; } }</style>
 </head>
-<body for="html-export" data-markdown="product-uart.md" data-guide-runtime="2.0">
+<body data-static-reader="true" for="html-export" data-markdown="product-uart.md" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -19,15 +19,1430 @@
     </div>
     <nav id="toc" class="md-toc"></nav>
   </aside>
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">載入 NUC980 Chili 教學…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS f67cf8d274a593a8acc2a6e8c5e2f7c7d436dfa112990c9f28875ab94f0c9a89 bc9c91a6ab3a9b2814ca46a886ebae6c240396db0bbcfd41bb85b6582d6d723e b69569f14b9cfcc88cde64cc43d34177806fe00863b180105e7d7e5b24cbdb04 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">指南首頁</a> · <a href="libusb.html">上一章：libusb 與 M032</a> · <a href="usb-protocol.html">下一章：USB 逐 byte 格式</a></p>
+
+<h1 id="article_top">Chili 完整安裝與 UART 更新</h1>
+<p>本流程使用 NUC980 Chili／NUC980DR61YC、64 MiB DDR、32 MiB W25Q256 SPI NOR。
+Linux rootfs 採內建 initramfs；JFFS2 分區保存應用程式版本與更新狀態。</p>
+
+<h2 id="sample-source">範例下載與原始碼</h2>
+<p><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update">GitHub：NUC980_Linux_USB_RGB_UART_Update</a>
+提供 Linux USB 控制程式、UART 接收服務、Windows 更新工具原始碼與 Chili 建置腳本。</p>
+<p>Windows 10／11 x64 可<a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/archive/refs/heads/main.zip">下載完整專案 ZIP（含 EXE）</a>，
+解壓後直接執行 <code>build/NUC980AppUpdater.exe</code>。也可<a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/raw/refs/heads/main/build/NUC980AppUpdater.exe">單獨下載 UART updater</a>。
+偏好設定會儲存在 EXE 旁的 <code>INI/user_config.ini</code>；不需要先安裝 Visual Studio。</p>
+
+<h3 id="firmware-examples">Linux host、M032 firmware 與 Windows 工具</h3>
+<table>
+<thead>
+<tr>
+<th>元件／下載入口</th>
+<th>執行平台</th>
+<th>用途與配對</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update">NUC980_Linux_USB_RGB_UART_Update</a></td>
+<td>NUC980 Chili 或其他 Linux host</td>
+<td><code>LinuxHost</code> 的 libusb 範例；以 <code>custom</code>／<code>vendor</code> 選擇已燒錄的 M032 協定</td>
+</tr>
+<tr>
+<td><a href="https://forum.nuvoton.com/zh/mcu-nudeveloper-ecosystem/bsp-example-code/12502">官方 EC_M032_SPI_WS2812B_LED_Strip_V1.00</a></td>
+<td>M032 EVB</td>
+<td>原始範例使用 M032KI；移植到 SE／LD 時依下方 Data Flash 表調整。Linux 使用 <code>vendor</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/released/M031BSP_RGBLED_SPI_PDMA_USB">自製 M032 USB RGB firmware</a></td>
+<td><strong>M032TD2AE</strong>，QFN33，64 KiB Flash／8 KiB SRAM</td>
+<td>SPI＋PDMA 驅動 WS2812／LTST-E563CEGBW；Linux 使用 <code>custom</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/released/simple_rgb_led_tool">simple_rgb_led_tool</a></td>
+<td>Windows PC</td>
+<td><code>Control</code> 分頁透過 USB 控制自製 M032 firmware；<code>Pattern / Code</code> 分頁編輯、預覽及產生 MCU 程式碼</td>
+</tr>
+<tr>
+<td><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/raw/refs/heads/main/build/NUC980AppUpdater.exe">NUC980AppUpdater.exe</a></td>
+<td>Windows PC</td>
+<td>經 UART4 更新 Linux application；M032 維持連接 Chili 的 USB Host</td>
+</tr>
+</tbody></table>
+<ul>
+<li>M032 先燒錄所選的官方或自製 firmware，Linux CLI 再選擇相符的 profile。</li>
+<li>Windows RGB tool 與 Chili 分別是 USB host；M032 的 application USB port 每次連接其中一個 host。</li>
+<li>UART updater 經另一條 UART 連接 Chili，傳送的是 Linux ELF；不負責燒錄 M032 firmware。</li>
+<li>其他 M032 型號需依實際 Flash／SRAM、pinmux、USB 與 LED 接線調整目標專案。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>原始碼入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Linux host 經 libusb 控制 M032</td>
+<td><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/LinuxHost">LinuxHost</a></td>
+</tr>
+<tr>
+<td>UART 更新接收服務</td>
+<td><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/linux/updater">linux/updater</a></td>
+</tr>
+<tr>
+<td>Windows UART 更新工具</td>
+<td><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/src">src</a></td>
+</tr>
+<tr>
+<td>BSP／NuWriter 建置腳本</td>
+<td><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/scripts">scripts</a></td>
+</tr>
+</tbody></table>
+<p>在 Ubuntu VM 的工作目錄取得原始碼：</p>
+<pre><code class="language-sh">git clone https://github.com/released/NUC980_Linux_USB_RGB_UART_Update.git
+cd NUC980_Linux_USB_RGB_UART_Update
+</code></pre>
+<p><code>git clone</code> 下載專案及版本紀錄，不會編譯或燒錄板卡；後續建置使用下方已配置的 Buildroot toolchain。</p>
+<h2 id="1-主機、板卡與程式角色">1. 主機、板卡與程式角色</h2>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: 完整安裝及 UART 應用程式更新的兩條路徑
+    accDescr: Ubuntu VM 建置 Kernel、rootfs、啟動服務及 USB 控制程式，Windows NuWriter 初次安裝完整映像到空白 Flash。後續 Windows UART GUI 只傳應用程式到 Chili 的更新服務，USB Host 持續連接 M032。
+    B["Ubuntu VM&lt;br/&gt;ARM compiler / Buildroot"] --&gt; I["完整 NuWriter 檔案組&lt;br/&gt;含接收服務與 USB app"]
+    I --&gt; W["Windows NuWriter&lt;br/&gt;初次 Program / Verify"]
+    W --&gt; N["NUC980 Chili Linux&lt;br/&gt;UART4 receiver / libusb app"]
+    B --&gt; E["m032_rgb_usb ARM ELF"]
+    E --&gt; G["Windows UART GUI"]
+    G --&gt;|"J2 UART4"| N
+    N --&gt;|"USB Host"| M["M032 USB Device"]
+    M --&gt; L["SPI + PDMA / RGB LEDs"]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>執行位置</th>
+<th>負責的工作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ubuntu VM</td>
+<td>編譯 ARM 程式、建置 Linux 與 rootfs、產生完整交付組</td>
+</tr>
+<tr>
+<td>Windows NuWriter</td>
+<td>初次經 USB ISP 寫入空白 SPI NOR</td>
+</tr>
+<tr>
+<td>Windows UART GUI</td>
+<td>Linux 已開機後，傳送單一應用程式 ELF</td>
+</tr>
+<tr>
+<td>Chili UART0 terminal</td>
+<td>開機 log、Linux 查詢與 USB CLI 操作</td>
+</tr>
+<tr>
+<td>Chili UART4</td>
+<td>專用的二進位更新協定，不作 shell／getty</td>
+</tr>
+</tbody></table>
+<h2 id="2-ubuntu-建置前提">2. Ubuntu 建置前提</h2>
+<p>Ubuntu VM 需已有已配置的 OpenNuvoton <code>buildroot_2024</code>，且完成首次 BSP/toolchain
+建置。從全新的 VM 開始，可先依 <a href="https://released.github.io/slide_NUC980_Chili_Linux_6_6/">Chili 開發環境教學</a>
+完成 Ubuntu、Buildroot、Chili DTS、libusb 與 Kernel configure／完整 make。</p>
+<p>必要設定：</p>
+<ul>
+<li>Board defconfig：<code>nuvoton_nuc980_chili_defconfig</code>。</li>
+<li>Linux：NUC980 Linux 6.6，Chili DTS 包含 <code>nuvoton/nuc980-chili</code>。</li>
+<li>Buildroot：libusb、CPIO、built-in initramfs 已啟用。</li>
+<li>Kernel：NUC980 USB Host、UART4、JFFS2、SPI NOR 與裝置節點管理已啟用。</li>
+<li>Compiler：既有 BSP 的 <code>arm-nuvoton-linux-gnueabi-gcc</code>；編譯時使用同一份 ARM sysroot。</li>
+</ul>
+<p>將本專案 source 解壓到 Ubuntu 的 workspace；路徑避免空白，因為 Buildroot 的
+post-build hook 欄位以空白分隔多支腳本。後續命令在<strong>本專案根目錄</strong>執行。</p>
+<h2 id="3-產生每次建置的完整交付組">3. 產生每次建置的完整交付組</h2>
+<p>在 <strong>Ubuntu VM</strong> 執行：</p>
+<pre><code class="language-sh">sh scripts/build_product.sh "$HOME/workspace/NUC980/buildroot_2024"
+</code></pre>
+<p>此入口依序執行：</p>
+<ol>
+<li>建置 <code>m032_rgb_usb</code> 與 UART 更新接收程式。</li>
+<li>保存有變動的 BSP 設定／DTS 原檔，再加入本專案 post-build hook 與產品分區。</li>
+<li>重建 Kernel／DTB，執行完整 Buildroot make，讓本次 rootfs/app 重新納入 uImage。</li>
+<li>以獨立的最小 JFFS2 filesystem 初始化持久儲存分區；Linux rootfs 仍在 uImage 內。</li>
+<li>核對 uImage header／CRC、ARM ELF、U-Boot 地址、編譯後的 DTB 分區與 UART4 設定。</li>
+<li>產生 <code>build/nuwriter-時間戳/</code>；VM share 可寫時，複製同名檔案組並核對 SHA256。</li>
+</ol>
+<p><strong>預期結果</strong>：<code>PRODUCT BUILD OK</code>，資料夾內包含下表全部五項映像、兩支 Linux ELF、
+<code>release.json</code>、<code>SHA256SUMS</code>、<code>NuWriter-plan.md</code>。<code>build_application.sh</code> 也會呼叫這個
+完整流程，確保每次產品建置仍有可交付給空白 Flash 的檔案組。</p>
+<p><strong>失敗出口</strong>：以第一個 compiler／make／映像契約錯誤為準。打包失敗的資料夾會標示
+<code>INCOMPLETE.txt</code>，不能用作燒錄組；既有成功交付組保留。建置腳本不會連線或改寫板卡。</p>
+<h3 id="產品-flash-配置">產品 Flash 配置</h3>
+<p><code>board/chili/layout.json</code> 是配置來源。本教學使用 <strong>32 MiB SPI NOR、16 MiB Kernel 分區</strong>；
+Kernel 分區容納含 initramfs／服務／應用程式的 <code>uImage</code>。配置與 environment／DTB／映像須成套使用。</p>
+<table>
+<thead>
+<tr>
+<th>區域</th>
+<th>Flash offset</th>
+<th>保留大小</th>
+<th>輸入檔</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>U-Boot Loader</td>
+<td><code>0x00000000</code></td>
+<td><code>0x00040000</code></td>
+<td><code>u-boot.bin</code></td>
+</tr>
+<tr>
+<td>U-Boot environment</td>
+<td><code>0x00080000</code></td>
+<td><code>0x00010000</code></td>
+<td><code>env.txt</code>，由 NuWriter 轉換</td>
+</tr>
+<tr>
+<td>Kernel＋built-in rootfs</td>
+<td><code>0x00200000</code></td>
+<td><code>0x01000000</code></td>
+<td><code>uImage</code></td>
+</tr>
+<tr>
+<td>Chili DTB</td>
+<td><code>0x01200000</code></td>
+<td><code>0x00010000</code></td>
+<td><code>nuc980-chili.dtb</code></td>
+</tr>
+<tr>
+<td>持久儲存 JFFS2</td>
+<td><code>0x01210000</code></td>
+<td><code>0x00df0000</code></td>
+<td><code>rootfs.jffs2</code></td>
+</tr>
+</tbody></table>
+<p><code>uImage</code> 中的 rootfs 已包含 libusb runtime、UART 接收服務、factory app、啟動設定與
+命令入口。應用程式仍是使用者空間的 ELF，開機後作為檔案執行。</p>
+
+<h3 id="flash-partition-tutorial">分區教學：從 Flash 容量計算各區邊界</h3>
+<p>Flash offset 是相對於 SPI NOR 起點的 byte 位址。每個區域由 <strong>起點 offset＋保留大小 size</strong> 定義，
+結束邊界為 <code>offset + size</code>，不包含該邊界本身。<code>1 MiB = 1,048,576 bytes</code>。</p>
+<ol>
+<li><strong>確認總容量</strong>：32 MiB＝33,554,432 bytes＝<code>0x02000000</code>，有效位址為 <code>0x00000000..0x01FFFFFF</code>。</li>
+<li><strong>保留開機空間</strong>：Kernel 從 <code>0x00200000</code> 開始，前 2 MiB 放 Loader、environment 與保留區。Loader 與 environment 使用上表各自的 offset，未使用空間不併入 Kernel。</li>
+<li><strong>配置 Kernel</strong>：16 MiB＝<code>0x01000000</code>。結束邊界為 <code>0x00200000 + 0x01000000 = 0x01200000</code>，下一區 DTB 由此開始。</li>
+<li><strong>配置 DTB</strong>：64 KiB＝<code>0x00010000</code>。結束邊界為 <code>0x01200000 + 0x00010000 = 0x01210000</code>，下一區 JFFS2 由此開始。</li>
+<li><strong>計算 JFFS2 剩餘大小</strong>：<code>0x02000000 - 0x01210000 = 0x00DF0000</code>，即 14,614,528 bytes。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>區域</th>
+<th>起點</th>
+<th>結束邊界（不含）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kernel</td>
+<td><code>0x00200000</code></td>
+<td><code>0x01200000</code></td>
+</tr>
+<tr>
+<td>DTB</td>
+<td><code>0x01200000</code></td>
+<td><code>0x01210000</code></td>
+</tr>
+<tr>
+<td>JFFS2</td>
+<td><code>0x01210000</code></td>
+<td><code>0x02000000</code></td>
+</tr>
+</tbody></table>
+<p>JFFS2 分區名稱仍為 <code>rootfs</code>，但本產品的 Linux 根 <code>/</code> 來自 <code>uImage</code> 的 initramfs。
+此 JFFS2 掛在 <code>/mnt/mtdblock3</code>，用於持久儲存。</p>
+<h3 id="分區設定需同步的三個位置">分區設定需同步的三個位置</h3>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>控制的內容</th>
+<th>本範例的處理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/board/chili/layout.json"><code>board/chili/layout.json</code></a></td>
+<td>offset、size、Flash 容量與 RAM 位址契約</td>
+<td>產品配置原稿</td>
+</tr>
+<tr>
+<td>Chili DTS／編譯後 DTB</td>
+<td>Linux 識別的 MTD partitions</td>
+<td><code>configure_bsp.py</code> 更新指定 SPI NOR node；<code>package_nuwriter.py</code> 核對實際 DTB</td>
+</tr>
+<tr>
+<td><a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/board/chili/environment.txt"><code>board/chili/environment.txt</code></a> 與 NuWriter plan</td>
+<td>U-Boot 的 Flash 讀取範圍，以及初次寫入位置</td>
+<td>打包時核對 environment，產生同次交付寫入表</td>
+</tr>
+</tbody></table>
+<p>Chili DTS 的 SPI NOR 節點為 <code>/apb/spi@b0060000/flash@0</code>。其三個資料分區內容對應：</p>
+<pre><code class="language-dts">partition@1 {
+    label = "kernel";
+    reg = &lt;0x00200000 0x01000000&gt;;
+};
+partition@2 {
+    label = "dtb";
+    reg = &lt;0x01200000 0x00010000&gt;;
+};
+partition@3 {
+    label = "rootfs";
+    reg = &lt;0x01210000 0x00DF0000&gt;;
+};
+</code></pre>
+<p><code>reg</code> 內兩個值依序為 offset 與 size。其他儲存控制器可能也有名為 <code>kernel</code> 的分區；
+修改與核對限定於這個 SPI NOR node，不以全檔取代同名標籤。</p>
+<p>對應的 U-Boot environment 內容為：</p>
+<pre><code class="language-text">loadkernel=sf read 0x00007fc0 0x00200000 0x01000000
+loaddtb=sf read 0x03000000 0x01200000 0x00010000
+bootlinux=bootm 0x00007fc0 - 0x03000000
+</code></pre>
+<ul>
+<li><code>sf read</code> 的三個值是 <strong>RAM 目的位址、Flash offset、讀取長度</strong>。</li>
+<li>Kernel 在 Flash 的 offset 是 <code>0x00200000</code>；<code>0x00007FC0</code> 是 RAM 中 uImage header 的位置。</li>
+<li>DTB 在 Flash 的 offset 是 <code>0x01200000</code>，讀入 RAM 的 <code>0x03000000</code>。</li>
+<li><code>bootm</code> 的 <code>-</code> 表示沒有另外提供 ramdisk 檔案；此配置的 initramfs 已在 Kernel 內。</li>
+<li>NuWriter Loader 的 execute address 是另一個 RAM 設定，不是上述 Flash offset。</li>
+</ul>
+<h3 id="分區配置的確認步驟">分區配置的確認步驟</h3>
+<p>在 Ubuntu VM 的 <strong>Buildroot 根目錄</strong>執行：</p>
+<pre><code class="language-sh">KDIR=output/build/linux
+grep -n -A 32 'flash@0' "$KDIR/arch/arm/boot/dts/nuvoton/nuc980-chili.dts"
+stat -c '%n: %s bytes' output/images/uImage output/images/nuc980-chili.dtb
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>確認項目</th>
+<th>判定方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>來源配置</td>
+<td>DTS 中的 NOR offset／size 與上表一致</td>
+</tr>
+<tr>
+<td>映像容量</td>
+<td>完整 <code>uImage</code> 不超過 16,777,216 bytes；DTB 不超過 65,536 bytes</td>
+</tr>
+<tr>
+<td>編譯後的配置</td>
+<td>產品打包腳本讀取實際 DTB，核對三個 NOR 分區與 UART4</td>
+</tr>
+<tr>
+<td>寫入表</td>
+<td>同次產生的 <code>NuWriter-plan.md</code>、environment 與檔案組一致</td>
+</tr>
+<tr>
+<td>板上結果</td>
+<td><code>cat /proc/mtd</code> 顯示 Kernel <code>01000000</code>、DTB <code>00010000</code>、rootfs <code>00df0000</code></td>
+</tr>
+</tbody></table>
+<p>分區大小與檔案大小分別核對。例如 <code>uImage</code> 為 12,587,480 bytes 時，16 MiB 分區仍有
+<code>16,777,216 - 12,587,480 = 4,189,736 bytes</code> 空間；後續加入程式或套件後重新讀取大小。
+改變分區時，需重建並成套交付 DTB、environment 與映像；JFFS2 若已有版本／設定，先評估資料移轉與備份。</p>
+<h3 id="從-shared-folder-匯入-windows-專用資料夾">從 shared folder 匯入 Windows 專用資料夾</h3>
+<p>完整流程為 <strong>Ubuntu VM 建置 → shared folder → Windows 專用 release → NuWriter／UART GUI</strong>。
+在 Windows 的本專案根目錄執行：</p>
+<pre><code class="language-powershell">powershell -NoProfile -ExecutionPolicy Bypass -File scripts/import_release.ps1 -SourceDirectory (Read-Host 'Shared release folder')
+</code></pre>
+<p>在提示中輸入 shared folder 裡本次 <code>nuwriter-時間戳</code> 的完整路徑。腳本先核對九項檔案與
+checksum，再複製到新的 <code>build/releases/nuwriter-時間戳/</code>，核對後才發布資料夾。
+已存在的同名 release 不覆寫；缺檔或 hash 不符時停止。NuWriter 與 UART GUI 從此
+專用資料夾選檔，避免混用不同 build 或使用尚未複製完成的共享內容。</p>
+<h2 id="4-空白-spi-nornuwriter-初次安裝">4. 空白 SPI NOR：NuWriter 初次安裝</h2>
+<p>此步在 <strong>Windows／板卡</strong> 操作。使用該次交付資料夾，先核對 <code>SHA256SUMS</code>；確認
+板型、DDR Init 與 32 MiB Flash。參考板已使用 <code>NUC980DR61YC.ini-V3.0</code>，NuWriter
+版本需支援該板的 USB loader 與 SPI NOR。</p>
+<ol>
+<li>保留 UART0 console，暫時移開 M032 的 USB Host 連線。</li>
+<li>依板上標示切到 USB boot；Chili 參考設定 SW1.1／SW1.2 為 ON／ON，Reset 後由
+USB Device 連接埠接 Windows NuWriter。其他 board revision 依其 boot 表設定。</li>
+<li>NuWriter 選 SPI，載入對應 DDR Init，Reconnect 後確認裝置連線與 Flash。</li>
+<li>Flash 已含舊映像時，先保留完整備份，再以 NuWriter 將整顆 SPI NOR Erase，回到本流程的空白狀態。
+此操作會清除既有程式、應用程式版本與設定；已確認空白的 IC 可直接進入下一步。</li>
+<li>按以下順序逐項設定 <strong>Image Type／offset</strong>，執行 Program，再執行 Verify。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>順序</th>
+<th>檔案</th>
+<th>Image Type</th>
+<th>Start offset</th>
+<th>Execute address</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>u-boot.bin</code></td>
+<td>Loader</td>
+<td><code>0x00000000</code></td>
+<td><code>0x00e00000</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>env.txt</code></td>
+<td>Environment</td>
+<td><code>0x00080000</code></td>
+<td>不適用</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>uImage</code></td>
+<td>Data</td>
+<td><code>0x00200000</code></td>
+<td>不適用</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>nuc980-chili.dtb</code></td>
+<td>Data</td>
+<td><code>0x01200000</code></td>
+<td>不適用</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>rootfs.jffs2</code></td>
+<td>Data</td>
+<td><code>0x01210000</code></td>
+<td>不適用</td>
+</tr>
+</tbody></table>
+<ul>
+<li><code>env.txt</code> 是 NuWriter 的文字輸入；Environment 模式產生包含 CRC 的環境資料。</li>
+<li><code>m032_rgb_usb</code>／<code>nu_uart_updated</code> 是 Linux ELF，已包在 rootfs 內，不另外當作 Data／Loader 寫入。</li>
+<li>本流程使用獨立的五項輸入；Buildroot 的其他 <code>980image</code> 不屬於此交付組。</li>
+<li><code>rootfs.jffs2</code> 是最小持久儲存初始映像；寫入此檔不等於清除完整 JFFS2 分區，因此初次安裝以空白 Flash 為前提。</li>
+<li>Verify 任一項失敗時，保留工具訊息並處理該項；不能由進度條推定整組 Verify 成功。</li>
+<li>這是空白 Flash 安裝流程；既有產品的 JFFS2 包含應用程式與設定，重寫它會替換這些資料。</li>
+</ul>
+<p>全部完成後，回到板上已確認的 SPI-NOR boot 設定，再 Reset。在 UART0 terminal
+使用 115200 8N1 觀察 U-Boot、Linux 與更新服務。詳細輸入表也隨交付檔案保存為
+<code>NuWriter-plan.md</code>，避免不同 build 的映像混用。</p>
+<h2 id="5-linux-開機與更新服務確認">5. Linux 開機與更新服務確認</h2>
+<p>在 <strong>Chili UART0 shell</strong>，逐項執行：</p>
+<pre><code class="language-sh">uname -r
+cat /proc/mtd
+cat /proc/mounts
+ls -l /dev/ttyS4
+ps | grep '[n]u_uart_updated'
+cat /mnt/mtdblock3/rgb-host/active
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>查詢</th>
+<th>用途與預期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>uname</code></td>
+<td>確認目標已進入該次 Linux</td>
+</tr>
+<tr>
+<td><code>/proc/mtd</code></td>
+<td>Kernel 大小 <code>01000000</code>、DTB <code>00010000</code>、rootfs <code>00df0000</code></td>
+</tr>
+<tr>
+<td><code>/proc/mounts</code></td>
+<td><code>/mnt/mtdblock3</code> 是可寫的 JFFS2，根 <code>/</code> 仍為 RAM rootfs</td>
+</tr>
+<tr>
+<td><code>/dev/ttyS4</code></td>
+<td>UART4 裝置節點存在</td>
+</tr>
+<tr>
+<td><code>ps</code></td>
+<td>接收服務在前景由 BusyBox init 管理</td>
+</tr>
+<tr>
+<td><code>active</code></td>
+<td>一行 current／previous SHA256；首次 seed 的 previous 為 <code>-</code></td>
+</tr>
+</tbody></table>
+<p>原廠 Chili 的 <code>rcS</code> 不保證掃描 <code>S??*</code> 腳本。本專案在既有 board post-build hook 後
+加入 <code>inittab</code> 的 <code>respawn</code> 項目，先確認 JFFS2 掛載，再啟動 UART4 服務。
+服務故障／不存在時，先看 UART0 訊息、分區與 mount；不先格式化儲存分區。</p>
+<h2 id="6-uart4-接線與-pc-gui">6. UART4 接線與 PC GUI</h2>
+<table>
+<thead>
+<tr>
+<th>J2</th>
+<th>NUC980 訊號</th>
+<th>USB-UART adapter</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>pin10</td>
+<td>PC.9／UART4 TX</td>
+<td>RX</td>
+</tr>
+<tr>
+<td>pin11</td>
+<td>PC.10／UART4 RX</td>
+<td>TX</td>
+</tr>
+<tr>
+<td>pin12</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody></table>
+<p>使用 3.3V TTL，115200、8N1、無流控。只接 TX、RX、GND；J2 pin1 是 3.3V 電源，
+pin2 是 1.8V 電源，這兩腳不接 adapter 電源。UART0 的開機 console 維持原接線。</p>
+<p>Windows 開啟 <code>build/NUC980AppUpdater.exe</code>：</p>
+<ol>
+<li>選取 adapter 的 COM，按 <strong>Query device</strong>。</li>
+<li>查詢成功時顯示 <code>Device query completed. Port closes after this operation.</code>，
+並更新目標 ELF machine/class 與目前 SHA256。操作結束後 COM 關閉，畫面保留最近回覆。</li>
+<li>按 <strong>Browse</strong>，選本次交付資料夾的 <code>m032_rgb_usb</code>，按 <strong>Update application</strong>。</li>
+<li>觀察接收進度、驗證與提交結果；完成後 GUI 再查詢 active SHA256，確認與傳入檔案一致。</li>
+<li>下一次由 UART0 shell 執行 <code>m032_rgb_usb</code> 時，使用選定版本。</li>
+</ol>
+<h3 id="query-device-結果判讀">Query device 結果判讀</h3>
+<table>
+<thead>
+<tr>
+<th>畫面欄位</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Device query completed</code></td>
+<td>已收到並通過協定檢查的 UART4 查詢回覆</td>
+</tr>
+<tr>
+<td><code>Target machine 40 / ELF32</code></td>
+<td>Chili 的目標應用程式格式為 ARM、32 位元 ELF</td>
+</tr>
+<tr>
+<td><code>Active SHA256</code></td>
+<td>目前選定版本的識別值，可與交付的 <code>m032_rgb_usb</code> SHA256 核對</td>
+</tr>
+<tr>
+<td><code>Port closed</code></td>
+<td>本次操作完成後已釋放 COM；再次操作時重新開啟</td>
+</tr>
+</tbody></table>
+<ul>
+<li>UART0 console 顯示開機與接收服務啟動訊息，例如 <code>nu_uart_updated protocol1: /dev/ttyS4 115200 8N1</code>。</li>
+<li>Query 的二進位請求與回覆經 UART4 傳送；接收端目前不將逐次 Query 印到 UART0 或 <code>dmesg</code>。</li>
+<li>GUI 下方紀錄會保留先前操作的錯誤。判讀本次查詢時，核對最後一筆結果與更新後的目標欄位。</li>
+<li>Query 成功確認接收服務可通訊及目前版本，檔案更新與 USB 控燈各有後續的獨立確認步驟。</li>
+</ul>
+<p>接收完成前可以取消。COMMIT 期間須等候結果；斷線／timeout 時先重新 Query active SHA256，
+不能把沒有回覆視為沒有更新。選取已經 active 的相同 ELF 時，不重送資料。</p>
+<p><strong>Select previous version</strong> 會校驗並選回前一版，於下一次執行生效。此工具不會自動
+終止已在執行的動畫程序，也不更新接收服務或 shared libraries。</p>
+<h2 id="7-固定-usb-連線測試-m032">7. 固定 USB 連線測試 M032</h2>
+<p>完成初次安裝後，Chili 的 USB Host 保留 J4 SHORT，接回 M032 application USB port。
+後續 UART 更新不必再拔 USB。先使用板上實際的 firmware 分支。</p>
+<p>在 <strong>Chili UART0 shell</strong>，自製 firmware 先作唯讀契約檢查：</p>
+<pre><code class="language-sh">m032_rgb_usb custom check
+</code></pre>
+<p>預期 custom descriptor matched、USB session OK、exit 0。再依實際 LED 數量與種類測試：</p>
+<pre><code class="language-sh">m032_rgb_usb custom static 6 grb 255 0 0 32
+</code></pre>
+<p>此例設定六顆 WS2812、低亮度紅色；LTST-E563CEGBW 選 <code>rgb</code>。觀察 M032 PB.13 UART
+命令與 LED；USB transfer 成功不等於 LED 接線／輸出已確認。</p>
+
+<h3 id="rgb-command-list">自製 firmware：命令與參數</h3>
+<p>以下命令在 <strong>Chili UART0 shell</strong> 或已部署本程式的 Linux host 執行。
+大寫欄位替換為實際參數；數值使用十進位。</p>
+<pre><code class="language-text">m032_rgb_usb --help
+m032_rgb_usb custom check
+m032_rgb_usb custom static COUNT ORDER R G B BRIGHTNESS
+m032_rgb_usb custom effect COUNT ORDER EFFECT R G B SPEED BRIGHTNESS DIRECTION
+m032_rgb_usb custom off
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>CLI</th>
+<th>功能與 USB 操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--help</code></td>
+<td>顯示格式，不存取 USB</td>
+</tr>
+<tr>
+<td><code>custom check</code></td>
+<td>讀取並比對 USB descriptor，不送 LED 控制命令</td>
+</tr>
+<tr>
+<td><code>custom static</code></td>
+<td>先送 SET_CONFIG，再以 SET_EFFECT 選 Static</td>
+</tr>
+<tr>
+<td><code>custom effect</code></td>
+<td>先送 SET_CONFIG，再以 SET_EFFECT 選效果與參數</td>
+</tr>
+<tr>
+<td><code>custom off</code></td>
+<td>送 STOP，全部熄滅</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>範圍</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>COUNT</code></td>
+<td><code>1..10</code></td>
+<td>實際控制顆數</td>
+</tr>
+<tr>
+<td><code>ORDER</code></td>
+<td><code>grb</code>／<code>rgb</code></td>
+<td>WS2812 使用 <code>grb</code>；LTST-E563CEGBW 使用 <code>rgb</code></td>
+</tr>
+<tr>
+<td><code>R G B</code></td>
+<td>各 <code>0..255</code></td>
+<td>各 8-bit 色彩值，順序固定為邏輯 RGB</td>
+</tr>
+<tr>
+<td><code>BRIGHTNESS</code></td>
+<td><code>0..255</code></td>
+<td>全域亮度；0 全暗，255 為設定色彩的完整輸出</td>
+</tr>
+<tr>
+<td><code>EFFECT</code></td>
+<td><code>0..4</code></td>
+<td>Static、Breathing、Blink、Gradient、Flow</td>
+</tr>
+<tr>
+<td><code>SPEED</code></td>
+<td><code>1..255</code></td>
+<td>越大越快，數值不是毫秒</td>
+</tr>
+<tr>
+<td><code>DIRECTION</code></td>
+<td><code>0</code>／<code>1</code></td>
+<td>協定的 Forward／Reverse 欄位；實際作用見效果表</td>
+</tr>
+</tbody></table>
+<h3 id="靜態換色與亮度">靜態換色與亮度</h3>
+<p>下表固定 <strong>六顆、GRB、亮度 32</strong>。逐條執行即可切換顏色，不必先 off。</p>
+<table>
+<thead>
+<tr>
+<th>顏色</th>
+<th>RGB</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>紅</td>
+<td>255／0／0</td>
+<td><code>m032_rgb_usb custom static 6 grb 255 0 0 32</code></td>
+</tr>
+<tr>
+<td>綠</td>
+<td>0／255／0</td>
+<td><code>m032_rgb_usb custom static 6 grb 0 255 0 32</code></td>
+</tr>
+<tr>
+<td>藍</td>
+<td>0／0／255</td>
+<td><code>m032_rgb_usb custom static 6 grb 0 0 255 32</code></td>
+</tr>
+<tr>
+<td>黃</td>
+<td>255／255／0</td>
+<td><code>m032_rgb_usb custom static 6 grb 255 255 0 32</code></td>
+</tr>
+<tr>
+<td>青</td>
+<td>0／255／255</td>
+<td><code>m032_rgb_usb custom static 6 grb 0 255 255 32</code></td>
+</tr>
+<tr>
+<td>洋紅</td>
+<td>255／0／255</td>
+<td><code>m032_rgb_usb custom static 6 grb 255 0 255 32</code></td>
+</tr>
+<tr>
+<td>白</td>
+<td>255／255／255</td>
+<td><code>m032_rgb_usb custom static 6 grb 255 255 255 32</code></td>
+</tr>
+<tr>
+<td>橙</td>
+<td>255／80／0</td>
+<td><code>m032_rgb_usb custom static 6 grb 255 80 0 32</code></td>
+</tr>
+</tbody></table>
+<p>下列 log 對照各條命令的 USB 傳送過程。截圖顯示傳送完成與資源釋放；LED 色彩另以實際燈條觀察。</p>
+
+<h4 id="rgb-static-red-log">靜態紅色</h4>
+<pre><code class="language-sh">m032_rgb_usb custom static 6 grb 255 0 0 32
+</code></pre>
+<p><a href="assets/rgb-command-logs/01-static-red.jpg"><img src="assets/rgb-command-logs/01-static-red.jpg" alt="六顆 GRB 靜態紅色命令與兩筆 64-byte USB OUT log" width="809" height="307" loading="eager" decoding="async"></a></p>
+<p>圖中先送 SET_CONFIG（count 6、GRB、亮度 32），再送 SET_EFFECT（Static、RGB 255／0／0）。</p>
+
+<h4 id="rgb-static-green-log">靜態綠色</h4>
+<pre><code class="language-sh">m032_rgb_usb custom static 6 grb 0 255 0 32
+</code></pre>
+<p><a href="assets/rgb-command-logs/02-static-green.jpg"><img src="assets/rgb-command-logs/02-static-green.jpg" alt="六顆 GRB 靜態綠色命令與 USB 傳送完成 log" width="812" height="308" loading="lazy" decoding="async"></a></p>
+<p>RGB 改為 0／255／0；count、GRB 與亮度維持相同。</p>
+
+<h4 id="rgb-static-blue-log">靜態藍色</h4>
+<pre><code class="language-sh">m032_rgb_usb custom static 6 grb 0 0 255 32
+</code></pre>
+<p><a href="assets/rgb-command-logs/03-static-blue.jpg"><img src="assets/rgb-command-logs/03-static-blue.jpg" alt="六顆 GRB 靜態藍色命令與 USB 傳送完成 log" width="809" height="304" loading="lazy" decoding="async"></a></p>
+<p>RGB 改為 0／0／255；命令中的 R、G、B 順序固定，firmware 負責 GRB 線序轉換。</p>
+
+<h4 id="rgb-static-yellow-log">靜態黃色</h4>
+<pre><code class="language-sh">m032_rgb_usb custom static 6 grb 255 255 0 32
+</code></pre>
+<p><a href="assets/rgb-command-logs/04-static-yellow.jpg"><img src="assets/rgb-command-logs/04-static-yellow.jpg" alt="六顆 GRB 靜態黃色命令與 USB 傳送完成 log" width="809" height="306" loading="lazy" decoding="async"></a></p>
+<p>RGB 255／255／0 同時啟用紅、綠分量，形成黃色。</p>
+
+<h4 id="rgb-static-white-log">靜態白色</h4>
+<pre><code class="language-sh">m032_rgb_usb custom static 6 grb 255 255 255 32
+</code></pre>
+<p><a href="assets/rgb-command-logs/05-static-white.jpg"><img src="assets/rgb-command-logs/05-static-white.jpg" alt="六顆 GRB 靜態白色命令與 USB 傳送完成 log" width="804" height="305" loading="lazy" decoding="async"></a></p>
+<p>RGB 三個分量均為 255，仍由全域亮度 32 縮放輸出。</p>
+
+<h4 id="rgb-brightness">亮度調整</h4>
+<p>亮度是獨立參數。例如將同一個紅色的亮度由 32 改為 128：</p>
+<pre><code class="language-sh">m032_rgb_usb custom static 6 grb 255 0 0 128
+</code></pre>
+<p>自訂色彩可直接填入任意 <code>0..255</code> 的 RGB 組合；所有顏色仍受全域亮度縮放。
+CLI 每次接收完整設定，調亮度時重新送同一個顏色或效果命令，替換 <code>BRIGHTNESS</code>。</p>
+<h3 id="呼吸、閃爍、漸層與流動">呼吸、閃爍、漸層與流動</h3>
+<table>
+<thead>
+<tr>
+<th>效果</th>
+<th>EFFECT</th>
+<th>RGB 的作用</th>
+<th>Speed 的作用</th>
+<th>Direction 的實際作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Static</td>
+<td>0</td>
+<td>全部 LED 使用指定色</td>
+<td>不使用</td>
+<td>不使用</td>
+</tr>
+<tr>
+<td>Breathing</td>
+<td>1</td>
+<td>指定色整體由暗至亮、再變暗</td>
+<td>呼吸變化速度</td>
+<td>不使用</td>
+</tr>
+<tr>
+<td>Blink</td>
+<td>2</td>
+<td>指定色與熄滅交替</td>
+<td>亮／滅切換速度</td>
+<td>不使用</td>
+</tr>
+<tr>
+<td>Gradient</td>
+<td>3</td>
+<td>指定色在各 LED 形成移動的明暗漸層</td>
+<td>明暗波形移動速度</td>
+<td>0 與 1 產生相同明暗波形</td>
+</tr>
+<tr>
+<td>Flow</td>
+<td>4</td>
+<td>使用內建彩虹；RGB 欄位不參與運算</td>
+<td>彩虹變化速度</td>
+<td>1 反轉色序，位移方向維持相同</td>
+</tr>
+</tbody></table>
+<p>以下各命令<strong>分開執行並觀察</strong>；下一條命令會取代前一個效果。</p>
+<table>
+<thead>
+<tr>
+<th>效果範例</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>紅色呼吸</td>
+<td><code>m032_rgb_usb custom effect 6 grb 1 255 0 0 200 32 0</code></td>
+</tr>
+<tr>
+<td>紅色閃爍</td>
+<td><code>m032_rgb_usb custom effect 6 grb 2 255 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td>綠色明暗漸層</td>
+<td><code>m032_rgb_usb custom effect 6 grb 3 0 255 0 128 32 0</code></td>
+</tr>
+<tr>
+<td>彩虹流動</td>
+<td><code>m032_rgb_usb custom effect 6 grb 4 0 0 0 128 32 0</code></td>
+</tr>
+</tbody></table>
+
+<h4 id="rgb-breathing-log">紅色呼吸</h4>
+<pre><code class="language-sh">m032_rgb_usb custom effect 6 grb 1 255 0 0 200 32 0
+</code></pre>
+<p><a href="assets/rgb-command-logs/06-breathing-red.jpg"><img src="assets/rgb-command-logs/06-breathing-red.jpg" alt="紅色呼吸 effect 1、Speed 200、亮度 32 的 USB 命令 log" width="807" height="305" loading="lazy" decoding="async"></a></p>
+<p>SET_EFFECT 的 effect 為 1，Speed 200 在封包中是 <code>c8</code>；亮度 32 是 <code>20</code>。觀察整條由暗至亮再變暗。</p>
+
+<h4 id="rgb-blink-log">紅色閃爍</h4>
+<pre><code class="language-sh">m032_rgb_usb custom effect 6 grb 2 255 0 0 128 32 0
+</code></pre>
+<p><a href="assets/rgb-command-logs/07-blink-red.jpg"><img src="assets/rgb-command-logs/07-blink-red.jpg" alt="紅色閃爍 effect 2、Speed 128、亮度 32 的 USB 命令 log" width="808" height="308" loading="lazy" decoding="async"></a></p>
+<p>effect 為 2，RGB 維持紅色；觀察整條亮紅與熄滅交替。</p>
+
+<h4 id="rgb-gradient-log">綠色明暗漸層</h4>
+<pre><code class="language-sh">m032_rgb_usb custom effect 6 grb 3 0 255 0 128 32 0
+</code></pre>
+<p><a href="assets/rgb-command-logs/08-gradient-green.jpg"><img src="assets/rgb-command-logs/08-gradient-green.jpg" alt="綠色明暗漸層 effect 3 與 RGB 0、255、0 的 USB 命令 log" width="805" height="307" loading="lazy" decoding="async"></a></p>
+<p>effect 為 3，指定綠色；觀察不同 LED 的綠色明暗分布隨時間移動。</p>
+
+<h4 id="rgb-flow-log">彩虹流動</h4>
+<pre><code class="language-sh">m032_rgb_usb custom effect 6 grb 4 0 0 0 128 32 0
+</code></pre>
+<p><a href="assets/rgb-command-logs/09-flow-rainbow.jpg"><img src="assets/rgb-command-logs/09-flow-rainbow.jpg" alt="彩虹 Flow effect 4、RGB 欄位為零的 USB 命令 log" width="807" height="302" loading="lazy" decoding="async"></a></p>
+<p>effect 為 4，firmware 使用內建彩虹。此例 RGB 均為 0，觀察目標仍為多色流動。</p>
+<p><a id="rgb-effect-notes"></a></p>
+<ul>
+<li>Breathing、Blink、Gradient 可換掉 RGB，使用靜態色表中的組合。</li>
+<li>Gradient 是單一指定色的明暗分布；多色彩虹選 Flow。Gradient 的 RGB 全為 0 時沒有亮燈輸出。</li>
+<li>Flow 的 RGB 為 0 仍顯示內建彩虹；亮度由 <code>BRIGHTNESS</code> 控制。</li>
+<li>Direction 欄位保留目前 firmware 行為：Gradient 的三角明暗波形對反相位置對稱，Flow 則反轉色相位置。兩者均不提供反轉移動方向的效果。</li>
+<li>每次 <code>effect</code> 命令會重新開始動畫相位。效果由 M032 持續產生，Linux CLI 結束後仍會運作，直到新命令或 STOP。</li>
+</ul>
+<p>例如將呼吸燈切為藍色，其他參數保持相同：</p>
+<pre><code class="language-sh">m032_rgb_usb custom effect 6 grb 1 0 0 255 200 32 0
+</code></pre>
+
+<h4 id="rgb-off-log">停止與關燈</h4>
+<p>停止任一效果：</p>
+<pre><code class="language-sh">m032_rgb_usb custom off
+</code></pre>
+<p><a href="assets/rgb-command-logs/10-off.jpg"><img src="assets/rgb-command-logs/10-off.jpg" alt="custom off 送出單筆 STOP 命令並釋放 USB 介面的 log" width="806" height="285" loading="lazy" decoding="async"></a></p>
+<p>off 只送一筆 command <code>0x06</code> STOP，沒有顏色 payload；觀察全部 LED 熄滅。</p>
+
+<h3 id="rgb-command-results">命令結果與範圍</h3>
+<p>命令結束、terminal 回到 shell prompt 後，立即查詢結束碼：</p>
+<pre><code class="language-sh">echo $?
+</code></pre>
+<p><code>0</code> 表示該命令成功結束。截圖未包含此數值，需另行查詢；中間若先執行其他命令，則取得其他命令的結束碼。</p>
+<table>
+<thead>
+<tr>
+<th>Log 訊息</th>
+<th>判讀</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Custom RGB descriptor matched</code></td>
+<td>裝置符合選定的自製協定</td>
+</tr>
+<tr>
+<td><code>USB OUT 02 (64 bytes)</code></td>
+<td>向 OUT endpoint <code>0x02</code> 傳送報告；後方只列前 12 bytes</td>
+</tr>
+<tr>
+<td><code>USB OUT completed</code></td>
+<td>本次所有 USB OUT 已完成，仍需觀察 MCU／LED</td>
+</tr>
+<tr>
+<td><code>Kernel driver reattached</code></td>
+<td>本程式接管的核心驅動已恢復</td>
+</tr>
+<tr>
+<td><code>USB session OK</code></td>
+<td>操作成功完成且 USB 資源已釋放</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>不符預期的情況</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>找不到 <code>0416:0125</code></td>
+<td>核對 J4 SHORT、USB Host 與 M032 application USB 連接埠</td>
+</tr>
+<tr>
+<td><code>descriptor mismatch</code></td>
+<td>核對 M032 實際 firmware 與 <code>custom</code>／<code>vendor</code> profile，停止 LED 命令測試</td>
+</tr>
+<tr>
+<td>COM／USB 介面忙碌</td>
+<td>確認其他程式是否占用同一介面，再重新執行查詢</td>
+</tr>
+<tr>
+<td>USB OUT 失敗或逾時</td>
+<td>保存完整錯誤及 M032 UART；結果可能部分執行，不自動重送</td>
+</tr>
+<tr>
+<td>USB session 成功但燈色／效果不符</td>
+<td>核對 count、RGB／GRB、亮度、MOSI 接線與 M032 PB.13 UART 命令</td>
+</tr>
+</tbody></table>
+<ul>
+<li>同時觀察 LED 與 M032 PB.13 UART；terminal log 不是 LED 實際畫面或動畫影片。</li>
+<li>自製命令沒有 application ACK。傳輸失敗可能留下部分執行狀態；先保留錯誤與 MCU 輸出，不作自動重送。</li>
+<li>此 CLI 提供全條靜態色與 MCU 內建效果。firmware 的 SET_PIXELS 逐顆資料命令尚無對應的 libusb CLI 子命令。</li>
+</ul>
+
+<h3 id="vendor-command-list">官方 firmware：命令與效果編號</h3>
+<p>此分支對應<a href="https://forum.nuvoton.com/zh/mcu-nudeveloper-ecosystem/bsp-example-code/12502">官方 EC_M032_SPI_WS2812B_LED_Strip_V1.00</a>。M032 已燒錄官方 application 後，
+先執行唯讀檢查，再測靜態色。切換 M032 firmware 不需要替換 Linux 應用程式。</p>
+
+<h4 id="vendor-data-flash">官方範例的 MCU 與 Data Flash 配置</h4>
+<p>官方範例以 M032KI 板為起點。下列既有巨集採用<strong>保留最後 2 KiB</strong> 的配置，
+起點依 <code>Flash 容量 − 保留容量</code> 計算，其中保留容量為 <code>0x800</code>。
+保留容量是軟體配置；硬體的 Flash page 大小依 MCU 型號而異，不能一律視為 2 KiB。
+這個 MCU 位址與前述 NUC980 SPI NOR 分區無關。</p>
+<p>修改位置為官方 MCU 專案的 <strong><code>Global_Variable.h</code></strong>。以下以 M032SE 為例，只啟用一個定義：</p>
+<pre><code class="language-c">//#define DATA_FLASH_BASE 0x7F800  // for M032KI
+#define DATA_FLASH_BASE 0x1F800   // for M032SE
+//#define DATA_FLASH_BASE 0xF800   // for M032LD
+</code></pre>
+<p>官方範例會在開機時讀取保存的燈條設定。<code>SET_STRIPE</code>／<code>SET_MODE</code> 等設定 handler 呼叫
+<code>Flash.c</code> 的 <code>WriteNewSetting()</code>，擦除設定頁並寫入參數，供下次開機使用。</p>
+<ul>
+<li>Data Flash 與程式共用 MCU 內部 Flash，需在 linker 配置保留設定區。</li>
+<li>設定命令涉及 Flash 擦寫；不以反覆設定 mode 的方式進行高頻逐幀串流。</li>
+<li>此定義只影響官方 M032 firmware，不改動 Linux host 封包或 Chili 的外部 SPI NOR 分區。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU／Flash 容量</th>
+<th>Data Flash 起點</th>
+<th>LED 設定保留範圍</th>
+<th>應用程式可用範圍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M032KI、512 KiB 配置</td>
+<td><code>0x7F800</code></td>
+<td><code>0x7F800..0x7FFFF</code></td>
+<td><code>0x00000..0x7F7FF</code></td>
+</tr>
+<tr>
+<td>M032SE3AE、128 KiB</td>
+<td><code>0x1F800</code></td>
+<td><code>0x1F800..0x1FFFF</code></td>
+<td><code>0x00000..0x1F7FF</code></td>
+</tr>
+<tr>
+<td>M032LD2AE、64 KiB</td>
+<td><code>0xF800</code></td>
+<td><code>0xF800..0xFFFF</code></td>
+<td><code>0x0000..0xF7FF</code>（62 KiB）</td>
+</tr>
+<tr>
+<td>M032TD2AE、64 KiB</td>
+<td><code>0xF800</code></td>
+<td><code>0xF800..0xFFFF</code></td>
+<td><code>0x0000..0xF7FF</code>（62 KiB）</td>
+</tr>
+</tbody></table>
+<p><strong>若改為只保留最後一個 Flash page，需重新計算：</strong></p>
+<table>
+<thead>
+<tr>
+<th>MCU／Flash 容量</th>
+<th>一個 page</th>
+<th>最後一頁起點計算</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M032KI、512 KiB 配置</td>
+<td>2,048 bytes（<code>0x800</code>）</td>
+<td><code>0x80000 − 0x800 = 0x7F800</code></td>
+</tr>
+<tr>
+<td>M032SE3AE、128 KiB</td>
+<td>512 bytes（<code>0x200</code>）</td>
+<td><code>0x20000 − 0x200 = 0x1FE00</code></td>
+</tr>
+<tr>
+<td>M032LD2AE、64 KiB</td>
+<td>512 bytes（<code>0x200</code>）</td>
+<td><code>0x10000 − 0x200 = 0xFE00</code></td>
+</tr>
+<tr>
+<td>M032TD2AE、64 KiB</td>
+<td>512 bytes（<code>0x200</code>）</td>
+<td><code>0x10000 − 0x200 = 0xFE00</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><code>Flash.c</code> 的 <code>WriteNewSetting()</code> 只儲存兩條燈帶共 <strong>32 bytes</strong>：八筆 32-bit 寫入，位移為 <code>0..28</code>。<code>ReadStoredSetting()</code> 讀取同一範圍；目前資料可容納於一個 512-byte page。</li>
+<li>M032SE／LD 保留 2 KiB 時佔四頁；保留一頁時只佔 512 bytes。原有 <code>0x1F800</code>／<code>0xF800</code> 仍為合法配置，兩種配置的保留容量不同。</li>
+<li>每次 <code>WriteNewSetting()</code> 只呼叫一次 <code>FMC_Erase(Data_Address)</code>，擦除資料所在的一頁；保留四頁不代表每次擦除四頁。</li>
+<li>上方巨集與下方移植步驟維持現有 2 KiB 配置。改用單頁起點時，需同步調整 <code>DATA_FLASH_BASE</code>、linker 程式範圍與 CONFIG1，並處理原設定資料的移轉；不只修改位址常數。</li>
+<li>單頁配置在此作計算說明，未代表已完成該配置的 MCU 建置或實機驗證。</li>
+</ul>
+<p>M032LD2AE 的 Flash／SRAM 容量為 64 KiB／8 KiB，見 <a href="https://www.nuvoton.com/products/microcontrollers/arm-cortex-m0-mcus/m032-series/m032ld2ae/?tab=1">Nuvoton 產品資料</a>。</p>
+<p>M032LD2AE 移植需一併核對下列設定；使用 M032SE 時保留對應的 <code>0x1F800</code> 與該型號容量：</p>
+<ul>
+<li><code>Global_Variable.h</code>：<code>DATA_FLASH_BASE</code> 使用 <code>0xF800</code>。</li>
+<li>Keil Target／Flash programming algorithm：選擇 <code>M032LD2AE</code>；SRAM 起點 <code>0x20000000</code>、大小 <code>0x2000</code>。</li>
+<li>Linker 的實際輸出範圍：限制程式於 <code>0x0000..0xF7FF</code>，避免程式與 LED 設定重疊；核對 linker command／scatter file 與產生的 map。</li>
+<li>FMC：64 KiB 機種的硬體擦除頁為 <strong>512 bytes</strong>；預留 2 KiB 等於 4 頁。此版本 BSP 的 <code>PAGE_SIZE_2048</code> 與 <code>FMC_FLASH_PAGE_SIZE</code> 需依目標機種調整，不能把保留區大小當成擦除頁大小。頁大小依據見 <a href="https://www.nuvoton.com/export/resource-files/DS_M031_Series_EN_Rev1.02.pdf#page=132">M031／M032 Datasheet，FMC 章節</a>。</li>
+<li><code>main.c</code> 的 <code>Set_Data_Flash_Base()</code>：核對 CONFIG0 的 Data Flash enable 與 CONFIG1 起點；設定不同時會更新 CONFIG 並重置 MCU。</li>
+<li>RAM：官方範例保留兩條燈帶的緩衝區。Linux 命令填入 6 顆不會縮小編譯時的緩衝區；8 KiB SRAM 仍需核對 RW／ZI、stack／heap 與執行期用量。</li>
+</ul>
+
+<h4 id="vendor-clock-compatibility">M032LD／TD／TC：PLL、SPI 時脈與 PDMA 差異</h4>
+<p>目標 MCU 為 <strong>M032TD2AE（QFN33、64 KiB Flash／8 KiB SRAM）</strong>。
+以下同時列出 LD EVB 與其他型號的移植差異；LD／TD 的 Flash 容量相同，單頁設定區起點皆為 <code>0xFE00</code>。</p>
+<p>M032 系列的時脈與周邊依完整型號而異。以下規格依據
+<a href="https://www.nuvoton.com/export/resource-files/DS_M031_M032_Series_EN_Rev2.02.pdf#page=27">M031／M032 Datasheet 的 M032Tx／Lx／Sx 選型表</a>。</p>
+<table>
+<thead>
+<tr>
+<th>完整型號</th>
+<th>PLL</th>
+<th>PDMA</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M032SE3AE</td>
+<td>96 MHz</td>
+<td>5 channels（0..4）</td>
+</tr>
+<tr>
+<td>M032LD2AE</td>
+<td>無</td>
+<td>5 channels（0..4）</td>
+</tr>
+<tr>
+<td>M032TD2AE</td>
+<td>無</td>
+<td>5 channels（0..4）</td>
+</tr>
+<tr>
+<td>M032TC1AE</td>
+<td>無</td>
+<td>無</td>
+</tr>
+</tbody></table>
+<ul>
+<li>原廠範例的 <code>main.c</code> 啟動 96 MHz PLL；<code>Serial_LED.c</code> 的 <code>Bar1_Initial()</code> 將 SPI0 時脈選為 PLL。移植至 <strong>M032LD2AE／M032TD2AE／M032TC1AE</strong> 時，停用這段 PLL 啟動與 PLL ready 等待，並將 SPI0 clock source 改為 <strong>HIRC</strong>（<code>CLK_CLKSEL2_SPI0SEL_HIRC</code>）。</li>
+<li>USB Device 使用 HIRC 48 MHz，因此 USB 能連線仍不足以證明 SPI0 的時脈來源正確。既有 BSP 的 <code>CLK_WaitClockReady()</code> 會逾時回傳；原範例沒有檢查該回傳值，可能繼續執行到 USB 初始化。</li>
+<li>PA.0／D11 對應 stripe 1 的 <strong>SPI0 TX／PDMA channel 0</strong>。stripe 2 則使用 PA.10／USCI0 TX／channel 1；PDMA channel 編號與周邊 request source 編號是不同欄位。</li>
+<li>更換時脈來源後，依 <code>SPI_Open()</code> 的整數分頻重算實際頻率。SPI0 以 HIRC 48 MHz、7 MHz 請求值時，<code>CLKDIV=6</code>，實際為 <code>48 MHz / 7 = 6.857143 MHz</code>；<code>0xC0</code> 的高／低時間約為 <code>291.667 / 875 ns</code>，<code>0xFC</code> 則約為 <code>875 / 291.667 ns</code>。</li>
+<li>SPI0 的頻率設定與 stripe 2 的 USCI0 設定分開處理，避免只測 PA.0 時連帶改動另一輸出通道。</li>
+<li><strong>M032TC1AE 缺少 PDMA</strong>：停用 PLL 後仍不能直接使用這份 SPI＋PDMA 範例；需另改為 SPI polling／interrupt 等資料傳送方式，並重新確認 CPU、RAM 與 LED 波形時序。</li>
+<li>上述為移植條件；各目標韌體仍需重新建置並量測 PA.0／燈條 DIN 的波形，確認實際 LED 控制。Linux host 的 USB 命令格式不因這些 MCU 時脈設定而改變。</li>
+</ul>
+<h5>修改位置與截圖</h5>
+<p><a id="clock-disable-pll-shot"></a></p>
+<ol>
+<li><strong><code>main.c</code>／<code>SYS_Init()</code>：移除 PLL 啟動與等待。</strong> 下圖標黃的是原始的 <code>CLK_EnablePLL()</code> 與 PLL ready 等待；無 PLL 的型號不執行這兩段。HIRC 啟動、HCLK 選擇與 USB 的 HIRC 48 MHz 配置保留。</li>
+</ol>
+<p><a href="assets/m032-clock-porting/01-disable-pll.png"><img src="assets/m032-clock-porting/01-disable-pll.png" alt="main.c 的 SYS_Init 原始 PLL 啟動與 PLL ready 等待區塊，無 PLL 型號需移除這兩段" width="1240" height="484" loading="lazy" decoding="async"></a></p>
+<p><a id="clock-spi0-hirc-shot"></a></p>
+<ol start="2">
+<li><strong><code>Serial_LED.c</code>／<code>Bar1_Initial()</code>：SPI0 clock source 改為 HIRC。</strong> 下圖上半部為原始 PLL 設定，下半部為 HIRC 設定。只移除 <code>main.c</code> 的 PLL 初始化，SPI0 仍選 PLL 時，LED 輸出路徑仍未完成移植。</li>
+</ol>
+<p><a href="assets/m032-clock-porting/02-spi0-hirc.png"><img src="assets/m032-clock-porting/02-spi0-hirc.png" alt="Serial_LED.c 的 Bar1_Initial 對照：上方 SPI0 選 PLL，下方改用 HIRC 48 MHz" width="1240" height="660" loading="lazy" decoding="async"></a></p>
+<p><code>device.h</code> 同步定義 SPI0 的 7 MHz 請求值，並由 <code>Bar1_Initial()</code> 的 <code>SPI_Open()</code> 使用這個常數。
+其實際輸出約為 6.857 MHz；不是將 7 MHz 當成量測結果。</p>
+<p><a id="clock-data-flash-shot"></a></p>
+<ol start="3">
+<li><strong><code>Global_Variable.h</code>：選擇對應容量與保留策略的 Data Flash 起點。</strong> 下圖為單頁配置：M032KI 512 KiB 使用 <code>0x7F800</code>、M032SE3AE 使用 <code>0x1FE00</code>、M032LD2AE 使用 <code>0xFE00</code>，只啟用其中一個巨集。</li>
+</ol>
+<p><a href="assets/m032-clock-porting/03-data-flash-one-page.png"><img src="assets/m032-clock-porting/03-data-flash-one-page.png" alt="Global_Variable.h 的單頁 Data Flash 配置：KI 7F800、SE 1FE00 為註解，LD FE00 為啟用" width="600" height="72" loading="lazy" decoding="async"></a></p>
+<p>截圖的 SE／LD 起點採用 <strong>512-byte 單頁保留</strong>，與前述 <code>0x1F800</code>／<code>0xF800</code> 的 <strong>2 KiB 保留</strong>不同。
+M032TD2AE 的 Flash 容量與 LD2AE 相同，採單頁配置時也使用 <code>0xFE00</code>。
+切換時同步核對 CONFIG1、linker 程式範圍與原設定資料處理；Data Flash 位址調整不會取代 SPI 時脈修正。</p>
+<p>本章 USB log 對應既有 EVB 測試；M032LD2AE 的板級接線、建置與實際運行需另行確認。
+USB host 的命令格式不因 Data Flash 起點而改變。</p>
+<pre><code class="language-sh">m032_rgb_usb vendor check
+</code></pre>
+<p>預期為 <code>Vendor LED descriptor matched</code>、84-byte report descriptor 與 exit 0。
+目前 CLI 固定控制 <strong>stripe 1／PA.0</strong>，關閉 AP Sync，顆數限制為 <code>1..10</code>。</p>
+<p><a id="vendor-check-log"></a></p>
+<p><a href="assets/rgb-vendor-logs/01-check.jpg"><img src="assets/rgb-vendor-logs/01-check.jpg" alt="vendor check 讀取 84-byte descriptor 並恢復核心驅動的 log" width="750" height="320" loading="lazy" decoding="async"></a></p>
+<p>此圖只核對官方 report 格式，未送 LED 控制命令。以下控制 log 的 8 bytes 與 descriptor 的 84 bytes 是不同長度。</p>
+<pre><code class="language-text">m032_rgb_usb vendor static COUNT ORDER R G B BRIGHTNESS
+m032_rgb_usb vendor effect COUNT ORDER EFFECT R G B SPEED BRIGHTNESS DIRECTION
+m032_rgb_usb vendor off
+</code></pre>
+<p>顆數、order、RGB、亮度及 direction 的輸入範圍與 CLI 參數表相同；官方 <code>EFFECT</code> 為 <code>0..10</code>。
+靜態色可沿用色表的 RGB，將命令中的 <code>custom</code> 改為 <code>vendor</code>。</p>
+
+<h4 id="vendor-log-capture">官方 log 擷取順序</h4>
+<p>先完成上方 <code>vendor check</code>。以下每條分開執行，回到 shell prompt 後輸入 <code>echo $?</code>；
+畫面包含完整命令、USB OUT、session 結果及結束碼。LED 的實際色彩／動畫另作觀察。</p>
+<table>
+<thead>
+<tr>
+<th align="right">順序</th>
+<th>功能</th>
+<th>官方命令</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td>紅色</td>
+<td><code>m032_rgb_usb vendor static 6 grb 255 0 0 32</code></td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>綠色</td>
+<td><code>m032_rgb_usb vendor static 6 grb 0 255 0 32</code></td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>藍色</td>
+<td><code>m032_rgb_usb vendor static 6 grb 0 0 255 32</code></td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>黃色</td>
+<td><code>m032_rgb_usb vendor static 6 grb 255 255 0 32</code></td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td>白色</td>
+<td><code>m032_rgb_usb vendor static 6 grb 255 255 255 32</code></td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td>紅色呼吸</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 2 255 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td>紅色閃爍／Strobe</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 3 255 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td align="right">8</td>
+<td>Wave 色彩漸變</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 7 0 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td align="right">9</td>
+<td>Rainbow 彩虹流動</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 10 0 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td align="right">10</td>
+<td>關燈</td>
+<td><code>m032_rgb_usb vendor off</code></td>
+</tr>
+</tbody></table>
+
+<h4 id="vendor-static-red-log">官方靜態紅色</h4>
+<pre><code class="language-sh">m032_rgb_usb vendor static 6 grb 255 0 0 32
+</code></pre>
+<p><a href="assets/rgb-vendor-logs/02-static-red.jpg"><img src="assets/rgb-vendor-logs/02-static-red.jpg" alt="官方靜態紅色，SET_STRIPE 與 SET_MODE 11 的八個 byte" width="815" height="403" loading="lazy" decoding="async"></a></p>
+<p>第二筆 <code>03 01 11 ff 00 00 20 80</code>：Static＝<code>11</code>，RGB＝<code>ff 00 00</code>，亮度＝<code>20</code>。</p>
+
+<h4 id="vendor-static-green-log">官方靜態綠色</h4>
+<pre><code class="language-sh">m032_rgb_usb vendor static 6 grb 0 255 0 32
+</code></pre>
+<p><a href="assets/rgb-vendor-logs/03-static-green.jpg"><img src="assets/rgb-vendor-logs/03-static-green.jpg" alt="官方靜態綠色，SET_MODE 的 RGB 欄位為 00 ff 00" width="805" height="399" loading="lazy" decoding="async"></a></p>
+<p>SET_MODE 的 byte 3..5 改為 <code>00 ff 00</code>，count 與亮度維持相同。</p>
+
+<h4 id="vendor-static-blue-log">官方靜態藍色</h4>
+<pre><code class="language-sh">m032_rgb_usb vendor static 6 grb 0 0 255 32
+</code></pre>
+<p><a href="assets/rgb-vendor-logs/04-static-blue.jpg"><img src="assets/rgb-vendor-logs/04-static-blue.jpg" alt="官方靜態藍色，SET_MODE 的 RGB 欄位為 00 00 ff" width="809" height="400" loading="lazy" decoding="async"></a></p>
+<p>SET_MODE 的 byte 3..5 改為 <code>00 00 ff</code>；GRB 線序不改變此處的 RGB 欄位順序。</p>
+
+<h4 id="vendor-static-yellow-log">官方靜態黃色</h4>
+<pre><code class="language-sh">m032_rgb_usb vendor static 6 grb 255 255 0 32
+</code></pre>
+<p><a href="assets/rgb-vendor-logs/05-static-yellow.jpg"><img src="assets/rgb-vendor-logs/05-static-yellow.jpg" alt="官方靜態黃色，SET_MODE 的 RGB 欄位為 ff ff 00" width="805" height="403" loading="lazy" decoding="async"></a></p>
+<p>RGB 為 <code>ff ff 00</code>，數位輸出再依亮度 32 縮放。</p>
+
+<h4 id="vendor-static-white-log">官方靜態白色</h4>
+<pre><code class="language-sh">m032_rgb_usb vendor static 6 grb 255 255 255 32
+</code></pre>
+<p><a href="assets/rgb-vendor-logs/06-static-white.jpg"><img src="assets/rgb-vendor-logs/06-static-white.jpg" alt="官方靜態白色，SET_MODE 的 RGB 欄位為 ff ff ff" width="808" height="399" loading="lazy" decoding="async"></a></p>
+<p>RGB 為 <code>ff ff ff</code>，Brightness byte 仍是 <code>20</code>，不是把每個顏色直接輸出為最大值。</p>
+
+<h4 id="vendor-breathing-log">官方紅色呼吸</h4>
+<pre><code class="language-sh">m032_rgb_usb vendor effect 6 grb 2 255 0 0 128 32 0
+</code></pre>
+<p><a href="assets/rgb-vendor-logs/07-breathing-red.jpg"><img src="assets/rgb-vendor-logs/07-breathing-red.jpg" alt="官方紅色呼吸，SET_MODE 的 mode byte 為 12" width="811" height="405" loading="lazy" decoding="async"></a></p>
+<p><a href="assets/rgb-vendor-logs/08-breathing-red-repeat.jpg"><img src="assets/rgb-vendor-logs/08-breathing-red-repeat.jpg" alt="同一官方紅色呼吸命令的補充截圖，mode byte 仍為 12" width="806" height="402" loading="lazy" decoding="async"></a></p>
+<p>兩張截圖的命令與參數相同：MODE＝2，wire byte＝<code>0x10 + 2 = 12</code>。它們記錄 USB 傳送，不是呼吸動畫影片。</p>
+
+<h4 id="vendor-strobe-log">官方紅色閃爍</h4>
+<pre><code class="language-sh">m032_rgb_usb vendor effect 6 grb 3 255 0 0 128 32 0
+</code></pre>
+<p><a href="assets/rgb-vendor-logs/09-strobe-red.jpg"><img src="assets/rgb-vendor-logs/09-strobe-red.jpg" alt="官方 Strobe mode 3，SET_MODE 的 mode byte 為 13" width="804" height="402" loading="lazy" decoding="async"></a></p>
+<p>mode byte＝<code>13</code>，RGB＝紅色，Speed＝128、亮度＝32。</p>
+
+<h4 id="vendor-wave-log">官方 Wave 色彩漸變</h4>
+<pre><code class="language-sh">m032_rgb_usb vendor effect 6 grb 7 0 0 0 128 32 0
+</code></pre>
+<p><a href="assets/rgb-vendor-logs/10-wave.jpg"><img src="assets/rgb-vendor-logs/10-wave.jpg" alt="官方 Wave mode 7，SET_MODE 的 mode byte 為 17" width="809" height="400" loading="lazy" decoding="async"></a></p>
+<p>mode byte＝<code>17</code>；Wave 使用內建色彩，且原廠本版未套用 Brightness。此圖不代表其光度已按 32 縮放。</p>
+
+<h4 id="vendor-rainbow-log">官方 Rainbow 彩虹流動</h4>
+<pre><code class="language-sh">m032_rgb_usb vendor effect 6 grb 10 0 0 0 128 32 0
+</code></pre>
+<p><a href="assets/rgb-vendor-logs/11-rainbow.jpg"><img src="assets/rgb-vendor-logs/11-rainbow.jpg" alt="官方 Rainbow mode 10，SET_MODE 的 mode byte 為 1a" width="808" height="400" loading="lazy" decoding="async"></a></p>
+<p>十進位 MODE＝10，wire byte＝<code>0x10 + 10 = 1a</code>，不是 <code>10</code>。</p>
+
+<h4 id="vendor-off-log">官方關燈</h4>
+<pre><code class="language-sh">m032_rgb_usb vendor off
+</code></pre>
+<p><a href="assets/rgb-vendor-logs/12-off.jpg"><img src="assets/rgb-vendor-logs/12-off.jpg" alt="官方 off 只送 SET_MODE Off，完整內容為 03 01 10 00 00 00 00 80" width="806" height="381" loading="lazy" decoding="async"></a></p>
+<p>只送一筆 <code>03 01 10 00 00 00 00 80</code>，保留原有燈條配置；觀察全部 LED 熄滅。</p>
+<p><a id="vendor-packet-example"></a></p>
+<p>紅色靜態命令的預期 USB OUT 內容如下，兩筆均為 8 bytes：</p>
+<pre><code class="language-text">SET_STRIPE: 02 01 06 00 00 00 00 00
+SET_MODE:   03 01 11 ff 00 00 20 80
+</code></pre>
+<p><code>11</code> 是 <code>0x10 + Static(1)</code>，<code>20</code> 是亮度 32，<code>80</code> 是預設 Speed 128。
+上方官方截圖可逐 byte 對照此例。截圖未含 <code>echo $?</code> 的數值或 LED 實拍，這兩項仍分別確認。</p>
+<h4 id="官方完整模式參考">官方完整模式參考</h4>
+<p>下表範例固定六顆、GRB、亮度 32，逐條執行與觀察：</p>
+<table>
+<thead>
+<tr>
+<th>官方效果</th>
+<th>EFFECT</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Off</td>
+<td>0</td>
+<td><code>m032_rgb_usb vendor off</code></td>
+</tr>
+<tr>
+<td>Static</td>
+<td>1</td>
+<td><code>m032_rgb_usb vendor static 6 grb 255 0 0 32</code></td>
+</tr>
+<tr>
+<td>Breathing</td>
+<td>2</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 2 255 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td>Strobe</td>
+<td>3</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 3 255 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td>Cycling</td>
+<td>4</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 4 0 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td>Random</td>
+<td>5</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 5 0 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td>Music</td>
+<td>6</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 6 0 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td>Wave</td>
+<td>7</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 7 0 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td>Spring</td>
+<td>8</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 8 255 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td>Water</td>
+<td>9</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 9 255 0 0 128 32 0</code></td>
+</tr>
+<tr>
+<td>Rainbow</td>
+<td>10</td>
+<td><code>m032_rgb_usb vendor effect 6 grb 10 0 0 0 128 32 0</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Static、Breathing、Strobe、Spring、Water 使用指定 RGB；Cycling、Random、Wave、Rainbow 使用內建色彩。</li>
+<li>官方本版的主要時間型動畫，Speed 越大越慢；與自製版本相反。各模式公式不同，同值不代表相同週期。</li>
+<li>Music 命令只選模式。原廠工具另傳 SET_VOLUME 音量資料；目前 CLI 沒有音量串流，不能由此命令取得音樂同步效果。</li>
+<li>原廠 <code>FUNC_Wave()</code> 的色彩輸出沒有套用 Brightness；傳入 32 不代表此模式會按亮度 32 縮放。</li>
+<li>Direction 由各官方效果實作處理，Static／Breathing／Strobe 等全條同色效果沒有方向差異。</li>
+<li>官方設定命令呼叫 <code>WriteNewSetting()</code> 寫入 M032 Flash；單次測試後觀察，不放入高頻換色／動畫循環。</li>
+</ul>
+<h3 id="需求與兩種協定的對照">需求與兩種協定的對照</h3>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>自製 <code>custom</code></th>
+<th>官方 <code>vendor</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>靜態換色</td>
+<td><code>static</code>，內部 effect 0</td>
+<td><code>static</code>，內部 mode 1</td>
+</tr>
+<tr>
+<td>亮度</td>
+<td>靜態及五種效果的亮度參數</td>
+<td>亮度參數由各模式套用；Wave 有上述限制</td>
+</tr>
+<tr>
+<td>呼吸</td>
+<td>effect 1</td>
+<td>mode 2</td>
+</tr>
+<tr>
+<td>閃爍</td>
+<td>effect 2／Blink</td>
+<td>mode 3／Strobe</td>
+</tr>
+<tr>
+<td>漸層</td>
+<td>effect 3，指定色的空間明暗漸層</td>
+<td>無同名等價模式；Wave 7 為全條色彩漸變</td>
+</tr>
+<tr>
+<td>流動／彩虹</td>
+<td>effect 4／Flow</td>
+<td>mode 10／Rainbow</td>
+</tr>
+<tr>
+<td>熄滅</td>
+<td>STOP 命令</td>
+<td>Off mode 0</td>
+</tr>
+</tbody></table>
+<h3 id="底層封包參考">底層封包參考</h3>
+<table>
+<thead>
+<tr>
+<th>協定</th>
+<th>設定燈條</th>
+<th>設定模式</th>
+<th>格式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>自製</td>
+<td>command <code>0x02</code> SET_CONFIG</td>
+<td>command <code>0x05</code> SET_EFFECT</td>
+<td>64 bytes，A5 header、CRC-8，無 Report ID</td>
+</tr>
+<tr>
+<td>官方</td>
+<td>Report ID <code>0x02</code> SET_STRIPE</td>
+<td>Report ID <code>0x03</code> SET_MODE</td>
+<td>8 bytes，含 Report ID，無自製 A5／CRC 格式</td>
+</tr>
+</tbody></table>
+<p>完整 header／payload 的每個 byte、custom 的零填充／CRC、官方 Report ID／mode offset、
+RGB／亮度縮放及原廠擴充格式，集中於 <a href="usb-protocol.html">USB 逐 byte 格式與色彩／亮度</a>。</p>
+<p>兩種 firmware 共用 VID/PID <code>0416:0125</code>，但 descriptor 與封包不同。
+CLI 每次核對指定 profile 後才送 LED 命令，不能只替換效果編號便混用。
+完整操作與建置見<a href="libusb.html">USB 協定與操作</a>。</p>
+<h2 id="8-其他-linux-soc">8. 其他 Linux SoC</h2>
+<p><a id="linux-rd-source"></a>
+<a id="linux-source"></a></p>
+<h3 id="linux-參考原始碼與建置入口">Linux 參考原始碼與建置入口</h3>
+<p>Linux/libusb 的主範例是 <strong><code>LinuxHost/src/usb_control.c</code></strong>，其中 <code>main()</code> 呼叫
+<code>rgb_usb_control_run()</code> 解析 CLI。原始碼依用途分開：</p>
+<table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>參考重點</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LinuxHost/src/usb_control.c</code></td>
+<td>CLI、<code>custom_command()</code>、<code>vendor_command()</code>、USB OUT 與自製命令節奏</td>
+</tr>
+<tr>
+<td><code>LinuxHost/src/usb_probe.c</code></td>
+<td><code>RGB_USB_SessionRun()</code>，枚舉、descriptor 核對、detach／claim／release／reattach</td>
+</tr>
+<tr>
+<td><code>LinuxHost/src/usb_session.h</code></td>
+<td>custom／vendor profile、session callback 介面</td>
+</tr>
+<tr>
+<td><code>LinuxHost/src/rgb_protocol.c</code></td>
+<td>自製 64-byte frame 建立與 CRC-8</td>
+</tr>
+<tr>
+<td><code>LinuxHost/src/rgb_protocol.h</code></td>
+<td>自製命令 ID、frame 常數與封包函式宣告</td>
+</tr>
+<tr>
+<td><code>LinuxHost/Makefile</code></td>
+<td><code>usb</code> 目標，連結 libusb-1.0，編譯上述三支 C</td>
+</tr>
+<tr>
+<td><code>LinuxHost/QUICKSTART.md</code></td>
+<td>Linux 建置、ABI／runtime 條件與逐項測試</td>
+</tr>
+</tbody></table>
+<p>跨平台整合可使用整個 <a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/tree/main/LinuxHost">LinuxHost</a> 資料夾。只整合目前 libusb 程式時，使用上表三支 C、
+兩個 header 及 Makefile；無需 Windows MFC GUI 或 NUC980 UART 更新服務。</p>
+<p>已安裝 compiler、pkg-config、libusb-1.0 development files 的 Linux 主機，從專案根目錄建置：</p>
+<pre><code class="language-sh">make -C LinuxHost usb
+</code></pre>
+<p>產物為 <code>LinuxHost/m032_rgb_usb</code>。Makefile 預設目標是既有 hidraw player；
+libusb 範例使用明確的 <strong><code>usb</code></strong> 目標。<code>RGB_USB_PROBE_NO_MAIN</code> 由此目標設定，
+避免同時編入 probe 的獨立測試入口。</p>
+<ul>
+<li>客戶 SoC 交叉編譯需指定其 <code>CROSS_COMPILE</code>，並讓 <code>PKG_CONFIG</code> 指向目標 libusb sysroot。</li>
+<li>C99、CPU／ABI、dynamic loader、libc 與 libusb 必須符合目標 Linux；ARM ELF 不直接用於其他 CPU。</li>
+<li><code>LinuxHost/src/main.c</code> 是既有 hidraw player 的入口；目前 libusb CLI 的入口在 <code>usb_control.c</code>。</li>
+<li>Chili 的每次產品建置仍走第 3 節完整映像流程，輸出整組 NuWriter 輸入及 UART ELF。</li>
+<li>整合至既有服務時，可參考 session callback 與兩種封包函式，保留 descriptor、參數範圍檢查及資源清理流程。</li>
+</ul>
+<h3 id="平台整合範圍">平台整合範圍</h3>
+<ul>
+<li><code>LinuxHost</code> 的 libusb application 不含 NUC980 暫存器／BSP 呼叫。</li>
+<li>客戶平台使用自己的 compiler、sysroot、libusb 與對應 ELF／C-library ABI 建置。</li>
+<li>UART receiver 使用 POSIX tty／filesystem；需調整裝置節點、持久儲存路徑與 init 整合。</li>
+<li><code>board/chili</code>、NuWriter 與本章 Flash 配置屬 NUC980 參考平台，其他 SoC 使用其自己的系統部署方式。</li>
+</ul>
+<p>參考 <a href="https://github.com/OpenNuvoton/buildroot_2024">Buildroot</a>、
+<a href="https://github.com/OpenNuvoton/NUC980_NuWriter">NuWriter</a> 與
+<a href="https://www.nuvoton.com/products/iot-solution/iot-platform/numaker-rtu-nuc980/">Chili 平台資料</a>。</p>
+<p><a href="index.html">回到指南首頁</a></p>
+<!-- STATIC_READER_END -->
   </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
-  <noscript><p class="noscript">此頁以 JavaScript 顯示 Markdown；也可直接閱讀 <a href="product-uart.md">章節原稿</a>。</p></noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="product-uart.md">Markdown 原稿</a></p></noscript>
   <script id="guide-image-sizes" type="application/json">{"assets/rgb-command-logs/01-static-red.jpg":[809,307],"assets/rgb-command-logs/02-static-green.jpg":[812,308],"assets/rgb-command-logs/03-static-blue.jpg":[809,304],"assets/rgb-command-logs/04-static-yellow.jpg":[809,306],"assets/rgb-command-logs/05-static-white.jpg":[804,305],"assets/rgb-command-logs/06-breathing-red.jpg":[807,305],"assets/rgb-command-logs/07-blink-red.jpg":[808,308],"assets/rgb-command-logs/08-gradient-green.jpg":[805,307],"assets/rgb-command-logs/09-flow-rainbow.jpg":[807,302],"assets/rgb-command-logs/10-off.jpg":[806,285],"assets/m032-clock-porting/01-disable-pll.png":[1240,484],"assets/m032-clock-porting/02-spi0-hirc.png":[1240,660],"assets/m032-clock-porting/03-data-flash-one-page.png":[600,72],"assets/rgb-vendor-logs/01-check.jpg":[750,320],"assets/rgb-vendor-logs/02-static-red.jpg":[815,403],"assets/rgb-vendor-logs/03-static-green.jpg":[805,399],"assets/rgb-vendor-logs/04-static-blue.jpg":[809,400],"assets/rgb-vendor-logs/05-static-yellow.jpg":[805,403],"assets/rgb-vendor-logs/06-static-white.jpg":[808,399],"assets/rgb-vendor-logs/07-breathing-red.jpg":[811,405],"assets/rgb-vendor-logs/08-breathing-red-repeat.jpg":[806,402],"assets/rgb-vendor-logs/09-strobe-red.jpg":[804,402],"assets/rgb-vendor-logs/10-wave.jpg":[809,400],"assets/rgb-vendor-logs/11-rainbow.jpg":[808,400],"assets/rgb-vendor-logs/12-off.jpg":[806,381]}</script>
   <script>window.webGuideNavigation = {"index":{"title":"NUC980 安裝過程紀錄（Chili board）"},"environment":{"title":"1. Ubuntu VM 開發環境"},"configuration":{"title":"2. Buildroot 與 Chili 設定"},"build":{"title":"3. Kernel configure 與 BSP 編譯"},"board":{"title":"4. Chili 開機與 USB Host"},"libusb":{"title":"5. libusb 與 M032 LED"},"product-uart":{"title":"6. 產品映像、UART 更新與 RGB 控制"},"usb-protocol":{"title":"7. USB 逐 byte 格式與 RGB 亮度"}};</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

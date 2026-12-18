@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="timer.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="timer.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,196 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS cce5c835e69725113a581d25b34ed50bbf12f7ea21da1796d5251c5601004adb 00ffbc3c6ce647eb0740db11d504ea448f3dea1a846f2e06dfcd50ebf6530c12 7f454c5e5bed6d4f056180763392e0c65e5757b804cce17b151051ac5075277f -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="timer-與程式產生">Timer 與程式產生</h1>
+<!-- CHAPTER_SCOPE -->
+<p>Timer 與程式產生 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="article_timer">Smart Configurator：Interval Timer</h2>
+<p><a href="img/slide_extend_RL7835.png"><img src="img/slide_extend_RL7835.png" alt="Smart Config. : Interval Timer — slide extend RL7835" width="602" height="891" loading="eager" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7834.png"><img src="img/slide_extend_RL7834.png" alt="Smart Config. : Interval Timer — slide extend RL7834" width="601" height="587" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7836.png"><img src="img/slide_extend_RL7836.png" alt="Smart Config. : Interval Timer — slide extend RL7836" width="584" height="137" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<span style="color:#FF0000">
+TAUxx timer difference<br><br>
+</span>&#32;&#32;
+
+<p><a href="img/slide_extend_RL7837.png"><img src="img/slide_extend_RL7837.png" alt="Smart Config. : Interval Timer — slide extend RL7837" width="1019" height="192" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+TAUxx timer clock source<br><br>
+</span>
+
+<p><a href="img/slide_extend_RL7838.png"><img src="img/slide_extend_RL7838.png" alt="Smart Config. : Interval Timer — slide extend RL7838" width="1461" height="594" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL7839.png"><img src="img/slide_extend_RL7839.png" alt="Smart Config. : Interval Timer — slide extend RL7839" width="1107" height="640" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7840.png"><img src="img/slide_extend_RL7840.png" alt="Smart Config. : Interval Timer — slide extend RL7840" width="771" height="324" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<span style="color:#FF0000">
+Press <b>[Generate Code]</b> in Smart config. will automatically generate driver source code under CS+ project<br><br>
+</span>&#32;
+
+<p><a href="img/slide_extend_RL7841.png"><img src="img/slide_extend_RL7841.png" alt="Smart Config. : Interval Timer — slide extend RL7841" width="1007" height="393" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7842.png"><img src="img/slide_extend_RL7842.png" alt="Smart Config. : Interval Timer — slide extend RL7842" width="951" height="282" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7843.png"><img src="img/slide_extend_RL7843.png" alt="Smart Config. : Interval Timer — slide extend RL7843" width="368" height="429" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<span style="color:#FF0000">
+Re-build project , will see the build result is complete without error<br><br>
+</span>
+
+<p><a href="img/slide_extend_RL7845.png"><img src="img/slide_extend_RL7845.png" alt="Smart Config. : Interval Timer — slide extend RL7845" width="470" height="150" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7844.png"><img src="img/slide_extend_RL7844.png" alt="Smart Config. : Interval Timer — slide extend RL7844" width="1062" height="301" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL7846.png"><img src="img/slide_extend_RL7846.png" alt="Smart Config. : Interval Timer — slide extend RL7846" width="386" height="134" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7847.png"><img src="img/slide_extend_RL7847.png" alt="Smart Config. : Interval Timer — slide extend RL7847" width="317" height="55" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7848.png"><img src="img/slide_extend_RL7848.png" alt="Smart Config. : Interval Timer — slide extend RL7848" width="345" height="49" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7849.png"><img src="img/slide_extend_RL7849.png" alt="Smart Config. : Interval Timer — slide extend RL7849" width="976" height="298" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7850.png"><img src="img/slide_extend_RL7850.png" alt="Smart Config. : Interval Timer — slide extend RL7850" width="1512" height="612" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<span style="color:#FF0000">
+Need to manual add interrupt enable and while(1)<br><br>
+</span>
+
+<pre><code class="language-c">BSP_EI();
+
+while(1)
+{
+}
+</code></pre>
+<span style="color:#FF0000">
+Need to manual add driver start API , ex : <br><br>
+</span>
+
+<pre><code class="language-c">R_Config_TAU0_0_Start();&#32;
+</code></pre>
+<p><a href="img/slide_extend_RL7851.png"><img src="img/slide_extend_RL7851.png" alt="Smart Config. : Interval Timer — slide extend RL7851" width="464" height="268" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<span style="color:#FF0000">
+Need to manual add include file , to fix warning<br><br>
+</span>
+
+<pre><code class="language-c">#include "r_smc_entry.h"
+#include "platform.h"
+</code></pre>
+<p><a href="img/slide_extend_RL7852.png"><img src="img/slide_extend_RL7852.png" alt="Smart Config. : Interval Timer — slide extend RL7852" width="472" height="139" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7853.png"><img src="img/slide_extend_RL7853.png" alt="Smart Config. : Interval Timer — slide extend RL7853" width="937" height="338" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL7856.png"><img src="img/slide_extend_RL7856.png" alt="Smart Config. : Interval Timer — slide extend RL7856" width="293" height="138" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7854.png"><img src="img/slide_extend_RL7854.png" alt="Smart Config. : Interval Timer — slide extend RL7854" width="432" height="133" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7855.png"><img src="img/slide_extend_RL7855.png" alt="Smart Config. : Interval Timer — slide extend RL7855" width="505" height="503" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Add TIMER interrupt function under <br><br>
+</span>&#32;&#32;
+
+<pre><code class="language-c">r_Config_TAU0_0_interrupt()
+</code></pre>
+<p><a href="img/slide_extend_RL7857.png"><img src="img/slide_extend_RL7857.png" alt="Smart Config. : Interval Timer — slide extend RL7857" width="625" height="486" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7858.png"><img src="img/slide_extend_RL7858.png" alt="Smart Config. : Interval Timer — slide extend RL7858" width="693" height="187" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-timer-delay---interrupt">Smart Configurator：Timer delay - interrupt</h2>
+<p><a href="img/slide_extend_RL7860.png"><img src="img/slide_extend_RL7860.png" alt="Smart Config. : Timer delay - interrupt — slide extend RL7860" width="524" height="155" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7859.png"><img src="img/slide_extend_RL7859.png" alt="Smart Config. : Timer delay - interrupt — slide extend RL7859" width="398" height="340" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-timer-delay---polling-f2440mhz">Smart Configurator：Timer delay - polling (F24@40MHz)</h2>
+<p><a href="img/slide_extend_RL7859_1.png"><img src="img/slide_extend_RL7859_1.png" alt="Smart Config. : Timer delay - polling (F24@40MHz) — slide extend RL7859 1" width="883" height="886" loading="lazy" decoding="async"></a></p>
+<p>nop delay : wait delay , 1.0562ms</p>
+<pre><code class="language-c">    for (i = 0; i &lt; 2000; i++)&#32;
+    {
+        __nop();
+    }
+</code></pre>
+<p>timer delay : timer delay , 1.007ms @ clock src 2500KHz , fCLK/2^4 , 1ms</p>
+<p><a href="img/slide_extend_RL7859_3.png"><img src="img/slide_extend_RL7859_3.png" alt="Smart Config. : Timer delay - polling (F24@40MHz) — slide extend RL7859 3" width="1008" height="510" loading="lazy" decoding="async"></a></p>
+<p>example 1:</p>
+<pre><code class="language-c">    R_Config_TAU0_0_Start();
+    while(!(TCR00 == 0));
+    R_Config_TAU0_0_Stop();
+</code></pre>
+<p><a href="img/slide_extend_RL7859_2.png"><img src="img/slide_extend_RL7859_2.png" alt="Smart Config. : Timer delay - polling (F24@40MHz) — slide extend RL7859 2" width="1917" height="1031" loading="lazy" decoding="async"></a></p>
+<p>example 2:</p>
+<pre><code class="language-c">
+    unsigned long tick_count = 0;
+
+    tick_count = 1;
+    R_Config_TAU0_0_Start();
+    while ((tick_count))
+    {
+      if (TMIF00 == 1)
+      {
+        TMIF00 = 0;
+        R_Config_TAU0_0_Stop();
+        if (--tick_count)
+        {
+          R_Config_TAU0_0_Start();
+        }
+      }
+    }
+</code></pre>
+<p><a href="img/slide_extend_RL7859_4.png"><img src="img/slide_extend_RL7859_4.png" alt="Smart Config. : Timer delay - polling (F24@40MHz) — slide extend RL7859 4" width="1916" height="1023" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-generate-code">Smart Configurator：Generate code</h2>
+<span style="color:#FF0000">
+[Generate Code] in Smart configurator , will re-generate driver code <b><u>every time</u></b><br><br>
+</span>&#32;
+
+<p><a href="img/slide_extend_RL7861.png"><img src="img/slide_extend_RL7861.png" alt="Smart Config. : Generate code — slide extend RL7861" width="270" height="114" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7862.png"><img src="img/slide_extend_RL7862.png" alt="Smart Config. : Generate code — slide extend RL7862" width="939" height="393" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="cs-driver-code">CS+：driver code</h2>
+<span style="color:#FF0000">
+Put custom application code , variable , declaration , between these 2 comment , will merge into driver code when execute [Generate Code] in Smart config<br><br>
+</span>&#32;&#32;
+
+<p><a href="img/slide_extend_RL7863.png"><img src="img/slide_extend_RL7863.png" alt="CS+ : driver code — slide extend RL7863" width="736" height="129" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7864.png"><img src="img/slide_extend_RL7864.png" alt="CS+ : driver code — slide extend RL7864" width="696" height="79" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7865.png"><img src="img/slide_extend_RL7865.png" alt="CS+ : driver code — slide extend RL7865" width="766" height="121" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<p><a href="index.html">主題索引</a> · <a href="clock.html">上一主題</a> · <a href="gpio.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="timer.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RL7835.png":[602,891],"img/slide_extend_RL7834.png":[601,587],"img/slide_extend_RL7836.png":[584,137],"img/slide_extend_RL7837.png":[1019,192],"img/slide_extend_RL7838.png":[1461,594],"img/slide_extend_RL7839.png":[1107,640],"img/slide_extend_RL7840.png":[771,324],"img/slide_extend_RL7841.png":[1007,393],"img/slide_extend_RL7842.png":[951,282],"img/slide_extend_RL7843.png":[368,429],"img/slide_extend_RL7845.png":[470,150],"img/slide_extend_RL7844.png":[1062,301],"img/slide_extend_RL7846.png":[386,134],"img/slide_extend_RL7847.png":[317,55],"img/slide_extend_RL7848.png":[345,49],"img/slide_extend_RL7849.png":[976,298],"img/slide_extend_RL7850.png":[1512,612],"img/slide_extend_RL7851.png":[464,268],"img/slide_extend_RL7852.png":[472,139],"img/slide_extend_RL7853.png":[937,338],"img/slide_extend_RL7856.png":[293,138],"img/slide_extend_RL7854.png":[432,133],"img/slide_extend_RL7855.png":[505,503],"img/slide_extend_RL7857.png":[625,486],"img/slide_extend_RL7858.png":[693,187],"img/slide_extend_RL7860.png":[524,155],"img/slide_extend_RL7859.png":[398,340],"img/slide_extend_RL7859_1.png":[883,886],"img/slide_extend_RL7859_3.png":[1008,510],"img/slide_extend_RL7859_2.png":[1917,1031],"img/slide_extend_RL7859_4.png":[1916,1023],"img/slide_extend_RL7861.png":[270,114],"img/slide_extend_RL7862.png":[939,393],"img/slide_extend_RL7863.png":[736,129],"img/slide_extend_RL7864.png":[696,79],"img/slide_extend_RL7865.png":[766,121]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="adc.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="adc.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,115 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 5c5c75462a9bf5ddee2f3be0025795d61599426716393cb18b97efc808f9f7ea c84ad88a232ae1b2e30e6cbe5e2967e3f24433783e346da358fc547d79be5300 ef304993d75f9dc1ba3dd3fa0c48e13377b7e592a10417e73eb30306afbb954a -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="adc">ADC</h1>
+<!-- CHAPTER_SCOPE -->
+<p>ADC 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="article_adc">Smart Configurator：ADC</h2>
+<p><a href="img/slide_extend_RL78132.png"><img src="img/slide_extend_RL78132.png" alt="Smart Config. : ADC — slide extend RL78132" width="600" height="889" loading="eager" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78131.png"><img src="img/slide_extend_RL78131.png" alt="Smart Config. : ADC — slide extend RL78131" width="601" height="891" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL78133.png"><img src="img/slide_extend_RL78133.png" alt="Smart Config. : ADC — slide extend RL78133" width="1351" height="709" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-adc-sampling">Smart Configurator：ADC sampling</h2>
+<p><a href="img/slide_extend_RL78134.png"><img src="img/slide_extend_RL78134.png" alt="Smart Config. : ADC sampling — slide extend RL78134" width="1367" height="669" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-adc-driver">Smart Configurator：ADC driver</h2>
+<p><a href="img/slide_extend_RL78137.png"><img src="img/slide_extend_RL78137.png" alt="Smart Config. : ADC driver — slide extend RL78137" width="259" height="103" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78135.png"><img src="img/slide_extend_RL78135.png" alt="Smart Config. : ADC driver — slide extend RL78135" width="571" height="167" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78136.png"><img src="img/slide_extend_RL78136.png" alt="Smart Config. : ADC driver — slide extend RL78136" width="853" height="120" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78138.png"><img src="img/slide_extend_RL78138.png" alt="Smart Config. : ADC driver — slide extend RL78138" width="535" height="155" loading="lazy" decoding="async"></a></p>
+<p>example : </p>
+<pre><code class="language-c">static void __near r_Config_S12AD0_interrupt(void)
+{
+/* Start user code for r_Config_S12AD0_interrupt. Do not edit comment generated here */
+    ADC_Process_in_IRQ();
+/* End user code. Do not edit comment generated here */
+}
+
+void ADC_Process_in_IRQ(void)
+{
+    FLAG_PROJ_TRIG_ADC_CH = 1;
+}
+
+void GetADC(unsigned char ch)
+{
+    unsigned short tmp_buffer = 0;
+
+    FLAG_PROJ_TRIG_ADC_CH = 0;
+    R_Config_S12AD0_Start();
+    while(!FLAG_PROJ_TRIG_ADC_CH);
+    R_Config_S12AD0_Get_ValueResult((e_ad_channel_t) ch,&amp;tmp_buffer);
+    R_Config_S12AD0_Stop();
+    FLAG_PROJ_TRIG_ADC_CH = 0;
+
+    adc_buffer[ch] = tmp_buffer;&#32;&#32;&#32;&#32;
+}
+</code></pre>
+<p><a href="img/slide_extend_RL78139.png"><img src="img/slide_extend_RL78139.png" alt="Smart Config. : ADC driver — slide extend RL78139" width="796" height="298" loading="lazy" decoding="async"></a></p>
+
+<h2 id="more-adc-example-refer-to">ADC 範例程式</h2>
+<ul>
+<li><p>RL78 G16 </p>
+<ul>
+<li><p><strong>get VDD voltage + multi ADC channel</strong> : check /drv/drv_adc.c in <a href="https://github.com/released/RL78_G16_ADC_PWM_Input_Pulse_UART_1M">RL78_G16_ADC_PWM_Input_Pulse_UART_1M</a></p>
+</li>
+<li><p><strong>GetADC</strong> : check /custom_func.c in <a href="https://github.com/released/RL78_G16_ADC_PWM_DataFlash">RL78_G16_ADC_PWM_DataFlash</a></p>
+</li>
+</ul>
+</li>
+<li><p>RL78 G15  </p>
+<ul>
+<li><strong>GetADC</strong> : check /custom_func.c in <a href="https://github.com/released/RL78_G15_ADC_PWM_Input_Pulse">RL78_G15_ADC_PWM_Input_Pulse</a></li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">void GetADC(e_ad_channel_t ch)
+{
+    unsigned short tmp_buffer = 0;
+
+    R_Config_ADC_Set_ADChannel(ch);
+    FLAG_PROJ_TRIG_ADC_CH = 0;
+    R_Config_ADC_Start();
+    while(!FLAG_PROJ_TRIG_ADC_CH);
+    R_Config_ADC_Get_Result_10bit(&amp;tmp_buffer);
+    R_Config_ADC_Stop();
+    FLAG_PROJ_TRIG_ADC_CH = 0;
+
+    adc_buffer[ch] = tmp_buffer;&#32;&#32;&#32;&#32;
+
+    // printf_tiny("ch[%d]:0x%04X\r\n",ch,adc_buffer[ch]);
+}
+</code></pre>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<p><a href="index.html">主題索引</a> · <a href="pwm.html">上一主題</a> · <a href="build.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="adc.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RL78132.png":[600,889],"img/slide_extend_RL78131.png":[601,891],"img/slide_extend_RL78133.png":[1351,709],"img/slide_extend_RL78134.png":[1367,669],"img/slide_extend_RL78137.png":[259,103],"img/slide_extend_RL78135.png":[571,167],"img/slide_extend_RL78136.png":[853,120],"img/slide_extend_RL78138.png":[535,155],"img/slide_extend_RL78139.png":[796,298]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

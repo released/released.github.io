@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/notices_can/assets/style.css">
   <style>@media (max-width: 760px) { .mermaid svg { min-width: 640px; max-width: none !important; } }</style>
 </head>
-<body for="html-export" data-markdown="usb-protocol.md" data-guide-runtime="2.0">
+<body data-static-reader="true" for="html-export" data-markdown="usb-protocol.md" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -19,14 +19,966 @@
     </div>
     <nav id="toc" class="md-toc"></nav>
   </aside>
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">載入 NUC980 Chili 教學…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 2fac27bd1c51c6db746373ee1b7b150b934a9304b44041f8bf8bd8a607d10a49 ff7ca78a6afcee7b952889b7daad88a359085afa9e9949ba6b78a0c546f81920 d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">指南首頁</a> · <a href="product-uart.html">上一章：產品映像與 RGB 控制</a></p>
+
+<h1 id="article_top">USB RGB 命令：逐 byte 格式、色彩與亮度</h1>
+<p>本章說明 Linux host 與 M032 之間的 RGB USB 資料。可直接執行的命令與 log 見
+<a href="product-uart.html#rgb-command-list">操作指南</a>。byte 索引均由 <strong>0</strong> 起算；封包表使用十六進位，CLI 參數使用十進位。</p>
+
+<h2 id="wire-overview">1. 傳輸介面與格式選擇</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>自製 custom</th>
+<th>官方 vendor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Firmware</td>
+<td>M031BSP_RGBLED_SPI_PDMA_USB</td>
+<td>EC_M032_SPI_WS2812B_LED_Strip_V1.00</td>
+</tr>
+<tr>
+<td>VID／PID</td>
+<td><code>0416:0125</code></td>
+<td><code>0416:0125</code></td>
+</tr>
+<tr>
+<td>Configuration／interface／alt</td>
+<td>1／0／0</td>
+<td>1／0／0</td>
+</tr>
+<tr>
+<td>Interrupt OUT／IN 地址</td>
+<td><code>0x02</code>／<code>0x81</code></td>
+<td><code>0x02</code>／<code>0x81</code></td>
+</tr>
+<tr>
+<td>Endpoint max packet</td>
+<td>64 bytes</td>
+<td>64 bytes</td>
+</tr>
+<tr>
+<td>HID report descriptor 長度</td>
+<td>27 bytes</td>
+<td>84 bytes</td>
+</tr>
+<tr>
+<td>目前 CLI 的 LED Output report</td>
+<td>固定 64 bytes，無 Report ID</td>
+<td>固定 8 bytes，第一個 byte 是 Report ID</td>
+</tr>
+<tr>
+<td>應用層識別／校驗</td>
+<td>A5 header、version、command、CRC-8</td>
+<td>Report ID；SET_STRIPE／SET_MODE 沒有應用層 CRC 欄位</td>
+</tr>
+</tbody></table>
+<ul>
+<li>27／84 是描述格式的 descriptor 大小，不是每次 LED 命令大小。</li>
+<li>max packet 64 不要求官方命令補到 64；目前 <code>vendor</code> 正好傳 8 bytes。</li>
+<li><code>0x02</code> endpoint 地址、custom command <code>0x02</code>、vendor Report ID <code>0x02</code> 是三個不同欄位。</li>
+<li>Nuvoton BSP 內部的 EP3 對應本介面的 OUT 地址 <code>0x02</code>；Linux 傳輸指定 endpoint 地址。</li>
+<li>CLI 每次先比對所選 profile 的 descriptor；相同 VID／PID 不能作為兩種協定相同的判據。</li>
+</ul>
+<p><code>check</code> 使用標準介面 GET_DESCRIPTOR，沒有送出自製 GET_INFO：</p>
+<table>
+<thead>
+<tr>
+<th>Control transfer 欄位</th>
+<th>值</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>bmRequestType</td>
+<td><code>0x81</code></td>
+<td>Device-to-host、Standard、Interface</td>
+</tr>
+<tr>
+<td>bRequest</td>
+<td><code>0x06</code></td>
+<td>GET_DESCRIPTOR</td>
+</tr>
+<tr>
+<td>wValue</td>
+<td><code>0x2200</code></td>
+<td>HID Report descriptor，index 0</td>
+</tr>
+<tr>
+<td>wIndex</td>
+<td><code>0x0000</code></td>
+<td>Interface 0</td>
+</tr>
+<tr>
+<td>wLength</td>
+<td>27 或 84</td>
+<td>由 HID descriptor 宣告的長度</td>
+</tr>
+</tbody></table>
+
+<h2 id="custom-frame">2. Custom：固定 64-byte frame</h2>
+<table>
+<thead>
+<tr>
+<th align="right">Byte</th>
+<th align="right">長度</th>
+<th>欄位</th>
+<th>格式與作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td align="right">1</td>
+<td>Magic</td>
+<td>固定 <code>0xA5</code></td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td align="right">1</td>
+<td>Version</td>
+<td>固定 <code>0x01</code></td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td align="right">1</td>
+<td>Command</td>
+<td>見下方命令表</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td align="right">1</td>
+<td>Sequence</td>
+<td><code>0..255</code>，目前供 M032 UART 記錄，不是 ACK 或重複命令過濾機制</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td align="right">1</td>
+<td>Payload length L</td>
+<td><code>0..58</code>，只計 payload，不含 header、padding 或 CRC</td>
+</tr>
+<tr>
+<td align="right">5..62</td>
+<td align="right">58</td>
+<td>Payload／padding</td>
+<td>前 L bytes 是資料，剩餘部分由 host 填 <code>00</code></td>
+</tr>
+<tr>
+<td align="right">63</td>
+<td align="right">1</td>
+<td>CRC-8</td>
+<td>對 byte 0..62 全部 63 bytes 計算，包含零填充</td>
+</tr>
+</tbody></table>
+<p>CRC-8 使用 polynomial <code>0x07</code>、initial <code>0x00</code>、不反射、final XOR <code>0x00</code>。
+修改任一 header／payload／padding byte 後，都需重新計算 byte 63。</p>
+<p>libusb 直接傳這 64 bytes，不在前方加 <code>00</code>。部分 Windows HID API 使用的前導 Report ID <code>00</code>
+屬於該 API 的 buffer 契約，不是本 USB frame 的一部分。</p>
+
+<h3 id="custom-payloads">2.1 命令與實作範圍</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>名稱</th>
+<th align="right">L</th>
+<th>Firmware 行為</th>
+<th>目前 libusb CLI</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>01</code></td>
+<td>GET_INFO</td>
+<td align="right">0</td>
+<td>保留；UART 記錄收到，沒有資訊回報</td>
+<td><code>check</code> 不使用此命令</td>
+</tr>
+<tr>
+<td><code>02</code></td>
+<td>SET_CONFIG</td>
+<td align="right">3</td>
+<td>count／線序／全域亮度</td>
+<td>static、effect 的第一筆</td>
+</tr>
+<tr>
+<td><code>03</code></td>
+<td>SET_STATIC</td>
+<td align="right">3</td>
+<td>全條指定 RGB，沿用目前亮度</td>
+<td>沒有獨立子命令</td>
+</tr>
+<tr>
+<td><code>04</code></td>
+<td>SET_PIXELS</td>
+<td align="right"><code>1 + 3N</code></td>
+<td>每顆各自的 RGB，最多 10 顆</td>
+<td>沒有對應子命令</td>
+</tr>
+<tr>
+<td><code>05</code></td>
+<td>SET_EFFECT</td>
+<td align="right">7</td>
+<td>選內建效果及參數</td>
+<td>static、effect 的第二筆</td>
+</tr>
+<tr>
+<td><code>06</code></td>
+<td>STOP</td>
+<td align="right">0</td>
+<td>全部熄滅</td>
+<td>off</td>
+</tr>
+</tbody></table>
+<p>目前沒有 command application ACK。IN endpoint 雖已宣告，不能據此等待命令完成回覆。
+host header 的 <code>RGB_RSP_INFO</code> 常數也不是已實作的 GET_INFO 回應。</p>
+<h3 id="22-set_configcommand-02、l＝3">2.2 SET_CONFIG：command 02、L＝3</h3>
+<table>
+<thead>
+<tr>
+<th align="right">Byte</th>
+<th>欄位</th>
+<th>有效值與作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">5</td>
+<td>Count</td>
+<td><code>1..10</code></td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td>Order</td>
+<td><code>00</code>＝GRB／WS2812；<code>01</code>＝RGB／LTST-E563CEGBW</td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td>Brightness</td>
+<td><code>00..FF</code>＝十進位 0..255，全域亮度</td>
+</tr>
+<tr>
+<td align="right">8..62</td>
+<td>Padding</td>
+<td><code>00</code></td>
+</tr>
+</tbody></table>
+<p>單獨 SET_CONFIG 保留目前效果或逐顆色彩來源。數量減少時，firmware 先送舊長度並清黑移除的尾端 LED。
+目前 CLI 的 static／effect 隨後還會送 SET_EFFECT，重新設定效果與動畫相位。</p>
+<h3 id="23-set_staticcommand-03、l＝3">2.3 SET_STATIC：command 03、L＝3</h3>
+<table>
+<thead>
+<tr>
+<th align="right">Byte</th>
+<th>欄位</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">5</td>
+<td>R</td>
+<td>紅色分量 <code>00..FF</code></td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td>G</td>
+<td>綠色分量 <code>00..FF</code></td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td>B</td>
+<td>藍色分量 <code>00..FF</code></td>
+</tr>
+<tr>
+<td align="right">8..62</td>
+<td>Padding</td>
+<td><code>00</code></td>
+</tr>
+</tbody></table>
+<p>此命令使用 SET_CONFIG 留下的全域亮度。CLI 的 <code>static</code> 使用下方 SET_EFFECT 的 Static 模式，
+因此完整 Linux 範例不依賴另送 SET_STATIC。</p>
+<h3 id="24-set_pixelscommand-04、l＝1＋3n">2.4 SET_PIXELS：command 04、L＝1＋3N</h3>
+<table>
+<thead>
+<tr>
+<th align="right">Byte</th>
+<th>欄位</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">5</td>
+<td>N</td>
+<td>本幀 LED 數量 <code>1..10</code></td>
+</tr>
+<tr>
+<td align="right"><code>6 + 3i</code></td>
+<td>Rᵢ</td>
+<td>第 i 顆紅色</td>
+</tr>
+<tr>
+<td align="right"><code>7 + 3i</code></td>
+<td>Gᵢ</td>
+<td>第 i 顆綠色</td>
+</tr>
+<tr>
+<td align="right"><code>8 + 3i</code></td>
+<td>Bᵢ</td>
+<td>第 i 顆藍色</td>
+</tr>
+<tr>
+<td align="right"><code>5 + L</code>..62</td>
+<td>Padding</td>
+<td><code>00</code>，i 的範圍為 <code>0..N-1</code></td>
+</tr>
+</tbody></table>
+<p>N＝10 時 L＝31（<code>1F</code>），最後一顆 B 在 byte 35，byte 36..62 為零填充。
+資料一直使用邏輯 RGB triples；firmware 在 SPI 編碼時依 Order 轉為 RGB 或 GRB。
+逐顆來源沿用已配置的全域亮度。此格式屬 firmware 功能，尚未由目前 libusb CLI 提供串流播放入口。</p>
+<h3 id="25-set_effectcommand-05、l＝7">2.5 SET_EFFECT：command 05、L＝7</h3>
+<table>
+<thead>
+<tr>
+<th align="right">Byte</th>
+<th>欄位</th>
+<th>值／作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">5</td>
+<td>Effect</td>
+<td>0 Static、1 Breathing、2 Blink、3 Gradient、4 Flow</td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td>R</td>
+<td>紅色分量 <code>0..255</code></td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td>G</td>
+<td>綠色分量 <code>0..255</code></td>
+</tr>
+<tr>
+<td align="right">8</td>
+<td>B</td>
+<td>藍色分量 <code>0..255</code></td>
+</tr>
+<tr>
+<td align="right">9</td>
+<td>Speed</td>
+<td>CLI <code>1..255</code>，越大越快；wire 值 0 由 firmware 視為 1</td>
+</tr>
+<tr>
+<td align="right">10</td>
+<td>Brightness</td>
+<td><code>0..255</code>，更新同一個全域亮度設定</td>
+</tr>
+<tr>
+<td align="right">11</td>
+<td>Direction</td>
+<td>CLI 0／1；firmware 將非零值正規化為 1</td>
+</tr>
+<tr>
+<td align="right">12..62</td>
+<td>Padding</td>
+<td><code>00</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Static 忽略 Speed／Direction；Breathing／Blink 忽略 Direction。</li>
+<li>Gradient 使用指定 RGB 的空間明暗變化，Direction 0／1 的三角明暗波形相同。</li>
+<li>Flow 使用內建彩虹，忽略 RGB；Direction 1 改變色序，沒有反轉位移方向。</li>
+<li>firmware 對未知 Effect 回到 Static；CLI 僅允許 <code>0..4</code>，不依賴此 fallback。</li>
+<li>SET_EFFECT 重新開始相位；CLI 每次呼叫的 sequence 為 SET_CONFIG＝0、SET_EFFECT＝1。</li>
+</ul>
+<h3 id="26-stopcommand-06、l＝0">2.6 STOP：command 06、L＝0</h3>
+<p>byte 5..62 全為 <code>00</code>，byte 63 仍須計算 CRC。CLI <code>off</code> 只送這一筆，sequence＝0。
+STOP 產生黑色輸出；之後可直接用 static／effect 換到其他色彩或效果。</p>
+
+<h3 id="custom-example">2.7 紅色靜態：完整 frame 範例</h3>
+<pre><code class="language-sh">m032_rgb_usb custom static 6 grb 255 0 0 32
+</code></pre>
+<p>第一筆 SET_CONFIG 共 64 bytes，每行 16 bytes，最後的 <code>FE</code> 為 CRC：</p>
+<pre><code class="language-text">a5 01 02 00 03 06 00 20 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 fe
+</code></pre>
+<p>第二筆 SET_EFFECT 共 64 bytes，effect＝0、RGB＝255／0／0、Speed＝128、亮度＝32：</p>
+<pre><code class="language-text">a5 01 05 01 07 00 ff 00 00 80 20 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 20
+</code></pre>
+<p>本例 byte 10 的亮度與 byte 63 的 CRC 恰巧都是 <code>20</code>，是兩個不同欄位。
+以上依封包編碼器建構；CLI log 只印前 12 bytes，截圖沒有顯示完整 padding／CRC。</p>
+
+<h2 id="vendor-format">3. Vendor：含 Report ID 的 8-byte Output report</h2>
+<p>官方模式值與 custom 不同。CLI 的 static／effect 依序送 SET_STRIPE、SET_MODE；off 只送 SET_MODE Off。
+兩種 report 沒有自製的 Magic、Version、Sequence、Length 或 CRC byte。</p>
+
+<h3 id="vendor-stripe">3.1 SET_STRIPE：Report ID 02</h3>
+<table>
+<thead>
+<tr>
+<th align="right">Byte</th>
+<th>欄位</th>
+<th>格式與作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td>Report ID</td>
+<td>固定 <code>02</code></td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td>Area bitmask</td>
+<td>原廠 <code>01</code>＝stripe 1、<code>02</code>＝stripe 2、<code>03</code>＝兩條；目前 CLI 固定 <code>01</code>／PA.0</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>LEDNum</td>
+<td>目前 CLI <code>1..10</code>；不是原廠 firmware 的最大顆數宣告</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>LED type</td>
+<td><code>00</code>＝GRB、<code>01</code>＝RGB</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>Direction</td>
+<td><code>00</code>＝Forward、<code>01</code>＝Backward；是否有方向差異取決於模式</td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td>AP Sync</td>
+<td>原廠 0＝內建模式、1＝Host 提供逐顆色彩；目前 CLI 固定 <code>00</code></td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td>Reserved</td>
+<td>目前 host 填 <code>00</code></td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td>Reserved</td>
+<td>目前 host 填 <code>00</code></td>
+</tr>
+</tbody></table>
+<p>本 report 沒有 R／G／B、亮度或 Speed。官方 handler 會將設定寫入 Flash，並重設 TimeCounter。</p>
+
+<h3 id="vendor-mode">3.2 SET_MODE：Report ID 03</h3>
+<table>
+<thead>
+<tr>
+<th align="right">Byte</th>
+<th>欄位</th>
+<th>格式與作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td>Report ID</td>
+<td>固定 <code>03</code></td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td>Area bitmask</td>
+<td>同 SET_STRIPE；目前 CLI 固定 <code>01</code></td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>Lighting mode</td>
+<td><code>0x10 + MODE</code>，有效範圍 <code>10..1A</code>，不是直接填 MODE 數字</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>R</td>
+<td><code>00..FF</code></td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>G</td>
+<td><code>00..FF</code></td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td>B</td>
+<td><code>00..FF</code></td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td>Brightness</td>
+<td><code>00..FF</code></td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td>Speed</td>
+<td>原廠 byte 範圍 <code>0..255</code>；目前 CLI 接受 <code>1..255</code></td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th align="right">MODE</th>
+<th>Byte 2</th>
+<th>模式</th>
+<th>RGB／亮度的作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td><code>10</code></td>
+<td>Off</td>
+<td>黑色輸出</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td><code>11</code></td>
+<td>Static</td>
+<td>指定 RGB 與亮度</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td><code>12</code></td>
+<td>Breathing</td>
+<td>指定 RGB 與亮度，加呼吸包絡</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td><code>13</code></td>
+<td>Strobe</td>
+<td>指定 RGB 與亮度，亮／滅交替</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td><code>14</code></td>
+<td>Cycling</td>
+<td>內建輪替色彩與亮度</td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td><code>15</code></td>
+<td>Random</td>
+<td>內建隨機選色與亮度</td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td><code>16</code></td>
+<td>Music</td>
+<td>依音量資料與 Music Action 計算，需另送 SET_VOLUME</td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td><code>17</code></td>
+<td>Wave</td>
+<td>全條內建色彩漸變；本版沒有套用 Brightness</td>
+</tr>
+<tr>
+<td align="right">8</td>
+<td><code>18</code></td>
+<td>Spring</td>
+<td>指定 RGB 與亮度</td>
+</tr>
+<tr>
+<td align="right">9</td>
+<td><code>19</code></td>
+<td>Water</td>
+<td>指定 RGB 與亮度</td>
+</tr>
+<tr>
+<td align="right">10</td>
+<td><code>1A</code></td>
+<td>Rainbow</td>
+<td>內建多色流動與亮度</td>
+</tr>
+</tbody></table>
+<ul>
+<li>主要時間型動畫的 Speed 越大越慢；不能直接套用 custom 的速度語意。</li>
+<li>例如 Strobe 的半週期使用 <code>5 × Speed + 275</code> 個 TimeCounter 單位。</li>
+<li>SET_MODE 會寫 Flash 並重設 TimeCounter；沒有 SET_STRIPE／SET_MODE 的 application ACK。</li>
+<li>原廠以 mode 作為函式表索引；主機應限制 <code>0..10</code>，不要送任意 byte 值試探模式。</li>
+</ul>
+<h3 id="33-官方紅色、亮度與關燈範例">3.3 官方紅色、亮度與關燈範例</h3>
+<pre><code class="language-sh">m032_rgb_usb vendor static 6 grb 255 0 0 32
+</code></pre>
+<pre><code class="language-text">SET_STRIPE: 02 01 06 00 00 00 00 00
+SET_MODE:   03 01 11 ff 00 00 20 80
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>調整</th>
+<th>SET_MODE 的改變</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>紅換綠</td>
+<td>byte 3..5：<code>FF 00 00</code> → <code>00 FF 00</code></td>
+</tr>
+<tr>
+<td>紅換藍</td>
+<td>byte 3..5：<code>FF 00 00</code> → <code>00 00 FF</code></td>
+</tr>
+<tr>
+<td>亮度 32 換 128</td>
+<td>byte 6：<code>20</code> → <code>80</code></td>
+</tr>
+<tr>
+<td>Static 換 Breathing</td>
+<td>byte 2：<code>11</code> → <code>12</code></td>
+</tr>
+</tbody></table>
+<p><code>vendor off</code> 的完整內容為 <code>03 01 10 00 00 00 00 80</code>。沒有 SET_STRIPE，也不改動原來的 count／線序。
+完整 log 與官方擷取順序見<a href="product-uart.html#vendor-log-capture">操作指南</a>。</p>
+
+<h2 id="vendor-extensions">4. 原廠其他 report 格式與目前 CLI 範圍</h2>
+<p>以下為原廠 source 的擴充介面；目前 <code>m032_rgb_usb</code> 沒有對應子命令。</p>
+<h3 id="41-generalreport-id-01、8-bytes">4.1 General：Report ID 01、8 bytes</h3>
+<table>
+<thead>
+<tr>
+<th align="right">Byte</th>
+<th>SET_VOLUME 的格式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td><code>01</code>，General Report ID</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td><code>C0</code>，SET_VOLUME</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>Area：<code>01</code>／<code>02</code>／<code>03</code></td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>Main volume：<code>0..100</code>，不是 RGB 的 0..255</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>Left volume：<code>0..100</code></td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td>Right volume：<code>0..100</code></td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td>Music Action：1 POP、2 JAZZ、3 Mixed</td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td>Reserved＝<code>00</code></td>
+</tr>
+</tbody></table>
+<p>選 Music 模式本身沒有提供音量。Linux 若要音樂同步，需另實作音量擷取與此 report 的排程。
+音量更新與 SET_MODE 的 Flash 設定寫入是不同操作。</p>
+<p>General 另含 firmware version <code>A0</code>、checksum <code>A1</code> 查詢及 ISP 入口 <code>B0</code>。
+查詢 request 為 <code>[01, command, 00, 00, 00, 00, 00, 00]</code>；原廠回覆為：</p>
+<table>
+<thead>
+<tr>
+<th align="right">Byte</th>
+<th>Version 回覆</th>
+<th>Checksum 回覆</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td><code>01</code></td>
+<td><code>01</code></td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td><code>5A</code> ACK</td>
+<td><code>5A</code> ACK</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>Major</td>
+<td>Checksum low byte</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>Minor</td>
+<td>Checksum high byte</td>
+</tr>
+<tr>
+<td align="right">4..7</td>
+<td><code>00</code></td>
+<td><code>00</code></td>
+</tr>
+</tbody></table>
+<p>這些查詢回覆不代表 SET_STRIPE／SET_MODE 也有 ACK。ISP 是 firmware 維護功能，不屬於本 CLI 的 LED 控制入口。</p>
+<h3 id="42-ap-syncfeature-report-id-04、原廠預設-302-bytes">4.2 AP Sync：Feature Report ID 04、原廠預設 302 bytes</h3>
+<table>
+<thead>
+<tr>
+<th align="right">Byte</th>
+<th>欄位</th>
+<th>原廠格式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td>Report ID</td>
+<td><code>04</code></td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td>Area</td>
+<td><code>01</code>／<code>02</code>／<code>03</code></td>
+</tr>
+<tr>
+<td align="right"><code>2 + 3i</code></td>
+<td>Rᵢ</td>
+<td>第 i 顆紅色</td>
+</tr>
+<tr>
+<td align="right"><code>3 + 3i</code></td>
+<td>Gᵢ</td>
+<td>第 i 顆綠色</td>
+</tr>
+<tr>
+<td align="right"><code>4 + 3i</code></td>
+<td>Bᵢ</td>
+<td>第 i 顆藍色，i＝0..99</td>
+</tr>
+</tbody></table>
+<p>descriptor 宣告 301 bytes Feature data，加 Report ID 共 302 bytes。
+原廠工具透過 HID Feature／EP0 SET_REPORT 傳送；這不是 8-byte Interrupt SET_MODE report。
+需配合 SET_STRIPE 的 AP Sync＝1，原廠預設迴圈輸出 100 顆資料。</p>
+<table>
+<thead>
+<tr>
+<th>EP0 SET_REPORT 欄位</th>
+<th>值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>bmRequestType</td>
+<td><code>21</code></td>
+<td>Host-to-device、Class、Interface</td>
+</tr>
+<tr>
+<td>bRequest</td>
+<td><code>09</code></td>
+<td>SET_REPORT</td>
+</tr>
+<tr>
+<td>wValue</td>
+<td><code>0304</code></td>
+<td>Feature type 3、Report ID 4</td>
+</tr>
+<tr>
+<td>wIndex</td>
+<td><code>0000</code></td>
+<td>Interface 0</td>
+</tr>
+<tr>
+<td>wLength</td>
+<td><code>012E</code>＝302</td>
+<td>包含 Report ID 的資料長度</td>
+</tr>
+</tbody></table>
+<ul>
+<li>原廠 AP Sync 路徑使用 <code>0xFF</code> 作輸出亮度，沒有套用 SET_MODE 的 Brightness；Host 需先縮放逐顆 RGB。</li>
+<li>目前 Linux CLI 固定 AP Sync＝0，沒有此 Feature 串流入口。</li>
+<li>原廠 100 顆的資料格式不能直接視為目前 CLI 的 <code>COUNT=1..10</code> 格式，需依實際 source 整合。</li>
+</ul>
+
+<h2 id="rgb-brightness">5. RGB 與全域亮度的欄位意義</h2>
+<h3 id="51-色彩值與線序">5.1 色彩值與線序</h3>
+<table>
+<thead>
+<tr>
+<th>輸入</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R、G、B 各 <code>0..255</code></td>
+<td>三個獨立的 8-bit 分量，並非 256 色調色盤索引</td>
+</tr>
+<tr>
+<td><code>255 0 0</code></td>
+<td>紅</td>
+</tr>
+<tr>
+<td><code>0 255 0</code></td>
+<td>綠</td>
+</tr>
+<tr>
+<td><code>0 0 255</code></td>
+<td>藍</td>
+</tr>
+<tr>
+<td><code>255 255 0</code></td>
+<td>黃</td>
+</tr>
+<tr>
+<td><code>255 255 255</code></td>
+<td>白</td>
+</tr>
+<tr>
+<td><code>0 0 0</code></td>
+<td>指定色為黑；Flow 等內建多色模式會忽略此欄位</td>
+</tr>
+</tbody></table>
+<p>RGB 有 256³ 種輸入組合；全域亮度縮放及整數量化會減少實際輸出階數。
+兩種協定的色彩資料都填邏輯 <strong>R、G、B</strong>，GRB 是 firmware 對燈條的線序設定，不改 CLI 欄位排列。</p>
+<h3 id="52-亮度的縮放方式">5.2 亮度的縮放方式</h3>
+<p>設色彩分量為 C、亮度為 B，皆為十進位 <code>0..255</code>。目前 source 的靜態輸出為：</p>
+<pre><code class="language-text">custom: output = floor((C × B + 127) / 255)
+vendor Static: output = floor(C × B / 255)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th align="right">C</th>
+<th align="right">B</th>
+<th align="right">Custom output</th>
+<th align="right">Vendor Static output</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">255</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td align="right">255</td>
+<td align="right">32</td>
+<td align="right">32</td>
+<td align="right">32</td>
+</tr>
+<tr>
+<td align="right">255</td>
+<td align="right">128</td>
+<td align="right">128</td>
+<td align="right">128</td>
+</tr>
+<tr>
+<td align="right">255</td>
+<td align="right">255</td>
+<td align="right">255</td>
+<td align="right">255</td>
+</tr>
+<tr>
+<td align="right">100</td>
+<td align="right">32</td>
+<td align="right">13</td>
+<td align="right">12</td>
+</tr>
+</tbody></table>
+<ul>
+<li>亮度 32 是約 12.5% 的數位倍率，不是感知亮度的線性百分比。</li>
+<li>呼吸／漸層還會先施加動畫包絡，實際每幀數值隨時間改變。</li>
+<li>custom SET_CONFIG 的 byte 7 與 SET_EFFECT 的 byte 10 都更新<strong>同一份</strong>全域亮度；CLI 填兩次 32 不會平方縮放。</li>
+<li>RGB 全為 0 的指定色，調高亮度仍為黑；custom Flow 使用內建色彩，RGB＝0 仍可亮。</li>
+<li>Vendor Wave 未套用亮度；需要保證熄燈時使用 Off，不以 Wave 的 Brightness＝0 代替。</li>
+</ul>
+<h3 id="53-cli、封包數值與支援邊界">5.3 CLI、封包數值與支援邊界</h3>
+<p>CLI 使用十進位數字，不接受 <code>0xFF</code> 或顏色名稱。常用值的對應：</p>
+<table>
+<thead>
+<tr>
+<th align="right">十進位 CLI 值</th>
+<th>封包十六進位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td><code>00</code></td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td><code>06</code></td>
+</tr>
+<tr>
+<td align="right">10</td>
+<td><code>0A</code></td>
+</tr>
+<tr>
+<td align="right">32</td>
+<td><code>20</code></td>
+</tr>
+<tr>
+<td align="right">128</td>
+<td><code>80</code></td>
+</tr>
+<tr>
+<td align="right">200</td>
+<td><code>C8</code></td>
+</tr>
+<tr>
+<td align="right">255</td>
+<td><code>FF</code></td>
+</tr>
+</tbody></table>
+<p>調顏色時保留亮度，替換 RGB；調亮度時保留 RGB，替換 Brightness。
+目前 CLI 每次送完整配置，effect 命令會重啟相位；它沒有獨立只更新亮度的子命令。</p>
+
+<h2 id="protocol-source-map">6. 原始碼與修改位置</h2>
+<table>
+<thead>
+<tr>
+<th>檔案／函式</th>
+<th>負責內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LinuxHost/src/usb_control.c</code></td>
+<td><code>custom_command()</code>／<code>vendor_command()</code>、欄位填入、Interrupt OUT、參數範圍</td>
+</tr>
+<tr>
+<td><code>LinuxHost/src/rgb_protocol.c</code></td>
+<td><code>RGB_ProtocolBuild()</code> 的零填充／header／CRC-8</td>
+</tr>
+<tr>
+<td><code>LinuxHost/src/usb_probe.c</code></td>
+<td>descriptor profile 與 USB interface ownership</td>
+</tr>
+<tr>
+<td>自製 <code>SampleCode/Template/hid_transfer.c</code></td>
+<td>命令長度檢查及資料分派</td>
+</tr>
+<tr>
+<td>自製 <code>SampleCode/Template/rgb_effect.c</code>／<code>rgb_led.c</code></td>
+<td>效果、全域亮度與 RGB／GRB 編碼</td>
+</tr>
+<tr>
+<td>官方 <code>hid_transfer.c</code>／<code>Global_Variable.h</code></td>
+<td>Report ID、General／SET_STRIPE／SET_MODE handler</td>
+</tr>
+<tr>
+<td>官方 <code>Serial_LED.c</code>／<code>main.c</code></td>
+<td>效果函式表、亮度、Speed、AP Sync 輸出</td>
+</tr>
+</tbody></table>
+<p>新增 host 功能時，資料格式、firmware 接收行為與 CLI 支援範圍分別核對。
+USB 傳送完成不等於 MCU 應用層回覆；log／LED／回覆格式各自確認，逾時不作盲目重送。</p>
+<p>目前 custom host 在每筆 64-byte report 後等待 100 ms，包含最後一筆，供 firmware 前景處理及 UART 記錄。
+這是傳送節奏，並非 ACK 或已量測的最差處理時間保證。官方 SET_STRIPE／SET_MODE 則涉及 Flash 設定寫入，
+不能拿來作高頻逐幀動畫串流。</p>
+<p><a href="index.html">回到指南首頁</a></p>
+<!-- STATIC_READER_END -->
   </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
-  <noscript><p class="noscript">此頁以 JavaScript 顯示 Markdown；也可直接閱讀 <a href="usb-protocol.md">章節原稿</a>。</p></noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="usb-protocol.md">Markdown 原稿</a></p></noscript>
   <script>window.webGuideNavigation = {"index":{"title":"NUC980 安裝過程紀錄（Chili board）"},"environment":{"title":"1. Ubuntu VM 開發環境"},"configuration":{"title":"2. Buildroot 與 Chili 設定"},"build":{"title":"3. Kernel configure 與 BSP 編譯"},"board":{"title":"4. Chili 開機與 USB Host"},"libusb":{"title":"5. libusb 與 M032 LED"},"product-uart":{"title":"6. 產品映像、UART 更新與 RGB 控制"},"usb-protocol":{"title":"7. USB 逐 byte 格式與 RGB 亮度"}};</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

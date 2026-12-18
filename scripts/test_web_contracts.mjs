@@ -4,6 +4,7 @@ import {join,resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {verifyStaticReader} from './build_adc_static.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const scratch=process.env.WEB_TEST_OUTPUT;assert.ok(scratch,'Registered test output required');
 const site=join(scratch,'synthetic-site');await mkdir(site);
@@ -30,3 +31,12 @@ for(const [label,body,pattern]of [
  ['duplicate anchor',good+'\n<a id="review"></a>',/Duplicate explicit anchor/]
 ]){await writeFile(join(site,'index.md'),body);assert.throws(run,pattern);console.log('PASS negative contract '+label);}
 await writeFile(join(site,'index.md'),good);await writeFile(join(site,'extra.html'),html);assert.throws(run,/Unregistered reader page/);console.log('PASS negative contract undeclared page');
+const staticShell=html.replace('<body ','<body data-static-reader="true" data-markdown="index.md" ').replace(/<script[^>]*marked@[^>]*><\/script>/,'');
+await writeFile(join(site,'extra.html'),staticShell);assert.throws(run,/Unregistered reader page/);console.log('PASS negative contract undeclared static page');
+await writeFile(join(site,'extra.html'),'<p>Non-reader fixture</p>');
+await writeFile(join(site,'index.html'),staticShell);assert.throws(run,/Static reader declaration differs/);
+await writeFile(join(site,'web-site.json'),JSON.stringify({...manifest,pages:[{...manifest.pages[0],staticReader:true}]}));assert.match(run(),/PASS baseline/);console.log('PASS static reader declaration control');
+const adcHTML=await readFile(join(root,'slide_RH850/adc.html'),'utf8'),adcSource=await readFile(join(root,'slide_RH850/adc.md'),'utf8');
+assert.ok(verifyStaticReader(adcHTML,adcSource));
+assert.throws(()=>verifyStaticReader(adcHTML.replace(/\r\n/g,'\n').replace('<!-- STATIC_READER_BEGIN -->\n','<!-- STATIC_READER_BEGIN -->\n<script>/* Inert in the old Markdown template; not in a static document. */</script>\n'),adcSource),/Active markup requires/);
+console.log('PASS static active markup control');

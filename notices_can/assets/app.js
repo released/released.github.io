@@ -529,29 +529,39 @@
 
   function prepareSearch() {
     if (!homeReader) { return; }
-    var form = document.createElement("form");
-    form.className = "site-search";
-    form.setAttribute("role", "search");
-    var label = document.createElement("label");
-    label.htmlFor = "site-search-query";
-    label.textContent = "全站主題與章節查找";
-    var input = document.createElement("input");
-    input.id = label.htmlFor;
-    input.type = "search";
-    input.maxLength = 120;
-    input.placeholder = "例如：RL78 UART、SMBus、PWM";
-    var status = document.createElement("p");
-    status.className = "site-search-status";
-    status.setAttribute("role", "status");
-    var results = document.createElement("ul");
-    results.className = "site-search-results";
-    var more = document.createElement("button");
-    more.type = "button";
-    more.textContent = "顯示更多結果";
-    more.className = "site-search-more";
-    more.hidden = true;
-    form.append(label, input, status, results, more);
-    content.querySelector("h1").after(form);
+    // A static home reserves the actual search controls before its first paint.
+    var form = content.querySelector("form.site-search[data-static-search]");
+    var input, status, results, more;
+    if (form) {
+      input = form.querySelector("#site-search-query");
+      status = form.querySelector(".site-search-status");
+      results = form.querySelector(".site-search-results");
+      more = form.querySelector(".site-search-more");
+    } else {
+      form = document.createElement("form");
+      form.className = "site-search";
+      form.setAttribute("role", "search");
+      var label = document.createElement("label");
+      label.htmlFor = "site-search-query";
+      label.textContent = "全站主題與章節查找";
+      input = document.createElement("input");
+      input.id = label.htmlFor;
+      input.type = "search";
+      input.maxLength = 120;
+      input.placeholder = "例如：RL78 UART、SMBus、PWM";
+      status = document.createElement("p");
+      status.className = "site-search-status";
+      status.setAttribute("role", "status");
+      results = document.createElement("ul");
+      results.className = "site-search-results";
+      more = document.createElement("button");
+      more.type = "button";
+      more.textContent = "顯示更多結果";
+      more.className = "site-search-more";
+      more.hidden = true;
+      form.append(label, input, status, results, more);
+      content.querySelector("h1").after(form);
+    }
     var catalogue;
     var request;
     var generation = 0;
@@ -605,6 +615,7 @@
     input.addEventListener("input", function (event) { if (!composing && !event.isComposing) { search(); } });
     input.addEventListener("compositionend", function () { composing = false; search(); });
     form.addEventListener("submit", function (event) { event.preventDefault(); if (!composing) { search(); } });
+    input.disabled = false;
   }
 
   function finishContent() {

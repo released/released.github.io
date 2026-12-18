@@ -10,79 +10,98 @@
   "pages": [
     {
       "html": "example_code/index.html",
-      "source": "example_code/index.md"
+      "source": "example_code/index.md",
+      "staticReader": true
     },
     {
       "html": "faq_keil/index.html",
-      "source": "faq_keil/index.md"
+      "source": "faq_keil/index.md",
+      "staticReader": true
     },
     {
       "html": "faq_nuvoton/index.html",
-      "source": "faq_nuvoton/index.md"
+      "source": "faq_nuvoton/index.md",
+      "staticReader": true
     },
     {
       "html": "faq_renesas/index.html",
-      "source": "faq_renesas/index.md"
+      "source": "faq_renesas/index.md",
+      "staticReader": true
     },
     {
       "html": "index.html",
-      "source": "README.md"
+      "source": "README.md",
+      "staticReader": true
     },
     {
       "html": "notices_can_uds/bootloader/index.html",
-      "source": "notices_can_uds/bootloader/index.md"
+      "source": "notices_can_uds/bootloader/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_can_uds/implementation/index.html",
-      "source": "notices_can_uds/implementation/index.md"
+      "source": "notices_can_uds/implementation/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_can_uds/index.html",
-      "source": "notices_can_uds/index.md"
+      "source": "notices_can_uds/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_can_uds/iso/index.html",
-      "source": "notices_can_uds/iso/index.md"
+      "source": "notices_can_uds/iso/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_can_uds/layers/index.html",
-      "source": "notices_can_uds/layers/index.md"
+      "source": "notices_can_uds/layers/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_can_uds/references/index.html",
-      "source": "notices_can_uds/references/index.md"
+      "source": "notices_can_uds/references/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_can_uds/roles/index.html",
-      "source": "notices_can_uds/roles/index.md"
+      "source": "notices_can_uds/roles/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_can_uds/services/index.html",
-      "source": "notices_can_uds/services/index.md"
+      "source": "notices_can_uds/services/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_can/index.html",
-      "source": "notices_can/index.md"
+      "source": "notices_can/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_i2c/index.html",
-      "source": "notices_i2c/index.md"
+      "source": "notices_i2c/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_i2c/pmbus/index.html",
-      "source": "notices_i2c/pmbus/index.md"
+      "source": "notices_i2c/pmbus/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_i2c/smbus/index.html",
-      "source": "notices_i2c/smbus/index.md"
+      "source": "notices_i2c/smbus/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_misc/index.html",
-      "source": "notices_misc/index.md"
+      "source": "notices_misc/index.md",
+      "staticReader": true
     },
     {
       "html": "notices_sgpio/index.html",
-      "source": "notices_sgpio/index.md"
+      "source": "notices_sgpio/index.md",
+      "staticReader": true
     },
     {
       "html": "option_byte_calculator/index.html"
@@ -407,67 +426,83 @@
     },
     {
       "html": "slide_NUC980_Chili_Linux_6_6/board.html",
-      "source": "slide_NUC980_Chili_Linux_6_6/board.md"
+      "source": "slide_NUC980_Chili_Linux_6_6/board.md",
+      "staticReader": true
     },
     {
       "html": "slide_NUC980_Chili_Linux_6_6/build.html",
-      "source": "slide_NUC980_Chili_Linux_6_6/build.md"
+      "source": "slide_NUC980_Chili_Linux_6_6/build.md",
+      "staticReader": true
     },
     {
       "html": "slide_NUC980_Chili_Linux_6_6/configuration.html",
-      "source": "slide_NUC980_Chili_Linux_6_6/configuration.md"
+      "source": "slide_NUC980_Chili_Linux_6_6/configuration.md",
+      "staticReader": true
     },
     {
       "html": "slide_NUC980_Chili_Linux_6_6/environment.html",
-      "source": "slide_NUC980_Chili_Linux_6_6/environment.md"
+      "source": "slide_NUC980_Chili_Linux_6_6/environment.md",
+      "staticReader": true
     },
     {
       "html": "slide_NUC980_Chili_Linux_6_6/index.html",
-      "source": "slide_NUC980_Chili_Linux_6_6/index.md"
+      "source": "slide_NUC980_Chili_Linux_6_6/index.md",
+      "staticReader": true
     },
     {
       "html": "slide_NUC980_Chili_Linux_6_6/libusb.html",
-      "source": "slide_NUC980_Chili_Linux_6_6/libusb.md"
+      "source": "slide_NUC980_Chili_Linux_6_6/libusb.md",
+      "staticReader": true
     },
     {
       "html": "slide_NUC980_Chili_Linux_6_6/product-uart.html",
-      "source": "slide_NUC980_Chili_Linux_6_6/product-uart.md"
+      "source": "slide_NUC980_Chili_Linux_6_6/product-uart.md",
+      "staticReader": true
     },
     {
       "html": "slide_NUC980_Chili_Linux_6_6/usb-protocol.html",
-      "source": "slide_NUC980_Chili_Linux_6_6/usb-protocol.md"
+      "source": "slide_NUC980_Chili_Linux_6_6/usb-protocol.md",
+      "staticReader": true
     },
     {
       "html": "slide_Nuvoton_AEC_NR_operation/index.html",
-      "source": "slide_Nuvoton_AEC_NR_operation/index.md"
+      "source": "slide_Nuvoton_AEC_NR_operation/index.md",
+      "staticReader": true
     },
     {
       "html": "slide_Nuvoton_DSpotter_operation/index.html",
-      "source": "slide_Nuvoton_DSpotter_operation/index.md"
+      "source": "slide_Nuvoton_DSpotter_operation/index.md",
+      "staticReader": true
     },
     {
       "html": "slide_Nuvoton_peripheral_view_under_debug_mode/index.html",
-      "source": "slide_Nuvoton_peripheral_view_under_debug_mode/index.md"
+      "source": "slide_Nuvoton_peripheral_view_under_debug_mode/index.md",
+      "staticReader": true
     },
     {
       "html": "slide_Nuvoton_secure_boot_operation_M480/index.html",
-      "source": "slide_Nuvoton_secure_boot_operation_M480/index.md"
+      "source": "slide_Nuvoton_secure_boot_operation_M480/index.md",
+      "staticReader": true
     },
     {
       "html": "slide_Nuvoton-ISP-code_in_APROM/index.html",
-      "source": "slide_Nuvoton-ISP-code_in_APROM/index.md"
+      "source": "slide_Nuvoton-ISP-code_in_APROM/index.md",
+      "staticReader": true
     },
     {
       "html": "slide_Nuvoton-ISP-code_in_LDROM_APROM/index.html",
-      "source": "slide_Nuvoton-ISP-code_in_LDROM_APROM/index.md"
+      "source": "slide_Nuvoton-ISP-code_in_LDROM_APROM/index.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850_F1KM_Memory_map/index.html",
-      "source": "slide_RH850_F1KM_Memory_map/index.md"
+      "source": "slide_RH850_F1KM_Memory_map/index.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850_UART_DMA/index.html",
-      "source": "slide_RH850_UART_DMA/index.md"
+      "source": "slide_RH850_UART_DMA/index.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/adc.html",
@@ -476,111 +511,138 @@
     },
     {
       "html": "slide_RH850/build.html",
-      "source": "slide_RH850/build.md"
+      "source": "slide_RH850/build.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/clock.html",
-      "source": "slide_RH850/clock.md"
+      "source": "slide_RH850/clock.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/debug.html",
-      "source": "slide_RH850/debug.md"
+      "source": "slide_RH850/debug.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/flash-can.html",
-      "source": "slide_RH850/flash-can.md"
+      "source": "slide_RH850/flash-can.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/gpio.html",
-      "source": "slide_RH850/gpio.md"
+      "source": "slide_RH850/gpio.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/i2c.html",
-      "source": "slide_RH850/i2c.md"
+      "source": "slide_RH850/i2c.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/index.html",
-      "source": "slide_RH850/index.md"
+      "source": "slide_RH850/index.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/interrupt.html",
-      "source": "slide_RH850/interrupt.md"
+      "source": "slide_RH850/interrupt.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/pwm.html",
-      "source": "slide_RH850/pwm.md"
+      "source": "slide_RH850/pwm.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/spi.html",
-      "source": "slide_RH850/spi.md"
+      "source": "slide_RH850/spi.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/timer.html",
-      "source": "slide_RH850/timer.md"
+      "source": "slide_RH850/timer.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/tools.html",
-      "source": "slide_RH850/tools.md"
+      "source": "slide_RH850/tools.md",
+      "staticReader": true
     },
     {
       "html": "slide_RH850/uart.html",
-      "source": "slide_RH850/uart.md"
+      "source": "slide_RH850/uart.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/adc.html",
-      "source": "slide_RL78/adc.md"
+      "source": "slide_RL78/adc.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/build.html",
-      "source": "slide_RL78/build.md"
+      "source": "slide_RL78/build.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/clock.html",
-      "source": "slide_RL78/clock.md"
+      "source": "slide_RL78/clock.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/debug.html",
-      "source": "slide_RL78/debug.md"
+      "source": "slide_RL78/debug.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/gpio.html",
-      "source": "slide_RL78/gpio.md"
+      "source": "slide_RL78/gpio.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/i2c.html",
-      "source": "slide_RL78/i2c.md"
+      "source": "slide_RL78/i2c.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/index.html",
-      "source": "slide_RL78/index.md"
+      "source": "slide_RL78/index.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/interrupt.html",
-      "source": "slide_RL78/interrupt.md"
+      "source": "slide_RL78/interrupt.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/pwm.html",
-      "source": "slide_RL78/pwm.md"
+      "source": "slide_RL78/pwm.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/spi.html",
-      "source": "slide_RL78/spi.md"
+      "source": "slide_RL78/spi.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/timer.html",
-      "source": "slide_RL78/timer.md"
+      "source": "slide_RL78/timer.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/tools.html",
-      "source": "slide_RL78/tools.md"
+      "source": "slide_RL78/tools.md",
+      "staticReader": true
     },
     {
       "html": "slide_RL78/uart.html",
-      "source": "slide_RL78/uart.md"
+      "source": "slide_RL78/uart.md",
+      "staticReader": true
     },
     {
       "html": "slide_secure_boot_fundamentals/index.html",
-      "source": "slide_secure_boot_fundamentals/index.md"
+      "source": "slide_secure_boot_fundamentals/index.md",
+      "staticReader": true
     },
     {
       "html": "slide_simple_renesas_isp_tool/can-fd.html",
@@ -672,9 +734,10 @@
     }
   ],
   "runtimeFiles": {
-    "assets/app.js": "563fb4def4c6cfc742a5947fbe4cfc0485cedbd50899045f7cbe1a26ec49c69a",
+    "assets/app.js": "a58abe5a14cdc44f9d44585b83f22d6140aa91fdf56ab7854d6a783bb978aaea",
     "assets/guide-language.js": "450f3958be7c3bde0b68ae6149b6156f2854ca2a4736e57e23b545a0c9c67e8b",
     "assets/previews/09e214a4583e111c680cdc24.webp": "09e214a4583e111c680cdc24bf46b9fe7031d6926c9e842cba712b19c7cd368d",
+    "assets/previews/0d192d832bfb22aa7d516577.webp": "0d192d832bfb22aa7d516577e24f2e6375a9d6863e48a67f04fba1bf594c8f94",
     "assets/previews/1da03f1ee8c24405bd2b8200.webp": "1da03f1ee8c24405bd2b8200b069b145c0d2f70a82793354345353840f18bab9",
     "assets/previews/2a2b5abf61a3494410532daa.webp": "2a2b5abf61a3494410532daa5be375cc4f978d57978313e641dbaa64b630cd02",
     "assets/previews/2c3cd4d465146738be0fd247.webp": "2c3cd4d465146738be0fd2474284f065ba4d8acb58f1b84c941a4c1ef1a88a8a",
@@ -682,19 +745,29 @@
     "assets/previews/39eb1f6ffbb34ac0ca4316ea.webp": "39eb1f6ffbb34ac0ca4316eae168d2a920ceb93645e5f30b803b001d03274136",
     "assets/previews/3bfdbb7d5f0d0af8056240a4.webp": "3bfdbb7d5f0d0af8056240a4bc7b8910e42523d0bff94eba9303b00c377933a1",
     "assets/previews/3d1ab29cd7965e4702af3fc6.webp": "3d1ab29cd7965e4702af3fc6ed354d3b5f3552ed0fb6e82c905e3db1206d608e",
+    "assets/previews/3f2ac53fd46d0cd7d0cfc44d.webp": "3f2ac53fd46d0cd7d0cfc44d0a868c037492c7ae0128721093da0d653093c934",
     "assets/previews/43271370499766a4a52005ef.webp": "43271370499766a4a52005ef03329ae0501b77077730a23a8ec8d832290053a5",
     "assets/previews/45ea8d9c5fd5782bd1cb3808.webp": "45ea8d9c5fd5782bd1cb3808f2e6201acc74ce9b3e50ffb5161f0949f44855ff",
     "assets/previews/4fc3b6303b6c16f77ee15570.webp": "4fc3b6303b6c16f77ee155707c3cf7cecf1a583550b651d1ea22c301fb569eaa",
+    "assets/previews/55dbacfc6a396befe7eeeff8.webp": "55dbacfc6a396befe7eeeff8f0f39a5b718cb06fc03fb0efbe4b8f68611b69c2",
     "assets/previews/56ee1c967ad4460299dfe959.webp": "56ee1c967ad4460299dfe95969ea895342e0ca7400c07ea98a3b679bfec49cdb",
     "assets/previews/5918f567ffcc485967a3c625.webp": "5918f567ffcc485967a3c6256fa18ecb5ae50bac2423a0ded0ddb3da3b2810b9",
+    "assets/previews/7057755155e99532660577b3.webp": "7057755155e99532660577b3e12522f31507283af54f83613d21a389689fc929",
     "assets/previews/71b21c2f0ba792dea0422a35.webp": "71b21c2f0ba792dea0422a355007d878f8f1334b5f092db2ba02507b3f8fad5f",
     "assets/previews/8b036a18d3768f15ea7d0ea9.webp": "8b036a18d3768f15ea7d0ea9968cdc7d26bf2048f4ba8dbae8318897c1801af7",
+    "assets/previews/951f10ce11c6471009fade67.webp": "951f10ce11c6471009fade67cae3c6514eb2e6441ecb7876cabdb155fbc7fcb7",
+    "assets/previews/9933e48445acab7e66c39be9.webp": "9933e48445acab7e66c39be9f3abb65f1aad64e03f09e80e06ca551d99be8e76",
+    "assets/previews/a3971e614e7929bfcd52470f.webp": "a3971e614e7929bfcd52470fdf90e02a27828588f31a36bc64d0ba40f3c5581c",
     "assets/previews/b0a7b4d906b184f626790b81.webp": "b0a7b4d906b184f626790b81792d260f983b4293e4dc8836b567aea5030aabe4",
+    "assets/previews/be1b5b428092c2e844ddbc56.webp": "be1b5b428092c2e844ddbc56409ee316e01c47631444fb2e32fb111b7fa3bc2b",
     "assets/previews/bfe4d2e9498e21e7288af0ea.webp": "bfe4d2e9498e21e7288af0ea096c497817b8685aa42cb53c0f68c07a672babcd",
+    "assets/previews/c735557527fcc4fd171f12b1.webp": "c735557527fcc4fd171f12b1123366edc250e87409b25c09794d365758b764ef",
     "assets/previews/ccbc2c58c9d9188c02eb2228.webp": "ccbc2c58c9d9188c02eb2228ddff65ea2878da8b3508ff915f5625cf8a846d38",
     "assets/previews/d7e761d1c35660a601c72218.webp": "d7e761d1c35660a601c722182ef4cf65c26a4cf322380e2bbbe97a0a616e7b05",
     "assets/previews/dfafce5c5207103ee9ccf90a.webp": "dfafce5c5207103ee9ccf90ac2bdd7e6f695439d72eccd50e3aa2c959e3b3d39",
-    "assets/previews/manifest.json": "e4cfa43700bb2d9729068b4bf0d4c749c50a367dadb88e0681346e9aae4c2bbf",
+    "assets/previews/e198487e40585c2670e8cca1.webp": "e198487e40585c2670e8cca1acd2a002ddf14fccffb656344e09f322da25c4e0",
+    "assets/previews/ef2cfb968afd05c00881c89e.webp": "ef2cfb968afd05c00881c89e43e97eaba4827e1623e983a15b7aa0a3cb257257",
+    "assets/previews/manifest.json": "0bc9bd2169a52817b2b57ed6ee6bc584da53f7244f180a9570188f1b235cc25e",
     "assets/site-search.json": "596ebc41f8728dbd4c0e72642eeb3e99e4eb54f42c08e6fa88c97c8a03e1882c",
     "assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "example_code/img/how_to_download.jpg": "c8b71f4aa76299951ff168cd10d056d1f5909882dd44bb424d3933c0db712bfa",
@@ -756,9 +829,9 @@
     "faq_renesas/img/RLIN3_UART_tab03.jpg": "24f372a3081df677340fc42c68884e64b5ca50e053649570d2ec2a0d781f0eee",
     "faq_renesas/img/RLIN3_clock_speed.jpg": "23d9093507a483700a74ad29051b5fb826f73895628246fd1f207c205faf2876",
     "faq_renesas/img/RLIN3_uart_baud_rate_formula.jpg": "71d0ea9b272f8d21583d1c38ba7da8eb19f4468d53a3f0d8e4e2fd996698dafd",
-    "notices_can/assets/app.js": "563fb4def4c6cfc742a5947fbe4cfc0485cedbd50899045f7cbe1a26ec49c69a",
+    "notices_can/assets/app.js": "a58abe5a14cdc44f9d44585b83f22d6140aa91fdf56ab7854d6a783bb978aaea",
     "notices_can/assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
-    "notices_can_uds/assets/app.js": "563fb4def4c6cfc742a5947fbe4cfc0485cedbd50899045f7cbe1a26ec49c69a",
+    "notices_can_uds/assets/app.js": "a58abe5a14cdc44f9d44585b83f22d6140aa91fdf56ab7854d6a783bb978aaea",
     "notices_can_uds/assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "notices_i2c/assets/pmbus.png": "8c93ec2e1b2b08da84d4a529b58e802ed945ab4814631cbd186a539d5af1980d",
     "slide_NUC980_Chili_Linux_6_6/assets/01-kernel-menu.png": "5611599b053aae0396540f84bee67cf67f94f15fa41082894bfe00d8a435c18a",

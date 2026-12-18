@@ -8,17 +8,235 @@
   <link rel="stylesheet" href="../assets/style.css">
 <meta name="description" content="UDS 元件角色 | UDS Knowledge Base"><meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <header class="site-header">
     <a class="brand" href="../"><img src="../assets/uds.svg" alt="U"><strong>UDS Knowledge Base</strong></a>
     <nav id="site-nav"></nav>
   </header>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄"><nav id="toc" class="md-toc"></nav></aside>
-  <main tabindex="-1" id="content" class="markdown-preview"><p class="loading">Loading…</p></main>
+  <main tabindex="-1" id="content" class="markdown-preview">
+<!-- STATIC_READER_PINS 92e3321e4847b2d7413a5dd4bf8087829fec380389f4958df3fbe7c90e28dcee 9878abb8e025f7fe5cc341b0cc42d9efef748da7a930a6b2ec524484dd47b550 d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="../">UDS 首頁</a> · <a href="../layers/">協定分層</a> · <a href="../bootloader/">UDS Bootloader</a> · <a href="https://released.github.io/">回到總索引</a></p>
+
+<h1 id="article_top">EcuBus Pro、PCAN 與 MCU 的角色關係</h1>
+<blockquote>
+<p>本頁以 PC 上的 diagnostic application、USB-CAN interface 與 MCU／ECU 所組成的 UDS topology 為例，區分 Client、Interface 與 Server 的責任。</p>
+</blockquote>
+<h2 id="1-名稱與角色邊界">1. 名稱與角色邊界</h2>
+<p>UDS 採用 <strong>Client／Server</strong> request-response 模型。這組名稱描述診斷協定中的行為，不等同於硬體匯流排的 Master／Slave，也不代表任一端具有不受限制的控制權。</p>
+<p>「Host」在不同工具與 driver 文件中可能指 PC、application 或 USB host，無法精確表示 UDS 角色。描述診斷流程時，使用 <strong>UDS Client（Diagnostic Tester）</strong>、<strong>CAN Interface</strong> 與 <strong>UDS Server（ECU）</strong> 較能區分責任。</p>
+<table>
+<thead>
+<tr>
+<th>元件</th>
+<th>本拓撲中的角色</th>
+<th>責任範圍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EcuBus Pro</td>
+<td>UDS Client／Diagnostic Tester application</td>
+<td>建立 UDS request、管理 sequence、處理 response，並依設定使用 ISO-TP 與 CAN device</td>
+</tr>
+<tr>
+<td>PCAN-USB</td>
+<td>USB-CAN hardware interface</td>
+<td>在 PC driver 與 CAN bus 之間收送 CAN frame；硬體本身不決定診斷服務順序</td>
+</tr>
+<tr>
+<td>PCAN driver／API</td>
+<td>PC 端軟體介面</td>
+<td>提供 channel、bit rate、frame Tx/Rx；若採用 PCAN-ISO-TP 或 PCAN-UDS API，還可由該軟體層提供對應協定功能</td>
+</tr>
+<tr>
+<td>MCU（ECU／Bootloader）</td>
+<td>UDS Server</td>
+<td>接收 request、檢查條件、執行服務，並回覆 positive 或 negative response</td>
+</tr>
+<tr>
+<td>Standalone programmer</td>
+<td>UDS Client／Diagnostic Tester device</td>
+<td>不依賴 PC application，直接對另一個 ECU 排定並發送診斷 request</td>
+</tr>
+</tbody></table>
+<p>角色取決於當下的 communication topology，而不是元件名稱。例如，同一顆 MCU 在產品中可以是 UDS Server；當它被製作成 standalone programmer 時，也可以在另一條連線上實作 UDS Client。</p>
+<h2 id="2-pc、can-interface-與-ecu-拓撲">2. PC、CAN Interface 與 ECU 拓撲</h2>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph PC[PC]
+        APP[EcuBus Pro&lt;br/&gt;UDS Client]
+        STACK[UDS sequence&lt;br/&gt;ISO-TP configuration]
+        APP --&gt; STACK
+    end
+
+    STACK &lt;--&gt; API[Device driver / API]
+    API &lt;--&gt; IFACE[PCAN-USB&lt;br/&gt;CAN Interface]
+    IFACE &lt;--&gt; BUS[(CAN Bus)]
+
+    subgraph TARGET[MCU / ECU]
+        PHY[CAN transceiver]
+        CTRL[CAN controller + driver]
+        TP[ISO-TP]
+        SERVER[UDS Server&lt;br/&gt;Bootloader / Application]
+        PHY &lt;--&gt; CTRL
+        CTRL &lt;--&gt; TP
+        TP &lt;--&gt; SERVER
+    end
+
+    BUS &lt;--&gt; PHY
+</code></pre>
+<p>上圖以 PCAN-USB 為 interface 範例。EcuBus Pro 官方 Bootloader guide 使用的是 Kvaser Leaf V3；換用其他受工具與 driver 支援的 CAN interface 時，Client／Interface／Server 的責任劃分相同，但 device 設定與 API 會不同。</p>
+<h2 id="3-一次-uds-transaction">3. 一次 UDS transaction</h2>
+<p>以下以進入 Programming Session 為例。ISO 14229 定義的標準 sub-function 為 <code>0x02</code>；<code>0x03</code> 代表 Extended Diagnostic Session。</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant T as EcuBus Pro / UDS Client
+    participant I as PCAN-USB / CAN Interface
+    participant E as MCU / UDS Server
+
+    T-&gt;&gt;I: UDS Request 經 ISO-TP 封裝
+    I-&gt;&gt;E: 10 02
+    E-&gt;&gt;E: 檢查 session transition 與條件
+    alt 接受 request
+        E-&gt;&gt;I: 50 02 + timing parameters
+        I-&gt;&gt;T: Positive Response
+    else 不接受 request
+        E-&gt;&gt;I: 7F 10 NRC
+        I-&gt;&gt;T: Negative Response
+    end
+</code></pre>
+<p>Client 發起 service request；Server 決定 request 是否符合目前 session、安全狀態、執行條件與資源限制。兩端各有責任：Client 排定流程，Server 保留驗證、拒絕與安全處理的權限。</p>
+<p>CAN interface 在這個 transaction 中傳送 frame。它不會單憑 <code>10 02</code> 自行決定下一個 request，也不會判斷 firmware image 是否有效；這些行為位於 diagnostic application 或 ECU implementation。</p>
+<h2 id="4-pcan-名稱涵蓋的不同層次">4. PCAN 名稱涵蓋的不同層次</h2>
+<p>「PCAN」可能指硬體、driver、API 或工具，內容需分開判讀：</p>
+<table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>所在位置</th>
+<th>提供的能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PCAN-USB</td>
+<td>Hardware</td>
+<td>USB 與 CAN bus 的實體介面</td>
+</tr>
+<tr>
+<td>PCAN-Basic</td>
+<td>Software API</td>
+<td>Raw CAN／CAN FD frame channel access（依 device 能力）</td>
+</tr>
+<tr>
+<td>PCAN-ISO-TP</td>
+<td>Software API</td>
+<td>ISO 15765-2 segmentation、reassembly 與 addressing</td>
+</tr>
+<tr>
+<td>PCAN-UDS</td>
+<td>Software API</td>
+<td>建立 UDS client application 所需的 UDS service API</td>
+</tr>
+<tr>
+<td>PCAN-View</td>
+<td>PC application</td>
+<td>CAN frame monitor、transmit 與基本 channel 操作</td>
+</tr>
+</tbody></table>
+<p>因此，「PCAN-USB hardware 不負責 UDS sequence」與「PEAK 提供 UDS API」可以同時成立。判斷責任時需確認討論的是哪個產品層次。</p>
+<h2 id="5-firmware-download-的角色分工">5. Firmware Download 的角色分工</h2>
+<p>Firmware download 通常由 Client 依 ECU diagnostic specification 排定 request；Server 對每一步執行條件檢查與資料處理。以下是常見結構，不是所有 ECU 都採用完全相同的 SID、sub-function、RID 或順序。</p>
+<pre><code class="language-mermaid">flowchart TD
+    S10[10 02&lt;br/&gt;Programming Session] --&gt; S27[27 xx&lt;br/&gt;SecurityAccess]
+    S27 --&gt; PRE[28 / 2E / 31&lt;br/&gt;Project-defined preparation]
+    PRE --&gt; S34[34&lt;br/&gt;RequestDownload]
+    S34 --&gt; S36[36&lt;br/&gt;TransferData blocks]
+    S36 --&gt; S37[37&lt;br/&gt;RequestTransferExit]
+    S37 --&gt; VERIFY[31 xx&lt;br/&gt;Verify / dependency check]
+    VERIFY --&gt; RESET[11 xx&lt;br/&gt;ECUReset]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Client（Tester）</th>
+<th>Server（ECU／Bootloader）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>選擇目標與 image</td>
+<td>驗證目標 address、length 與 image policy</td>
+</tr>
+<tr>
+<td>發送 session 與 security request</td>
+<td>管理 session、安全層級與失敗計數</td>
+</tr>
+<tr>
+<td>依 response 決定下一個 request</td>
+<td>回報允許的 block size、timing 與 NRC</td>
+</tr>
+<tr>
+<td>依 block counter 傳送 firmware</td>
+<td>寫入 Flash、維護 transfer state</td>
+</tr>
+<tr>
+<td>發起 verify、reset 或 recovery action</td>
+<td>驗證 image，並依 boot policy 決定是否啟動 application</td>
+</tr>
+</tbody></table>
+<p>EcuBus Pro 官方 S32K144 guide 將流程分為 pre-programming、programming 與 post-programming 三個階段，並透過 sequence 與 script 組合 <code>0x10</code>、<code>0x27</code>、<code>0x31</code>、<code>0x34</code>、<code>0x36</code>、<code>0x37</code>、<code>0x11</code> 等服務。該 guide 的 CAN device、DID、RID、address 與 security algorithm 是範例配置，不是 UDS 對所有 ECU 的固定值。</p>
+<h2 id="6-mcu-主動發送-can-與-uds-response">6. MCU 主動發送 CAN 與 UDS response</h2>
+<p>MCU 可以主動發送 application-defined CAN message，例如 sensor data、heartbeat、motor status 或 battery status。這些 frame 的觸發條件與 payload 由應用通訊規格定義，不會因 MCU 同時提供 UDS Server 就自動成為 UDS message。</p>
+<p>UDS Server 的一般服務交換由 Client request 觸發：</p>
+<pre><code class="language-text">UDS Client  -- Request --&gt;  UDS Server
+UDS Client  &lt;-- Response -- UDS Server
+</code></pre>
+<p>以下機制仍屬於此模型中的特定行為：</p>
+<ul>
+<li><code>0x78 ResponsePending</code> 是 Server 對既有 request 的 negative response，表示處理尚未完成；它不是新的診斷 service request。</li>
+<li>Periodic data 或 ResponseOnEvent 類型的傳送需先由 Client request 建立對應行為，後續傳送條件仍由標準與 ECU specification 約束。</li>
+<li>Gateway 可轉送 request／response，但 gateway 的存在不會把 UDS application role 改寫成 Master／Slave。</li>
+</ul>
+<h2 id="7-角色判讀摘要">7. 角色判讀摘要</h2>
+<table>
+<thead>
+<tr>
+<th>判讀問題</th>
+<th>對應角色</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>誰建立並排定 diagnostic request？</td>
+<td>UDS Client／Diagnostic Tester</td>
+</tr>
+<tr>
+<td>誰承載 PC 與 bus 之間的 CAN frame？</td>
+<td>CAN hardware interface 與 driver</td>
+</tr>
+<tr>
+<td>誰解析 service、執行工作並產生 response？</td>
+<td>UDS Server／ECU</td>
+</tr>
+<tr>
+<td>誰決定 Flash 是否可寫入或 image 是否有效？</td>
+<td>ECU Bootloader policy；Client 也可在傳送前進行工具端檢查</td>
+</tr>
+<tr>
+<td>誰主導 standalone programming sequence？</td>
+<td>實作 UDS Client 的 programmer device</td>
+</tr>
+</tbody></table>
+<h2 id="8-官方資料">8. 官方資料</h2>
+<ul>
+<li><a href="https://app.whyengineer.com/docs/um/uds/example/example.html">EcuBus Pro — UDS Bootloader Implementation Guide</a></li>
+<li><a href="https://app.whyengineer.com/examples/nxp_bootloader/readme.html">EcuBus Pro — NXP Bootloader Example</a></li>
+<li><a href="https://www.peak-system.com/products/hardware/external-pc-interfaces/pcan-usb/">PEAK-System — PCAN-USB</a></li>
+<li><a href="https://www.peak-system.com/produktcd/Pdf/English/PCAN-UDS-API_UserMan_eng.pdf">PEAK-System — PCAN-UDS API User Manual</a></li>
+</ul>
+<p><a href="../layers/">協定分層</a> · <a href="../bootloader/">UDS Bootloader</a> · <a href="../">回到 UDS 首頁</a> · <a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
+  </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟本頁目錄" aria-expanded="false">目錄</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="../assets/app.js"></script>
-<noscript><p>JavaScript 未啟用，原稿：<a href="index.md">index.md</a></p></noscript></body>
+  <script src="../assets/app.js" defer></script>
+<noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript></body>
 </html>

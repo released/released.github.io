@@ -11,7 +11,7 @@
   <style>:root { --accent: #176b87; --accent-dark: #0d4f69; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-markdown="README.md" data-guide-runtime="2.0" data-site-home="true">
+<body data-static-reader="true" for="html-export" data-markdown="README.md" data-guide-runtime="2.0" data-site-home="true">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -21,19 +21,282 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
-    <p><a href="README.html">靜態知識庫索引</a></p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 5066fdfe3c6b5b8a588a39216ef77a9f0c9763ebe59185b0f146c52f41dda890 222868fa8a284d28f1f1161283eab0ff466f853ae010db1a4a87ae94ac286cbd d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+
+<h1 id="article_top">嵌入式系統知識庫</h1><form class="site-search" role="search" data-static-search="true"><label for="site-search-query">全站主題與章節查找</label><input id="site-search-query" type="search" maxlength="120" placeholder="例如：RL78 UART、SMBus、PWM" disabled=""><p class="site-search-status" role="status"></p><ul class="site-search-results"></ul><button type="button" class="site-search-more" hidden="">顯示更多結果</button></form>
+<blockquote>
+<p>彙整 MCU 開發工具、通訊協定、韌體更新、FAQ、除錯案例與範例程式。</p>
+</blockquote>
+<p>本站包含 Renesas、Nuvoton、Keil、SGPIO、I²C / SMBus / PMBus、CAN / CAN FD、UDS 與 ECU Bootloader 等主題。各項目可獨立查閱，主題之間的技術關聯整理於下方關聯圖。</p>
+<h2 id="如何使用這個知識庫">如何使用這個知識庫</h2>
+<table class="home-topic-table">
+<thead>
+<tr>
+<th>項目</th>
+<th>入口</th>
+<th>內容說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU 平台</td>
+<td><a href="#renesas">Renesas 專題</a>、<a href="#nuvoton">Nuvoton 專題</a></td>
+<td>IDE、compiler、Smart Configurator、燒錄工具、周邊與平台實作</td>
+</tr>
+<tr>
+<td>SGPIO</td>
+<td><a href="https://released.github.io/notices_sgpio/">SGPIO 詳細知識庫</a></td>
+<td>SFF-8485 frame、SFF-8489 / IBPI、slot decode、software capture 與驗證工具</td>
+</tr>
+<tr>
+<td>I²C / SMBus / PMBus</td>
+<td><a href="https://released.github.io/notices_i2c/">I²C / SMBus / PMBus 知識庫</a></td>
+<td>I²C electrical/frame、SMBus transaction/PEC/recovery、PMBus command/profile</td>
+</tr>
+<tr>
+<td>範例程式</td>
+<td><a href="#example-code">範例程式索引</a></td>
+<td>依 MCU、周邊與關鍵字整理的 GitHub repository 查找方式</td>
+</tr>
+<tr>
+<td>FAQ 與除錯</td>
+<td><a href="#faq">FAQ 與除錯筆記</a></td>
+<td>Keil、Nuvoton、Renesas 與跨平台問題紀錄</td>
+</tr>
+<tr>
+<td>CAN / CAN FD</td>
+<td><a href="https://released.github.io/notices_can/" title="CAN / CAN FD Knowledge Base">CAN / CAN FD 知識庫</a></td>
+<td>實體層、frame、arbitration、bit timing、error handling 與 controller</td>
+</tr>
+<tr>
+<td>UDS / ISO-TP / Bootloader</td>
+<td><a href="https://released.github.io/notices_can_uds/" title="UDS Knowledge Base">UDS / ISO-TP / ECU Bootloader 知識庫</a></td>
+<td>Transport、診斷服務、session、security 與 ECU firmware update</td>
+</tr>
+<tr>
+<td>Secure Boot</td>
+<td><a href="https://released.github.io/slide_secure_boot_fundamentals/">Secure Boot 原理、金鑰與安全更新</a></td>
+<td>信任根、映像驗證、金鑰、更新回復與 Nuvoton／Renesas 案例，附官方來源</td>
+</tr>
+</tbody></table>
+<h2 id="主題關聯圖">主題關聯圖</h2>
+<p>圖中呈現各知識庫主題之間的技術層次、平台關係與對應資源，不代表固定閱讀順序。</p>
+<pre><code class="language-mermaid">flowchart LR
+    START["知識庫主題"] --&gt; MCU["MCU 平台"]
+    MCU --&gt; RENESAS["Renesas"]
+    MCU --&gt; NUVOTON["Nuvoton"]
+    MCU --&gt; KEIL["Keil IDE"]
+    MCU --&gt; IFACE["通訊介面"]
+    IFACE --&gt; SGPIO["SGPIO"]
+    IFACE --&gt; I2C["I²C"]
+    I2C --&gt; SMBUS["SMBus"]
+    SMBUS --&gt; PMBUS["PMBus"]
+    RENESAS --&gt; EXAMPLE
+    NUVOTON --&gt; EXAMPLE
+    SGPIO --&gt; EXAMPLE
+    PMBUS --&gt; EXAMPLE
+    EXAMPLE["範例程式"] --&gt; FAQ["FAQ / 除錯筆記"]
+    KEIL --&gt; FAQ
+    START --&gt; COMM["車載通訊"]
+    COMM --&gt; CAN["CAN / CAN FD"]
+    CAN --&gt; UDS["ISO-TP / UDS"]
+    UDS --&gt; BOOT["ECU Bootloader"]
+</code></pre>
+<hr>
+
+<h2 id="renesas">Renesas 平台專題</h2>
+<p>Renesas 內容涵蓋 CS+、e² studio／FSP、Smart Configurator 與 Renesas Flash Programmer。</p>
+<p>Bootloader 主題包含 RL78、RH850 與 RA6 的啟動、記憶體與周邊資料流。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>內容說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://released.github.io/slide_RL78/" title="slide_RL78">CS+ / Smart Configurator / RFP（RL78）</a></td>
+<td>RL78 專案建立、程式碼產生與燒錄工具操作</td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/slide_RH850/" title="slide_RH850">CS+ / Smart Configurator / RFP（RH850）</a></td>
+<td>RH850 開發流程與工具鏈整合</td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/option_byte_calculator/rl78/" title="RL78 Option Byte Calculator">RL78 Option Byte Calculator</a></td>
+<td>依型號雙向轉換 C0～C4 HEX、bit、欄位行為與合法性警告</td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/option_byte_calculator/rh850/" title="RH850 Option Byte Calculator">RH850 Option Byte Calculator</a></td>
+<td>依型號雙向轉換 OPBT0／OPBT1、bit、欄位行為與保留位警告</td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/" title="RL78 Bootloader">RL78 Bootloader</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html">架構與流程</a> · <a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#app-enter-boot">App 返回 Boot</a><br><a href="https://released.github.io/slide_boot_loader_for_RL78/app-development.html">Metadata／IRQ</a> · <a href="https://released.github.io/slide_boot_loader_for_RL78/protocols.html">封包格式</a><br><a href="https://released.github.io/slide_boot_loader_for_RL78/examples.html">MCU／EVM 與範例</a> · <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html#project-integration-walkthrough">逐步移植</a> · <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html#boot-partition-resize">Flash 分區範例</a><br><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html">耗時與來源報告</a></td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/" title="RH850 Bootloader">RH850 Bootloader</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/architecture.html">架構與流程</a> · <a href="https://released.github.io/slide_boot_loader_for_RH850/architecture.html#app-enter-boot">App 返回 Boot</a><br><a href="https://released.github.io/slide_boot_loader_for_RH850/app-development.html">Metadata／IRQ</a> · <a href="https://released.github.io/slide_boot_loader_for_RH850/protocols.html">封包格式</a><br><a href="https://released.github.io/slide_boot_loader_for_RH850/examples.html">MCU／EVM 與範例</a> · <a href="https://released.github.io/slide_boot_loader_for_RH850/porting.html#project-integration-walkthrough">逐步移植</a> · <a href="https://released.github.io/slide_boot_loader_for_RH850/porting.html#boot-partition-resize">Flash 分區範例</a><br><a href="https://released.github.io/slide_boot_loader_for_RH850/experiments.html">耗時與來源報告</a></td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/slide_boot_loader_for_RA6/" title="RA6 Bootloader">RA6 Bootloader</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RA6/architecture.html">架構與流程</a> · <a href="https://released.github.io/slide_boot_loader_for_RA6/app-development.html#app-enter-boot">App 返回 Boot</a><br><a href="https://released.github.io/slide_boot_loader_for_RA6/app-development.html">Metadata／IRQ</a> · <a href="https://released.github.io/slide_boot_loader_for_RA6/protocols.html">封包格式</a><br><a href="https://released.github.io/slide_boot_loader_for_RA6/examples.html">MCU／EVM 與範例</a> · <a href="https://released.github.io/slide_boot_loader_for_RA6/porting.html#project-integration-walkthrough">逐步移植</a> · <a href="https://released.github.io/slide_boot_loader_for_RA6/porting.html#boot-partition-resize">Flash 分區範例</a><br><a href="https://released.github.io/slide_boot_loader_for_RA6/experiments.html">耗時與來源報告</a></td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/" title="Simple Renesas ISP Tool 操作指南">Simple Renesas ISP Tool</a></td>
+<td>操作主題索引：<a href="https://released.github.io/slide_simple_renesas_isp_tool/downloads.html">Tool 與韌體下載</a>、<a href="https://released.github.io/slide_simple_renesas_isp_tool/operation.html">連線與操作</a>、<a href="https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html">欄位與更新報告</a>；另含 CAN／串列 ISP、Custom Transfer 與 Host App 更新</td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/slide_RH850_UART_DMA/" title="RH850 UART DMA flow">RH850 UART DMA 流程</a></td>
+<td>UART、DMA 與中斷之間的資料搬移關係</td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/slide_RH850_F1KM_Memory_map/" title="RH850 F1KM Memory map">RH850 F1KM Memory Map</a></td>
+<td>記憶體區域、位址配置與 linker 設定</td>
+</tr>
+</tbody></table>
+<!-- RL78_CAN_ENTRY_BEGIN -->
+
+<h3 id="rl78-can-examples">ISP 與 Bootloader 指南</h3>
+<p>各系列指南使用相同的閱讀主題。MCU、EVM、交接方式與介面支援範圍見各系列的配置說明。</p>
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>指南入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>連線、各介面更新、通訊測試及結果判讀</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/">ISP Tool 操作</a></td>
+</tr>
+<tr>
+<td>Boot／App 架構、流程、Metadata／IRQ 與封包<br>MCU／EVM 配置、接線與範例<br>Flash 移植、更新耗時與來源報告</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/">RL78 Bootloader</a><br><a href="https://released.github.io/slide_boot_loader_for_RH850/">RH850 Bootloader</a><br><a href="https://released.github.io/slide_boot_loader_for_RA6/">RA6 Bootloader</a></td>
+</tr>
+</tbody></table>
+<!-- RL78_CAN_ENTRY_END -->
+
+<blockquote>
+<p>本區同時包含工具鏈內容，以及 Bootloader、UART DMA、Memory Map 等獨立專題。</p>
+</blockquote>
+<hr>
+
+<h2 id="nuvoton">Nuvoton 平台專題</h2>
+<p>Nuvoton 內容涵蓋 NUC980 Chili 的 Linux 環境建置、ISP 程式放置策略、Secure Boot 更新、周邊 register 觀察與音訊處理操作，包括 LDROM、APROM、啟動來源、更新復原、PWM debug、AEC / NR 與 DSpotter 雙語語音控制。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>內容說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://released.github.io/slide_Nuvoton-ISP-code_in_LDROM_APROM/" title="Nuvoton ISP code place in LDROM and APROM">ISP 程式分別放置於 LDROM 與 APROM</a></td>
+<td>比較兩個記憶體區域的職責、切換與更新流程</td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/slide_Nuvoton-ISP-code_in_APROM/" title="Nuvoton ISP code place in APROM">ISP 程式放置於 APROM</a></td>
+<td>單一 APROM 配置下的 ISP 設計與限制</td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/slide_Nuvoton_secure_boot_operation_M480/" title="M480 Secure Boot ISP 操作指南">M480 Secure Boot ISP 更新流程</a></td>
+<td>專用 LDROM／APROM-SRAM 範例、ICP 與金鑰、HSUSB 更新及 SW2／KEY1 入口</td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/slide_Nuvoton_peripheral_view_under_debug_mode/" title="Nuvoton M031 peripheral view under debug mode">M031 PWM Register 與 Peripheral View</a></td>
+<td>PWM clock path、driver calculation、Keil／NuEclipse Peripheral View 與 register 反推</td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/slide_Nuvoton_AEC_NR_operation/" title="Nuvoton AEC NR operation">AEC / NR 操作</a></td>
+<td>Acoustic Echo Cancellation 與 Noise Reduction 的操作流程</td>
+</tr>
+<tr>
+<td><a href="slide_Nuvoton_DSpotter_operation/" title="I94124 DSpotter 語音操作指南">I94124 DSpotter 國語／台語語音操作</a></td>
+<td>INI 詞條、DSMT 分組與發音、Audio Tool 回覆編碼、一鍵合併、燒錄與語音／LED／UART 測試，附介面截圖</td>
+</tr>
+<tr>
+<td><a href="slide_NUC980_Chili_Linux_6_6/" title="NUC980 Chili Linux 6.6 安裝教學">NUC980 安裝過程紀錄（Chili board）</a></td>
+<td>Ubuntu VM、Buildroot／Linux 6.6、NuWriter 映像安裝、UART4 應用程式更新，以及 libusb 控制 M032 的自製／官方命令、log 與逐 byte 格式</td>
+</tr>
+</tbody></table>
+<hr>
+
+<h2 id="interfaces">通訊介面知識庫</h2>
+<table>
+<thead>
+<tr>
+<th>主題</th>
+<th>內容</th>
+<th>對應範例與工具</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://released.github.io/notices_sgpio/">SGPIO 詳細知識庫</a></td>
+<td>SFF-8485 frame、SFF-8489 / IBPI、slot decode、software capture 與除錯</td>
+<td>M031／MS51 SGPIO、SGPIO HID Tool、SMBus/SGPIO Tool</td>
+</tr>
+<tr>
+<td><a href="https://released.github.io/notices_i2c/">I²C → SMBus → PMBus</a></td>
+<td>I²C electrical/frame、SMBus transaction/PEC/recovery、PMBus command/profile</td>
+<td>M031 SMBus／PMBus slave、PMBus/SMBus GUI tools</td>
+</tr>
+</tbody></table>
+<p>I²C 定義 address、ACK、repeated START 與 open-drain bus；SMBus 增加 transaction、PEC、timeout 與 system-management services；PMBus 在 SMBus transport 上定義 power command language。SGPIO 是獨立的 synchronous slot stream，也可與 SMBus register／override policy 結合驗證。</p>
+<hr>
+
+<h2 id="example-code">範例程式</h2>
+<ul>
+<li><a href="https://released.github.io/example_code/" title="Embedded example code index">開啟範例程式索引</a>：依 MCU 與周邊功能尋找可參考的 GitHub 範例程式。</li>
+</ul>
+<p>每個範例包含特定 MCU、開發板、toolchain、系統時脈與 pin assignment 條件。正式專案的整合範圍通常還包含錯誤處理、timeout、資源競爭與安全機制。</p>
+<hr>
+
+<h2 id="faq">FAQ 與除錯筆記</h2>
+<p>FAQ 收錄開發板／MCU 型號、工具版本、時脈與 pin 設定、錯誤訊息、暫存器狀態及可重現案例等資訊。</p>
+<ul>
+<li><a href="https://released.github.io/faq_keil/" title="FAQ for Keil IDE">Keil IDE FAQ</a>：IDE、編譯器、debugger 與專案設定常見問題。</li>
+<li><a href="https://released.github.io/faq_nuvoton/" title="FAQ for Nuvoton platform">Nuvoton FAQ</a>：Nuvoton 平台開發與周邊設定筆記。</li>
+<li><a href="https://released.github.io/faq_renesas/" title="FAQ for Renesas platform">Renesas FAQ</a>：Renesas MCU、IDE 與工具鏈常見問題。</li>
+<li><a href="https://released.github.io/notices_misc/" title="Miscellaneous development notes">其他開發筆記</a>：跨平台觀念、工具與零散問題紀錄。</li>
+</ul>
+<h3 id="除錯檢查項目">除錯檢查項目</h3>
+<ul>
+<li>供電、接線、時脈、pin mux 與外部元件。</li>
+<li>IDE、編譯選項、linker 設定與燒錄內容。</li>
+<li>狀態暫存器、中斷旗標、buffer / FIFO 與實際波形。</li>
+<li>最小重現案例與應用層功能差異。</li>
+</ul>
+<hr>
+
+<h2 id="automotive">車載通訊：CAN、UDS 與 Bootloader</h2>
+<p>本區包含 CAN / CAN FD 資料鏈路層、ISO-TP 分段傳輸、UDS 診斷服務與 ECU 韌體更新等相互關聯的主題。</p>
+<h3 id="can-can-fd">CAN / CAN FD</h3>
+<ul>
+<li><a href="https://released.github.io/notices_can/" title="CAN / CAN FD Knowledge Base">CAN / CAN FD 知識庫</a>：涵蓋實體層、frame、仲裁、bit timing、錯誤處理、控制器設定與實務除錯。</li>
+</ul>
+<h3 id="iso-tp-uds-ecu-bootloader">ISO-TP / UDS / ECU Bootloader</h3>
+<ul>
+<li><a href="https://released.github.io/notices_can_uds/" title="UDS Knowledge Base">UDS 與診斷服務總覽</a>：協定分層、request / response、SID、NRC 與 session。</li>
+<li><a href="https://released.github.io/notices_can_uds/iso/" title="UDS ISO Guide">ISO 14229 / ISO 15765-2 指南</a>：理解 UDS 服務語意、DoCAN 與 ISO-TP 分段傳輸。</li>
+<li><a href="https://released.github.io/notices_can_uds/bootloader/" title="UDS Bootloader Guide">ECU Bootloader 韌體更新指南</a>：串接 programming session、security、erase、download、verify 與 reset 流程。</li>
+</ul>
+<blockquote>
+<p>主題關聯：CAN / CAN FD 提供 frame 傳輸；ISO-TP 處理分段與重組；UDS 定義診斷服務；Bootloader 將相關服務連接至 Flash programming 流程。</p>
+</blockquote>
+<hr>
+<h2 id="english-summary">English Summary</h2>
+<p>This site is an embedded-development reference hub covering Renesas and Nuvoton platforms, SGPIO and I²C/SMBus/PMBus protocols, example code, FAQs, CAN / CAN FD, ISO-TP, UDS, and ECU bootloader programming.</p>
+<p><a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">靜態知識庫索引：<a href="README.html">HTML</a> · <a href="README.md">Markdown 原稿</a></p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="README.md">Markdown 原稿</a></p></noscript>
 
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="assets/app.js"></script>
+  <script src="assets/app.js?v=a58abe5a14cdc44f" defer></script>
 </body>
 </html>

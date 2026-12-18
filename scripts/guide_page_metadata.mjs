@@ -78,6 +78,12 @@ export async function prepareGuideShell(html,sourcePath,webRoot,assetInputs) {
   }
   html=html.replace(/^[\t ]*<script\b[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/mermaid@[^>]+><\/script>\r?\n/gm,'');
   html=html.replace(/<script\b[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/mermaid@[^>]+><\/script>/g,'');
+  // The static home has an authored search form that must use a compatible
+  // runtime even if a visitor still has the pre-projection script cached.
+  if(/<body\b[^>]*\bdata-site-home=/.test(html)&&/<body\b[^>]*\bdata-static-reader="true"/.test(html)){
+    const version=createHash('sha256').update((await readFile(resolve(webRoot,'assets/app.js'),'utf8')).replace(/\r\n/g,'\n')).digest('hex').slice(0,16);
+    html=html.replace(/(<script\b[^>]*src="assets\/app\.js)(?:\?v=[a-f0-9]{16})?("[^>]*>)/,(_m,start,end)=>start+'?v='+version+end);
+  }
   html=html.replace(/  <script id="guide-image-(?:sizes|previews)" type="application\/json">[^]*?<\/script>\r?\n/g,'');
   if (!html.includes('class="skip-link"')) html=html.replace(/(<body\b[^>]*>)/,'$1\n  <a class="skip-link" href="#content">跳至正文</a>');
   html=html.replace(/<main\b[^>]*id="content"[^>]*>/,tag=>tag.includes('tabindex=')?tag:tag.replace('<main','<main tabindex="-1"'));

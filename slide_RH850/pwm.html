@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="pwm.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="pwm.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,62 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 194d4c004659144d042deec033211feef0cddc928d80c5f828f960292224b167 720083d76d7beb57c89d320a551531584ca0cd57d8853b799247d23150c1217d 7e2e971ca5247d922c5785280b5b553ba1f0ccc918fd49b21cb9fe80de7590ba -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="pwm">PWM</h1>
+<!-- CHAPTER_SCOPE -->
+<p>PWM 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="article_pwm">Smart Configurator：PWM</h2>
+<p><a href="img/slide_extend_RH850128.png"><img src="img/slide_extend_RH850128.png" alt="Smart Config. – PWM — slide extend RH850128" width="601" height="774" loading="eager" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850129.png"><img src="img/slide_extend_RH850129.png" alt="Smart Config. – PWM — slide extend RH850129" width="599" height="770" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RH850131.png"><img src="img/slide_extend_RH850131.png" alt="Smart Config. – PWM — slide extend RH850131" width="1345" height="603" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850130.png"><img src="img/slide_extend_RH850130.png" alt="Smart Config. – PWM — slide extend RH850130" width="479" height="143" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RH850132.png"><img src="img/slide_extend_RH850132.png" alt="Smart Config. – PWM — slide extend RH850132" width="1411" height="771" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850134.png"><img src="img/slide_extend_RH850134.png" alt="Smart Config. – PWM — slide extend RH850134" width="1073" height="628" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850133.png"><img src="img/slide_extend_RH850133.png" alt="Smart Config. – PWM — slide extend RH850133" width="1087" height="851" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_PWM_MultiCh">Sample_Project_RH850_S1_PWM_MultiCh</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_Input_Capture">Sample_Project_RH850_S1_Input_Capture</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_PWM_Input_Capture">Sample_Project_RH850_S1_PWM_Input_Capture</a></p>
+<p><a href="img/slide_extend_RH850135.png"><img src="img/slide_extend_RH850135.png" alt="Smart Config. – PWM — slide extend RH850135" width="283" height="108" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850137.png"><img src="img/slide_extend_RH850137.png" alt="Smart Config. – PWM — slide extend RH850137" width="608" height="347" loading="lazy" decoding="async"></a></p>
+<p>PWM duty adjust example</p>
+<p><a href="img/slide_extend_RH850136.png"><img src="img/slide_extend_RH850136.png" alt="Smart Config. – PWM — slide extend RH850136" width="714" height="885" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Need to manual add driver start API , ex : <br><br>
+</span>
+
+<pre><code>R_Config_TAUB0_Start();
+</code></pre>
+<p><a href="img/slide_extend_RH850138.png"><img src="img/slide_extend_RH850138.png" alt="Smart Config. – PWM — slide extend RH850138" width="356" height="323" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<p><a href="index.html">主題索引</a> · <a href="uart.html">上一主題</a> · <a href="adc.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="pwm.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RH850128.png":[601,774],"img/slide_extend_RH850129.png":[599,770],"img/slide_extend_RH850131.png":[1345,603],"img/slide_extend_RH850130.png":[479,143],"img/slide_extend_RH850132.png":[1411,771],"img/slide_extend_RH850134.png":[1073,628],"img/slide_extend_RH850133.png":[1087,851],"img/slide_extend_RH850135.png":[283,108],"img/slide_extend_RH850137.png":[608,347],"img/slide_extend_RH850136.png":[714,885],"img/slide_extend_RH850138.png":[356,323]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

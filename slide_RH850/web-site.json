@@ -10,62 +10,75 @@
     },
     {
       "html": "build.html",
-      "source": "build.md"
+      "source": "build.md",
+      "staticReader": true
     },
     {
       "html": "clock.html",
-      "source": "clock.md"
+      "source": "clock.md",
+      "staticReader": true
     },
     {
       "html": "debug.html",
-      "source": "debug.md"
+      "source": "debug.md",
+      "staticReader": true
     },
     {
       "html": "flash-can.html",
-      "source": "flash-can.md"
+      "source": "flash-can.md",
+      "staticReader": true
     },
     {
       "html": "gpio.html",
-      "source": "gpio.md"
+      "source": "gpio.md",
+      "staticReader": true
     },
     {
       "html": "i2c.html",
-      "source": "i2c.md"
+      "source": "i2c.md",
+      "staticReader": true
     },
     {
       "html": "index.html",
-      "source": "index.md"
+      "source": "index.md",
+      "staticReader": true
     },
     {
       "html": "interrupt.html",
-      "source": "interrupt.md"
+      "source": "interrupt.md",
+      "staticReader": true
     },
     {
       "html": "pwm.html",
-      "source": "pwm.md"
+      "source": "pwm.md",
+      "staticReader": true
     },
     {
       "html": "spi.html",
-      "source": "spi.md"
+      "source": "spi.md",
+      "staticReader": true
     },
     {
       "html": "timer.html",
-      "source": "timer.md"
+      "source": "timer.md",
+      "staticReader": true
     },
     {
       "html": "tools.html",
-      "source": "tools.md"
+      "source": "tools.md",
+      "staticReader": true
     },
     {
       "html": "uart.html",
-      "source": "uart.md"
+      "source": "uart.md",
+      "staticReader": true
     }
   ],
   "runtimeFiles": {},
   "dependencies": [
     {
       "path": "notices_can/assets/app.js",
-      "sha256": "563fb4def4c6cfc742a5947fbe4cfc0485cedbd50899045f7cbe1a26ec49c69a"
+      "sha256": "a58abe5a14cdc44f9d44585b83f22d6140aa91fdf56ab7854d6a783bb978aaea"
     },
     {
       "path": "notices_can/assets/style.css",

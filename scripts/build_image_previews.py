@@ -30,10 +30,26 @@ SOURCES = (
     'slide_RH850/img/slide_extend_RH850142_1.png',
     'slide_RH850/img/slide_extend_RH850142_2.png',
     'slide_RH850/img/slide_extend_RH850143.png',
+    'slide_Nuvoton_secure_boot_operation_M480/assets/screenshots/icp-main-redacted.png',
+    'slide_Nuvoton_DSpotter_operation/img/dsmt-open-project.png',
+    'slide_Nuvoton_peripheral_view_under_debug_mode/img/nueclipse_open_peripheral_view_1.jpg',
+    'slide_Nuvoton_peripheral_view_under_debug_mode/img/nueclipse_open_peripheral_view_6_pwm0.jpg',
+    'slide_RH850_F1KM_Memory_map/img/Memory_Map_F1KM_S4.jpg',
+    'slide_RH850_UART_DMA/img/Memory_Map_F1KM_S4.jpg',
+    'slide_Nuvoton_peripheral_view_under_debug_mode/img/nueclipse_open_peripheral_view_7_pwm0.jpg',
+    'slide_Nuvoton_peripheral_view_under_debug_mode/img/nueclipse_open_peripheral_view_5_sys.jpg',
+    'faq_renesas/img/RH850_CAN_TDC_2.jpg',
+    'slide_Nuvoton_peripheral_view_under_debug_mode/img/nueclipse_open_peripheral_view_8_pwm0.jpg',
+    'faq_renesas/img/RH850_CAN_DATA_BIT_1.jpg',
+    'slide_Nuvoton_peripheral_view_under_debug_mode/img/nueclipse_open_peripheral_view_2_clk.jpg',
 )
 
 # ADC screenshots fit the reader's content width; retain the original in the viewer.
 WIDTH_OVERRIDES = {name: 960 for name in SOURCES if name.startswith('slide_RH850/')}
+WIDTH_OVERRIDES.update({
+    'slide_Nuvoton_secure_boot_operation_M480/assets/screenshots/icp-main-redacted.png': 960,
+    'slide_Nuvoton_DSpotter_operation/img/dsmt-open-project.png': 960,
+})
 
 
 def digest(data):

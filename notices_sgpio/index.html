@@ -11,7 +11,7 @@
   <style>:root { --accent: #6b4ca5; --accent-dark: #493178; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -21,18 +21,238 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 41a911f23906f422d8b2592880886e1fc53b7d7501869e7fbaec3a0e05933313 d62f6c172b60c6a4b405659db90dc4fc426df93e7d605b340e9fa64aabdb7aea d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="../">回到知識庫總索引</a> · <a href="../notices_i2c/">I²C / SMBus / PMBus</a></p>
+
+<h1 id="article_top">SGPIO 詳細知識庫</h1>
+<blockquote>
+<p>從 SFF-8485 wire/frame、SFF-8489／IBPI slot indicators，到 M031／MS51 software receiver 與 PC HID 測試工具。最後更新：2026-07-12。</p>
+</blockquote>
+<h2 id="內容範圍">內容範圍</h2>
+<ul>
+<li>分清楚 <code>SCLK</code>、<code>SLOAD</code>、<code>SDATA OUT</code>、<code>SDATA IN</code> 的方向與取樣時機。</li>
+<li>看懂 frame marker、<code>SLOAD L0..L3</code>、slot triplet 與 LSB-first raw decode。</li>
+<li>了解 software SGPIO 為何必須把 edge capture、frame finalize、decode 與 log 分層。</li>
+<li>能用 UART、logic analyzer 與 HID tool 建立可重複驗證流程。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    SPEC["SFF-8485 Wire / Frame"] --&gt; SLOT["Slot Bit Stream"]
+    SLOT --&gt; IBPI["SFF-8489 / IBPI"]
+    IBPI --&gt; FW["MCU Capture + Decode"]
+    FW --&gt; APP["ACT / LOCATE / FAIL Application"]
+    APP --&gt; TEST["HID Tool + UART + Logic Analyzer"]
+</code></pre>
+<h2 id="1-sgpio-解決什麼問題">1. SGPIO 解決什麼問題</h2>
+<p>SGPIO（Serial GPIO）用少量訊號週期性傳送多個 drive／slot 的狀態，常見於 storage backplane 與 enclosure indicator。它不是 I²C：沒有 address + ACK 的 transaction 模型，而是由 initiator 持續產生同步 clock 與 slot stream。</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>典型方向（以 initiator 為基準）</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SCLK</code></td>
+<td>Initiator → Target</td>
+<td>所有 SGPIO bit 的同步時脈</td>
+</tr>
+<tr>
+<td><code>SLOAD</code></td>
+<td>Initiator → Target</td>
+<td>low-sync、restart marker 與 frame-level <code>L0..L3</code></td>
+</tr>
+<tr>
+<td><code>SDATA OUT</code></td>
+<td>Initiator → Target</td>
+<td>送往 backplane／target 的 per-slot indicator bits</td>
+</tr>
+<tr>
+<td><code>SDATA IN</code></td>
+<td>Target → Initiator</td>
+<td>回傳 presence／state；是否使用由產品實作決定</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>本知識庫引用的 M031／MS51 software SGPIO sample 目前聚焦 <code>SCLK + SLOAD + SDATA OUT</code> 接收；<code>SDATA IN</code> transmit 尚未實作。這是 sample scope，不是 SGPIO 規範本身的限制。</p>
+</blockquote>
+<h2 id="2-frame-與-slot-資料">2. Frame 與 slot 資料</h2>
+<h3 id="21-接收流程">2.1 接收流程</h3>
+<p>目前 M031 sample 使用 <code>SCLK</code> rising edge 作為唯一 capture interrupt；ISR 一進入就取樣 <code>SLOAD</code> 與 <code>SDATA OUT</code>。<code>SLOAD</code> 的變化本身不觸發 frame event，避免把 <code>L0..L3</code> 變化誤判成新 frame。</p>
+<pre><code class="language-mermaid">flowchart TD
+    IDLE["Idle: SLOAD high"] --&gt; LOW["SLOAD low-sync run"]
+    LOW --&gt; EDGE["SCLK rising edge ISR"]
+    EDGE --&gt; SAMPLE["Sample SLOAD + SDATA OUT"]
+    SAMPLE --&gt; MARK{"SLOAD=1 且 low-sync 足夠？"}
+    MARK --&gt;|No| EDGE
+    MARK --&gt;|Yes| ARM["Restart marker；不列入 slot data"]
+    ARM --&gt; LBIT["接收 SLOAD L0..L3"]
+    LBIT --&gt; SLOT["每 slot 接收 ACT / LOCATE / FAIL"]
+    SLOT --&gt; GAP["Frame gap timeout"]
+    GAP --&gt; DECODE["Finalize → stable filter → decode"]
+</code></pre>
+<p>M031 sample 使用至少 5 個 low-sync clocks、4 個 <code>L0..L3</code> bits、每 slot 3 bits，並以 frame-gap timeout 結束 capture。這些常數應視為該 sample 的 contract；移植時仍須核對 initiator 與 SFF-8485 timing。</p>
+<h3 id="22-l0l3-與-slot-bits-不同">2.2 <code>L0..L3</code> 與 slot bits 不同</h3>
+<ul>
+<li><code>SLOAD L0..L3</code>：frame-level vendor-specific field；sample 只保留 raw value，不擅自賦予產品語意。</li>
+<li><code>SDATA OUT</code> slot bits：依序解碼為 <code>ACT</code>、<code>LOCATE</code>、<code>FAIL</code>。</li>
+<li>產品層 LED／rebuild 行為通常依 SFF-8489／IBPI 與產品需求解讀。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="right">Slot bit</th>
+<th>Sample semantic</th>
+<th>常見用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td><code>ACT</code></td>
+<td>Activity indicator</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td><code>LOCATE</code></td>
+<td>Identify / locate indicator</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td><code>FAIL</code></td>
+<td>Fault indicator；與其他 bit 的組合語意由產品定義</td>
+</tr>
+</tbody></table>
+<h3 id="23-lsb-first-raw-decode">2.3 LSB-first raw decode</h3>
+<p>Sample 將 capture byte 依 LSB-first 消耗：</p>
+<pre><code class="language-text">bit_index = byte_index * 8 + bit_in_byte
+bit_value = (raw[byte_index] &gt;&gt; bit_in_byte) &amp; 0x01
+
+Slot N ACT    = bit (N * 3 + 0)
+Slot N LOCATE = bit (N * 3 + 1)
+Slot N FAIL   = bit (N * 3 + 2)
+</code></pre>
+<p>例如 raw byte <code>0x38</code> 的一般顯示是 <code>0011 1000</code>，但解碼順序為 bit0→bit7：<code>0,0,0,1,1,1,0,0</code>。若 analyzer 顯示正確但 slot 全部位移，優先檢查 bit order、restart marker 是否被誤收，以及 slot count。</p>
+<h2 id="3-software-sgpio-實作分層">3. Software SGPIO 實作分層</h2>
+<pre><code class="language-mermaid">flowchart LR
+    GPIO["GPIO Edge ISR"] --&gt; CAPTURE["只做 sample / shift / counter"]
+    CAPTURE --&gt; FRAME["Completed Frame Snapshot"]
+    FRAME --&gt; FILTER["Length + Stable Frame Filter"]
+    FILTER --&gt; MASK["ACT / LOCATE / FAIL Masks"]
+    MASK --&gt; HOOK["Non-blocking Application Hook"]
+    MASK --&gt; LOG["Rate-limited Debug Log"]
+</code></pre>
+<p>實作原則：</p>
+<ul>
+<li>ISR 內不可 <code>printf()</code>，也不要 busy-wait。</li>
+<li>edge path 只維護必要的 capture state；decode 與 log 放到 background。</li>
+<li>application hook 應設定輸出狀態，不要因週期性重複 frame 而不斷 toggle。</li>
+<li>使用 heartbeat 確認 main loop 沒被 SGPIO 處理阻塞。</li>
+<li>若使用 shared GPIO IRQ，<code>SCLK</code> flag 必須優先處理。</li>
+</ul>
+<h2 id="4-參考-firmware">4. 參考 firmware</h2>
+<table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>MCU／用途</th>
+<th>重點</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/released/M031BSP_Software_SGPIO">M031BSP_Software_SGPIO</a></td>
+<td>M031/M032 target receiver</td>
+<td>Shared GPIO ISR、stable filter、ACT/LOCATE/FAIL decode</td>
+</tr>
+<tr>
+<td><a href="https://github.com/released/MS51_Software_SGPIO">MS51_Software_SGPIO</a></td>
+<td>MS51 target receiver</td>
+<td>8051 平台上的 software SGPIO 對照實作</td>
+</tr>
+<tr>
+<td><a href="https://github.com/released/M031BSP_Software_SGPIO_I2C_Slave">M031BSP_Software_SGPIO_I2C_Slave</a></td>
+<td>SGPIO + SMBus/I²C slave</td>
+<td>SGPIO profile 與多個 SMBus slave adapters 的整合案例</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>Sample 中的 pin、timeout、address 與 command map 是驗證配置，不應直接當作所有產品的固定規格。</p>
+</blockquote>
+<h2 id="5-pc-tools-與驗證">5. PC tools 與驗證</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>用途</th>
+<th>使用情境</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/released/simple_sgpio_test_tool">simple_sgpio_test_tool</a></td>
+<td>SGPIO waveform、slot masks、periodic frame、HID bridge</td>
+<td>單獨驗證 SGPIO initiator／target</td>
+</tr>
+<tr>
+<td><a href="https://github.com/released/simple_smbus_sgpio_tool">simple_smbus_sgpio_tool</a></td>
+<td>SMBus register sequence + SGPIO pattern</td>
+<td>驗證 SGPIO 狀態是否正確反映到 target register／LED policy</td>
+</tr>
+</tbody></table>
+<h3 id="驗證流程">驗證流程</h3>
+<ol>
+<li>確認 common GND、signal direction 與 pin map。</li>
+<li>採用慢速 <code>SCLK</code> 和少量 slots 建立 known-good frame。</li>
+<li>Logic analyzer 同時擷取 <code>SCLK</code>、<code>SLOAD</code>、<code>SDATA OUT</code>。</li>
+<li>比對 tool 設定、analyzer raw bits 與 target UART masks。</li>
+<li>測試 <code>ACT</code>、<code>LOCATE</code>、<code>FAIL</code> 單獨與組合 pattern。</li>
+<li>增加 slot count、clock 與 periodic rate，觀察 dropped／unstable frames。</li>
+<li>若與 SMBus 結合，再比對 slot registers 與 manual override policy。</li>
+</ol>
+<h2 id="6-常見問題">6. 常見問題</h2>
+<table>
+<thead>
+<tr>
+<th>現象</th>
+<th>檢查項目</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>完全收不到 frame</td>
+<td>Pin map、GND、SCLK interrupt、signal direction</td>
+</tr>
+<tr>
+<td><code>unstable frame ignored</code></td>
+<td>降低 SCLK、縮短 wiring、確認 setup/hold</td>
+</tr>
+<tr>
+<td>Slot 全部位移</td>
+<td>low-sync、restart marker、LSB-first、slot count</td>
+</tr>
+<tr>
+<td>Heartbeat 停止</td>
+<td>ISR／background 是否有 <code>printf()</code>、busy loop 或過量 log</td>
+</tr>
+<tr>
+<td>Tool 正常但 application LED 不動</td>
+<td>application hook、mask-to-output mapping、override mode</td>
+</tr>
+</tbody></table>
+<h2 id="7-主要規範與來源">7. 主要規範與來源</h2>
+<ul>
+<li><a href="https://www.snia.org/node/15441">SNIA SFF-8485：Serial GPIO Bus</a></li>
+<li><a href="https://www.snia.org/sff/specifications2">SNIA SFF specifications（含 SFF-8485、SFF-8489）</a></li>
+<li><a href="https://github.com/released/M031BSP_Software_SGPIO/blob/main/docs/SGPIO_PROTOCOL_CONTRACT.md">M031 SGPIO protocol contract</a></li>
+</ul>
+<p><a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="../assets/app.js"></script>
+  <script src="../assets/app.js" defer></script>
 </body>
 </html>

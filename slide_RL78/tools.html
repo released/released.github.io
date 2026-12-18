@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="tools.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="tools.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,131 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS d8013ec010ad23be3ef9360e3a69dd2fc02da4b97f2fe852f02be5b1ce9b0984 0de6521ee6ce9fd4058c53be157c771e40ea2cbc1a9e66cd1b8479dacee9ecf1 5a192fc72f4c0ad0765e44ea5470f06649483ee88eb7317554afc818466c4b06 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="開發環境與專案">開發環境與專案</h1>
+<!-- CHAPTER_SCOPE -->
+<p>開發環境與專案 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="ide-debug-tool">IDE &amp; Debug tool</h2>
+<p><a href="https://www.renesas.com/us/en/software-tool/e2-emulator-rte0t00020kce00000r">Debug &amp; programmer - E2 emulator</a></p>
+<p><a href="https://www.renesas.com/us/en/software-tool/e2-emulator-lite-rte0t0002lkce00000r">Debug &amp; programmer - E2 emulator lite for RL78</a></p>
+<p><a href="https://www.renesas.com/en/software-tool/cs">IDE – CS+</a></p>
+<p><a href="https://www.renesas.com/en/software-tool/e-studio">IDE – e² studio</a></p>
+<p><a href="img/slide_extend_RL780.png"><img src="img/slide_extend_RL780.png" alt="IDE &amp; Debug tool — slide extend RL780" width="921" height="414" loading="eager" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL781.png"><img src="img/slide_extend_RL781.png" alt="IDE &amp; Debug tool — slide extend RL781" width="960" height="494" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="user-manual-cs">User manual : CS+</h2>
+<p><a href="https://www.renesas.com/en/software-tool/cs">CS+ User’s Manual</a></p>
+<p><a href="img/slide_extend_RL782.png"><img src="img/slide_extend_RL782.png" alt="User manual : CS+ — slide extend RL782" width="730" height="410" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL783.png"><img src="img/slide_extend_RL783.png" alt="User manual : CS+ — slide extend RL783" width="1009" height="622" loading="lazy" decoding="async"></a></p>
+<p><u>Integrated Development Environment User's Manual: RL78 Debug Tool</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="user-manual-e²-studio">User manual : e² studio</h2>
+<p><a href="https://www.renesas.com/en/software-tool/e-studio">e² studio User’s Manual</a></p>
+<p><a href="img/slide_extend_RL784.png"><img src="img/slide_extend_RL784.png" alt="User manual : e² studio — slide extend RL784" width="699" height="391" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL785.png"><img src="img/slide_extend_RL785.png" alt="User manual : e² studio — slide extend RL785" width="978" height="633" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="compiler-cc-rl-for-rl78">Compiler : CC-RL for RL78</h2>
+<p><a href="https://www.renesas.com/en/software-tool/c-compiler-package-rl78-family">Compiler – C Compiler Package for RL78 Family [CC-RL] </a></p>
+<p>依 IDE 選擇對應 compiler 套件（ RL78 Compiler CC-RL for CS+ or for e² studio）。</p>
+<p><a href="https://www.renesas.com/en/software-tool/compiler-licenses">Compiler Licenses</a></p>
+<p><a href="img/slide_extend_RL787.png"><img src="img/slide_extend_RL787.png" alt="Compiler : CC-RL for RL78 — slide extend RL787" width="1284" height="596" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL786.png"><img src="img/slide_extend_RL786.png" alt="Compiler : CC-RL for RL78 — slide extend RL786" width="1327" height="400" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL788.png"><img src="img/slide_extend_RL788.png" alt="Compiler : CC-RL for RL78 — slide extend RL788" width="1422" height="770" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL789.png"><img src="img/slide_extend_RL789.png" alt="Compiler : CC-RL for RL78 — slide extend RL789" width="1040" height="274" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="user-manual-cc-rl-for-rl78">User manual : CC-RL for RL78</h2>
+<p><a href="https://www.renesas.com/en/software-tool/c-compiler-package-rl78-family">Compiler CC-RL User’s Manual</a></p>
+<p><a href="img/slide_extend_RL7810.png"><img src="img/slide_extend_RL7810.png" alt="User manual : CC-RL for RL78 — slide extend RL7810" width="869" height="312" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7811.png"><img src="img/slide_extend_RL7811.png" alt="User manual : CC-RL for RL78 — slide extend RL7811" width="963" height="725" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="download-driver-cs-for-cc-device-information">Download driver : CS+ for CC Device Information</h2>
+<p><a href="https://www.renesas.com/en/search?keywords=CS%2B+for+CC+Device+Information">Search : CS+ for CC Device Information and download </a></p>
+<p>Device Information 套件提供對應 MCU 的工具支援；套件與 IDE 的相容條件以下載頁說明為準。</p>
+<p><a href="img/slide_extend_RL7812_1.png"><img src="img/slide_extend_RL7812_1.png" alt="Download driver : CS+ for CC Device Information — slide extend RL7812 1" width="1121" height="140" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="smart-configurator-main-window">Smart Configurator main window</h2>
+<p><a href="https://www.renesas.com/en/software-tool/smart-configurator">IDE plug in  – Smart Configurator</a></p>
+<p>Smart Configurator 套件與所選 IDE 對應。</p>
+<p><a href="img/slide_extend_RL7812.png"><img src="img/slide_extend_RL7812.png" alt="Smart Configurator main window — slide extend RL7812" width="1912" height="785" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="renesas-flash-programmer">Renesas Flash Programmer</h2>
+<p><a href="https://www.renesas.com/en/software-tool/renesas-flash-programmer-programming-gui">Renesas Flash Programmer (Programming GUI)</a></p>
+<p><a href="img/slide_extend_RL7813.png"><img src="img/slide_extend_RL7813.png" alt="Renesas Flash Programmer — slide extend RL7813" width="677" height="661" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7814.png"><img src="img/slide_extend_RL7814.png" alt="Renesas Flash Programmer — slide extend RL7814" width="628" height="272" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="create-project-by-cs-rl78">Create project by CS+ (RL78)</h2>
+<p><a href="img/slide_extend_RL7816.png"><img src="img/slide_extend_RL7816.png" alt="Create project by CS+ (RL78) — slide extend RL7816" width="556" height="218" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7815.png"><img src="img/slide_extend_RL7815.png" alt="Create project by CS+ (RL78) — slide extend RL7815" width="681" height="750" loading="lazy" decoding="async"></a></p>
+<p><u>Integrated Development Environment User's Manual: Project Operation</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="cs-rl78-main-window">CS+ (RL78) : main window</h2>
+<p><a href="img/slide_extend_RL7817.png"><img src="img/slide_extend_RL7817.png" alt="CS+ (RL78) : main window — slide extend RL7817" width="1020" height="519" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="cs-rl78-open-smart-configurator">CS+ (RL78) : open smart configurator</h2>
+<p><a href="img/slide_extend_RL7818.png"><img src="img/slide_extend_RL7818.png" alt="CS+ (RL78) : open smart configurator — slide extend RL7818" width="338" height="362" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Open smart configurator from IDE (CS+)<br><br>&#32;
+</span>
+&#32;&#32;&#32;&#32;
+<p><a href="img/slide_extend_RL7819.png"><img src="img/slide_extend_RL7819.png" alt="CS+ (RL78) : open smart configurator — slide extend RL7819" width="1918" height="1027" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<u>Smart Configurator User's Manual: RL78 API Reference</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="cs-rl78-cc-rl-options">CS+ (RL78) : CC-RL options</h2>
+<p><a href="img/slide_extend_RL7820.png"><img src="img/slide_extend_RL7820.png" alt="CS+ (RL78) : CC-RL options — slide extend RL7820" width="340" height="356" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7821.png"><img src="img/slide_extend_RL7821.png" alt="CS+ (RL78) : CC-RL options — slide extend RL7821" width="1552" height="617" loading="lazy" decoding="async"></a></p>
+<p><u>Integrated Development Environment User's Manual: RL78 Debug Tool</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="cs-rl78-debug-tool-options">CS+ (RL78) : Debug Tool options</h2>
+<span style="color:#FF0000">
+Select Debug Tool<br><br>
+</span>
+
+<p><a href="img/slide_extend_RL7822.png"><img src="img/slide_extend_RL7822.png" alt="CS+ (RL78) : Debug Tool options — slide extend RL7822" width="623" height="355" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL7823.png"><img src="img/slide_extend_RL7823.png" alt="CS+ (RL78) : Debug Tool options — slide extend RL7823" width="1553" height="623" loading="lazy" decoding="async"></a></p>
+<p><u>Integrated Development Environment User's Manual: RL78 Debug Tool</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="smart-config-main-window-rl78">Smart Configurator：main window (RL78)</h2>
+<p><a href="img/slide_extend_RL7824.png"><img src="img/slide_extend_RL7824.png" alt="Smart Config. : main window (RL78) — slide extend RL7824" width="1919" height="1024" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a> </p>
+<p><a href="index.html">主題索引</a> · <a href="clock.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="tools.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RL780.png":[921,414],"img/slide_extend_RL781.png":[960,494],"img/slide_extend_RL782.png":[730,410],"img/slide_extend_RL783.png":[1009,622],"img/slide_extend_RL784.png":[699,391],"img/slide_extend_RL785.png":[978,633],"img/slide_extend_RL787.png":[1284,596],"img/slide_extend_RL786.png":[1327,400],"img/slide_extend_RL788.png":[1422,770],"img/slide_extend_RL789.png":[1040,274],"img/slide_extend_RL7810.png":[869,312],"img/slide_extend_RL7811.png":[963,725],"img/slide_extend_RL7812_1.png":[1121,140],"img/slide_extend_RL7812.png":[1912,785],"img/slide_extend_RL7813.png":[677,661],"img/slide_extend_RL7814.png":[628,272],"img/slide_extend_RL7816.png":[556,218],"img/slide_extend_RL7815.png":[681,750],"img/slide_extend_RL7817.png":[1020,519],"img/slide_extend_RL7818.png":[338,362],"img/slide_extend_RL7819.png":[1918,1027],"img/slide_extend_RL7820.png":[340,356],"img/slide_extend_RL7821.png":[1552,617],"img/slide_extend_RL7822.png":[623,355],"img/slide_extend_RL7823.png":[1553,623],"img/slide_extend_RL7824.png":[1919,1024]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

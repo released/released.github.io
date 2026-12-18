@@ -1,3 +1,494 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UDS Services | UDS Knowledge Base</title><link rel="icon" href="../assets/uds.svg"><link rel="stylesheet" href="../assets/style.css"><meta name="description" content="UDS Services | UDS Knowledge Base"><meta name="site-repository" content="released/released.github.io">
-</head><body data-guide-runtime="2.0">
-  <a class="skip-link" href="#content">跳至正文</a><header class="site-header"><a class="brand" href="../"><img src="../assets/uds.svg" alt="U"><strong>UDS Knowledge Base</strong></a><nav id="site-nav"></nav></header><aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄"><nav id="toc" class="md-toc"></nav></aside><main tabindex="-1" id="content" class="markdown-preview"><p class="loading">Loading…</p></main><button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button><a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a><script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script><script src="../assets/app.js"></script><noscript><p>JavaScript 未啟用，原稿：<a href="index.md">index.md</a></p></noscript></body></html>
+</head><body data-markdown="index.md" data-static-reader="true" data-guide-runtime="2.0">
+  <a class="skip-link" href="#content">跳至正文</a><header class="site-header"><a class="brand" href="../"><img src="../assets/uds.svg" alt="U"><strong>UDS Knowledge Base</strong></a><nav id="site-nav"></nav></header><aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄"><nav id="toc" class="md-toc"></nav></aside><main tabindex="-1" id="content" class="markdown-preview">
+<!-- STATIC_READER_PINS 63bf27a5ab5bf90675c625b24682eb84267826815e9cc0fdb11e0c489c68558a baf14bfd9f074fa7425d1d4603984fe4fefc54c61c20427456d46bef9aa4068c d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="../">UDS 首頁</a> · <a href="../iso/">上一頁：ISO 標準</a> · <a href="../bootloader/">下一頁：Bootloader</a></p>
+
+<h1 id="article_top">UDS Services、Command 與 NRC</h1>
+<h2 id="1-request-response-規則">1. Request / Response 規則</h2>
+<pre><code class="language-text">Request:           SID | parameters | data
+Positive response: SID + 0x40 | response parameters | data
+Negative response: 7F | requested SID | NRC
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Positive</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>10 03</code></td>
+<td><code>50 03 ...</code></td>
+<td>進入 Extended Session</td>
+</tr>
+<tr>
+<td><code>22 F1 90</code></td>
+<td><code>62 F1 90 ...</code></td>
+<td>讀 VIN DID</td>
+</tr>
+<tr>
+<td><code>31 01 FF 00 ...</code></td>
+<td><code>71 01 FF 00 ...</code></td>
+<td>啟動 project-defined routine</td>
+</tr>
+<tr>
+<td><code>3E 00</code></td>
+<td><code>7E 00</code></td>
+<td>TesterPresent</td>
+</tr>
+</tbody></table>
+<p>Sub-function byte 的 bit 7 常作為 <code>suppressPosRspMsgIndicationBit</code>。例如 <code>3E 80</code> 成功時通常不回 positive response，但 server 仍可能回 negative response。</p>
+<h2 id="2-session-與-security">2. Session 與 Security</h2>
+<p>常見 session：Default <code>0x01</code>、Programming <code>0x02</code>、Extended <code>0x03</code>。其他值可能由標準或供應商定義。</p>
+<pre><code class="language-mermaid">stateDiagram-v2
+    state "Default Session" as DefaultSession
+    state "Extended Session" as ExtendedSession
+    state "Programming Session" as ProgrammingSession
+    state "Security Unlocked" as SecurityUnlocked
+    [*] --&gt; DefaultSession
+    DefaultSession --&gt; ExtendedSession: 10 03
+    ExtendedSession --&gt; ProgrammingSession: 10 02 / OEM sequence
+    ExtendedSession --&gt; DefaultSession: S3 timeout
+    ProgrammingSession --&gt; DefaultSession: Reset / S3 policy
+    ProgrammingSession --&gt; SecurityUnlocked: 27 seed/key or 29 auth
+</code></pre>
+<h3 id="21-securityaccess-0x27">2.1 SecurityAccess <code>0x27</code></h3>
+<p>奇數 sub-function 通常用來 request seed，下一個偶數 sub-function 用來 send key。</p>
+<pre><code class="language-text">27 01             Request seed for level 1
+67 01 &lt;seed&gt;      Seed response
+27 02 &lt;key&gt;       Send key
+67 02             Level unlocked
+</code></pre>
+<p>可能錯誤：<code>0x24</code> sequence error、<code>0x35</code> invalid key、<code>0x36</code> attempts exceeded、<code>0x37</code> delay not expired。</p>
+<p>Demo XOR/AES 演算法僅用於 interoperability test。量產設計要處理 secret storage、seed freshness、attempt counter、delay timer、key diversification 與 diagnostic role。</p>
+<h3 id="22-authentication-0x29">2.2 Authentication <code>0x29</code></h3>
+<p><code>0x29</code> 可支援更完整的 tester/ECU 身份與角色驗證。封包與流程依 ISO edition/configuration 而異，可能包含 certificate exchange、proof of ownership、challenge 與 session key material。不可把它簡化成固定格式的 <code>0x27</code> 替代品。</p>
+<h2 id="3-service-catalog">3. Service Catalog</h2>
+<table>
+<thead>
+<tr>
+<th align="right">SID</th>
+<th>Service</th>
+<th>分類與用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right"><code>0x10</code></td>
+<td>DiagnosticSessionControl</td>
+<td>切換診斷 session</td>
+</tr>
+<tr>
+<td align="right"><code>0x11</code></td>
+<td>ECUReset</td>
+<td>hard/soft/key-off-on 類 reset</td>
+</tr>
+<tr>
+<td align="right"><code>0x14</code></td>
+<td>ClearDiagnosticInformation</td>
+<td>清除 DTC group 與關聯記錄</td>
+</tr>
+<tr>
+<td align="right"><code>0x19</code></td>
+<td>ReadDTCInformation</td>
+<td>讀 DTC count/list/status/snapshot/extended data</td>
+</tr>
+<tr>
+<td align="right"><code>0x22</code></td>
+<td>ReadDataByIdentifier</td>
+<td>讀 VIN、版本、狀態、量測值</td>
+</tr>
+<tr>
+<td align="right"><code>0x23</code></td>
+<td>ReadMemoryByAddress</td>
+<td>受限的 address/size memory read</td>
+</tr>
+<tr>
+<td align="right"><code>0x24</code></td>
+<td>ReadScalingDataByIdentifier</td>
+<td>讀 DID scaling data</td>
+</tr>
+<tr>
+<td align="right"><code>0x27</code></td>
+<td>SecurityAccess</td>
+<td>Seed/Key 安全層級</td>
+</tr>
+<tr>
+<td align="right"><code>0x28</code></td>
+<td>CommunicationControl</td>
+<td>控制 normal/NM communication</td>
+</tr>
+<tr>
+<td align="right"><code>0x29</code></td>
+<td>Authentication</td>
+<td>身份與角色驗證</td>
+</tr>
+<tr>
+<td align="right"><code>0x2A</code></td>
+<td>ReadDataByPeriodicIdentifier</td>
+<td>ECU 週期回報資料</td>
+</tr>
+<tr>
+<td align="right"><code>0x2C</code></td>
+<td>DynamicallyDefineDataIdentifier</td>
+<td>動態組合 DID</td>
+</tr>
+<tr>
+<td align="right"><code>0x2E</code></td>
+<td>WriteDataByIdentifier</td>
+<td>寫設定、識別或校正值</td>
+</tr>
+<tr>
+<td align="right"><code>0x2F</code></td>
+<td>InputOutputControlByIdentifier</td>
+<td>暫時控制 actuator/input/output</td>
+</tr>
+<tr>
+<td align="right"><code>0x31</code></td>
+<td>RoutineControl</td>
+<td>start/stop/read routine result</td>
+</tr>
+<tr>
+<td align="right"><code>0x34</code></td>
+<td>RequestDownload</td>
+<td>協商 tester → ECU transfer</td>
+</tr>
+<tr>
+<td align="right"><code>0x35</code></td>
+<td>RequestUpload</td>
+<td>協商 ECU → tester transfer</td>
+</tr>
+<tr>
+<td align="right"><code>0x36</code></td>
+<td>TransferData</td>
+<td>傳送有 sequence counter 的 block</td>
+</tr>
+<tr>
+<td align="right"><code>0x37</code></td>
+<td>RequestTransferExit</td>
+<td>結束 transfer</td>
+</tr>
+<tr>
+<td align="right"><code>0x38</code></td>
+<td>RequestFileTransfer</td>
+<td>以 filename/path 操作檔案</td>
+</tr>
+<tr>
+<td align="right"><code>0x3D</code></td>
+<td>WriteMemoryByAddress</td>
+<td>受限的 memory write</td>
+</tr>
+<tr>
+<td align="right"><code>0x3E</code></td>
+<td>TesterPresent</td>
+<td>保持 non-default session</td>
+</tr>
+<tr>
+<td align="right"><code>0x83</code></td>
+<td>AccessTimingParameter</td>
+<td>timing parameter access</td>
+</tr>
+<tr>
+<td align="right"><code>0x84</code></td>
+<td>SecuredDataTransmission</td>
+<td>protected diagnostic data</td>
+</tr>
+<tr>
+<td align="right"><code>0x85</code></td>
+<td>ControlDTCSetting</td>
+<td>暫停／恢復 DTC setting</td>
+</tr>
+<tr>
+<td align="right"><code>0x86</code></td>
+<td>ResponseOnEvent</td>
+<td>event-triggered response</td>
+</tr>
+<tr>
+<td align="right"><code>0x87</code></td>
+<td>LinkControl</td>
+<td>link transition control</td>
+</tr>
+</tbody></table>
+<p>ECU 不需要支援所有 SID。真正的 service/sub-function、session/security 與 response data 必須以 ECU diagnostic specification 為準。</p>
+<h2 id="4-did-services">4. DID Services</h2>
+<h3 id="41-readdatabyidentifier-0x22">4.1 ReadDataByIdentifier <code>0x22</code></h3>
+<pre><code class="language-text">22 F1 87                    Read software part number
+62 F1 87 &lt;data...&gt;          Positive response
+</code></pre>
+<p>Request 可帶多個 DID，但 server 的 response ordering、最大長度與「部分 DID 不支援」策略需依標準及 ECU specification。</p>
+<h3 id="42-writedatabyidentifier-0x2e">4.2 WriteDataByIdentifier <code>0x2E</code></h3>
+<pre><code class="language-text">2E F1 99 &lt;data...&gt;          Write project DID F199
+6E F1 99                    Positive response
+</code></pre>
+<p>Server 要檢查 fixed/variable length、range、endian、NVM failure、session/security 與寫入是否需要 atomic commit。</p>
+<h3 id="43-inputoutputcontrol-0x2f">4.3 InputOutputControl <code>0x2F</code></h3>
+<pre><code class="language-text">2F 12 34 03 &lt;control...&gt;    Short-term adjustment
+6F 12 34 03 &lt;status...&gt;
+</code></pre>
+<p>Actuator control 必須有 safety interlock、timeout、returnControlToECU 與 session 結束 cleanup。</p>
+<h3 id="44-did-與-register-的差異">4.4 DID 與 Register 的差異</h3>
+<table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>層級</th>
+<th>可否直接公開 address</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DID</td>
+<td>診斷資料 contract</td>
+<td>不應等同任意 register address</td>
+</tr>
+<tr>
+<td>Memory service</td>
+<td>受控 address/size access</td>
+<td>僅允許白名單範圍</td>
+</tr>
+<tr>
+<td>MCU register</td>
+<td>Hardware implementation</td>
+<td>由 driver/HAL 管理</td>
+</tr>
+</tbody></table>
+<p>若 DID 需要回報 register 狀態，callback 應透過 HAL 讀取，再轉為定義好的 endian、scaling 與 unit。</p>
+<h2 id="5-dtc-services">5. DTC Services</h2>
+<pre><code class="language-text">19 01 FF                  Report number by status mask
+19 02 FF                  Report DTC list by status mask
+19 04 &lt;DTC3&gt; &lt;record&gt;     Read snapshot record
+19 06 &lt;DTC3&gt; &lt;record&gt;     Read extended data
+14 FF FF FF               Clear DTC group example
+85 01 / 85 02             DTC setting ON / OFF
+</code></pre>
+<h3 id="51-dtc-status-byte">5.1 DTC status byte</h3>
+<table>
+<thead>
+<tr>
+<th align="right">Bit</th>
+<th align="right">Mask</th>
+<th>名稱</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td align="right"><code>01</code></td>
+<td>testFailed</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td align="right"><code>02</code></td>
+<td>testFailedThisOperationCycle</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td align="right"><code>04</code></td>
+<td>pendingDTC</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td align="right"><code>08</code></td>
+<td>confirmedDTC</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td align="right"><code>10</code></td>
+<td>testNotCompletedSinceLastClear</td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td align="right"><code>20</code></td>
+<td>testFailedSinceLastClear</td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td align="right"><code>40</code></td>
+<td>testNotCompletedThisOperationCycle</td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td align="right"><code>80</code></td>
+<td>warningIndicatorRequested</td>
+</tr>
+</tbody></table>
+<p><code>DTCStatusMask</code> 通常以 <code>(status &amp; mask) != 0</code> 篩選。Response 中的 availability mask 表示 ECU 支援哪些 status bits。Debounce、confirmation、operation cycle、aging、snapshot 與 extended data 通常由 DEM 管理。</p>
+<pre><code class="language-mermaid">stateDiagram-v2
+    state "Monitor incomplete" as Incomplete
+    state "Pending" as Pending
+    state "Confirmed" as Confirmed
+    state "Aging" as Aging
+    state "Passed" as Passed
+    [*] --&gt; Incomplete
+    Incomplete --&gt; Passed: Test passes
+    Incomplete --&gt; Pending: Debounced failure
+    Pending --&gt; Confirmed: Confirmation criterion
+    Pending --&gt; Passed: Passing cycle(s)
+    Confirmed --&gt; Aging: Fault absent
+    Aging --&gt; Passed: Aging criterion
+    Confirmed --&gt; Incomplete: ClearDiagnosticInformation
+</code></pre>
+<h2 id="6-routinecontrol-0x31">6. RoutineControl <code>0x31</code></h2>
+<pre><code class="language-text">31 01 &lt;RID_H&gt; &lt;RID_L&gt; &lt;option...&gt;   startRoutine
+31 02 &lt;RID_H&gt; &lt;RID_L&gt; &lt;option...&gt;   stopRoutine
+31 03 &lt;RID_H&gt; &lt;RID_L&gt;               requestRoutineResults
+71 &lt;sub&gt; &lt;RID_H&gt; &lt;RID_L&gt; &lt;result...&gt;
+</code></pre>
+<p>RID、option record、result record 與 asynchronous behavior 都由專案定義。Erase/checksum/dependency check 可能使用不同 RID；長任務可先回 NRC <code>0x78</code>，完成後再回 final positive/negative response。</p>
+<h2 id="7-memory、download-與-file-transfer">7. Memory、Download 與 File Transfer</h2>
+<h3 id="71-addressandlengthformatidentifier">7.1 AddressAndLengthFormatIdentifier</h3>
+<p><code>0x23/0x34/0x35/0x3D</code> 常使用 ALFID。高半 byte 與低半 byte分別編碼 size/address 欄位長度；確切定義與 byte order 以 service specification 為準。</p>
+<pre><code class="language-text">23 44 &lt;4-byte address&gt; &lt;4-byte size&gt;
+34 &lt;DFI&gt; 44 &lt;4-byte address&gt; &lt;4-byte size&gt;
+</code></pre>
+<p>Server 必須檢查 address + size overflow、range、alignment、partition、bootloader 區與安全條件，不能直接 cast 為 pointer。</p>
+<h3 id="72-additional-data-services">7.2 Additional data services</h3>
+<table>
+<thead>
+<tr>
+<th align="right">SID</th>
+<th>重點</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right"><code>0x2A</code></td>
+<td>管理 periodic transmission，需控制 bus load 與 stop cleanup</td>
+</tr>
+<tr>
+<td align="right"><code>0x2C</code></td>
+<td><code>0x01</code> by DID、<code>0x02</code> by memory、<code>0x03</code> clear dynamic DID</td>
+</tr>
+<tr>
+<td align="right"><code>0x86</code></td>
+<td>Event window、event type、response storm 與 disconnect cleanup</td>
+</tr>
+<tr>
+<td align="right"><code>0x38</code></td>
+<td>Add/Delete/Replace/ReadFile/ReadDirectory；防 path traversal 與非原子替換</td>
+</tr>
+</tbody></table>
+<h2 id="8-nrc-reference">8. NRC Reference</h2>
+<table>
+<thead>
+<tr>
+<th align="right">NRC</th>
+<th>名稱</th>
+<th>優先檢查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right"><code>10</code></td>
+<td>generalReject</td>
+<td>ECU log 與內部狀態</td>
+</tr>
+<tr>
+<td align="right"><code>11</code></td>
+<td>serviceNotSupported</td>
+<td>SID 是否實作</td>
+</tr>
+<tr>
+<td align="right"><code>12</code></td>
+<td>subFunctionNotSupported</td>
+<td>sub-function / suppress bit</td>
+</tr>
+<tr>
+<td align="right"><code>13</code></td>
+<td>incorrectMessageLengthOrInvalidFormat</td>
+<td>長度與 encoding</td>
+</tr>
+<tr>
+<td align="right"><code>21</code></td>
+<td>busyRepeatRequest</td>
+<td>依規格延遲重試</td>
+</tr>
+<tr>
+<td align="right"><code>22</code></td>
+<td>conditionsNotCorrect</td>
+<td>voltage、speed、temperature、state</td>
+</tr>
+<tr>
+<td align="right"><code>24</code></td>
+<td>requestSequenceError</td>
+<td>service state machine</td>
+</tr>
+<tr>
+<td align="right"><code>31</code></td>
+<td>requestOutOfRange</td>
+<td>DID/RID/address/range</td>
+</tr>
+<tr>
+<td align="right"><code>33</code></td>
+<td>securityAccessDenied</td>
+<td>security/authentication</td>
+</tr>
+<tr>
+<td align="right"><code>35</code></td>
+<td>invalidKey</td>
+<td>key calculation</td>
+</tr>
+<tr>
+<td align="right"><code>36</code></td>
+<td>exceedNumberOfAttempts</td>
+<td>attempt counter</td>
+</tr>
+<tr>
+<td align="right"><code>37</code></td>
+<td>requiredTimeDelayNotExpired</td>
+<td>security delay</td>
+</tr>
+<tr>
+<td align="right"><code>70</code></td>
+<td>uploadDownloadNotAccepted</td>
+<td>transfer parameter/state</td>
+</tr>
+<tr>
+<td align="right"><code>71</code></td>
+<td>transferDataSuspended</td>
+<td>transfer interruption</td>
+</tr>
+<tr>
+<td align="right"><code>72</code></td>
+<td>generalProgrammingFailure</td>
+<td>erase/write/verify</td>
+</tr>
+<tr>
+<td align="right"><code>73</code></td>
+<td>wrongBlockSequenceCounter</td>
+<td>counter/retry policy</td>
+</tr>
+<tr>
+<td align="right"><code>78</code></td>
+<td>responsePending</td>
+<td>改用 P2* 等 final response</td>
+</tr>
+<tr>
+<td align="right"><code>7E</code></td>
+<td>subFunctionNotSupportedInActiveSession</td>
+<td>session 不允許 sub-function</td>
+</tr>
+<tr>
+<td align="right"><code>7F</code></td>
+<td>serviceNotSupportedInActiveSession</td>
+<td>session 不允許 SID</td>
+</tr>
+</tbody></table>
+<h2 id="9-ecu-server-validation-flow">9. ECU Server Validation Flow</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Complete UDS PDU] --&gt; B{Length / format valid?}
+    B --&gt;|No| N13[NRC 13]
+    B --&gt;|Yes| C{SID / sub-function supported?}
+    C --&gt;|No| N11[NRC 11 / 12]
+    C --&gt;|Yes| D{Session allowed?}
+    D --&gt;|No| N7[NRC 7E / 7F]
+    D --&gt;|Yes| E{Security / role allowed?}
+    E --&gt;|No| N33[NRC 33]
+    E --&gt;|Yes| F{Conditions and sequence valid?}
+    F --&gt;|No| N22[NRC 22 / 24 / 31]
+    F --&gt;|Yes| G[Execute service via callback / HAL]
+    G --&gt; H{Complete within P2?}
+    H --&gt;|Yes| P[Final response]
+    H --&gt;|No| R78[NRC 78 then final response]
+</code></pre>
+<p><a href="../bootloader/">下一頁：Bootloader</a> · <a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
+  </main><button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button><a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a><script src="../assets/app.js" defer></script><noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript></body></html>

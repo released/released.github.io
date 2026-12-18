@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/notices_can/assets/style.css">
   <style>@media (max-width: 760px) { .mermaid svg { min-width: 640px; max-width: none !important; } }</style>
 </head>
-<body for="html-export" data-markdown="configuration.md" data-guide-runtime="2.0">
+<body data-static-reader="true" for="html-export" data-markdown="configuration.md" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -19,15 +19,229 @@
     </div>
     <nav id="toc" class="md-toc"></nav>
   </aside>
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">載入 NUC980 Chili 教學…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 5d9409c971784670af061a2be339c71ad85a6b65a018ed898047e1c75006aab4 76c9c379fc0cedc72782caf4a49fc6b76cddc003bdb3258364e1f329f6313243 09326ae298640d9623c14832e630e615e2209db740597b2ab2bdaa3dfa83428e -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">指南首頁</a> · <a href="environment.html">上一章：Ubuntu VM</a> · <a href="build.html">下一章：編譯</a></p>
+
+<h1 id="article_top">Buildroot 與 Chili 設定</h1>
+<p>本章在 Ubuntu VM 設定要產生的系統：NUC980 Chili、Nuvoton Linux 6.6、Chili Device Tree、BusyBox／mdev，以及 libusb。</p>
+
+<h2 id="clone">1. 建立獨立 BSP 工作目錄</h2>
+<pre><code class="language-bash">mkdir -p ~/workspace/NUC980
+cd ~/workspace/NUC980
+git clone https://github.com/OpenNuvoton/buildroot_2024.git
+cd buildroot_2024
+git rev-parse HEAD
+ls configs/ | grep nuc980
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>指令</th>
+<th>功能與用途</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mkdir -p</code></td>
+<td>建立工作目錄，保留 VM 隨附的其他 BSP</td>
+<td>新工作目錄</td>
+</tr>
+<tr>
+<td><code>cd</code></td>
+<td>將接下來的 Git／make 限定在該目錄</td>
+<td><code>pwd</code> 可確認位置</td>
+</tr>
+<tr>
+<td><code>git clone</code></td>
+<td>取得廠商 Buildroot source 與 Git history</td>
+<td><code>buildroot_2024/</code></td>
+</tr>
+<tr>
+<td><code>git rev-parse HEAD</code></td>
+<td>記錄完整 source commit</td>
+<td>可重現的版本識別</td>
+</tr>
+<tr>
+<td><code>ls ... | grep nuc980</code></td>
+<td>查看此 checkout 實際提供的 NUC980 board presets</td>
+<td>應包含 Chili defconfig</td>
+</tr>
+</tbody></table>
+<p>本文設定名稱以 Buildroot commit <a href="https://github.com/OpenNuvoton/buildroot_2024/tree/bd41f72a"><code>bd41f72a</code></a>為參考。新 clone 取得的分支可能已更新，應記錄實際 commit 並比對選項；有既存工作目錄時，先確認 <code>pwd</code>、<code>git status --short</code> 與設定備份，再繼續。</p>
+
+<h2 id="board-defconfig">2. 載入 Chili board defconfig</h2>
+<p>首次設定、尚無需保留的自訂 <code>.config</code> 時，在 Buildroot 根目錄執行：</p>
+<pre><code class="language-bash">make nuvoton_nuc980_chili_defconfig
+</code></pre>
+<p>這個 target 將廠商的 Chili 系統預設值展開成 Buildroot 根目錄的 <code>.config</code>。首次可能先以 Host GCC 建置 Kconfig 工具，正常會看到 compiler 與目錄建立訊息。</p>
+<pre><code class="language-text"># configuration written to .../buildroot_2024/.config
+</code></pre>
+<p><code>defconfig</code> 是起點，<code>.config</code> 是目前工作設定。完成自訂設定後再次載入 board defconfig，會重建工作設定；接續既有進度時應直接讀取現有 <code>.config</code>。</p>
+
+<h2 id="menuconfig">3. menuconfig 的操作</h2>
+<pre><code class="language-bash">make menuconfig
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>按鍵／標記</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>上下方向鍵</td>
+<td>移動反白游標</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>進入子選單、選擇 choice 或編輯字串</td>
+</tr>
+<tr>
+<td>Y／N／Space</td>
+<td>啟用、停用或切換可選設定</td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td>搜尋設定 symbol</td>
+</tr>
+<tr>
+<td>Search Results 中的 <code>1</code> 等數字</td>
+<td>跳轉至該搜尋結果的設定位置</td>
+</tr>
+<tr>
+<td>Esc 兩次</td>
+<td>返回上一層；搜尋跳轉後可能先回搜尋結果</td>
+</tr>
+<tr>
+<td><code>[*]</code>／<code>[ ]</code></td>
+<td>已啟用／未啟用</td>
+</tr>
+<tr>
+<td><code>()</code></td>
+<td>字串目前為空</td>
+</tr>
+</tbody></table>
+<p>搜尋結果描述設定與相依條件；真正的選項在跳轉後的選單。需依搜尋結果實際顯示的數字操作。</p>
+
+<h2 id="linux-version">4. 選擇 Nuvoton Linux 6.6</h2>
+<ol>
+<li>主選單選 <code>Kernel</code>，按 Enter。</li>
+<li>啟用 <code>Linux Kernel</code>。</li>
+<li><code>Kernel version</code> 選 <code>Nuvoton NUC980</code>。</li>
+<li><code>NUC980 Version</code> 選 <code>Kernel 6.6</code>。</li>
+<li><code>Custom repository version</code> 設定來源版本。初次依廠商流程使用 <code>master</code> 時，需另記錄實際解析的 source version。</li>
+<li><code>Kernel configuration</code> 選 <code>Using an in-tree defconfig file</code>。</li>
+<li><code>Defconfig name</code> 填 <code>nuc980</code>，不加 <code>_defconfig</code>。</li>
+<li><code>Kernel binary format</code> 選 <code>uImage</code>；保留該板卡配置的 compression 與 load address，後續和 U-Boot 核對。</li>
+</ol>
+<p><a href="assets/01-kernel-menu.png"><img src="assets/01-kernel-menu.png" alt="Buildroot Kernel 選單：Nuvoton NUC980、Kernel 6.6、nuc980 defconfig 與 uImage" width="1090" height="496" loading="eager" decoding="async"></a></p>
+<p><code>Nuvoton NUC980</code> 選項會使用廠商 BSP 的 source 選擇邏輯。另一個名稱為 <code>Latest version (6.6)</code> 的選項屬於通用上游 Kernel 路線，不能只依數字相同就當作同一份 source。<a href="https://github.com/OpenNuvoton/buildroot_2024/blob/bd41f72a/linux/Config.in">此版本 Kernel Kconfig</a>定義這些選項。</p>
+
+<h2 id="libusb-package">5. 啟用 libusb 套件</h2>
+<p>目的：讓 NUC980 rootfs 具備 libusb library，並讓交叉編譯的 sysroot 提供對應 header／library。</p>
+<ol>
+<li>在 menuconfig 按 <code>/</code>，輸入 <code>BR2_PACKAGE_LIBUSB</code>，按 Enter。</li>
+<li>搜尋結果若標示 <code>(1)</code>，直接按鍵盤 <code>1</code> 跳轉。</li>
+<li>在 <code>Target packages → Libraries → Hardware handling</code> 找到 <code>libusb</code>，按 Y。</li>
+<li>保持 <code>build libusb examples</code> 未啟用即可；它是額外範例程式，不是 library 本體。</li>
+</ol>
+<p><a href="assets/02-libusb-search.png"><img src="assets/02-libusb-search.png" alt="libusb Search Results：BR2_PACKAGE_LIBUSB 尚為 n，左側的 1 用於跳轉設定" width="1094" height="488" loading="lazy" decoding="async"></a></p>
+<p>圖中是<strong>啟用前的搜尋結果</strong>。需先按 <code>1</code>，進入實際選單後才按 Y；完成應顯示 <code>[*] libusb</code>。</p>
+<p><a href="https://github.com/OpenNuvoton/buildroot_2024/blob/bd41f72a/package/libusb/Config.in">libusb 套件定義</a>要求 toolchain 支援 threads 且 GCC 至少 4.9。條件不符時，先檢查 toolchain 設定。</p>
+<p><code>usbutils</code> 提供完整 <code>lsusb</code> 等工具；此版 <a href="https://github.com/OpenNuvoton/buildroot_2024/blob/bd41f72a/package/usbutils/Config.in">usbutils 定義</a>另依賴 udev。Chili 預設使用 mdev，可先保留，並以 sysfs／libusb 進行 USB 識別；libusb 與 usbutils 是不同套件。</p>
+
+<h2 id="chili-dts">6. 指定 Chili Device Tree</h2>
+<p>Device Tree 描述板上的記憶體、controller、pinmux、Flash partition 等。只選 <code>nuc980</code> Kernel defconfig，仍需指定 Chili 的板級 DTS。</p>
+<ol>
+<li>在 menuconfig 按 <code>/</code>，搜尋 <code>BR2_LINUX_KERNEL_INTREE_DTS_NAME</code>。</li>
+<li>依 Search Results 的數字跳轉。</li>
+<li>反白 <code>In-tree Device Tree Source file names</code>，按 Enter。</li>
+<li>填入 <code>nuvoton/nuc980-chili</code>，按 Enter。</li>
+<li>保留其他 DTS／overlay 欄位原值，離開並保存設定。</li>
+</ol>
+<p><a href="assets/03-dts-menu.png"><img src="assets/03-dts-menu.png" alt="Device Tree 選單：In-tree DTS name 填入前的空白欄位" width="1097" height="499" loading="lazy" decoding="async"></a></p>
+<p>圖中是<strong>填入前</strong>的狀態。填入後應出現 <code>(nuvoton/nuc980-chili)</code>；此值不帶 <code>.dts</code> 或 <code>.dtb</code> 副檔名，對應 Kernel source 內的 <code>arch/arm/boot/dts/nuvoton/nuc980-chili.dts</code>。</p>
+
+<h2 id="save-check">7. 保存並核對工作配置</h2>
+<p>Exit 回到最外層，出現保存詢問時選 Yes；若使用底部 Save，確認保存到目前工作目錄的 <code>.config</code>。回 Terminal 執行：</p>
+<pre><code class="language-bash">grep -E '^BR2_(LINUX_KERNEL|TARGET_KERNEL_NUC980|PACKAGE_LIBUSB)' .config
+</code></pre>
+<p>關鍵設定應包含：</p>
+<pre><code class="language-ini">BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_NUC980=y
+BR2_LINUX_KERNEL_NUC980_6_6_VERSION=y
+BR2_LINUX_KERNEL_DEFCONFIG="nuc980"
+BR2_LINUX_KERNEL_DTS_SUPPORT=y
+BR2_LINUX_KERNEL_INTREE_DTS_NAME="nuvoton/nuc980-chili"
+BR2_PACKAGE_LIBUSB=y
+</code></pre>
+<p><code>grep</code> 顯示的是<strong>Buildroot 工作配置</strong>。這證明選項已保存，尚不代表 Kernel、DTB、libusb 或 rootfs 已編譯完成。</p>
+
+<h2 id="toolchain-rootfs">8. 交叉檢查 toolchain、rootfs 與 bootloader</h2>
+<pre><code class="language-bash">grep -E '^BR2_(arm|ARM|GCC_TARGET_|TOOLCHAIN_BUILDROOT|GCC_VERSION|USE_MMU)' .config
+grep -E '^BR2_(TARGET_ROOTFS|TARGET_UBOOT|ROOTFS_|INIT_)' .config
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>元件</th>
+<th>Chili 此流程的設定方向</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU／ABI</td>
+<td>ARM926EJ-S、ARMv5、EABI、soft-float</td>
+<td>產生可在 NUC980 執行的程式</td>
+</tr>
+<tr>
+<td>Toolchain</td>
+<td>Buildroot internal</td>
+<td>由 BSP 建立 compiler、C library 與 sysroot</td>
+</tr>
+<tr>
+<td>Init</td>
+<td>BusyBox</td>
+<td>開機後啟動 shell 與服務</td>
+</tr>
+<tr>
+<td><code>/dev</code> 管理</td>
+<td>mdev</td>
+<td>建立／管理裝置節點</td>
+</tr>
+<tr>
+<td>Rootfs formats</td>
+<td>CPIO／initramfs、JFFS2、TAR 等，以實際 <code>.config</code> 為準</td>
+<td>各自有不同的打包／開機用途</td>
+</tr>
+<tr>
+<td>U-Boot</td>
+<td>廠商 source、<code>nuc980_chili</code> board config</td>
+<td>在 Linux 前載入映像與 DTB</td>
+</tr>
+</tbody></table>
+<p>多個 rootfs 格式被啟用，不代表所有檔案都要寫入 Flash。實際開機路線由 U-Boot、Kernel command line、DTB 與 storage layout 決定。</p>
+
+<h2 id="preserve">9. 備份與保存設定</h2>
+<p>在重新配置或重試前，保存 <code>.config</code> 與 source version：</p>
+<pre><code class="language-bash">git rev-parse HEAD
+git status --short
+backup="../nuc980-chili-$(date +%Y%m%d-%H%M%S).config"
+cp -ip .config "$backup"
+</code></pre>
+<p><code>cp -p</code> 保留時間等屬性，<code>-i</code> 在同名檔存在時詢問。<code>.config</code> 常被 Git 忽略，因此 <code>git status</code> 沒有變更也不能代替設定備份。</p>
+<p>作為正式可重現配置時，可另用 <code>make savedefconfig</code> 保存精簡設定；其輸出位置由 <code>BR2_DEFCONFIG</code> 決定，執行前應確認位置及既有檔案。Kernel driver 的自訂則需用 Kernel defconfig／fragment 保存，兩種設定分開維護。</p>
+<p>廠商 Chili post-build script 使用預設 <code>output/target</code> 路徑。改用 <code>O=...</code> 前需先確認 <a href="https://github.com/OpenNuvoton/buildroot_2024/blob/bd41f72a/board/nuvoton/nuc9x0/install_rootfs_chili.sh">post-build script</a>是否支援；本流程保留預設 output 位置。</p>
+<p><a href="build.html">下一章：Kernel configure 與 BSP 編譯 →</a></p>
+<!-- STATIC_READER_END -->
   </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
-  <noscript><p class="noscript">此頁以 JavaScript 顯示 Markdown；也可直接閱讀 <a href="configuration.md">章節原稿</a>。</p></noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="configuration.md">Markdown 原稿</a></p></noscript>
   <script id="guide-image-sizes" type="application/json">{"assets/01-kernel-menu.png":[1090,496],"assets/02-libusb-search.png":[1094,488],"assets/03-dts-menu.png":[1097,499]}</script>
   <script>window.webGuideNavigation = {"index":{"title":"NUC980 安裝過程紀錄（Chili board）"},"environment":{"title":"1. Ubuntu VM 開發環境"},"configuration":{"title":"2. Buildroot 與 Chili 設定"},"build":{"title":"3. Kernel configure 與 BSP 編譯"},"board":{"title":"4. Chili 開機與 USB Host"},"libusb":{"title":"5. libusb 與 M032 LED"},"product-uart":{"title":"6. 產品映像、UART 更新與 RGB 控制"},"usb-protocol":{"title":"7. USB 逐 byte 格式與 RGB 亮度"}};</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

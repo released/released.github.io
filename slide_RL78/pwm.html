@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="pwm.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="pwm.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,92 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 49cfb97e10c522c8e62cc42c3e42ad3200b27817ab119b6261d7cfd900fccf90 30b9304824d03f2f979c0351fc84a146bc5d7b5c1627094b9b3b3e30835040cf c52e796543cac448cd182b37b6dbd3636238dd6c2b2580e37f0eaef2863d0c77 -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="pwm">PWM</h1>
+<!-- CHAPTER_SCOPE -->
+<p>PWM 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="article_pwm">Smart Configurator：PWM</h2>
+<span style="color:#FF0000">
+The PWM (pulse width modulation) output function is timer that generate multiple PWM outputs by using <u>a master and multiple slave channels.</u><br>
+The pulse cycle <u>(frequency)</u> is set in the master channel.<br>
+The pulse width <u>(duration)</u> is set in the slave channel.<br><br>
+</span>
+
+<p><a href="img/slide_extend_RL78118.png"><img src="img/slide_extend_RL78118.png" alt="Smart Config. : PWM — slide extend RL78118" width="601" height="891" loading="eager" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78117.png"><img src="img/slide_extend_RL78117.png" alt="Smart Config. : PWM — slide extend RL78117" width="601" height="888" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL78119.png"><img src="img/slide_extend_RL78119.png" alt="Smart Config. : PWM — slide extend RL78119" width="1352" height="708" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78120.png"><img src="img/slide_extend_RL78120.png" alt="Smart Config. : PWM — slide extend RL78120" width="479" height="143" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL78121.png"><img src="img/slide_extend_RL78121.png" alt="Smart Config. : PWM — slide extend RL78121" width="1147" height="396" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78122.png"><img src="img/slide_extend_RL78122.png" alt="Smart Config. : PWM — slide extend RL78122" width="1332" height="270" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78123.png"><img src="img/slide_extend_RL78123.png" alt="Smart Config. : PWM — slide extend RL78123" width="1343" height="264" loading="lazy" decoding="async"></a></p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-pwm-formula">Smart Configurator：PWM formula</h2>
+<p><a href="img/slide_extend_RL78124.png"><img src="img/slide_extend_RL78124.png" alt="Smart Config. : PWM formula — slide extend RL78124" width="1419" height="493" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78125.png"><img src="img/slide_extend_RL78125.png" alt="Smart Config. : PWM formula — slide extend RL78125" width="714" height="163" loading="lazy" decoding="async"></a></p>
+<p>MCU clock src : 40M ,&#32;
+clock div : 40M / 2^6 = 625K Hz ,&#32;
+target freq : 100Hz = 10000 us</p>
+<p><a href="img/slide_extend_RL78126.png"><img src="img/slide_extend_RL78126.png" alt="Smart Config. : PWM formula — slide extend RL78126" width="672" height="78" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78127.png"><img src="img/slide_extend_RL78127.png" alt="Smart Config. : PWM formula — slide extend RL78127" width="696" height="256" loading="lazy" decoding="async"></a></p>
+<p>period : 1/100 (which is 10000us) = (val_m + 1 ) * (1/ 625K)</p>
+<p>=&gt; val_m : 625K/100 – 1 = 6250 – 1 = 6249 (<span style="color:#FF0000"><b>0x1869</b></span>)</p>
+<p>duty(%) = val_s / (val_m + 1) *100 , 50/100 = val_s/(val_m + 1)
+=&gt; val_s = (1/2)*6250 = 3125 (<span style="color:#FF0000"><b>0xC35</b></span>)</p>
+<p>duty(%) = val_s / (val_m + 1) *100 , 75/100 = val_s/(val_m + 1)
+=&gt; val_s = (3/4)*6250 = 4687.5 (<span style="color:#FF0000"><b>0x1250</b></span>)</p>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RL78128.png"><img src="img/slide_extend_RL78128.png" alt="Smart Config. : PWM formula — slide extend RL78128" width="311" height="111" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78129.png"><img src="img/slide_extend_RL78129.png" alt="Smart Config. : PWM formula — slide extend RL78129" width="676" height="250" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Need to manual add driver start API , ex : <br><br>
+</span>
+
+<pre><code class="language-c">R_Config_TAU0_2_Start();
+</code></pre>
+<p><a href="img/slide_extend_RL78130.png"><img src="img/slide_extend_RL78130.png" alt="Smart Config. : PWM formula — slide extend RL78130" width="409" height="299" loading="lazy" decoding="async"></a></p>
+
+<h2 id="more-pwm-example-refer-to">PWM 範例程式</h2>
+<ul>
+<li>RL78 G16 <ul>
+<li><strong>PWM output</strong> : check /drv/drv_pwm_output.c in <a href="https://github.com/released/RL78_G16_ADC_PWM_Input_Pulse_UART_1M">RL78_G16_ADC_PWM_Input_Pulse_UART_1M</a></li>
+<li><strong>breathing led by PWM</strong> : check /drv/drv_pwm_breath.c in <a href="https://github.com/released/RL78_G16_ADC_PWM_Input_Pulse_UART_1M">RL78_G16_ADC_PWM_Input_Pulse_UART_1M</a></li>
+<li><strong>sweep led by PWM</strong> : check /drv/drv_pwm_sweep.c in <a href="https://github.com/released/RL78_G16_ADC_PWM_Input_Pulse_UART_1M">RL78_G16_ADC_PWM_Input_Pulse_UART_1M</a></li>
+<li><strong>PWM input capture</strong> : check /drv/drv_pwm_input.c in <a href="https://github.com/released/RL78_G16_ADC_PWM_Input_Pulse_UART_1M">RL78_G16_ADC_PWM_Input_Pulse_UART_1M</a></li>
+</ul>
+</li>
+</ul>
+<p><u>RL78 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<p><a href="index.html">主題索引</a> · <a href="uart.html">上一主題</a> · <a href="adc.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="pwm.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RL78118.png":[601,891],"img/slide_extend_RL78117.png":[601,888],"img/slide_extend_RL78119.png":[1352,708],"img/slide_extend_RL78120.png":[479,143],"img/slide_extend_RL78121.png":[1147,396],"img/slide_extend_RL78122.png":[1332,270],"img/slide_extend_RL78123.png":[1343,264],"img/slide_extend_RL78124.png":[1419,493],"img/slide_extend_RL78125.png":[714,163],"img/slide_extend_RL78126.png":[672,78],"img/slide_extend_RL78127.png":[696,256],"img/slide_extend_RL78128.png":[311,111],"img/slide_extend_RL78129.png":[676,250],"img/slide_extend_RL78130.png":[409,299]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

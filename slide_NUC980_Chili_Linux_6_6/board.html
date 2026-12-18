@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/notices_can/assets/style.css">
   <style>@media (max-width: 760px) { .mermaid svg { min-width: 640px; max-width: none !important; } }</style>
 </head>
-<body for="html-export" data-markdown="board.md" data-guide-runtime="2.0">
+<body data-static-reader="true" for="html-export" data-markdown="board.md" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -19,15 +19,501 @@
     </div>
     <nav id="toc" class="md-toc"></nav>
   </aside>
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">載入 NUC980 Chili 教學…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS be42c99739d300ff50c87181d71be62bf756bdd19a38cc913af0118fec3f35d9 b04463b60ac8cc332454f1807615b2a4c5cfe00299403d6c46b2437bcbb0f739 139fbf78d5febc058c1e126f7d117d6e793b1842a4d8fecf894cf02da807c0eb -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">指南首頁</a> · <a href="build.html">上一章：編譯</a> · <a href="libusb.html">下一章：libusb</a></p>
+
+<h1 id="article_top">Chili 開機與 USB Host</h1>
+<p>本章確認 UART0、開機元件、VM 檔案傳輸與 USB 枚舉。空白 Flash 的完整安裝與
+實際寫入表集中於<a href="product-uart.html">產品映像安裝</a>，使用同一次建置的五項 NuWriter 輸入。</p>
+<table>
+<thead>
+<tr>
+<th>參考板硬體</th>
+<th>配置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>板卡</td>
+<td>NUC980 Chili／NuMaker-RTU-NUC980</td>
+</tr>
+<tr>
+<td>MPU／DDR</td>
+<td>NUC980DR61YC／64 MiB</td>
+</tr>
+<tr>
+<td>SPI NOR</td>
+<td>W25Q256JV，256 Mbit＝32 MiB</td>
+</tr>
+<tr>
+<td>DDR Init</td>
+<td>配合實體 DR61YC；參考為 <code>NUC980DR61YC.ini-V3.0</code></td>
+</tr>
+<tr>
+<td>產品 Kernel 分區</td>
+<td><strong>16 MiB</strong>，由 <code>board/chili/layout.json</code> 管理</td>
+</tr>
+</tbody></table>
+
+<h2 id="boot-chain">1. 從上電到 Linux 應用程式</h2>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: Chili 開機及應用程式的責任分工
+    accDescr: Boot ROM 啟動 U-Boot。U-Boot 載入 Kernel 與 DTB，Kernel 掛載內建根檔案系統並啟動 BusyBox init。啟動服務掛載持久儲存，啟動 UART 接收端；使用者從 shell 執行 USB 控制程式。
+    R["Boot ROM／Boot mode"] --&gt; U["U-Boot：載入 uImage 與 DTB"]
+    U --&gt; K["Linux Kernel：初始化硬體"]
+    K --&gt; F["內建 rootfs／BusyBox init"]
+    F --&gt; S["掛載 JFFS2／啟動 UART4 服務"]
+    F --&gt; A["Shell：執行 m032_rgb_usb"]
+    A --&gt; M["USB Host → M032 → RGB LED"]
+</code></pre>
+<ul>
+<li>Kernel 管理 CPU、記憶體及驅動；DTB 描述板卡硬體與 Flash 分區。</li>
+<li>本產品的 rootfs 內建於 <code>uImage</code>，包括 libusb、USB application 與更新接收服務。</li>
+<li>JFFS2 保存更新後的應用程式版本及 active 狀態；UART 更新不替換 Kernel 或接收服務。</li>
+<li>CAN、PWM、GPIO 或 I²C 可整合在同一支應用程式，也可由多個服務分工。啟動時機由 shell、init 或既有管理服務的設定決定。</li>
+</ul>
+
+<h2 id="connections">2. UART0 console 與 USB 接頭</h2>
+<table>
+<thead>
+<tr>
+<th>接頭／介面</th>
+<th>用途</th>
+<th>操作條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CON2 Debug VCOM</td>
+<td>Windows terminal 讀 U-Boot／Kernel log、執行 Linux shell</td>
+<td>115200、8N1、無流控；VCOM 留給 Windows</td>
+</tr>
+<tr>
+<td>CON3 USB Host</td>
+<td>連接 M032 的 application USB port</td>
+<td>Chili USB0 Host 接法需 <strong>J4 pin 1–2 SHORT</strong></td>
+</tr>
+<tr>
+<td>CON4 USB Device／ISP</td>
+<td>Windows NuWriter 初次安裝</td>
+<td>與 CON3 共用 USB0，Host 使用時移除到 PC 的 Device 線</td>
+</tr>
+<tr>
+<td>J2 UART4</td>
+<td>Windows UART updater 傳送 Linux ELF</td>
+<td>PC.9 TX、PC.10 RX、GND；3.3V TTL，詳見產品安裝章節</td>
+</tr>
+</tbody></table>
+<p>接頭、電源與開關以板卡 revision 的<a href="https://www.nuvoton.com/export/resource-files/en-us--UM_NuMaker_RTU_NUC980_EN_Rev1.21.pdf">原廠 User Manual</a>及電路圖為準。
+J4 是 USB0_ID 的 Host role 設定；改動前先斷電，依板卡供電規劃恢復上電。</p>
+<ol>
+<li>CON2 接 Windows，從裝置管理員辨識新增 COM，使用 PuTTY／Tera Term 開啟。</li>
+<li>若 VMware 詢問 USB 裝置歸屬，將 Debug VCOM 留在 Windows。</li>
+<li>核對 COM、115200／8N1／無流控；保存收到的開機文字。</li>
+<li>M032 使用其 application USB 接頭。Nu-Link 的 ICE USB 接頭提供燒錄／除錯，不是 RGB firmware 的 USB device port。</li>
+</ol>
+
+<h2 id="baseline">3. 辨識目前執行階段</h2>
+<table>
+<thead>
+<tr>
+<th>畫面</th>
+<th>代表的階段</th>
+<th>接續操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IBR／SPI-NOR 後持續列印 Timer 秒數</td>
+<td>原有 Non-OS 程式正在執行</td>
+<td>依產品安裝章節從 USB ISP 安裝完整 Linux 映像</td>
+</tr>
+<tr>
+<td>U-Boot banner 與 <code>=&gt;</code></td>
+<td>bootloader console</td>
+<td>查詢版本、environment、DRAM</td>
+</tr>
+<tr>
+<td>Linux banner 後出現 shell</td>
+<td>已進入 Linux 使用者空間</td>
+<td>執行本章開機與 USB 查詢</td>
+</tr>
+</tbody></table>
+<p>更新前保留既有程式、設定與必要 Flash 備份。NuWriter 的 Read 備份需核對起點、實際長度與 SHA256；
+本板整顆 SPI NOR 為 <strong>33,554,432 bytes</strong>。備份不等於已驗證可以回復，仍需保留對應的板卡／DDR 配置。</p>
+<p><span id="第一次連接-windows-console"></span>
+<span id="原有程式為-non-os-範例時使用-nuwriter-usb-isp"></span>
+<span id="32-mib-spi-nor-的完整-read-備份"></span>
+<span id="在-ubuntu-核對本地-dts"></span>
+<span id="分區容量與映像大小的對照"></span>
+<span id="ram-root-與-initramfs-配置"></span>
+<span id="核對輸出-dtb-與映像-sha256"></span>
+<span id="dtc-warning-的判讀"></span>
+<span id="準備寫入表前核對新-u-boot-的編譯參數"></span>
+<span id="u-boot-參數與候選寫入表"></span>
+<span id="打包映像與驗證資料帶回-windows"></span>
+<span id="輸入檔與靜態記憶體範圍"></span>
+<span id="windows-nuwriter只寫入-u-boot"></span>
+<span id="u-boot-console確認版本與-live-ram"></span>
+<span id="ram-配置與-environment"></span>
+<span id="windows-nuwriter寫入其餘三項"></span>
+<span id="回到-spi-nor-啟動-linux"></span>
+<span id="完整產品安裝與-uart-更新"></span></p>
+
+<h2 id="uboot">4. 核對 U-Boot、映像與分區</h2>
+<p>已有 <code>=&gt;</code> prompt 時，在 <strong>U-Boot console</strong> 逐項查詢：</p>
+<pre><code class="language-text">version
+printenv
+bdinfo
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>用途與預期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>version</code></td>
+<td>顯示實際 U-Boot 版本；與交付來源對照</td>
+</tr>
+<tr>
+<td><code>printenv</code></td>
+<td>顯示 bootcmd、bootargs、讀取長度與 RAM 位址；此查詢不保存變更</td>
+</tr>
+<tr>
+<td><code>bdinfo</code></td>
+<td>查 DRAM 起點、容量及 U-Boot relocation 資訊；參考板應識別 64 MiB</td>
+</tr>
+</tbody></table>
+
+<h3 id="uboot-first-check">初次安裝使用完整交付組</h3>
+<p>本範例以<strong>空白 SPI NOR</strong>安裝五項輸入：Loader、environment、uImage、Chili DTB、初始 JFFS2。
+完整步驟及 Program／Verify 欄位見<a href="product-uart.html">產品安裝章節</a>。</p>
+<table>
+<thead>
+<tr>
+<th>位址種類</th>
+<th>意義</th>
+<th>本產品範例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Flash offset</td>
+<td>檔案存放於外部 SPI NOR 的位置</td>
+<td>Kernel <code>0x00200000</code>；DTB <code>0x01200000</code></td>
+</tr>
+<tr>
+<td>分區大小</td>
+<td>Flash 中保留的長度</td>
+<td>Kernel <code>0x01000000</code>＝16 MiB</td>
+</tr>
+<tr>
+<td>RAM load／entry</td>
+<td>bootloader 讀取後放置及跳轉的位置</td>
+<td>依當次 uImage header／environment 核對</td>
+</tr>
+<tr>
+<td>Loader execute address</td>
+<td>Boot ROM／loader 的執行設定</td>
+<td>由配套 NuWriter plan 指定，與 Flash offset 分開</td>
+</tr>
+</tbody></table>
+<p>本教學統一使用 16 MiB Kernel 分區。容量與各區邊界的計算、DTS 及 environment 的對應，
+見<a href="product-uart.html#flash-partition-tutorial">分區教學</a>；映像與寫入參數使用同次交付組。
+本例 <code>uImage</code> 已包含 rootfs 與應用程式；Linux ELF 不作為 Kernel 映像直接寫入 Flash。</p>
+
+<h3 id="linux-write-set">配置來源與核對結果</h3>
+<table>
+<thead>
+<tr>
+<th>核對位置</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>board/chili/layout.json</code></td>
+<td>本範例的產品分區原稿</td>
+</tr>
+<tr>
+<td>Buildroot／Kernel <code>.config</code>、Chili DTS</td>
+<td>保存來源及板卡設定</td>
+</tr>
+<tr>
+<td>編譯後 <code>nuc980-chili.dtb</code></td>
+<td>確認實際交付的分區及 UART4 描述</td>
+</tr>
+<tr>
+<td><code>NuWriter-plan.md</code>／<code>SHA256SUMS</code></td>
+<td>該次交付組的寫入參數與完整性識別</td>
+</tr>
+<tr>
+<td>板上 <code>/proc/mtd</code>／<code>/proc/cmdline</code></td>
+<td>核對實際載入的配置</td>
+</tr>
+</tbody></table>
+<p><code>dtc</code> 的 warning 與轉換失敗分開判讀。若警告涉及重複節點，需確認實際啟用狀態與 reg／interrupt；
+僅有 warning 或 exit 0 都不能替代 DTB 的內容核對。打包腳本會驗證本產品的 NOR 分區與 UART4 契約。</p>
+<p><span id="1-確認-guest-工具、共享名稱及掛載點"></span>
+<span id="2-設定-host-共享目錄"></span>
+<span id="3-共享可列出但尚未掛載"></span>
+<span id="4-複製封包並比對-sha256"></span></p>
+
+<h2 id="vmware-transfer">5. VM Shared Folders 與交付檔案</h2>
+<p>Shared Folders 將 Windows 指定資料夾提供給 Ubuntu VM。以下共享名稱為 <code>vm_share_folder</code>，
+guest 掛載點為 <code>/mnt/hgfs</code>；Windows 實體磁碟路徑由 VM 設定決定。</p>
+<p>在 <strong>Ubuntu VM</strong> 查詢：</p>
+<pre><code class="language-sh">command -v vmware-hgfsclient vmhgfs-fuse
+vmware-hgfsclient
+findmnt -rn -M /mnt/hgfs
+ls -ld /mnt/hgfs/vm_share_folder
+</code></pre>
+<ul>
+<li><code>command -v</code> 確認工具是否存在；缺少時先檢查 VMware Tools／open-vm-tools。</li>
+<li><code>vmware-hgfsclient</code> 應列出共享名稱；空白時先檢查 Windows 的 VM settings。</li>
+<li><code>findmnt</code> 查掛載狀態；列出共享名稱不表示已掛載或可寫入。</li>
+<li><code>ls -ld</code> 確認實際目錄與權限；產品建置腳本僅在共享可寫時複製交付組。</li>
+</ul>
+
+<h3 id="vm-settings-running">Ubuntu 已登入時設定共享</h3>
+<ol>
+<li>按 <strong>Ctrl+Alt</strong> 釋放 VMware 擷取的輸入，回到 Windows 外層視窗。</li>
+<li>Workstation 17 Player：<strong>Player → Manage → Virtual Machine Settings…</strong>，或按 <strong>Ctrl+D</strong>。</li>
+<li>Workstation Pro：<strong>VM → Settings…</strong>。</li>
+<li>在 <strong>Options → Shared Folders</strong> 啟用共享，名稱設為 <code>vm_share_folder</code>，勾選 Enable this share 並取消 Read-only。</li>
+</ol>
+<p><a href="assets/04-vmware-player-settings.png"><img src="assets/04-vmware-player-settings.png" alt="Ubuntu 登入後，由 Player、Manage 開啟 Virtual Machine Settings；Ctrl+D 也可進入" width="825" height="408" loading="eager" decoding="async"></a></p>
+<p>此畫面展示設定入口。若選項反灰，先辨識 VM 是 Running、Suspended 或 Powered off；Suspended 需先 Resume。
+恢復後仍反灰時，再檢查 VMware Tools、版本及設定檔權限；不直接改寫執行中的 <code>.vmx</code>。</p>
+<p>共享名稱已列出但尚未掛載時，在 <strong>Ubuntu VM</strong> 執行：</p>
+<pre><code class="language-sh">sudo mkdir -p /mnt/hgfs
+sudo vmhgfs-fuse .host:/ /mnt/hgfs -o allow_other
+ls -ld /mnt/hgfs/vm_share_folder
+</code></pre>
+<p>已有 HGFS 掛載時使用既有路徑，不重複掛載。依據見 <a href="https://knowledge.broadcom.com/external/article/313233">Broadcom Shared Folders</a>。</p>
+<p>產品建置成功後，在 Windows 從共享資料夾匯入本次 <code>nuwriter-時間戳</code> 目錄；
+<a href="https://github.com/released/NUC980_Linux_USB_RGB_UART_Update/blob/main/scripts/import_release.ps1"><code>scripts/import_release.ps1</code></a>
+核對完整 checksum 組，再複製至專案 <code>build/releases/</code>。操作命令見<a href="product-uart.html">交付組匯入</a>。</p>
+
+<h2 id="linux-check">6. Linux 開機後的確認</h2>
+<p>在 <strong>Chili UART0 shell</strong> 逐項執行，待 prompt 返回再輸入下一條：</p>
+<pre><code class="language-sh">uname -r
+cat /proc/device-tree/model
+printf '\n'
+cat /proc/cmdline
+cat /proc/mtd
+cat /proc/mounts
+dmesg | grep -Ei 'usb|ehci|ohci'
+ls -l /usr/lib/libusb-1.0.so*
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>查詢</th>
+<th>預期與用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>uname -r</code>／model</td>
+<td>本次 Kernel 版本、<code>Nuvoton NUC980 CHILI V1.0</code>；model 檔案末尾可能沒有換行</td>
+</tr>
+<tr>
+<td><code>/proc/cmdline</code></td>
+<td>此產品使用 RAM root、<code>console=ttyS0,115200n8</code>、<code>rdinit=/sbin/init</code></td>
+</tr>
+<tr>
+<td><code>/proc/mtd</code></td>
+<td>Kernel <code>01000000</code>、DTB <code>00010000</code>、rootfs <code>00df0000</code>，皆為十六進位長度</td>
+</tr>
+<tr>
+<td><code>/proc/mounts</code></td>
+<td>根 <code>/</code> 為 RAM rootfs；<code>/mnt/mtdblock3</code> 掛載為 JFFS2</td>
+</tr>
+<tr>
+<td><code>dmesg</code></td>
+<td>EHCI／OHCI Host controller 初始化，建立 root hubs</td>
+</tr>
+<tr>
+<td>libusb 檔案</td>
+<td>Target runtime library 存在；執行 ELF 還需相符 loader／libc</td>
+</tr>
+</tbody></table>
+<p>UART4 服務的啟動與 Query device 判讀見<a href="product-uart.html">產品安裝與 UART 更新</a>。
+只看到 root hub 代表 controller 已建立；還需觀察外接的 M032。</p>
+<p><span id="自製-m032-枚舉成功的判讀"></span></p>
+
+<h2 id="enumeration">7. J4 SHORT 與 M032 枚舉</h2>
+<p>本教學的 Chili USB0 Host 接法使用 <strong>J4 pin 1–2 SHORT</strong>，將 USB0_ID 接地。
+CON3 接 M032，CON4 到 PC 的 ISP 線移除；供電需依板卡手冊另行維持。</p>
+<p>在 <strong>Chili UART0 shell</strong> 執行：</p>
+<pre><code class="language-sh">dmesg | tail -n 50
+ls /sys/bus/usb/devices/
+for d in /sys/bus/usb/devices/*; do
+    if [ -r "$d/idVendor" ] &amp;&amp; [ -r "$d/idProduct" ]; then
+        echo "$d"
+        cat "$d/idVendor" "$d/idProduct"
+        [ ! -r "$d/speed" ] || cat "$d/speed"
+    fi
+done
+ls -l /dev/bus/usb/*/*
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>觀察</th>
+<th>結果範例</th>
+<th>判讀</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>插入事件</td>
+<td><code>new full-speed USB device ... using nuc980-ohci</code></td>
+<td>外部裝置已被偵測</td>
+</tr>
+<tr>
+<td>VID／PID</td>
+<td><code>0416</code>／<code>0125</code></td>
+<td>M032 候選裝置；官方／自製使用相同 VID/PID</td>
+</tr>
+<tr>
+<td>speed</td>
+<td><code>12</code></td>
+<td>Full-speed，12 Mbit/s</td>
+</tr>
+<tr>
+<td>sysfs</td>
+<td><code>2-1</code>／<code>2-1:1.0</code></td>
+<td>本次裝置與介面路徑；編號依實際枚舉分配</td>
+</tr>
+<tr>
+<td>device node</td>
+<td><code>/dev/bus/usb/002/002</code></td>
+<td>libusb 存取入口範例；地址可能不同</td>
+</tr>
+</tbody></table>
+
+<h3 id="root-hubs-only">只有 root hubs 時</h3>
+<p><code>1d6b:0002</code>／<code>1d6b:0001</code> 是 Linux root hubs。若沒有外部裝置事件，依序核對：</p>
+<ol>
+<li>J4 SHORT、CON3 Host、CON4 已移除，以及 M032 供電。</li>
+<li>M032 使用 application USB 接頭，資料線可傳資料。</li>
+<li>同一條線將 M032 接回 PC，確認選定的 firmware 可枚舉；每次只接一個 USB host。</li>
+<li>必要時以已知可用 USB 裝置交叉測試同一 Chili port，保留每次 <code>dmesg</code> 結果。</li>
+</ol>
+<p>沒有新裝置與 descriptor read error 是不同階段；前者優先檢查 role／供電／接線，後者保留完整錯誤碼。</p>
+<p><span id="driver-指向-usbhid-的意義"></span></p>
+
+<h2 id="descriptor-check">8. Interface、endpoint 與 driver</h2>
+<p>下例使用上一步看到的 <code>2-1</code>；若實際路徑不同，先替換兩個變數。</p>
+<pre><code class="language-sh">usbdev=/sys/bus/usb/devices/2-1
+usbif=/sys/bus/usb/devices/2-1:1.0
+for f in "$usbdev/bConfigurationValue" "$usbif/bInterfaceNumber" "$usbif/bAlternateSetting" "$usbif/bInterfaceClass"; do
+    printf '%s: ' "$f"
+    cat "$f"
+done
+ls -l "$usbif/driver"
+</code></pre>
+<p>預期 configuration 1、interface 00、alternate 0、HID class 03。<code>driver -&gt; .../usbhid</code>
+表示 USB interface 由核心 HID transport 接管；libusb 程式會在 session 中協調這個 binding。</p>
+
+<h3 id="endpoint-check">Interrupt endpoints</h3>
+<pre><code class="language-sh">for ep in "$usbif/ep_81" "$usbif/ep_02"; do
+    echo "$ep"
+    for f in bEndpointAddress bmAttributes wMaxPacketSize bInterval; do
+        printf '%s: ' "$f"
+        cat "$ep/$f"
+    done
+done
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>預期值</th>
+<th>含義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>bEndpointAddress</td>
+<td><code>81</code>／<code>02</code></td>
+<td>Host IN／OUT</td>
+</tr>
+<tr>
+<td>bmAttributes</td>
+<td><code>03</code></td>
+<td>Interrupt transfer</td>
+</tr>
+<tr>
+<td>wMaxPacketSize</td>
+<td><code>0040</code></td>
+<td>十六進位，64 bytes 最大封包</td>
+</tr>
+<tr>
+<td>bInterval</td>
+<td><code>01</code></td>
+<td>Full-speed 的 1 ms polling interval，與 LED effect Speed 參數分開</td>
+</tr>
+</tbody></table>
+
+<h3 id="report-descriptor-check">Report descriptor 與 sysfs</h3>
+<pre><code class="language-sh">for f in "$usbif"/*/report_descriptor; do
+    [ -r "$f" ] || continue
+    echo "$f"
+    wc -c &lt; "$f"
+    od -An -v -tx1 "$f"
+done
+</code></pre>
+<p><code>ls -l</code> 的 4096-byte 屬性大小不代表實際 descriptor 長度。若讀到 0 bytes，
+先用 <code>m032_rgb_usb custom check</code> 或 <code>vendor check</code> 直接向裝置讀取及比對，不單憑 sysfs 空結果判斷 MCU descriptor 損壞。</p>
+<p><a id="hid-driver-check"></a></p>
+<p>HID child 的 driver 與 USB interface 的 <code>usbhid</code> 是不同層次。libusb 不要求 <code>/dev/hidrawN</code> 或
+HID generic driver 存在；當次 session 會讀取 report descriptor，並依選定 profile 核對 27／84-byte 契約。</p>
+
+<h2 id="troubleshooting">9. 從觀察結果接續操作</h2>
+<table>
+<thead>
+<tr>
+<th>現象</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>沒有 UART0 輸出</td>
+<td>查 CON2、實際 COM、供電與 115200／8N1</td>
+</tr>
+<tr>
+<td>仍執行 Non-OS 程式</td>
+<td>依完整產品安裝流程進入 USB ISP</td>
+</tr>
+<tr>
+<td>Kernel 或分區不符</td>
+<td>核對同次交付組、environment、DTB 及實際載入內容</td>
+</tr>
+<tr>
+<td>只有 root hubs</td>
+<td>查 J4、Host role、VBUS、M032 接頭與資料線</td>
+</tr>
+<tr>
+<td>裝置出現但 node 不存在</td>
+<td>查 devtmpfs／mdev／權限</td>
+</tr>
+<tr>
+<td>profile mismatch</td>
+<td>停止 LED 命令，核對 MCU firmware 與 custom／vendor 選擇</td>
+</tr>
+<tr>
+<td>USB 成功但 LED 不符</td>
+<td>核對 LED 供電、共地、MOSI、RGB／GRB 與 MCU UART</td>
+</tr>
+</tbody></table>
+<p>完整命令、換色、亮度、效果與對應 log 見<a href="product-uart.html#rgb-command-list">產品安裝與 RGB 控制</a>。</p>
+<p><a href="libusb.html">下一章：libusb 與 M032 LED →</a></p>
+<!-- STATIC_READER_END -->
   </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
-  <noscript><p class="noscript">此頁以 JavaScript 顯示 Markdown；也可直接閱讀 <a href="board.md">章節原稿</a>。</p></noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="board.md">Markdown 原稿</a></p></noscript>
   <script id="guide-image-sizes" type="application/json">{"assets/04-vmware-player-settings.png":[825,408]}</script>
   <script>window.webGuideNavigation = {"index":{"title":"NUC980 安裝過程紀錄（Chili board）"},"environment":{"title":"1. Ubuntu VM 開發環境"},"configuration":{"title":"2. Buildroot 與 Chili 設定"},"build":{"title":"3. Kernel configure 與 BSP 編譯"},"board":{"title":"4. Chili 開機與 USB Host"},"libusb":{"title":"5. libusb 與 M032 LED"},"product-uart":{"title":"6. 產品映像、UART 更新與 RGB 控制"},"usb-protocol":{"title":"7. USB 逐 byte 格式與 RGB 亮度"}};</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

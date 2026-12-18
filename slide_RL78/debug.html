@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="debug.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="debug.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,20 +20,360 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 804e3c971aa14098c8fc2b928b8a1e6c86cb0c676fcec2089733970c683613c7 8764050b37d170050f98306576acced8d8e0fc122d21003f84a966db29af2028 6ebf0c679bc7faf072d613084bf326dea2ee462ce5a7e47ab76349b050abcc5d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="燒錄、除錯與記憶體配置">燒錄、除錯與記憶體配置</h1>
+<!-- CHAPTER_SCOPE -->
+<p>燒錄、除錯與記憶體配置 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="cs-entry-debug-mode">CS+：entry debug mode</h2>
+<span style="color:#FF0000">
+Make sure <u><b>[DISCONNECT]</b></u> CS+ project before REMOVE DEBUGGER tool <br><br>
+</span>&#32;&#32;
+
+<p><a href="img/slide_extend_RL78144.png"><img src="img/slide_extend_RL78144.png" alt="CS+ : entry debug mode — slide extend RL78144" width="878" height="62" loading="eager" decoding="async"></a></p>
+<p>download program after rebuild
+<a href="img/slide_extend_RL78147.png"><img src="img/slide_extend_RL78147.png" alt="CS+ : entry debug mode — slide extend RL78147" width="796" height="105" loading="lazy" decoding="async"></a></p>
+<p>debug function
+<a href="img/slide_extend_RL78145.png"><img src="img/slide_extend_RL78145.png" alt="CS+ : entry debug mode — slide extend RL78145" width="471" height="73" loading="lazy" decoding="async"></a>
+<a href="img/slide_extend_RL78146.png"><img src="img/slide_extend_RL78146.png" alt="CS+ : entry debug mode — slide extend RL78146" width="503" height="80" loading="lazy" decoding="async"></a>
+<a href="img/slide_extend_RL78149.png"><img src="img/slide_extend_RL78149.png" alt="CS+ : entry debug mode — slide extend RL78149" width="568" height="90" loading="lazy" decoding="async"></a>
+<a href="img/slide_extend_RL78150.png"><img src="img/slide_extend_RL78150.png" alt="CS+ : entry debug mode — slide extend RL78150" width="469" height="76" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78148.png"><img src="img/slide_extend_RL78148.png" alt="CS+ : entry debug mode — slide extend RL78148" width="862" height="377" loading="lazy" decoding="async"></a></p>
+<p><u>Integrated Development Environment User's Manual: RL78 Debug Tool</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="renesas-flash-programmer-2">Renesas Flash Programmer</h2>
+<p><a href="img/slide_extend_RL78151.png"><img src="img/slide_extend_RL78151.png" alt="Renesas Flash Programmer — slide extend RL78151" width="334" height="135" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78153.png"><img src="img/slide_extend_RL78153.png" alt="Renesas Flash Programmer — slide extend RL78153" width="617" height="364" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78152.png"><img src="img/slide_extend_RL78152.png" alt="Renesas Flash Programmer — slide extend RL78152" width="372" height="330" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78154.png"><img src="img/slide_extend_RL78154.png" alt="Renesas Flash Programmer — slide extend RL78154" width="743" height="348" loading="lazy" decoding="async"></a></p>
+<p><u>Renesas Flash Programmer V*.** Flash memory programming softwareUser's Manual </u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="article_tips">Convert to Hex</h2>
+<p><a href="img/slide_extend_RL78155.png"><img src="img/slide_extend_RL78155.png" alt="Tips : Convert to Hex — slide extend RL78155" width="1001" height="464" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78156.png"><img src="img/slide_extend_RL78156.png" alt="Tips : Convert to Hex — slide extend RL78156" width="1016" height="466" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="tips-emulator-power-on-mcu">Emulator power on MCU</h2>
+<p><a href="img/slide_extend_RL78157.png"><img src="img/slide_extend_RL78157.png" alt="Tips : Emulator power on MCU — slide extend RL78157" width="359" height="206" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78158.png"><img src="img/slide_extend_RL78158.png" alt="Tips : Emulator power on MCU — slide extend RL78158" width="1428" height="541" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="tips-map-file-display">map file display</h2>
+<p><a href="img/slide_extend_RL78159.png"><img src="img/slide_extend_RL78159.png" alt="Tips : map file display — slide extend RL78159" width="1425" height="549" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Function address<br>
+size display<br>
+location assignment<br>
+Code size <br>
+RAM size display<br><br>
+</span>
+
+<p>variable place address (SRAM)
+<a href="img/slide_extend_RL78160.png"><img src="img/slide_extend_RL78160.png" alt="Tips : map file display — slide extend RL78160" width="835" height="115" loading="lazy" decoding="async"></a></p>
+<p>function place address (FLASH)
+<a href="img/slide_extend_RL78161.png"><img src="img/slide_extend_RL78161.png" alt="Tips : map file display — slide extend RL78161" width="890" height="256" loading="lazy" decoding="async"></a></p>
+<p>section size display in map file
+<a href="img/slide_extend_RL78162.png"><img src="img/slide_extend_RL78162.png" alt="Tips : map file display — slide extend RL78162" width="442" height="119" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="tips-section-message-display">section message display</h2>
+<p><a href="img/slide_extend_RL78163.png"><img src="img/slide_extend_RL78163.png" alt="Tips : section message display — slide extend RL78163" width="1429" height="543" loading="lazy" decoding="async"></a></p>
+<p>Display section message
+<a href="img/slide_extend_RL78164.png"><img src="img/slide_extend_RL78164.png" alt="Tips : section message display — slide extend RL78164" width="714" height="264" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="tips-section-size-display-in-output-window">section size display in output window</h2>
+<p><a href="img/slide_extend_RL78165.png"><img src="img/slide_extend_RL78165.png" alt="Tips : section size display in output window — slide extend RL78165" width="1424" height="545" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78166.png"><img src="img/slide_extend_RL78166.png" alt="Tips : section size display in output window — slide extend RL78166" width="968" height="263" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="tips-backup-times-generate-code">Backup times (generate code)</h2>
+<p><a href="img/slide_extend_RL78167.png"><img src="img/slide_extend_RL78167.png" alt="Tips : Backup times (generate code) — slide extend RL78167" width="850" height="583" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="tips-section-define-modify">section define modify</h2>
+<p><a href="img/slide_extend_RL78168_1.png"><img src="img/slide_extend_RL78168_1.png" alt="Tips : section define modify — slide extend RL78168 1" width="1518" height="544" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="tips-section-define-const">section define (const)</h2>
+<span style="color:#FF0000">
+ADD [<b>privateData.const</b>] in Section Settings<br>
+1. Select on [.data] in Section<br>
+2. Select [Add]<br>
+3. Key in [<b>privateData.const</b>] <br><br>
+</span>&#32;&#32;
+
+<p><a href="img/slide_extend_RL78168.png"><img src="img/slide_extend_RL78168.png" alt="Tips : section define (const) — slide extend RL78168" width="526" height="457" loading="lazy" decoding="async"></a></p>
+<table>
+<thead>
+<tr>
+<th align="center">item</th>
+<th align="center">note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">data</td>
+<td align="center">variables with initial value</td>
+</tr>
+<tr>
+<td align="center">bss</td>
+<td align="center">variables with no initial value</td>
+</tr>
+<tr>
+<td align="center">text</td>
+<td align="center">program code</td>
+</tr>
+<tr>
+<td align="center"><span style="color:#FF0000"><b>const</b></span></td>
+<td align="center"><span style="color:#FF0000"><b>constant data</b></span></td>
+</tr>
+</tbody></table>
+<p><a href="img/slide_extend_RL78169.png"><img src="img/slide_extend_RL78169.png" alt="Tips : section define (const) — slide extend RL78169" width="782" height="403" loading="lazy" decoding="async"></a></p>
+<p>Code assignment example
+<a href="img/slide_extend_RL78170.png"><img src="img/slide_extend_RL78170.png" alt="Tips : section define (const) — slide extend RL78170" width="450" height="228" loading="lazy" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="tips-section-define-data">section define (data)</h2>
+<span style="color:#FF0000">
+ADD [<b>privateData.data</b>] in Section Settings<br>
+1. Select on [.data] in Section<br>
+2. Select [Add]<br>
+3. Key in [<b>privateData.data</b>] <br><br>
+</span>
+
+<p><a href="img/slide_extend_RL78171.png"><img src="img/slide_extend_RL78171.png" alt="Tips : section define (data) — slide extend RL78171" width="524" height="437" loading="lazy" decoding="async"></a></p>
+<table>
+<thead>
+<tr>
+<th align="center">item</th>
+<th align="center">note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><span style="color:#FF0000"><b>data</b></span></td>
+<td align="center"><span style="color:#FF0000"><b>variables with initial value</b></span></td>
+</tr>
+<tr>
+<td align="center">bss</td>
+<td align="center">variables with no initial value</td>
+</tr>
+<tr>
+<td align="center">text</td>
+<td align="center">program code</td>
+</tr>
+<tr>
+<td align="center">const</td>
+<td align="center">constant data</td>
+</tr>
+</tbody></table>
+<p><a href="img/slide_extend_RL78173.png"><img src="img/slide_extend_RL78173.png" alt="Tips : section define (data) — slide extend RL78173" width="787" height="186" loading="lazy" decoding="async"></a></p>
+<p>Code assignment example
+<a href="img/slide_extend_RL78172.png"><img src="img/slide_extend_RL78172.png" alt="Tips : section define (data) — slide extend RL78172" width="450" height="228" loading="lazy" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="tips-section-define-bss">section define (bss)</h2>
+<span style="color:#FF0000">
+ADD [<b>privateData.bss</b>] in Section Settings<br>
+1. Select on [.bss] in Section<br>
+2. Select [Add]<br>
+3. Key in [<b>privateData.bss</b>] <br><br>
+</span>
+
+
+<p><a href="img/slide_extend_RL78174.png"><img src="img/slide_extend_RL78174.png" alt="Tips : section define (bss) — slide extend RL78174" width="523" height="434" loading="lazy" decoding="async"></a></p>
+<table>
+<thead>
+<tr>
+<th align="center">item</th>
+<th align="center">note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">data</td>
+<td align="center">variables with initial value</td>
+</tr>
+<tr>
+<td align="center"><span style="color:#FF0000"><b>bss</b></span></td>
+<td align="center"><span style="color:#FF0000"><b>variables with no initial value</b></span></td>
+</tr>
+<tr>
+<td align="center">text</td>
+<td align="center">program code</td>
+</tr>
+<tr>
+<td align="center">const</td>
+<td align="center">constant data</td>
+</tr>
+</tbody></table>
+<p><a href="img/slide_extend_RL78176.png"><img src="img/slide_extend_RL78176.png" alt="Tips : section define (bss) — slide extend RL78176" width="787" height="186" loading="lazy" decoding="async"></a></p>
+<p>Code assignment example
+<a href="img/slide_extend_RL78175.png"><img src="img/slide_extend_RL78175.png" alt="Tips : section define (bss) — slide extend RL78175" width="450" height="228" loading="lazy" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<a href="index.html#article_top">back to top</a>   </p>
+<hr>
+
+<h2 id="tips-section-define-not-assigned-address">section define (not assigned address)</h2>
+<span style="color:#FF0000">
+New add custom define section as below <br>
+Also able to define the address base on application<br><br>
+</span>
+
+<p><a href="img/slide_extend_RL78177.png"><img src="img/slide_extend_RL78177.png" alt="Tips : section define (not assigned address) — slide extend RL78177" width="541" height="539" loading="lazy" decoding="async"></a></p>
+<p>Code assignment example
+<a href="img/slide_extend_RL78178.png"><img src="img/slide_extend_RL78178.png" alt="Tips : section define (not assigned address) — slide extend RL78178" width="450" height="228" loading="lazy" decoding="async"></a></p>
+<p>check the address in map file
+<a href="img/slide_extend_RL78179.png"><img src="img/slide_extend_RL78179.png" alt="Tips : section define (not assigned address) — slide extend RL78179" width="526" height="238" loading="lazy" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="tips-section-define-assigned-address">section define (assigned address)</h2>
+<span style="color:#FF0000">
+New add custom define section as the capture<br>
+Also able to define the address base on application<br><br>
+</span>
+
+<p><a href="img/slide_extend_RL78180.png"><img src="img/slide_extend_RL78180.png" alt="Tips : section define (assigned address) — slide extend RL78180" width="511" height="530" loading="lazy" decoding="async"></a></p>
+<p>Code assignment example
+<a href="img/slide_extend_RL78181.png"><img src="img/slide_extend_RL78181.png" alt="Tips : section define (assigned address) — slide extend RL78181" width="450" height="228" loading="lazy" decoding="async"></a></p>
+<p>check the address in map file
+<a href="img/slide_extend_RL78182.png"><img src="img/slide_extend_RL78182.png" alt="Tips : section define (assigned address) — slide extend RL78182" width="455" height="147" loading="lazy" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="tips-section-allocation-size">section allocation , size</h2>
+<p><a href="img/slide_extend_RL78183.png"><img src="img/slide_extend_RL78183.png" alt="Tips : section allocation , size — slide extend RL78183" width="797" height="621" loading="lazy" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="tips-project-split">project split</h2>
+<span style="color:#FF0000">
+Use [<b> Build Mode Setting </b>] , to split different macro in different project setting if necessary<br><br>
+</span>
+
+<p><a href="img/slide_extend_RL78184.png"><img src="img/slide_extend_RL78184.png" alt="Tips : project split — slide extend RL78184" width="783" height="500" loading="lazy" decoding="async"></a></p>
+<p>Project split example , modify the projec name
+<a href="img/slide_extend_RL78185.png"><img src="img/slide_extend_RL78185.png" alt="Tips : project split — slide extend RL78185" width="363" height="336" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78186.png"><img src="img/slide_extend_RL78186.png" alt="Tips : project split — slide extend RL78186" width="656" height="91" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78187.png"><img src="img/slide_extend_RL78187.png" alt="Tips : project split — slide extend RL78187" width="1516" height="500" loading="lazy" decoding="async"></a></p>
+<p>Add the macro define for extra project&#32;
+<a href="img/slide_extend_RL78188.png"><img src="img/slide_extend_RL78188.png" alt="Tips : project split — slide extend RL78188" width="545" height="165" loading="lazy" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="tips-add-global-variable-into-watch-window-with-real-time-update">add global variable into watch window with real time update</h2>
+<p><a href="https://en-support.renesas.com/knowledgeBase/16979169">display value real time under watch windows</a></p>
+<span style="color:#FF0000">
+enable [<b>Access during the execution</b>] at Debugger Property &gt; Debug Tool Settings tab<br>
+</span>
+
+<p><a href="img/RL78_watch_window_update1.png"><img src="img/RL78_watch_window_update1.png" alt="Tips : add global variable into watch window with real time update — RL78 watch window update1" width="1009" height="615" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Add (non-static) global variable/structure into watch window , by [<b>Register to Watch1</b>] and verify the variable in window<br>
+</span>
+
+<p><a href="img/RL78_watch_window_update2.png"><img src="img/RL78_watch_window_update2.png" alt="Tips : add global variable into watch window with real time update — RL78 watch window update2" width="547" height="604" loading="lazy" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="tips-e1203124">E1203124</h2>
+<span style="color:#FF0000">
+[Direct Error Cause]
+Writing to the on-chip debug reserved area is prohibited.(address: 0x00000002)(E1203124)<br><br>
+</span>
+
+<p><a href="img/slide_extend_RL78189.png"><img src="img/slide_extend_RL78189.png" alt="Tips : E1203124 — slide extend RL78189" width="624" height="268" loading="lazy" decoding="async"></a></p>
+<p>how to fix
+<a href="img/slide_extend_RL78190.png"><img src="img/slide_extend_RL78190.png" alt="Tips : E1203124 — slide extend RL78190" width="1351" height="712" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RL78191.png"><img src="img/slide_extend_RL78191.png" alt="Tips : E1203124 — slide extend RL78191" width="1425" height="526" loading="lazy" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="tips-unable-to-set-break-point-under-debug-mode">unable to set break point under debug mode</h2>
+<p>when entry debug mode , unable to set break point
+<a href="img/slide_extend_RL78204.png"><img src="img/slide_extend_RL78204.png" alt="Tips : unable to set break point under debug mode — slide extend RL78204" width="1033" height="500" loading="lazy" decoding="async"></a>
+<a href="img/slide_extend_RL78203.png"><img src="img/slide_extend_RL78203.png" alt="Tips : unable to set break point under debug mode — slide extend RL78203" width="1033" height="533" loading="lazy" decoding="async"></a></p>
+<p>Link Options &gt; Output debug Information </p>
+<span style="color:#FF0000">
+<b>turn on output debug mode information</b> <br><br>
+</span>
+
+<p><a href="img/slide_extend_RL78200.png"><img src="img/slide_extend_RL78200.png" alt="Tips : unable to set break point under debug mode — slide extend RL78200" width="1034" height="504" loading="lazy" decoding="async"></a></p>
+<p>Common Options &gt; Output File Type and Path </p>
+<span style="color:#FF0000">
+<b>enable Execute Module (Load Module File)</b> <br><br>
+</span>
+
+<p><a href="img/slide_extend_RL78202.png"><img src="img/slide_extend_RL78202.png" alt="Tips : unable to set break point under debug mode — slide extend RL78202" width="1410" height="486" loading="lazy" decoding="async"></a></p>
+<p>will be able to set break point after entry debug mode</p>
+<p><a href="img/slide_extend_RL78201.png"><img src="img/slide_extend_RL78201.png" alt="Tips : unable to set break point under debug mode — slide extend RL78201" width="1431" height="535" loading="lazy" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+
+<h2 id="tips-how-to-copy-project-without-configcompiler-error">How to copy project without config/compiler error</h2>
+<ul>
+<li>step 1 : copy target project and ==rename== the new project</li>
+</ul>
+<p>ex :&#32;
+old project NAME : RL78_G16_ADC_PWM_Input_Pulse_UART_1M
+new project NAME : RL78_G16_ADC_PWM_INTP_UART_1M</p>
+<p><a href="img/project_copy_1.png"><img src="img/project_copy_1.png" alt="Tips : How to copy project without config/compiler error — project copy 1" width="467" height="77" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>step 2 : under the new project folder , ==rename below 4 project CONFIG files (<strong>mtud , mtpj , rcpe , scfg</strong>)== , to new project name (ex : RL78_G16_ADC_PWM_INTP_UART_1M.xxx )</li>
+</ul>
+<p><a href="img/project_copy_2.png"><img src="img/project_copy_2.png" alt="Tips : How to copy project without config/compiler error — project copy 2" width="861" height="382" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>step 3 : OPEN the ==4 project CONFIG files (<strong>mtud , mtpj , rcpe , scfg</strong>)== by NOTEPAD++ , at the same time</li>
+</ul>
+<p><a href="img/project_copy_3.png"><img src="img/project_copy_3.png" alt="Tips : How to copy project without config/compiler error — project copy 3" width="763" height="148" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>step 4 : ==use ctrl+C== , to <strong>SEARCH</strong> the OLD project name (ex : RL78_G16_ADC_PWM_Input_Pulse_UART_1M) under all opened files</li>
+</ul>
+<p><a href="img/project_copy_4.png"><img src="img/project_copy_4.png" alt="Tips : How to copy project without config/compiler error — project copy 4" width="724" height="433" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>step 5 : wil see below result , the OLD project name will appear under below 3 project CONFIG files (<strong>mtud , mtpj , rcpe</strong>)</li>
+</ul>
+<p><a href="img/project_copy_5.png"><img src="img/project_copy_5.png" alt="Tips : How to copy project without config/compiler error — project copy 5" width="1697" height="603" srcset="/assets/previews/bfe4d2e9498e21e7288af0ea.webp 1280w, img/project_copy_5.png 1697w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>step 6 : ==use ctrl+H== , <strong>FIND AND REPLACE</strong> , find the OLD project name (ex : RL78_G16_ADC_PWM_Input_Pulse_UART_1M) and repalce with new project name (ex : RL78_G16_ADC_PWM_INTP_UART_1M) under all opened files</li>
+</ul>
+<p><a href="img/project_copy_6.png"><img src="img/project_copy_6.png" alt="Tips : How to copy project without config/compiler error — project copy 6" width="724" height="442" loading="lazy" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<a href="index.html#article_top">back to top</a></p>
+<hr>
+<p><a href="index.html">主題索引</a> · <a href="build.html">上一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="debug.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-previews" type="application/json">{"img/project_copy_5.png":["/assets/previews/bfe4d2e9498e21e7288af0ea.webp",1280]}</script>
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RL78144.png":[878,62],"img/slide_extend_RL78147.png":[796,105],"img/slide_extend_RL78145.png":[471,73],"img/slide_extend_RL78146.png":[503,80],"img/slide_extend_RL78149.png":[568,90],"img/slide_extend_RL78150.png":[469,76],"img/slide_extend_RL78148.png":[862,377],"img/slide_extend_RL78151.png":[334,135],"img/slide_extend_RL78153.png":[617,364],"img/slide_extend_RL78152.png":[372,330],"img/slide_extend_RL78154.png":[743,348],"img/slide_extend_RL78155.png":[1001,464],"img/slide_extend_RL78156.png":[1016,466],"img/slide_extend_RL78157.png":[359,206],"img/slide_extend_RL78158.png":[1428,541],"img/slide_extend_RL78159.png":[1425,549],"img/slide_extend_RL78160.png":[835,115],"img/slide_extend_RL78161.png":[890,256],"img/slide_extend_RL78162.png":[442,119],"img/slide_extend_RL78163.png":[1429,543],"img/slide_extend_RL78164.png":[714,264],"img/slide_extend_RL78165.png":[1424,545],"img/slide_extend_RL78166.png":[968,263],"img/slide_extend_RL78167.png":[850,583],"img/slide_extend_RL78168_1.png":[1518,544],"img/slide_extend_RL78168.png":[526,457],"img/slide_extend_RL78169.png":[782,403],"img/slide_extend_RL78170.png":[450,228],"img/slide_extend_RL78171.png":[524,437],"img/slide_extend_RL78173.png":[787,186],"img/slide_extend_RL78172.png":[450,228],"img/slide_extend_RL78174.png":[523,434],"img/slide_extend_RL78176.png":[787,186],"img/slide_extend_RL78175.png":[450,228],"img/slide_extend_RL78177.png":[541,539],"img/slide_extend_RL78178.png":[450,228],"img/slide_extend_RL78179.png":[526,238],"img/slide_extend_RL78180.png":[511,530],"img/slide_extend_RL78181.png":[450,228],"img/slide_extend_RL78182.png":[455,147],"img/slide_extend_RL78183.png":[797,621],"img/slide_extend_RL78184.png":[783,500],"img/slide_extend_RL78185.png":[363,336],"img/slide_extend_RL78186.png":[656,91],"img/slide_extend_RL78187.png":[1516,500],"img/slide_extend_RL78188.png":[545,165],"img/RL78_watch_window_update1.png":[1009,615],"img/RL78_watch_window_update2.png":[547,604],"img/slide_extend_RL78189.png":[624,268],"img/slide_extend_RL78190.png":[1351,712],"img/slide_extend_RL78191.png":[1425,526],"img/slide_extend_RL78204.png":[1033,500],"img/slide_extend_RL78203.png":[1033,533],"img/slide_extend_RL78200.png":[1034,504],"img/slide_extend_RL78202.png":[1410,486],"img/slide_extend_RL78201.png":[1431,535],"img/project_copy_1.png":[467,77],"img/project_copy_2.png":[861,382],"img/project_copy_3.png":[763,148],"img/project_copy_4.png":[724,433],"img/project_copy_5.png":[1697,603],"img/project_copy_6.png":[724,442]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

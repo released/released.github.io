@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="assets/style.css">
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,18 +20,502 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS f4b0b5464509aedfb967602506d3e3186e04f13dadb8e18ed040d86fa90e60b1 5d0cea1ad90fb00a81e5f4c9fa27cc42b2d5766a9231f2ab254e9ceda5adb6be d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="https://released.github.io/">回到總索引</a></p>
+
+<h1 id="article_top">CAN / CAN FD 知識庫</h1>
+<blockquote>
+<p>整理 CAN / CAN FD 的用途、frame 傳輸、實體線路、controller 狀態與除錯資訊。最後更新：2026-07-12。</p>
+</blockquote>
+<h2 id="導覽">導覽</h2>
+<ul>
+<li><a href="#can-purpose">CAN 是什麼</a></li>
+<li><a href="#physical">Physical Layer</a></li>
+<li><a href="#frame">CAN Frame</a></li>
+<li><a href="#arbitration">Arbitration</a></li>
+<li><a href="#timing">Bit Timing</a></li>
+<li><a href="#error">Error Handling</a></li>
+<li><a href="#canfd">CAN FD</a></li>
+<li><a href="#registers">Controller Registers</a></li>
+<li><a href="#debug">工具與除錯</a></li>
+<li><a href="#next-uds">ISO-TP 與 UDS 的關聯</a></li>
+</ul>
+<hr>
+
+<h2 id="can-purpose">1. CAN 是什麼</h2>
+<p>Controller Area Network（CAN）是多主機、事件觸發、以訊息 ID 為中心的差動匯流排。車上的 ECU 可共用一組 CAN_H/CAN_L，不需要每兩個 ECU 各拉一組 UART 線。</p>
+<p>CAN 節點不在 frame 內傳送「目的位址」。Sender 發布帶有 Arbitration ID 的訊息；所有節點都看得到，再由 acceptance filter 決定是否接收。</p>
+<pre><code class="language-mermaid">flowchart LR
+    ECU1[Engine ECU] --- BUS[(CAN_H / CAN_L)]
+    ECU2[Body ECU] --- BUS
+    ECU3[ABS ECU] --- BUS
+    TOOL[PCAN / Analyzer] --- BUS
+</code></pre>
+<h3 id="11-can-解決什麼問題">1.1 CAN 解決什麼問題</h3>
+<ul>
+<li>多個 ECU 共用通訊線路。</li>
+<li>高優先權訊息可以先傳。</li>
+<li>硬體自動檢查 bit、stuff、CRC、form 與 ACK error。</li>
+<li>故障節點可進入 Error Passive 或 Bus-Off，避免癱瘓整條網路。</li>
+<li>CAN controller 處理 frame、仲裁與錯誤，application 專注訊號與控制邏輯。</li>
+</ul>
+<h3 id="12-can-沒有處理什麼">1.2 CAN 沒有處理什麼</h3>
+<p>CAN frame 本身不定義：</p>
+<ul>
+<li>ID <code>0x123</code> 代表車速還是溫度。</li>
+<li>多個 frame 如何組成一個大訊息。</li>
+<li>診斷 command、firmware upgrade 或 security。</li>
+<li>訊號 endian、scaling、unit。</li>
+</ul>
+<p>這些由上層 protocol 或專案 database 定義，例如 DBC、J1939、CANopen、ISO-TP/UDS。</p>
+
+<h2 id="physical">2. Physical Layer</h2>
+<p>CAN 使用 CAN_H 與 CAN_L 差動傳輸。Receiver 判斷兩條線的差，而不是只看單一線對地電壓，因此比 single-ended signal 更能抵抗共模雜訊。</p>
+<table>
+<thead>
+<tr>
+<th>Bus state</th>
+<th align="right">Logic</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dominant</td>
+<td align="right"><code>0</code></td>
+<td>CAN_H/CAN_L 形成明顯差動電壓</td>
+</tr>
+<tr>
+<td>Recessive</td>
+<td align="right"><code>1</code></td>
+<td>兩線電位較接近</td>
+</tr>
+</tbody></table>
+<p>任何節點送 dominant <code>0</code> 時，bus 就是 dominant；recessive <code>1</code> 只有在所有節點都送 recessive 時成立。這使 CAN 可以進行無破壞仲裁。</p>
+<h3 id="21-termination">2.1 Termination</h3>
+<p>高速 CAN bus 通常在主幹兩端各有一顆 120 Ω termination：</p>
+<pre><code class="language-text">120 Ω                                           120 Ω
+CAN_H ─────────────── twisted pair ───────────── CAN_H
+CAN_L ─────────────── twisted pair ───────────── CAN_L
+</code></pre>
+<p>總線斷電後，CAN_H 與 CAN_L 之間常量到約 60 Ω，因為兩顆 120 Ω 並聯。實際值仍會受電路、split termination 與其他路徑影響。</p>
+<h3 id="22-physical-checklist">2.2 Physical checklist</h3>
+<ul>
+<li>兩端 termination 是否存在，是否誤放第三顆。</li>
+<li>CAN_H/CAN_L 是否接反、短路或對地漏電。</li>
+<li>Transceiver standby/silent pin 是否正確。</li>
+<li>ECU 間是否有共同 ground reference。</li>
+<li>Stub 是否過長、connector 是否造成反射。</li>
+<li>Transceiver 是否支援使用中的 bit rate / CAN FD data rate。</li>
+</ul>
+
+<h2 id="frame">3. Classical CAN Frame</h2>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOF</td>
+<td>一個 dominant bit，宣告 frame 開始並同步</td>
+</tr>
+<tr>
+<td>Arbitration</td>
+<td>11-bit standard ID 或 29-bit extended ID，以及 RTR/IDE 等控制位元</td>
+</tr>
+<tr>
+<td>Control</td>
+<td>DLC 與 frame control information</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Classical CAN 為 0–8 bytes</td>
+</tr>
+<tr>
+<td>CRC</td>
+<td>傳輸錯誤偵測</td>
+</tr>
+<tr>
+<td>ACK</td>
+<td>任一正確接收節點送 dominant ACK</td>
+</tr>
+<tr>
+<td>EOF</td>
+<td>七個 recessive bits 結束 frame</td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">SOF | Arbitration | Control | Data 0..8 B | CRC | ACK | EOF
+</code></pre>
+<p>ACK 只表示至少有一個節點正確收到 frame，不表示 application 已處理，也不表示該訊息有特定目的 ECU。</p>
+<h3 id="31-standard-與-extended-id">3.1 Standard 與 Extended ID</h3>
+<table>
+<thead>
+<tr>
+<th>類型</th>
+<th align="right">ID bits</th>
+<th>常見表示</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Standard</td>
+<td align="right">11</td>
+<td><code>0x000</code>–<code>0x7FF</code></td>
+</tr>
+<tr>
+<td>Extended</td>
+<td align="right">29</td>
+<td><code>0x00000000</code>–<code>0x1FFFFFFF</code></td>
+</tr>
+</tbody></table>
+<p>兩者在 arbitration field 的格式不同。Controller filter 與 analyzer 必須知道 frame 是 standard 還是 extended；數值相同不代表同一種 frame。</p>
+<h3 id="32-dlc-與-payload">3.2 DLC 與 payload</h3>
+<p>Classical CAN DLC <code>0..8</code> 對應相同 data bytes。應用程式要驗證預期 DLC，不應在 data 太短時仍解碼固定 offset。</p>
+<h3 id="33-bit-stuffing">3.3 Bit stuffing</h3>
+<p>從 SOF 到 CRC sequence，連續五個相同位元後 transmitter 會插入一個反相 stuff bit。Receiver 自動移除。應用程式看不到 stuff bit，但它會影響 frame 實際占用 bus 的時間。</p>
+
+<h2 id="arbitration">4. 無破壞仲裁</h2>
+<p>多個節點可在 bus idle 後同時開始傳送。每個 transmitter 一邊送、一邊讀 bus：</p>
+<ul>
+<li>自己送 recessive <code>1</code>，卻讀到 dominant <code>0</code>：代表輸掉 arbitration。</li>
+<li>輸掉者停止傳送，不產生 error，等待 bus idle 後重試。</li>
+<li>勝出者的 frame 不會被破壞。</li>
+</ul>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Node A · ID 0x120
+    participant B as Node B · ID 0x123
+    participant Bus as CAN Bus
+    A-&gt;&gt;Bus: SOF + ID bits
+    B-&gt;&gt;Bus: SOF + ID bits
+    Note over A,B: 前段相同；A 送 dominant，B 送 recessive
+    Bus--&gt;&gt;B: Bus is dominant → lost arbitration
+    A-&gt;&gt;Bus: 完成 frame
+    B-&gt;&gt;Bus: Bus idle 後重試
+</code></pre>
+<p>數值較小的 ID 通常具有較高優先權。ID 設計要考慮 frequency、deadline、worst-case latency 與 bus load，不能只依功能名稱排列。</p>
+<h3 id="41-priority-starvation">4.1 Priority starvation</h3>
+<p>若高優先權訊息發送太頻繁，低優先權 frame 可能長時間無法取得 bus。設計時應量測：</p>
+<ul>
+<li>Peak/average bus load。</li>
+<li>最壞 blocking time。</li>
+<li>每個 periodic message 的 deadline。</li>
+<li>Diagnostic 或低優先權 traffic 是否仍有傳送機會。</li>
+</ul>
+
+<h2 id="timing">5. Bit Timing</h2>
+<p>一個 nominal bit time 通常由 <code>Sync_Seg + Time_Seg1 + Time_Seg2</code> 組成。</p>
+<pre><code class="language-text">Tq clock = fCAN / BRP
+Bit rate = fCAN / (BRP × (1 + TSEG1 + TSEG2))
+Sample point = (1 + TSEG1) / (1 + TSEG1 + TSEG2)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BRP</td>
+<td>將 CAN module clock 分頻成 Time Quantum</td>
+</tr>
+<tr>
+<td>TSEG1</td>
+<td>Propagation + phase segment before sample point</td>
+</tr>
+<tr>
+<td>TSEG2</td>
+<td>Segment after sample point</td>
+</tr>
+<tr>
+<td>SJW</td>
+<td>Resynchronization 可調整的最大 Tq</td>
+</tr>
+</tbody></table>
+<p>Register 欄位常使用 value-minus-one encoding，例如設定 8 Tq 可能寫 <code>7</code>。一定要確認 MCU User's Manual，不能直接複製另一顆 MCU 的 register value。</p>
+<h3 id="51-設定步驟">5.1 設定步驟</h3>
+<ol>
+<li>確認 CAN module clock 的實際頻率與來源。</li>
+<li>找出符合目標 bit rate 的 BRP/TSEG 組合。</li>
+<li>選擇符合網路長度與 oscillator tolerance 的 sample point。</li>
+<li>確認 SJW、TSEG2 與 controller legal range。</li>
+<li>用 analyzer/oscilloscope 驗證，不只看計算結果。</li>
+</ol>
+
+<h2 id="error">6. Error Detection 與 Error Confinement</h2>
+<p>CAN controller 可偵測：</p>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bit error</td>
+<td>送出的位元與讀到的 bus state 不符（仲裁/ACK 例外）</td>
+</tr>
+<tr>
+<td>Stuff error</td>
+<td>違反 bit stuffing 規則</td>
+</tr>
+<tr>
+<td>CRC error</td>
+<td>Receiver 計算 CRC 不符</td>
+</tr>
+<tr>
+<td>Form error</td>
+<td>固定格式欄位出現非法位元</td>
+</tr>
+<tr>
+<td>ACK error</td>
+<td>Transmitter 未看到任何 receiver ACK</td>
+</tr>
+</tbody></table>
+<p>Transmit Error Counter（TEC）與 Receive Error Counter（REC）控制節點狀態：</p>
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; ErrorActive
+    ErrorActive --&gt; ErrorPassive: TEC or REC reaches passive threshold
+    ErrorPassive --&gt; BusOff: TEC reaches bus-off threshold
+    ErrorPassive --&gt; ErrorActive: Counters recover
+    BusOff --&gt; ErrorActive: Recovery policy completed
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>狀態</th>
+<th>行為</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Error Active</td>
+<td>可送 active error flag</td>
+</tr>
+<tr>
+<td>Error Passive</td>
+<td>送 passive error flag，傳送行為受限制</td>
+</tr>
+<tr>
+<td>Bus-Off</td>
+<td>停止參與 bus，避免故障節點持續破壞網路</td>
+</tr>
+</tbody></table>
+<h3 id="61-常見症狀">6.1 常見症狀</h3>
+<table>
+<thead>
+<tr>
+<th>現象</th>
+<th>優先檢查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一直 ACK error</td>
+<td>是否只有一個 active node、對端 bit rate、silent mode</td>
+</tr>
+<tr>
+<td>Stuff/form error 多</td>
+<td>timing、clock、termination、反射、雜訊</td>
+</tr>
+<tr>
+<td>快速 bus-off</td>
+<td>CAN_H/L 接線、baud mismatch、FD/non-FD 不相容</td>
+</tr>
+<tr>
+<td>Analyzer 看得到，MCU 收不到</td>
+<td>ID type、acceptance filter、FIFO routing</td>
+</tr>
+</tbody></table>
+<p>Bus-off recovery 由 controller 與 vehicle safety policy 決定。不要用無限快速重新初始化掩蓋 wiring/timing 根因。</p>
+
+<h2 id="canfd">7. CAN FD</h2>
+<p>CAN FD 的主要改進：</p>
+<ul>
+<li>Data field 最多 64 bytes。</li>
+<li>可用 BRS 在 data phase 切換較高 bit rate。</li>
+<li>使用對應較長 payload 的 CRC 規則。</li>
+<li>Arbitration phase 仍需所有節點在 nominal bit rate 下協調。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>DLC</th>
+<th align="right">0–8</th>
+<th align="right">9</th>
+<th align="right">10</th>
+<th align="right">11</th>
+<th align="right">12</th>
+<th align="right">13</th>
+<th align="right">14</th>
+<th align="right">15</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bytes</td>
+<td align="right">0–8</td>
+<td align="right">12</td>
+<td align="right">16</td>
+<td align="right">20</td>
+<td align="right">24</td>
+<td align="right">32</td>
+<td align="right">48</td>
+<td align="right">64</td>
+</tr>
+</tbody></table>
+<h3 id="71-can-fd-control-bits">7.1 CAN FD control bits</h3>
+<table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FDF</td>
+<td>CAN FD frame format</td>
+</tr>
+<tr>
+<td>BRS</td>
+<td>Data phase 是否切換高速 bit rate</td>
+</tr>
+<tr>
+<td>ESI</td>
+<td>Transmitter error state indicator</td>
+</tr>
+</tbody></table>
+<p>CAN FD 需要分別設定 nominal bit timing 與 data bit timing。高速 data phase 還可能需要 Transceiver Delay Compensation（TDC）。</p>
+<h3 id="72-can-fd-不等於上層自動變快">7.2 CAN FD 不等於上層自動變快</h3>
+<p>上層 protocol 必須知道 link-layer data length，才能使用較大的 payload。若工具仍固定用 8-byte frame，換成 CAN FD hardware 也不會自動減少分段數量。</p>
+
+<h2 id="registers">8. CAN Controller Register 分類</h2>
+<p>不同 MCU 名稱與位址不同，但常見功能如下：</p>
+<table>
+<thead>
+<tr>
+<th>Register group</th>
+<th>常見名稱</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Control</td>
+<td><code>CCCR</code>, <code>GCTRL</code>, <code>CCTRL</code>, <code>CTL</code></td>
+<td>reset/config/operation/sleep/test</td>
+</tr>
+<tr>
+<td>Nominal timing</td>
+<td><code>NBTP</code>, <code>BTR</code>, <code>NCFG</code></td>
+<td>BRP、TSEG1/2、SJW</td>
+</tr>
+<tr>
+<td>Data timing</td>
+<td><code>DBTP</code>, <code>DCFG</code></td>
+<td>CAN FD data phase</td>
+</tr>
+<tr>
+<td>TDC</td>
+<td><code>TDCR</code>, <code>TDCE</code></td>
+<td>高速 data phase delay compensation</td>
+</tr>
+<tr>
+<td>Filter</td>
+<td><code>GAFL</code>, <code>RXF</code>, <code>SIDFC</code>, <code>XIDFC</code></td>
+<td>ID/mask/range 與 destination</td>
+</tr>
+<tr>
+<td>Buffer/FIFO</td>
+<td><code>TXBC</code>, <code>RXBC</code>, <code>FIFO</code>, <code>MB</code></td>
+<td>message element 與 indices</td>
+</tr>
+<tr>
+<td>Error/status</td>
+<td><code>PSR</code>, <code>ECR</code>, <code>STS</code></td>
+<td>TEC、REC、LEC、passive、bus-off</td>
+</tr>
+<tr>
+<td>Interrupt</td>
+<td><code>IE</code>, <code>IR</code>, <code>INT</code>, <code>IF</code></td>
+<td>RX/TX/error/bus-off flag</td>
+</tr>
+</tbody></table>
+<h3 id="81-初始化順序">8.1 初始化順序</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[Enable peripheral clock] --&gt; B[Pin mux + transceiver enable]
+    B --&gt; C[Enter reset / configuration mode]
+    C --&gt; D[Set nominal and data timing]
+    D --&gt; E[Configure filters and buffers]
+    E --&gt; F[Clear flags + enable interrupts]
+    F --&gt; G[Enter operation mode]
+    G --&gt; H{Error Active?}
+    H --&gt;|Yes| I[Start communication]
+    H --&gt;|No| J[Check timing / wiring / status]
+</code></pre>
+<p>注意 write-one-to-clear、reserved bits、protected register、mode transition timeout 與 message RAM initialization。</p>
+
+<h2 id="debug">9. 工具與除錯流程</h2>
+<h3 id="91-工具">9.1 工具</h3>
+<ul>
+<li>Multimeter：termination、short、supply。</li>
+<li>Oscilloscope：CAN_H/CAN_L 波形、reflection、bit timing。</li>
+<li>PCAN-View / CAN analyzer：ID、DLC、data、error frame、bus load。</li>
+<li>MCU debugger：register、FIFO、interrupt、TEC/REC。</li>
+<li>DBC decoder：把 raw bytes 轉成 signal。</li>
+</ul>
+<h3 id="92-由下往上除錯">9.2 由下往上除錯</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[No expected data] --&gt; B{Physical waveform valid?}
+    B --&gt;|No| C[Power / wiring / termination / transceiver]
+    B --&gt;|Yes| D{Valid CAN frames?}
+    D --&gt;|No| E[Bit timing / FD mode / clock]
+    D --&gt;|Yes| F{Correct ID and DLC?}
+    F --&gt;|No| G[Sender configuration / database]
+    F --&gt;|Yes| H{Controller receives?}
+    H --&gt;|No| I[Filter / FIFO / interrupt]
+    H --&gt;|Yes| J[Decode application protocol]
+</code></pre>
+<p>每次只改一個變因，保存 timestamped raw trace、register status 與 physical measurement，避免只靠 UI 顯示推測。</p>
+
+<h2 id="next-uds">10. ISO-TP 與 UDS 的關聯</h2>
+<p>UDS／ISO-TP 會使用以下 CAN / CAN FD 概念：</p>
+<ul>
+<li>Standard/Extended ID 差在哪裡？</li>
+<li>為什麼數值較小的 ID 優先？</li>
+<li>DLC 與 payload length 如何對應？</li>
+<li>ACK error 與 Bus-Off 代表什麼？</li>
+<li>Classical CAN 與 CAN FD 的 payload/timing 差異？</li>
+</ul>
+<p>協定層次關係：</p>
+<pre><code class="language-text">CAN / CAN FD frame
+        ↓
+ISO-TP segmentation and flow control
+        ↓
+UDS request / response / services
+        ↓
+ECU Bootloader firmware upgrade
+</code></pre>
+<p>前往：<a href="https://released.github.io/notices_can_uds/">UDS / ISO-TP / ECU Bootloader 知識庫</a></p>
+<h2 id="11-網路參考來源">11. 網路參考來源</h2>
+<ul>
+<li><a href="https://www.can-cia.org/can-knowledge">CAN in Automation — CAN Knowledge</a>：CAN CC、CAN FD、lower layer 與標準術語入口。</li>
+<li><a href="https://www.bosch-semiconductors.com/products/ip-modules/can-protocols/can-fd/">Bosch — CAN FD Protocol</a>：CAN FD 的 frame、payload 與 bit-rate switch 技術背景。</li>
+<li><a href="https://www.iso.org/ics/43.040.15/x/">ISO 11898 Standards Catalogue</a>：CAN data-link 與 physical-layer 標準狀態。</li>
+<li><a href="https://www.peak-system.com/products/software/analysis-software/pcan-view/?L=1">PEAK PCAN-View</a>：PCAN monitor、transmit、trace 與 CAN FD 支援。</li>
+<li><a href="https://www.peak-system.com/products/software/development-packages/pcan-basic/">PEAK PCAN-Basic</a>：PCAN hardware 的 CAN/CAN FD programming API。</li>
+</ul>
+<p>本頁文字、表格與 Mermaid 圖均依本站內容架構重新撰寫／繪製，沒有複製上述網站段落或付費標準內容。ISO 頁面用於確認 scope 與版本；完整 normative requirements 仍須取得正式標準。</p>
+<hr>
+<h2 id="english-summary">English Summary</h2>
+<p>This site covers CAN and CAN FD from the physical bus through frames, arbitration, bit timing, error confinement, controller registers, and practical debugging. ISO-TP and diagnostic-service material is collected in the separate <a href="https://released.github.io/notices_can_uds/">UDS knowledge base</a>.</p>
+<p><a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="assets/app.js"></script>
+  <script src="assets/app.js" defer></script>
 </body>
 </html>

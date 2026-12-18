@@ -10,7 +10,7 @@
   <style>:root { --accent: #b3263e; --accent-dark: #7d1729; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-markdown="spi.md" for="html-export" data-guide-runtime="2.0">
+<body data-static-reader="true" data-markdown="spi.md" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -20,19 +20,141 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 132f92b54193e4345d473bfcb5151f748b31471a0275868ac83b24812443fa3d d6c56a60530da304eec2b51e048dd48b08fa6b1563304533c8677fef5e0d777c 68f2b7462d61c1bb3f1209ddeb88964dc3b9ba808556b7882620732fe8a01c9f -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="spi／csig／csih">SPI／CSIG／CSIH</h1>
+<!-- CHAPTER_SCOPE -->
+<p>SPI／CSIG／CSIH 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準；原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="article_spi">Smart Configurator：SPI (CSIG0)</h2>
+<p><a href="img/slide_extend_RH85099.png"><img src="img/slide_extend_RH85099.png" alt="Smart Config. – SPI (CSIG0) — slide extend RH85099" width="603" height="771" loading="eager" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850100.png"><img src="img/slide_extend_RH850100.png" alt="Smart Config. – SPI (CSIG0) — slide extend RH850100" width="604" height="779" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RH850101.png"><img src="img/slide_extend_RH850101.png" alt="Smart Config. – SPI (CSIG0) — slide extend RH850101" width="1356" height="634" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-–-cpolcpha">Smart Configurator：CPOL/CPHA</h2>
+<ul>
+<li>CPOL :<ul>
+<li>0 : clock idle at LOW</li>
+<li>1 : clock idle at HIGH</li>
+</ul>
+</li>
+<li>CPHA :<ul>
+<li>0 : 1^st^ EDGE</li>
+<li>1 : 2^ND^ EDGE</li>
+</ul>
+</li>
+</ul>
+<p><a href="img/slide_extend_RH850118.png"><img src="img/slide_extend_RH850118.png" alt="Smart Config. – CPOL/CPHA — slide extend RH850118" width="313" height="392" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850119.png"><img src="img/slide_extend_RH850119.png" alt="Smart Config. – CPOL/CPHA — slide extend RH850119" width="596" height="418" loading="lazy" decoding="async"></a></p>
+<table>
+<thead>
+<tr>
+<th align="center">CPOL</th>
+<th align="center">CPHA</th>
+<th align="center">mode</th>
+<th align="center">Type</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">1</td>
+<td align="center">1</td>
+<td align="center">3</td>
+<td align="center">1</td>
+</tr>
+<tr>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">1</td>
+<td align="center">2</td>
+</tr>
+<tr>
+<td align="center">1</td>
+<td align="center">0</td>
+<td align="center">2</td>
+<td align="center">3</td>
+</tr>
+<tr>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">4</td>
+</tr>
+</tbody></table>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RH850102.png"><img src="img/slide_extend_RH850102.png" alt="Smart Config. – CPOL/CPHA — slide extend RH850102" width="260" height="110" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850103.png"><img src="img/slide_extend_RH850103.png" alt="Smart Config. – CPOL/CPHA — slide extend RH850103" width="629" height="271" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850104.png"><img src="img/slide_extend_RH850104.png" alt="Smart Config. – CPOL/CPHA — slide extend RH850104" width="1010" height="238" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Need to manual add driver start API , ex : <br><br>
+</span>
+
+<pre><code>R_Config_CSIG0_Start();
+</code></pre>
+<p><a href="img/slide_extend_RH850105.png"><img src="img/slide_extend_RH850105.png" alt="Smart Config. – CPOL/CPHA — slide extend RH850105" width="403" height="260" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-–-spi-csih0">Smart Configurator：SPI (CSIH0)</h2>
+<p><a href="img/slide_extend_RH850106.png"><img src="img/slide_extend_RH850106.png" alt="Smart Config. – SPI (CSIH0) — slide extend RH850106" width="603" height="771" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850107.png"><img src="img/slide_extend_RH850107.png" alt="Smart Config. – SPI (CSIH0) — slide extend RH850107" width="599" height="767" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="img/slide_extend_RH850109.png"><img src="img/slide_extend_RH850109.png" alt="Smart Config. – SPI (CSIH0) — slide extend RH850109" width="1317" height="620" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850108.png"><img src="img/slide_extend_RH850108.png" alt="Smart Config. – SPI (CSIH0) — slide extend RH850108" width="706" height="528" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_SPI_Master">Sample_Project_RH850_S1_SPI_Master</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_CSIH0_SPI_Master">Sample_Project_RH850_S1_CSIH0_SPI_Master</a></p>
+<p><a href="https://github.com/released/Sample_Project_RH850_S1_CSIH1_SPI_Slave">Sample_Project_RH850_S1_CSIH1_SPI_Slave</a></p>
+<p><a href="img/slide_extend_RH850110.png"><img src="img/slide_extend_RH850110.png" alt="Smart Config. – SPI (CSIH0) — slide extend RH850110" width="225" height="168" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850111.png"><img src="img/slide_extend_RH850111.png" alt="Smart Config. – SPI (CSIH0) — slide extend RH850111" width="1020" height="296" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850112.png"><img src="img/slide_extend_RH850112.png" alt="Smart Config. – SPI (CSIH0) — slide extend RH850112" width="1193" height="90" loading="lazy" decoding="async"></a></p>
+<span style="color:#FF0000">
+Need to manual add driver start API , ex : <br><br>
+</span>
+
+<pre><code>R_Config_CSIH0_Start();
+</code></pre>
+<p><a href="img/slide_extend_RH850113.png"><img src="img/slide_extend_RH850113.png" alt="Smart Config. – SPI (CSIH0) — slide extend RH850113" width="368" height="265" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<hr>
+
+<h2 id="smart-config-–-csig-vs-csih">Smart Configurator：CSIG vs CSIH</h2>
+<p><a href="img/slide_extend_RH850115.png"><img src="img/slide_extend_RH850115.png" alt="Smart Config. – CSIG vs CSIH — slide extend RH850115" width="1006" height="646" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850116.png"><img src="img/slide_extend_RH850116.png" alt="Smart Config. – CSIG vs CSIH — slide extend RH850116" width="874" height="130" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850114.png"><img src="img/slide_extend_RH850114.png" alt="Smart Config. – CSIG vs CSIH — slide extend RH850114" width="988" height="683" loading="lazy" decoding="async"></a></p>
+<p><a href="img/slide_extend_RH850117.png"><img src="img/slide_extend_RH850117.png" alt="Smart Config. – CSIG vs CSIH — slide extend RH850117" width="1200" height="217" loading="lazy" decoding="async"></a></p>
+<p><u>RH850 Smart Configurator User's Guide: CS+</u>
+<a href="index.html#article_top">back to top</a>    </p>
+<p><a href="index.html">主題索引</a> · <a href="i2c.html">上一主題</a> · <a href="uart.html">下一主題</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="spi.md">Markdown 原稿</a></p></noscript>
 
   <script id="guide-image-sizes" type="application/json">{"img/slide_extend_RH85099.png":[603,771],"img/slide_extend_RH850100.png":[604,779],"img/slide_extend_RH850101.png":[1356,634],"img/slide_extend_RH850118.png":[313,392],"img/slide_extend_RH850119.png":[596,418],"img/slide_extend_RH850102.png":[260,110],"img/slide_extend_RH850103.png":[629,271],"img/slide_extend_RH850104.png":[1010,238],"img/slide_extend_RH850105.png":[403,260],"img/slide_extend_RH850106.png":[603,771],"img/slide_extend_RH850107.png":[599,767],"img/slide_extend_RH850109.png":[1317,620],"img/slide_extend_RH850108.png":[706,528],"img/slide_extend_RH850110.png":[225,168],"img/slide_extend_RH850111.png":[1020,296],"img/slide_extend_RH850112.png":[1193,90],"img/slide_extend_RH850113.png":[368,265],"img/slide_extend_RH850115.png":[1006,646],"img/slide_extend_RH850116.png":[874,130],"img/slide_extend_RH850114.png":[988,683],"img/slide_extend_RH850117.png":[1200,217]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="/notices_can/assets/app.js"></script>
+  <script src="/notices_can/assets/app.js" defer></script>
 </body>
 </html>

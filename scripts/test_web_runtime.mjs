@@ -14,6 +14,8 @@ import {verifyTaskPages} from './guide_task_checks.mjs';
 import {verifyFlashWorkshop} from './flash_workshop_checks.mjs';
 import {verifySiteUX} from './site_ux_checks.mjs';
 import {createAdcFixtures,serveAdcResponse,verifyAdcPilot} from './adc_static_checks.mjs';
+import {buildStaticReaders} from './static_reader_rollout.mjs';
+import {createStaticFixtures,dynamicTestShell,verifyStaticRollout} from './static_rollout_checks.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const out=process.env.WEB_TEST_OUTPUT;
 assert.ok(out,'Use test_web_runtime.ps1 to allocate registered artifacts');
@@ -40,6 +42,10 @@ const baselineFiles=new Map();
 const uxMode=process.argv.includes('--site-ux');
 const baselineCommit=process.env.WEB_UX_BASE_COMMIT;
 const adcMode=uxMode&&process.env.WEB_UX_PHASE==='adc';
+const staticAuthor=uxMode&&['static-author','static-migrate'].includes(process.env.WEB_UX_PHASE);
+const staticCheck=uxMode&&['static-corpus','static-benchmark'].includes(process.env.WEB_UX_PHASE);
+const staticBenchmark=staticCheck&&process.env.WEB_UX_PHASE==='static-benchmark';
+const staticFixtures=staticCheck?await createStaticFixtures(root,baselineCommit):null;
 const adcFixtures=adcMode?await createAdcFixtures(root,baselineCommit):null;
 if(uxMode && baselineCommit) {
  assert.match(baselineCommit,/^[a-f0-9]{40}$/,'Exact review baseline required');
@@ -50,6 +56,10 @@ if(uxMode && baselineCommit) {
 const server=createServer(async(req,res)=>{try {
  let path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(path==='/favicon.ico'){res.writeHead(204).end();return;}
+ if(staticCheck){
+   const variant=new URL(req.url,'http://localhost').searchParams.get('static-test'),fixture=staticFixtures.get(path+'?static-test='+variant);
+   if(fixture!==undefined){if(staticBenchmark)serveAdcResponse(req,res,'text/html',fixture);else res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(fixture);return;}
+ }
  if(adcMode&&path==='/slide_RH850/adc.html'){
    const variant=new URL(req.url,'http://localhost').searchParams.get('adc-test');
    if(variant&&adcFixtures.has(variant)){serveAdcResponse(req,res,'text/html',adcFixtures.get(variant));return;}
@@ -57,7 +67,7 @@ const server=createServer(async(req,res)=>{try {
  if(findability){const fixture=await findabilityResponse(path,root);if(fixture){res.writeHead(200,{'Content-Type':fixture.type+'; charset=utf-8'}).end(fixture.body);return;}}
  if(optimization||optimizationBaseline){const fixture=await optimizationResponse(path,root);if(fixture){res.writeHead(200,{'Content-Type':fixture.type+'; charset=utf-8'}).end(fixture.body);return;}}
  if(path==='/__error.html'||path==='/__mermaid.html'||path==='/__missing.html') {
-   let shell=await readFile(join(root,'slide_RL78/tools.html'),'utf8');
+   let shell=dynamicTestShell(await readFile(join(root,'slide_RL78/tools.html'),'utf8'));
    shell=shell.replace('data-markdown="tools.md"','data-markdown="'+(path==='/__mermaid.html'?'__mermaid.md':'missing-chapter.md')+'"');
    if(path==='/__error.html')shell=shell.replace(/<script[^>]*marked@[^]*?<\/script>/,'');
    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(shell);return;
@@ -68,7 +78,7 @@ const server=createServer(async(req,res)=>{try {
  const target=resolve(root,'.'+path);assert.ok(target.startsWith(root+sep));
  const original=useBaseline&&baselineFiles.has(path)?baselineFiles.get(path):await readFile(target);
  const bytes=maintenance&&extname(target)==='.html'?missingRuntimeResponse(new URL(req.url,base),original):original;
- if(adcMode){serveAdcResponse(req,res,types[extname(target)]||'application/octet-stream',bytes);return;}
+ if(adcMode||staticBenchmark){serveAdcResponse(req,res,types[extname(target)]||'application/octet-stream',bytes);return;}
  res.writeHead(200,{'Content-Type':(types[extname(target)]||'application/octet-stream')+'; charset=utf-8'}).end(bytes);
  }catch{if(!res.headersSent)res.writeHead(404).end('Not found');else res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -202,7 +212,11 @@ try {
  socket.addEventListener('message',({data})=>{const m=JSON.parse(data);if(pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);}});
  await call('Page.enable');await call('Runtime.enable');
  await call('Page.addScriptToEvaluateOnNewDocument',{source:'window.__webTestReady=false;addEventListener("guide:content-ready",()=>performance.mark("guide-content"));addEventListener("guide:ready",()=>{window.__webTestReady=true;performance.mark("guide-complete");});'});
- if(adcMode){
+ if(staticAuthor){
+  await buildStaticReaders({root,evaluate,migrate:process.env.WEB_UX_PHASE==='static-migrate'});
+ }else if(staticCheck){
+  await verifyStaticRollout({root,call,evaluate,wait,navigate,pause,base,out,baselineCommit,benchmark:staticBenchmark});
+ }else if(adcMode){
   await verifyAdcPilot({root,call,evaluate,wait,navigate,pause,base,out,baselineCommit});
  }else if(uxMode){
   await verifySiteUX({root,call,evaluate,wait,navigate,pause,base,out,baselineCommit,setBaseline:value=>{useBaseline=value;}});

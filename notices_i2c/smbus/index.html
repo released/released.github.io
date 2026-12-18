@@ -11,7 +11,7 @@
   <style>:root { --accent: #a05a00; --accent-dark: #714000; }</style>
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body for="html-export" data-guide-runtime="2.0">
+<body data-markdown="index.md" data-static-reader="true" for="html-export" data-guide-runtime="2.0">
   <a class="skip-link" href="#content">跳至正文</a>
   <aside id="sidebar" class="md-sidebar-toc" aria-label="頁面目錄">
     <div class="sidebar-brand">
@@ -21,18 +21,222 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
 
-  <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading knowledge base…</p>
+  <main tabindex="-1" id="content" class="crossnote markdown-preview">
+<!-- STATIC_READER_PINS 36b6679acd205ba8018b899563c08a8119b9d41ec93fadedf286016eee3ad1f0 86cc33e1578a96b4eefdf418ff4810a4e6fcdfcc7e72e4f9220690b429bf8bc8 d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d -->
+<!-- STATIC_READER_BEGIN -->
+<p><a href="../">I²C 主頁</a> · <a href="../pmbus/">PMBus</a> · <a href="../../">總索引</a></p>
+
+<h1 id="article_top">SMBus 詳細指南</h1>
+<blockquote>
+<p>SMBus 建立在 I²C bus concept 之上，進一步定義 electrical/timing、標準 transaction protocols、PEC、timeout/recovery 與 system-management services。本文以官方 SMBus 3.3.1 與 M031 slave validation sample 為主。</p>
+</blockquote>
+<h2 id="1-i²c-與-smbus-的邊界">1. I²C 與 SMBus 的邊界</h2>
+<table>
+<thead>
+<tr>
+<th>面向</th>
+<th>I²C</th>
+<th>SMBus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>核心線路</td>
+<td>SDA/SCL、open-drain</td>
+<td>SMBDAT/SMBCLK，仍為 two-wire open-drain bus</td>
+</tr>
+<tr>
+<td>資料交換</td>
+<td>Addressed byte transfer</td>
+<td>定義 Quick、Byte、Word、Block、Process Call 等 protocols</td>
+</tr>
+<tr>
+<td>完整性</td>
+<td>ACK/NACK；application 可自行加 checksum</td>
+<td>可使用 PEC（CRC-8）</td>
+</tr>
+<tr>
+<td>Timing</td>
+<td>多種 I²C modes 與 clock stretching</td>
+<td>加入 SMBus electrical/timing 與 timeout expectations</td>
+</tr>
+<tr>
+<td>System service</td>
+<td>由 application 定義</td>
+<td>SMBALERT#、ARA、ARP 等服務</td>
+</tr>
+<tr>
+<td>Command meaning</td>
+<td>由 device protocol 定義</td>
+<td>SMBus transaction layer 本身仍不替所有 command byte 定義產品語意</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>「MCU I²C peripheral 能傳 byte」不代表 SMBus 已完成。還需要 transaction framing、PEC、timeout/recovery、alert policy 與 upper-layer command ownership。</p>
+</blockquote>
+<h2 id="2-standard-transaction-protocols">2. Standard transaction protocols</h2>
+<pre><code class="language-mermaid">flowchart TD
+    START["START + Address"] --&gt; TYPE{"Transaction type"}
+    TYPE --&gt; QUICK["Quick Command"]
+    TYPE --&gt; BYTE["Send / Receive / Read / Write Byte"]
+    TYPE --&gt; WORD["Read / Write Word"]
+    TYPE --&gt; BLOCK["Block Read / Write"]
+    TYPE --&gt; CALL["Process Call"]
+    TYPE --&gt; BCALL["Block Write-Read Process Call"]
+    BYTE --&gt; PEC{"PEC policy"}
+    WORD --&gt; PEC
+    BLOCK --&gt; PEC
+    CALL --&gt; PEC
+    BCALL --&gt; PEC
+    PEC --&gt; END["NACK / STOP"]
+</code></pre>
+<p>常見 protocols：</p>
+<ul>
+<li>Quick Command：address phase 表達 command，沒有 data byte。</li>
+<li>Send Byte／Receive Byte：沒有獨立 command byte的單 byte flow。</li>
+<li>Write/Read Byte、Write/Read Word：command code 後接固定寬度 data。</li>
+<li>Block Write／Block Read：以 count 表示 variable-length payload。</li>
+<li>Process Call：write word 後 repeated START read word。</li>
+<li>Block Write-Read Process Call：write block 後 repeated START read block。</li>
+</ul>
+<p>Transaction type 決定 wire format；command byte 的產品意義則由 upper profile／產品規格決定。M031 sample 的 <code>0x10..0x61</code> 是 transaction validation hooks，不是 SMBus 通用產品 commands。</p>
+<h2 id="3-combined-format-與-repeated-start">3. Combined format 與 repeated START</h2>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant H as SMBus Host
+    participant D as Device 0x5A
+    H-&gt;&gt;D: START + SLA+W
+    D--&gt;&gt;H: ACK
+    H-&gt;&gt;D: Command + write payload + optional PEC
+    D--&gt;&gt;H: ACK(s)
+    H-&gt;&gt;D: Repeated START + SLA+R
+    D--&gt;&gt;H: ACK
+    D--&gt;&gt;H: Count/Data + optional PEC
+    H-&gt;&gt;D: NACK + STOP
+</code></pre>
+<p>Firmware 不應在 repeated START 時丟失 pending command context。M031 sample 的做法是：</p>
+<ol>
+<li>Write phase 保存 command、payload 與 PEC context。</li>
+<li><code>STOP_RESTART</code> 區分真正 STOP 與 combined-format transition。</li>
+<li><code>SLA_R_ACK</code> 恢復 pending request，dispatch command 並先把第一個 TX byte 寫入 data register。</li>
+<li>後續 ACK/NACK 推進或結束 TX。</li>
+</ol>
+<h2 id="4-pecpacket-error-code">4. PEC：Packet Error Code</h2>
+<p>PEC 使用 CRC-8 polynomial <code>0x07</code>，用於偵測 address／command／data path 的傳輸錯誤。實際計算涵蓋哪些 address bytes 與 data bytes 取決於 transaction protocol；不要只對 payload 做 CRC。</p>
+<pre><code class="language-text">CRC-8 polynomial: x^8 + x^2 + x + 1  (0x07)
+Initial value: follow the active SMBus specification / transaction definition
+</code></pre>
+<p>PEC policy examples：</p>
+<ul>
+<li>Disabled：bring-up 或不要求 PEC 的 target。</li>
+<li>Optional：同時接受有／無 PEC，用於相容驗證。</li>
+<li>Required：產品要求時，缺少或錯誤 PEC 必須走明確 error path。</li>
+</ul>
+<p>驗證不能只測 good PEC；應強制 bad PEC，確認 target 拒絕 frame、記錄 error，而且下一筆正常 transaction 仍可成功。</p>
+<h2 id="5-timeout-與-bus-recovery">5. Timeout 與 bus recovery</h2>
+<p>SMBus 對 clock-low timeout 的要求比一般「可無限 stretching」的 I²C 心智模型更嚴格。M031 sample 以 1 ms timer 取樣 SCL，預設 threshold 為 35 ms；這是 sample 配置，產品仍須核對使用的 SMBus revision 與 device class。</p>
+<pre><code class="language-mermaid">flowchart TD
+    TIMER["1 ms Timer"] --&gt; SAMPLE["Sample SCL"]
+    SAMPLE --&gt; LOW{"持續 low 超過 threshold？"}
+    LOW --&gt;|No| NORMAL["維持 normal transaction"]
+    LOW --&gt;|Yes| LATCH["Latch recovery pending"]
+    LATCH --&gt; BG["Background recovery"]
+    BG --&gt; GPIO["切換 open-drain GPIO、pulse SCL"]
+    GPIO --&gt; FREE{"SDA/SCL released？"}
+    FREE --&gt;|Yes| REOPEN["Reset context + reopen slave"]
+    FREE --&gt;|No| REPORT["Report recover failure"]
+</code></pre>
+<p>Timer ISR 只 latch recovery，不在 ISR 內完成 bus clear；這能避免長時間阻塞其他 interrupt。</p>
+<h2 id="6-smbalert、ara-與-arp">6. SMBALERT#、ARA 與 ARP</h2>
+<ul>
+<li><code>SMBALERT#</code>：active-low open-drain alert signal；必須有 pull-up。</li>
+<li>ARA（Alert Response Address）：host 透過特定 address 找出 alerting device。</li>
+<li>ARA 回應不等於自動清除 fault；何時 release ALERT# 是 upper-layer／產品 policy。</li>
+<li>ARP（Address Resolution Protocol）：用於 address assignment／discovery 的服務；是否實作依系統需求。</li>
+</ul>
+<p>分層邊界：SMBus transport 提供 assert/release 與 ARA response mechanism；upper profile 擁有 fault latch、status command、clear condition 與 release policy。</p>
+<h2 id="7-m031-reference-implementation">7. M031 reference implementation</h2>
+<p><a href="https://github.com/released/M031BSP_I2C_Slave_SMBus">M031BSP_I2C_Slave_SMBus</a> 提供：</p>
+<ul>
+<li>Normal I²C slave controller + software SMBus transaction handling。</li>
+<li>Quick、Byte、Word、Block、Process Call、Block Write-Read Process Call。</li>
+<li>PEC disabled／optional／required policy。</li>
+<li>Software SCL-low timeout、bus-clear recovery。</li>
+<li>Generic transaction profile 與 SFF-TA-1005 UBM validation shell。</li>
+<li>Support matrix、validation checklist、UART logs 與 logic-analyzer captures。</li>
+</ul>
+<p>重要界線：Generic command map 只驗證 transaction layer；要做實際產品，必須由產品 owner 定義 command ownership、telemetry、nonvolatile behavior、side-band signals 與 fault policy。</p>
+<h2 id="8-tools">8. Tools</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/released/simple_pmbus_smbus_tool">simple_pmbus_smbus_tool</a></td>
+<td>SMBus Generic／UBM <code>Run All</code>、PEC negative test、bus recovery、I²C bridge</td>
+</tr>
+<tr>
+<td><a href="https://github.com/released/simple_smbus_sgpio_tool">simple_smbus_sgpio_tool</a></td>
+<td>SMBus register validation與 SGPIO slot pattern 的整合 sequence</td>
+</tr>
+</tbody></table>
+<h3 id="validation-items">Validation items</h3>
+<ol>
+<li>Address scan／bus idle preflight。</li>
+<li>Quick、Send/Receive Byte。</li>
+<li>Byte／Word read-write。</li>
+<li>Block read-write。</li>
+<li>Process Call 與 Block Write-Read Process Call。</li>
+<li>PEC on/off 與 bad PEC。</li>
+<li>Repeated START 壓力測試。</li>
+<li>SCL-low timeout 與 bus recovery。</li>
+<li>對照 GUI log、MCU UART 與 analyzer raw bytes。</li>
+</ol>
+<h2 id="9-常見問題">9. 常見問題</h2>
+<table>
+<thead>
+<tr>
+<th>現象</th>
+<th>檢查項目</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Address ACK，但 read data 第一 byte 錯</td>
+<td>repeated START context、第一個 TX byte prepare timing</td>
+</tr>
+<tr>
+<td>PEC 全部失敗</td>
+<td>address byte、R/W bit、count byte、byte order 是否納入 CRC</td>
+</tr>
+<tr>
+<td>偶發 stuck bus</td>
+<td>pull-up、clock stretching、timeout path、recovery ownership</td>
+</tr>
+<tr>
+<td>ARA 後 ALERT# 一直 low</td>
+<td>upper profile fault 是否仍 active；ARA 不一定清 fault</td>
+</tr>
+<tr>
+<td>Sample command 可用但產品 command 不工作</td>
+<td>command map／profile ownership 尚未實作</td>
+</tr>
+</tbody></table>
+<h2 id="10-規範與延伸">10. 規範與延伸</h2>
+<ul>
+<li><a href="https://www.smbus.org/specs/SMBus_3_3_1_20241020.pdf">SMBus Specification 3.3.1</a></li>
+<li><a href="https://www.smbus.org/specs/">SMBus specifications index</a></li>
+<li><a href="../pmbus/">PMBus 詳細指南</a></li>
+</ul>
+<p><a href="#article_top">回到頁首</a></p>
+<!-- STATIC_READER_END -->
   </main>
 
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
 
-  <noscript>
-    <p class="noscript">此頁需要 JavaScript 轉換 Markdown，亦可直接閱讀 <a href="index.md">index.md</a>。</p>
-  </noscript>
+  <noscript><style>.md-sidebar-toc,#sidebar-toc-btn,#back-to-top{display:none!important}.markdown-preview{left:0!important;width:100%!important}</style><p class="noscript"><a href="index.md">Markdown 原稿</a></p></noscript>
 
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-  <script src="../../assets/app.js"></script>
+  <script src="../../assets/app.js" defer></script>
 </body>
 </html>
