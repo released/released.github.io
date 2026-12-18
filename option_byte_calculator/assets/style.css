@@ -37,6 +37,7 @@ body[data-family="RH850"] {
 html {
   min-width: 320px;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -326,6 +327,19 @@ a:hover { text-decoration: underline; }
 
 .input-status.error { color: var(--danger); }
 .input-status.success { color: var(--success); }
+
+/* Pending profile data must not flash empty panels or move visible results. */
+body[data-calculator-state="loading"] .summary-section,
+body[data-calculator-state="loading"] .workspace,
+body[data-calculator-state="loading"] .validation-grid,
+body[data-calculator-state="loading"] .site-footer { visibility: hidden; }
+body[data-calculator-state="loading"] .control-top { align-items: start; }
+body[data-calculator-state="loading"] .hex-inputs { min-height: 95px; }
+body[data-calculator-state="loading"] .control-card { min-height: 230px; }
+body[data-calculator-state="error"] .summary-section,
+body[data-calculator-state="error"] .workspace,
+body[data-calculator-state="error"] .validation-grid { display: none; }
+button:disabled, select:disabled { cursor: default; opacity: .6; }
 
 .summary-section { margin-top: 20px; padding: 20px; }
 

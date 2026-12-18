@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,join,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {verifyImagePreviews} from './guide_page_metadata.mjs';
 
 export async function preflightWebInputs(root,{jsonInputs=[]}={}){
  root=resolve(root);
@@ -39,8 +40,9 @@ export async function preflightWebInputs(root,{jsonInputs=[]}={}){
  for(const name of jsonInputs)await json(local(root,name));
  // The declaration projector writes a verifier into each existing topic directory.
  for(const topic of catalog.topics)assert.ok((await stat(join(root,topic,'scripts'))).isDirectory(),'Required topic output directory: '+topic);
- for(const name of ['README.md','README.html','scripts/sync_web_runtime.mjs','scripts/deploy_web_contracts.mjs','scripts/verify_web.mjs','scripts/guide_page_metadata.mjs'])local(root,name);
+ for(const name of ['README.md','README.html','scripts/sync_web_runtime.mjs','scripts/deploy_web_contracts.mjs','scripts/verify_web.mjs','scripts/guide_page_metadata.mjs','scripts/site_home_projection.mjs','assets/previews/manifest.json'])local(root,name);
  for(const path of required)assert.ok((await stat(path)).isFile(),'Required regular input: '+path);
+ await verifyImagePreviews(root);
  return {declarations:declarations.length,files:required.size};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

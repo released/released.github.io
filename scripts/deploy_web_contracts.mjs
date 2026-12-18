@@ -4,6 +4,7 @@ import {resolve,join,relative,sep} from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {prepareGuideShell} from './guide_page_metadata.mjs';
+import {buildSearchIndex,prepareLegacyHome} from './site_home_projection.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const check=process.argv.includes('--check');
 const catalog=JSON.parse(await readFile(join(root,'site-catalog.json'),'utf8'));
@@ -55,14 +56,20 @@ await walk(root);
 for(const page of pages) {
  const path=join(root,page.html);
  let html=await readFile(path,'utf8');
- if(page.source && /^(slide_boot_loader_for_(RH850|RL78)|slide_simple_renesas_isp_tool)\//.test(page.html)) {
-   html=await prepareGuideShell(html,join(root,page.source),root);
+ if(page.source) {
+   html=await prepareGuideShell(html,join(root,page.source),root,runtimeFiles);
  }
  const marker='<meta name="site-repository" content="released/released.github.io">';
  const updated=html.includes(marker)?html:html.replace('</head>',marker+'\n</head>');
  if(updated===html&&!html.includes(marker))throw Error('Missing HTML head: '+page.html);
  await project(path,updated);
 }
+const search=await buildSearchIndex(root,pages,localizedReaders);
+await project(join(root,'assets/site-search.json'),search);
+runtimeFiles['assets/site-search.json']=digest(Buffer.from(search));
+runtimeFiles['assets/previews/manifest.json']=digest(await readFile(join(root,'assets/previews/manifest.json')));
+const legacyPath=join(root,'README.html');
+await project(legacyPath,prepareLegacyHome(await readFile(legacyPath,'utf8'),await readFile(join(root,'index.html'),'utf8')));
 const manifest={schema:1,site:'released.github.io',publication:{owner:'released',repository:'released.github.io',branch:'main'},runtime:'2.0',pages:pages.sort((a,b)=>a.html.localeCompare(b.html)),runtimeFiles:Object.fromEntries(Object.entries(runtimeFiles).sort()),dependencies:[],sections,routeMaps,localizedReaders};
 await project(join(root,'web-site.json'),JSON.stringify(manifest,null,2)+'\n');
 console.log('PASS consolidated manifest and verifier projections: '+pages.length+' pages'+(check?' (read-only)':''));

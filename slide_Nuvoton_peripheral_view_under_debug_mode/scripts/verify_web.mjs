@@ -36,6 +36,8 @@ for(const page of manifest.pages) {
     assert(resolve(dirname(join(root,page.html)),selected)===resolve(root,page.source),'Markdown source differs from manifest: '+page.html);
     assert(html.includes('data-guide-runtime="2.0"'),'Runtime contract missing: '+page.html);
     for(const id of ['sidebar-toc-btn','back-to-top'])assert(new RegExp('id="'+id+'"[^>]*aria-label=').test(html),'Missing accessible control: '+page.html+' '+id);
+    assert(html.includes('class="skip-link"')&&/<main\b[^>]*tabindex="-1"/.test(html),'Missing keyboard content entry: '+page.html);
+    assert(!/<script\b[^>]*\bsrc=["'][^"']*mermaid@/i.test(html),'Eager Mermaid script: '+page.html);
     for(const tag of html.matchAll(/<script[^>]+src="https:[^>]+>/g))assert(/integrity="sha384-/.test(tag[0])&&/crossorigin="anonymous"/.test(tag[0]),'Unpinned script: '+page.html);
     await inspectSource(page.source);
   }
@@ -70,7 +72,11 @@ for(const reader of manifest.localizedReaders||[]) {
   await inspectSource(reader.source);
   await inspectSource(reader.english);
 }
-for(const [path,expected] of Object.entries(manifest.runtimeFiles||{}))assert(hash(await readFile(join(root,path)))===expected,'Runtime drift: '+path);
+for(const [path,expected] of Object.entries(manifest.runtimeFiles||{})) {
+  const bytes=await readFile(join(root,path));
+  const actual=/\.(?:png|jpe?g|webp|gif|bmp|ico)$/i.test(path)?createHash('sha256').update(bytes).digest('hex'):hash(bytes);
+  assert(actual===expected,'Runtime drift: '+path);
+}
 for(const dependency of manifest.dependencies||[]) {
   const path=join(dirname(root),dependency.path);
   assert(await exists(path),'Shared runtime checkout missing: '+dependency.path);

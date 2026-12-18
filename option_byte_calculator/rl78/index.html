@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../assets/style.css">
 <meta name="site-repository" content="released/released.github.io">
 </head>
-<body data-family="RL78" data-profiles="../data/rl78-profiles.json">
+<body data-family="RL78" data-profiles="../data/rl78-profiles.json" data-calculator-state="loading">
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="../">
@@ -38,16 +38,16 @@
       <div class="control-top">
         <label class="select-control">
           <span class="control-label">MCU 型號</span>
-          <select id="model-select" class="model-select"></select>
+          <select id="model-select" class="model-select" disabled></select>
         </label>
         <div id="model-reference" class="model-reference"></div>
         <div class="control-actions">
-          <button id="reset-defaults" class="button" type="button">恢復預設值</button>
-          <button id="copy-values" class="button primary" type="button">複製 HEX</button>
+          <button id="reset-defaults" class="button" type="button" disabled>恢復預設值</button>
+          <button id="copy-values" class="button primary" type="button" disabled>複製 HEX</button>
         </div>
       </div>
       <div id="hex-inputs" class="hex-inputs"></div>
-      <p id="input-status" class="input-status" role="status" aria-live="polite"></p>
+      <p id="input-status" class="input-status" role="status" aria-live="polite">載入型號設定…</p>
     </section>
 
     <section class="summary-section">

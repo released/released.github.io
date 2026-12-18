@@ -9,17 +9,23 @@
   var sidebarButton = document.getElementById("sidebar-toc-btn");
   var backToTop = document.getElementById("back-to-top");
   var markdownSource = document.body.getAttribute("data-markdown") || "index.md";
+  var staticReader = document.body.hasAttribute("data-static-reader");
+  var homeReader = document.body.hasAttribute("data-site-home");
   var headingLinks = new Map();
   var sectionFrame = 0;
   var activeHeading;
   var imageSizes = document.getElementById("guide-image-sizes");
   imageSizes = imageSizes ? JSON.parse(imageSizes.textContent) : {};
+  var imagePreviews = document.getElementById("guide-image-previews");
+  imagePreviews = imagePreviews ? JSON.parse(imagePreviews.textContent) : {};
   var navigationHash = location.hash;
   var language = window.webGuideLanguage;
   var requiresLanguage = document.body.hasAttribute("data-language-page");
   var fallbackEnglish = requiresLanguage && !language && new URL(location.href).searchParams.get("lang") === "en";
   var fallbackWords = { "。原稿：": ". Source: ", "重新載入": "Reload", "知識庫總索引": "Knowledge base", "指南章節": "Guide chapters", "跳至正文": "Skip to content" };
   var text = language ? language.text : function (value) { return fallbackEnglish && fallbackWords[value] ? fallbackWords[value] : value; };
+  var englishWords = { "水平捲動查看完整表格": "Scroll horizontally to view the complete table", "原尺寸流程圖": "Full-size diagram", "放大流程圖": "Enlarge diagram", "縮小流程圖": "Reduce diagram" };
+  function uiText(value) { return language && language.language === "en" && englishWords[value] ? englishWords[value] : text(value); }
 
   function showError(message) {
     var notice = document.createElement("p");
@@ -34,16 +40,23 @@
     retry.textContent = text("重新載入");
     retry.addEventListener("click", function () { location.reload(); });
     notice.appendChild(retry);
+    if (homeReader && !staticReader) {
+      var fallback = document.createElement("a");
+      fallback.href = "/README.html" + location.hash;
+      fallback.className = "static-reader-link";
+      fallback.textContent = "開啟靜態知識庫索引";
+      notice.appendChild(fallback);
+    }
     content.replaceChildren(notice);
     if (language) { language.ready(); }
   }
 
   function prepareNavigation() {
-    var home = document.createElement("a");
+    var home = document.querySelector("#sidebar .knowledge-home") || document.createElement("a");
     home.href = "/";
     home.className = "knowledge-home";
     home.textContent = text("知識庫總索引");
-    document.getElementById("sidebar").prepend(home);
+    if (!home.isConnected) { document.getElementById("sidebar").prepend(home); }
     var guide = window.webGuideNavigation;
     if (guide) {
       var chapters = document.createElement("nav");
@@ -262,21 +275,50 @@
 
   function getMermaid() {
     if (window.mermaid) { return Promise.resolve(window.mermaid); }
-    var script = document.querySelector("script[data-guide-diagrams]");
-    if (!script) { return Promise.reject(new Error(text("流程圖元件未載入"))); }
+    var script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js";
+    script.integrity = "sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I";
+    script.crossOrigin = "anonymous";
+    script.async = true;
+    script.dataset.guideDiagrams = "true";
     return new Promise(function (resolve, reject) {
       function finish(error) {
         clearTimeout(timer);
         script.removeEventListener("load", loaded);
         script.removeEventListener("error", failed);
-        if (error) { reject(error); } else { resolve(window.mermaid); }
+        if (error) { script.remove(); reject(error); } else { resolve(window.mermaid); }
       }
       function loaded() { finish(window.mermaid ? null : new Error(text("流程圖元件未載入"))); }
       function failed() { finish(new Error(text("流程圖元件載入失敗"))); }
       var timer = setTimeout(function () { finish(new Error(text("流程圖元件載入逾時"))); }, 15000);
       script.addEventListener("load", loaded);
       script.addEventListener("error", failed);
+      document.head.appendChild(script);
     });
+  }
+
+  function prepareDiagramZoom(diagram) {
+    var svg = diagram.querySelector("svg");
+    if (!svg || !svg.viewBox || !svg.viewBox.baseVal.width) { return; }
+    var naturalWidth = Math.ceil(svg.viewBox.baseVal.width);
+    var naturalHeight = Math.ceil(svg.viewBox.baseVal.height);
+    if (!naturalHeight) { return; }
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "diagram-zoom";
+    button.textContent = uiText("放大流程圖");
+    button.setAttribute("aria-pressed", "false");
+    diagram.style.setProperty("--diagram-width", naturalWidth + "px");
+    diagram.style.setProperty("--diagram-height", naturalHeight + "px");
+    button.addEventListener("click", function () {
+      var zoomed = diagram.classList.toggle("diagram-expanded");
+      button.setAttribute("aria-pressed", String(zoomed));
+      button.textContent = uiText(zoomed ? "縮小流程圖" : "放大流程圖");
+      if (!zoomed) { diagram.scrollLeft = 0; }
+    });
+    diagram.before(button);
+    diagram.tabIndex = 0;
+    diagram.setAttribute("aria-label", uiText("原尺寸流程圖"));
   }
 
   function prepareMermaid() {
@@ -296,6 +338,7 @@
             diagram.innerHTML = result.svg;
             namespaceSvgIds(diagram, index);
             if (result.bindFunctions) { result.bindFunctions(diagram); }
+            prepareDiagramZoom(diagram);
           });
         }).catch(function (error) {
           console.error("Mermaid render failed", error);
@@ -364,6 +407,7 @@
   function toggleSidebar(force, moveFocus) {
     var open = typeof force === "boolean" ? force : !document.body.hasAttribute("html-show-sidebar-toc");
     document.body.toggleAttribute("html-show-sidebar-toc", open);
+    document.body.setAttribute("data-sidebar-ready", "");
     sidebarButton.setAttribute("aria-expanded", String(open));
     if (open && moveFocus && window.innerWidth <= 760) {
       var first = document.getElementById("sidebar").querySelector("a[href], summary, button");
@@ -420,7 +464,14 @@
   else { desktopSidebar.addListener(syncSidebar); }
   prepareNavigation();
   var skipLink = document.querySelector(".skip-link");
+  if (!skipLink) {
+    skipLink = document.createElement("a");
+    skipLink.className = "skip-link";
+    skipLink.href = "#content";
+    document.body.prepend(skipLink);
+  }
   if (skipLink) {
+    content.tabIndex = -1;
     skipLink.textContent = text("跳至正文");
     skipLink.addEventListener("click", function (event) {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) { return; }
@@ -441,6 +492,133 @@
     showError(fallbackEnglish ? "The language component could not be loaded. Reload the page" : "語言元件載入失敗，請重新載入");
     return;
   }
+
+  function prepareTables() {
+    var tables = Array.from(content.querySelectorAll("table"));
+    if (homeReader && tables.length) { tables[0].classList.add("home-topic-table"); }
+    tables.forEach(function (table) {
+      if (table.classList.contains("home-topic-table")) { return; }
+      var hint = document.createElement("p");
+      hint.className = "table-scroll-hint";
+      hint.textContent = uiText("水平捲動查看完整表格");
+      hint.hidden = true;
+      table.before(hint);
+      var originalTabIndex = table.getAttribute("tabindex");
+      var originalLabel = table.getAttribute("aria-label");
+      function update() {
+        var scrollable = table.scrollWidth > table.clientWidth + 2;
+        hint.hidden = !scrollable;
+        if (scrollable) {
+          if (originalTabIndex === null) { table.tabIndex = 0; }
+          if (originalLabel === null) { table.setAttribute("aria-label", uiText("水平捲動查看完整表格")); }
+        } else {
+          if (originalTabIndex === null) { table.removeAttribute("tabindex"); }
+          if (originalLabel === null) { table.removeAttribute("aria-label"); }
+        }
+      }
+      update();
+      if (window.ResizeObserver) { new ResizeObserver(update).observe(table); }
+    });
+  }
+
+  function prepareSearch() {
+    if (!homeReader) { return; }
+    var form = document.createElement("form");
+    form.className = "site-search";
+    form.setAttribute("role", "search");
+    var label = document.createElement("label");
+    label.htmlFor = "site-search-query";
+    label.textContent = "全站主題與章節查找";
+    var input = document.createElement("input");
+    input.id = label.htmlFor;
+    input.type = "search";
+    input.maxLength = 120;
+    input.placeholder = "例如：RL78 UART、SMBus、PWM";
+    var status = document.createElement("p");
+    status.className = "site-search-status";
+    status.setAttribute("role", "status");
+    var results = document.createElement("ul");
+    results.className = "site-search-results";
+    var more = document.createElement("button");
+    more.type = "button";
+    more.textContent = "顯示更多結果";
+    more.className = "site-search-more";
+    more.hidden = true;
+    form.append(label, input, status, results, more);
+    content.querySelector("h1").after(form);
+    var catalogue;
+    var request;
+    var generation = 0;
+    var matches = [];
+    var shown = 0;
+    function appendResults() {
+      matches.slice(shown, shown + 20).forEach(function (item) {
+        var url = new URL(item.path, location.origin);
+        if (url.origin !== location.origin) { return; }
+        var li = document.createElement("li");
+        var link = document.createElement("a");
+        link.href = url.href; link.textContent = item.title;
+        li.appendChild(link); results.appendChild(li);
+      });
+      shown = Math.min(shown + 20, matches.length);
+      more.hidden = shown >= matches.length;
+      status.textContent = matches.length ? "共 " + matches.length + " 頁" + (shown < matches.length ? "，已顯示 " + shown + " 頁" : "") : "沒有符合的頁面";
+    }
+    more.addEventListener("click", appendResults);
+    function search() {
+      var token = ++generation;
+      var terms = input.value.normalize("NFKC").trim().toLowerCase().split(/\s+/).filter(Boolean);
+      results.replaceChildren();
+      matches = []; shown = 0; more.hidden = true;
+      if (!terms.length) { status.textContent = ""; return; }
+      status.textContent = "查找中…";
+      if (!request) {
+        request = fetch("/assets/site-search.json", { cache: "no-cache", signal: AbortSignal.timeout(10000) })
+          .then(function (response) { if (!response.ok) { throw new Error("HTTP " + response.status); } return response.json(); })
+          .then(function (data) { if (!Array.isArray(data.pages)) { throw new Error("Search index"); } catalogue = data.pages; });
+      }
+      request.then(function () {
+        if (token !== generation) { return; }
+        matches = catalogue.filter(function (item) {
+          var haystack = (item.title + " " + item.terms + " " + item.path).normalize("NFKC").toLowerCase();
+          return terms.every(function (term) { return haystack.includes(term); });
+        });
+        function score(item) {
+          var title = item.title.normalize("NFKC").toLowerCase();
+          return terms.filter(function (term) { return title.includes(term); }).length;
+        }
+        matches.sort(function (a, b) { return score(b) - score(a); });
+        appendResults();
+      }).catch(function () {
+        request = null;
+        if (token === generation) { status.textContent = "查找索引無法載入，仍可使用下方主題連結。"; }
+      });
+    }
+    var composing = false;
+    input.addEventListener("compositionstart", function () { composing = true; });
+    input.addEventListener("input", function (event) { if (!composing && !event.isComposing) { search(); } });
+    input.addEventListener("compositionend", function () { composing = false; search(); });
+    form.addEventListener("submit", function (event) { event.preventDefault(); if (!composing) { search(); } });
+  }
+
+  function finishContent() {
+    if (!staticReader) { prepareHeadings(); }
+    backToTop.href = "#" + content.querySelector("h1").id;
+    buildToc();
+    prepareImages();
+    prepareTables();
+    prepareSearch();
+    observeSections();
+    scrollToInitialHash();
+    window.dispatchEvent(new Event("guide:content-ready"));
+    return prepareMermaid().then(function () {
+      observeSections();
+      if (navigationHash === location.hash) { scrollToInitialHash(); }
+      window.dispatchEvent(new Event("guide:ready"));
+    });
+  }
+
+  if (staticReader) { finishContent(); return; }
   if (!window.marked) {
     showError(text("Markdown renderer 載入失敗"));
     return;
@@ -461,24 +639,18 @@
       template.content.querySelectorAll("img").forEach(function (img, index) {
         var size = imageSizes[img.getAttribute("src")];
         if (size) { img.width = size[0]; img.height = size[1]; }
+        var preview = imagePreviews[img.getAttribute("src")];
+        if (size && preview && !img.hasAttribute("srcset")) {
+          img.srcset = preview[0] + " " + preview[1] + "w, " + img.getAttribute("src") + " " + size[0] + "w";
+          img.sizes = "(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px";
+          img.addEventListener("error", function () { img.removeAttribute("srcset"); img.removeAttribute("sizes"); }, { once: true });
+        }
         img.loading = index === 0 ? "eager" : "lazy";
         img.decoding = "async";
       });
       content.replaceChildren(template.content);
-      prepareHeadings();
-      backToTop.href = "#" + content.querySelector("h1").id;
-      buildToc();
-      prepareImages();
       clearTimeout(fetchTimer);
-      observeSections();
-      scrollToInitialHash();
-      window.dispatchEvent(new Event("guide:content-ready"));
-      return prepareMermaid();
-    })
-    .then(function () {
-      observeSections();
-      if (navigationHash === location.hash) { scrollToInitialHash(); }
-      window.dispatchEvent(new Event("guide:ready"));
+      return finishContent();
     })
     .catch(function (error) {
       clearTimeout(fetchTimer);

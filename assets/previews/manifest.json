@@ -1,0 +1,128 @@
+{
+  "slide_Nuvoton_AEC_NR_operation/img/evb_1.jpg": {
+    "source_sha256": "7a3da8d48f4d54a3505c1f0fac36446c53e6882ab66b3d6ffd0f585ebb5f86ad",
+    "path": "assets/previews/39eb1f6ffbb34ac0ca4316ea.webp",
+    "sha256": "39eb1f6ffbb34ac0ca4316eae168d2a920ceb93645e5f30b803b001d03274136",
+    "width": 1280,
+    "height": 615
+  },
+  "notices_i2c/assets/pmbus.png": {
+    "source_sha256": "8c93ec2e1b2b08da84d4a529b58e802ed945ab4814631cbd186a539d5af1980d",
+    "path": "assets/previews/2fa6e765fa368bca9276af29.webp",
+    "sha256": "2fa6e765fa368bca9276af29eb6645f106274453bfaa30c76f6fc5e96de8a253",
+    "width": 1280,
+    "height": 853
+  },
+  "slide_Nuvoton_AEC_NR_operation/img/GoldWave_03.jpg": {
+    "source_sha256": "d5c8dca021e5ff055bf40111156260c34e8286b497dc0c581b62c9a7cb2104b5",
+    "path": "assets/previews/09e214a4583e111c680cdc24.webp",
+    "sha256": "09e214a4583e111c680cdc24bf46b9fe7031d6926c9e842cba712b19c7cd368d",
+    "width": 1280,
+    "height": 678
+  },
+  "slide_RL78/img/project_copy_5.png": {
+    "source_sha256": "5d4f127e5c2cdd3d0410fc46d09714d804f15492ce491b31079e5555d34c9262",
+    "path": "assets/previews/bfe4d2e9498e21e7288af0ea.webp",
+    "sha256": "bfe4d2e9498e21e7288af0ea096c497817b8685aa42cb53c0f68c07a672babcd",
+    "width": 1280,
+    "height": 455
+  },
+  "slide_Nuvoton_AEC_NR_operation/img/GoldWave_04.jpg": {
+    "source_sha256": "9a51ae38306c5cead04266b12119778ba731df1da6854bb62f1b6aab9fcbec1a",
+    "path": "assets/previews/d7e761d1c35660a601c72218.webp",
+    "sha256": "d7e761d1c35660a601c722182ef4cf65c26a4cf322380e2bbbe97a0a616e7b05",
+    "width": 1280,
+    "height": 678
+  },
+  "slide_Nuvoton_AEC_NR_operation/img/USB_01.jpg": {
+    "source_sha256": "343a13aac69ff74a9457daa9ad6c6e85a019f1af41b4d316eb005b1206094b82",
+    "path": "assets/previews/8b036a18d3768f15ea7d0ea9.webp",
+    "sha256": "8b036a18d3768f15ea7d0ea9968cdc7d26bf2048f4ba8dbae8318897c1801af7",
+    "width": 1280,
+    "height": 678
+  },
+  "slide_simple_renesas_isp_tool/img/benchmark_mcu_log.jpg": {
+    "source_sha256": "d4a6427fe3a9dad8213969e60333b740d5b65e6f6cbe62edb5d1b20ea94385f3",
+    "path": "assets/previews/45ea8d9c5fd5782bd1cb3808.webp",
+    "sha256": "45ea8d9c5fd5782bd1cb3808f2e6201acc74ce9b3e50ffb5161f0949f44855ff",
+    "width": 1280,
+    "height": 512
+  },
+  "slide_RH850_UART_DMA/img/Memory_Map_F1KH_D8.jpg": {
+    "source_sha256": "f60945026fbfc180a398238589d3b064f3583177b2a790be146ea83622314a8a",
+    "path": "assets/previews/3d1ab29cd7965e4702af3fc6.webp",
+    "sha256": "3d1ab29cd7965e4702af3fc6ed354d3b5f3552ed0fb6e82c905e3db1206d608e",
+    "width": 1280,
+    "height": 1810
+  },
+  "slide_RH850_F1KM_Memory_map/img/Memory_Map_F1KH_D8.jpg": {
+    "source_sha256": "f60945026fbfc180a398238589d3b064f3583177b2a790be146ea83622314a8a",
+    "path": "assets/previews/3d1ab29cd7965e4702af3fc6.webp",
+    "sha256": "3d1ab29cd7965e4702af3fc6ed354d3b5f3552ed0fb6e82c905e3db1206d608e",
+    "width": 1280,
+    "height": 1810
+  },
+  "slide_simple_renesas_isp_tool/images/custom_transfer/CAN_custom_transfer_1.png": {
+    "source_sha256": "04bc0db7ad922ea4e74c24220babdb92310056ad779164696f1c5357e9a6b3d1",
+    "path": "assets/previews/43271370499766a4a52005ef.webp",
+    "sha256": "43271370499766a4a52005ef03329ae0501b77077730a23a8ec8d832290053a5",
+    "width": 1280,
+    "height": 680
+  },
+  "slide_simple_renesas_isp_tool/images/custom_transfer/CAN_custom_transfer_2.png": {
+    "source_sha256": "bb03aa64a47be0d1abbc245415d74dd58d74730cd22912559e4288cc264afeaf",
+    "path": "assets/previews/dfafce5c5207103ee9ccf90a.webp",
+    "sha256": "dfafce5c5207103ee9ccf90ac2bdd7e6f695439d72eccd50e3aa2c959e3b3d39",
+    "width": 1280,
+    "height": 681
+  },
+  "slide_boot_loader_for_RL78/img/flash_library_03.jpg": {
+    "source_sha256": "4678f3c07fa38cd4ed06b49495d17f5a3bab612d0d248813c13e213487100e43",
+    "path": "assets/previews/2a2b5abf61a3494410532daa.webp",
+    "sha256": "2a2b5abf61a3494410532daa5be375cc4f978d57978313e641dbaa64b630cd02",
+    "width": 1280,
+    "height": 720
+  },
+  "slide_boot_loader_for_RL78/img/flash_library_04.jpg": {
+    "source_sha256": "eb98fe1dc03e334fc141d4326167a2482ba09bbaa429f1fb4ec732117b818a29",
+    "path": "assets/previews/2c3cd4d465146738be0fd247.webp",
+    "sha256": "2c3cd4d465146738be0fd2474284f065ba4d8acb58f1b84c941a4c1ef1a88a8a",
+    "width": 1280,
+    "height": 720
+  },
+  "slide_boot_loader_for_RL78/img/boot_property_link_02_1.jpg": {
+    "source_sha256": "cd1a7e7930a92267f1f808a5f69196f16f187a84ccfb27642345d1971a0f98f9",
+    "path": "assets/previews/ccbc2c58c9d9188c02eb2228.webp",
+    "sha256": "ccbc2c58c9d9188c02eb2228ddff65ea2878da8b3508ff915f5625cf8a846d38",
+    "width": 1280,
+    "height": 396
+  },
+  "slide_boot_loader_for_RL78/img/F13_FSL_2.jpg": {
+    "source_sha256": "8f929b89481160f5bb4dabcc384f4a97dcfa96174660c8ce657ca00d0fc49b7a",
+    "path": "assets/previews/3bfdbb7d5f0d0af8056240a4.webp",
+    "sha256": "3bfdbb7d5f0d0af8056240a4bc7b8910e42523d0bff94eba9303b00c377933a1",
+    "width": 1280,
+    "height": 1812
+  },
+  "slide_boot_loader_for_RL78/img/LA_s_3_SIGNATURE_RESPOND_2.jpg": {
+    "source_sha256": "73f3139a91cdf21e599edf86d9102d8bd3d5bcb35e1ec0ba4a883d6045e9676f",
+    "path": "assets/previews/5918f567ffcc485967a3c625.webp",
+    "sha256": "5918f567ffcc485967a3c6256fa18ecb5ae50bac2423a0ded0ddb3da3b2810b9",
+    "width": 1280,
+    "height": 591
+  },
+  "slide_boot_loader_for_RL78/img/boot_i2c_command_packet.jpg": {
+    "source_sha256": "2d2f0082f1fde5e96f8024046bf87e1b237d0fb1bd3437a4c19b41aa57ccfed4",
+    "path": "assets/previews/4fc3b6303b6c16f77ee15570.webp",
+    "sha256": "4fc3b6303b6c16f77ee155707c3cf7cecf1a583550b651d1ea22c301fb569eaa",
+    "width": 1280,
+    "height": 667
+  },
+  "slide_boot_loader_for_RL78/img/boot_i2c_data_packet.jpg": {
+    "source_sha256": "81ac60e693fe4f5419f6531e1851dba104084b035502593176dc65ec9753bd30",
+    "path": "assets/previews/56ee1c967ad4460299dfe959.webp",
+    "sha256": "56ee1c967ad4460299dfe95969ea895342e0ca7400c07ea98a3b679bfec49cdb",
+    "width": 1280,
+    "height": 671
+  }
+}

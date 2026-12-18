@@ -555,12 +555,17 @@ async function initialize() {
     const initialModel = catalog.profiles[requestedModel] ? requestedModel : catalog.model_order[0];
     elements.modelSelect.value = initialModel;
     selectModel(initialModel);
+    elements.modelSelect.disabled = false;
+    elements.resetButton.disabled = false;
+    elements.copyButton.disabled = false;
+    body.dataset.calculatorState = "ready";
   } catch (error) {
     elements.status.className = "input-status error";
     elements.status.textContent = `無法載入 Option Byte profiles：${error.message}`;
     elements.modelSelect.disabled = true;
     elements.resetButton.disabled = true;
     elements.copyButton.disabled = true;
+    body.dataset.calculatorState = "error";
   }
 }
 

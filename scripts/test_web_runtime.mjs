@@ -12,6 +12,7 @@ import {verifyReportReaders} from './guide_report_checks.mjs';
 import {verifyFindability,findabilityResponse} from './guide_findability_checks.mjs';
 import {verifyTaskPages} from './guide_task_checks.mjs';
 import {verifyFlashWorkshop} from './flash_workshop_checks.mjs';
+import {verifySiteUX} from './site_ux_checks.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const out=process.env.WEB_TEST_OUTPUT;
 assert.ok(out,'Use test_web_runtime.ps1 to allocate registered artifacts');
@@ -32,7 +33,17 @@ const maintenance=process.argv.includes('--guide-maintenance');
 const reportReaders=process.argv.includes('--guide-reports');
 const findability=process.argv.includes('--guide-findability')||process.argv.includes('--guide-findability-baseline');
 const guidesOnly=process.argv.includes('--guide-review')||interactionsOnly;
-const types={'.html':'text/html','.md':'text/plain','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.wav':'audio/wav'};
+const types={'.html':'text/html','.md':'text/plain','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.json':'application/json','.svg':'image/svg+xml','.wav':'audio/wav'};
+let useBaseline=false;
+const baselineFiles=new Map();
+const uxMode=process.argv.includes('--site-ux');
+const baselineCommit=process.env.WEB_UX_BASE_COMMIT;
+if(uxMode && baselineCommit) {
+ assert.match(baselineCommit,/^[a-f0-9]{40}$/,'Exact review baseline required');
+ for(const path of ['index.html','README.md','assets/app.js','assets/style.css','assets/knowledge-base.svg','notices_can/assets/app.js','notices_can/assets/style.css','slide_RH850/adc.html','slide_RH850/adc.md','option_byte_calculator/rl78/index.html','option_byte_calculator/rh850/index.html','option_byte_calculator/assets/style.css','option_byte_calculator/assets/option-ui.js']) {
+  baselineFiles.set('/'+path,execFileSync('git',['show',baselineCommit+':'+path],{cwd:root,maxBuffer:8*1024*1024}));
+ }
+}
 const server=createServer(async(req,res)=>{try {
  let path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(path==='/favicon.ico'){res.writeHead(204).end();return;}
@@ -48,7 +59,7 @@ const server=createServer(async(req,res)=>{try {
  if(path==='/')path='/index.html';
  if(path.endsWith('/'))path+='index.html';
  const target=resolve(root,'.'+path);assert.ok(target.startsWith(root+sep));
- const original=await readFile(target);
+ const original=useBaseline&&baselineFiles.has(path)?baselineFiles.get(path):await readFile(target);
  const bytes=maintenance&&extname(target)==='.html'?missingRuntimeResponse(new URL(req.url,base),original):original;
  res.writeHead(200,{'Content-Type':(types[extname(target)]||'application/octet-stream')+'; charset=utf-8'}).end(bytes);
  }catch{if(!res.headersSent)res.writeHead(404).end('Not found');else res.end();}});
@@ -139,7 +150,9 @@ async function verifyGuideInteractions() {
  await evaluate('document.documentElement.style.scrollBehavior="auto";document.querySelector("svg title").closest(".mermaid").scrollIntoView();');
  await pause(100);
  const {data:diagramImage}=await call('Page.captureScreenshot',{format:'png'});await writeFile(join(out,'guide-diagram.png'),Buffer.from(diagramImage,'base64'));
- for(const [alias,page,anchor] of [['app-a／b-工程驗證','device-guides.html','device-metadata-vector-workshop'],['實板驗證紀錄','status-and-reports.html','update-validation-scope'],['接線與速度','serial-isp.html','serial-wiring'],['app-更新操作','serial-isp.html','serial-app-update']]) {
+ // Preserve the published task-page destinations (baseline 7b3bf96), not the
+ // former parent pages that no longer own the promised anchors.
+ for(const [alias,page,anchor] of [['app-a／b-工程驗證','device-guides.html','device-metadata-vector-workshop'],['實板驗證紀錄','reports-and-recovery.html','update-validation-scope'],['接線與速度','serial-wiring.html','serial-wiring'],['app-更新操作','serial-app-update.html','serial-app-update']]) {
   await navigate('/slide_simple_renesas_isp_tool/#'+encodeURIComponent(alias));
   assert.ok((await evaluate('location.pathname')).endsWith('/'+page),'legacy destination '+alias);
   assert.ok(await evaluate('!!document.getElementById('+JSON.stringify(anchor)+')'),'legacy target '+alias);
@@ -148,9 +161,9 @@ async function verifyGuideInteractions() {
   for(const bus of ['uart','i2c','xmodem']) {
    const alias='upgrade-'+model+'-'+bus;
    await navigate('/slide_boot_loader_for_'+platform+'/#'+alias);
-   assert.equal(await evaluate('location.pathname'),'/slide_boot_loader_for_'+platform+'/experiments.html','withheld model bookmark '+alias);
-   assert.equal(await evaluate('location.hash'),'#experiment-scope','withheld bookmark shows current public scope '+alias);
-   assert.ok(await evaluate('!!document.getElementById("experiment-scope")'),'public scope target '+alias);
+   assert.equal(await evaluate('location.pathname'),'/slide_boot_loader_for_'+platform+'/'+bus+'-device.html','published model bookmark '+alias);
+   assert.equal(await evaluate('location.hash'),'#'+alias,'published bookmark retains target '+alias);
+   assert.ok(await evaluate('!!document.getElementById('+JSON.stringify(alias)+')'),'public model target '+alias);
   }
  }
  await navigate('/slide_boot_loader_for_RL78/#ram_flag');
@@ -163,6 +176,7 @@ async function verifyGuideInteractions() {
  await evaluate('window.__webTestReady=false;performance.clearMarks();');
  await call('Page.navigate',{url:base+guide});
  await wait(()=>evaluate('!!document.querySelector("#content h1") && performance.getEntriesByName("guide-content").length===1'),'text before delayed diagrams');
+ await wait(()=>Promise.resolve(blocked.length>0),'actual delayed Mermaid request');
  assert.equal(await evaluate('window.__webTestReady'),false,'diagrams remain pending');
  for(const requestId of blocked)await call('Fetch.failRequest',{requestId,errorReason:'Failed'});
  await call('Fetch.disable');socket.removeEventListener('message',intercept);
@@ -180,7 +194,9 @@ try {
  socket.addEventListener('message',({data})=>{const m=JSON.parse(data);if(pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);}});
  await call('Page.enable');await call('Runtime.enable');
  await call('Page.addScriptToEvaluateOnNewDocument',{source:'window.__webTestReady=false;addEventListener("guide:content-ready",()=>performance.mark("guide-content"));addEventListener("guide:ready",()=>{window.__webTestReady=true;performance.mark("guide-complete");});'});
- if(process.argv.includes('--guide-task-pages')){
+ if(uxMode){
+  await verifySiteUX({root,call,evaluate,wait,navigate,pause,base,out,baselineCommit,setBaseline:value=>{useBaseline=value;}});
+ }else if(process.argv.includes('--guide-task-pages')){
   await verifyTaskPages({root,call,evaluate,wait,navigate,base,out});
  }else if(process.argv.includes('--flash-workshop')){
   await verifyFlashWorkshop({root,call,evaluate,wait,navigate,base,out});

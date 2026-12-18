@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
@@ -192,7 +192,14 @@ async function run() {
   const server = await startStaticServer();
   const address = server.address();
   const origin = `http://127.0.0.1:${address.port}`;
-  const chromeProfile = await mkdtemp(join(tmpdir(), "option-byte-chrome-"));
+  const registered = Boolean(process.env.WEB_TEST_RUN_FILE);
+  let profileParent = tmpdir();
+  if (registered) {
+    const run = JSON.parse(await readFile(process.env.WEB_TEST_RUN_FILE, "utf8"));
+    profileParent = resolve(process.env.WEB_TEST_OUTPUT);
+    assert.ok(profileParent.startsWith(resolve(run.Work) + sep), "Owned profile must stay within the registered run");
+  }
+  const chromeProfile = await mkdtemp(join(profileParent, "option-byte-chrome-"));
   const devToolsFile = join(chromeProfile, "DevToolsActivePort");
   const chrome = spawn(
     findChrome(),
@@ -206,11 +213,15 @@ async function run() {
       `--user-data-dir=${chromeProfile}`,
       `${origin}/rl78/`,
     ],
-    { stdio: "ignore" },
+    { stdio: "ignore", windowsHide: true },
   );
 
   let client;
   try {
+    if (registered) {
+      const command = ". (Join-Path $env:WEB_TEST_HUB_ROOT 'scripts/test_artifact_lifecycle.ps1'); $run=Get-Content -LiteralPath $env:WEB_TEST_RUN_FILE -Raw | ConvertFrom-Json; Register-HubTestProcess -Run $run -ProcessId " + chrome.pid;
+      execFileSync("powershell.exe", ["-NoProfile", "-Command", command], { windowsHide: true });
+    }
     const devToolsContent = await waitForFile(devToolsFile);
     const [port] = devToolsContent.trim().split(/\r?\n/);
     const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
@@ -362,14 +373,18 @@ async function run() {
     } else {
       chrome.kill();
     }
-    if (chrome.exitCode === null) {
+    if (chrome.exitCode === null && chrome.signalCode === null) {
       await Promise.race([
         new Promise((resolvePromise) => chrome.once("exit", resolvePromise)),
         new Promise((resolvePromise) => setTimeout(resolvePromise, 3000)),
       ]);
     }
+    if (registered && chrome.exitCode === null && chrome.signalCode === null) {
+      chrome.kill();
+      await new Promise((resolvePromise) => chrome.once("exit", resolvePromise));
+    }
     server.close();
-    await removeDirectoryWithRetry(chromeProfile);
+    if (!registered) await removeDirectoryWithRetry(chromeProfile);
   }
 }
 

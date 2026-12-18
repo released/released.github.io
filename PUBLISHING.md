@@ -26,6 +26,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish_site.ps1
 - 入口站內的其他頁面由根目錄宣告管理。
 - `assets/app.js` 與 `assets/style.css` 是共用 runtime 原稿。
 - `notices_can/assets` 與 `notices_can_uds/assets` 保留相容網址，其內容由同步入口產生。
+- Markdown 取得後依實際流程圖需求載入 Mermaid；無流程圖頁面不下載該元件。
+- 全站查找索引 `assets/site-search.json` 由頁面宣告、標題及中英章節標題產生，開始查找時才載入。
+- `README.html` 保留原有靜態內容、網站連結及書籤，沿用共用樣式；Markdown 渲染器無法載入時仍可閱讀。首頁正文變更時同步其靜態正文，外框由全站宣告產生。
+- 讀取器外框包含原圖尺寸資訊。選定的大型圖片使用 `assets/previews/manifest.json` 對應的 WebP 預覽；原始圖片及連結不變。
 
 明確更新內容或共用資源後執行：
 
@@ -36,6 +40,15 @@ node scripts/deploy_web_contracts.mjs
 ```
 
 新增主題沿用既有資料夾與 manifest 格式，加入 catalog 後更新全站宣告；主題內不建立 `.git`。既有資料夾名稱、章節錨點及資源網址是相容性介面。
+
+大型圖片預覽由 `scripts/build_image_previews.py` 明確產生（維護端使用 Pillow；瀏覽與一般發布檢查不需要 Pillow）。只有選定原圖變更時才重新產生；根目錄宣告檢查預覽、原圖及其他圖片的雜湊，不會自動壓縮或覆寫原圖。
+
+共用閱讀器改動可使用隔離 Chromium 檢查：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test_site_ux.ps1 -Phase journeys
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test_site_ux.ps1 -Phase corpus
+```
 
 ## 外部文件來源
 
