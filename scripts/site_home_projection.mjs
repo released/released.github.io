@@ -19,11 +19,11 @@ function headings(markdown) {
   }
   return result;
 }
-export async function buildSearchIndex(root,pages,localizedReaders) {
+export async function buildSearchIndex(root,pages,localizedReaders,readProjected=path=>readFile(path,'utf8')) {
   const english=new Map(localizedReaders.map(item=>[item.source,item.english]));
   const entries=[];
   for (const page of pages) {
-    const html=await readFile(join(root,page.html),'utf8');
+    const html=await readProjected(join(root,page.html));
     const title=/<title>([^<]+)<\/title>/.exec(html)?.[1];
     if (!title) throw Error('Missing search title: '+page.html);
     const description=/<meta name="description" content="([^"]*)"/.exec(html)?.[1]||'';

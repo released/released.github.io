@@ -20,12 +20,15 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
   <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading examples…</p>
+    <p class="loading"><span data-guide-loading>正在載入知識庫… / Loading knowledge base…</span><br><span data-guide-originals></span> <a href="" data-guide-reload>重新載入／Reload</a></p>
   </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
   <noscript><p class="noscript">直接閱讀原稿／Read the source: <a href="app.md" lang="zh-Hant">繁體中文</a> | <a href="app.en.md" lang="en">English</a>.</p></noscript>
   <script id="guide-image-sizes" type="application/json">{"../img/app_cstart_01.jpg":[537,198],"../img/app_cstart_02.jpg":[1790,478],"../img/app_cstart_03.jpg":[1782,137],"../img/app_cstart_04.jpg":[1775,626],"../img/app_ftable_01.jpg":[1068,855],"../img/app_ftable_02.jpg":[453,424],"../img/app_fsy_file_01.jpg":[456,426],"../img/app_project_tree_01.jpg":[450,430],"../img/RFD_tree_file2.jpg":[854,702],"../img/app_smc_01.jpg":[453,581],"../img/smc_system.jpg":[1345,826],"../img/app_user_interrupt_01.jpg":[1172,275],"../img/app_user_interrupt_02.jpg":[1179,353],"../img/app_user_interrupt_03.jpg":[1175,177],"../img/app_user_interrupt_04.jpg":[1167,157],"../img/app_map_file.jpg":[826,244]}</script>
+  <script data-guide-source-links>
+  (()=>{const target=document.querySelector("[data-guide-originals]");const key=document.body.getAttribute("data-language-page").split("/").pop();target.append("直接閱讀原稿／Read the source: ");[[key,"zh-Hant","繁體中文"],[key.replace(/\.md$/,".en.md"),"en","English"]].forEach((item,index)=>{if(index)target.append(" | ");const a=document.createElement("a");a.href=item[0];a.lang=item[1];a.textContent=item[2];target.append(a);});target.append(" · ");document.querySelector("[data-guide-reload]").addEventListener("click",event=>{event.preventDefault();location.reload();});})();
+  </script>
   <script data-localized-static src="/assets/guide-static-index.js"></script>
   <!-- GUIDE_LANGUAGE_SCRIPTS_BEGIN -->
   <script src="/slide_boot_loader_for_RL78/guide-languages.js"></script>
@@ -34,5 +37,8 @@
   <script src="/assets/guide-finder.js"></script>
   <!-- GUIDE_LANGUAGE_SCRIPTS_END -->
   <script src="/assets/guide-static/assets/app.js"></script>
+  <script data-guide-recovery>
+  (()=>{const pending=document.querySelector("[data-guide-loading]");if(pending&&window.webGuideRuntime!=="2.0")pending.textContent="知識庫載入失敗／Knowledge base unavailable";})();
+  </script>
 </body>
 </html>

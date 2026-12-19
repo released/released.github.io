@@ -7,6 +7,7 @@ import {join,dirname,relative} from 'node:path';
 import {loadMarked} from './build_adc_static.mjs';
 import {projectBody} from './static_reader_rollout.mjs';
 import {prepareGuideShell} from './guide_page_metadata.mjs';
+import {mermaidPilotSources,mermaidSpec,authorMermaidTemplates,verifyMermaidTemplates} from './mermaid_static_projection.mjs';
 
 export const catalogPath='assets/guide-static-index.js';
 export const runtimePath='assets/guide-static/assets/app.js';
@@ -35,12 +36,30 @@ async function locales(root,site){
 }
 export function localizedShell(html){
   assert.ok(/<body\b[^>]*\bdata-language-page="[^"]+"/.test(html),'Localized reader shell required');
+  // Initial content remains usable even if the main runtime never executes.
+  // The canonical Tool-owned noscript block remains unchanged.
+  const key=/<body\b[^>]*\bdata-language-page="([A-Za-z0-9_./-]+\.md)"/.exec(html)?.[1];
+  assert.ok(key,'Missing local source key');
+  // Keep this shell identical across the Tool's cloned chapter templates. The
+  // independent bootstrap derives the links from its canonical per-page key.
+  const loading='<p class="loading"><span data-guide-loading>正在載入知識庫… / Loading knowledge base…</span><br><span data-guide-originals></span> <a href="" data-guide-reload>重新載入／Reload</a></p>';
+  assert.ok(/<p class="loading">[^]*?<\/p>/.test(html),'Localized initial content required');
+  html=html.replace(/<p class="loading">[^]*?<\/p>/,loading);
   const tag='  <script data-localized-static src="/'+catalogPath+'"></script>';
   const existing=/<script\b[^>]*\bdata-localized-static\b[^>]*><\/script>/;
   const marked=/[\t ]*<script\b[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/marked@[^>]+><\/script>/;
   if(existing.test(html))html=html.replace(marked,'');
   else {assert.ok(marked.test(html),'Expected the existing pinned renderer or static catalogue');html=html.replace(marked,tag);}
+  const bootstrap='<script data-guide-source-links>\n  (()=>{const target=document.querySelector("[data-guide-originals]");const key=document.body.getAttribute("data-language-page").split("/").pop();target.append("直接閱讀原稿／Read the source: ");[[key,"zh-Hant","繁體中文"],[key.replace(/\\.md$/,".en.md"),"en","English"]].forEach((item,index)=>{if(index)target.append(" | ");const a=document.createElement("a");a.href=item[0];a.lang=item[1];a.textContent=item[2];target.append(a);});target.append(" · ");document.querySelector("[data-guide-reload]").addEventListener("click",event=>{event.preventDefault();location.reload();});})();\n  </script>';
+  html=html.replace(/\n[\t ]*<script data-guide-source-links>[^]*?<\/script>/g,'');
+  html=html.replace(tag,'  '+bootstrap+'\n'+tag);
   html=html.replace(/<script src="(?:\/notices_can\/assets\/app\.js|\/assets\/guide-static\/assets\/app\.js)"><\/script>/,'<script src="/'+runtimePath+'"></script>');
+  const runtimeTag='<script src="/'+runtimePath+'"></script>';
+  // Runs independently after the blocking runtime tag, including its load error.
+  // Native source/reload links were already prepared by the independent bootstrap.
+  const recovery='<script data-guide-recovery>\n  (()=>{const pending=document.querySelector("[data-guide-loading]");if(pending&&window.webGuideRuntime!=="2.0")pending.textContent="知識庫載入失敗／Knowledge base unavailable";})();\n  </script>';
+  html=html.replace(/\n[\t ]*<script data-guide-recovery>[^]*?<\/script>/g,'');
+  html=html.replace(runtimeTag,runtimeTag+'\n  '+recovery);
   assert.ok(html.includes('src="/'+runtimePath+'"')&&html.includes('src="/'+catalogPath+'"')&&!/<script\b[^>]*src="[^" ]*marked@/.test(html),'Static locale shell contract');
   return html;
 }
@@ -53,6 +72,8 @@ export async function verifyLocalizedStaticPage(root,page,html,catalog,assetInpu
   const entry=catalog.pages[source],binding=(await locales(root,site)).pages[key];
   assert.ok(entry&&binding,'Missing localized static binding: '+source);
   assert.equal(entry.layout_sha256,layoutHash(html),'Stale localized image hints: '+source);
+  const pilot=mermaidPilotSources.has(source);
+  assert.equal(entry.diagram_renderer_sha256,pilot?(await mermaidSpec(root)).pin:undefined,'Stale Mermaid projection: '+source);
   for(const lang of ['zh-Hant','en']){
     const path=lang==='en'?source.replace(/\.md$/,'.en.md'):source;
     const item=entry.languages[lang],expected=lang==='en'?binding.english_sha256:binding.source_sha256;
@@ -61,6 +82,7 @@ export async function verifyLocalizedStaticPage(root,page,html,catalog,assetInpu
     assert.equal(sourceHash(await readFile(join(root,path),'utf8')),expected,'Stale localized source: '+path);
     assert.equal(item.body,bodyPath(source,lang),'Unexpected generated body path');
     const body=await readFile(join(root,item.body),'utf8');validateBody(body);
+    verifyMermaidTemplates(body,pilot);
     assert.equal(sha(body),item.body_sha256,'Localized body differs: '+item.body);
     if(assetInputs)assetInputs[item.body]=item.body_sha256;
   }
@@ -75,6 +97,7 @@ export async function buildLocalizedStatic({root,evaluate}){
   const expectedSources=new Set((manifest.localizedReaders||[]).filter(p=>!topics.some(t=>p.source.startsWith(t+'/'))).map(p=>p.source));
   for(const topic of topics){const own=JSON.parse(await readFile(join(root,topic,'web-site.json'),'utf8'));for(const p of own.pages)declared.push({...p,html:topic+'/'+p.html,...(p.source?{source:topic+'/'+p.source}:{})});for(const r of own.localizedReaders||[])expectedSources.add(topic+'/'+r.source);}
   const pages={},plans=new Map();
+  const diagramSpec=await mermaidSpec(root);
   for(const page of declared){
     if(!page.source)continue;
     const original=norm(await readFile(join(root,page.html),'utf8'));
@@ -92,12 +115,13 @@ export async function buildLocalizedStatic({root,evaluate}){
       assert.equal(sourceHash(raw),expected,'Stale translated source: '+path);
       const rendered=marked.parse(raw,{gfm:true});assert.equal(typeof rendered,'string');
       const headings=lang==='en'?binding.headings.map(s=>marked.parseInline(s)):[];
-      const body=await evaluate(`(${projectBody.toString()})(${JSON.stringify(shell)},${JSON.stringify(rendered)},${JSON.stringify(metadata(shell,'sizes'))},${JSON.stringify(metadata(shell,'previews'))},${JSON.stringify(headings)})`);
+      let body=await evaluate(`(${projectBody.toString()})(${JSON.stringify(shell)},${JSON.stringify(rendered)},${JSON.stringify(metadata(shell,'sizes'))},${JSON.stringify(metadata(shell,'previews'))},${JSON.stringify(headings)})`);
+      if(mermaidPilotSources.has(source))body=await authorMermaidTemplates(body,diagramSpec,evaluate);
       const serialized=body.replace(/[ \t]+$/gm,run=>[...run].map(c=>c==='\t'?'&#9;':'&#32;').join(''))+'\n';
       validateBody(serialized);const bodyFile=bodyPath(source,lang);
       languages[lang]={source:path,source_sha256:expected,body:bodyFile,body_sha256:sha(serialized)};plans.set(bodyFile,serialized);
     }
-    pages[source]={layout_sha256:layoutHash(shell),languages};
+    pages[source]={layout_sha256:layoutHash(shell),...(mermaidPilotSources.has(source)?{diagram_renderer_sha256:diagramSpec.pin}:{}),languages};
     plans.set(page.html,localizedShell(shell));
   }
   assert.ok(Object.keys(pages).length,'No declared localized pages');

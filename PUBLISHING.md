@@ -27,6 +27,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish_site.ps1
 - `assets/app.js` 與 `assets/style.css` 是共用 runtime 原稿。
 - `notices_can/assets` 與 `notices_can_uds/assets` 保留相容網址，其內容由同步入口產生。
 - 靜態正文或 Markdown 讀取完成後依實際流程圖需求載入 Mermaid；無流程圖頁面不下載該元件。
+- RA6 Bootloader 的架構頁與 ISP Tool 操作頁，兩種語言的指定流程圖以既有固定版本 Mermaid 預先產生 SVG，保留原始圖表定義與放大操作；預生成圖表不可用時沿用即時 renderer。其他頁面維持原有載入方式。
 - 全站查找索引 `assets/site-search.json` 由頁面宣告、標題及中英章節標題產生，開始查找時才載入。
 - 首頁搜尋欄在初始 HTML 中預留位置，待共用程式就緒後啟用；首頁的 runtime URL 使用內容版本值，避免舊快取與新表單不相容。
 - `README.html` 保留原有靜態內容、網站連結及書籤，沿用共用樣式；Markdown 渲染器無法載入時仍可閱讀。首頁正文變更時同步其靜態正文，外框由全站宣告產生。
@@ -56,6 +57,8 @@ node scripts/deploy_web_contracts.mjs
 - 靜態產生入口使用既有 Marked 12.0.2 版本與完整性雜湊，以及已安裝的 Chromium 進行 HTML 片段解析；只有維護端產生時需要取得該程式庫。
 - `build_static_readers.ps1` 更新已宣告的單語靜態頁及雙語正文。僅更新雙語來源時可使用 `build_localized_readers.ps1`，再同步共用 runtime 與彙整全站宣告。
 - 發布檢查以原稿、靜態正文及圖片資訊的雜湊核對版本，維持唯讀且不下載渲染器。
+- 指定 SVG 的產生契約包含 Mermaid URL、完整性雜湊、設定與共用樣式；任一輸入變更時，使用雙語或共同靜態產生入口更新，再執行發布檢查。
+- 全站宣告彙整先規劃並完成內容驗證，再寫入輸出；後段邏輯檢查失敗不會先寫入前段內容。磁碟寫入失敗仍須核對實際輸出狀態。
 - 新增單語閱讀頁後，先以 `deploy_web_contracts.mjs` 彙整新頁宣告，再明確使用 `build_static_readers.ps1 -MigrateSingleLanguage` 加入靜態產生範圍；一般更新僅處理已宣告的頁面。NUC980 的外框仍由 `slide_NUC980_Chili_Linux_6_6/scripts/build_pages.mjs` 維護。
 - 是否拆分章節依內容完整性、資源負擔與實際量測判斷，保留舊網址及章節錨點。
 
@@ -72,6 +75,7 @@ ADC 靜態閱讀與拆頁比較可使用 `-Phase adc -BaselineCommit <完整動�
 靜態閱讀頁的逐頁內容與版面比較使用 `-Phase static-corpus -BaselineCommit <完整基準 SHA>`；代表性載入及拆頁原型使用 `-Phase static-benchmark`，同樣提供完整基準 SHA。
 
 雙語實際內容、語言切換及失敗復原使用 `-Phase localized-corpus -BaselineCommit <完整基準 SHA>`；代表性載入量測使用 `-Phase localized-benchmark`。
+指定 SVG 的同來源冷暖比較與主閱讀器故障復原使用 `-Phase mermaid-pilot -BaselineCommit <完整雙語靜態基準 SHA>`。
 
 ## 外部文件來源
 
@@ -93,6 +97,7 @@ Tool／Bootloader 部分章節由對應 Tool repository 的文件同步產生。
   這項前置檢查不提供多檔案寫入的交易保證。
 - 雙語來源與翻譯仍由既有 `guide-languages.js` 綁定。網站靜態產生入口另將每種語言的正文、來源及圖檔資訊雜湊記錄於 `assets/guide-static-index.js`，分語言 HTML 正文集中於 `assets/guide-static/`。
 - 瀏覽器核對所選語言的原稿綁定與 HTML 正文雜湊後才呈現章節及目錄；版本不符、語言元件或正文無法載入時，提供原稿與重新載入入口。版本核對使用 Web Crypto，預覽使用 HTTPS 或 loopback HTTP。
+- 雙語外框在載入外部程式前依原稿識別值提供中英文原稿連結與重新載入入口；主閱讀器載入失敗時仍可操作。停用 JavaScript 時則使用既有原稿連結。
 - 既有 Tool 同步更新中英 Markdown 後，須明確更新靜態正文再發布。若彙整因靜態來源過期而停止，確認 canonical 中英來源同步成功後執行：
 
   ```powershell

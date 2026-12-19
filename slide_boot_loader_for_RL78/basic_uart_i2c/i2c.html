@@ -20,13 +20,16 @@
     <nav id="toc" class="md-toc"></nav>
   </aside>
   <main tabindex="-1" id="content" class="crossnote markdown-preview" aria-live="polite">
-    <p class="loading">Loading examples…</p>
+    <p class="loading"><span data-guide-loading>正在載入知識庫… / Loading knowledge base…</span><br><span data-guide-originals></span> <a href="" data-guide-reload>重新載入／Reload</a></p>
   </main>
   <button id="sidebar-toc-btn" type="button" aria-label="開啟或關閉目錄" aria-expanded="false">≡</button>
   <a id="back-to-top" href="#article_top" aria-label="回到頁首">↑</a>
   <noscript><p class="noscript">直接閱讀原稿／Read the source: <a href="i2c.md" lang="zh-Hant">繁體中文</a> | <a href="i2c.en.md" lang="en">English</a>.</p></noscript>
   <script id="guide-image-previews" type="application/json">{"../img/boot_i2c_command_packet.jpg":["/assets/previews/4fc3b6303b6c16f77ee15570.webp",1280],"../img/boot_i2c_data_packet.jpg":["/assets/previews/56ee1c967ad4460299dfe959.webp",1280],"../img/LA_s_3_SIGNATURE_RESPOND_2.jpg":["/assets/previews/5918f567ffcc485967a3c625.webp",1280]}</script>
   <script id="guide-image-sizes" type="application/json">{"../img/boot_i2c_command_packet.jpg":[1603,835],"../img/boot_i2c_data_packet.jpg":[1601,839],"../img/boot_i2c_01.jpg":[1485,778],"../img/boot_i2c_02.jpg":[1488,838],"../img/boot_i2c_03.jpg":[1486,780],"../img/LA_m_0_init.jpg":[1788,583],"../img/LA_m_1_init_1.jpg":[1357,699],"../img/LA_m_1_init_2.jpg":[900,644],"../img/LA_m_1_init_3.jpg":[1452,374],"../img/LA_m_2_device_inquiry_cmd_packet.jpg":[1937,619],"../img/LA_s_2_device_inquiry_data_status_ok_0.jpg":[1164,580],"../img/LA_s_2_device_inquiry_data_status_ok_1.jpg":[1704,365],"../img/LA_m_3_signature_request_cmd_packet_0.jpg":[904,487],"../img/LA_m_3_signature_request_cmd_packet_1.jpg":[1315,389],"../img/LA_m_3_signature_request_cmd_packet_2.jpg":[1475,345],"../img/LA_s_3_SIGNATURE_RESPOND_0.jpg":[1207,444],"../img/LA_s_3_SIGNATURE_RESPOND_1.jpg":[1618,794],"../img/LA_s_3_SIGNATURE_RESPOND_2.jpg":[1551,716],"../img/LA_m_4_memory_area_info_request_cmd_packet_0.jpg":[1069,415],"../img/LA_m_4_memory_area_info_request_cmd_packet_1.jpg":[1163,293],"../img/LA_m_4_memory_area_info_request_cmd_packet_2.jpg":[1656,354],"../img/LA_s_4_AREA_INFO_RESPOND_0.jpg":[917,700],"../img/LA_s_4_AREA_INFO_RESPOND_1.jpg":[1679,816],"../img/LA_s_4_AREA_INFO_RESPOND_2.jpg":[1644,346],"../img/LA_m_5_erase_cmd_packet_header_0.jpg":[995,818],"../img/LA_m_5_erase_cmd_packet_header_1.jpg":[1914,339],"../img/LA_s_5_ERASE_MEMORY_0.jpg":[1273,429],"../img/LA_s_5_ERASE_MEMORY_1.jpg":[1547,363],"../img/LA_m_6_write_cmd_packet_header_0.jpg":[1001,798],"../img/LA_m_6_write_cmd_packet_header_1.jpg":[1833,352],"../img/LA_s_6_WRITE_MEMORY_START_0.jpg":[1305,552],"../img/LA_s_6_WRITE_MEMORY_START_1.jpg":[1528,337],"../img/i2c_transfer_m_1_ConfigProgramInfo.jpg":[1352,730],"../img/i2c_transfer_m_2_Obtain_target_device_info.jpg":[1357,753],"../img/i2c_transfer_m_3_StartImageTransfer.jpg":[1358,758],"../img/i2c_transfer_s_erase.jpg":[1353,757],"../img/i2c_transfer_s_program_finish.jpg":[1349,758],"../img/i2c_transfer_s_code_1.jpg":[1251,755],"../img/i2c_transfer_s_code_2.jpg":[1051,604]}</script>
+  <script data-guide-source-links>
+  (()=>{const target=document.querySelector("[data-guide-originals]");const key=document.body.getAttribute("data-language-page").split("/").pop();target.append("直接閱讀原稿／Read the source: ");[[key,"zh-Hant","繁體中文"],[key.replace(/\.md$/,".en.md"),"en","English"]].forEach((item,index)=>{if(index)target.append(" | ");const a=document.createElement("a");a.href=item[0];a.lang=item[1];a.textContent=item[2];target.append(a);});target.append(" · ");document.querySelector("[data-guide-reload]").addEventListener("click",event=>{event.preventDefault();location.reload();});})();
+  </script>
   <script data-localized-static src="/assets/guide-static-index.js"></script>
   <!-- GUIDE_LANGUAGE_SCRIPTS_BEGIN -->
   <script src="/slide_boot_loader_for_RL78/guide-languages.js"></script>
@@ -35,5 +38,8 @@
   <script src="/assets/guide-finder.js"></script>
   <!-- GUIDE_LANGUAGE_SCRIPTS_END -->
   <script src="/assets/guide-static/assets/app.js"></script>
+  <script data-guide-recovery>
+  (()=>{const pending=document.querySelector("[data-guide-loading]");if(pending&&window.webGuideRuntime!=="2.0")pending.textContent="知識庫載入失敗／Knowledge base unavailable";})();
+  </script>
 </body>
 </html>

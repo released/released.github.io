@@ -86,6 +86,29 @@ async function waitForFile(path, timeoutMs = 10000) {
   throw new Error(`Timed out waiting for ${path}`);
 }
 
+// The isolated page owns these clipboard doubles; never write the system clipboard.
+async function verifyDraftAndCopy(client, selector, valid, expectedCopy) {
+  const result = await client.evaluate(`(async()=>{
+    const input=document.querySelector(${JSON.stringify(selector)}), copy=document.querySelector('#copy-values'), reset=document.querySelector('#reset-defaults'), status=document.querySelector('#input-status');
+    const previous=Object.getOwnPropertyDescriptor(navigator,'clipboard'), originalExec=document.execCommand;
+    const writes=[];const edit=value=>{input.focus();input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));input.blur();};
+    try{
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{writes.push(text);}}});
+      const before=input.value;edit('Z');const invalid=input.value==='Z'&&input.getAttribute('aria-invalid')==='true'&&copy.disabled&&status.classList.contains('error');
+      copy.click();await Promise.resolve();const rejected=writes.length===0;
+      document.querySelector('.word-tab').click();const retained=input.value==='Z'&&copy.disabled;
+      edit(${JSON.stringify(valid)});const corrected=input.value===${JSON.stringify(valid)}&&!input.hasAttribute('aria-invalid')&&!copy.disabled;
+      copy.click();await Promise.resolve();const copied=writes.length===1&&writes[0].includes(${JSON.stringify(expectedCopy)})&&status.classList.contains('success');
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined});document.execCommand=()=>false;
+      copy.click();const failed=status.classList.contains('error')&&!status.classList.contains('success')&&status.textContent.includes('複製失敗');
+      edit('Z');reset.click();const resetOK=!input.hasAttribute('aria-invalid')&&!copy.disabled&&input.value!=='Z';
+      return {invalid,rejected,retained,corrected,copied,failed,resetOK};
+    }finally{if(previous)Object.defineProperty(navigator,'clipboard',previous);else delete navigator.clipboard;document.execCommand=originalExec;}
+  })()`);
+  assert.deepEqual(result,{invalid:true,rejected:true,retained:true,corrected:true,copied:true,failed:true,resetOK:true});
+  console.log('PASS invalid draft/blur/copy/reset '+selector);
+}
+
 
 async function removeDirectoryWithRetry(path) {
   let lastError;
@@ -284,6 +307,8 @@ async function run() {
       return { invalid, recovered: !input.hasAttribute('aria-invalid') };
     })()`);
     assert.deepEqual(inputValidation, { invalid: true, recovered: true });
+    await verifyDraftAndCopy(client,'input[data-word="C3"]','85','C3=0x85');
+    await verifyDraftAndCopy(client,'.hex-control.primary input','FFF7F9','C0C1C2=0xFFF7F9');
 
     const rlModels = await client.evaluate(`(() => {
       const select = document.querySelector('#model-select');
@@ -345,6 +370,7 @@ async function run() {
       bit0: true,
       hasWarnings: true,
     });
+    await verifyDraftAndCopy(client,'input[data-word="OPBT0"]','80000001','OPBT0=0x80000001');
 
     const rhModels = await client.evaluate(`(() => {
       const select = document.querySelector('#model-select');

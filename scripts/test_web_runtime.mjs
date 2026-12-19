@@ -17,6 +17,7 @@ import {createAdcFixtures,serveAdcResponse,verifyAdcPilot} from './adc_static_ch
 import {buildStaticReaders} from './static_reader_rollout.mjs';
 import {buildLocalizedStatic} from './localized_static_projection.mjs';
 import {createLocalizedFixtures,localizedFaultResponse,verifyLocalizedRollout} from './localized_static_checks.mjs';
+import {pilotBaselineFiles,verifyMermaidPilot} from './mermaid_pilot_checks.mjs';
 import {createStaticFixtures,dynamicTestShell,verifyStaticRollout} from './static_rollout_checks.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const out=process.env.WEB_TEST_OUTPUT;
@@ -50,6 +51,7 @@ const staticBenchmark=staticCheck&&process.env.WEB_UX_PHASE==='static-benchmark'
 const staticFixtures=staticCheck?await createStaticFixtures(root,baselineCommit):null;
 const localizedCheck=uxMode&&['localized-corpus','localized-benchmark'].includes(process.env.WEB_UX_PHASE);
 const localizedBenchmark=localizedCheck&&process.env.WEB_UX_PHASE==='localized-benchmark';
+const mermaidPilot=uxMode&&process.env.WEB_UX_PHASE==='mermaid-pilot';
 const localizedFixtures=localizedCheck?await createLocalizedFixtures(root,baselineCommit):null;
 let localizedFault='';
 const adcFixtures=adcMode?await createAdcFixtures(root,baselineCommit):null;
@@ -59,6 +61,7 @@ if(uxMode && baselineCommit) {
   baselineFiles.set('/'+path,execFileSync('git',['show',baselineCommit+':'+path],{cwd:root,maxBuffer:8*1024*1024}));
  }
 }
+if(mermaidPilot)for(const [path,bytes] of await pilotBaselineFiles(root,baselineCommit))baselineFiles.set(path,bytes);
 const server=createServer(async(req,res)=>{try {
  let path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(path==='/favicon.ico'){res.writeHead(204).end();return;}
@@ -89,7 +92,7 @@ const server=createServer(async(req,res)=>{try {
  const original=useBaseline&&baselineFiles.has(path)?baselineFiles.get(path):await readFile(target);
  let bytes=maintenance&&extname(target)==='.html'?missingRuntimeResponse(new URL(req.url,base),original):original;
  if(localizedCheck&&localizedFault)bytes=localizedFaultResponse(path,bytes,localizedFault);
- if(adcMode||staticBenchmark||localizedBenchmark){serveAdcResponse(req,res,types[extname(target)]||'application/octet-stream',bytes);return;}
+ if(adcMode||staticBenchmark||localizedBenchmark||mermaidPilot){serveAdcResponse(req,res,types[extname(target)]||'application/octet-stream',bytes);return;}
  res.writeHead(200,{'Content-Type':(types[extname(target)]||'application/octet-stream')+'; charset=utf-8'}).end(bytes);
  }catch{if(!res.headersSent)res.writeHead(404).end('Not found');else res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -114,12 +117,12 @@ async function wait(test,label,timeout=60000){
  }
  throw Error('Timeout: '+label);
 }
-async function call(method,params={}){const id=++next;return new Promise((resolve,reject)=>{
- const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},15000);
+ async function call(method,params={},timeout=15000){const id=++next;return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},timeout);
  pending.set(id,{resolve:value=>{clearTimeout(timer);resolve(value);},reject:error=>{clearTimeout(timer);reject(error);}});
  socket.send(JSON.stringify({id,method,params}));
 });}
-async function evaluate(expression){const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
+ async function evaluate(expression){const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},mermaidPilot?60000:15000);if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
 async function navigate(path){
  await evaluate('window.__webTestReady=false');
  const navigation=await call('Page.navigate',{url:base+path});
@@ -225,6 +228,8 @@ try {
  await call('Page.addScriptToEvaluateOnNewDocument',{source:'window.__webTestReady=false;addEventListener("guide:content-ready",()=>performance.mark("guide-content"));addEventListener("guide:ready",()=>{window.__webTestReady=true;performance.mark("guide-complete");});'});
  if(uxMode&&process.env.WEB_UX_PHASE==='localized-author'){
   await buildLocalizedStatic({root,evaluate});
+ }else if(mermaidPilot){
+  await verifyMermaidPilot({root,call,evaluate,wait,navigate,pause,base,out,baselineCommit,sample:process.env.WEB_UX_SAMPLE,setBaseline:value=>{useBaseline=value;}});
  }else if(localizedCheck){
   await verifyLocalizedRollout({root,call,evaluate,wait,navigate,pause,base,out,baselineCommit,benchmark:localizedBenchmark,setFault:value=>{localizedFault=value;}});
  }else if(staticAuthor){

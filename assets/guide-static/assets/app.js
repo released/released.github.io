@@ -33,8 +33,12 @@
     notice.className = "render-error";
     notice.appendChild(document.createTextNode(message + text("。原稿：")));
     var link = document.createElement("a");
-    link.href = markdownSource;
-    link.textContent = markdownSource;
+    var errorSource = markdownSource;
+    if (requiresLanguage && (!language || !language.contentHash) && new URL(location.href).searchParams.get("lang") === "en") {
+      errorSource = document.body.getAttribute("data-language-page").split("/").pop().replace(/\.md$/, ".en.md");
+    }
+    link.href = errorSource;
+    link.textContent = errorSource;
     notice.appendChild(link);
     var retry = document.createElement("button");
     retry.type = "button";
@@ -280,6 +284,8 @@
     });
   }
 
+  // The authoring entry reads the same pinned renderer and configuration.
+  var mermaidConfig = {"startOnLoad":false,"theme":"neutral","securityLevel":"strict","flowchart":{"htmlLabels":true,"curve":"basis"}};
   function getMermaid() {
     if (window.mermaid) { return Promise.resolve(window.mermaid); }
     var script = document.createElement("script");
@@ -329,17 +335,46 @@
   }
 
   function prepareMermaid() {
+    var authored = new Map();
     content.querySelectorAll("pre > code.language-mermaid").forEach(function (code) {
+      var pre = code.parentElement;
+      var template = pre.nextElementSibling;
       var diagram = document.createElement("div");
       diagram.className = "mermaid";
       diagram.textContent = code.textContent;
-      code.parentElement.replaceWith(diagram);
+      if (template && template.matches("template[data-guide-mermaid]")) {
+        var svg = template.content.querySelector("svg");
+        if (svg && template.content.children.length === 1 && !svg.querySelector("script,base,meta[http-equiv]") && svg.hasAttribute("viewBox")) {
+          authored.set(diagram, svg.cloneNode(true));
+        }
+        template.remove();
+      }
+      pre.replaceWith(diagram);
     });
     var diagrams = Array.from(content.querySelectorAll(".mermaid"));
     if (!diagrams.length) { return Promise.resolve(); }
+    var pending = [];
+    diagrams.forEach(function (diagram, index) {
+      var svg = authored.get(diagram);
+      if (svg) {
+        var source = diagram.textContent;
+        try {
+          diagram.replaceChildren(svg);
+          namespaceSvgIds(diagram, index);
+          prepareDiagramZoom(diagram);
+          return;
+        } catch (error) {
+          // Preserve the original definition for the existing live renderer.
+          diagram.textContent = source;
+        }
+      }
+      pending.push({ diagram: diagram, index: index });
+    });
+    if (!pending.length) { return Promise.resolve(); }
     return getMermaid().then(function (mermaid) {
-      mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict", flowchart: { htmlLabels: true, curve: "basis" } });
-      return diagrams.reduce(function (chain, diagram, index) {
+      mermaid.initialize(mermaidConfig);
+      return pending.reduce(function (chain, item) {
+        var diagram = item.diagram, index = item.index;
         return chain.then(function () {
           return mermaid.render("canUdsDiagram" + index, diagram.textContent).then(function (result) {
             diagram.innerHTML = result.svg;
@@ -354,7 +389,8 @@
         });
       }, Promise.resolve());
     }).catch(function (error) {
-      diagrams.forEach(function (diagram) {
+      pending.forEach(function (item) {
+        var diagram = item.diagram;
         diagram.classList.add("render-warning");
         var notice = document.createElement("p");
         notice.textContent = error.message + text("，以下保留原始描述。");

@@ -111,7 +111,7 @@ export async function verifyLocalizedRollout({root,call,evaluate,wait,navigate,p
     try{
       await call('Page.navigate',{url:base+failurePath});await wait(()=>evaluate('!!document.querySelector(".render-error button")'),'Localized failure '+fault);
       const state=await evaluate('({headings:document.querySelectorAll("#content h1").length,lang:document.documentElement.lang,source:document.querySelector(".render-error a")?.href,requests:performance.getEntriesByType("resource").filter(r=>new URL(r.name).pathname.startsWith("/assets/guide-static/")&&new URL(r.name).pathname.endsWith(".html")).length})');
-      assert.equal(state.headings,0);assert.equal(state.lang,'en');assert.ok(state.source.endsWith('.md'));
+      assert.equal(state.headings,0);assert.equal(state.lang,'en');assert.equal(new URL(state.source).pathname,'/'+catalog.pages[sample.source].languages.en.source);
       if(['skew','missing-catalogue','missing-language'].includes(fault))assert.equal(state.requests,0,'Reject before body fetch: '+fault);
       if(fault==='tamper')assert.equal(state.requests,1,'Actual tampered body received');
     }finally{setFault('');await call('Network.setBlockedURLs',{urls:[]});}

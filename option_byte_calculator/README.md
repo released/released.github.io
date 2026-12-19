@@ -62,7 +62,9 @@ The RL78 checks select all 37 profiles, verify every exported initial value, and
 
 ## Deployment
 
-GitHub Pages serves the `gh-pages` branch. The root `github_push.bat --check`
-previews this repository; `github_push.bat` confirms and publishes it through
-the shared web publisher. `WEB_PUBLISH_ROOT` can select another shared-publisher
-location.
+This topic belongs to the consolidated `released/released.github.io` repository,
+served from `main`. The local topic `github_push.bat --check` forwards to the
+parent website's publication checks; `github_push.bat` forwards to its interactive
+publisher. The published source checkout also provides the reusable publisher
+documented in [PUBLISHING.md](../PUBLISHING.md). No separate topic repository or
+Pages branch is required.

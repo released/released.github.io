@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {verifyStaticReader} from './build_adc_static.mjs';
+import {deployWebContracts} from './deploy_web_contracts.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const scratch=process.env.WEB_TEST_OUTPUT;assert.ok(scratch,'Registered test output required');
 const site=join(scratch,'synthetic-site');await mkdir(site);
@@ -40,3 +41,28 @@ const adcHTML=await readFile(join(root,'slide_RH850/adc.html'),'utf8'),adcSource
 assert.ok(verifyStaticReader(adcHTML,adcSource));
 assert.throws(()=>verifyStaticReader(adcHTML.replace(/\r\n/g,'\n').replace('<!-- STATIC_READER_BEGIN -->\n','<!-- STATIC_READER_BEGIN -->\n<script>/* Inert in the old Markdown template; not in a static document. */</script>\n'),adcSource),/Active markup requires/);
 console.log('PASS static active markup control');
+
+// A late validation error must not materialize an earlier page or verifier.
+const projection=join(scratch,'planned-projection');
+for(const folder of ['assets/previews','scripts','topic/scripts'])await mkdir(join(projection,folder),{recursive:true});
+const initialFiles={
+  'site-catalog.json':JSON.stringify({topics:['topic']}),
+  'web-site.json':JSON.stringify({pages:[{html:'index.html'}]}),
+  'topic/web-site.json':JSON.stringify({pages:[{html:'late.html',source:'late.md'}]}),
+  'scripts/verify_web.mjs':'// New canonical verifier\n',
+  'topic/scripts/verify_web.mjs':'// Previous verifier\n',
+  'assets/app.js':'// Runtime\n','assets/style.css':'/* Runtime */\n','assets/previews/manifest.json':'{}',
+  'index.html':html,
+  'topic/late.html':html,
+  'README.html':'<!-- LEGACY_STATIC_BODY_BEGIN -->\n<!-- RL78_CAN_ENTRY_BEGIN --><h1 id="article_top">Legacy</h1>\n<!-- LEGACY_STATIC_BODY_END -->\n'
+};
+for(const [path,value] of Object.entries(initialFiles))await writeFile(join(projection,path),value);
+await assert.rejects(()=>deployWebContracts(projection),/late\.md/);
+for(const [path,value] of Object.entries(initialFiles))assert.equal(await readFile(join(projection,path),'utf8'),value,'Unchanged earlier projection '+path);
+await assert.rejects(()=>readFile(join(projection,'assets/site-search.json')),/ENOENT/);
+await writeFile(join(projection,'topic/late.md'),'# Late control\n');
+await deployWebContracts(projection);
+assert.equal(await readFile(join(projection,'topic/scripts/verify_web.mjs'),'utf8'),initialFiles['scripts/verify_web.mjs']);
+assert.match(await readFile(join(projection,'index.html'),'utf8'),/site-repository/);
+await deployWebContracts(projection,true);
+console.log('PASS planned projection rejection, unchanged outputs and recovery');

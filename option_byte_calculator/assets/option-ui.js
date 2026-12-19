@@ -40,6 +40,7 @@ let wordInputs = new Map();
 let combinedInput = null;
 let inputErrors = new Map();
 let actionMessage = "";
+let actionFailed = false;
 
 
 function element(tag, className, text) {
@@ -73,8 +74,9 @@ function groupedText(text, groupSize = 4) {
 }
 
 
-function setActionMessage(message) {
+function setActionMessage(message, failed = false) {
   actionMessage = message;
+  actionFailed = failed;
   renderStatus();
 }
 
@@ -90,15 +92,17 @@ function setInputError(input, message) {
     input.removeAttribute("aria-invalid");
   }
   actionMessage = "";
+  actionFailed = false;
   renderStatus();
 }
 
 
 function renderStatus() {
   const messages = [...new Set(inputErrors.values())];
-  elements.status.classList.toggle("error", messages.length > 0);
-  elements.status.classList.toggle("success", messages.length === 0 && Boolean(actionMessage));
+  elements.status.classList.toggle("error", messages.length > 0 || actionFailed);
+  elements.status.classList.toggle("success", messages.length === 0 && !actionFailed && Boolean(actionMessage));
   elements.status.textContent = messages.join(" ") || actionMessage;
+  elements.copyButton.disabled = !currentProfile || inputErrors.size > 0;
 }
 
 
@@ -170,13 +174,14 @@ function buildHexInputs() {
 function renderInputs(preserveFocusedInput = false) {
   const focused = preserveFocusedInput ? document.activeElement : null;
 
-  if (combinedInput && combinedInput !== focused) {
+  // Keep rejected drafts visible until corrected or explicitly reset.
+  if (combinedInput && combinedInput !== focused && !inputErrors.has(combinedInput)) {
     const combined = combineValues(values, ["C0", "C1", "C2"], 8);
     combinedInput.value = formatHex(combined, 6);
   }
 
   wordInputs.forEach((input, wordId) => {
-    if (input !== focused) {
+    if (input !== focused && !inputErrors.has(input)) {
       input.value = formatHex(values[wordId], hexDigitsFor(profileFor(wordId)));
     }
   });
@@ -225,6 +230,7 @@ function createBitCard(wordId, wordProfile, bit) {
   checkbox.addEventListener("change", () => {
     values[wordId] = setBit(values[wordId], bit, checkbox.checked);
     actionMessage = "";
+    actionFailed = false;
     render();
   });
 
@@ -480,6 +486,7 @@ function selectModel(modelName) {
   });
   activeWord = wordIds()[0];
   actionMessage = "";
+  actionFailed = false;
   buildHexInputs();
   buildTabs();
   render();
@@ -496,13 +503,21 @@ function copyTextFallback(text) {
   textarea.style.position = "fixed";
   textarea.style.opacity = "0";
   document.body.append(textarea);
-  textarea.select();
-  document.execCommand("copy");
-  textarea.remove();
+  const previousFocus = document.activeElement;
+  try {
+    textarea.select();
+    if (!document.execCommand("copy")) {
+      throw new Error("Clipboard copy unavailable.");
+    }
+  } finally {
+    textarea.remove();
+    previousFocus?.focus({ preventScroll: true });
+  }
 }
 
 
 async function copyValues() {
+  if (!currentProfile || inputErrors.size) { return; }
   const parts = [];
   if (family === "RL78") {
     const combined = combineValues(values, ["C0", "C1", "C2"], 8);
@@ -525,7 +540,7 @@ async function copyValues() {
     }
     setActionMessage(`已複製：${text}`);
   } catch (error) {
-    setActionMessage(`複製失敗：${error.message}`);
+    setActionMessage(`複製失敗：${error.message}`, true);
   }
 }
 

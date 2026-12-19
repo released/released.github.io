@@ -16,10 +16,10 @@ sync_all_repo.bat 與 sync_repositories.ps1 放在相同資料夾。
 
 ## 預覽與維護
 
-在 web 根目錄啟動 HTTP server，再開啟 /notices_misc/。
-入口會載入 Markdown 與共用資源，需要 HTTP 環境及相應 CDN 連線。
+在 `released.github.io` repository 根目錄啟動 HTTP server，再開啟 `/notices_misc/`。
+正文由 Markdown 原稿預先產生為靜態 HTML；流程圖在需要時載入共用 Mermaid 元件。
 
-- github_push.bat --check：檢查本站目的地、分支與內容。
-- github_push.bat：確認後提交並推送本站。
-- 上傳入口沿用上層 web 的 push-project.ps1；WEB_PUBLISH_ROOT 可指定其他共用入口位置。
+- `github_push.bat --check`：轉交集中站的目的地、分支與內容檢查。
+- `github_push.bat`：轉交集中站的互動發布入口。
+- 發布目標為 `released/released.github.io` 的 `main`，參照 [網站維護與發布](../PUBLISHING.md)。
 - 個人設定與工程驗證紀錄不列入公開內容。

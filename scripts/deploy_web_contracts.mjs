@@ -2,14 +2,14 @@
 import {readFile,writeFile,readdir} from 'node:fs/promises';
 import {resolve,join,relative,sep} from 'node:path';
 import {createHash} from 'node:crypto';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {prepareGuideShell} from './guide_page_metadata.mjs';
 import {buildSearchIndex,prepareLegacyHome} from './site_home_projection.mjs';
 import {verifyStaticReader} from './build_adc_static.mjs';
 import {existsSync} from 'node:fs';
 import {catalogPath,runtimePath,readStaticCatalog,localizedShell,verifyLocalizedStaticPage,verifyLocalizedInventory} from './localized_static_projection.mjs';
-const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
-const check=process.argv.includes('--check');
+export async function deployWebContracts(root,check=false) {
+const planned=new Map();
 const catalog=JSON.parse(await readFile(join(root,'site-catalog.json'),'utf8'));
 const old=JSON.parse(await readFile(join(root,'web-site.json'),'utf8'));
 const master=await readFile(join(root,'scripts/verify_web.mjs'));
@@ -17,8 +17,14 @@ const digest=b=>createHash('sha256').update(b.toString('utf8').replace(/\r\n/g,'
 async function project(path,content) {
  const bytes=Buffer.from(content);
  if(check){if(bytes.toString('utf8').replace(/\r\n/g,'\n')!==(await readFile(path,'utf8')).replace(/\r\n/g,'\n'))throw Error('Projection differs: '+path);}
- else await writeFile(path,bytes);
+ else {
+  let previous;
+  try{previous=await readFile(path);}catch(error){if(error.code!=='ENOENT')throw error;}
+  if(planned.has(path))throw Error('Repeated projection destination: '+path);
+  if(!previous||!previous.equals(bytes))planned.set(path,bytes);
+ }
 }
+const projectedText=async path=>planned.has(path)?planned.get(path).toString('utf8'):readFile(path,'utf8');
 const topics=catalog.topics;
 if(new Set(topics).size!==topics.length||topics.some(n=>!/^[-\w.]+$/.test(n)||n==='.'||n==='..'))throw Error('Invalid topic catalog');
 const pages=old.pages.filter(p=>!topics.some(t=>p.html.startsWith(t+'/')));
@@ -87,12 +93,19 @@ for(const page of pages) {
  await project(path,updated);
 }
 if(staticLocales&&(seenLocales.size!==Object.keys(staticLocales.pages).length||Object.keys(staticLocales.pages).some(p=>!seenLocales.has(p))))throw Error('Localized static catalogue differs from declared reader scope');
-const search=await buildSearchIndex(root,pages,localizedReaders);
+const search=await buildSearchIndex(root,pages,localizedReaders,projectedText);
 await project(join(root,'assets/site-search.json'),search);
 runtimeFiles['assets/site-search.json']=digest(Buffer.from(search));
 runtimeFiles['assets/previews/manifest.json']=digest(await readFile(join(root,'assets/previews/manifest.json')));
 const legacyPath=join(root,'README.html');
-await project(legacyPath,prepareLegacyHome(await readFile(legacyPath,'utf8'),await readFile(join(root,'index.html'),'utf8')));
+await project(legacyPath,prepareLegacyHome(await projectedText(legacyPath),await projectedText(join(root,'index.html'))));
 const manifest={schema:1,site:'released.github.io',publication:{owner:'released',repository:'released.github.io',branch:'main'},runtime:'2.0',pages:pages.sort((a,b)=>a.html.localeCompare(b.html)),runtimeFiles:Object.fromEntries(Object.entries(runtimeFiles).sort()),dependencies:[],sections,routeMaps,localizedReaders};
 await project(join(root,'web-site.json'),JSON.stringify(manifest,null,2)+'\n');
+// Complete logical validation before materializing any candidate. A subsequent
+// filesystem write error still requires reconciliation; this is not a disk transaction.
+for(const [path,bytes] of planned)await writeFile(path,bytes);
 console.log('PASS consolidated manifest and verifier projections: '+pages.length+' pages'+(check?' (read-only)':''));
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+ await deployWebContracts(resolve(fileURLToPath(new URL('../',import.meta.url))),process.argv.includes('--check'));
+}
