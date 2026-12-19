@@ -1,0 +1,57 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RH850 Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">RH850/F1KM-S1 Flash library and IDE implementation</h1>
+<p>Create model-specific Boot / App projects and configure Flash, RAM, IRQ and handoff.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/flash-library.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-library-rh850.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-library.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>Common prerequisites:</strong> <a href="flash-library.html#flash-library-workshop">Memory contract, project setup and acceptance</a></p>
+<!-- TASK_AID_END -->
+
+
+<h3 id="flash-only-rh850">RH850/F1KM-S1: CS+, FCL and handoff steps</h3>
+<p><a href="flash-library.html#flash-library-workshop">Complete the common workflow and acceptance setup first</a></p>
+<p>This path uses <code>R7F701684</code>, CPU <code>120 MHz</code>, Code Flash <code>1 MiB</code> and the current EVM. Other F1KM parts require their own capacity/block table.</p>
+<h4 id="1．建立-cs-boot／app">1. Create CS+ Boot/App projects</h4>
+<ol>
+<li>Select <code>File → New → Create New Project</code> for separate Boot and App projects, using <code>RH850</code>, <code>CC-RH</code> and device <code>R7F701684</code>.</li>
+<li>Configure board clocks: external <code>16 MHz</code>, CPU <code>120 MHz</code>. Establish GPIO/timer/independent Log before Flash integration<br>the data peripheral is not a Flash initialization prerequisite.</li>
+<li>Use <code>Add → Add Files</code> for this project's vendor startup, generated clock/system code, library, assembly adapter and required reset/IRQ helpers. Register only one reset and interrupt-table implementation.</li>
+<li>Keep Boot reset at <code>0</code> and all Boot load addresses below <code>0x10000</code>. App entry is <code>0x10000</code>, exception table <code>0x10200</code>, complete INTBP table <code>0x10400</code>, ordinary code <code>0x11000</code>.</li>
+<li>In compiler Property linker sections, compare the <code>.mtpj</code> files in the <a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART">Boot project</a> and <a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART_app">App project</a>, preserving section names and CPU ABI.</li>
+<li>The custom-protocol project excludes Metadata/descriptor sources and example packaging hooks. Preserve entry, exception/IRQ space and unused holes, then package with the common raw BIN workflow.</li>
+</ol>
+<h4 id="2．加入-fcl-與-ram-配置">2. Add FCL and RAM placement</h4>
+<ol>
+<li>Add vendor source/header files from <code>FCL</code> and <code>FCL_user</code> and the local include paths, following the <a href="https://www.renesas.com/en/document/apn/rh850-code-flash-libraries">FCL Type T01 manual</a>.</li>
+<li>Retain <code>R_FCL_NO_BFA_SWITCH</code> and <code>R_FCL_HANDLER_CALL_INTERNAL</code> in <code>FCL_user/fcl_cfg.h</code>. These select the F1KM path<br>do not substitute another device's FCU-copy options.</li>
+<li>Set CPU frequency <code>120</code> and work RAM <code>0xFEDF8000</code> in <code>fcl_descriptor.h</code>. Place <code>FCL_RESERVED</code> there in the linker with size <code>0x7000</code><br>exclude it from ordinary Boot/App RAM and stack.</li>
+<li>In ordinary read mode, call <code>R_FCL_Init()</code> followed by <code>R_FCL_CopySections()</code> on success. With the current internal-handler mode, wrap <code>R_FCL_Execute()</code> with <code>FCLUser_Open()</code>/<code>FCLUser_Close()</code>.</li>
+<li>Set the first request to <code>R_FCL_CMD_PREPARE_ENV</code> and require final status <code>R_FCL_OK</code>. Keep the request and data buffer valid in RAM, saving/masking IRQ state for the complete call.</li>
+<li>Query <code>R_FCL_CMD_GET_BLOCK_CNT</code> and <code>R_FCL_CMD_GET_BLOCK_END_ADDR</code> to verify capacity and the first App block. After eight low-address <code>8 KiB</code> blocks, App uses <code>32 KiB</code> blocks.</li>
+<li>For example, App address <code>0x10000</code> maps to erase index <code>8</code>, and <code>0x18000</code> to index <code>9</code>. request <code>R_FCL_CMD_ERASE</code> with count <code>1</code> means one block<br><code>address / 0x8000</code> is not the index.</li>
+<li><code>R_FCL_CMD_WRITE</code> uses a destination address, count <code>1</code> and a four-byte-aligned RAM buffer for one <code>256</code>-byte page. Perform readback after page completion and read-mode restoration.</li>
+<li>Use the <a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART/blob/main/hal/flash/device_flash.c">complete Flash adapter</a> and geometry checks for range guards. Do not print Log, run Flash-resident ISRs or start another request during Flash busy time.</li>
+</ol>
+<h4 id="3．irq、boot→app-與-app→boot">3. IRQ, Boot-to-App and App-to-Boot</h4>
+<ol>
+<li>Retain the complete App <code>512</code>-entry IRQ table and exception table<br>unused entries point to a default handler. Add peripheral IRQ mapping from the selected device configuration.</li>
+<li>Both Boot and App startup initialize required RAM ECC and preserve handoff at <code>0xFEDFFFF0</code>. Follow device ECC-safe handling before reading uninitialized Flash/RAM.</li>
+<li>Boot validates the raw-image checksum, entry and complete vectors. After stopping data/timer activity and saving handoff, use <code>Device_JumpAsm()</code> from the <a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART/blob/main/hal/device/device_cpu.asm">actual CPU assembly</a>.</li>
+<li>This path executes DI, sets INTBP <code>0x10400</code>, EBASE <code>0x10200</code> and PSW state, executes <code>synci</code> and branches to <code>0x10000</code>. App startup establishes its stack, gp/ep and data/BSS.</li>
+<li>After the custom return service sends its complete reply, App calls <code>Device_RequestReset(BOOT_APP_ENTER_REQUEST)</code>. Retain this function and reset helper from current <code>custom_func.c</code><br>the ISP parser is unnecessary.</li>
+<li>Boot checks request/complement and reset cause, consumes the one-shot request and stays active. Cold startup does not trust residual RAM requests<br>an invalid App also keeps Boot active.</li>
+</ol>
+<p>For RH850 raw image checksum/readback, retain <code>hal/device/device_read.c</code>: first copy the RAM reader with <code>Device_ReadPrepare()</code>, then use <code>Device_FlashRead()</code>. Preserve <code>RAM_READ</code> and <code>READ_RAM</code> sections and ECC save/restore to avoid exceptions when reading unprogrammed areas after an interrupted update.</p>
+<p>If App origin changes, update assembly INTBP, EBASE, entry and the App linker together. A capacity change in a C header does not alter fixed branches.</p>
+<!-- FLASH_LIBRARY_WORKSHOP_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

@@ -13,6 +13,9 @@ const markedTag='<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.
 
 // The legacy dynamic-reader error tests remain real dynamic fixtures after migration.
 export function dynamicTestShell(html){
+  if(/<script\b[^>]*\bdata-localized-static\b/.test(html))return html
+    .replace(/<script\b[^>]*\bdata-localized-static\b[^>]*><\/script>/,markedTag)
+    .replace('src="/assets/guide-static/assets/app.js"','src="/notices_can/assets/app.js"');
   if(!/<body\b[^>]*data-static-reader="true"/.test(html))return html;
   return html.replace(/\sdata-static-reader="true"/,'')
     .replace(/(<main\b[^>]*id="content"[^>]*>)[^]*?<\/main>/,'$1<p class="loading">Loading fixture</p></main>')

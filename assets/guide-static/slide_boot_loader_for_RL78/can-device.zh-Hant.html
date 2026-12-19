@@ -1,0 +1,597 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">CAN Bootloader 與工程</h1>
+<p>F13／F24 Classical CAN、F24 CAN FD 的 Boot／App 工程與啟動流程。</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="architecture.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="flash-partition.html#boot-partition-g22">RL78/G22</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="flash-library-g22.html#flash-only-g22">RL78/G22</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/can-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/can-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/can-device.html">RA6（範圍與共用協定）</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工程與用途</td>
+<td><a href="#guide-can-device-1">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/can-device.html#guide-can-device-1">RH850</a></td>
+</tr>
+<tr>
+<td>板端與更新設定</td>
+<td><a href="#guide-can-device-2">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/can-device.html#guide-can-device-2">RH850</a></td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td><a href="#guide-can-device-3">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/can-device.html#guide-can-device-3">RH850</a></td>
+</tr>
+<tr>
+<td>Boot 啟動與更新</td>
+<td><a href="#f13-boot-decision">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/can-device.html#guide-can-device-4">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU 工程與實驗索引</h2>
+<ul>
+<li>工程設定與實板紀錄分開列出。</li>
+<li>每個入口直接到達對應主題。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU／料號</th>
+<th>工程設定</th>
+<th>實驗資料</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13／R5F10BMG</td>
+<td><a href="#upgrade-f13-can">配對工程與配置</a></td>
+<td><a href="experiments.html#device-update-timing">實板紀錄與限制</a></td>
+</tr>
+<tr>
+<td>F24／R7F124FPJ5xFB</td>
+<td><a href="#upgrade-f24-can">配對工程與配置</a></td>
+<td><a href="experiments.html#device-update-timing">實板紀錄與限制</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- RL78_CAN_INDEX_BEGIN -->
+
+<h3 id="guide-can-device-1">工程與用途</h3>
+<table>
+<thead>
+<tr>
+<th>模式／MCU</th>
+<th>Transfer</th>
+<th>Boot</th>
+<th>App</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Classical CAN／F13</td>
+<td><code>RL78_F13_CAN_Transfer</code></td>
+<td><code>RL78_F13_Boot_loader_CAN</code></td>
+<td><code>RL78_F13_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>Classical CAN／F24</td>
+<td><code>RL78_F24_CAN_Transfer</code></td>
+<td><code>RL78_F24_Boot_loader_CAN</code></td>
+<td><code>RL78_F24_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>CAN FD／F24</td>
+<td><code>RL78_F24_CAN_FD_Transfer</code></td>
+<td><code>RL78_F24_Boot_loader_CAN_FD</code></td>
+<td><code>RL78_F24_Boot_loader_CAN_FD_app</code></td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>MCU／模式</th>
+<th>Boot reserve</th>
+<th>預設完整App容量</th>
+<th>編譯的bus條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13 Classical CAN</td>
+<td>8KiB</td>
+<td>119KiB</td>
+<td>nominal500K</td>
+</tr>
+<tr>
+<td>F24 Classical CAN</td>
+<td>8KiB</td>
+<td>247KiB</td>
+<td>nominal500K</td>
+</tr>
+<tr>
+<td>F24 CAN FD</td>
+<td>8KiB</td>
+<td>247KiB</td>
+<td>nominal500K／data2M、BRS</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Boot、App與獨立Transfer各自建置。</li>
+<li>下載／產物選擇集中於 <a href="https://released.github.io/slide_simple_renesas_isp_tool/downloads.html">下載入口</a>。</li>
+<li>板端設定與啟動分支依本頁的F13／F24工程說明。</li>
+<li>完整地址與尾端保護集中於 <a href="porting.html">移植與Flash</a>。</li>
+</ul>
+<!-- RL78_CAN_INDEX_END -->
+
+<h2 id="f13-mcu-can-deviceboot-啟動與更新">F13 (MCU CAN device)：Boot 啟動與更新</h2>
+<!-- F13_BOOT_DECISION_BEGIN -->
+<p><a id="f13-boot-decision"></a></p>
+<ul>
+<li>本節整理 F13 (MCU CAN device) 的 Boot 啟動與更新狀態。</li>
+<li>流程入口為 <code>custom_func.c</code> 的 <code>hardware_init()</code>／<code>loop()</code>。</li>
+<li><code>r_main.c</code> 保留啟動 adapter，CAN 命令處理由 <code>hal/isp/can_boot_transport.c</code> 執行。</li>
+</ul>
+<h4 id="a-每次-reset-的-app-有效性檢查全部通過才可啟動">A. 每次 reset 的 app 有效性檢查：全部通過才可啟動</h4>
+<table>
+<thead>
+<tr>
+<th>檢查</th>
+<th>目前 F13 build 必須符合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Reset entry</td>
+<td><code>0x2000</code> 的第一個 DWORD 不為 <code>0xFFFFFFFF</code><br>只檢查非 erased，沒有完整反組譯／驗證跳轉目的地</td>
+</tr>
+<tr>
+<td>Metadata header</td>
+<td><code>0x2100</code> magic=<code>0x004E4143</code><br>format6、core length128、flags=<code>0x0003</code><br>protocol ID1／version5、checksum type1（CRC32）、target=<code>0xF13B</code>、Classical CAN／standard ID 格式全部匹配</td>
+</tr>
+<tr>
+<td>Metadata reserved</td>
+<td>整區256 bytes 中後128 bytes（<code>0x2180..0x21FF</code>）全部為 <code>0xFF</code></td>
+</tr>
+<tr>
+<td>Metadata policy</td>
+<td>UPD1 version3／size32、DEVICE_APP／CAN、F1V1 IRQ ABI<br>minimum Boot 不高於目前 Boot<br><code>0x74..0x77</code> version control 為0或1，UART baud 與其餘保留欄位為0</td>
+</tr>
+<tr>
+<td>Image size</td>
+<td>manifest size 含尾端 CRC4 bytes，介於516與121856 bytes，且4-byte aligned</td>
+</tr>
+<tr>
+<td>App version</td>
+<td><code>0x00MMmmpp</code><br>啟動時驗證欄位有效。更新版本比較在 START 執行，依目前有效 App 的 version control 判斷<br>build 不參與比較</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>app start=<code>0x2000</code>、capacity=<code>0x1DC00</code>、code Flash=<code>0x20000</code>、boot reserve=<code>0x2000</code>、erase=<code>0x400</code>、minimum=<code>0x204</code>，均等於 boot 編譯設定</td>
+</tr>
+<tr>
+<td>CAN contract</td>
+<td>nominal mask=<code>0x04</code>（500K）、data mask=0、request ID=<code>0x700</code>、response ID=<code>0x701</code>，均等於 boot 編譯設定</td>
+</tr>
+<tr>
+<td>CRC32</td>
+<td>對 <code>[app_start, app_start + image_size - 4)</code> 計算 CRC32，等於該 image 最後4 bytes 的 LE32 stored CRC</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Boot 直接比對 MCU ASCII family／part，要求 build 已初始化，並檢查 UPD1更新政策、IRQ ABI與最低boot版本。</li>
+<li>PC仍須另作image/live device比對。</li>
+<li>CRC是完整性，不是簽章或身分認證。</li>
+<li>最低boot版本不等於app防回滾。</li>
+</ul>
+<h4 id="b-enter-marker-與啟動路徑">B. ENTER marker 與啟動路徑</h4>
+<ol>
+<li>app 有效且沒有 ENTER marker：正常返回 startup，轉到 <code>0x2000</code> 的 app table。</li>
+<li>app 收到 standard data ID=<code>0x700</code>、DLC1、data=<code>06</code> 的明確 ENTER request 時，
+先嘗試送 ACK（ID=<code>0x701</code>、DLC2、<code>06 00</code>），再將 <code>0xAA55AA55</code> 寫入
+no-init RAM <code>0xFF700</code>，最後 software reset。ACK 不是 reset 的可靠送達保證。</li>
+<li>boot 看見 marker 後立即清除，表示本次先進入更新模式，不是永久鎖住 boot。
+P13.7／INTP0 不參與 boot decision，也不要求 tool 或 analyzer 必須在線才能正常開 app。</li>
+<li>app 無效：禁止跳 app<br>CAN ready 時留 boot 等完整更新，clock／CAN 初始化失敗則
+software reset 重試，不能藉此放行無效 app。</li>
+<li>app 有效但要求進 boot，而 clock／CAN 初始化失敗：目前實作會返回有效 app，</li>
+</ol>
+<ul>
+<li>不會永久卡 boot。</li>
+<li>CAN ready／FSL ready 不是所有正常啟動都必須通過的額外 gate。</li>
+</ul>
+<ol start="6">
+<li>真正交接前關中斷，寫 <code>0xFF714</code> handoff signature、將 <code>0xFF710</code> ISR owner
+設為 app（<code>0x55</code>），startup 再 branch app table。這些是 boot 的輸出，不是額外外部啟動要求。</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    RESET["Reset；初始化 clock/CAN&lt;br/&gt;檢查 entry、metadata、CRC"] --&gt; VALID{"App 全部有效？"}
+    VALID --&gt;|否| RECOVERY{"CAN ready？"}
+    RECOVERY --&gt;|否| RETRY["禁止 app；software reset 重試"]
+    RECOVERY --&gt;|是| MUST["留 boot；不啟用 inactivity timer"]
+    VALID --&gt;|是| ENTER{"有一次性 ENTER marker？"}
+    ENTER --&gt;|否| JUMP["DI；handoff / owner=app&lt;br/&gt;startup branch 0x2000"]
+    ENTER --&gt;|是，清除 marker| CAN{"CAN ready？"}
+    CAN --&gt;|否| JUMP
+    CAN --&gt;|是| WAIT["留 boot；初始化 Flash driver&lt;br/&gt;啟用 30s inactivity"]
+</code></pre>
+<h4 id="c-30-秒-inactivity、start、失敗與更新成功">C. 30 秒 inactivity、START、失敗與更新成功</h4>
+<ul>
+<li>在 Tool 完成 Enter Boot 後，若停留在選檔或確認視窗而未開始更新，原有效 App 可能因 inactivity 到期而重新執行。</li>
+<li>此時先 <code>Discover Target</code> 取得目前模式。</li>
+<li>若為 App，再 <code>Enter Boot</code>，確認 Boot Ready 後執行 <code>Start Device Update</code>。</li>
+<li>操作圖集中於 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#device-update-example">Device App 更新操作圖</a>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>boot 的實際結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原 app 有效、ENTER 後尚未接受 START</td>
+<td>連續30秒沒有符合底層接收條件的 CAN request，關閉已初始化的 FSL 後返回原 app</td>
+</tr>
+<tr>
+<td>持續 INFO／HELLO／其他符合接收條件的 frame</td>
+<td>都會刷新 inactivity<br>不是上電後固定30秒，也不是只由 DATA 刷新<br>未知 command／錯誤 DLC 也可能刷新</td>
+</tr>
+<tr>
+<td>原 app 無效</td>
+<td>從一開始不啟用 inactivity timer，接受 START 後也不會自動啟用<br>失聯仍留 boot 等重試</td>
+</tr>
+<tr>
+<td>START 被拒絕（protocol／target／size／FSL not ready）</td>
+<td>沒有進入 started state<br>不能把這個拒絕當成 app 已被擦寫<br>原 app 有效且 timer 啟用時仍可 inactivity 返回</td>
+</tr>
+<tr>
+<td>START 已接受後 inactivity 到期</td>
+<td>若本次 timer 原本啟用，回 session-timeout error、留 boot、關閉後續自動返回<br>不跳可能只有部分內容的 app</td>
+</tr>
+<tr>
+<td>ABORT／erase-write error／END metadata 或 CRC error</td>
+<td>error 返回主迴圈，關閉後續自動返回，留 boot 等新 session<br>ABORT 即使在 START 前也走這條留 boot 路徑</td>
+</tr>
+<tr>
+<td>END 長度／state 尚不完整</td>
+<td>回錯誤但保留 session<br>不得先宣布成功或跳 app</td>
+</tr>
+<tr>
+<td>END 收齊、metadata size 等於 START size、Flash metadata 與 CRC 正確</td>
+<td>ACK 成功，關閉 FSL，寫 <code>0xFF718</code> update-complete marker，再 software reset<br>下次 reset 重新通過 A 節與 ENTER 判斷才進 app</td>
+</tr>
+<tr>
+<td>擦寫中掉電</td>
+<td>下次上電重新跑 A 節<br>若 image 仍有效且無 ENTER 則可啟動，否則留 boot<br>不是保證有雙映像回復</td>
+</tr>
+</tbody></table>
+<ul>
+<li>底層接收條件為standard／非RTR、ID700或720..727、DLC&gt;0。</li>
+<li>通過即刷新timer，之後才 檢查 command。</li>
+<li>計時由1ms TMRJ0 IRQ 累加，Flash 操作關 IRQ 時不是嚴格的 wall-clock 30秒。</li>
+<li>timer 已停用或未啟用時，PC 失聯不能期待 target 自動 timeout／reset。</li>
+<li>tool 的 bounded wait／ABORT 不能取代供電、Flash、IRQ 與掉電的實板驗證。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    WAIT["Boot 接收迴圈"] --&gt; EVENT{"事件"}
+    EVENT --&gt;|"尚未 START；timer 到期"| OLD["僅原 app 有效且 timer 啟用&lt;br/&gt;返回未改寫的原 app"]
+    EVENT --&gt;|"原 app 無效／timer 停用"| STAY["留 boot；等待完整新 session"]
+    EVENT --&gt;|"START 已接受；timer 到期"| STAY
+    EVENT --&gt;|"ABORT／Flash／END metadata-CRC error"| STAY
+    EVENT --&gt;|"END 收齊且驗證通過"| RESET["ACK；Flash driver close；update marker&lt;br/&gt;software reset"]
+    RESET --&gt; CHECK["重新檢查所有 boot decision&lt;br/&gt;不是直接無條件跳 app"]
+</code></pre>
+<h4 id="app-工程設定">App 工程設定</h4>
+<p>固定向量介面與 ISR 登錄方式見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-irq">Device IRQ 設定</a>。
+Metadata 與 App-only 建置命令見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-build">Device App 建置</a>。</p>
+<!-- F13_BOOT_DECISION_END -->
+
+<!-- F24_DEVICE_BEGIN -->
+
+<h2 id="f24-can-device">F24 (MCU CAN device)：Boot／App 工程配置</h2>
+<ul>
+<li>F24 CAN device 使用獨立的 Transfer、Boot 與 App 工程。</li>
+<li>板端為 RL78/F24 Target Board R7F124FPJ5xFB。</li>
+<li>正常 CAN App 更新已完成實板驗證，操作與 F13 device 相同：載入配對 BIN、Discover、必要時 Enter Boot、更新並確認 App。</li>
+<li>完成報告與 UART counter 見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#f24-device-update-example">F24 device 更新結果</a>。</li>
+</ul>
+
+<h3 id="guide-can-device-2">板端與更新設定</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>X1／CPU／CAN clock</td>
+<td>4 MHz／40 MHz／40 MHz，PLL80</td>
+</tr>
+<tr>
+<td>CAN backend</td>
+<td>RS-CANFD，Classical CAN 500K</td>
+</tr>
+<tr>
+<td>CAN pins</td>
+<td>P10 TX、P11 RX、P12 STB LOW</td>
+</tr>
+<tr>
+<td>診斷 UART</td>
+<td>P15 TX、P16 RX、115200</td>
+</tr>
+<tr>
+<td>Flash driver</td>
+<td>RFD Type02，programming-mode 路徑在 RAM 執行</td>
+</tr>
+<tr>
+<td>Target／IRQ ABI</td>
+<td><code>0xF24B</code>／F2V1</td>
+</tr>
+<tr>
+<td>IRQ owner</td>
+<td><code>0xAA</code>：Boot<br><code>0x55</code>：App</td>
+</tr>
+<tr>
+<td>CAN IDs</td>
+<td>Control <code>0x700</code>、response <code>0x701</code>、raw <code>0x720..0x727</code></td>
+</tr>
+<tr>
+<td>更新格式</td>
+<td>App image format6、CAN protocol5、64-byte blocks</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-can-device-3">Flash 配置</h3>
+<table>
+<thead>
+<tr>
+<th>絕對 address</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>0x00000..0x01FFF</code></td>
+<td>8 KiB Boot，含實體 vector／option</td>
+</tr>
+<tr>
+<td><code>0x02000..0x020FF</code></td>
+<td>App 64 組4-byte跳轉表</td>
+</tr>
+<tr>
+<td><code>0x02100..0x0217F</code></td>
+<td>128-byte metadata core</td>
+</tr>
+<tr>
+<td><code>0x02180..0x021FF</code></td>
+<td>128-byte metadata reserved FF</td>
+</tr>
+<tr>
+<td><code>0x02200..</code></td>
+<td>App startup／code／far constants</td>
+</tr>
+<tr>
+<td><code>app_start + image_size - 4</code></td>
+<td>App CRC32 尾碼</td>
+</tr>
+<tr>
+<td><code>0x3FC00..0x3FFFF</code></td>
+<td>最後1 KiB保留，含 debug monitor</td>
+</tr>
+</tbody></table>
+<p>最大 App 容量為 <code>0x3DC00</code>（247 KiB），擦除單位1 KiB，寫入單位4 bytes。
+建置檢查保留至少512 bytes Boot ROM 餘裕，預設關閉 Boot UART log。
+完整欄位說明見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference">Device metadata 位址表</a>。</p>
+<h3 id="boot-啟動與更新">Boot 啟動與更新</h3>
+<ul>
+<li>Boot 檢查 metadata、跳轉表與全映像 CRC。</li>
+<li>SW1（P137 LOW）或 ENTER marker 進入更新模式。</li>
+<li>有效 App 的 ENTER session 使用30秒 inactivity。</li>
+<li>Flash 操作透過 RAM 中的 RFD 執行路徑更新 App 範圍。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    RESET["MCU CAN device reset"] --&gt; CHECK{"App 驗證有效且無更新要求？"}
+    CHECK --&gt;|是| APP["設定 App owner / handoff&lt;br/&gt;執行 App startup"]
+    CHECK --&gt;|否| WAIT["Boot 接收 CAN 更新"]
+    WAIT --&gt; META["完整 metadata 暫存 / SEAL"]
+    META --&gt; BLOCK["START 版本政策 / 收齊區塊 / CRC 檢查"]
+    BLOCK --&gt; FLASH["Flash driver 寫入 App"]
+    FLASH --&gt; END{"END 全映像驗證通過？"}
+    END --&gt;|是| RESET
+    END --&gt;|否| WAIT
+</code></pre>
+
+<h3 id="guide-can-device-9">工程與建置</h3>
+<p>每個工程自備 <code>hal</code> API、設定 header、SC 與 MTPJ，可獨立建置。
+目錄分工見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-project-entry">工程目錄與程式入口</a>。</p>
+<ul>
+<li><p>以 CS+ 開啟所選工程的 <code>.mtpj</code>，選擇 <code>DefaultBuild</code> 並執行 <strong>Build／Rebuild</strong>。</p>
+</li>
+<li><p>IDE 建置流程見 <a href="https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build">CS+ 建置與產物核對</a>。</p>
+</li>
+<li><p>CS+ hooks 依序執行產表與封裝。</p>
+</li>
+<li><p>map、ROM／RAM、向量、metadata 與 CRC 由腳本核對。</p>
+</li>
+<li><p>C header 編輯、ISR 與 App-only 命令集中於 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-build">Device App 設定與建置</a>。</p>
+</li>
+<li><p>初裝檔為 Boot <code>boot0000_1FFF.hex</code>＋App <code>flash_app_variable_CRC.hex</code>，核對兩者的地址範圍。</p>
+</li>
+<li><p>CAN 更新使用 App <code>*_update.bin</code>。</p>
+</li>
+<li><p>App 產表為 <code>ftable.inc</code>、<code>app_identity.h</code>、<code>app_irq_table.inc</code>， 由 <code>ftable_RL78_F24.asm</code> 組譯。</p>
+</li>
+<li><p>兩份 C header 仍是編輯入口。</p>
+</li>
+</ul>
+
+<h3 id="guide-can-device-10">驗證項目</h3>
+<ul>
+<li>軟體檢查涵蓋編譯、向量／RETI、IRQ stack、RFD RAM 路徑及 metadata／區塊處理。</li>
+<li>正常 500K CAN App 寫入、END CRC、reset 後 APP_READY／live INFO 與 UART timer counter 已確認。</li>
+<li>CAN 波形量測、250K／1M、其他 IRQ、長時間壓力、取消、斷線及斷電復原分項驗證， 見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-confirmation">更新驗證矩陣</a>。</li>
+</ul>
+<!-- F24_DEVICE_END -->
+
+
+
+<hr>
+<p><a href="index.html">指南入口</a> · <a href="app-development.html">下一主題：App Metadata、IRQ 與更新耗時</a></p>
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-f13-can">F13 × CAN：工程設定</h3>
+<h4 id="配對工程、接線與映像">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F10BMG／<code>0xF13B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_F13_Boot_loader_CAN</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>7,310</code> bytes<br>位址占用：<code>7,386</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>806</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_F13_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_F13_Boot_loader_CAN_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x02000</code>，容量 <code>119 KiB</code><br>8 KiB Boot、App 最大 119 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>Classical 500K<br>standard control 0x700／reply 0x701，raw 0x720..0x727（各 8 bytes）</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFF710..0xFF71F</code><br>返回 Boot request：<code>0xFF700</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/can-update.html">Tool CAN 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/can-device.html#f13-boot-decision">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#device-update-timing">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f13-can">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-f13-can">App 返回 Boot 實作</a></p>
+
+<h3 id="upgrade-f24-can">F24 × CAN：工程設定</h3>
+<h4 id="配對工程、接線與映像-2">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F124FPJ5xFB／<code>0xF24B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_F24_Boot_loader_CAN</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>7,609</code> bytes<br>位址占用：<code>7,674</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>518</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_F24_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_F24_Boot_loader_CAN_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x02000</code>，容量 <code>247 KiB</code><br>8 KiB Boot、App 最大 247 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>Classical 500K<br>standard control 0x700／reply 0x701，raw 0x720..0x727（各 8 bytes）</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFF710..0xFF71F</code><br>返回 Boot request：<code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/can-update.html">Tool CAN 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/can-device.html#f13-boot-decision">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#device-update-timing">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f24-can">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-f24-can">App 返回 Boot 實作</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="examples.html">上一主題：MCU 範例與接線索引</a> · <a href="index.html">指南入口</a> · <a href="can-fd-device.html">下一主題：CAN FD Bootloader 與工程</a></p>

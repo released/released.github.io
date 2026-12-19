@@ -1,0 +1,32 @@
+<p><a href="index.html">Topic index</a> · <a href="https://released.github.io/">Knowledge base index</a></p>
+<h1 id="boot-crc">Boot CRC</h1>
+<!-- CHAPTER_SCOPE -->
+<p>Boot CRC: configuration locations, operation screens, and corresponding code/document links.</p>
+<ul>
+<li>The models, clock, pin, addresses, and tool interfaces shown are conditions of the respective reference projects. They do not define a fixed configuration for every model.</li>
+<li>Actual settings and results follow the selected MCU manual, project configuration, linker map, and measurements<br>Original documentation and example links are retained in each section.</li>
+</ul>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---add-crc-compare-1">Project : boot code modification - add CRC compare (1)</h2>
+<ul>
+<li>register CRC compare into Boot area (boot code) project </li>
+<li>purpose: <ul>
+<li>condition check (check and compare app code CRC , prevent jump into corrupted app code)</li>
+</ul>
+</li>
+</ul>
+<p><a href="../img/crc_01.jpg"><img src="../img/crc_01.jpg" alt="Project : boot code modifictaion - add CRC compare (1) — crc 01" width="417" height="373" loading="eager" decoding="async"></a>
+<a href="../img/crc_01_2.jpg"><img src="../img/crc_01_2.jpg" alt="Project : boot code modifictaion - add CRC compare (1) — crc 01 2" width="814" height="530" loading="lazy" decoding="async"></a>
+<a href="../img/crc_01_3.jpg"><img src="../img/crc_01_3.jpg" alt="Project : boot code modifictaion - add CRC compare (1) — crc 01 3" width="1016" height="703" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---add-crc-compare-2">Project : boot code modification - add CRC compare (2)</h2>
+<br>
+<span style="color:#FF0000">
+CRC in app code last 4 bytes will be added after compile at <b><u>app code project</u></b> by use SRecord tool<br><br>
+</span>
+
+
+<p><a href="../img/app_hex_output_CRC.jpg"><img src="../img/app_hex_output_CRC.jpg" alt="Project : boot code modifictaion - add CRC compare (2) — app hex output CRC" width="1460" height="495" loading="lazy" decoding="async"></a></p>
+<p><a href="index.html">Topic index</a> · <a href="boot-startup.html">Previous</a> · <a href="boot-driver.html">Next</a></p>

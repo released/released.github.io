@@ -1,0 +1,29 @@
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="xmodem-更新">XMODEM 更新</h1>
+<!-- CHAPTER_SCOPE -->
+<p>XMODEM 更新 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準<br>原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---xmodem-update-flow">Project : boot code modification - xmodem update flow</h2>
+<p>below is at xmodem update when g_app_required_update == 1
+<a href="../img/xmodem_code_01.jpg"><img src="../img/xmodem_code_01.jpg" alt="Project : boot code modifictaion - xmodem update flow — xmodem code 01" width="833" height="505" loading="eager" decoding="async"></a></p>
+<p>when trig update flow , will wait for xmodem from PC host
+<a href="../img/xmodem_erase.jpg"><img src="../img/xmodem_erase.jpg" alt="Project : boot code modifictaion - xmodem update flow — xmodem erase" width="1352" height="759" loading="lazy" decoding="async"></a></p>
+<p>use teraterm , to send file under xmodem
+<a href="../img/xmodem_send.jpg"><img src="../img/xmodem_send.jpg" alt="Project : boot code modifictaion - xmodem update flow — xmodem send" width="658" height="445" loading="lazy" decoding="async"></a></p>
+<p>when under transmit binary file
+<a href="../img/xmodem_under_xfer.jpg"><img src="../img/xmodem_under_xfer.jpg" alt="Project : boot code modifictaion - xmodem update flow — xmodem under xfer" width="623" height="383" loading="lazy" decoding="async"></a></p>
+<p>trasmit time , update RL78 F24 app code : 236K</p>
+<ul>
+<li>with boot code enable log message (xmodem.c , check debug3) , spent 41 sec
+<a href="../img/xmodem_under_xfer2.jpg"><img src="../img/xmodem_under_xfer2.jpg" alt="Project : boot code modifictaion - xmodem update flow — xmodem under xfer2" width="1865" height="792" loading="lazy" decoding="async"></a></li>
+<li>without boot code enable log message (xmodem.c , check debug3) , spent 40 sec
+<a href="../img/xmodem_under_xfer3.jpg"><img src="../img/xmodem_under_xfer3.jpg" alt="Project : boot code modifictaion - xmodem update flow — xmodem under xfer3" width="1869" height="787" loading="lazy" decoding="async"></a></li>
+</ul>
+<p>when update app code finish
+<a href="../img/xmodem_program_finish.jpg"><img src="../img/xmodem_program_finish.jpg" alt="Project : boot code modifictaion - xmodem update flow — xmodem program finish" width="1353" height="759" loading="lazy" decoding="async"></a></p>
+<p><a href="index.html">主題索引</a> · <a href="i2c.html">上一主題</a> · <a href="boot-build.html">下一主題</a></p>

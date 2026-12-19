@@ -1,0 +1,58 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">CAN scope and shared protocol</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="app-development.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/can-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/can-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/can-device.html">RA6 (scope and shared protocol)</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<ul>
+<li><a href="#interface-scope">RA6M3 example scope</a></li>
+</ul>
+
+<h2 id="interface-scope">RA6M3 example scope</h2>
+<p>This RA6M3 project set provides I2C, UART and Xmodem Transfer/Boot/App, without a CAN example. This describes project scope rather than the hardware capabilities of other RA MCUs or EVMs.</p>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/can-device.html">Shared CAN engineering and format</a>.</li>
+<li><a href="../slide_boot_loader_for_RH850/can-device.html">RH850 CAN comparison</a>.</li>
+<li><a href="examples.html">RA6M3 project index</a>.</li>
+</ul>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">Chapters</a></p>

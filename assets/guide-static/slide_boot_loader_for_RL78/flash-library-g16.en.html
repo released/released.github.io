@@ -1,0 +1,38 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">RL78/G16 Flash library and IDE implementation</h1>
+<p>Create model-specific Boot / App projects and configure Flash, RAM, IRQ and handoff.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/flash-library-g16.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-library.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-library.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>Common prerequisites:</strong> <a href="flash-library.html#flash-library-workshop">Memory contract, project setup and acceptance</a></p>
+<!-- TASK_AID_END -->
+
+
+<h3 id="flash-only-g16">G16: RFSP Type01 setup steps</h3>
+<p><a href="flash-library.html#flash-library-workshop">Common workflow and acceptance</a> · <a href="flash-library.html#flash-csplus">CS+ project creation</a> · <a href="flash-library.html#flash-rl78-handoff">IRQ/return arrangement</a></p>
+<ul>
+<li>Device <code>R5F121BCAFP</code>, CPU <code>16 MHz</code>, Code Flash <code>32 KiB</code>, RAM <code>2 KiB</code>. Retain Boot <code>8 KiB</code></li>
+<li>this path does not enlarge Boot to <code>32 KiB</code>.</li>
+</ul>
+<ol>
+<li>Create the projects with the CS+ steps in the shared section. Add <code>RFSPRL78T01/include</code> and common/Code Flash sources<br>do not add the F24/G22 RFD driver.</li>
+<li>Use the <a href="https://github.com/released/RL78_G16_ISP_Boot_loader_UART/blob/main/hal/flash/device_flash.c">complete adapter</a> and <a href="https://www.renesas.com/en/software-tool/code-flash-libraries-flash-self-programming-libraries">Renesas Flash library selection</a> for G16 RFSP Type01. After clock confirmation, call <code>R_RFSP_Init(16U)</code>.</li>
+<li>G16 uses CPU stall mode<br>do not copy the F24 library RAM scheme into <code>2 KiB</code> RAM. The Host must still wait for each Flash operation before sending the next segment.</li>
+<li>Ordinary Boot ROM starts at <code>0x000D8</code>, App text at <code>0x02200</code>. data/BSS starts at <code>0xFF720</code><br>reserve <code>512</code> stack bytes from <code>0xFFC20</code>, with saddr from <code>0xFFE20</code>.</li>
+<li>Handoff RAM is <code>16</code> bytes at <code>0xFF710</code><br>exclude it from data/BSS clearing. Retain the selected device's CC-RL option bytes, especially rather than substituting IAR no-WDT values.</li>
+<li>Save IRQ state, execute DI and enter <code>R_RFSP_ENUM_FLASH_MODE_CODE_PROGRAMMING</code>. Erase at <code>0x2000</code> uses block <code>8</code> through <code>R_RFSP_EraseCodeFlashReq()</code>.</li>
+<li>Wait for both seq-end stages and read seq error status. Program with <code>R_RFSP_WriteCodeFlashReq()</code>, using four-byte-aligned addresses and RAM buffers.</li>
+<li>Confirm <code>R_RFSP_ENUM_FLASH_MODE_NONPROGRAMMABLE</code> before restoring IRQ and readback. The adapter's critical-section Exit does not execute EI independently, preserving the outer owner's IRQ restoration.</li>
+<li>Configure complete <code>g16_boot_vectors.asm</code> and App IRQ tables, following the RL78 handoff in the shared section. App ends at <code>0x07C00</code><br>a successful Boot compile does not establish spare capacity or stack safety.</li>
+</ol>
+<p><a href="https://github.com/released/RL78_G16_ISP_Boot_loader_UART">G16 Boot project and settings</a> · <a href="https://github.com/released/RL78_G16_ISP_Boot_loader_UART_app">G16 App startup/IRQ reference</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

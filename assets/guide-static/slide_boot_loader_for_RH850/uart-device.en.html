@@ -1,0 +1,233 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">UART Bootloader and protocol format</h1>
+<p>Data UART, receive interrupts, framed ISP updates, packet examples and diagnostics.</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="architecture.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<p><strong>Wiring quick reference:</strong> <a href="serial-device.html#rh850-uart-wiring">UART / Xmodem data pins</a> · <a href="serial-device.html#rh850-uart0-wiring">UART0 Log</a></p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/uart-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/uart-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/uart-device.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Projects and wiring</td>
+<td><a href="#guide-uart-device-1">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-1">RL78</a></td>
+</tr>
+<tr>
+<td>Communication settings</td>
+<td><a href="#guide-uart-device-2">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-2">RL78</a></td>
+</tr>
+<tr>
+<td>Boot execution workflow</td>
+<td><a href="#guide-uart-device-3">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-3">RL78</a></td>
+</tr>
+<tr>
+<td>Protocol Format</td>
+<td><a href="#guide-uart-device-4">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-4">RL78</a></td>
+</tr>
+<tr>
+<td>Faults and completion conditions</td>
+<td><a href="#guide-uart-device-5">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-5">RL78</a></td>
+</tr>
+<tr>
+<td>Code references and diagnostics</td>
+<td><a href="#guide-uart-device-6">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-6">RL78</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU project and experiment index</h2>
+<ul>
+<li>Project settings and board records are listed separately.</li>
+<li>Each entry links directly to its subject.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU/part number</th>
+<th>Project settings</th>
+<th>Experiment data</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RH850／R7F701684</td>
+<td><a href="#upgrade-rh850-uart">Matching projects and configuration</a></td>
+<td><a href="experiments.html#rh850-uart-update-measurements">Board records and limits</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- UART_DEVICE_BEGIN -->
+<p><a id="uart-bootloader"></a>
+<a id="guide-serial-device-6"></a></p>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/uart-device.html">Shared UART mechanisms and packet examples</a> are maintained in the RL78 interface chapter.</li>
+<li>This page provides the RH850 project and experiment index.</li>
+</ul>
+
+<h3 id="guide-uart-device-1">Projects and wiring</h3>
+<ul>
+<li><a href="serial-device.html#rh850-uart-wiring">RH850 UART / Xmodem wiring</a>.</li>
+<li><a href="serial-device.html#rh850-uart0-wiring">UART0 Log wiring</a>.</li>
+</ul>
+
+<h3 id="guide-uart-device-2">Communication settings</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-2">Shared explanation and flow</a>.</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 peripheral configuration</a>.</li>
+</ul>
+<p><a id="guide-uart-device-3"></a>
+<a id="uart-boot-flow"></a></p>
+<h3 id="boot-執行流程">Boot execution workflow</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-3">Shared explanation and flow</a>.</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 peripheral configuration</a>.</li>
+</ul>
+<p><a id="guide-uart-device-4"></a>
+<a id="uart-protocol"></a></p>
+<h3 id="protocol-format">Protocol Format</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-4">Shared explanation and flow</a>.</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 peripheral configuration</a>.</li>
+</ul>
+
+<h3 id="guide-uart-device-5">Faults and completion conditions</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-5">Shared explanation and flow</a>.</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 peripheral configuration</a>.</li>
+</ul>
+<p><a id="guide-uart-device-6"></a>
+<a id="serial-uart-diagnostics"></a></p>
+<h3 id="程式對照與診斷">Code references and diagnostics</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/uart-device.html#guide-uart-device-6">Shared explanation and flow</a>.</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 peripheral configuration</a>.</li>
+</ul>
+<h4 id="uart診斷格式">UART diagnostic format</h4>
+<ul>
+<li>RH850 local hardware error / drop / TX counters saturate at 0xFFFFFFFF.</li>
+<li>This value is not Bridge deltas.</li>
+</ul>
+<!-- UART_DEVICE_END -->
+
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-rh850-uart">RH850 × UART: project settings</h3>
+<h4 id="配對工程、接線與映像">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F701684／<code>0x8501</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART"><code>Sample_Project_RH850_S1_ISP_Boot_loader_UART</code></a></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>32,042</code> bytes<br>Address span: <code>33,592</code> / <code>65,536</code> bytes<br>Contiguous tail: <code>31,944</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART_app"><code>Sample_Project_RH850_S1_ISP_Boot_loader_UART_app</code></a></td>
+</tr>
+<tr>
+<td>Standalone Transfer</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_UART_Transfer"><code>Sample_Project_RH850_S1_UART_Transfer</code></a><br>Uses its own HEX; PING / ECHO / counter tests neither load an App BIN nor erase / write Flash</td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td><code>DefaultBuild/boot0000_FFFF.hex</code> from the Boot project, installed with a programmer<br>MCU and image role must match</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td><code>DefaultBuild/Sample_Project_RH850_S1_ISP_Boot_loader_UART_app_update.bin</code> from the App project<br>Do not load HEX, combined Boot/App files or Transfer HEX into the App update workflow</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>64 KiB Boot: <code>0x00000–0x0FFFF</code><br>App starts at <code>0x10000</code>, up to 960 KiB including Metadata, vectors, padding and CRC</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>RLIN31 TX <code>P0_5</code> / RX <code>P0_4</code>, 115200 / 8-N-1<br>framed UART ISP; frame and BIN CRC32 are validated separately</td>
+</tr>
+<tr>
+<td>Wiring conditions</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-uart-wiring">RH850 UART wiring</a><br>Disconnect shared CAN / LPS branches, including J21 3–4 and 5–6</td>
+</tr>
+<tr>
+<td>UART0 Log</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-uart0-wiring">RLIN30 / J14 wiring</a>, 115200 / 8-N-1, independent of update data</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFEDFFFF0..0xFEDFFFFF</code><br>Return-to-Boot request uses signature, request, complement and owner</td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/uart.html">Tool UART operations</a> covers connection, Discover, Enter Boot, update and result confirmation.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/uart-device.html#uart-boot-flow">Boot reception and validation</a> links the shared frame CRC32, Metadata staging, START, DATA offset and END full image validation flow.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the different purposes of ENTER and UART0 z/Z. A protocol reset occurs only after successful complete reply transmission.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-uart-update-measurements">Board measurements and confirmation scope</a> lists formal App and test BIN results<br>standalone Transfer communication records are presented separately from App updates.</li>
+<li>Each project's program entry points are <code>hardware_init()</code> and <code>loop()</code> in <code>custom_func.c</code><br>For porting locations, see <a href="https://released.github.io/slide_boot_loader_for_RH850/porting.html">Boot / App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-rh850-uart">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-rh850-uart">App return to Boot implementation</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="i2c-device.html">Previous: I2C Bootloader and protocol format</a> · <a href="index.html">Guide home</a> · <a href="xmodem-device.html">Next: Xmodem Bootloader and protocol format</a></p>

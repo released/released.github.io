@@ -1,0 +1,40 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">RL78/F13 Flash library 與 IDE 實作</h1>
+<p>依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/flash-library-f13.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-library.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-library.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>共同前置步驟：</strong> <a href="flash-library.html#flash-library-workshop">記憶體契約、工程建立與驗收</a></p>
+<!-- TASK_AID_END -->
+
+
+<h3 id="flash-only-f13">F13：FSL Type01 逐步配置</h3>
+<p><a href="flash-library.html#flash-library-workshop">共同流程與驗收</a> · <a href="flash-library.html#flash-csplus">CS+ 建立工程</a> · <a href="flash-library.html#flash-rl78-handoff">IRQ／返回安排</a></p>
+<p>器件 <code>R5F10BMG</code>，教學配置沿用串列範例的 CPU <code>32 MHz</code>、Boot <code>8 KiB</code>。</p>
+<ol>
+<li>依共用 CS+ 步驟建立工程。加入原廠 <code>FSL/lib/fsl.lib</code>、<code>fsl.h</code> 與 <code>fsl_types.h</code>，include／library search path 指向本工程的 <code>FSL/lib</code>。</li>
+<li>對照<a href="https://github.com/released/RL78_F13_ISP_Boot_loader_UART/blob/main/hal/flash/fsl_flash_interface.c">完整 Flash adapter</a>，建立本工程的 adapter。<code>init_fcl()</code> 是此範例的歷史函式名，內部實際使用 FSL。</li>
+<li>等 clock／PLL 確認正常後，descriptor 設 <code>FULL_SPEED_MODE</code>、<code>FREQUENCY_32M</code>、<code>INTERNAL_MODE</code>。呼叫 <code>FSL_Init()</code> 並檢查 <code>FSL_OK</code>。</li>
+<li>依序呼叫 <code>FSL_Open()</code>、<code>FSL_PrepareFunctions()</code>、需要擴充功能時的 <code>FSL_PrepareExtFunctions()</code>。不可在準備完成前開始擦寫。</li>
+<li>Boot linker 沿用 <code>FSL_FCD</code>、<code>FSL_RCD</code>、<code>FSL_BCD</code>、<code>FSL_BECD</code>，ROM 區從 <code>0x000D8</code> 起。一般 data／BSS 從 <code>0xFE500</code> 起，保留 <code>0xFF700</code> 的 <code>.boot_info</code>。</li>
+<li>依 <a href="https://www.renesas.com/en/document/mat/rl78-family-flash-self-programming-library-type01-users-manual">FSL 手冊</a>核對所選 part 的 self-RAM，不能把 library 工作區配置成一般變數。此配置使用 internal status check，Flash 期間關閉一般中斷。</li>
+<li>擦除 <code>0x2000</code> 時 block number 為 <code>0x2000 &gt;&gt; 10 = 8</code>。<code>FSL_BlankCheck(8)</code> 回 blank error 才呼叫 <code>FSL_Erase(8)</code>，其他錯誤直接停止。</li>
+<li>寫入使用 <code>__near fsl_write_t</code> 與 RAM source，destination <code>0x2000</code>、word count <code>1</code> 代表四 位元組。檢查 <code>FSL_Write()</code> 結果，再 readback 四 位元組。</li>
+<li>完成後依 library 生命週期呼叫 <code>FSL_Close()</code>，確認讀取可用再恢復 IRQ。自訂 Host 在此段採送一段、等待完成回覆的節奏。</li>
+<li>App 一般 text 起點沿用 <code>0x02200</code>，<code>0x02000</code> 起保留完整 IRQ slots。交接 RAM 位址 <code>0xFF710</code>、大小 <code>16</code>，套用共用 RL78 交接步驟。</li>
+</ol>
+<ul>
+<li>此 F13 part 的 FSL self-RAM 為 <code>0xFDF00..0xFE2FF</code>，不得配置一般資料。</li>
+<li>另依<a href="https://www.renesas.com/en/document/mat/rl78-family-self-ram-list-flash-self-programming-library-rev305">原廠 self-RAM 清單</a>，擦寫期間的 <code>0xFFE20..0xFFEDF</code> 不得放 stack、library buffer／arguments、ISR branch destination 或 DMA source／destination。</li>
+</ul>
+<p><a href="https://github.com/released/RL78_F13_ISP_Boot_loader_UART">F13 Boot 工程與設定</a> · <a href="https://github.com/released/RL78_F13_ISP_Boot_loader_UART_app">F13 App startup／IRQ 參照</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

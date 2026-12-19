@@ -1,0 +1,227 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">Xmodem Bootloader 與協定格式</h1>
+<p>Framed control、XMODEM-CRC128、串流寫入、重送與最終 ACK。</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="architecture.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<p><strong>接線速查：</strong> <a href="serial-device.html#rh850-uart-wiring">UART／Xmodem 資料腳位</a> · <a href="serial-device.html#rh850-uart0-wiring">UART0 Log</a></p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/xmodem-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/xmodem-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/xmodem-device.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工程與接線</td>
+<td><a href="#guide-xmodem-device-1">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-1">RL78</a></td>
+</tr>
+<tr>
+<td>通訊設定</td>
+<td><a href="#guide-xmodem-device-2">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-2">RL78</a></td>
+</tr>
+<tr>
+<td>Boot 執行流程</td>
+<td><a href="#guide-xmodem-device-3">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-3">RL78</a></td>
+</tr>
+<tr>
+<td>Protocol Format</td>
+<td><a href="#guide-xmodem-device-4">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-4">RL78</a></td>
+</tr>
+<tr>
+<td>異常與完成條件</td>
+<td><a href="#guide-xmodem-device-5">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-5">RL78</a></td>
+</tr>
+<tr>
+<td>程式對照與診斷</td>
+<td><a href="#guide-xmodem-device-6">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-6">RL78</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU 工程與實驗索引</h2>
+<ul>
+<li>工程設定與實板紀錄分開列出。</li>
+<li>每個入口直接到達對應主題。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU／料號</th>
+<th>工程設定</th>
+<th>實驗資料</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RH850／R7F701684</td>
+<td><a href="#upgrade-rh850-xmodem">配對工程與配置</a></td>
+<td><a href="experiments.html#rh850-xmodem-update-measurements">實板紀錄與限制</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- XMODEM_DEVICE_BEGIN -->
+<p><a id="xmodem-bootloader"></a>
+<a id="guide-serial-device-8"></a></p>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/xmodem-device.html">XMODEM 共用機制與封包範例</a>由 RL78 介面章節維護。</li>
+<li>本頁提供 RH850 工程與實驗索引。</li>
+</ul>
+
+<h3 id="guide-xmodem-device-1">工程與接線</h3>
+<ul>
+<li><a href="serial-device.html#rh850-uart-wiring">RH850 UART／Xmodem 接線</a>。</li>
+<li><a href="serial-device.html#rh850-uart0-wiring">UART0 Log 接線</a>。</li>
+</ul>
+
+<h3 id="guide-xmodem-device-2">通訊設定</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-2">共用說明與流程</a>。</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 周邊配置</a>。</li>
+</ul>
+<p><a id="guide-xmodem-device-3"></a>
+<a id="xmodem-boot-flow"></a></p>
+<h3 id="boot-執行流程">Boot 執行流程</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-3">共用說明與流程</a>。</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 周邊配置</a>。</li>
+</ul>
+<p><a id="guide-xmodem-device-4"></a>
+<a id="xmodem-protocol"></a></p>
+<h3 id="protocol-format">Protocol Format</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-4">共用說明與流程</a>。</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 周邊配置</a>。</li>
+</ul>
+
+<h3 id="guide-xmodem-device-5">異常與完成條件</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-5">共用說明與流程</a>。</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 周邊配置</a>。</li>
+</ul>
+
+<h3 id="guide-xmodem-device-6">程式對照與診斷</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/xmodem-device.html#guide-xmodem-device-6">共用說明與流程</a>。</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 周邊配置</a>。</li>
+</ul>
+<!-- XMODEM_DEVICE_END -->
+
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-rh850-xmodem">RH850 × Xmodem：工程設定</h3>
+<h4 id="配對工程、接線與映像">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F701684／<code>0x8501</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem"><code>Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem</code></a></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>33,002</code> bytes<br>位址占用：<code>34,552</code>／<code>65,536</code> bytes<br>尾端連續餘裕：<code>30,984</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app"><code>Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app</code></a></td>
+</tr>
+<tr>
+<td>Standalone Transfer</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_Xmodem_Transfer"><code>Sample_Project_RH850_S1_Xmodem_Transfer</code></a><br>使用自己的 HEX，RAM 串流測試不載入 App BIN、不擦寫 Flash</td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_FFFF.hex</code>，以 programmer 安裝<br>MCU 與映像角色須相符</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app_update.bin</code><br>HEX、Boot/App 合併檔及 Transfer HEX 不載入 App 更新流程</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>64 KiB Boot：<code>0x00000–0x0FFFF</code><br>App 起點 <code>0x10000</code>，上限 960 KiB，含 Metadata、vectors、padding 與 CRC</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>RLIN31 TX <code>P0_5</code>／RX <code>P0_4</code>，115200／8-N-1<br>framed control 與 XMODEM-CRC128 raw blocks</td>
+</tr>
+<tr>
+<td>接線條件</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-uart-wiring">RH850 UART／Xmodem 接線</a><br>斷開 CAN／LPS 共用分支，包含 J21 3–4 及 5–6</td>
+</tr>
+<tr>
+<td>UART0 Log</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-uart0-wiring">RLIN30／J14 接線</a>，115200／8-N-1，獨立於更新資料</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFEDFFFF0..0xFEDFFFFF</code><br>返回 Boot request 使用 signature、request、反碼與 owner</td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html">Tool Xmodem 操作</a>提供連線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/xmodem-device.html#xmodem-boot-flow">Boot 接收與驗證機制</a>連結共用 CRC16、block sequence、EOT 與整體映像 CRC32 流程。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的不同用途。完整回覆成功傳送後才執行協定重置。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-xmodem-update-measurements">實板量測與確認範圍</a>集中列出正式 App 與 test BIN 結果<br>standalone Transfer 的歷史測試與目前交付版分開記錄。</li>
+<li>程式入口為各工程的 <code>custom_func.c</code>：<code>hardware_init()</code>、<code>loop()</code><br>移植位置見 <a href="https://released.github.io/slide_boot_loader_for_RH850/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-rh850-xmodem">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-rh850-xmodem">App 返回 Boot 實作</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="uart-device.html">上一主題：UART Bootloader 與協定格式</a> · <a href="index.html">指南入口</a> · <a href="app-development.html">下一主題：App Metadata 與 IRQ</a></p>

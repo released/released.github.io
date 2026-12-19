@@ -1,0 +1,234 @@
+<p><a href="../">MCU CAN device guide</a> · <a href="../../slide_simple_renesas_isp_tool/">ISP Tool operation</a></p>
+<p><a id="uart／i2c-範例"></a>
+<a id="article_top"></a></p>
+<h1 id="rl78-basic-uart／i2c-boot／app-範例">RL78 Basic UART/I2C Boot/App examples</h1>
+<ul>
+<li><p>This page collects partition, startup, vector, and CRC settings for the UART/I2C examples.</p>
+</li>
+<li><p>Each section applies to the reference projects listed there.</p>
+</li>
+<li><p>The <code>RL78_F24_Basic_Boot_loader_UART</code> family uses an App start of <code>0x5000</code>.</p>
+</li>
+<li><p>Check partitioning and interrupt handoff against that project's settings.</p>
+</li>
+<li><p>The C header, fixed vectors, and metadata operation for MCU CAN device are owned by the <a href="../#device-metadata-vector-workshop">CAN device guide</a>.</p>
+</li>
+<li><p>The division of functionality relative to the CAN golden sample is described in the <a href="../#basic-vs-golden">Basic/golden sample comparison</a>.</p>
+</li>
+<li><p>Execution conditions during Flash erase/program operations are described in <a href="../#flash-ram-execution">ROM storage and RAM execution</a>.</p>
+</li>
+<li><p>Algorithm selection is described in <a href="../#crc-backends">CRC32/hardware CRC</a>.</p>
+</li>
+</ul>
+
+<h2 id="basic-projects">Basic project index</h2>
+<ul>
+<li>Keep each row's Boot and App under the same parent directory, retaining the listed repository names.</li>
+<li>Build the Boot first to generate and copy the <code>.fsy</code>, then build the matching App.</li>
+<li>Open the <code>.mtpj</code> with the same name as the repository.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Boot source</th>
+<th>App source</th>
+<th>Configuration and checksum</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Polling</td>
+<td><a href="https://github.com/released/RL78_F24_Basic_Boot_loader_UART">Basic UART</a></td>
+<td><a href="https://github.com/released/RL78_F24_Basic_Boot_loader_app">Basic App</a></td>
+<td>UART XMODEM/optional IICA0 polling<br>Software CRC32</td>
+</tr>
+<tr>
+<td>IRQ</td>
+<td><a href="https://github.com/released/RL78_F24_Basic_Boot_loader_UART_CRC">Basic UART CRC</a></td>
+<td><a href="https://github.com/released/RL78_F24_Basic_Boot_loader_app_CRC">Basic App CRC</a></td>
+<td>timer/IICA0 IRQ<br>Software CRC32</td>
+</tr>
+<tr>
+<td>e2 studio</td>
+<td><a href="https://github.com/released/RL78_F24_Basic_Boot_loader_UART_e2">Basic UART e2</a></td>
+<td><a href="https://github.com/released/RL78_F24_Basic_Boot_loader_app_e2">Basic App e2</a></td>
+<td>Includes e2 studio project settings<br>Software CRC32</td>
+</tr>
+<tr>
+<td>Hardware CRC</td>
+<td><a href="https://github.com/released/RL78_F24_Basic_Boot_loader_UART_HW_CRC">Basic UART HW CRC</a></td>
+<td><a href="https://github.com/released/RL78_F24_Basic_Boot_loader_app_HW_CRC">Basic App HW CRC</a></td>
+<td>general-purpose hardware CRC16</td>
+</tr>
+</tbody></table>
+<ul>
+<li><code>user_def.h</code> in the Boot selects UART/IICA0 and the IRQ switch.</li>
+<li><code>ftable.inc</code> defines the App start.</li>
+<li>The <code>_CRC</code> sources currently select IICA0 IRQ/timer. Other interfaces require rebuilding the pair with the appropriate switches.</li>
+<li>The following code excerpts also list optional settings. The selected project's active values are authoritative.</li>
+</ul>
+<ul>
+<li><p>Introduce boot code and app code modification for RL78 </p>
+<ul>
+<li>In this section , use RL78 F24 as example  <br></li>
+</ul>
+</li>
+<li><p>reference document </p>
+<ul>
+<li>How to set up boot code and app project
+<a href="https://www.renesas.com/en/document/man/rl78-family-c-compiler-package-cc-rl-how-divide-boot-and-flash-areas?srsltid=AfmBOoopybLnK6nMIfwPclpX1SYJL0OfZ1ZD5o9odBLUk4F70ckFtVWd">How to Divide Boot and Flash Areas</a>
+document no. : R20UT3475EJ0300<br></li>
+</ul>
+<p><a id="target_MCU_flash_type"></a></p>
+<ul>
+<li><p>How to know the MCU need use which flash library type (code flash)
+<a href="https://www.renesas.com/en/document/oth/rl78-family-flash-memory-reprogramming-software-introduction?r=488891">RL78 FAMILY FLASH MEMORY REPROGRAMMING SOFTWARE INTRODUCTION</a></p>
+<ul>
+<li>RL78 F23/F24 : Renesas Flash Driver RL78 Type 02 (document no. : R20UT5009EJ0110)
+<a href="https://www.renesas.com/en/document/mat/renesas-flash-driver-rl78-type-02-users-manual-rl78f23-and-rl78f24">Renesas Flash Driver RL78 Type 02</a></li>
+<li>RL78 G22/G23/G24 : Renesas Flash Driver RL78 Type 01</li>
+<li>RL78 G15/G16 : Renesas Flash Sample Program Type 01</li>
+<li>RL78 x1x : Flash Self Programming Library Type01</li>
+</ul>
+</li>
+</ul>
+<br></li>
+</ul>
+<p><a href="../img/flash_library_01.jpg"><img src="../img/flash_library_01.jpg" alt="Basic project index — flash library 01" width="4000" height="2250" loading="eager" decoding="async"></a>
+<a href="../img/flash_library_02.jpg"><img src="../img/flash_library_02.jpg" alt="Basic project index — flash library 02" width="4000" height="2250" loading="lazy" decoding="async"></a>
+<a href="../img/flash_library_03.jpg"><img src="../img/flash_library_03.jpg" alt="Basic project index — flash library 03" width="4000" height="2250" srcset="/assets/previews/2a2b5abf61a3494410532daa.webp 1280w, ../img/flash_library_03.jpg 4000w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a>
+<a href="../img/flash_library_04.jpg"><img src="../img/flash_library_04.jpg" alt="Basic project index — flash library 04" width="4000" height="2250" srcset="/assets/previews/2c3cd4d465146738be0fd247.webp 1280w, ../img/flash_library_04.jpg 4000w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a>
+<a href="../img/flash_library_05.jpg"><img src="../img/flash_library_05.jpg" alt="Basic project index — flash library 05" width="1476" height="824" loading="lazy" decoding="async"></a></p>
+<p><strong>code base : polling</strong></p>
+<ul>
+<li><p>reference code base : boot code (RL78 F24)
+<a href="https://github.com/released/RL78_F24_Basic_Boot_loader_UART">RL78_F24_Basic_Boot_loader_UART</a>
+<a href="https://github.com/released/RL78_F24_Basic_Boot_loader_UART_e2">RL78_F24_Basic_Boot_loader_UART_e2</a></p>
+<br>
+</li>
+<li><p>reference code base : app code (RL78 F24)
+<a href="https://github.com/released/RL78_F24_Basic_Boot_loader_app">RL78_F24_Basic_Boot_loader_app</a>
+<a href="https://github.com/released/RL78_F24_Basic_Boot_loader_app_e2">RL78_F24_Basic_Boot_loader_app_e2</a></p>
+<br>
+
+<ul>
+<li>interface : xmodem by UART (polling)</li>
+<li>interface : IICA0 (polling)</li>
+<li>LDROM address : 0x0000 , size : 20K</li>
+<li>APROM address : 0x5000 , size : 236K (CRC addr:3FFFC)</li>
+<li>check define as below</li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">#define ENABLE_UART_BL                                  (1)
+#define ENALBE_IICA0_BL                                 (0)
+</code></pre>
+<p><strong>code base : interrupt</strong></p>
+<ul>
+<li><p>reference code base : boot code (RL78 F24)
+<a href="https://github.com/released/RL78_F24_Basic_Boot_loader_UART_CRC">RL78_F24_Basic_Boot_loader_UART_CRC</a></p>
+<br>
+</li>
+<li><p>reference code base : app code (RL78 F24)
+<a href="https://github.com/released/RL78_F24_Basic_Boot_loader_app_CRC">RL78_F24_Basic_Boot_loader_app_CRC</a></p>
+<br>
+
+<ul>
+<li>interface : xmodem by UART (polling) + TIMER interrupt</li>
+<li>interface : IICA0 (interrupt) + TIMER interrupt</li>
+<li>LDROM address : 0x0000 , size : 20K</li>
+<li>APROM address : 0x5000 , size : 235K (CRC addr:3FBFC)</li>
+<li>check define as below</li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">#define ENABLE_UART_PRINTF                      (1)
+#define ENABLE_UART_BL                          (1)
+
+#define ENALBE_TIMER_TAU0_1_IRQ                 (1)
+
+#define ENALBE_IICA0_BL                         (0)
+#if ENALBE_IICA0_BL
+#define ENALBE_IICA0_BL_USE_IRQ                 (1)
+#endif
+</code></pre>
+<p><strong>code base : interrupt with hardware CRC</strong></p>
+<ul>
+<li><p>reference code base : boot code (RL78 F24)
+<a href="https://github.com/released/RL78_F24_Basic_Boot_loader_UART_HW_CRC">RL78_F24_Basic_Boot_loader_UART_HW_CRC</a></p>
+<br>
+</li>
+<li><p>reference code base : app code (RL78 F24)
+<a href="https://github.com/released/RL78_F24_Basic_Boot_loader_app_HW_CRC">RL78_F24_Basic_Boot_loader_app_HW_CRC</a></p>
+<br>
+
+<ul>
+<li>interface : xmodem by UART (polling) + TIMER interrupt</li>
+<li>interface : IICA0 (interrupt) + TIMER interrupt</li>
+<li>LDROM address : 0x0000 , size : 20K (0x5000)</li>
+<li>APROM address : 0x5000 , size : 235K<br>CRC16 calculation ends at 0x3FBFB, stored at 0x3FBFE..0x3FBFF</li>
+</ul>
+</li>
+</ul>
+<p>refer to document :
+<a href="https://www.renesas.com/en/document/apn/rl78-family-rl78-hardware-crc-functions?queryID=f29102cd30aa1ffab265983af4afc4fe">RL78 Family RL78 Hardware CRC Functions (R01AN3530EU0110)</a></p>
+<p>download sample code :
+<a href="https://www.renesas.com/en/document/scd/rl78-family-rl78-hardware-crc-functions?queryID=f29102cd30aa1ffab265983af4afc4fe">RL78 Family RL78 Hardware CRC Functions (R01AN3530EU0110)</a></p>
+<span style="color:#FF0000">
+<b><u>Key point</u></b><br><br>
+</span>&#32;
+
+<ul>
+<li>project setting for boot code and app code </li>
+<li>target MCU platform flash library usage and setting</li>
+<li>target interface initial and receive data</li>
+</ul>
+<h2 id="主題頁">Topic page</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="architecture.html">Flash partitions and startup</a></td>
+<td>Settings, screens, and sources for Flash partitions and startup</td>
+</tr>
+<tr>
+<td><a href="boot-startup.html">Boot vectors and Startup</a></td>
+<td>Settings, screens, and sources for Boot vectors and Startup</td>
+</tr>
+<tr>
+<td><a href="boot-crc.html">Boot CRC</a></td>
+<td>Settings, screens, and sources for Boot CRC</td>
+</tr>
+<tr>
+<td><a href="boot-driver.html">Boot Driver and main program</a></td>
+<td>Settings, screens, and sources for Boot Driver and main program</td>
+</tr>
+<tr>
+<td><a href="i2c.html">I²C update packets and operation</a></td>
+<td>Settings, screens, and sources for I²C update packets and operation</td>
+</tr>
+<tr>
+<td><a href="xmodem.html">XMODEM update</a></td>
+<td>Settings, screens, and sources for XMODEM updates</td>
+</tr>
+<tr>
+<td><a href="boot-build.html">Boot build and programming settings</a></td>
+<td>Settings, screens, and sources for Boot builds and programming</td>
+</tr>
+<tr>
+<td><a href="app.html">App vectors and main program</a></td>
+<td>Settings, screens, and sources for App vectors and main program</td>
+</tr>
+<tr>
+<td><a href="app-build.html">App build and programming settings</a></td>
+<td>Settings, screens, and sources for App builds and programming</td>
+</tr>
+<tr>
+<td><a href="irq-crc.html">Boot interrupts and hardware CRC</a></td>
+<td>Settings, screens, and sources for Boot interrupts and hardware CRC</td>
+</tr>
+</tbody></table>

@@ -19,7 +19,7 @@ async function walk(dir) {
     if(item.isDirectory())await walk(path);
     else if(item.name.endsWith('.html')) {
       const html=await readFile(path,'utf8');
-      if(/marked@|option-ui\.js|landing-shell/.test(html)||(/<body\b[^>]*\bdata-static-reader="true"/.test(html)&&/<body\b[^>]*\bdata-markdown="[^"]+"/.test(html)))shells.push(relative(root,path).split(sep).join('/'));
+      if(/marked@|option-ui\.js|landing-shell/.test(html)||/<body\b[^>]*\bdata-language-page=/.test(html)||(/<body\b[^>]*\bdata-static-reader="true"/.test(html)&&/<body\b[^>]*\bdata-markdown="[^"]+"/.test(html)))shells.push(relative(root,path).split(sep).join('/'));
     }
   }
 }

@@ -1,0 +1,224 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">I2C Bootloader and protocol format</h1>
+<p>I2C Slave, STOP mailbox, the 111-byte reply window, and update completion conditions.</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="architecture.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<p><strong>Wiring quick reference:</strong> <a href="serial-device.html#rh850-i2c-wiring">I2C data pins</a> · <a href="serial-device.html#rh850-uart0-wiring">UART0 Log</a></p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/i2c-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/i2c-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/i2c-device.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Projects and wiring</td>
+<td><a href="#guide-i2c-device-1">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-1">RL78</a></td>
+</tr>
+<tr>
+<td>Communication settings</td>
+<td><a href="#guide-i2c-device-2">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-2">RL78</a></td>
+</tr>
+<tr>
+<td>Boot execution workflow</td>
+<td><a href="#guide-i2c-device-3">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-3">RL78</a></td>
+</tr>
+<tr>
+<td>Protocol Format</td>
+<td><a href="#guide-i2c-device-4">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-4">RL78</a></td>
+</tr>
+<tr>
+<td>Faults and completion conditions</td>
+<td><a href="#guide-i2c-device-5">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-5">RL78</a></td>
+</tr>
+<tr>
+<td>Code references and diagnostics</td>
+<td><a href="#guide-i2c-device-6">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-6">RL78</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU project and experiment index</h2>
+<ul>
+<li>Project settings and board records are listed separately.</li>
+<li>Each entry links directly to its subject.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU/part number</th>
+<th>Project settings</th>
+<th>Experiment data</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RH850／R7F701684</td>
+<td><a href="#upgrade-rh850-i2c">Matching projects and configuration</a></td>
+<td><a href="experiments.html#rh850-i2c-update-measurements">Board records and limits</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- I2C_DEVICE_BEGIN -->
+<p><a id="i2c-bootloader"></a>
+<a id="guide-serial-device-7"></a></p>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/i2c-device.html">Shared I2C mechanisms and packet examples</a> are maintained in the RL78 interface chapter.</li>
+<li>This page provides the RH850 project and experiment index.</li>
+</ul>
+
+<h3 id="guide-i2c-device-1">Projects and wiring</h3>
+<ul>
+<li><a href="serial-device.html#rh850-i2c-wiring">RH850 I2C wiring</a>.</li>
+<li><a href="serial-device.html#rh850-uart0-wiring">UART0 Log wiring</a>.</li>
+</ul>
+
+<h3 id="guide-i2c-device-2">Communication settings</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-2">Shared explanation and flow</a>.</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 peripheral configuration</a>.</li>
+</ul>
+<p><a id="guide-i2c-device-3"></a>
+<a id="i2c-boot-flow"></a></p>
+<h3 id="boot-執行流程">Boot execution workflow</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-3">Shared explanation and flow</a>.</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 peripheral configuration</a>.</li>
+</ul>
+<p><a id="guide-i2c-device-4"></a>
+<a id="i2c-protocol"></a></p>
+<h3 id="protocol-format">Protocol Format</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-4">Shared explanation and flow</a>.</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 peripheral configuration</a>.</li>
+</ul>
+
+<h3 id="guide-i2c-device-5">Faults and completion conditions</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-5">Shared explanation and flow</a>.</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 peripheral configuration</a>.</li>
+</ul>
+
+<h3 id="guide-i2c-device-6">Code references and diagnostics</h3>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/i2c-device.html#guide-i2c-device-6">Shared explanation and flow</a>.</li>
+<li><a href="serial-device.html#guide-serial-device-1">RH850 peripheral configuration</a>.</li>
+</ul>
+<!-- I2C_DEVICE_END -->
+
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-rh850-i2c">RH850 × I2C: project settings</h3>
+<h4 id="配對工程、接線與映像">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F701684／<code>0x8501</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_I2C"><code>Sample_Project_RH850_S1_ISP_Boot_loader_I2C</code></a></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>33,670</code> bytes<br>Address span: <code>35,220</code> / <code>65,536</code> bytes<br>Contiguous tail: <code>30,316</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app"><code>Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app</code></a></td>
+</tr>
+<tr>
+<td>Transfer project</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_I2C_Slave_Transfer"><code>Sample_Project_RH850_S1_I2C_Slave_Transfer</code></a> uses its own HEX for PING / ECHO / counter tests</td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_FFFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>64 KiB Boot occupies <code>0x00000–0x0FFFF</code>. App BIN spans <code>0x10000–0xFFFFF</code>, up to 960 KiB including Metadata, vectors, padding and CRC.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-i2c-wiring">RIIC1 wiring and EVM breakout points</a>. The example uses 7-bit <code>0x20</code> / 100 kHz; Boot / App / BIN / Tool settings must agree.</td>
+</tr>
+<tr>
+<td>UART0 Log</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-uart0-wiring">RLIN30 and J14 wiring</a>, 115200 8-N-1.</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFEDFFFF0..0xFEDFFFFF</code><br>Return-to-Boot request: <code>signature／request／反碼／owner</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Connectors, common ground, compatible pull-ups and CN9 RIIC0 / RIIC1 differences are maintained in <a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-i2c-wiring">RH850 I2C wiring</a>.</li>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/i2c.html">Tool I2C operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html#i2c-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-i2c-update-measurements">Board measurements and confirmation scope</a> records Transfer and five App BIN validation results.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RH850/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-rh850-i2c">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-rh850-i2c">App return to Boot implementation</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="can-fd-device.html">Previous: CAN FD Bootloader and engineering</a> · <a href="index.html">Guide home</a> · <a href="uart-device.html">Next: UART Bootloader and protocol format</a></p>

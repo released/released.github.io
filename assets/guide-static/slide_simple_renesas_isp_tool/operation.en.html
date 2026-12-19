@@ -1,0 +1,383 @@
+<p><a href="https://released.github.io/">Knowledge base home</a> · <a href="index.html">Simple Renesas ISP Tool and MCU bridge operations</a></p>
+
+<h1 id="article_top">Tool connection and operations</h1>
+<p>COM / Host identification, UI, wiring, update policy and error information.</p>
+
+<h2 id="tool-operation">Tool connection and main window</h2>
+<ol>
+<li>After <code>Refresh</code>, select <code>COMx: Windows friendly name</code>.</li>
+<li>Select Host Baud and press <code>Open + Probe Host</code>.</li>
+<li>Check HOST BRIDGE card MCU, board ID and firmware information.</li>
+<li>On CAN / I2C / UART / Xmodem, select the host reported Bridge port and corresponding workflow.</li>
+<li>The status bar and prerequisite area show operation availability.</li>
+</ol>
+<ul>
+<li><code>Reset Host</code> restarts the host.</li>
+<li><code>Disconnect</code> ends the bus / target connection.</li>
+<li><code>Close COM</code> closes UART and cancels work.</li>
+<li>COM friendly name assists interface selection; Probe replies establish MCU identity.</li>
+</ul>
+<!-- TOOL_CONNECT_MEDIA_BEGIN -->
+<ul>
+<li>If the COM list is empty, check Device Manager ports, USB data cable and driver, then press <code>Refresh</code>.</li>
+<li>Board power does not establish USB serial enumeration.</li>
+</ul>
+
+<h3 id="tool-connect-example">COM connection screenshots</h3>
+<ul>
+<li><p>Select COM and Host Baud, press <code>Open + Probe Host</code> and check <code>HOST BRIDGE | VERIFIED LINK</code> against the actual MCU.</p>
+</li>
+<li><p>The COM below is verified, but Misc retains a Device CAN BIN, producing <code>INVALID - HOST APP required</code>.</p>
+</li>
+<li><p>Successful connection and image compatibility are independent decisions.</p>
+</li>
+<li><p>Before update, load the destination-matching App BIN according to <a href="https://released.github.io/slide_simple_renesas_isp_tool/#downloads">Download and operation overview</a>.</p>
+</li>
+<li><p>Version, COM and size in the screenshot are operation examples.</p>
+</li>
+<li><p>Local file and report paths are redacted; states and operation results are retained.</p>
+</li>
+<li><p>Click operation screenshots to open their original size and inspect fields / messages.</p>
+</li>
+</ul>
+<p><a href="images/tool_operation/tool_connect_COM.jpg"><img src="images/tool_operation/tool_connect_COM.jpg" alt="COM connection and image destination checked separately" width="1919" height="1013" loading="eager" decoding="async"></a></p>
+<!-- TOOL_CONNECT_MEDIA_END -->
+
+<h3 id="五張資訊卡">Five information cards</h3>
+<table>
+<thead>
+<tr>
+<th>Information card</th>
+<th>Contents</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HOST BRIDGE</td>
+<td>Host MCU / COM / firmware / capabilities</td>
+<td>Host Link</td>
+</tr>
+<tr>
+<td>DEVICE TARGET</td>
+<td>Device MCU / target / current mode</td>
+<td>Device live INFO</td>
+</tr>
+<tr>
+<td>BOOT CODE</td>
+<td>Boot version / build / partitions</td>
+<td>Live INFO</td>
+</tr>
+<tr>
+<td>INSTALLED APP</td>
+<td>Installed App version / build / size</td>
+<td>Live INFO</td>
+</tr>
+<tr>
+<td>LOADED APP BIN</td>
+<td>File version / build / MCU / size / CRC</td>
+<td>Offline BIN</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>The UI uses Windows system gray / white with bold group borders.</p>
+</li>
+<li><p>Green indicates satisfied conditions, yellow waiting / policy guidance, and red errors or BLOCKED.</p>
+</li>
+<li><p>Cards also provide text labels.</p>
+</li>
+<li><p>Hover to read complete content.</p>
+</li>
+<li><p>The main view retains 12 metadata fields.</p>
+</li>
+<li><p><code>BIN Details...</code> shows all 20 fields.</p>
+</li>
+<li><p>Fields, normal / error messages and handling are maintained in <a href="#tool-ui-fields">Field and status interpretation</a>.</p>
+</li>
+<li><p>It also distinguishes offline BIN from live device data and explains Device ISP / Misc / Reference display differences.</p>
+</li>
+<li><p>Host connection is at the top, followed by BIN / device information.</p>
+</li>
+<li><p>Below are peripheral settings, image loading / updating and Message Log.</p>
+</li>
+<li><p>The footer shows progress and elapsed time; only Log history and dropdowns scroll.</p>
+</li>
+<li><p>For data relationships between groups, see <a href="#tool-console-layout">UI groups</a>.</p>
+</li>
+<li><p>Log <a href="#tool-log-auto-scroll">Auto scroll down</a> defaults on and can be saved in INI.</p>
+</li>
+<li><p>Changing interface reuses the image and log; live information is reacquired from the current connection.</p>
+</li>
+</ul>
+<h3 id="接線與介面參數">Wiring and interface parameters</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC ↔ host UART</td>
+<td>Cross TX / RX, share ground; default 115200</td>
+</tr>
+<tr>
+<td>F24 MCU CAN host</td>
+<td>CAN P10 TX／P11 RX／P12 STB<br>UART P15 TX／P16 RX</td>
+</tr>
+<tr>
+<td>CAN bus</td>
+<td>CAN H / L, common ground, termination at both ends and matching bitrate</td>
+</tr>
+<tr>
+<td>F13 device EVB</td>
+<td>X1 4MHz、CAN16MHz<br>TJA1050T VCC 5V、S LOW</td>
+</tr>
+<tr>
+<td>F24 device Target Board</td>
+<td>X1 4MHz, CAN40MHz<br>Follow that board's schematic for wiring</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>IICA0 P62 / P63<br>Example 100kHz, 7-bit0x20; select speed and address according to project / host capabilities<br>pull-up voltage follows slave specifications</td>
+</tr>
+<tr>
+<td>UART／Xmodem</td>
+<td>Bridge UART1 P74 TX / P75 RX; Device baud is separate from Host Baud<br><a href="serial-app-update.html#serial-update-requirements">Wiring and settings</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Measure termination resistance with power off.</li>
+<li>Match CAN analyzer settings to bus bitrate.</li>
+<li>An active node supplies ACK.</li>
+</ul>
+<h3 id="bridge-board-self-test">Bridge Board Self Test</h3>
+<ol>
+<li>Probe Host, select CAN port and keep CAN stopped.</li>
+<li>Select host-supported Classical CAN 250K / 500K / 1M; use the same analyzer rate.</li>
+<li>Press <code>Start Bridge Board Self Test</code><br>The adjacent <code>?</code> provides analyzer guidance.</li>
+<li>Observe standard ID <code>0x123</code>, DLC8, <code>11 22 33 44 55 66 77 counter</code>.</li>
+<li>Counter starts from 00 on each run, increments every second and wraps from FF to 00<br>Press Stop to finish.</li>
+</ol>
+<p>This validates the host TX path. For Device reception / transmission, see <a href="custom-transfer.html">Custom Transfer communication validation</a>.</p>
+
+<h2 id="6-連線與錯誤資訊">Connection and error information</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Corresponding checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Host Link timeout</td>
+<td>COM, UART wiring, Host Baud and host firmware</td>
+</tr>
+<tr>
+<td>Clock error</td>
+<td>Crystal, SC and runtime clock</td>
+</tr>
+<tr>
+<td>CAN bus error</td>
+<td>transceiver power, STB, common ground, H / L, termination and bitrate / ACK</td>
+</tr>
+<tr>
+<td>Request without response</td>
+<td>device firmware, filter, ID and RX / TX paths</td>
+</tr>
+<tr>
+<td>Metadata／CRC error</td>
+<td>App project and loaded BIN</td>
+</tr>
+<tr>
+<td>CRC MATCH but button disabled</td>
+<td>prerequisite, live mode / layout and busy state</td>
+</tr>
+<tr>
+<td>Misc update capability absent</td>
+<td>Host live capability / Boot descriptor</td>
+</tr>
+</tbody></table>
+<ul>
+<li>The complete fault matrix covers replay, cancellation, disconnection, reset, power loss and Flash error.</li>
+<li>Each project records board results separately.</li>
+<li>CRC validates image integrity; detailed policies follow.</li>
+</ul>
+<!-- COMMON_IMAGE_POLICY_BEGIN -->
+
+<h2 id="image-update-policy">Update policy and communication rates</h2>
+<p>BIN metadata provides update destination, allowed interfaces, MCU identity and Boot contracts.
+Version policy and password-confirmed maintenance operations are maintained in <a href="https://released.github.io/slide_simple_renesas_isp_tool/#force-old-version">force downgrade</a>.
+The Tool compares these fields with the selected port and live device information.</p>
+<table>
+<thead>
+<tr>
+<th>UI information</th>
+<th>Source and purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Allowed Updates</td>
+<td>App destination and allowed CAN / I2C / UART update list</td>
+</tr>
+<tr>
+<td>Min Boot / IRQ ABI</td>
+<td>Image minimum Boot version and fixed vector interface</td>
+</tr>
+<tr>
+<td>MCU, version, partitions and CRC</td>
+<td>Offline information from the loaded BIN</td>
+</tr>
+<tr>
+<td>LIVE INFO</td>
+<td>Information reported by the connected device</td>
+</tr>
+</tbody></table>
+<ul>
+<li>When interface and image policy differ, the Tool preserves original BIN information and shows BLOCKED.</li>
+<li>UI, worker and device Boot perform their respective validation independently.</li>
+<li>Changing port / address / rate requires discovery again.</li>
+</ul>
+<p>For Metadata addresses and field formats, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference">Device image reference</a>.</p>
+
+<h3 id="三條通訊路徑的速度">Communication paths and rates</h3>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Configuration source</th>
+<th>Examples and adjustment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC ↔ MCU host Host Link</td>
+<td>Tool Host Baud and host live capabilities</td>
+<td>Power-on 115200, negotiable 460800 / 921600<br>Independent of device bus rate</td>
+</tr>
+<tr>
+<td>Host ↔ CAN device</td>
+<td>Device Boot / App driver, metadata and Tool CAN Mode / rate</td>
+<td>Classical 500K<br>FD nominal500K / data2M, BRS<br>Options must match live capabilities and image</td>
+</tr>
+<tr>
+<td>Host ↔ UART／Xmodem device</td>
+<td>Boot / App UART divisors, metadata and Tool Device baud</td>
+<td>Example 115200, 8-N-1<br>Select or enter baud; actual clock divisors and host capabilities must support it</td>
+</tr>
+<tr>
+<td>Host ↔ I2C device</td>
+<td>Slave address, Boot / App timing, metadata and Tool I2C settings</td>
+<td>Example 7-bit0x20 / 100kHz<br>Do not shift address; select speed from host-advertised capabilities</td>
+</tr>
+<tr>
+<td>PC ↔ host Boot self App update</td>
+<td>Host Boot descriptor</td>
+<td>Misc／UART115200</td>
+</tr>
+</tbody></table>
+<p>For required Device serial consistency, see <a href="serial-app-update.html#serial-update-requirements">Communication settings and update requirements</a>.</p>
+<ul>
+<li><p>After Host Link rate switching, host identity is reconfirmed.</p>
+</li>
+<li><p>Until confirmed, the host returns to 115200 within 2 seconds.</p>
+</li>
+<li><p>After confirmation, the connection keeps that rate.</p>
+</li>
+<li><p>When changing Device to 250K / 1M, follow <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-can-bitrate">Device CAN rate configuration</a> to update driver timing and Boot / App rate contracts, then rebuild and install.</p>
+</li>
+<li><p>Tool dropdowns configure host only, without changing device.</p>
+</li>
+</ul>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant P as PC Tool
+    participant H as MCU CAN host
+    P-&gt;&gt;H: 115200 Probe / Baud INFO
+    P-&gt;&gt;H: SET 460800 or 921600
+    H--&gt;&gt;P: ACK transmitted at original rate
+    Note over P,H: Switch Host Link rate
+    P-&gt;&gt;H: CONFIRM at new rate
+    H--&gt;&gt;P: ACK / identity information
+    Note over H: Return to 115200 if unconfirmed for 2 seconds
+</code></pre>
+<h3 id="更新前的核對路徑">Pre-update checking path</h3>
+<pre><code class="language-mermaid">flowchart TD
+    BIN["Read BIN metadata and CRC"] --&gt; ROUTE{"Destination / interface match?"}
+    ROUTE --&gt;|No| STOP["Show BLOCKED; stop update"]
+    ROUTE --&gt;|Yes| LIVE["Check live device&lt;br/&gt;MCU, partitions, IRQ ABI and minimum Boot version"]
+    LIVE --&gt; META["Stage and validate complete metadata"]
+    META --&gt; VALID{"Validation passes?"}
+    VALID --&gt;|No| STOP
+    VALID --&gt;|Yes| WRITE["Update App; END validates Flash image"]
+    WRITE --&gt; BOOT["At restart, MCU device Boot&lt;br/&gt;validates image before starting App"]
+</code></pre>
+<p>CRC provides integrity checks. Image validation and board functional tests are recorded separately.
+Device UART metadata <code>device_uart_baud</code> comes from Boot / App compile-time settings, independent of Host Baud.</p>
+<!-- COMMON_IMAGE_POLICY_END -->
+
+
+<!-- REPORT_PREFLIGHT_BEGIN -->
+<p><a id="更新前檢查摘要"></a></p>
+
+<h3 id="tool-preflight">Pre-update summary</h3>
+<p>Press <code>Preflight</code> in the shared image area to inspect missing conditions even without connection or BIN.
+The summary uses current UI / session snapshots, sends no command and performs no erase / write.</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Summary content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Shared</td>
+<td>Verified live Host, loaded BIN / CRC, destination and interface</td>
+</tr>
+<tr>
+<td>CAN device</td>
+<td>CAN Upgrade workflow, live Device / Boot, Host burst capability, selected mode / rate, App start, version policy and Metadata differences</td>
+</tr>
+<tr>
+<td>Misc Host App</td>
+<td>live Boot, Flash ready, fixed update UART rate, HOST BIN and board / partition / IRQ / minimum Boot contracts</td>
+</tr>
+<tr>
+<td>I2C reference</td>
+<td>Whether selected port / speed / address has been discovered and that adapter's read-only scope</td>
+</tr>
+</tbody></table>
+<ul>
+<li>The title shows unmet condition count.</li>
+<li><code>MATCH</code> and <code>MISMATCH</code> use green / red; informational differences such as version use yellow <code>CHANGE</code>.</li>
+<li><code>Compare Metadata</code> retains the full image / live field comparison.</li>
+<li>The summary does not save operation permission.</li>
+<li>At update start, UI, worker and Device still perform their live checks independently.<!-- REPORT_PREFLIGHT_END --></li>
+</ul>
+<!-- REPORT_COM_HINTS_BEGIN -->
+<p><a id="com-拔插與裝置提示"></a></p>
+
+<h3 id="tool-com-hints">COM hotplug and device hints</h3>
+<ul>
+<li><p>COM lists retain Windows friendly names, while communication uses canonical COM names only.</p>
+</li>
+<li><p>After successful Probe, Tool may save that port and an available Windows PnP instance hint in local INI.</p>
+</li>
+<li><p>This is a USB adapter selection hint, not MCU Host authentication, and does not assume every adapter has a unique serial number.</p>
+</li>
+<li><p>After Windows device-list change notifications, Tool defers refresh until worker is idle and COM closed.</p>
+</li>
+<li><p>If the old port disappears, belongs to a different Windows device or the same hint appears on another COM, log / status provide guidance.</p>
+</li>
+<li><p>If the original selection disappears, no other port is selected automatically.</p>
+</li>
+<li><p>Select explicitly, then run <code>Open + Probe Host</code>.</p>
+</li>
+<li><p>For a duplicate hint or unavailable hint, explicit selection and actual Probe results decide.</p>
+</li>
+<li><p>Hotplug notifications do not open other COM, close worker-owned connections, automatically reconnect or rewrite.</p>
+</li>
+<li><p>PnP hint stays in local settings and is excluded from update reports.</p>
+</li>
+<li><p>Review personal information before sharing settings, screenshots and log.</p>
+<!-- REPORT_COM_HINTS_END --></li>
+</ul>
+<hr>
+<p><a href="downloads.html">Previous: Downloads and firmware outputs</a> · <a href="index.html">Guide home</a> · <a href="status-and-reports.html">Next: Fields, update confirmation and reports</a></p>

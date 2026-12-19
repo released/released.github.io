@@ -1,0 +1,668 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">Xmodem Bootloader and protocol format</h1>
+<p>Framed control, XMODEM-CRC128, streaming writes, retries and final ACK.</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="architecture.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="flash-partition.html#boot-partition-g22">RL78/G22</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="flash-library-g22.html#flash-only-g22">RL78/G22</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/xmodem-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/xmodem-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/xmodem-device.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Projects and wiring</td>
+<td><a href="#guide-xmodem-device-1">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/xmodem-device.html#guide-xmodem-device-1">RH850</a></td>
+</tr>
+<tr>
+<td>Communication settings</td>
+<td><a href="#guide-xmodem-device-2">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/xmodem-device.html#guide-xmodem-device-2">RH850</a></td>
+</tr>
+<tr>
+<td>Boot execution workflow</td>
+<td><a href="#guide-xmodem-device-3">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/xmodem-device.html#guide-xmodem-device-3">RH850</a></td>
+</tr>
+<tr>
+<td>Protocol Format</td>
+<td><a href="#guide-xmodem-device-4">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/xmodem-device.html#guide-xmodem-device-4">RH850</a></td>
+</tr>
+<tr>
+<td>Faults and completion conditions</td>
+<td><a href="#guide-xmodem-device-5">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/xmodem-device.html#guide-xmodem-device-5">RH850</a></td>
+</tr>
+<tr>
+<td>Code references and diagnostics</td>
+<td><a href="#guide-xmodem-device-6">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/xmodem-device.html#guide-xmodem-device-6">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU project and experiment index</h2>
+<ul>
+<li>Project settings and board records are listed separately.</li>
+<li>Each entry links directly to its subject.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU/part number</th>
+<th>Project settings</th>
+<th>Experiment data</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13／R5F10BMG</td>
+<td><a href="#upgrade-f13-xmodem">Matching projects and configuration</a></td>
+<td><a href="experiments.html#f13-xmodem-update-measurements">Board records and limits</a></td>
+</tr>
+<tr>
+<td>F24／R7F124FPJ5xFB</td>
+<td><a href="#upgrade-f24-xmodem">Matching projects and configuration</a></td>
+<td><a href="experiments.html#f24-xmodem-update-measurements">Board records and limits</a></td>
+</tr>
+<tr>
+<td>G16／R5F121BCAFP</td>
+<td><a href="#upgrade-g16-xmodem">Matching projects and configuration</a></td>
+<td><a href="experiments.html#g16-xmodem-update-measurements">Board records and limits</a></td>
+</tr>
+<tr>
+<td>G22／R7F102GGE2DFB</td>
+<td><a href="#upgrade-g22-xmodem">Matching projects and configuration</a></td>
+<td><a href="experiments.html#g22-xmodem-update-measurements">Board records and limits</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- XMODEM_DEVICE_BEGIN -->
+<p><a id="xmodem-bootloader"></a></p>
+<ul>
+<li>This chapter uses framed ISP control with XMODEM-CRC / 128-byte block.</li>
+<li>Select the corresponding function under <strong>UART / Xmodem → Workflow</strong> in the Tool.</li>
+<li>The Device uses an independent Xmodem project and retains a separate Log UART.</li>
+</ul>
+
+<h3 id="guide-xmodem-device-1">Projects and wiring</h3>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Project or connection</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot／App／Transfer</td>
+<td>Select the corresponding project with Xmodem in its name; each builds independently</td>
+<td><a href="serial-device.html#guide-serial-device-1">Platform projects and peripherals</a></td>
+</tr>
+<tr>
+<td>Data and text</td>
+<td>Wire the data UART and separate Log UART independently</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#uart-device-operation">Tool wiring and operation</a></td>
+</tr>
+<tr>
+<td>App update</td>
+<td>Load the packaged <code>_update.bin</code> in the Tool and update with the XMODEM-CRC Workflow</td>
+<td><a href="serial-device.html#guide-serial-device-2">Build outputs</a></td>
+</tr>
+<tr>
+<td>Transfer diagnostics</td>
+<td>Use STREAM_TEST to receive into a RAM CRC32 sink</td>
+<td>No Flash erase<br>Does not report a successful installed App update</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-xmodem-device-2">Communication settings</h3>
+<table>
+<thead>
+<tr>
+<th>Source or conditions to change</th>
+<th>Purpose</th>
+<th>Also check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ISP_UART_BAUD</code>／<code>ISP_POLICY_UART_BAUD</code></td>
+<td>Data UART rate; the example uses 115200 bit/s and 8-N-1</td>
+<td>Divisors, INFO, Metadata and Tool Device baud of the paired Boot / App</td>
+</tr>
+<tr>
+<td><code>.scfg</code> or board adapter</td>
+<td>UART, pin, clock and receive interrupts</td>
+<td><a href="serial-device.html#guide-serial-device-4">SC configuration and regeneration</a></td>
+</tr>
+<tr>
+<td>XMODEM-CRC128</td>
+<td>Fixed 128-byte block with CRC16/XMODEM</td>
+<td>Must match the Tool's XMODEM-CRC Workflow</td>
+</tr>
+<tr>
+<td><code>ISP_BOOT_IDLE_TIMEOUT_MS</code></td>
+<td>Boot idle window for a valid App before an update begins</td>
+<td>Example: 30000 ms<br>raw streaming has a separate receive deadline</td>
+</tr>
+</tbody></table>
+<ul>
+<li>The Metadata protocol is Xmodem.</li>
+<li>Its update transport is UART.</li>
+<li>Shared data pins do not make UART framed WRITE interchangeable with Xmodem raw block.</li>
+<li>For configuration requirements, see <a href="/slide_simple_renesas_isp_tool/serial-app-update.html#serial-update-requirements">Communication settings and update requirements</a>.</li>
+</ul>
+<p><a id="guide-xmodem-device-3"></a>
+<a id="xmodem-boot-flow"></a></p>
+<h3 id="boot-執行流程">Boot execution workflow</h3>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph CONTROL["Startup and control"]
+        direction TB
+        INIT["Initialize UART / Log / tick"] --&gt; VALIDAPP{"Valid App&lt;br/&gt;and no request to stay in the Boot?"}
+        VALIDAPP --&gt;|Yes| APP["Validate / hand off to the App"]
+        VALIDAPP --&gt;|No| A["Framed Metadata / START"]
+        A --&gt; START{"Metadata / size&lt;br/&gt;Version accepted?"}
+        START --&gt;|No| ERR["Error reply / framed mode"]
+        START --&gt;|Yes| C["START reply complete / send C"]
+    end
+    subgraph STREAM["Raw block"]
+        direction TB
+        BLOCK["SOH / block / 128 bytes / CRC16"] --&gt; VALID{"Order / complement&lt;br/&gt;CRC16 valid?"}
+        VALID --&gt;|No| NAK["NAK or cancel / do not commit an invalid block"]
+        NAK --&gt;|Retry allowed| BLOCK
+        VALID --&gt;|Yes| WRITE["Write new block / ACK&lt;br/&gt;Only ACK an exact duplicate"]
+        WRITE --&gt; EOT{"EOT received?"}
+        EOT --&gt;|No| BLOCK
+    end
+    subgraph COMPLETE["Validation and completion"]
+        direction TB
+        END{"Full size / CRC32&lt;br/&gt;Metadata / IRQ valid?"} --&gt;|No| CANCEL["Cancel / no reset"]
+        END --&gt;|Yes| FINAL["Final ACK fully transmitted successfully"]
+        FINAL --&gt; RESET["Reset / Boot validation / App"]
+        RESET --&gt; READY["Tool confirms App ready"]
+    end
+    CONTROL --&gt;|START succeeds| STREAM
+    STREAM --&gt;|EOT| COMPLETE
+</code></pre>
+<p>Boot updates bind the stream to staged Metadata and the full BIN size, excluding final-block padding.
+App / Transfer STREAM_TEST uses the same block reception method, but sends data only to a RAM CRC32 sink.</p>
+<p><a id="guide-xmodem-device-4"></a>
+<a id="xmodem-protocol"></a>
+<a id="guide-serial-device-8"></a></p>
+<h3 id="protocol-format">Protocol Format</h3>
+<table>
+<thead>
+<tr>
+<th>Byte / control</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>SOH01</td>
+</tr>
+<tr>
+<td>1／2</td>
+<td>8-bit block number / ones complement, with wrap</td>
+</tr>
+<tr>
+<td>3..130</td>
+<td>128-byte payload; fill final-block unused positions with 1A</td>
+</tr>
+<tr>
+<td>131／132</td>
+<td>CRC16/XMODEM high／low byte，poly1021、init0</td>
+</tr>
+<tr>
+<td>C／ACK／NAK／CAN</td>
+<td>43 / 06 / 15 / 18<br>Two CAN bytes cancel</td>
+</tr>
+<tr>
+<td>EOT04</td>
+<td>Full image or diagnostic CRC32 finalization; send once only</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Wire format</th>
+<th>Decision criteria</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Preparation</td>
+<td>Shared ISP framed INFO / ENTER / METADATA / START</td>
+<td><a href="serial-protocol.html#guide-serial-device-5">Shared header, commands and INFO</a></td>
+</tr>
+<tr>
+<td>Raw data</td>
+<td>SOH, block number, complement, 128 bytes and CRC16: 133 bytes total</td>
+<td>CRC16 covers only the 128-byte payload; send the high byte of the trailer first</td>
+</tr>
+<tr>
+<td>Final block</td>
+<td>Fill positions beyond the available 128 bytes with 1A</td>
+<td>Commit only the useful bytes declared by START</td>
+</tr>
+<tr>
+<td>Termination</td>
+<td>EOT and final ACK</td>
+<td>Boot completes only after full BIN CRC32 / Metadata / IRQ validation passes</td>
+</tr>
+</tbody></table>
+<ul>
+<li>CRC16/XMODEM uses polynomial 1021h, initial 0000h, no reflection and no final XOR.</li>
+<li><code>123456789</code> produces 31C3h.</li>
+<li>It protects a single block.</li>
+<li>The shared control frame and full image each still use CRC32.</li>
+</ul>
+<h4 id="block-範例">Block example</h4>
+<pre><code class="language-text">01 01 FE [payload: 00 01 02 ... 7F，共 128 bytes] E8 0A
+</code></pre>
+<ul>
+<li>The first 01 is SOH, the second 01 is the block number, and FE is its ones complement.</li>
+<li>E8 0A are the CRC16 high / low byte for these 128 bytes.</li>
+<li>The block number uses 8-bit wrap from FF to 00.</li>
+</ul>
+<h4 id="成功與錯誤回覆範例">Successful and error reply examples</h4>
+<table>
+<thead>
+<tr>
+<th>Request / state</th>
+<th>Device reply</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The block above passes CRC, ordering and write checks</td>
+<td><code>06</code> ACK</td>
+<td>The next block can be sent<br>The full image still awaits EOT validation</td>
+</tr>
+<tr>
+<td>CRC error or partial block timeout</td>
+<td><code>15</code> NAK</td>
+<td>Resend the same block<br>Do not advance to the next block</td>
+</tr>
+<tr>
+<td>Exactly identical duplicate</td>
+<td><code>06</code> ACK</td>
+<td>Replay acceptance without writing again</td>
+</tr>
+<tr>
+<td>EOT and full image validation pass</td>
+<td><code>06</code> final ACK; reset after transmission completes</td>
+<td>The Tool separately confirms App ready</td>
+</tr>
+<tr>
+<td>Cancellation or full image validation failure</td>
+<td><code>18 18</code> CAN CAN</td>
+<td>Do not infer success from ACK or restart<br>Save results, then query state</td>
+</tr>
+</tbody></table>
+<ul>
+<li>ACK / NAK are raw single-byte controls without an ISP frame CRC.</li>
+<li>A framed error reply is used only during framed control.</li>
+</ul>
+
+<h3 id="guide-xmodem-device-5">Faults and completion conditions</h3>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Handling</th>
+<th>Completion criteria</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Block CRC16 / order error</td>
+<td>NAK<br>The Tool makes at most three attempts for the same block</td>
+<td>The invalid block has not been committed</td>
+</tr>
+<tr>
+<td>Exact duplicate block</td>
+<td>Replay ACK only when all 128-byte content matches</td>
+<td>Do not write Flash again</td>
+</tr>
+<tr>
+<td>Partial block idle for 200 ms</td>
+<td>NAK and clear the partial block</td>
+<td>Wait for a valid block</td>
+</tr>
+<tr>
+<td>Streaming idle for 10 seconds or two CAN bytes received</td>
+<td>Cancel streaming and return to the framed parser</td>
+<td>Do not execute pending reset</td>
+</tr>
+<tr>
+<td>Local C / ACK / NAK transmission failure</td>
+<td>Cancel streaming and clear pending reset</td>
+<td>An incomplete reply does not authorize restart</td>
+</tr>
+<tr>
+<td>EOT full validation succeeds</td>
+<td>reset only after the final ACK is fully transmitted</td>
+<td>The Tool separately confirms reconnection and App ready</td>
+</tr>
+</tbody></table>
+<ul>
+<li>EOT is sent once only.</li>
+<li>If the final ACK is lost, keep the image and report, then query live state. Do not infer the result by repeating EOT or reflashing.</li>
+<li>Platform and board-validation coverage is described in <a href="serial-device.html#guide-serial-device-9">validation scope</a>.</li>
+</ul>
+
+<h3 id="guide-xmodem-device-6">Code references and diagnostics</h3>
+<table>
+<thead>
+<tr>
+<th>Code location</th>
+<th>Entry point or API</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>custom_func.c</code></td>
+<td><code>hardware_init()</code> / <code>loop()</code> and streaming callback</td>
+<td>framed / raw mode transitions, sink and actions after reply completion</td>
+</tr>
+<tr>
+<td><code>hal/isp/isp_protocol.c</code>／<code>isp_device.c</code></td>
+<td><code>IspStreamFeed()</code>／<code>IspDeviceProcess()</code></td>
+<td>Metadata, START, version and role contracts</td>
+</tr>
+<tr>
+<td><code>hal/isp/isp_xmodem.c</code></td>
+<td><code>IspXmodemInit()</code>／<code>IspXmodemFeed()</code>／<code>IspXmodemPoll()</code></td>
+<td>block, CRC16, duplicate, cancel and receive deadlines</td>
+</tr>
+<tr>
+<td>The same Xmodem module</td>
+<td><code>IspXmodemCrc()</code></td>
+<td>CRC16/XMODEM</td>
+</tr>
+<tr>
+<td><code>hal/image</code>／<code>hal/flash</code></td>
+<td>Image validation and Flash API</td>
+<td>Boot writes and full BIN validation<br>The diagnostic sink does not use Flash</td>
+</tr>
+</tbody></table>
+<p>The Tool's Xmodem Transfer uses 389 useful bytes, covering final-block padding and CRC32.
+UART queue and hardware error fields follow the <a href="uart-device.html#serial-uart-diagnostics">UART diagnostic format</a>.
+Tool operations and reports are maintained in <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html">Serial operations</a>.</p>
+<!-- XMODEM_DEVICE_END -->
+
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-f13-xmodem">F13 × Xmodem: project settings</h3>
+<h4 id="配對工程、接線與映像">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F10BMG／<code>0xF13B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_F13_ISP_Boot_loader_Xmodem</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>7,257</code> bytes<br>Address span: <code>7,332</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>860</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_F13_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_F13_ISP_Boot_loader_Xmodem_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App starts at <code>0x02000</code> with capacity <code>119 KiB</code><br>8 KiB Boot; maximum App is 119 KiB<br>The last 1 KiB is reserved. The App capacity includes vectors, Metadata, padding, and CRC.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>XMODEM-CRC128 raw blocks, framed control and 115200 / 8-N-1</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFF710..0xFF71F</code><br>Return-to-Boot request: <code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html">Tool Xmodem operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#xmodem-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f13-xmodem-update-measurements">Experiment data and limits for this combination</a> are presented separately from project settings. Combinations without board records are not inferred to be validated.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f13-xmodem">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-f13-xmodem">App return to Boot implementation</a></p>
+
+<h3 id="upgrade-f24-xmodem">F24 × Xmodem: project settings</h3>
+<h4 id="配對工程、接線與映像-2">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F124FPJ5xFB／<code>0xF24B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_F24_ISP_Boot_loader_Xmodem</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>7,547</code> bytes<br>Address span: <code>7,612</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>580</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_F24_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_F24_ISP_Boot_loader_Xmodem_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App starts at <code>0x02000</code> with capacity <code>247 KiB</code><br>8 KiB Boot; maximum App is 247 KiB<br>The last 1 KiB is reserved. The App capacity includes vectors, Metadata, padding, and CRC.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>XMODEM-CRC128 raw blocks, framed control and 115200 / 8-N-1</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFF710..0xFF71F</code><br>Return-to-Boot request: <code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html">Tool Xmodem operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#xmodem-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f24-xmodem-update-measurements">Experiment data and limits for this combination</a> are presented separately from project settings. Combinations without board records are not inferred to be validated.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f24-xmodem">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-f24-xmodem">App return to Boot implementation</a></p>
+
+<h3 id="upgrade-g16-xmodem">G16 × Xmodem: project settings</h3>
+<h4 id="配對工程、接線與映像-3">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F121BCAFP／<code>0x016B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_G16_ISP_Boot_loader_Xmodem</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>7,342</code> bytes<br>Address span: <code>7,406</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>786</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_G16_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_G16_ISP_Boot_loader_Xmodem_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App starts at <code>0x02000</code> with capacity <code>23 KiB</code><br>8 KiB Boot; maximum App is 23 KiB<br>The last 1 KiB is reserved. The App capacity includes vectors, Metadata, padding, and CRC.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>XMODEM-CRC128 raw blocks, framed control and 115200 / 8-N-1</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFF710..0xFF71F</code><br>Return-to-Boot request: <code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><p><a href="https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html">Tool Xmodem operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</p>
+</li>
+<li><p>The <a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#xmodem-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g16-xmodem-update-measurements">Experiment data and limits for this combination</a> are presented separately from project settings. Combinations without board records are not inferred to be validated.</p>
+</li>
+<li><p>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#g16-boot-console-security">G16 Boot console / Security ID</a>.</p>
+</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-g16-xmodem">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-g16-xmodem">App return to Boot implementation</a></p>
+
+<h3 id="upgrade-g22-xmodem">G22 × Xmodem: project settings</h3>
+<h4 id="配對工程、接線與映像-4">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F102GGE2DFB／<code>0x022B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_G22_ISP_Boot_loader_Xmodem</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>7,602</code> bytes<br>Address span: <code>7,667</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>525</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_G22_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_G22_ISP_Boot_loader_Xmodem_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App region <code>0x02000–0x0F7FF</code>, with a full BIN limit of 54 KiB. Code Flash erase units are 2 KiB; <code>0x0F800–0x0FFFF</code> is reserved.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>XMODEM-CRC128 raw blocks, framed control and 115200 / 8-N-1</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFEF10..0xFEF1F</code>, with return-to-Boot request at <code>0xFEF1C</code>; cold startup first initializes the handoff signature</td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html">Tool Xmodem operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#xmodem-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g22-xmodem-update-measurements">Board results for this combination</a> own the image sizes and validation outcomes.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-g22-xmodem">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-g22-xmodem">App return to Boot implementation</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="uart-device.html">Previous: UART Bootloader and protocol format</a> · <a href="index.html">Guide home</a> · <a href="app-development.html">Next: App Metadata and IRQ</a></p>

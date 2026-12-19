@@ -1,0 +1,106 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">ISP packet format index</h1>
+<p>Find protocol layers and five interface formats by reading goal.</p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/protocols.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/protocols.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/protocols.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Communication layers and image formats</td>
+<td><a href="#packet-layers">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/protocols.html#packet-layers">RH850</a></td>
+</tr>
+<tr>
+<td>Device packet formats</td>
+<td><a href="#device-wire-formats">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/protocols.html#device-wire-formats">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+
+<h2 id="packet-layers">Separate communication layers from image formats</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Data and purpose</th>
+<th>Specification entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC ↔ Bridge</td>
+<td>Host Link binary frame, transaction commands, and Bridge state<br>Not a Device ISP payload</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/HOST_LINK_PROTOCOL_V2.md">Host Link v2</a></td>
+</tr>
+<tr>
+<td>Bridge ↔ Device</td>
+<td>The five Device update protocols below<br>Bridge forwarding does not establish successful Device image validation</td>
+<td><a href="#device-wire-formats">Select packets by interface</a></td>
+</tr>
+<tr>
+<td>App BIN</td>
+<td>Metadata, vectors/IRQ, code, and image CRC<br>A file format, rather than another communication frame</td>
+<td><a href="reference.html">Metadata and image decode</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="device-wire-formats">Device ISP packet format</h2>
+<ul>
+<li>RL78 chapters own the shared serial and CAN FD wire descriptions, which also apply to RH850 projects using the same wire contracts.</li>
+<li>Platform pins, Flash, IRQ, and RAM still follow the selected MCU configuration.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Formats and examples</th>
+<th>Contents</th>
+<th>Platform projects/workflows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="reference.html#guide-reference-10">CAN packets</a></td>
+<td>control/raw image/response, ID, length, CRC, and sequence</td>
+<td><a href="can-device.html">RL78 CAN</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="../slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format">CAN FD packets</a></td>
+<td>BEGIN8/DATA64/COMMIT8, FD+BRS, padding, and ACK</td>
+<td><a href="can-fd-device.html">RL78 CAN FD</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol">I2C packets</a></td>
+<td>7-bit address, write/read transactions, framed control, and CRC32</td>
+<td><a href="i2c-device.html">RL78 I2C</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="../slide_boot_loader_for_RL78/serial-protocol.html#guide-serial-device-5">UART packets</a></td>
+<td>framed header, command, sequence, payload, and CRC32</td>
+<td><a href="uart-device.html">RL78 UART</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol">Xmodem packets</a></td>
+<td>framed control, CRC128 block, ACK/NAK, and EOT</td>
+<td><a href="xmodem-device.html">RL78 Xmodem</a></td>
+</tr>
+</tbody></table>
+<p><a href="architecture.html">Platform architecture and handoff differences</a> · <a href="examples.html">MCU/interface configuration</a> · <a href="../slide_simple_renesas_isp_tool/">Tool operation</a>.</p>
+<hr>
+<p><a href="architecture.html">Previous: Bootloader architecture</a> · <a href="index.html">Guide home</a> · <a href="examples.html">Next: MCU examples and wiring index</a></p>

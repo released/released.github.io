@@ -1,0 +1,80 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">Boot/App porting and Flash</h1>
+<p>Addresses, HAL entry points, FCL RAM execution, startup and image handoff.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/porting.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/porting.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/porting.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<p><a id="porting-start"></a></p>
+<!-- RH850_PORTING_CHAPTER_BEGIN -->
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Task path</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Use the complete examples and ISP Tool</td>
+<td><a href="project-integration.html">Paired projects and integration steps</a></td>
+</tr>
+<tr>
+<td>Change the reserved Boot capacity</td>
+<td><a href="flash-partition.html">Partition change examples</a></td>
+</tr>
+<tr>
+<td>An existing custom Host / protocol</td>
+<td><a href="flash-library.html">Flash library and IDE tutorial</a></td>
+</tr>
+<tr>
+<td>Look up linker, IRQ and handoff requirements</td>
+<td><a href="boot-app-contract.html">Project and handoff reference</a></td>
+</tr>
+</tbody></table>
+<h2 id="移植起步路徑">Porting starting path</h2>
+<p><a href="project-integration.html#project-integration-walkthrough">Integrate an application from the paired example</a></p>
+<p><a href="flash-partition.html#boot-partition-resize">Boot Flash partition resize examples</a></p>
+<ol>
+<li>Select Boot / App / Transfer from <a href="examples.html#device-upgrade-paths">RH850 MCU / interface examples</a>, then check <a href="examples.html#example-wiring">Board wiring</a> first.</li>
+<li>Use <a href="../slide_boot_loader_for_RL78/porting.html#porting-start">Shared change scope and minimum integration order</a> to choose App functionality, communication settings or new-board scope<br>That sequence is maintained in the RL78 chapter.</li>
+<li>Replace platform-specific portions with the RH850 contracts below, then build and validate using this chapter.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>RH850 platform item</th>
+<th>Implementation to check</th>
+<th>Chapter entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Clock／pin</td>
+<td>R7F701684, X1 16 MHz / CPU 120 MHz and actual interface / independent Log routing</td>
+<td><a href="examples.html#example-wiring">Projects and wiring</a></td>
+</tr>
+<tr>
+<td>Flash／RAM</td>
+<td>64 KiB Boot for this family<br>FCL copy / prepare and required RAM regions must be checked for the target device</td>
+<td><a href="boot-app-contract.html#guide-porting-3">Flash / RAM layout</a></td>
+</tr>
+<tr>
+<td>Startup／IRQ</td>
+<td>R8V1, EBASE / INTBP, 512-entry IRQ table<br>ECC initialization skips 16-byte retention RAM</td>
+<td><a href="boot-app-contract.html#guide-porting-5">Startup and IRQ</a></td>
+</tr>
+<tr>
+<td>Pairing and outputs</td>
+<td>Actual metadata, entry / IRQ / CRC and App update BIN<br>App-only build preserves paired Boot</td>
+<td><a href="boot-app-contract.html#guide-porting-10">Configuration and build</a></td>
+</tr>
+</tbody></table>
+<!-- RH850_PORTING_CHAPTER_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">Guide home</a></p>

@@ -1,0 +1,597 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">Simple Renesas ISP Tool 與 MCU bridge 操作</a></p>
+
+<h1 id="article_top">Custom Transfer 通訊驗證</h1>
+<p>F13／F24／RH850 Classical CAN，以及F24／RH850 CAN FD的獨立通訊測試。</p>
+
+<h2 id="custom-transfer">Custom Transfer：MCU CAN device 通訊驗證</h2>
+<!-- TRANSFER_EXAMPLES_BEGIN -->
+<p>Custom Transfer 搭配 device 的獨立 Transfer 工程。
+測試包含 DEVICE_INFO、PING、ECHO、PATTERN、STATS，過程不擦寫 App Flash，也不使用更新 BIN。</p>
+<h3 id="can_transfer-範例分類">CAN_Transfer 範例分類</h3>
+<table>
+<thead>
+<tr>
+<th>MCU device／模式</th>
+<th>範例原始碼</th>
+<th>Tool 設定</th>
+<th>操作與對照</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13 Classical CAN</td>
+<td><a href="https://github.com/released/RL78_F13_CAN_Transfer">RL78_F13_CAN_Transfer</a></td>
+<td>Classical CAN／500K</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#f13-transfer-example">F13 量測範例</a></td>
+</tr>
+<tr>
+<td>F24 Classical CAN</td>
+<td><a href="https://github.com/released/RL78_F24_CAN_Transfer">RL78_F24_CAN_Transfer</a></td>
+<td>Classical CAN／500K</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#f24-custom-transfer-example">F24 操作與截圖</a></td>
+</tr>
+<tr>
+<td>F24 CAN FD</td>
+<td><a href="https://github.com/released/RL78_F24_CAN_FD_Transfer">RL78_F24_CAN_FD_Transfer</a></td>
+<td>CAN FD／500K／2M、BRS</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#can-fd-custom-transfer">CAN FD 操作與中斷接收</a></td>
+</tr>
+<tr>
+<td>RH850 Classical CAN</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/can-device.html#rh850-can-device">工程與 EVM 接線</a></td>
+<td>Classical CAN／500K</td>
+<td>Device 啟用 CAN1／CAN4，依實際接線逐一測試</td>
+</tr>
+<tr>
+<td>RH850 CAN FD</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/can-device.html#guide-can-device-5">工程與 FD 設定</a></td>
+<td>CAN FD／500K／2M、BRS</td>
+<td>使用 FD Transfer，核對 8-byte 命令及 64-byte ECHO</td>
+</tr>
+</tbody></table>
+<h3 id="classical-can-操作">Classical CAN 操作</h3>
+<ol>
+<li>燒錄 device Transfer 工程並上電。</li>
+<li>Tool 選擇 Custom Transfer、Classical500K。</li>
+<li>按 <code>Discover Test Target</code>，核對回覆的 part／target／protocol。</li>
+<li>按 <code>Transfer Test</code>。</li>
+<li>使用 PC log、device UART TRACE 與 analyzer trace 比對 sequence、command、payload、CRC 及 counters。</li>
+<li><code>Export Summary</code> 匯出結果。</li>
+</ol>
+<p>Request 使用 standard <code>0x710</code>，response 使用 <code>0x711</code>，DLC8。
+Payload Byte7 為 CRC-8/ATM。</p>
+<!-- TRANSFER_EXAMPLES_END -->
+
+<!-- TRANSFER_DIAGNOSTICS_BEGIN -->
+
+<h3 id="transfer-diagnostics">Custom Transfer 診斷</h3>
+<p>Device UART（P15／P16，115200）的啟動與錯誤訊息，可對照初始化、CAN 連線及封包處理。</p>
+<table>
+<thead>
+<tr>
+<th>Device UART 欄位</th>
+<th>意義與核對方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CAN init: OK/FAIL</code>、<code>result</code></td>
+<td>CAN 初始化結果<br><code>0x0000</code> 表示成功，非零值依各 MCU driver 定義</td>
+</tr>
+<tr>
+<td><code>global_status</code>／<code>channel_status</code></td>
+<td>F24 controller 原始狀態<br>保留完整值供診斷，不與 F13 的狀態數值直接比較</td>
+</tr>
+<tr>
+<td><code>stage</code></td>
+<td>F24 初始化階段<br><code>5</code> 表示 ready，未完成的 <code>1..4</code> 見下表</td>
+</tr>
+<tr>
+<td><code>CAN config</code></td>
+<td>編譯設定：Classical 500K、request <code>0x710</code>、response <code>0x711</code>、filter <code>0x710/0x7FF</code></td>
+</tr>
+<tr>
+<td><code>STB=P12_LOW/HIGH</code></td>
+<td>MCU 的 P12 output latch<br>成功後應為 LOW，初始化失敗維持 HIGH。這不是供電或腳位電壓量測</td>
+</tr>
+<tr>
+<td><code>TRACE CT RX/TX</code></td>
+<td>ID、DLC、完整資料、sequence、command 與 CRC<br>TX 表示 driver 接受傳送，不等於已收到 CAN ACK</td>
+</tr>
+<tr>
+<td><code>TRACE CT CAN_ERROR</code></td>
+<td>已擷取的 Classical CAN 錯誤旗標與名稱<br>重複故障期間最多每 250 ms 輸出一次</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th align="right">F24 stage 1..4</th>
+<th>檢查位置</th>
+<th>未通過時的核對方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td>driver configuration</td>
+<td>保留 result，核對 SC 與 clock／CAN 設定</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>ID／global／channel reset state</td>
+<td>核對 request ID 與 controller raw status</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>start communication</td>
+<td>核對 driver result 與 mode transition</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>communication active</td>
+<td>等待有界<br>逾時回報 WAITING，核對 controller／bus 狀態</td>
+</tr>
+</tbody></table>
+<p>F24 的 <code>clock status: OK</code> 表示時鐘初始化檢查通過，不是頻率量測。
+若時鐘初始化未通過，程式保留 standby，且不使用尚未符合 clock 設定的 UART 輸出。</p>
+<ul>
+<li>GET_STATS index 7／8／9 分別是 warning／error-passive／bus-off 擷取計數，index 11 是最後擷取的錯誤旗標。</li>
+<li>F13 由 error ISR 擷取。</li>
+<li>F24 由主迴圈輪詢並清除已觀察旗標，不在 ISR 格式化文字。</li>
+<li>硬體旗標可能合併多次事件，計數表示軟體擷取次數。</li>
+<li>counter 飽和於 <code>0xFFFF</code>。</li>
+<li><code>CLEAR_STATS</code> 會重設統計，因此零次紀錄不等於已量測到沒有實體錯誤。</li>
+</ul>
+<p>封包比對與量測條件：</p>
+<ul>
+<li>封包比對：開啟 Tool 的 <code>Detailed trace (slower)</code> 與 Log，另存 device UART 與 analyzer trace。</li>
+<li>F13 接收規則：單筆 standard data <code>0x710／0x7FF</code> 送入 RX FIFO0<br>Boot 的 <code>0x700</code> 與 raw-block IDs 不適用於 Transfer。</li>
+<li>連結檢查：<code>tools/verify_transfer_filter.ps1 -CheckImage</code> 讀取 map／MOT 核對實際連結的規則表，CS+ 建置也會自動執行。</li>
+<li>啟動訊息：<code>F13 Custom Transfer: UART0 ready; starting CAN</code> 出現在 CAN 初始化前<br>沒有此訊息時，核對 startup／clock／UART，不能以 <code>TX_END</code> 推定 Device 主程式已正常執行。</li>
+<li>速度量測：將 device 的 <code>CAN_TRANSFER_UART_TRACE_ENABLE</code> 設為 <code>0U</code> 後重建，並關閉 Tool detailed trace<br>錯誤擷取與 GET_STATS 仍運作。</li>
+</ul>
+<p>完整 byte／command／counter 定義見 <a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/F13_TRANSFER_PROTOCOL.md">通訊測試協定</a>。</p>
+<!-- TRANSFER_DIAGNOSTICS_END -->
+
+<p>Analyzer 可送出 DEVICE_INFO page0：
+ID <code>0x710</code>，資料 <code>A5 01 01 01 00 00 00 DC</code>。
+F13 範例回覆為 ID <code>0x711</code>、<code>5A 01 01 01 00 01 00 8D</code>。
+其他 page 由 Tool discovery 依序讀取。</p>
+
+<h3 id="f13-transfer-example">F13 Classical CAN Transfer 量測範例</h3>
+<figure><a href="img/benchmark_pcan.jpg"><img src="img/benchmark_pcan.jpg" alt="Custom Transfer request與response" width="724" height="980" loading="eager" decoding="async"></a><figcaption>CAN analyzer 的 request／response 與 error counter。</figcaption></figure>
+
+<figure><a href="img/benchmark_mcu_log.jpg"><img src="img/benchmark_mcu_log.jpg" alt="Device UART TRACE RX/TX" width="1560" height="624" srcset="/assets/previews/45ea8d9c5fd5782bd1cb3808.webp 1280w, img/benchmark_mcu_log.jpg 1560w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a><figcaption>MCU UART 的 sequence、command、payload 與 CRC 訊息。</figcaption></figure>
+
+<!-- CUSTOM_TRANSFER_MEDIA_BEGIN -->
+
+<h3 id="f24-custom-transfer-example">F24 (MCU CAN device)：Custom Transfer 操作範例</h3>
+<ul>
+<li><p>範例使用 <code>RL78_F24_CAN_Transfer</code>，Classical CAN 500K，request／response 為 <code>0x710／0x711</code>。</p>
+</li>
+<li><p>操作畫面與 MCU UART 可對照 discovery、測試命令及結果。</p>
+</li>
+<li><p>點選圖片可開啟原尺寸。</p>
+</li>
+<li><p>畫面上方保留的 F13 App BIN 屬於 <strong>OFFLINE</strong> 檔案資訊，Custom Transfer 不使用此 BIN。</p>
+</li>
+<li><p>實際連線的 device 以 <strong>DEVICE TARGET</strong> 的 live 回覆為準。</p>
+</li>
+<li><p>此例為 <code>R7F124FP</code>、target <code>0xF24B</code>。</p>
+</li>
+<li><p>Custom Transfer 不回報 Boot／App metadata，對應 LIVE INFO 顯示 <code>N/A</code> 是此模式的正常狀態。</p>
+</li>
+</ul>
+<h4 id="1-tool選擇通訊測試">1. Tool：選擇通訊測試</h4>
+<p>Host 連線完成後，CAN 頁選擇 <code>Custom Transfer</code>、Classical 500K，再執行 <code>Discover Test Target</code>。</p>
+<p><a href="images/custom_transfer/CAN_custom_transfer_1.png"><img src="images/custom_transfer/CAN_custom_transfer_1.png" alt="Tool 選擇 Custom Transfer，device 尚未探索" width="1916" height="1018" srcset="/assets/previews/43271370499766a4a52005ef.webp 1280w, images/custom_transfer/CAN_custom_transfer_1.png 1916w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<p>圖：Host 已連線、device 尚未探索。此模式使用通訊測試命令，更新按鈕不啟用。</p>
+<h4 id="2-mcu-uartdiscovery-回覆">2. MCU UART：Discovery 回覆</h4>
+<ul>
+<li><code>DEVICE_INFO</code> 的 sequence 1..7 依序回覆 protocol、target、part prefix 與 capabilities。</li>
+<li>圖中的 RX／TX 分別是 <code>0x710／0x711</code>，各筆顯示 <code>crc=OK</code>。</li>
+<li>target page 的 <code>4B F2</code> 為 little-endian <code>0xF24B</code>。</li>
+</ul>
+<p><a href="images/custom_transfer/CAN_custom_transfer_mcu_log_1.png"><img src="images/custom_transfer/CAN_custom_transfer_mcu_log_1.png" alt="MCU UART 的 DEVICE_INFO sequence 1 到 7 收發紀錄" width="1561" height="628" loading="lazy" decoding="async"></a></p>
+<p>圖：Device discovery 的 CAN request／response，可核對相同 sequence、command、payload 與 CRC。</p>
+<h4 id="3-tooltransfer-test-完成">3. Tool：Transfer Test 完成</h4>
+<p>探索完成後，DEVICE TARGET 顯示 <code>R7F124FP / 0xF24B / protocol 1.0</code>。
+執行 <code>Transfer Test</code> 後，Log 顯示 <code>Custom Transfer test completed successfully</code>，進度為 100%。</p>
+<p><a href="images/custom_transfer/CAN_custom_transfer_2.png"><img src="images/custom_transfer/CAN_custom_transfer_2.png" alt="Tool 顯示 F24 device 身分及 Custom Transfer 測試完成" width="1917" height="1020" srcset="/assets/previews/dfafce5c5207103ee9ccf90a.webp 1280w, images/custom_transfer/CAN_custom_transfer_2.png 1917w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>圖：正常通訊測試完成。</li>
+<li>Log 的 <code>F24 counters: CAN RX=22, TX=22</code> 是 <strong>MCU host</strong> 的統計。</li>
+<li><code>Custom Transfer statistic[index]</code> 則來自 <strong>MCU device</strong> 的 GET_STATS 回覆。</li>
+</ul>
+<h4 id="4-mcu-uart測試命令與統計">4. MCU UART：測試命令與統計</h4>
+<p>Sequence 8..22 可對照 PING（<code>0x02</code>）、ECHO（<code>0x03</code>）、PATTERN_TEST（<code>0x04</code>）與 GET_STATS（<code>0x05</code>）。
+UART 圖中各筆 request／response 均顯示 <code>crc=OK</code>，可與 Tool 結果交叉核對。</p>
+<p><a href="images/custom_transfer/CAN_custom_transfer_mcu_log_2.png"><img src="images/custom_transfer/CAN_custom_transfer_mcu_log_2.png" alt="MCU UART 的 PING ECHO PATTERN 與 GET_STATS 收發紀錄" width="1560" height="626" loading="lazy" decoding="async"></a></p>
+<p>圖：Device 的測試命令與統計回覆。Counter 定義與判讀見 <a href="#transfer-diagnostics">Custom Transfer 診斷</a>。</p>
+<ul>
+<li>這組操作紀錄呈現正常 discovery／通訊測試。</li>
+<li>不包含 CAN 波形量測、故障注入、斷線恢復或 Boot／App 擦寫驗證。</li>
+</ul>
+<!-- CUSTOM_TRANSFER_MEDIA_END -->
+
+<!-- FD_TRANSFER_BEGIN -->
+
+<h2 id="can-fd-custom-transfer">CAN FD Custom Transfer 通訊測試</h2>
+<p>Custom Transfer 驗證 MCU CAN host 與 MCU CAN device 的收發，不使用更新 BIN，也不擦寫 Flash。
+FD 範例使用 <code>RL78_F24_CAN_FD_Transfer</code> 獨立整機映像，由燒錄器安裝。
+此映像包含自己的 SC 工程與 <code>hal/can</code> 後端，由燒錄器安裝為獨立 Transfer 程式。</p>
+<ul>
+<li>接收使用 RX Message Buffer 0（64-byte 容量）與中斷，資料經 8 筆 RAM queue 交給主迴圈。</li>
+<li>Standard 0x710／mask 0x7FF 的規則只儲存到 RXMB0。</li>
+<li>接收 FIFO 不啟用，TX 完成狀態仍由主迴圈輪詢。</li>
+<li>啟動訊息為 <code>CAN RX backend: RXMB0 interrupt -&gt; RAM queue=8 -&gt; main; payload=64 TX=polling</code>。</li>
+<li>ISR、queue 與主迴圈的分工見<a href="#can-fd-transfer-rx-interrupt">中斷接收路徑</a>。</li>
+</ul>
+<h3 id="操作與核對">操作與核對</h3>
+<table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>設定／操作</th>
+<th>核對結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>燒錄 <code>DefaultBuild/RL78_F24_CAN_FD_Transfer.hex</code></td>
+<td>UART115200 顯示 <code>FD 500K/2M BRS payload=8/64</code> 與 CAN init OK</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tool Open + Probe Host</td>
+<td>Host 支援 CAN FD、standard ID及通用 TX_WAIT_RX<br>F24 Host App1.7.0可使用</td>
+</tr>
+<tr>
+<td>3</td>
+<td>CAN TAB → Custom Transfer</td>
+<td>BIN與metadata不參與此測試<br>上方保留的OFFLINE檔案不代表live target</td>
+</tr>
+<tr>
+<td>4</td>
+<td>CAN FD、Nominal500K、Data2M、RX Filter Metadata/default</td>
+<td>standard request0x710／response0x711、mask0x7FF</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Discover Test Target</td>
+<td>讀取7頁DEVICE_INFO，顯示live target與capabilities</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Transfer Test</td>
+<td>PING／ECHO／PATTERN、3組FD64 ECHO及12項統計通過</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Disconnect</td>
+<td>結束CAN session後可選其他設定</td>
+</tr>
+</tbody></table>
+<ul>
+<li>既有 Classical device 使用 Classical CAN 與其已編譯速率。</li>
+<li>FD mode不會讓Classical firmware自動支援FD。</li>
+<li>測試時匯流排上的節點需適用於所選幀格式與速率。</li>
+<li>Bridge Self Test是另一項Classical功能，與 <code>Transfer Test</code> 的FD64驗證分開。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    SELECT["選Custom Transfer / CAN FD /500K /2M"] --&gt; DISC["Discover Test Target / live能力"]
+    DISC --&gt; SMALL["FD+BRS 8-byte PING / ECHO / PATTERN"]
+    SMALL --&gt; CAP{"FD64能力bit6？"}
+    CAP --&gt;|有| LARGE["3組64-byte ECHO /59-byte資料與CRC8核對"]
+    CAP --&gt;|無| MISSING["提示未執行FD64驗證"]
+    LARGE --&gt; RESULT{"回覆完整且正確？"}
+    RESULT --&gt;|是| STATS["讀取12項GET_STATS"]
+    RESULT --&gt;|否| FAIL["記錄ID /模式 /BRS /長度 /資料或CRC錯誤"]
+    STATS --&gt; ALL{"12項統計皆完成？"}
+    ALL --&gt;|是| DONE["完整測試通過"]
+    ALL --&gt;|否| DIAG["記錄失敗index /對照device STATE與REGS"]
+</code></pre>
+<h3 id="幀格式與能力">幀格式與能力</h3>
+<ul>
+<li>Discovery、PING、ECHO、PATTERN與統計維持8-byte payload，在FD mode使用FDF=1、BRS=1。</li>
+<li>Classical命令與格式維持原有行為。</li>
+<li>FD64能力由device的DEVICE_INFO page6 bit6（0x0040）宣告。</li>
+<li>完整範例capabilities為0x007F。</li>
+<li>沒有此能力時，Tool不會將僅完成8-byte測試當作64-byte測試通過。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>64-byte FD payload位置</th>
+<th>Request</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>byte0</td>
+<td>A5</td>
+<td>5A</td>
+</tr>
+<tr>
+<td>byte1</td>
+<td>協定major1</td>
+<td>同request</td>
+</tr>
+<tr>
+<td>byte2</td>
+<td>非零sequence</td>
+<td>同request</td>
+</tr>
+<tr>
+<td>byte3</td>
+<td>ECHO_FD64 command07</td>
+<td>同request</td>
+</tr>
+<tr>
+<td>byte4..62</td>
+<td>59個測試資料bytes</td>
+<td>完整回傳相同資料</td>
+</tr>
+<tr>
+<td>byte63</td>
+<td>CRC8-ATM，涵蓋byte0..62</td>
+<td>CRC8-ATM，涵蓋response byte0..62</td>
+</tr>
+<tr>
+<td>CAN frame</td>
+<td>standard0x710、FDF/BRS、wire DLC15</td>
+<td>standard0x711、FDF/BRS、wire DLC15</td>
+</tr>
+</tbody></table>
+<ul>
+<li>CRC8-ATM使用poly0x07、init0、無reflection／xorout。</li>
+<li>Tool測試遞增、反向與AA/55交錯三種資料。</li>
+<li>每幀實際payload為64bytes，包含5bytes協定欄位與59bytes測試資料。</li>
+<li>Device對相同request重送保留完整回覆。</li>
+<li>相同sequence卻不同資料、CRC錯誤或無效64-byte格式會計數並丟棄。</li>
+<li>Tool對模式／BRS／ID／DLC／sequence／資料／CRC不符回報失敗。</li>
+<li>等待與重試維持有限上限。</li>
+<li>UART trace區分 <code>wire_dlc=15 bytes=64</code>，並列出完整資料。</li>
+<li>測吞吐量時可關閉device UART trace與Tool detailed trace，正常測試則保留以利對照。</li>
+</ul>
+
+<h3 id="can-fd-transfer-rx-interrupt">中斷接收路徑</h3>
+<table>
+<thead>
+<tr>
+<th>執行位置</th>
+<th>工作</th>
+<th>對應程式／設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>硬體接收</td>
+<td>standard 0x710 寫入 RXMB0，產生 INTRCANGRVC</td>
+<td><code>add_rule()</code><br>RMNB=0x0701、RMIEC=0x0001<br>實體 vector 0x4C</td>
+</tr>
+<tr>
+<td>Renesas ISR</td>
+<td>擷取來源並確認／清除 RMND，再呼叫 callback</td>
+<td><code>r_can_glb_rxmb_isr()</code><br><code>CAN_CFG_INTRCANGRVC_USE=1</code></td>
+</tr>
+<tr>
+<td>Callback</td>
+<td>呼叫 InHandler，搬移完整 header／payload，最後發布 queue head</td>
+<td><code>my_can_glb_rxmb_callback()</code>、<code>R_CAN_ReadRXMBInHandler()</code></td>
+</tr>
+<tr>
+<td>主迴圈</td>
+<td>取出 queue，核對幀格式、協定、CRC，處理 request／reply 與 UART log</td>
+<td><code>Device_CanRead()</code>、<code>CAN_TransferProtocol_Process()</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>ISR 已先處理 RMND，因此 callback 使用 <code>R_CAN_ReadRXMBInHandler()</code>。</li>
+<li>此 API 負責 RAM window 保存／還原及讀取期間的覆寫檢查。</li>
+<li>ISR 不解析協定、不輸出 UART，也不等待 TX。</li>
+<li>主迴圈只消費 RAM queue，不以 polling 直接讀取 RXMB0。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    BUS["FD+BRS request / standard 0x710"] --&gt; MB["RXMB0 / 64-byte payload"]
+    MB --&gt; IRQ["INTRCANGRVC / vector 0x4C / vendor ISR"]
+    IRQ --&gt; READ["確認 RMND / callback / ReadRXMBInHandler"]
+    READ --&gt; VALID{"讀取成功且未覆寫？"}
+    VALID --&gt;|否| DROP["記錄 overwritten 或 api_errors / 返回"]
+    VALID --&gt;|是| SPACE{"RAM queue 有空位？"}
+    SPACE --&gt;|否| FULL["丟棄本筆 / drops 加一 / 保留既有順序"]
+    SPACE --&gt;|是| QUEUE["搬移 header 與 payload / 發布 head / 返回"]
+    QUEUE --&gt; MAIN["主迴圈取出 / 釋放 tail"]
+    MAIN --&gt; CHECK["格式與 CRC / 協定處理 / UART log"]
+    CHECK --&gt; TX["回覆 0x711 / TX 完成狀態輪詢"]
+</code></pre>
+<ul>
+<li><p>RAM queue 可保存 8 筆完整訊息。</p>
+</li>
+<li><p>實作用 9 個槽位區分空與滿。</p>
+</li>
+<li><p>ISR 是唯一 producer，主迴圈是唯一 consumer，完整複製後才交接槽位。</p>
+</li>
+<li><p>queue 滿時丟棄新到訊息，累計 <code>drops</code>。</p>
+</li>
+<li><p>不覆寫尚未處理的資料。</p>
+</li>
+<li><p>RXMB0 本身仍只有一個硬體訊息位置。</p>
+</li>
+<li><p>讀取期間的硬體覆寫與 RAM queue 滿載分別計數。</p>
+</li>
+<li><p>此配置屬於獨立 Transfer 映像。</p>
+</li>
+<li><p>更新工程的接收設定見<a href="https://released.github.io/slide_boot_loader_for_RL78/#can-fd-device-engineering">FD device 工程</a>。</p>
+</li>
+<li><p>此 Custom Transfer 中斷接收配置已完成一般一問一答實板驗證。</p>
+</li>
+<li><p>此結果的範圍是通訊測試。</p>
+</li>
+<li><p>Flash 更新、queue 滿載、持續流量與供電中斷分別驗證。</p>
+</li>
+</ul>
+
+<h3 id="can-fd-transfer-diagnostics">逾時與 RXMB／TX 診斷</h3>
+<p><code>Host returned TIMEOUT for command 0x21.</code> 代表 Host 已透過 UART 回覆 CAN 交易逾時。
+它與 PC 沒有收到 Host UART 回覆的 <code>Host Link response timeout after retries.</code> 分開判讀。
+Tool 保留原始錯誤，另顯示 <code>attempts</code>、<code>last_tx_result</code> 與失敗的 <code>GET_STATS index</code>。</p>
+<table>
+<thead>
+<tr>
+<th>Tool 診斷</th>
+<th>意義／核對方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>attempts=2</code></td>
+<td>Host 的 CAN 交易共嘗試兩次，包含第一次發送</td>
+</tr>
+<tr>
+<td><code>last_tx_result=2 (TX_END)</code></td>
+<td>最後一次 CAN TX 完成<br>不代表 device 軟體已取出或處理 request</td>
+</tr>
+<tr>
+<td><code>TRANSMITTING</code>／<code>ABORT_OVER</code>／<code>END_WITH_ABORT</code></td>
+<td>發送未正常完成或包含 abort<br>與最後 CAN controller 狀態一起核對</td>
+</tr>
+<tr>
+<td><code>invalid diagnostic payload</code></td>
+<td>回覆長度或保留欄位不符，Tool 不將其解讀為有效 TX 結果</td>
+</tr>
+<tr>
+<td><code>GET_STATS index=3</code></td>
+<td>停在讀取 device 的 TX failure counter<br>不代表 counter 本身就是故障原因</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Device 的 <code>CAN_TRANSFER_RUNTIME_DIAGNOSTICS_ENABLE</code> 預設跟隨 <code>CAN_TRANSFER_UART_TRACE_ENABLE</code>。</li>
+<li>啟用時，初始化、每 16 筆接收、TX 異常會輸出 <code>TRACE CT STATE</code>、<code>TRACE CT IRQ</code> 與兩行 <code>TRACE CT REGS</code>。</li>
+<li>沒有新接收時，每秒最多一組空閒快照，連續最多三組。</li>
+<li>有接收後重新計數。</li>
+<li>空閒快照也會在正常等待操作時出現，不單獨代表錯誤。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Device UART 欄位</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>reason</code></td>
+<td><code>INIT</code>、<code>RX_CHECKPOINT</code>、<code>IDLE_WAIT</code> 或具體 TX timeout／abort 原因</td>
+</tr>
+<tr>
+<td><code>tick</code>／<code>seq</code>／<code>cmd</code></td>
+<td>device tick、最近收到的協定 sequence／command<br>不是 PC 時間</td>
+</tr>
+<tr>
+<td><code>sw_tx</code></td>
+<td>軟體狀態：0 idle、1 sending、2 aborting、3 fault<br>sending 快照可能只是尚未輪詢完成</td>
+</tr>
+<tr>
+<td><code>rx</code>／<code>tx</code>／<code>last_driver</code>／<code>errors</code></td>
+<td>軟體收發計數、最近 HAL 結果及已擷取的 CAN error flags</td>
+</tr>
+<tr>
+<td><code>RMNB</code></td>
+<td>RXMB 配置<br>本範例為 0x0701：1 個 RXMB、64-byte 容量</td>
+</tr>
+<tr>
+<td><code>RMND</code></td>
+<td>接收完成旗標<br>bit0=1 表示 RXMB0 有新訊息，由 vendor ISR 確認／清除</td>
+</tr>
+<tr>
+<td><code>reads</code>／<code>overwritten</code></td>
+<td>接收 API 成功次數／讀取期間偵測到的覆寫次數，皆為 16-bit 飽和的軟體觀察計數</td>
+</tr>
+<tr>
+<td><code>before</code>／<code>after</code></td>
+<td>callback 內 InHandler 呼叫前後的 RMND<br>ISR 已先確認旗標，因此 <code>before=0</code> 正常</td>
+</tr>
+<tr>
+<td><code>entries</code></td>
+<td>RXMB callback 次數<br>來源為零或尚未 ready 時不搬資料，不必與協定 RX 筆數相等</td>
+</tr>
+<tr>
+<td><code>queued</code>／<code>dequeued</code></td>
+<td>成功入列／主迴圈取出數<br>無待處理資料時兩者應相等，計數飽和後不再用差值判讀</td>
+</tr>
+<tr>
+<td><code>depth</code>／<code>peak</code></td>
+<td>當下待處理筆數／初始化以來最高筆數，範圍 0..8</td>
+</tr>
+<tr>
+<td><code>drops</code>／<code>api_errors</code></td>
+<td>RAM queue 滿時丟棄的新訊息數／接收 API 其他錯誤或無效長度數</td>
+</tr>
+<tr>
+<td><code>RMIEC</code>／<code>mask</code>／<code>pending</code></td>
+<td>RXMB 中斷允許位元、快照前 CPU mask、CPU request flag<br>正常啟動為 RMIEC=1、mask=0</td>
+</tr>
+<tr>
+<td><code>window</code></td>
+<td>CAN RAM window 的原始讀值<br>RXMB0 資料經 page2 讀取，再還原原先視窗</td>
+</tr>
+<tr>
+<td><code>TMC0</code>／<code>TMSTS0</code>／<code>last_tmsts</code></td>
+<td>當下 TX 控制／狀態，以及 TX polling 在正常清除完成旗標前保留的原始值</td>
+</tr>
+<tr>
+<td><code>GSTS</code>／<code>C0STSL</code>／<code>C0ERFLL</code>／<code>STB</code></td>
+<td>Global／channel 狀態、當下 error flags 與 transceiver standby 電位</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>快照在主迴圈暫時遮罩 RXMB 中斷，取得一致的 ISR 軟體計數後，還原原先 mask。</p>
+</li>
+<li><p>它不清接收旗標、不消費 queue、不 reset，也不自動重試。</p>
+</li>
+<li><p>硬體仍可在此期間接收，寄存器依序讀取。</p>
+</li>
+<li><p><code>before</code>／<code>after</code> 不單獨作為通訊完整性的證明。</p>
+</li>
+<li><p>ISR／InHandler 使用方式見 <a href="https://www.renesas.com/en/document/apn/rl78f24-rs-canfd-lite-module-software-integration-system">Renesas RS-CANFD Lite 驅動說明</a>，接收寄存器見<a href="https://www.renesas.com/en/document/apn/rl78f24-rs-canfd-lite-configuration-reception-and-transmission-rev100">接收緩衝區說明</a>。</p>
+</li>
+<li><p>遇到逾時時，保留 Tool detailed trace 與 device UART 的最後一筆 RX／TX、<code>STATE</code>／<code>IRQ</code>／<code>REGS</code>。</p>
+</li>
+<li><p>先對照 request 是否到達、RMND／reads／overwritten 是否改變、TX 是否完成，再決定處理方向。</p>
+</li>
+<li><p>UART 輸出會增加主迴圈延遲。</p>
+</li>
+<li><p>吞吐量量測時可將兩個 trace 開關設為 <code>0U</code> 後重建。</p>
+</li>
+<li><p>連續測試可在同一連線重複執行 <code>Transfer Test</code>，核對每輪的 12 項統計均完成，並由 UART <code>rx</code> 觀察累計接收跨過 16、32、64 筆。</p>
+</li>
+<li><p>同一個 session 可持續接收。</p>
+</li>
+<li><p>不依累計筆數重新初始化 RXMB0。</p>
+</li>
+<li><p>一般一問一答測試的 <code>drops</code>、<code>overwritten</code>、<code>api_errors</code> 應保持 0，取出後 <code>depth=0</code>，<code>queued=dequeued</code>。</p>
+</li>
+<li><p>若 <code>entries</code> 不增加，先核對 RMIEC／mask／pending 與實際向量。</p>
+</li>
+<li><p>若 <code>entries</code> 增加但 <code>dequeued</code> 停住，則對照 queue 與主迴圈狀態。</p>
+</li>
+<li><p>重新上電時，先確認 device UART 已重新連線並開始記錄，再核對 <code>INIT</code>、<code>CAN init</code> 與 <code>STB</code>。</p>
+</li>
+<li><p>LED 心跳本身不代表 CAN 已就緒。</p>
+</li>
+</ul>
+<h3 id="工程與產物">工程與產物</h3>
+<ul>
+<li>FD Transfer 自備 <code>hal</code> 來源、header 與建置工具，可單獨建置，不需要 Boot checkout。</li>
+<li>以 CS+ 開啟 FD Transfer 的 <code>.mtpj</code>，執行 <strong>Build／Rebuild</strong>。</li>
+<li>只建置 FD Transfer，不重建 Boot 或 App。</li>
+<li>MTPJ 的 pre/post-build hooks 自動執行本工程的準備與檢查。</li>
+<li>SC 重新產生後，核對工程設定並執行 Rebuild。</li>
+<li>IDE 建置流程見 <a href="https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build">CS+ 建置與產物核對</a>。</li>
+<li>正式產物為 <code>DefaultBuild/RL78_F24_CAN_FD_Transfer.hex</code>，供燒錄器安裝，不能載入CAN Upgrade。</li>
+<li>安裝獨立Transfer會取代板端原有程式。</li>
+<li>燒錄前核對實際MCU、映像與erase範圍。</li>
+<li>CRC／診斷欄位見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#transfer-diagnostics">Custom Transfer診斷</a>。</li>
+<li>一般中斷接收與 Transfer Test 已完成實板驗證。</li>
+<li>queue 壓力、波形及故障測試另行記錄。</li>
+</ul>
+<!-- FD_TRANSFER_END -->
+
+<hr>
+<p><a href="serial-isp.html">上一主題：UART／Xmodem／I2C 操作</a> · <a href="index.html">指南入口</a> · <a href="host-firmware.html">下一主題：MCU host 韌體與自身更新</a></p>

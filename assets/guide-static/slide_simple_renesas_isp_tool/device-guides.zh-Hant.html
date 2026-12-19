@@ -1,0 +1,101 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">Simple Renesas ISP Tool 與 MCU bridge 操作</a></p>
+
+<h1 id="article_top">MCU device 工程入口</h1>
+<p>Boot／App、Metadata、IRQ 與移植的主題連結。</p>
+<h2 id="device-firmware-與工程說明">Device firmware 與工程說明</h2>
+<p><strong>MCU 系列入口：</strong> <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a> · <a href="../slide_boot_loader_for_RA6/">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>RL78</th>
+<th>RH850</th>
+<th>RA6</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISP 架構與更新流程</td>
+<td><a href="../slide_boot_loader_for_RL78/architecture.html">Boot／App 生命週期</a></td>
+<td><a href="../slide_boot_loader_for_RH850/architecture.html">Boot／App 生命週期</a></td>
+<td><a href="../slide_boot_loader_for_RA6/architecture.html">Boot／App 生命週期</a></td>
+</tr>
+<tr>
+<td>App 返回 Boot 的機制</td>
+<td><a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">ENTER、回覆完成與重置</a></td>
+<td><a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">ENTER、回覆完成與重置</a></td>
+<td><a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">ENTER、回覆完成與重置</a></td>
+</tr>
+<tr>
+<td>App Metadata 與 IRQ</td>
+<td><a href="../slide_boot_loader_for_RL78/app-development.html">映像與中斷設定</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html">映像與中斷設定</a></td>
+<td><a href="../slide_boot_loader_for_RA6/app-development.html">映像與中斷設定</a></td>
+</tr>
+<tr>
+<td>各介面 ISP 封包格式</td>
+<td><a href="../slide_boot_loader_for_RL78/protocols.html">通訊層與封包格式</a></td>
+<td><a href="../slide_boot_loader_for_RH850/protocols.html">通訊層與封包格式</a></td>
+<td><a href="../slide_boot_loader_for_RA6/protocols.html">通訊層與封包格式</a></td>
+</tr>
+<tr>
+<td>導入自己的專案與 Flash 移植</td>
+<td><a href="../slide_boot_loader_for_RL78/porting.html#porting-start">移植起步路徑</a></td>
+<td><a href="../slide_boot_loader_for_RH850/porting.html#porting-start">移植起步路徑</a></td>
+<td><a href="../slide_boot_loader_for_RA6/porting.html#porting-start">移植起步路徑</a></td>
+</tr>
+<tr>
+<td>MCU、介面與角色範例</td>
+<td><a href="../slide_boot_loader_for_RL78/examples.html#device-upgrade-paths">工程與範例索引</a></td>
+<td><a href="../slide_boot_loader_for_RH850/examples.html#device-upgrade-paths">工程與範例索引</a></td>
+<td><a href="../slide_boot_loader_for_RA6/examples.html#device-upgrade-paths">工程與範例索引</a></td>
+</tr>
+<tr>
+<td>MCU／EVM 配置與接線</td>
+<td><a href="../slide_boot_loader_for_RL78/examples.html#example-wiring">資料、Log 與板卡設定</a></td>
+<td><a href="../slide_boot_loader_for_RH850/examples.html#example-wiring">資料、Log 與板卡設定</a></td>
+<td><a href="../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">資料、Log 與板卡設定</a></td>
+</tr>
+<tr>
+<td>更新耗時、量測與來源報告</td>
+<td><a href="../slide_boot_loader_for_RL78/experiments.html#experiment-scope">各介面實驗資料</a></td>
+<td><a href="../slide_boot_loader_for_RH850/experiments.html#experiment-scope">各介面實驗資料</a></td>
+<td><a href="../slide_boot_loader_for_RA6/experiments.html#experiment-scope">各介面實驗資料</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>下列連結保留各主題書籤。</li>
+<li>完整說明集中於對應平台章節。</li>
+</ul>
+<p><a id="f13-boot-flow"></a></p>
+<!-- F13_BOOT_DECISION_BEGIN -->
+
+<h2 id="f13-boot-decision">F13 (MCU CAN device)：Boot 啟動與更新狀態</h2>
+<p><a href="https://released.github.io/slide_boot_loader_for_RL78/can-device.html#f13-boot-decision">F13 (MCU CAN device)：Boot 啟動與更新狀態</a></p>
+<!-- F13_BOOT_DECISION_END -->
+
+<!-- F24_DEVICE_BEGIN -->
+
+<h2 id="f24-can-device">F24 (MCU CAN device)：工程配置</h2>
+<p><a href="https://released.github.io/slide_boot_loader_for_RL78/can-device.html#f24-can-device">F24 (MCU CAN device)：工程配置</a></p>
+<!-- F24_DEVICE_END -->
+
+<!-- DEVICE_WORKSHOP_BEGIN -->
+
+<h2 id="device-metadata-vector-workshop">Device App：Metadata 與 IRQ 設定</h2>
+<p><a href="https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-metadata-vector-workshop">Device App：Metadata 與 IRQ 設定</a></p>
+<!-- DEVICE_WORKSHOP_END -->
+
+<!-- FD_DEVICE_BEGIN -->
+
+<h2 id="can-fd-device-engineering">MCU CAN FD device 工程設定</h2>
+<p><a href="https://released.github.io/slide_boot_loader_for_RL78/can-fd-device.html#can-fd-device-engineering">MCU CAN FD device 工程設定</a></p>
+<!-- FD_DEVICE_END -->
+
+<!-- SERIAL_DEVICE_GUIDE_BEGIN -->
+
+<h2 id="serial-device-engineering">串列 ISP 共用工程與協定契約</h2>
+<p><a href="https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#serial-device-engineering">串列 ISP 共用工程與協定契約</a></p>
+<!-- SERIAL_DEVICE_GUIDE_END -->
+
+<hr>
+<p><a href="host-firmware.html">上一主題：MCU host 韌體與自身更新</a> · <a href="index.html">指南入口</a></p>

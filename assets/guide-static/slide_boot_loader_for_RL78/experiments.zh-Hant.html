@@ -1,0 +1,1216 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">各介面實驗資料</h1>
+<p>依介面與 MCU 查閱實板紀錄、量測條件、報告與確認範圍。</p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/experiments.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/experiments.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/experiments.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>實驗資料與確認範圍</td>
+<td><a href="#experiment-scope">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/experiments.html#experiment-scope">RH850</a></td>
+</tr>
+<tr>
+<td>App BIN 更新耗時參考</td>
+<td><a href="#guide-app-development-8">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/experiments.html#guide-app-development-8">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+
+<h2 id="experiment-scope">實驗資料與確認範圍</h2>
+<ul>
+<li>各表保留所選映像、傳輸條件、結果及限制。</li>
+<li>工程存在與實板確認是不同資訊。</li>
+<li>未列紀錄的組合不推定為未實作或已驗證。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>MCU／資料</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="#rl78-f13-can-update-measurements">F13</a>、<a href="#rl78-f24-can-update-measurements">F24</a></td>
+<td><a href="#device-update-timing">量測條件</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="#rl78-f24-can-fd-update-measurements">F24</a></td>
+<td><a href="can-fd-device.html">工程與條件</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="#f13-i2c-update-measurements">F13</a>／<a href="#f24-i2c-update-measurements">F24</a>／<a href="#g16-i2c-update-measurements">G16</a>／<a href="#g22-i2c-update-measurements">G22</a></td>
+<td><a href="i2c-device.html">工程與機制</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="#f13-uart-update-measurements">F13</a>／<a href="#f24-uart-update-measurements">F24</a>／<a href="#g16-uart-update-measurements">G16</a>／<a href="#g22-uart-update-measurements">G22</a></td>
+<td><a href="uart-device.html">工程與機制</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="#f13-xmodem-update-measurements">F13</a>／<a href="#f24-xmodem-update-measurements">F24</a>／<a href="#g16-xmodem-update-measurements">G16</a>／<a href="#g22-xmodem-update-measurements">G22</a></td>
+<td><a href="xmodem-device.html">工程與機制</a></td>
+</tr>
+<tr>
+<td>其他工程組合</td>
+<td>本指南未列實板更新紀錄</td>
+<td><a href="index.html#boot-interfaces">依介面選擇工程</a></td>
+</tr>
+</tbody></table>
+<p>各表以毫秒顯示 Tool 寫入階段、App 確認及總耗時。「—」表示原有記錄缺少該欄數值。量測摘要列出有據可查的分階段資料，來源報告連至可公開的 JSON 欄位摘錄。</p>
+<p><a id="device-update-timing"></a></p>
+
+<h3 id="guide-app-development-8">App BIN 更新耗時參考</h3>
+<p>各筆量測以 Tool 報告的 <code>elapsed_ms</code> 為總耗時，單位為毫秒。
+總時間包含更新流程的檢查、傳輸與 Flash 擦寫、END CRC、App 啟動確認及收尾，不是純 Flash 寫入速度。
+實際時間也會受 Host Link UART、電腦與通訊狀態影響。</p>
+<p>Classical CAN 使用 <strong>500 kbit/s</strong>。
+CAN FD 欄位使用 <strong>nominal 500 kbit/s／data 2 Mbit/s／BRS 開啟</strong>，不是全程以 500 kbit/s 傳輸。</p>
+<ul>
+<li>各列均指實際 App BIN 長度，包含向量表、metadata、程式／填充與 CRC。</li>
+<li>1 KiB＝1024 bytes。</li>
+</ul>
+<h5>F13 量測條件與來源</h5>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>本表使用的實測條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>日期／MCU</td>
+<td>2026-11-02／RL78/F13 R5F10BMG</td>
+</tr>
+<tr>
+<td>Host Link UART／CAN</td>
+<td>115200 baud／Classical CAN 500 kbit/s</td>
+</tr>
+<tr>
+<td>Detailed trace</td>
+<td>四次更新的對應 Log 均無 <code>TRACE UART</code>／<code>TRACE CAN</code> 逐幀記錄</td>
+</tr>
+<tr>
+<td>Tool／Host firmware</td>
+<td>0.1.0.0114／Host 1.8.1、build 20261023</td>
+</tr>
+<tr>
+<td>Device Boot／App</td>
+<td>Boot 1.7.2、build 20261022／App 1.6.1、build 20261017</td>
+</tr>
+<tr>
+<td>測試映像內容</td>
+<td>原始 App，以及由其延伸、以 <code>0xFF</code> 填充並更新長度與 CRC32 的測試 BIN</td>
+</tr>
+<tr>
+<td>更新完成條件</td>
+<td>四次均 PASS，END CRC、APP_READY／live image 比對及 CAN_STOP 確認通過<br>Device UART 均有 App 啟動與持續遞增的 timer 記錄</td>
+</tr>
+<tr>
+<td>重試／已記錄的 Host 錯誤</td>
+<td>四份 <code>link_retries=0</code><br>UART overflow、CAN lost／warning／passive／bus-off／recovery／TX failure 差值均為 0</td>
+</tr>
+</tbody></table>
+<p>原更新報告的檔名保留在逐筆摘要與 JSON 摘錄。</p>
+<ul>
+<li>Tool Log 為 <code>firmware_upgrade_tool_20261102_165702_065_63508_2.log</code>。</li>
+<li>Device UART 為 <code>20261102_165055_1.log</code>。</li>
+</ul>
+<p><a id="rl78-f13-can-update-measurements"></a></p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正式 App</td>
+<td align="right">20,320</td>
+<td>0xCD08B2B9</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">13,458</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_20320b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_20320b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0x51F4F5C7</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">15,586</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_24576b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0xED614B1F</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">32,332</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_57344b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>119 KiB</td>
+<td align="right">121,856</td>
+<td>0xAC872843</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">65,778</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_121856b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_121856b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<h5>F24 Classical CAN 量測條件與來源</h5>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>本表使用的實測條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>日期／MCU</td>
+<td>2026-11-02／RL78/F24 R7F124FPJ5xFB</td>
+</tr>
+<tr>
+<td>Host Link UART／CAN</td>
+<td>115200 baud／Classical CAN 500 kbit/s</td>
+</tr>
+<tr>
+<td>逐幀記錄</td>
+<td>對應 Log 未包含 <code>TRACE UART</code>／<code>TRACE CAN</code> 記錄</td>
+</tr>
+<tr>
+<td>Tool／Host firmware</td>
+<td>0.1.0.0114／Host 1.8.1、build 20261023</td>
+</tr>
+<tr>
+<td>Device Boot／App</td>
+<td>Boot 1.1.1、build 20261022／App 1.0.3、build 20261019</td>
+</tr>
+<tr>
+<td>測試映像內容</td>
+<td>原始 App，以及由其延伸、以 <code>0xFF</code> 填充並更新長度與 CRC32 的測試 BIN</td>
+</tr>
+<tr>
+<td>更新完成條件</td>
+<td>六次均 PASS，END CRC、APP_READY／live image 比對及 CAN_STOP 確認通過<br>Device UART 均有 App 啟動與持續遞增的 timer 記錄</td>
+</tr>
+<tr>
+<td>重試／已記錄的 Host 錯誤</td>
+<td>六份 <code>link_retries=0</code><br>UART overflow、CAN lost／warning／passive／bus-off／recovery／TX failure 差值均為 0</td>
+</tr>
+</tbody></table>
+<p>原更新報告的檔名保留在逐筆摘要與 JSON 摘錄。</p>
+<ul>
+<li>Tool Log 為 <code>firmware_upgrade_tool_20261102_175402_275_63508_5.log</code>。</li>
+<li>Device UART 為 <code>20261102_175038_1.log</code>。</li>
+<li>表格列出整次操作的實際耗時，診斷細節保留於原始報告。</li>
+</ul>
+<p><a id="rl78-f24-can-update-measurements"></a></p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正式 App</td>
+<td align="right">4,252</td>
+<td>0xCB558EB5</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">5,253</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_4252b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_4252b.json">JSON</a></td>
+</tr>
+<tr>
+<td>8 KiB</td>
+<td align="right">8,192</td>
+<td>0x1C3D3D65</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">7,240</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_8192b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_8192b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0x53023D7D</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">15,551</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_24576b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0xAC393491</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">32,211</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_57344b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>120 KiB</td>
+<td align="right">122,880</td>
+<td>0xBD9980C1</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">65,912</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_122880b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_122880b.json">JSON</a></td>
+</tr>
+<tr>
+<td>247 KiB</td>
+<td align="right">252,928</td>
+<td>0x2E5DCE5B</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">132,962</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_252928b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_252928b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<h5>F24 CAN FD 量測條件與來源</h5>
+<ul>
+<li><p>2026-11-02，RL78/F24 R7F124FPJ5xFB。</p>
+</li>
+<li><p>Host Link UART 115200 baud，CAN FD nominal 500 kbit/s、data 2 Mbit/s、BRS 開啟。</p>
+</li>
+<li><p>Tool 0.1.0.0114，Host firmware 1.8.1／build 20261023，Device Boot 1.2.1／build 20261022、App 1.0.4／build 20261020。</p>
+</li>
+<li><p>測試映像為原始 App，以及由其延伸、以 <code>0xFF</code> 填充並更新長度與 CRC32 的 BIN。</p>
+</li>
+<li><p>六次均 PASS，END CRC、APP_READY／live image 比對及 CAN_STOP 確認通過。</p>
+</li>
+<li><p>Device UART 均有 App 啟動與持續遞增的 timer 記錄。</p>
+</li>
+<li><p>六份 <code>link_retries=0</code>。</p>
+</li>
+<li><p>UART overflow、CAN lost／warning／passive／bus-off／recovery／TX failure 差值均為 0。</p>
+</li>
+<li><p>對應 Tool Log 未包含 <code>TRACE UART</code>／<code>TRACE CAN</code> 逐幀記錄。</p>
+</li>
+</ul>
+<p>原更新報告的檔名保留在逐筆摘要與 JSON 摘錄。</p>
+<ul>
+<li>Tool Log 為 <code>firmware_upgrade_tool_20261102_180627_598_63508_7.log</code>。</li>
+<li>Device UART 為 <code>20261102_180636_1.log</code>。</li>
+<li>表格列出整次操作的實際耗時，診斷細節保留於原始報告。</li>
+<li>量測條件以上述 Tool 與 firmware 為準。</li>
+<li>不同設定需各自量測。</li>
+</ul>
+<p><a id="rl78-f24-can-fd-update-measurements"></a></p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正式 App</td>
+<td align="right">4,780</td>
+<td>0x2089154D</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">5,527</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_4780b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_4780b.json">JSON</a></td>
+</tr>
+<tr>
+<td>8 KiB</td>
+<td align="right">8,192</td>
+<td>0xD9EE0401</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">7,266</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_8192b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_8192b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0x5DF8A8EB</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">15,590</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_24576b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0xB96554B0</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">32,232</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_57344b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>120 KiB</td>
+<td align="right">122,880</td>
+<td>0x8E554348</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">65,894</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_122880b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_122880b.json">JSON</a></td>
+</tr>
+<tr>
+<td>247 KiB</td>
+<td align="right">252,928</td>
+<td>0x8AAD47CE</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">133,070</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_252928b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_252928b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<h5>相關說明</h5>
+<ul>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference">CAN 更新協定與逐 byte 封包格式</a></li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/#device-irq-ownership">Boot 完整 IRQ table 與 App software dispatch</a></li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/#device-irq-dispatch-cost">Software dispatch 的時間與 stack 成本</a></li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/#device-debug-monitor">Boot 燒錄方式與 Flash 尾端保護</a>：CS+ 安裝 Boot 時，App 上限為 119／247 KiB，最後 1 KiB 保留給 debug monitor 所在的擦除區塊。需要完整 120／248 KiB 時，須調整配對工程，且 <strong>Boot 只能由 RFP 安裝</strong>。</li>
+</ul>
+
+<h2 id="experiment-i2c">I2C</h2>
+<!-- F13_I2C_MEASURED_BEGIN -->
+
+<h3 id="f13-i2c-update-measurements">F13 I2C 更新量測與範圍</h3>
+<ul>
+<li>條件為 R5F10BMG、F24 bridge、I2C 100 kHz／7-bit 0x20、Host Link 115200。</li>
+<li>Tool 0.1.0.138、Host FW 1.8.1／build 20261023。</li>
+<li>時間單位為毫秒。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原始 App</td>
+<td align="right">12,316</td>
+<td>0x242F24AE</td>
+<td align="right">21,071</td>
+<td align="right">1,990</td>
+<td align="right">24,127</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_12316b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_12316b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0xBC9F37C2</td>
+<td align="right">42,026</td>
+<td align="right">2,007</td>
+<td align="right">45,238</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_24576b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0x20681ABC</td>
+<td align="right">98,240</td>
+<td align="right">2,150</td>
+<td align="right">101,918</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_57344b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>119 KiB</td>
+<td align="right">121,856</td>
+<td>0x5CA665EA</td>
+<td align="right">208,912</td>
+<td align="right">3,385</td>
+<td align="right">214,357</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_121856b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_121856b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>四份映像均取得 START／END 成功回覆、APP_READY，並核對全部 256-byte installed metadata<br>UART0 有對應的 boot-validated 啟動與後續 counter。</li>
+<li>119 KiB 在重啟後唯讀 App 確認期間有四次 I2C_NACK，之後確認成功<br>Host Link retries=0 不能解讀成每次 I2C 查詢都一次成功。</li>
+<li>Host counter assessment 為 UNAVAILABLE，與更新 PASS 分開判斷<br>總耗時來自本次 report elapsed_ms，不採載入下一個 BIN 時仍顯示的前次 Result／Elapsed。</li>
+<li>結果限上述四份映像的一般更新與重啟後確認<br>冷啟動、斷電／故障恢復、其他速率或 MCU 另行確認。<!-- F13_I2C_MEASURED_END --></li>
+</ul>
+<!-- F24_I2C_MEASURED_BEGIN -->
+
+<h3 id="f24-i2c-update-measurements">F24 I2C App 更新量測</h3>
+<ul>
+<li>量測條件：F24 device R7F124FPJ5xFB，F24 bridge，I2C 100 kHz／7-bit 0x20，Host Link 115200。</li>
+<li>Tool 0.1.0.138。</li>
+<li>Host FW 1.8.1／build 20261023。</li>
+<li>表格由六份選定更新報告的實際欄位整理，時間單位為毫秒。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原始 App</td>
+<td align="right">6,960</td>
+<td>0xF371CA90</td>
+<td align="right">12,566</td>
+<td align="right">1,990</td>
+<td align="right">15,666</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_6960b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_6960b.json">JSON</a></td>
+</tr>
+<tr>
+<td>8 KiB</td>
+<td align="right">8,192</td>
+<td>0xB4659C80</td>
+<td align="right">14,711</td>
+<td align="right">2,074</td>
+<td align="right">17,890</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_8192b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_8192b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0xC53DC866</td>
+<td align="right">44,282</td>
+<td align="right">1,994</td>
+<td align="right">47,493</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_24576b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0xAD51426F</td>
+<td align="right">99,547</td>
+<td align="right">2,039</td>
+<td align="right">103,055</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_57344b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>120 KiB</td>
+<td align="right">122,880</td>
+<td>0x430CAE5A</td>
+<td align="right">215,953</td>
+<td align="right">2,806</td>
+<td align="right">220,635</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_122880b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_122880b.json">JSON</a></td>
+</tr>
+<tr>
+<td>247 KiB</td>
+<td align="right">252,928</td>
+<td>0x28C0D304</td>
+<td align="right">439,099</td>
+<td align="right">4,536</td>
+<td align="right">446,359</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_252928b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_252928b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>六份映像均取得 START／END 成功回覆、APP_READY，並核對全部 256-byte installed metadata<br>獨立 UART0 Log 有對應的 boot-validated 啟動文字及後續 counter。</li>
+<li>總耗時採報告 elapsed_ms，包含 Metadata、START、WRITE、END CRC、App 確認及流程開銷<br>不採載入 BIN 畫面保留的前次 Result／Elapsed。</li>
+<li>120／247 KiB 在重啟後唯讀確認期間分別觀察到 2／7 次 I2C_NACK，之後均確認 App。報告 link_retries 為 0 不代表所有 I2C 查詢一次成功。</li>
+<li>Host counter assessment 為 UNAVAILABLE，無法據此宣稱 bus 無錯誤<br>這與映像／App 確認成功分開判斷。</li>
+<li>最大測試 App 為 247 KiB，未進入尾端 1 KiB 保留區。結果限此映像與接線條件<br>冷啟動、斷電恢復、故障注入、其他 MCU 或速度另行驗證。<!-- F24_I2C_MEASURED_END --></li>
+</ul>
+<!-- G16_I2C_MEASURED_BEGIN -->
+
+<h3 id="g16-i2c-update-measurements">G16 I2C App 更新量測</h3>
+<p>配對接線、操作步驟與 Boot／App 流程見 <a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-g16-i2c">G16 × I2C</a>。</p>
+<ul>
+<li>Device：R5F121BCAFP，HOCO／CPU 16 MHz<br>F24 bridge<br>I2C 100 kHz／7-bit 0x20<br>Host Link 115200。Tool 0.1.0.139，Host FW 1.8.1 build 20261023。</li>
+<li>兩份報告與對應 BIN 的長度、CRC32 相符，映像及來源報告由 SHA256 識別。START／END 成功、完整接受 bytes、APP_READY 與全部 256-byte installed metadata 均已確認。</li>
+<li>獨立 UART0 擷取有兩次 boot-validated／update completed 與後續 counter<br>唯讀 metadata 回覆與兩份 BIN 的 256 bytes 分別相符。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原始 App</td>
+<td align="right">12,116</td>
+<td>0x275F9435</td>
+<td align="right">20,736</td>
+<td align="right">1,992</td>
+<td align="right">23,959</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_12116b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_12116b.json">JSON</a></td>
+</tr>
+<tr>
+<td>23 KiB</td>
+<td align="right">23,552</td>
+<td>0xA8948137</td>
+<td align="right">40,147</td>
+<td align="right">2,039</td>
+<td align="right">43,606</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_23552b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_23552b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>最大完整 App BIN 為 23 KiB，範圍至 <code>0x07BFF</code><br>Boot 8 KiB 與尾端 <code>0x07C00..0x07FFF</code> 保留區不在 App 更新範圍。</li>
+<li>第二次更新從執行中的 App 經 ENTER 返回 Boot。UART0 擷取有 ENTER RX，沒有對應 TX trace<br>Tool 的 Boot 確認與後續更新成功分開記錄，不以此推定回覆遺失原因。</li>
+<li>Host counter assessment 為 <strong>UNAVAILABLE</strong>，Host Link retry 為 0<br>本段未觀察到 App 確認 I2C_NACK，仍不能推定所有 bus 計數全程零錯誤。</li>
+<li>獨立 Transfer 的本批擷取涵蓋 Discover／INFO、一組 RX／TX、每列 8 bytes，沒有 Flash 命令<br>PING／ECHO／counters 尚未由此擷取證實。<a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_transfer.html">Discover 摘要</a></li>
+<li>結果限正常更新後 App 確認。UART0 z/Z 人工重置、冷啟動、斷電恢復、其他介面／型號與故障注入另行驗證。<!-- G16_I2C_MEASURED_END --></li>
+</ul>
+
+<h3 id="g22-i2c-update-measurements">G22 I2C ISP App 更新量測</h3>
+<p>R7F102GGE2DFB（<code>0x022B</code>），I2C 100 kHz／7-bit <code>0x20</code>，Host Link 115200。配對工程見 <a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-g22-i2c">G22 I2C ISP 工程</a>。</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正式 App</td>
+<td align="right">11,848</td>
+<td>0x0A733A2D</td>
+<td align="right">20,218</td>
+<td align="right">1,990</td>
+<td align="right">23,314</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_i2c_11848b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_i2c_11848b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0x9AB171EA</td>
+<td align="right">43,562</td>
+<td align="right">1,992</td>
+<td align="right">46,786</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_i2c_24576b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_i2c_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>54 KiB</td>
+<td align="right">55,296</td>
+<td>0xD1D2F9F3</td>
+<td align="right">94,673</td>
+<td align="right">2,086</td>
+<td align="right">98,235</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_i2c_55296b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_i2c_55296b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>三次更新均收到 START／END 確認，取得 APP_READY，並核對全部 256 bytes 的 installed metadata。UART0 記錄三次 Boot 交接後的 App 啟動。後兩次由執行中的 App 透過 ENTER 返回 Boot。</li>
+<li>獨立 I2C Transfer 三次通過 PING／ECHO／計數器與最終 INFO 查詢。UART0 配對的 96-byte ECHO 收送內容一致。測試未執行 Flash 命令。</li>
+<li>三份更新報告的 Host Link 重試為 0，Host 比較計數為 UNAVAILABLE。冷上電與斷電恢復需另行驗證。</li>
+</ul>
+
+<h2 id="experiment-uart">UART</h2>
+<!-- F13_UART_MEASURED_BEGIN -->
+
+<h3 id="f13-uart-update-measurements">F13 UART ISP App 更新量測</h3>
+<ul>
+<li>Device：R5F10BMG<br>F24 bridge<br>Device UART1 與 Host Link 各為 115200／8-N-1。Tool 0.1.0.139，Host FW 1.8.1 build 20261023。</li>
+<li>四份報告與實際 BIN 的大小、CRC32、SHA256 相符。START、END／EOT、完整接受 bytes、APP_READY 及全部 256-byte installed metadata 均已確認。</li>
+<li>UART0 有四次 boot-validated／update completed、後續 counter 與完整 framed RX／TX<br>payload 每列 8 bytes。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原始 App</td>
+<td align="right">10,556</td>
+<td>0x3B0DE7F8</td>
+<td align="right">15,750</td>
+<td align="right">1,944</td>
+<td align="right">18,761</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_10556b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_10556b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0xB83A5B58</td>
+<td align="right">36,784</td>
+<td align="right">1,960</td>
+<td align="right">39,940</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_24576b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0xECDEFE67</td>
+<td align="right">85,957</td>
+<td align="right">2,024</td>
+<td align="right">89,445</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_57344b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>119 KiB</td>
+<td align="right">121,856</td>
+<td>0xF6C3BBE1</td>
+<td align="right">182,768</td>
+<td align="right">3,209</td>
+<td align="right">188,001</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_121856b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_121856b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>更新後 Device UART 快照的 RX errors／drops／TX timeouts 為 0<br>Bridge UART1 deltas 的 RX errors／drops 為 0，每次記有 backend aborts=1。abort 計數與 Device UART 錯誤為不同觀察項。</li>
+<li>Host counter assessment 為 <strong>UNAVAILABLE</strong>，Host Link retry 為 0<br>不能由此推定所有 Host 計數全程零錯誤。</li>
+<li>獨立 Transfer 的 PING／ECHO／counters 通過，沒有 Flash 命令。8 組 UART0 RX／TX 的 sequence、command、payload 與八位元組分行相符。<a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_transfer.html">Transfer 摘要</a></li>
+<li>Transfer 成功段前後的累積 Device RX errors 均為 <strong>1159</strong>，drops／TX timeouts 為 0<br>不能與更新後 App 的 0 跨執行相減。較早曾有 Host command 0x61 INTERNAL_ERROR<br>其原因未由本批資料確立。</li>
+<li>本批涵蓋正常更新後 App 確認<br>z/Z 人工重置、冷啟動、斷電及其他型號的結果另行驗證。<!-- F13_UART_MEASURED_END --></li>
+</ul>
+<!-- F24_UART_MEASURED_BEGIN -->
+
+<h3 id="f24-uart-update-measurements">F24 UART App 更新量測</h3>
+<ul>
+<li>Device：R7F124FPJ5xFB<br>F24 bridge<br>UART1 115200／8-N-1，Host Link 115200。</li>
+<li>Tool 0.1.0.139<br>Host FW 1.8.1 build 20261023。六份獨立報告與實際 BIN 的 size／CRC32 相符。</li>
+<li>六次 START、END 均已確認，接受 bytes 等於映像大小<br>APP_READY 與全部 256-byte installed metadata 相符，UART0 有 boot-validated、update completed 及後續 counter。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原始 App</td>
+<td align="right">6,724</td>
+<td>0x4ACC44A0</td>
+<td align="right">10,573</td>
+<td align="right">1,930</td>
+<td align="right">13,615</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_6724b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_6724b.json">JSON</a></td>
+</tr>
+<tr>
+<td>8 KiB</td>
+<td align="right">8,192</td>
+<td>0xD010D86C</td>
+<td align="right">12,208</td>
+<td align="right">1,946</td>
+<td align="right">15,187</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_8192b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_8192b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0xC314EE41</td>
+<td align="right">36,835</td>
+<td align="right">1,961</td>
+<td align="right">39,942</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_24576b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0x0E39C491</td>
+<td align="right">86,038</td>
+<td align="right">1,962</td>
+<td align="right">89,369</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_57344b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>120 KiB</td>
+<td align="right">122,880</td>
+<td>0x380AF100</td>
+<td align="right">184,479</td>
+<td align="right">2,635</td>
+<td align="right">188,949</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_122880b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_122880b.json">JSON</a></td>
+</tr>
+<tr>
+<td>247 KiB</td>
+<td align="right">252,928</td>
+<td>0x7FBF91B0</td>
+<td align="right">380,445</td>
+<td align="right">9,557</td>
+<td align="right">392,734</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_252928b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_252928b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Device UART 的 RX errors、RX drops、TX timeouts 均為 0<br>這些欄位是 Device 當次執行快照。</li>
+<li>Host counter assessment 為 <strong>UNAVAILABLE</strong>，不能據此推定 Host 全程零錯誤<br>Host Link retry 為 0。</li>
+<li>247 KiB 的唯讀 App 確認有 37 次 Host BUSY 觀察，最終確認成功<br>沒有重送 Flash START／END。</li>
+<li>UART Custom Transfer 及獨立 Xmodem Transfer 均有通過紀錄<br>Xmodem Boot／App 的更新與 UART0 trace 證據集中於 <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#f24-xmodem-update-measurements">F24 Xmodem 更新量測</a>。</li>
+<li>本表涵蓋一般更新與軟體重啟後 App 確認<br>冷啟動、斷電及其他故障恢復不由本批資料推定。<!-- F24_UART_MEASURED_END --></li>
+</ul>
+<!-- G16_UART_MEASURED_BEGIN -->
+
+<h3 id="g16-uart-update-measurements">G16 UART ISP App 更新量測</h3>
+<p>配對工程、接線與 Boot／App 機制見 <a href="uart-device.html#upgrade-g16-uart">G16 × UART ISP</a>。</p>
+<ul>
+<li>Device：R5F121BCAFP，HOCO／CPU 16 MHz<br>F24 bridge<br>Device UART1 與 Host Link 各為 115200／8-N-1。Tool 0.1.0.146，Host FW 1.8.1 build 20261023。</li>
+<li>兩份報告與實際 BIN 的長度、CRC32 相符，來源報告及映像由 SHA256 識別。START、END／EOT、完整接受 bytes、APP_READY 與全部 256-byte installed metadata 均已確認。</li>
+<li>UART0 擷取各有兩次 boot-validated／update completed、後續 counter 與完整 RX／TX。payload 每列最多 8 bytes<br>四頁 metadata 組合分別與兩份 BIN 的 256 bytes 相同。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原始 App</td>
+<td align="right">10,240</td>
+<td>0x2DCD9F43</td>
+<td align="right">15,271</td>
+<td align="right">1,944</td>
+<td align="right">18,359</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_10240b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_10240b.json">JSON</a></td>
+</tr>
+<tr>
+<td>23 KiB</td>
+<td align="right">23,552</td>
+<td>0x690C64C4</td>
+<td align="right">35,247</td>
+<td align="right">1,945</td>
+<td align="right">38,577</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_23552b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_23552b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>最大完整 App BIN 為 23 KiB，範圍至 <code>0x07BFF</code><br>Boot 8 KiB 與 <code>0x07C00..0x07FFF</code> 保留區不在 App 更新範圍。第二份映像從執行中的 App 經 ENTER 返回 Boot 更新。</li>
+<li>更新後 Device UART 快照的 RX errors／drops／TX timeouts 為 0<br>Bridge RX errors／drops 為 0，backend aborts=1 仍保留。Host counter assessment 為 <strong>UNAVAILABLE</strong>、Host Link retry 為 0，不推定全程零錯誤。</li>
+<li>獨立 UART Transfer 的 PING／ECHO／counters 與 final INFO 三次通過，沒有 Flash 命令。<a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_transfer.html">Transfer 摘要</a></li>
+<li>Transfer 成功段的累積 Device RX errors 保持 <strong>119</strong>，drops／TX timeouts 為 0<br>此批未提供 Transfer UART0 擷取，不能與 App 的 0 跨執行相減。</li>
+<li>結果限正常更新後 App 確認<br>z/Z 人工重置、冷啟動、斷電恢復及其他介面／型號另行驗證。<!-- G16_UART_MEASURED_END --></li>
+</ul>
+<!-- G22_UART_MEASURED_BEGIN -->
+
+<h3 id="g22-uart-update-measurements">G22 UART ISP App 更新量測</h3>
+<p>R7F102GGE2DFB（<code>0x022B</code>），Device UART 與 Host Link 均為 115200、8-N-1。配對工程見 <a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#upgrade-g22-uart">G22 UART ISP 工程</a>。</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正式 App</td>
+<td align="right">9,956</td>
+<td>0xD66CF93F</td>
+<td align="right">14,886</td>
+<td align="right">1,944</td>
+<td align="right">17,897</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_uart_9956b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_uart_9956b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0x5174BBF4</td>
+<td align="right">36,784</td>
+<td align="right">1,944</td>
+<td align="right">39,939</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_uart_24576b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_uart_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>54 KiB</td>
+<td align="right">55,296</td>
+<td>0xAF4A3CD9</td>
+<td align="right">82,950</td>
+<td align="right">1,993</td>
+<td align="right">86,435</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_uart_55296b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_uart_55296b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>三次更新的 START 和 END 均確認，<code>APP_READY</code> 和 256 bytes 安裝 metadata 相符。後兩次從 App 執行 ENTER 回 Boot。Host Link 重試為 0，Host 比較計數器為 UNAVAILABLE。</li>
+<li>Custom Transfer 的三次 Discover 均回覆 INFO 與 UART 診斷。Device RX errors 的累計快照均為 182，drops 與 TX timeouts 均為 0。<!-- G22_UART_MEASURED_END --></li>
+</ul>
+
+<h2 id="experiment-xmodem">Xmodem</h2>
+<!-- F13_XMODEM_MEASURED_BEGIN -->
+
+<h3 id="f13-xmodem-update-measurements">F13 Xmodem App 更新量測</h3>
+<ul>
+<li>Device：R5F10BMG<br>F24 bridge<br>Device UART1 與 Host Link 各為 115200／8-N-1。Tool 0.1.0.139，Host FW 1.8.1 build 20261023。</li>
+<li>四份報告與實際 BIN 的大小、CRC32、SHA256 相符。START、END／EOT、完整接受 bytes、APP_READY 及全部 256-byte installed metadata 均已確認。</li>
+<li>UART0 有四次 boot-validated／update completed、後續 counter 與完整 framed RX／TX<br>payload 每列 8 bytes。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原始 App</td>
+<td align="right">12,636</td>
+<td>0xAA86D072</td>
+<td align="right">11,108</td>
+<td align="right">1,944</td>
+<td align="right">15,143</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_12636b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_12636b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0xE9D0D471</td>
+<td align="right">21,721</td>
+<td align="right">1,958</td>
+<td align="right">25,862</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_24576b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0x7CE73F18</td>
+<td align="right">51,094</td>
+<td align="right">2,022</td>
+<td align="right">55,588</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_57344b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>119 KiB</td>
+<td align="right">121,856</td>
+<td>0x99707C5E</td>
+<td align="right">108,767</td>
+<td align="right">3,208</td>
+<td align="right">115,010</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_121856b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_121856b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>更新後 Device UART 快照的 RX errors／drops／TX timeouts 為 0<br>Bridge UART1 deltas 的 RX errors／drops 為 0，每次記有 backend aborts=1。abort 計數與 Device UART 錯誤為不同觀察項。</li>
+<li>Host counter assessment 為 <strong>UNAVAILABLE</strong>，Host Link retry 為 0<br>不能由此推定所有 Host 計數全程零錯誤。</li>
+<li>獨立 Transfer 的 PING／ECHO／counters 及 CRC128 streaming 通過，沒有 Flash 命令。11 組 UART0 RX／TX 的 sequence、command、payload 與八位元組分行相符。<a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_transfer.html">Transfer 摘要</a></li>
+<li>Transfer 成功段前後的累積 Device RX errors 均為 <strong>658</strong>，drops／TX timeouts 為 0<br>不能與更新後 App 的 0 跨執行相減。</li>
+<li>本批涵蓋正常更新後 App 確認<br>z/Z 人工重置、冷啟動、斷電及其他型號的結果另行驗證。<!-- F13_XMODEM_MEASURED_END --></li>
+</ul>
+<!-- F24_XMODEM_MEASURED_BEGIN -->
+
+<h3 id="f24-xmodem-update-measurements">F24 Xmodem App 更新量測</h3>
+<ul>
+<li>Device：R7F124FPJ5xFB<br>F24 bridge<br>UART1 115200／8-N-1，Host Link 115200。</li>
+<li>Tool 0.1.0.139<br>Host FW 1.8.1 build 20261023。六份獨立報告與實際 BIN 的 size／CRC32 相符。</li>
+<li>六次 START、END 均已確認，接受 bytes 等於映像大小<br>APP_READY 與全部 256-byte installed metadata 相符，UART0 有 boot-validated、update completed 及後續 counter。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原始 App</td>
+<td align="right">7,856</td>
+<td>0xEF1D2B2A</td>
+<td align="right">6,883</td>
+<td align="right">1,944</td>
+<td align="right">10,851</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_7856b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_7856b.json">JSON</a></td>
+</tr>
+<tr>
+<td>8 KiB</td>
+<td align="right">8,192</td>
+<td>0x95861932</td>
+<td align="right">7,155</td>
+<td align="right">1,956</td>
+<td align="right">11,138</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_8192b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_8192b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0x69911C74</td>
+<td align="right">21,464</td>
+<td align="right">1,943</td>
+<td align="right">25,544</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_24576b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0x58E90533</td>
+<td align="right">50,549</td>
+<td align="right">1,958</td>
+<td align="right">54,884</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_57344b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>120 KiB</td>
+<td align="right">122,880</td>
+<td>0x5C936D4C</td>
+<td align="right">108,125</td>
+<td align="right">2,648</td>
+<td align="right">113,598</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_122880b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_122880b.json">JSON</a></td>
+</tr>
+<tr>
+<td>247 KiB</td>
+<td align="right">252,928</td>
+<td>0x819F52E5</td>
+<td align="right">222,702</td>
+<td align="right">9,531</td>
+<td align="right">235,969</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_252928b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_252928b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Device UART 的 RX errors、RX drops、TX timeouts 均為 0<br>這些欄位是 Device 當次執行快照。</li>
+<li>Host counter assessment 為 <strong>UNAVAILABLE</strong>，不能據此推定 Host 全程零錯誤<br>Host Link retry 為 0。</li>
+<li>247 KiB 的唯讀 App 確認有 37 次 Host BUSY 觀察，最終確認成功<br>沒有重送 Flash START／END。</li>
+<li>獨立 Xmodem Transfer 通過 PING、96-byte ECHO、389-byte CRC32 sink／CRC128 串流與 counters<br>UART0 的 9 組 framed RX／TX、sequence／command、完整 payload 及每列 8 bytes 可互相核對。<a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_transfer.html">Transfer 摘要</a></li>
+<li>Transfer 成功段前後的 Device UART RX errors 均為 <strong>44</strong>，RX drops／TX timeouts 為 0<br>這是同一次執行的累積快照，不能解讀成全程零錯誤，也不能與更新後 App 的 0 跨執行相減。</li>
+<li>原始連線階段曾有 Host command 0x61 TIMEOUT 及讀取中斷 995<br>重新 Open + Probe 後才取得上述 Transfer 成功紀錄。錯誤原因沒有由本批資料確立。</li>
+<li>六次 App 重啟均有 boot-validated、update completed、UART0 console 與後續 counter<br>提供的 log 沒有 z/Z 人工重置訊息，故不將功能宣告視為該操作的實板證據。</li>
+<li>本表涵蓋一般更新與軟體重啟後 App 確認<br>冷啟動、斷電及其他故障恢復不由本批資料推定。<!-- F24_XMODEM_MEASURED_END --></li>
+</ul>
+<!-- G16_XMODEM_MEASURED_BEGIN -->
+
+<h3 id="g16-xmodem-update-measurements">G16 Xmodem App 更新量測</h3>
+<p>配對工程、接線與 Boot／App 機制見 <a href="xmodem-device.html#upgrade-g16-xmodem">G16 × Xmodem</a>。</p>
+<ul>
+<li>Device：R5F121BCAFP，HOCO／CPU 16 MHz<br>F24 bridge<br>Device UART1 與 Host Link 各為 115200／8-N-1。Tool 0.1.0.146，Host FW 1.8.1 build 20261023。</li>
+<li>三份報告與實際 BIN 的長度、CRC32 相符，來源報告及映像由 SHA256 識別。START、END／EOT、完整接受 bytes、APP_READY 與全部 256-byte installed metadata 均已確認。</li>
+<li>UART0 擷取各有兩次 boot-validated／update completed、後續 counter 與完整 RX／TX。payload 每列最多 8 bytes<br>四頁 metadata 組合分別與兩份 BIN 的 256 bytes 相同。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原始 App</td>
+<td align="right">12,304</td>
+<td>0x07C9213C</td>
+<td align="right">10,773</td>
+<td align="right">1,945</td>
+<td align="right">14,917</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_12304b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_12304b.json">JSON</a></td>
+</tr>
+<tr>
+<td>23 KiB</td>
+<td align="right">23,552</td>
+<td>0x1BD99DE5</td>
+<td align="right">20,616</td>
+<td align="right">1,944</td>
+<td align="right">24,952</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_23552b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_23552b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>原始 App 另有一次 14.949 秒的 PASS 報告<br>表列相同映像的另一次 14.917 秒紀錄。兩次均確認 APP_READY／installed metadata。</li>
+<li>最大完整 App BIN 為 23 KiB，範圍至 <code>0x07BFF</code><br>Boot 8 KiB 與 <code>0x07C00..0x07FFF</code> 保留區不在 App 更新範圍。第二份映像從執行中的 App 經 ENTER 返回 Boot 更新。</li>
+<li>更新後 Device UART 快照的 RX errors／drops／TX timeouts 為 0<br>Bridge RX errors／drops 為 0，backend aborts=1 仍保留。Host counter assessment 為 <strong>UNAVAILABLE</strong>、Host Link retry 為 0，不推定全程零錯誤。</li>
+<li>獨立 Xmodem Transfer 已通過實板驗證<br>Discover／INFO 三次成功，沒有 Flash 命令。<a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_transfer.html">Transfer 摘要</a></li>
+<li>Transfer 成功段的累積 Device RX errors 保持 <strong>104</strong>，drops／TX timeouts 為 0<br>此批未提供 Transfer UART0 擷取，不能與 App 的 0 跨執行相減。</li>
+<li>結果限正常更新後 App 確認<br>z/Z 人工重置、冷啟動、斷電恢復及其他介面／型號另行驗證。<!-- G16_XMODEM_MEASURED_END --></li>
+</ul>
+<!-- G22_XMODEM_MEASURED_BEGIN -->
+
+<h3 id="g22-xmodem-update-measurements">G22 XMODEM-CRC128 App 更新量測</h3>
+<p>R7F102GGE2DFB（<code>0x022B</code>），Device UART 與 Host Link 均為 115200、8-N-1。配對工程見 <a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#upgrade-g22-xmodem">G22 XMODEM-CRC128 工程</a>。</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正式 App</td>
+<td align="right">12,036</td>
+<td>0x87B7136E</td>
+<td align="right">10,644</td>
+<td align="right">1,944</td>
+<td align="right">14,660</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_xmodem_12036b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_xmodem_12036b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0xA7AEA7F8</td>
+<td align="right">21,417</td>
+<td align="right">1,945</td>
+<td align="right">25,545</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_xmodem_24576b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_xmodem_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>54 KiB</td>
+<td align="right">55,296</td>
+<td>0xBEBCE5E4</td>
+<td align="right">48,325</td>
+<td align="right">2,008</td>
+<td align="right">52,789</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_xmodem_55296b.html">摘要</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_xmodem_55296b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>三次更新的 START 和 END 均確認，<code>APP_READY</code> 和 256 bytes 安裝 metadata 相符。後兩次從 App 執行 ENTER 回 Boot。Host Link 重試為 0，Host 比較計數器為 UNAVAILABLE。</li>
+<li>Xmodem Transfer 的三次測試完成 PING、ECHO、計數器查詢、CRC128 串流及最後一次 INFO 查詢。<!-- G22_XMODEM_MEASURED_END --></li>
+</ul>
+<hr>
+<p><a href="reference.html">上一主題：Flash、Metadata 與 CAN 封包參考</a> · <a href="index.html">指南入口</a> · <a href="tool-guides.html">下一主題：Tool 操作與通訊驗證入口</a></p>

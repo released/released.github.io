@@ -1,0 +1,435 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">ISP Tool</a> · <a href="status-and-reports.html">Fields, update confirmation and reports</a></p>
+
+<h1 id="article_top">Update results and Warning</h1>
+<p>Interpret completion requirements, App confirmation, progress, differences and version policy.</p>
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="update-confirmation">Update confirmation, differences and reports</h2>
+<ul>
+<li>The update flow records data writing separately from App execution.</li>
+<li>The Tool automatically confirms App after Device ISP update.</li>
+<li>Misc RUN still requires explicit user execution.</li>
+<li><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/UPDATE_VALIDATION_zh-TW.md">MD source</a> / <a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/UPDATE_VALIDATION_zh-TW.pdf">PDF (Traditional Chinese)</a> provide offline explanations and test tables.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Success conditions</th>
+<th>If unconfirmed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN Start Device Update</td>
+<td>metadata, START, all blocks and END CRC pass<br>Receive APP_READY on the same CAN bus, then obtain live INFO matching loaded BIN version / build / actual size</td>
+<td>Show END completed but App unconfirmed<br>No automatic rewrite</td>
+</tr>
+<tr>
+<td>UART／Xmodem／I2C Start Device Update</td>
+<td>Full image CRC passes<br>Obtain APP_READY and live INFO after restart<br>compare installed metadata with the loaded image</td>
+<td>Retain the known written result<br>No automatic rewrite while confirmation remains incomplete</td>
+</tr>
+<tr>
+<td>Misc Update HOST APP</td>
+<td>Full image CRC, valid marker and 256-byte metadata readback pass</td>
+<td>Remain in Boot<br>show stage and reason</td>
+</tr>
+<tr>
+<td>Misc Run Validated Bridge App</td>
+<td>Send RUN once<br>Tool reconnects on the same COM at 115200 and checks matching board ID, APP mode, full metadata, version / build / size</td>
+<td>Show RUN unconfirmed<br>No repeated RUN or automatic erase / write</td>
+</tr>
+<tr>
+<td>Compare Metadata</td>
+<td>Open Loaded image / Live device differences</td>
+<td>Do not fill unavailable live information from BIN as live data</td>
+</tr>
+<tr>
+<td>Verify Installed</td>
+<td>CAN device remains in Boot without an update session<br>Recalculate installed image CRC and compare the trailing CRC</td>
+<td>Report metadata / CRC / state error without erase / write</td>
+</tr>
+</tbody></table>
+<p>Reconnection has time and attempt bounds and can be ended with Cancel.
+CAN confirmation reuses the current Host Link and CAN route, without rescanning other COM ports.</p>
+<ul>
+<li>Version summaries and health replies come from running firmware</li>
+<li>they are neither signatures nor certification of functional completeness.</li>
+</ul>
+
+<h3 id="update-completion">Completion guidance and next steps</h3>
+<ul>
+<li>Percentages indicate progress within measurable phases.</li>
+<li>While awaiting replies or App restart, show an animated wait bar and <code>waiting...</code>.</li>
+<li>After full update conditions pass, the Tool shows one completion dialog and retains <code>[COMPLETE]</code> plus next steps in the status bar and shared image area.</li>
+<li>Starting another operation, switching TAB or loading a file returns the UI to current-operation prerequisite checks.</li>
+<li>Past results remain available in Log and reports.</li>
+<li>After disconnecting, an explicit <code>Open + Probe Host</code> resets progress and stage labels.</li>
+<li>It does not retain the previous 100%.</li>
+<li>State updates within the same connection do not clear active progress.</li>
+<li>Report buttons expose outputs saved for this operation<br>see <a href="reports-and-recovery.html#update-html-report">Update reports</a>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Operation result</th>
+<th>UI guidance</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN device update and App startup confirmed</td>
+<td><code>Device App update complete</code><br>CRC / App confirmed, Host CAN stopped and COM retained</td>
+<td>Check App code and board functions<br>Discover Target again before another update</td>
+</tr>
+<tr>
+<td>App confirmed and CAN stopped, but Host error counters increased this run</td>
+<td><code>Device App updated / Host counter warning</code><br>Yellow <code>[COMPLETE / WARNING]</code></td>
+<td>Update successful<br>Inspect report counter deltas and detailed trace<br>do not rewrite App to clear warnings</td>
+</tr>
+<tr>
+<td>App startup confirmed but Host CAN STOP unconfirmed</td>
+<td><code>Device App updated / CAN stop not confirmed</code><br>Yellow <code>[COMPLETE / WARNING]</code></td>
+<td>Update succeeded<br>CAN may remain active<br>Inspect Shared Log and clean up with Disconnect / Close COM before interface changes<br>do not rewrite App for a stop warning</td>
+</tr>
+<tr>
+<td>Misc Host App writing and validation pass</td>
+<td><code>Host App update complete - RUN required</code><br>Host remains in Boot</td>
+<td>Press <code>Run Validated Bridge App</code><br>If unavailable, Read Bridge Update Info / Probe Host first</td>
+</tr>
+<tr>
+<td>Misc explicit RUN and reconnection confirmation pass</td>
+<td><code>Host App startup confirmed</code><br>Same COM, board and installed image verified</td>
+<td>Check Host App or switch to a device interface</td>
+</tr>
+<tr>
+<td>END completed, but App unconfirmed, operation failed or canceled</td>
+<td>Retain original error / cancellation result<br>No update-success dialog</td>
+<td>Check stage, Log and report<br>No automatic rewrite or repeated RUN</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>CAN stops only after APP_READY and live INFO checks, not at Transfer 100% or END ACK.</p>
+</li>
+<li><p>This stops the Host CAN controller, without closing COM, cutting device power or stopping App execution.</p>
+</li>
+<li><p>After stopping, clear the current live target snapshot.</p>
+</li>
+<li><p>Cards reacquire information on the next Discover<br>the status area retains completion results.</p>
+</li>
+<li><p>Both normal cleanup and post-App-confirmation cleanup require a CAN STOP reply as evidence of stopping.</p>
+</li>
+<li><p>If <code>CAN stop is not confirmed</code> appears, CAN may still be active<br>update, Enter Boot and interface switching remain disabled.</p>
+</li>
+<li><p>Use <code>Close COM</code>, then explicitly <code>Open + Probe Host</code>.</p>
+</li>
+<li><p>After checking Host identity, Tool confirms CAN stopped, then Discover again.</p>
+</li>
+<li><p>This retains Host power and Device Flash without repeating erase, END or RUN.</p>
+</li>
+<li><p>If UART / I2C ABORT is unconfirmed, Tool retains unconfirmed bus cleanup, disabling device operations, interface switching and Misc update.</p>
+</li>
+<li><p>Next: <code>Close COM</code> → <code>Open + Probe Host</code> → <code>Discover Target</code>.</p>
+</li>
+<li><p>Reopening must confirm ABORT replies for supported interfaces and CAN STOP.</p>
+</li>
+<li><p>This state is separate from App update results: when App is confirmed, unconfirmed cleanup does not imply rewriting.</p>
+</li>
+<li><p>App startup confirmation covers required initialization and image identity</p>
+</li>
+<li><p>application functions can be checked separately.</p>
+</li>
+</ul>
+<h4 id="discover-target-與-enter-boot">Discover Target and Enter Boot</h4>
+<ul>
+<li><code>Discover Target</code> is read-only and works in Boot or an App supporting the update protocol, not only devices without an installed App.</li>
+<li><code>Enter Boot</code> explicitly switches a discovered App to Boot.</li>
+<li>After discovering Boot, another ENTER is unnecessary.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Current device state</th>
+<th>UI guidance</th>
+<th>Operation order</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Host Probe not yet performed</td>
+<td><code>Next: Open + Probe Host, then Discover Target.</code></td>
+<td>Probe → Discover</td>
+</tr>
+<tr>
+<td>Probe complete, Discover not yet performed</td>
+<td><code>Next: Discover Target (available in Boot or App mode).</code></td>
+<td>Discover → continue according to reported mode</td>
+</tr>
+<tr>
+<td>Discover reports Boot</td>
+<td><code>Boot mode detected. Enter Boot is not needed</code></td>
+<td>Check BIN / requirements → Start Device Update<br>Use actual mode regardless of installed App presence</td>
+</tr>
+<tr>
+<td>Discover reports App</td>
+<td>Bold black <code>Next: Enter Boot.</code></td>
+<td>Discover → Enter Boot → check BIN / requirements → Start Device Update<br>Return to normal guidance after entering Boot or while busy</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Each App implements its own App INFO / ENTER replies.</li>
+<li>If a custom App lacks the update protocol, use the project's reset / recovery mechanism to remain in Boot, then Discover.</li>
+<li>The Tool does not infer Boot entry from a missing reply.</li>
+<li>For full operation entry, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#mcu-can-device">MCU CAN device update</a>.</li>
+</ul>
+
+<h3 id="app-restart-confirmation">Restart waits and App confirmation</h3>
+
+<h4 id="uart0-local-reset">UART0 local reset</h4>
+<ul>
+<li><p>F13 Classical, F24 Classical / CAN FD and RH850 Classical / CAN FD Custom Transfer and App support UART0 <code>z</code> / <code>Z</code> normal MCU reset.</p>
+</li>
+<li><p>UART0 uses 115200, 8-N-1<br>Connect Terminal TX to Device UART0 RX and share ground. A one-way Device TX Log wire cannot send this command.</p>
+</li>
+<li><p>Reception and reset run in the main loop. App restart follows original Boot / App validation<br>Tool Enter Boot is independent of this local reset.</p>
+</li>
+<li><p>Boot retains its original controls during update<br>Completion still requires live App confirmation<br>UART0 text does not replace it.</p>
+</li>
+<li><p>After END CRC passes, the Tool schedules a 1–6 second restart wait using the new App BIN size and measured END CRC duration, then starts read-only APP_READY queries.</p>
+</li>
+<li><p>During the wait, it sends no CAN requests, switches no COM and does not repeat END.</p>
+</li>
+<li><p>Cancel can still end confirmation.</p>
+</li>
+<li><p>This wait stays within the existing 12-second probe deadline<br>later not-ready probes are at least 100 ms apart.</p>
+</li>
+<li><p>Each transaction retains its own timeout bound.</p>
+</li>
+<li><p>The wait does not guarantee a maximum startup time for every App.</p>
+</li>
+<li><p>Size estimate S: divide App BIN bytes by 1024, round up and multiply by 8 ms.</p>
+</li>
+<li><p>Post-update wait is <code>max(S, END CRC ms) + 500 ms</code>, limited to 1000–6000 ms.</p>
+</li>
+<li><p>8 ms per KiB is a conservative scheduling baseline for existing examples.</p>
+</li>
+<li><p>A slower measured END CRC can increase the wait<br>this is not an MCU performance specification.</p>
+</li>
+<li><p>After <code>Enter Boot</code>, estimate <code>2 × S + 500 ms</code> from the currently installed App size in live INFO, also limited to 1–6 seconds.</p>
+</li>
+<li><p>This reserves two validation passes and does not use the incoming new BIN size.</p>
+</li>
+<li><p>Use 6 seconds when installed size is unknown.</p>
+</li>
+<li><p>Both waits check Cancel in slices of at most 20 ms.</p>
+</li>
+<li><p>For example, assuming END CRC takes no longer than S: 120 KiB waits 1460 ms after update and 2420 ms after Enter Boot.</p>
+</li>
+<li><p>For 247 KiB, these are 2476 ms and 4452 ms.</p>
+</li>
+<li><p>Actual values are recorded in Log and reports.</p>
+</li>
+</ul>
+<p>For scheduling definitions, see <a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/core/app_confirmation_timing.h">Wait timing source</a>.
+This changes neither CAN / UART transaction timeouts, retry counts nor Device CRC / startup checks, and does not hide communication counters.</p>
+<p><code>phases_ms.app_confirmation</code> includes restart waiting and App confirmation duration.
+<code>app_reset_quiet_ms</code> and <code>app_health_probes</code> under <code>details</code> record configured wait and actual health-probe count.
+On timeout, cancellation or live mismatch, retain the fact that END passed and do not automatically rewrite the image.</p>
+<h3 id="寫入與啟動確認流程">Writing and startup confirmation flow</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A["Validate BIN / live; 1 Metadata and 2 START"] --&gt; B["3 Transfer: block validation and writes"]
+    B --&gt; E{"4 END: full CRC passes?"}
+    E --&gt;|Yes| W["5 device reset / Boot handoff to App; Tool restart wait"]
+    W --&gt; H{"APP_READY and live INFO match?"}
+    H --&gt;|Yes| SC["App confirmed; assess completion outcome"]
+    H --&gt;|Timeout or mismatch| NO["END passed / App unconfirmed; save result without automatic rewrite"]
+    W --&gt;|Cancel| NO
+    A --&gt;|Cancellation or error| C["Stop update / cleanup; save result"]
+    B --&gt;|Cancellation or error| C
+    E --&gt;|No| C
+</code></pre>
+<h3 id="完成結果與計數判定流程">Completion and counter assessment flow</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A["App confirmed; request Host CAN stop"] --&gt; CS{"CAN STOP confirmed?"}
+    CS --&gt;|Yes| CT{"Host error counters increased this run?"}
+    CT --&gt;|No increase observed| OK["Completion guidance; retain counter comparison scope"]
+    CT --&gt;|Yes| HW["Complete / counter warning; retain deltas and trace"]
+    CS --&gt;|No| CW["Complete / CAN stop unconfirmed; retain CAN state"]
+    OK --&gt; R["Retain Host COM; save report; check App"]
+    HW --&gt; R
+    CW --&gt; R
+</code></pre>
+<!-- GUIDE_TASK_PROGRESS -->
+<h3 id="差異表與分階段進度">Differences and phased progress</h3>
+
+<h4 id="force-old-version">Version policy and force upgrade old version firmware</h4>
+<ul>
+<li>Version policy has one configuration source: metadata in the currently valid MCU App.</li>
+<li>Tool <code>Installed Policy</code> shows the current policy<br><code>New App Rule</code> shows settings adopted after successful update.</li>
+<li>There is no separate persistent switch.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Installed App version control</th>
+<th>Older BIN</th>
+<th>Same-version BIN</th>
+<th>Newer BIN</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>0</code>, disable (default)</td>
+<td>Allowed</td>
+<td>Allowed</td>
+<td>Allowed</td>
+</tr>
+<tr>
+<td><code>1</code>，enable</td>
+<td>Rejected by normal update</td>
+<td>Allowed</td>
+<td>Allowed</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Comparison uses App major / minor / patch, not build date or Boot version.</li>
+<li>Even an older BIN setting disable must first satisfy current policy.</li>
+<li>New policy takes effect only after successful update.</li>
+<li>For field editing and address, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-config">Device App settings</a>.</li>
+</ul>
+<p>For an intentional downgrade:</p>
+<ol>
+<li>Select project-matching CAN Upgrade, UART ISP, XMODEM-CRC or I2C ISP and load the target App BIN<br>Probe host, Discover device and Enter Boot.</li>
+<li>Check current and target versions. If normal update is blocked by version policy, click <code>force upgrade old version firmware</code>.</li>
+<li>Enter <strong>3036</strong> in the password dialog. Input is masked and not saved in INI or log<br>Cancel or an incorrect password leaves the update unstarted.</li>
+<li>Confirm current / target version, file, range and CRC again<br>Yes permits only this update.</li>
+<li>Wait for END and App confirmed<br>retain the automatic report<br>The report records <code>force_old_version</code>, previous version and policy, without the password.</li>
+</ol>
+<ul>
+<li><p>Worker rereads live device before sending.</p>
+</li>
+<li><p>If installed version differs from confirmation, stop and confirm again.</p>
+</li>
+<li><p>Boot <code>FORCE_START 0E</code> bypasses only that START version comparison<br>metadata, target, interface, IRQ ABI, minimum Boot, partitions, size and CRC checks remain.</p>
+</li>
+<li><p>No unlock state is saved in Boot, Tool or INI.</p>
+</li>
+<li><p>The next operation uses normal policy<br>retries remain within the same update transaction.</p>
+</li>
+<li><p><code>3036</code> is a public maintenance confirmation code reducing accidental operation, not authentication.</p>
+</li>
+<li><p>CAN requests have no signature or authentication.</p>
+</li>
+<li><p>This feature is not a security barrier against intentional firmware modification.</p>
+</li>
+<li><p>No independent minimum version is retained.</p>
+</li>
+<li><p>If interrupted updating invalidates App, Boot recovery no longer retains the previous version restriction and may update after revalidating the image.</p>
+</li>
+</ul>
+
+<h4 id="tool-metadata-comparison">Metadata differences</h4>
+<ul>
+<li>Compare Metadata in the shared image area checks Loaded image against Live device for the current Device ISP or Misc workflow.</li>
+<li>The table contains Field, Loaded image, Live device and Check.</li>
+<li>Colors are accompanied by text.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Color</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MATCH</td>
+<td>Green</td>
+<td>Values match, or meet minimum Boot / allowed-interface conditions</td>
+</tr>
+<tr>
+<td>CHANGE</td>
+<td>Yellow</td>
+<td>Incoming version, build or size differs<br>An informational difference, not incompatibility</td>
+</tr>
+<tr>
+<td>MISMATCH</td>
+<td>Red</td>
+<td>Identity, partitions, IRQ ABI, interface or another contract differs<br>Update prohibited</td>
+</tr>
+</tbody></table>
+<ul>
+<li>The footer shows the current phase.</li>
+<li>Transfer percentages use acknowledged blocks<br>other waiting phases use an animated bar.</li>
+<li>CAN phases: Metadata / START / Transfer / END CRC / Confirm App.</li>
+<li>Misc phases: Metadata / BEGIN / Transfer / CRC-readback.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>UI phase</th>
+<th>Progress display</th>
+<th>Result currently awaited</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Metadata／START／END CRC</td>
+<td><code>waiting...</code> and animated wait bar</td>
+<td>Acknowledgment for the corresponding command</td>
+</tr>
+<tr>
+<td>Transfer</td>
+<td>0～100%</td>
+<td>Acknowledged data blocks<br>100% means data transfer complete</td>
+</tr>
+<tr>
+<td>App restart</td>
+<td><code>waiting...</code> and animated wait bar</td>
+<td>Restart period without CAN queries, scheduled from image size and END duration</td>
+</tr>
+<tr>
+<td>Check APP_READY</td>
+<td><code>waiting...</code> and animated wait bar</td>
+<td>App readiness reply</td>
+</tr>
+<tr>
+<td>Verify running App</td>
+<td><code>waiting...</code> and animated wait bar</td>
+<td>Running App identity, version, build, size and other data</td>
+</tr>
+<tr>
+<td>Completion result</td>
+<td>100% and completion dialog</td>
+<td>Show results according to <a href="#update-confirmation">Completion conditions</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>The animation means Tool is still handling that phase, not an MCU-reported validation percentage.</p>
+</li>
+<li><p>Cancel remains available.</p>
+</li>
+<li><p>Failure or cancellation stops the animation and retains that result.</p>
+</li>
+<li><p>FLASH erase time is included in its block / BEGIN transaction, not separately reported as precise hardware erase time from an estimate.</p>
+</li>
+<li><p>Cancel and Close COM are separate.</p>
+</li>
+<li><p>Cancel stops worker at transaction boundaries and attempts ABORT / necessary bus cleanup without requiring additional COM disconnection.</p>
+</li>
+<li><p>Close COM disconnects after cleanup.</p>
+</li>
+<li><p>Cancellation persists through internal cleanup and reconnection.</p>
+</li>
+<li><p>Necessary cleanup can finish without consuming the user's cancellation request.</p>
+</li>
+<li><p>Only a new explicit operation starts fresh cancellation state.</p>
+</li>
+<li><p>If an operation is reconnecting, cancellation may occur before a new COM connection exists.</p>
+</li>
+<li><p>A PC button cannot immediately retract a Flash operation already sent.</p>
+</li>
+<li><p>Canceling confirmation after END does not restore the image.</p>
+</li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="status-and-reports.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

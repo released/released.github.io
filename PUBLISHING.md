@@ -31,7 +31,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish_site.ps1
 - 首頁搜尋欄在初始 HTML 中預留位置，待共用程式就緒後啟用；首頁的 runtime URL 使用內容版本值，避免舊快取與新表單不相容。
 - `README.html` 保留原有靜態內容、網站連結及書籤，沿用共用樣式；Markdown 渲染器無法載入時仍可閱讀。首頁正文變更時同步其靜態正文，外框由全站宣告產生。
 - 讀取器外框包含原圖尺寸資訊。選定的大型圖片使用 `assets/previews/manifest.json` 對應的 WebP 預覽；原始圖片及連結不變。
-- 首頁及單語閱讀頁採用預先產生的靜態 HTML（頁面宣告 `staticReader: true`）。Markdown 仍為內容原稿，正文不需要瀏覽器下載 Markdown 或 Marked；共用目錄及原圖檢視維持原有操作。雙語來源綁定的指南維持原有閱讀方式。
+- 首頁及單語閱讀頁採用預先產生的靜態 HTML（頁面宣告 `staticReader: true`）。雙語指南的每種語言各有預先產生的 HTML 正文，維持 `?lang=en`／`?lang=zh-Hant`、原章節錨點及導航；每次只取得指定語言的正文。Markdown 仍為內容原稿，這些頁面不需要瀏覽器下載 Markdown 或 Marked。
 
 明確更新內容或共用資源後執行：
 
@@ -54,6 +54,7 @@ node scripts/deploy_web_contracts.mjs
 ```
 
 - 靜態產生入口使用既有 Marked 12.0.2 版本與完整性雜湊，以及已安裝的 Chromium 進行 HTML 片段解析；只有維護端產生時需要取得該程式庫。
+- `build_static_readers.ps1` 更新已宣告的單語靜態頁及雙語正文。僅更新雙語來源時可使用 `build_localized_readers.ps1`，再同步共用 runtime 與彙整全站宣告。
 - 發布檢查以原稿、靜態正文及圖片資訊的雜湊核對版本，維持唯讀且不下載渲染器。
 - 新增單語閱讀頁後，先以 `deploy_web_contracts.mjs` 彙整新頁宣告，再明確使用 `build_static_readers.ps1 -MigrateSingleLanguage` 加入靜態產生範圍；一般更新僅處理已宣告的頁面。NUC980 的外框仍由 `slide_NUC980_Chili_Linux_6_6/scripts/build_pages.mjs` 維護。
 - 是否拆分章節依內容完整性、資源負擔與實際量測判斷，保留舊網址及章節錨點。
@@ -69,6 +70,8 @@ ADC 靜態閱讀與拆頁比較可使用 `-Phase adc -BaselineCommit <完整動�
 測試的拆分頁面僅由隔離本機服務提供，不屬於正式網站。
 
 靜態閱讀頁的逐頁內容與版面比較使用 `-Phase static-corpus -BaselineCommit <完整基準 SHA>`；代表性載入及拆頁原型使用 `-Phase static-benchmark`，同樣提供完整基準 SHA。
+
+雙語實際內容、語言切換及失敗復原使用 `-Phase localized-corpus -BaselineCommit <完整基準 SHA>`；代表性載入量測使用 `-Phase localized-benchmark`。
 
 ## 外部文件來源
 
@@ -88,11 +91,17 @@ Tool／Bootloader 部分章節由對應 Tool repository 的文件同步產生。
   這包含各指南的 `guide-map.json` 與宣告中的頁面、原稿及共用資源。
   宣告無法解析或必要檔案不存在時，不寫入指南。
   這項前置檢查不提供多檔案寫入的交易保證。
-- 雙語頁面在建立標題與目錄前核對 Markdown 內容雜湊。
-  內容與語言資料版本不符時，提供原稿及重新載入入口。
-  版本核對使用瀏覽器 Web Crypto，預覽使用 HTTPS 或 loopback HTTP。
-- 雙語頁面的語言元件無法載入時，停止載入 Markdown，顯示錯誤、原稿及重新載入入口。
-  一般單語頁面維持原有讀取方式。
+- 雙語來源與翻譯仍由既有 `guide-languages.js` 綁定。網站靜態產生入口另將每種語言的正文、來源及圖檔資訊雜湊記錄於 `assets/guide-static-index.js`，分語言 HTML 正文集中於 `assets/guide-static/`。
+- 瀏覽器核對所選語言的原稿綁定與 HTML 正文雜湊後才呈現章節及目錄；版本不符、語言元件或正文無法載入時，提供原稿與重新載入入口。版本核對使用 Web Crypto，預覽使用 HTTPS 或 loopback HTTP。
+- 既有 Tool 同步更新中英 Markdown 後，須明確更新靜態正文再發布。若彙整因靜態來源過期而停止，確認 canonical 中英來源同步成功後執行：
+
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build_localized_readers.ps1
+  node scripts/sync_web_runtime.mjs
+  node scripts/deploy_web_contracts.mjs
+  ```
+
+  再使用既有 CheckOnly／發布入口；其他來源或同步錯誤仍需先確認，發布不會自動產生內容。
 - Tool checkout 位置由 `WEB_PUBLISH_REFERENCE_ROOT` 或忽略的 `github_push.local.psd1` 中 `ReferenceRoot` 提供。
 - 其他主題的更新不要求無關的 Tool checkout。
 - 個人設定、工程紀錄與測試產物不屬於公開網站內容。

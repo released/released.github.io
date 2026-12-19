@@ -1,0 +1,51 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RA6 Bootloader</a></p>
+
+<h1 id="article_top">Boot／App 移植與 Flash</h1>
+<p>Boot／App 移植與 Flash</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/porting.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/porting.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/porting.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<p><a id="porting-start"></a></p>
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>操作路徑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>沿用完整範例及 ISP Tool</td>
+<td><a href="project-integration.html">配對工程與逐步整合</a></td>
+</tr>
+<tr>
+<td>調整 Boot 保留容量</td>
+<td><a href="flash-partition.html">分區修改範例</a></td>
+</tr>
+<tr>
+<td>已有自訂 Host／協定</td>
+<td><a href="flash-library.html">Flash library 與 IDE 教學</a></td>
+</tr>
+<tr>
+<td>查閱 linker、IRQ 與交接條件</td>
+<td><a href="boot-app-contract.html">工程與交接參考</a></td>
+</tr>
+</tbody></table>
+<h2 id="移植起步路徑">移植起步路徑</h2>
+<p><a href="project-integration.html#project-integration-walkthrough">從配對範例導入自己的應用</a></p>
+<p><a href="flash-partition.html#boot-partition-resize">Boot Flash 分區調整範例</a></p>
+<ol>
+<li>從 <code>Sample_Project_RA6M3_UART_printf</code> 確認獨立 Log、1-ms GPT0 與 LED。</li>
+<li>選擇一組介面的 Transfer，確認二進位收送與 diagnostic counters。</li>
+<li>配置配對 Boot／App 的 Flash、RAM、向量與 Metadata 契約。</li>
+<li>導入 Flash adapter，檢查所有 busy-time IRQ／helper／constant 的 RAM closure。</li>
+<li>以 Boot programmer 映像初次安裝，再由 Tool 更新 App BIN。</li>
+<li>依 <a href="experiments.html">實驗紀錄</a> 分別保存 default／大容量 BIN、重啟與錯誤情境的證據。</li>
+</ol>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">指南入口</a></p>

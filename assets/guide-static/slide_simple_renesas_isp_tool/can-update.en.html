@@ -1,0 +1,206 @@
+<p><a href="https://released.github.io/">Knowledge base home</a> · <a href="index.html">Simple Renesas ISP Tool and MCU bridge operations</a></p>
+
+<h1 id="article_top">CAN operation</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g22.html#flash-only-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<ul>
+<li>Classical CAN：F13／F24／RH850。</li>
+<li>CAN FD：F24／RH850。</li>
+</ul>
+<p><a id="f13-device-update"></a></p>
+<ul>
+<li>The operation order applies to F13 / F24 / RH850 device projects supporting this update contract.</li>
+<li>The Classical operation screenshots below use F13.</li>
+<li>For platform addresses, IRQ and Flash write units, see <a href="../slide_boot_loader_for_RL78/can-device.html">RL78 projects</a> / <a href="../slide_boot_loader_for_RH850/can-device.html">RH850 projects</a>.</li>
+<li>For CAN FD mode, BRS and data frames, see <a href="#can-fd-update">CAN FD operations</a>.</li>
+</ul>
+
+<h2 id="mcu-can-device">MCU CAN device: App update</h2>
+<p>F13 and F24 device each provide independent Boot / App projects.
+The Tool uses the same CAN Upgrade operations and checks MCU / update requirements using actual BIN and live device metadata.</p>
+<ul>
+<li>BIN size includes trailing CRC; capacity is the available App region.</li>
+<li>App Start uses BIN metadata.</li>
+<li>A manual override provides an additional check value.</li>
+</ul>
+<!-- TOOL_DEVICE_MEDIA_BEGIN -->
+<p><a id="device-update-example"></a></p>
+<blockquote>
+<p><strong>Important: default App capacity is F13 119 KiB and F24 247 KiB, protecting the final 1 KiB of Flash in both.</strong>
+<strong>If configured to use the full 120 / 248 KiB, install Boot only with RFP<br>A full-capacity update after CS+ Debug Boot download may cause App malfunction.</strong>
+For paired project configuration, monitor addresses and installation, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-debug-monitor">Boot programming methods and Flash tail protection</a>.</p>
+</blockquote>
+<h3 id="device-app-更新操作圖">Device App update screenshots</h3>
+<ul>
+<li>Complete Host Probe first, then select <code>CAN Upgrade</code>, Bridge port and the device bitrate on the CAN page.</li>
+<li>The following screenshots use F13 (MCU CAN device); field values come from the loaded BIN and live device.</li>
+<li>Choose operation order according to the reported mode.</li>
+<li>Normal F13 and F24 device CAN App updates have board validation using the same load, discovery, Boot entry, update and App confirmation flow.</li>
+<li>For F24 completion reports and execution screenshots, see <a href="#f24-device-update-example">F24 device update results</a>.</li>
+<li>Full <a href="https://released.github.io/slide_simple_renesas_isp_tool/#tool-ui-fields">Field and status interpretation</a> is maintained in Tool operation.</li>
+</ul>
+<h4 id="1-載入-device-app-bin">1. Load Device App BIN</h4>
+<ul>
+<li>Select <code>RL78_F13_Boot_loader_CAN_app_update.bin</code> using <code>Load Update Image</code>; check MCU, App version, Metadata VALID and CRC MATCH.</li>
+<li>Before Discover, LIVE information is N/A.</li>
+<li>Offline validation does not establish a device connection.</li>
+</ul>
+<p><a href="images/tool_operation/tool_CAN_update1_load_image.jpg"><img src="images/tool_operation/tool_CAN_update1_load_image.jpg" alt="CAN loads Device App BIN and checks offline metadata" width="1919" height="1020" loading="eager" decoding="async"></a></p>
+<h4 id="2-discover-target">2. Discover Target</h4>
+<ul>
+<li><code>Discover Target</code> reads current mode, Boot and installed App information.</li>
+<li>The screenshot shows <code>APPLICATION MODE</code>; Enter Boot is next.</li>
+<li>If it reports <code>BOOTLOADER MODE</code>, proceed to step 4.</li>
+</ul>
+<p><a href="images/tool_operation/tool_CAN_update2_discover_target.jpg"><img src="images/tool_operation/tool_CAN_update2_discover_target.jpg" alt="Discover Target reports the running Device App" width="1917" height="1021" loading="lazy" decoding="async"></a></p>
+<h4 id="3-enter-boot-與操作等待時間">3. Enter Boot and operation wait time</h4>
+<p>Press <code>Enter Boot</code> and wait for DEVICE TARGET to report <code>BOOTLOADER MODE</code> and prerequisite Ready.</p>
+<ul>
+<li><p>In F13 Boot, <strong>when the original App is valid and START has not been accepted after ENTER</strong>, approximately <strong>30 seconds without an eligible CAN request</strong> returns to the original App.</p>
+</li>
+<li><p>This is an inactivity timer, not a fixed 30-second wait after ENTER.</p>
+</li>
+<li><p>An eligible request such as INFO refreshes the timer.</p>
+</li>
+<li><p>A long confirmation-dialog wait may allow the device to return to App, preventing immediate update.</p>
+</li>
+<li><p>Run <code>Discover Target</code> again in that case.</p>
+</li>
+<li><p>If in App, <code>Enter Boot</code> again, confirm current Boot state and run <code>Start Device Update</code>.</p>
+</li>
+<li><p>Previously displayed Boot information does not guarantee continuous connectivity.</p>
+</li>
+<li><p>For an invalid original App, accepted START or error-handling behavior, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#f13-boot-decision">Boot timeout and update states</a>. The return-to-original-App condition does not apply.</p>
+</li>
+</ul>
+<p><a href="images/tool_operation/tool_CAN_update3_enter_boot.jpg"><img src="images/tool_operation/tool_CAN_update3_enter_boot.jpg" alt="Confirm Boot mode and Ready after Enter Boot" width="1918" height="1017" loading="lazy" decoding="async"></a></p>
+<h4 id="4-確認並開始更新">4. Confirm and start the update</h4>
+<ul>
+<li>Press <code>Start Device Update</code>, check MCU, file, version, size, CRC and write range in the confirmation dialog, then confirm writing.</li>
+<li>If state changes, Boot is not ready or a timeout occurs, refresh mode using step 3 and recheck update requirements.</li>
+<li>The Tool rereads mode before the actual update.</li>
+<li><code>Device is no longer in Boot; update not started.</code> means no update started; Discover / Enter Boot again.</li>
+</ul>
+<p><a href="images/tool_operation/tool_CAN_update4_start_update.jpg"><img src="images/tool_operation/tool_CAN_update4_start_update.jpg" alt="Check image and Flash range before Device update" width="1918" height="1020" loading="lazy" decoding="async"></a></p>
+<h4 id="5-更新進行中">5. Update in progress</h4>
+<ul>
+<li>Observe phase, progress and Log.</li>
+<li>Maintain power and the CAN connection.</li>
+<li><code>Cancel</code> cancels the current operation; <code>Close COM</code> cancels and closes the connection.</li>
+<li>Loss of communication after START acceptance does not use step 3's automatic return-to-original-App behavior.</li>
+<li>For cancellation, errors and incomplete images, see the Boot state chapter.</li>
+</ul>
+<p><a href="images/tool_operation/tool_CAN_update5_during_update.jpg"><img src="images/tool_operation/tool_CAN_update5_during_update.jpg" alt="Device App phased update and progress" width="1917" height="1018" loading="lazy" decoding="async"></a></p>
+<h4 id="6-更新完成與-app-確認">6. Update completion and App confirmation</h4>
+<ul>
+<li>Only after END / CRC, APP_READY and live INFO checks complete does the Tool show <code>[COMPLETE]</code> and Device App update complete.</li>
+<li>Normal completion stops Host CAN and retains COM (Host UART) for App and board-function checks.</li>
+<li>DEVICE TARGET returning to N/A and requesting another Discover therefore indicates completed cleanup.</li>
+<li>If App or CAN STOP remains unconfirmed, follow <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-completion">Completion guidance and next steps</a> without automatic rewriting.</li>
+<li>The Tool automatically saves the Firmware update report.</li>
+<li>Use <code>Open Last Report</code> under <code>Logs &amp; Reports</code> at bottom right. See <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-html-report">Update reports</a>.</li>
+</ul>
+<p><a href="images/tool_operation/tool_CAN_update6_after_update.jpg"><img src="images/tool_operation/tool_CAN_update6_after_update.jpg" alt="Device update confirms App, stops CAN and retains COM" width="1918" height="1018" loading="lazy" decoding="async"></a></p>
+<pre><code class="language-mermaid">flowchart TD
+    LOAD["Load Device App BIN&lt;br/&gt;Check metadata / CRC"] --&gt; DISCOVER["Discover Target / live information"]
+    DISCOVER --&gt; MATCH{"MCU / partition / update policy match?"}
+    MATCH --&gt;|No| STOP["BLOCKED / show reason"]
+    MATCH --&gt;|Yes| MODE{"Currently in App mode?"}
+    MODE --&gt;|Yes| ENTER["Enter Boot / confirm Boot Ready"]
+    MODE --&gt;|Already in Boot| UPDATE["Start Device Update / accept START"]
+    ENTER --&gt; WAIT{"State before START acceptance"}
+    WAIT --&gt;|Still in Boot / confirm writing| UPDATE
+    WAIT --&gt;|Original App valid / inactivity expires| RETURN["Returned to original App&lt;br/&gt;Discover again, then Enter Boot"]
+    RETURN --&gt; DISCOVER
+    UPDATE --&gt; END["Transfer / END validation / reset"]
+    END --&gt; APP["Confirm APP_READY and live INFO"]
+    APP --&gt; DONE["Stop Host CAN / retain COM&lt;br/&gt;Show completion or stop warning"]
+</code></pre>
+
+<h3 id="f24-device-update-example">F24 (MCU CAN device): update results and App execution</h3>
+<p>F24 device normal CAN App updates are confirmed end to end: paired Boot validates the image and writes App,
+END / CRC passes, APP_READY is reported after reset, and the Tool checks live INFO and stops Host CAN.
+Use the six steps above, selecting <code>RL78_F24_Boot_loader_CAN_app_update.bin</code> instead,
+and check the F24 device's own MCU, target, Flash layout and IRQ ABI.</p>
+<h4 id="更新報告">Update report</h4>
+<p><code>PASS | CAN device update</code> and <code>[COMPLETE]</code> in the HTML report indicate completed writes, CRC and App startup confirmation,
+without judging success solely from 100% progress. The screenshot uses Host Link 115200 and Classical CAN 500K.</p>
+<p><a href="images/tool_operation/firmware_update_report.png"><img src="images/tool_operation/firmware_update_report.png" alt="F24 device CAN App report shows PASS and confirmed App startup" width="1907" height="873" loading="lazy" decoding="async"></a></p>
+<table>
+<thead>
+<tr>
+<th>Report item</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Target before operation</code></td>
+<td>Pre-update device mode and installed App<br>Not the post-update version</td>
+</tr>
+<tr>
+<td><code>Input bytes</code></td>
+<td>Length of the App BIN loaded and transmitted in this run, separate from Flash capacity</td>
+</tr>
+<tr>
+<td><code>App version / Build / Image bytes</code> comparison</td>
+<td>The live values in the full HTML match the loaded BIN, identifying this App after restart</td>
+</tr>
+<tr>
+<td><code>CAN stopped; Host COM remains open</code></td>
+<td>Stop CAN after App confirmation and retain Host COM<br>Discover again before the next update</td>
+</tr>
+</tbody></table>
+<p>Opening, full fields and error interpretation are maintained in <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-html-report">Update reports</a>.</p>
+<h4 id="device-uart-執行紀錄">Device UART execution record</h4>
+<ul>
+<li>UART shows <code>boot-validated</code>, <code>CAN update: completed</code> and a <code>log(timer)-V1</code> counter incrementing from 0.</li>
+<li>Together with Tool APP_READY / live INFO, this confirms App startup and continued timer / main-loop operation.</li>
+<li>V1 is an editable observation tag, not a replacement for the metadata version.</li>
+<li>For its edit location, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-runtime-log">App runtime tags</a>.</li>
+</ul>
+<p><a href="images/tool_operation/MCU_F24_Device_app_log.png"><img src="images/tool_operation/MCU_F24_Device_app_log.png" alt="F24 device App UART shows V1 and an incrementing counter after update" width="1560" height="624" loading="lazy" decoding="async"></a></p>
+<p>These results confirm normal 115200 Host Link / 500K CAN updates and App execution.
+For 250K / 1M, prolonged stress, other IRQ, cancellation, disconnection and power-loss recovery, retain separate results under the <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-confirmation">Board validation matrix</a>.</p>
+<!-- TOOL_DEVICE_MEDIA_END -->
+
+
+<h3 id="can-upgrade-performance">Update speed and records</h3>
+<p>Each 64-byte block uses one ACK; each raw frame carries up to 8 bytes.
+Image size, Host Link / CAN rates, Flash and trace load jointly determine update duration.</p>
+<p>Retain BIN, interface rates, duration, CRC and retry / error / overflow counters for measurements.
+Packet and Flash handling details are maintained in the layer-by-layer walkthrough below.</p>
+<p><a href="can-fd.html">CAN FD operations</a>.</p>
+<hr>
+<p><a href="status-and-reports.html">Previous: Fields, update confirmation and reports</a> · <a href="index.html">Guide home</a> · <a href="can-protocol.html">Next: CAN update walkthrough</a></p>

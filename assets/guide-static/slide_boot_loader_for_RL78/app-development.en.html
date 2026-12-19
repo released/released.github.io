@@ -1,0 +1,1745 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">App Metadata and IRQ</h1>
+<p>Image configuration, Metadata generation, IRQ mapping and build validation.</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="architecture.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="flash-partition.html#boot-partition-g22">RL78/G22</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="flash-library-g22.html#flash-only-g22">RL78/G22</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/app-development.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/app-development.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/app-development.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A. Project configuration and shared interfaces</td>
+<td><a href="#guide-app-development-1">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-1">RH850</a></td>
+</tr>
+<tr>
+<td>B. Metadata configuration and generation sources</td>
+<td><a href="#guide-app-development-2">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-2">RH850</a></td>
+</tr>
+<tr>
+<td>C. App Vector Table: adding an IRQ</td>
+<td><a href="#guide-app-development-3">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-3">RH850</a></td>
+</tr>
+<tr>
+<td>D. Generation and build</td>
+<td><a href="#guide-app-development-4">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-4">RH850</a></td>
+</tr>
+<tr>
+<td>E. BIN and vector validation</td>
+<td><a href="#guide-app-development-5">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-5">RH850</a></td>
+</tr>
+<tr>
+<td>F. Common errors and the limits of App-only updates</td>
+<td><a href="#guide-app-development-6">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-6">RH850</a></td>
+</tr>
+<tr>
+<td>G. Device CAN rates: 250K / 500K / 1M</td>
+<td><a href="#guide-app-development-7">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-7">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_WORKSHOP_BEGIN -->
+
+<h2 id="device-metadata-vector-workshop">Device development: edit Metadata, add an IRQ, generate and validate the App</h2>
+<ul>
+<li>App configuration and build workflows for <strong>F13 (MCU CAN device)</strong> and <strong>F24 (MCU CAN device)</strong>.</li>
+<li>Both update the App over CAN. pre-build / post-build converts project settings into an image.</li>
+<li>These projects jointly provide the <a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/DEVICE_GOLDEN_SAMPLE_zh-TW.md">golden sample</a> for subsequent MCU families.</li>
+<li>Edit the C header settings and run Build / Rebuild directly in CS+.</li>
+<li>Existing project hooks automatically generate, check and package the image.</li>
+</ul>
+
+<h3 id="guide-app-development-1">A. Project configuration and shared interfaces</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>F13 (MCU CAN device)</th>
+<th>F24 (MCU CAN device)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot／App</td>
+<td><code>RL78_F13_Boot_loader_CAN</code>／<code>RL78_F13_Boot_loader_CAN_app</code></td>
+<td><code>RL78_F24_Boot_loader_CAN</code>／<code>RL78_F24_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>MCU／Flash driver</td>
+<td>R5F10BMG／FSL</td>
+<td>R7F124FPJ5xFB / RFD; code needed while Flash is busy runs in RAM</td>
+</tr>
+<tr>
+<td>Target／IRQ ABI</td>
+<td><code>0xF13B</code>／F1V1</td>
+<td><code>0xF24B</code>／F2V1</td>
+</tr>
+<tr>
+<td>Boot / App start</td>
+<td>8 KiB／<code>0x2000</code></td>
+<td>8 KiB／<code>0x2000</code></td>
+</tr>
+<tr>
+<td>App capacity</td>
+<td><code>0x1DC00</code>, 119 KiB<br>The final 1 KiB is protected</td>
+<td><code>0x3DC00</code>, 247 KiB<br>The final 1 KiB is protected</td>
+</tr>
+<tr>
+<td>Update contract</td>
+<td>App image format 6、CAN protocol 5、Classical 500K</td>
+<td>The format and protocol are shared; identity and geometry differ</td>
+</tr>
+<tr>
+<td>Version / build configuration source</td>
+<td>App <code>app_image_config.h</code></td>
+<td>App <code>app_image_config.h</code></td>
+</tr>
+<tr>
+<td>IRQ configuration source</td>
+<td><code>app_irq_handlers.h</code> and registered ISR C source files belonging to each App</td>
+<td>Same as the preceding column</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Each App project contains its settings, source and build scripts and can be built independently.</li>
+<li>Keep the installed Boot / App contracts compatible.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/#device-project-entry">Directories and program entry points</a> describes source ownership.</li>
+<li>F13 sources are available from <a href="https://github.com/released/RL78_F13_Boot_loader_CAN">Boot</a> / <a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app">App</a>.</li>
+<li>F24 device board settings and build details are covered in <a href="https://released.github.io/slide_boot_loader_for_RL78/#f24-can-device">F24 CAN device configuration</a>.</li>
+<li>A standalone Transfer project is a complete communication-test image, not an App update BIN for the Tool.</li>
+</ul>
+<h4 id="a1-設定檔與產物分工">A1. Configuration files and generated artifacts</h4>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+<th>Editing method</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app_image_config.h</code></td>
+<td>App version, build and image identity checks</td>
+<td>User configuration</td>
+</tr>
+<tr>
+<td>Each project's <code>image_metadata_config.h</code></td>
+<td>Format, MCU / Flash, IRQ ABI, update policy and Boot version</td>
+<td>Shared image contract<br>After a change, check Boot / App, the linker, packaging and the Tool</td>
+</tr>
+<tr>
+<td>Each project's <code>can_boot_config.h</code></td>
+<td>CAN ID, advertised rates, commands and receive rules</td>
+<td>CAN communication settings<br>Update together with the actual clock / timing</td>
+</tr>
+<tr>
+<td>Each project's <code>boot_app_handoff.h</code></td>
+<td>Shared RAM, IRQ owner and one-time handoff markers</td>
+<td>Startup handoff contract<br>Must match the linker / startup / vector generators</td>
+</tr>
+<tr>
+<td><code>hal/image/image_metadata.c/.h</code></td>
+<td>Runtime field decoding and complete metadata validation</td>
+<td>Shared C90 module<br>Compiled separately into Boot and App</td>
+</tr>
+<tr>
+<td><code>image_metadata_profile.c</code></td>
+<td>The 32-word metadata core accepted by this project</td>
+<td>Combines the image contract with ISP settings<br>Does not access driver register</td>
+</tr>
+<tr>
+<td><code>app_irq_handlers.h</code></td>
+<td>Physical vector to ISR function name</td>
+<td>User configuration paired with the App's ISR C source file</td>
+</tr>
+<tr>
+<td><code>.inc</code>, identity header and vector table</td>
+<td>Inputs required for compilation and packaging</td>
+<td>Generator output<br>Filenames are listed under <a href="#device-app-build">Build products</a></td>
+</tr>
+<tr>
+<td><code>DefaultBuild/app_build_report.html</code></td>
+<td>Actual BIN metadata, addresses, CRC and vector table</td>
+<td>post-build output<br>Open in a browser; see <a href="#device-app-build-report">Build summary</a></td>
+</tr>
+</tbody></table>
+<p>Both device projects use the same C header fields. Generators emit the appropriate files for each Boot contract.</p>
+<ul>
+<li><p>Shared Metadata declarations use <code>IMAGE_*</code> names in an independent header.</p>
+</li>
+<li><p>Does not include a CAN driver.</p>
+</li>
+<li><p>CAN parameters remain recorded in the BIN. Generators and validators read <code>can_boot_config.h</code> when assembling the fields, so the metadata header does not maintain another copy of CAN ID or rates.</p>
+</li>
+<li><p>For routine App releases, edit <code>app_image_config.h</code>.</p>
+</li>
+<li><p>For MCU, partition or format changes, check <code>image_metadata_config.h</code>.</p>
+</li>
+<li><p>For CAN communication changes, check <code>can_boot_config.h</code> and the driver.</p>
+</li>
+<li><p>The CS+ project tree already lists this project's configuration header.</p>
+</li>
+<li><p>Boot / App each retain their own contract.</p>
+</li>
+<li><p>When changing the MCU, partitions or communication configuration, update both installed projects separately.</p>
+</li>
+</ul>
+<p><a id="device-app-json"></a>
+<a id="device-app-config"></a></p>
+
+<h3 id="guide-app-development-2">B. Metadata configuration and generation sources</h3>
+<table>
+<thead>
+<tr>
+<th>Category / field</th>
+<th>Edited or generated at</th>
+<th>App-only update?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App version／build</td>
+<td>Both edit <code>APP_IMAGE_VERSION</code> / <code>APP_IMAGE_BUILD</code> in <code>app_image_config.h</code></td>
+<td>Yes, within the existing contract</td>
+</tr>
+<tr>
+<td>Version control</td>
+<td><code>APP_IMAGE_VERSION_CONTROL</code><br><code>0U</code> allows any version by default; <code>1U</code> permits the same or a newer version</td>
+<td>Yes<br>The successfully updated image supplies the setting</td>
+</tr>
+<tr>
+<td>image_size / CRC address / CRC32</td>
+<td>Determined by the linker map and post-build packaging</td>
+<td>Generated automatically; do not enter an estimated size or modify it with a hex editor</td>
+</tr>
+<tr>
+<td>Target、MCU part／family、Flash geometry、CAN IDs／rate</td>
+<td>The Boot contract, App producer, linker / backend, packaging and live INFO must agree</td>
+<td>Shared Boot / App contract</td>
+</tr>
+<tr>
+<td>Role／transport／IRQ ABI／minimum Boot</td>
+<td>Generated by the matching Boot config / producer<br>Validated by both Boot and the Tool</td>
+<td>Checked by Boot / Tool</td>
+</tr>
+<tr>
+<td>Metadata reserved <code>0x80..0xFF</code></td>
+<td>The Producer always fills this with <code>FF</code></td>
+<td>Update both the producer and validator when adding a field</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_TARGET_ID</code>／<code>APP_IMAGE_ROLE</code>／<code>APP_IMAGE_UPDATE_TRANSPORTS</code></td>
+<td>The App / Boot contract identity check</td>
+<td>Target：F13 <code>0xF13B</code>、F24 <code>0xF24B</code><br>role <code>1U</code>＝DEVICE_APP、transport <code>0x01U</code>＝CAN</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Packed version uses <code>(major &lt;&lt; 16) | (minor &lt;&lt; 8) | patch</code>.</li>
+<li>Each component occupies one byte.</li>
+<li>The versions and dates below illustrate configuration differences.</li>
+<li>build is a decimal integer.</li>
+<li>App version, Boot version and minimum Boot are separate fields.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Define</th>
+<th>Function and purpose</th>
+<th>Example / handling of other values</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>APP_IMAGE_VERSION</code></td>
+<td>The App's own major / minor / patch<br>Used for version comparison</td>
+<td><code>0x00020103UL</code> = 2.1.3<br>Does not need to equal the Boot version</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_BUILD</code></td>
+<td>App build identifier<br>Not used to order versions</td>
+<td><code>20261018UL</code><br>Does not need to match the Boot build<br>Changing only build still counts as the same version</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_TARGET_ID</code></td>
+<td>Checks image identity against the paired Boot; not an MCU selector</td>
+<td>F13 <code>0xF13BU</code> / F24 <code>0xF24BU</code><br>Changing only this field to <code>0xF33BU</code> is rejected by pre-build</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_ROLE</code></td>
+<td>Update destination role</td>
+<td>Protocol values: <code>1U</code> = DEVICE_APP, <code>2U</code> = HOST_BRIDGE_APP<br>This project requires <code>1U</code>; <code>2U</code> or the undefined value <code>5U</code> is rejected during generation</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_UPDATE_TRANSPORTS</code></td>
+<td>Allowed update-interface bitmask; distinct from peripherals used by the running App</td>
+<td>Protocol values: <code>0x01U</code> = CAN, <code>0x02U</code> = I2C, <code>0x04U</code> = UART; <code>0x03U</code> = CAN + I2C<br>This CAN project accepts only <code>0x01U</code>; other values do not enable another update workflow</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_VERSION_CONTROL</code></td>
+<td>Version policy of the valid installed App</td>
+<td><code>0U</code> = any version; <code>1U</code> = same or newer<br>Other values are rejected during generation<br>Maintenance operation: <a href="https://released.github.io/slide_simple_renesas_isp_tool/#force-old-version">force downgrade</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>The Boot's own version / build are defined by <code>IMAGE_BOOT_VERSION</code> / <code>IMAGE_BOOT_BUILD</code> in <code>image_metadata_config.h</code>.</li>
+<li>The App producer records that Boot version as the minimum Boot in metadata.</li>
+<li>The board's Boot version must be at least this value.</li>
+<li>For example, Boot 1.7.0 can be paired with App 2.1.3.</li>
+<li>App and Boot versions are not compared for equality.</li>
+<li>Keep the Boot setting when updating only a compatible App.</li>
+</ul>
+<h4 id="b1-f13編輯-app_image_configh">B1. F13: edit app_image_config.h</h4>
+<ul>
+<li>The following is an App release-configuration example.</li>
+<li>The six define entries and their accepted values are described in the table above.</li>
+<li>For example, change the version to 1.5.1 and build to 20261016:</li>
+</ul>
+<pre><code class="language-c">#ifndef APP_IMAGE_CONFIG_H
+#define APP_IMAGE_CONFIG_H
+
+/* App release: packed major/minor/patch, independent of Boot version. */
+#define APP_IMAGE_VERSION           (0x00010501UL)
+#define APP_IMAGE_BUILD             (20261016UL)
+/* Contract checks: these values must match this project's Boot profile. */
+#define APP_IMAGE_TARGET_ID         (0xF13BU)
+#define APP_IMAGE_ROLE              (1U)    /* DEVICE_APP */
+#define APP_IMAGE_UPDATE_TRANSPORTS (0x01U) /* CAN */
+#define APP_IMAGE_VERSION_CONTROL   (0U)    /* 0=any; 1=same/newer */
+
+#endif
+</code></pre>
+<ul>
+<li>The App pre-build reads this project's C header and generates <code>ftable.inc</code> / <code>app_identity.h</code>.</li>
+<li><code>ftable_RL78_F13.asm</code> lays out the metadata.</li>
+<li>Packaging fills in the actual length and CRC.</li>
+<li><code>IMAGE_SIZE_POST_BUILD = 0xFFFFFFFF</code> is the size placeholder before packaging.</li>
+</ul>
+<h4 id="b2-f24-device編輯-app_image_configh">B2. F24 device: edit app_image_config.h</h4>
+<ul>
+<li>Uses the same six define entries.</li>
+<li>Change version / build for a release; retain project identity as listed below.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>F13 example</th>
+<th>F24 example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>APP_IMAGE_VERSION</code></td>
+<td><code>0x00010501UL</code>，1.5.1</td>
+<td><code>0x00010001UL</code>，1.0.1</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_BUILD</code></td>
+<td><code>20261016UL</code></td>
+<td><code>20261016UL</code></td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_TARGET_ID</code></td>
+<td><code>0xF13BU</code></td>
+<td><code>0xF24BU</code></td>
+</tr>
+<tr>
+<td>Role／transport／version control</td>
+<td><code>1U</code>／<code>0x01U</code>／<code>0U</code></td>
+<td><code>1U</code>／<code>0x01U</code>／<code>0U</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><p><code>tools/prepare_projects.ps1</code> reads this project's header and generates identity, metadata and the IRQ table.</p>
+</li>
+<li><p><code>tools/package_images.ps1</code> checks the compiled contents and project contract, then fills in the actual length and trailing CRC.</p>
+</li>
+<li><p>Both use App-local settings and tools.</p>
+</li>
+<li><p>An App-only build does not read or modify another Boot project.</p>
+</li>
+<li><p>The installed Boot must still satisfy the <a href="https://released.github.io/slide_simple_renesas_isp_tool/#image-update-policy">Update policy</a>.</p>
+</li>
+<li><p><code>app_image_config.h</code> uses the six <code>APP_IMAGE_*</code> define entries above and a fixed include guard.</p>
+</li>
+<li><p>Values are hexadecimal or decimal C integers, optionally followed by <code>U</code> / <code>UL</code> and enclosed in one pair of parentheses.</p>
+</li>
+<li><p>version: <code>0x00000000..0x00FFFFFF</code>; build: <code>0..4294967294</code>.</p>
+</li>
+<li><p>Settings are literal values, without conditional compilation, other include directives or expressions.</p>
+</li>
+<li><p>C90 <code>/* ... */</code> comments may remain.</p>
+</li>
+<li><p>Generators reject missing, duplicate or unknown define entries, contract mismatches and non-integer settings.</p>
+</li>
+</ul>
+<h4 id="b3-用-address-與-byte-核對結果">B3. Checking address and byte results</h4>
+<ul>
+<li>The two device projects share the same App start, so the address values below are identical.</li>
+<li><strong>Field values and image capacity still differ.</strong></li>
+<li>Complete fields are listed in the <a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference">Flash / Metadata byte reference</a>.</li>
+<li>Each project's field values are generated from its own App settings and Boot contract.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Metadata offset</th>
+<th>BIN offset</th>
+<th>Absolute Flash address</th>
+<th>INTP1 example value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App version</td>
+<td><code>0x10..0x13</code></td>
+<td><code>0x110..0x113</code></td>
+<td><code>0x2110..0x2113</code></td>
+<td>F13：<code>01 05 01 00</code><br>F24：<code>01 00 01 00</code></td>
+</tr>
+<tr>
+<td>App build</td>
+<td><code>0x14..0x17</code></td>
+<td><code>0x114..0x117</code></td>
+<td><code>0x2114..0x2117</code></td>
+<td>20261016，LE32</td>
+</tr>
+<tr>
+<td>Actual image size</td>
+<td><code>0x18..0x1B</code></td>
+<td><code>0x118..0x11B</code></td>
+<td><code>0x2118..0x211B</code></td>
+<td>Must equal the BIN file length, not capacity</td>
+</tr>
+<tr>
+<td>Policy／IRQ ABI</td>
+<td><code>0x60..0x6F</code></td>
+<td><code>0x160..0x16F</code></td>
+<td><code>0x2160..0x216F</code></td>
+<td>DEVICE_APP, permitted CAN, the applicable ABI and minimum Boot</td>
+</tr>
+<tr>
+<td>Version control</td>
+<td><code>0x74..0x77</code></td>
+<td><code>0x174..0x177</code></td>
+<td><code>0x2174..0x2177</code></td>
+<td><code>0U</code> / <code>1U</code>, LE32<br>The Boot compares the installed version during normal START</td>
+</tr>
+<tr>
+<td>Reserved FF</td>
+<td><code>0x80..0xFF</code></td>
+<td><code>0x180..0x1FF</code></td>
+<td><code>0x2180..0x21FF</code></td>
+<td>128 bytes, all <code>FF</code></td>
+</tr>
+<tr>
+<td>Tail CRC32</td>
+<td>Outside metadata</td>
+<td><code>actual size - 4</code></td>
+<td><code>0x2000 + actual size - 4</code></td>
+<td>CRC32 of all preceding BIN bytes, LE32</td>
+</tr>
+</tbody></table>
+<h4 id="b4-metadata-產生路徑">B4. Metadata generation path</h4>
+<pre><code class="language-mermaid">flowchart TD
+    CONFIG["MCU CAN device App&lt;br/&gt;app_image_config.h"] --&gt; PRE["App pre-build&lt;br/&gt;metadata INC／identity header"]
+    IMAGE["image_metadata_config.h&lt;br/&gt;Image format and project configuration"] --&gt; PRE
+    CANCFG["can_boot_config.h&lt;br/&gt;CAN communication parameters"] --&gt; PRE
+    PRE --&gt; LINK["Linker map: actual code / data ranges"]
+    LINK --&gt; PACK["Each project's post-build&lt;br/&gt;Generates or fills in metadata, actual size and tail CRC"]
+    PACK --&gt; BIN["Packaged update.bin&lt;br/&gt;Distinct from raw MOT / ABS"]
+</code></pre>
+
+<h4 id="device-metadata-parser">B5. Metadata C module and porting entry</h4>
+<ul>
+<li>The two device projects compile <code>image_metadata.c</code> separately into Boot / App. <code>image_metadata.h</code> declares the interface.</li>
+<li>The module contains no CAN driver, Flash programming/erase operation or reset operation.</li>
+<li>App INFO field reads and Boot metadata validation use the same interfaces.</li>
+<li><code>image_metadata_profile.c</code> defines the project's <code>g_image_metadata_contract[32]</code>, combining the image contract and ISP settings into the expected core.</li>
+<li>CAN staging, ordering/retransmission and SEAL remain in the adapter.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>Input and result</th>
+<th>Validation coverage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ImageMetadataRead32(data, length, offset, &amp;value)</code></td>
+<td>data points to metadata byte0<br>At least 256 bytes must be available; offset is 0..252<br>Returns 1 on success; returns 0 and clears the output on failure</td>
+<td>Reads any LE32 window from an unaligned byte buffer<br>Does not establish that identity or CRC passed</td>
+</tr>
+<tr>
+<td><code>ImageMetadataValidate(words)</code></td>
+<td>A complete aligned array of 64 native 32-bit words<br>Returns <code>IMAGE_METADATA_OK</code> on success</td>
+<td>128-byte core, 128-byte reserved FF, size, version encoding, build, version-control value, minimum Boot, partitions, identity, ISP parameters and IRQ ABI</td>
+</tr>
+</tbody></table>
+<ul>
+<li>The C90 module requires a 32-bits <code>unsigned long</code>; the header checks its width.</li>
+<li>A word pointer mapped directly onto Flash is suitable for an aligned little-endian CPU.</li>
+<li>For a Byte-oriented or big-endian backend, first decode 64 words with <code>ImageMetadataRead32</code> into an aligned native word array, then run complete metadata validation.</li>
+<li>The caller verifies length, source range and alignment.</li>
+<li>The example's Flash metadata and RAM staging buffer follow this layout.</li>
+</ul>
+<p>Complete metadata validation does not include the whole-image CRC or replace the installed-App version-policy decision at START.
+Check field readability, image-contract compatibility and complete-image startup validity separately.</p>
+<pre><code class="language-mermaid">flowchart TD
+    RX["ISP adapter&lt;br/&gt;Collects all 256-byte metadata"] --&gt; CHECK["ImageMetadataValidate"]
+    PROFILE["Project config / profile"] --&gt; CHECK
+    CHECK --&gt; OK{"Metadata contract matches?"}
+    OK --&gt;|No| STOP["Report an error; reject the update"]
+    OK --&gt;|Yes| NEXT["Boot continues the CRC / update state machine&lt;br/&gt;And complete startup checks"]
+    APP["App reads fields"] --&gt; READ["ImageMetadataRead32&lt;br/&gt;Decoding alone does not establish image validity"]
+</code></pre>
+<ul>
+<li><code>IMAGE_METADATA_DETAILED_STATUS</code> is a compile-time diagnostic option; it is not stored in BIN metadata.</li>
+<li><code>1U</code> reports causes such as field / policy / IRQ ABI / layout.</li>
+<li><code>0U</code> reports the common BAD_IMAGE result.</li>
+<li>Both settings use identical acceptance/rejection conditions. The project's ROM-headroom check verifies capacity.</li>
+</ul>
+<h4 id="模組移植步驟">Module porting steps</h4>
+<ol>
+<li>Keep <code>hal/image/image_metadata.c/.h</code> and adjust <code>image_metadata_config.h</code> to the actual MCU / partitions.</li>
+<li>Combine the project's accepted identity, format and ISP parameters in <code>image_metadata_profile.c</code>.</li>
+</ol>
+<ul>
+<li>When changing interfaces, update the corresponding settings and adapter.</li>
+<li>The shared parser does not process communication commands or access a register.</li>
+</ul>
+<ol start="3">
+<li>Register the C source and header in the Boot / App CS+ project trees<br>Compile each C source once; do not combine C files using include
+The examples already register these files. Boot / App separately compile their own <code>hal/image</code> sources.</li>
+<li>Boot uses shared validation for metadata staging, installed-image checks and END<br>
+CRC, vector checks and Flash protection remain in the Boot workflow.
+App calls <code>ImageMetadataRead32</code> to read fields, without another copy of byte shift logic or an unaligned struct overlay.</li>
+<li>After Clean rebuild, check Boot map / headroom, App metadata / CRC / vectors and the HTML build summary.
+Check valid images, incorrect identity / partition / IRQ, reserved bytes, short data and interrupted updates.</li>
+</ol>
+<ul>
+<li>The shared source is <code>firmware/common/device_metadata</code> in the Tool repository.</li>
+<li>Each Boot repository carries the same C / header. Routine MCU builds do not depend on a Tool checkout.</li>
+<li>To maintain the shared module, synchronize from the Tool repository with <code>scripts/sync_device_metadata.ps1 -F13Boot &lt;Boot checkout&gt; -F24Boot &lt;Boot checkout&gt;</code>. Add <code>-CheckOnly</code> for a read-only check.</li>
+<li>This script does not overwrite project config / profile.</li>
+</ul>
+<p><a id="device-app-irq"></a></p>
+
+<h3 id="guide-app-development-3">C. App Vector Table: adding an IRQ</h3>
+<ul>
+<li>The INTP1 example uses <code>INTP1 = 0x0A</code>, defined by both device header files.</li>
+<li>For other IRQ sources, derive vector addresses from each MCU's device header.</li>
+<li>A Vector address is a <strong>physical vector byte address</strong>, not an IRQ index, App slot or peripheral pin.</li>
+<li>INTP1 corresponds to App slot <code>0x2014</code>, or BIN offset <code>0x14</code>.</li>
+<li>The conversion is explained under <a href="#device-irq-slot">Slot addresses</a>.</li>
+</ul>
+
+<h4 id="device-irq-ownership">C0. Boot / App interrupt entry and handoff</h4>
+<ul>
+<li><p>In these RL78 projects, the fixed Boot owns the physical vector. A software dispatcher forwards interrupts to the App.</p>
+</li>
+<li><p>The App does not write physical vector entries; it supplies a jump table at a fixed location.</p>
+</li>
+<li><p>The table's <code>BR</code> targets the actual ISR in that App.</p>
+</li>
+<li><p>Boot and App are separately compiled and linked images.</p>
+</li>
+<li><p>Both images may use the same C ISR name or their own names.</p>
+</li>
+<li><p>A function name does not determine ownership of a hardware vector.</p>
+</li>
+<li><p>Within one image, each function has one definition and each used vector maps to one handler.</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Boot</th>
+<th>App</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Physical vector</td>
+<td>Owns the fixed complete ordinary-vector forwarding interface and manages <code>.VECTOR</code></td>
+<td>Uses the App BR table generated from <code>app_irq_handlers.h</code>; does not declare a physical <code>vect=</code></td>
+</tr>
+<tr>
+<td>IRQ owner</td>
+<td><code>0xAA</code>: executes the Boot handler<br>Unassigned sources use the default RETI</td>
+<td><code>0x55</code>: the Boot forwards to the App slot, then enters that App ISR</td>
+</tr>
+<tr>
+<td>ISR name</td>
+<td>Resolves to a Boot code address within the Boot image</td>
+<td>Resolves to an App code address within the App image<br>May use the same name as Boot</td>
+</tr>
+<tr>
+<td>Interrupt enablement</td>
+<td>Boot initializes and enables its required sources</td>
+<td>After handoff, the App initializes the peripheral, clears pending flag, sets priority / mask and then enables interrupts</td>
+</tr>
+</tbody></table>
+<p>Both Boot images in the Classical CAN examples use a 1 ms timer. CAN reception/transmission and diagnostic UART use polling.
+For CAN FD receive interrupts, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#can-fd-device-rx">Reception and interrupts</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Physical vector / source</th>
+<th>Boot ISR</th>
+<th>App ISR</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td><code>0x1E</code>／INTTRJ0</td>
+<td><code>f13_boot_timer_isr</code></td>
+<td><code>r_tmr_rj0_interrupt</code></td>
+</tr>
+<tr>
+<td>F24</td>
+<td><code>0x2E</code>／INTTM01</td>
+<td><code>Device_TimerIsr</code></td>
+<td><code>Device_TimerIsr</code>, compiled separately by both projects</td>
+</tr>
+</tbody></table>
+<ul>
+<li>An App handler is global, not static, with no <code>vect=</code>. It uses an interrupt pragma and a compiler-generated RETI.</li>
+<li>To add an ordinary IRQ, update the App ISR, MTPJ source registration and <code>app_irq_handlers.h</code>, regenerate the table and build the App.</li>
+<li>The App also initializes the peripheral, configures priority / mask and handles interrupt flags.</li>
+<li>With the MCU, partitions and IRQ ABI unchanged, an App may use different IRQ sources or an ISR named like the Boot handler without modifying or reprogramming the Boot.</li>
+<li>Continue with <a href="#device-app-irq-source">C1</a> to add a source.</li>
+<li>Physical-address sources and generated results appear in C2 through C4 below.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    IRQ["The MCU CAN device / CPU accepts an ordinary IRQ"] --&gt; VECTOR["Boot physical vector"]
+    VECTOR --&gt; DISPATCH["Boot fixed stub / dispatcher"]
+    DISPATCH --&gt; OWNER{"IRQ owner"}
+    OWNER --&gt;|"AA"| BOOT["Boot handler／default RETI"]
+    OWNER --&gt;|"55"| SLOT["App fixed jump slot / BR"]
+    SLOT --&gt; APP["App ISR → RETI"]
+    BOOT --&gt; RETURN["Return to the interrupted execution point"]
+    APP --&gt; RETURN
+</code></pre>
+<ul>
+<li>Ordinary IRQ forwarding slots cover <code>0x04..0x7C</code>. Unused sources remain masked.</li>
+<li>Reset enters Boot startup, then reaches App startup through validation and handoff.</li>
+<li>Reserved <code>0x02</code> and physical BRK <code>0x7E</code> do not use ordinary IRQ forwarding.</li>
+<li>The BRK reserved slot in the App table uses RETB, distinct from the RETI used by ordinary ISR handlers.</li>
+</ul>
+<p><a id="device-irq-slot"></a></p>
+<h5>Slot address and actual ISR</h5>
+<p>Each RL78 physical vector holds a 16-bit entry address targeting the lower 64 KiB.
+This design points hardware entries to a Boot stub, then uses the App table's far <code>BR</code> to reach the actual ISR, decoupling hardware entry points from ISR locations.
+For hardware entry-address width and jump-table usage, see the <a href="https://www.renesas.com/en/document/apn/rl78-dual-image-bootloader-example">Renesas RL78 ISR description</a>.</p>
+<p>Each physical vector entry occupies 2 bytes. The App table has 64 slots of 4-byte <code>BR</code>, totaling 256 bytes.
+Calculate from the physical vector byte address:</p>
+<pre><code class="language-text">App slot = App start + (physical vector byte address / 2) * 4
+         = App start + physical vector byte address * 2
+
+0x2000 + (0x002E / 2) * 4 = 0x205C
+</code></pre>
+<ul>
+<li>The following is a concrete F24 device timer example.</li>
+<li>The shared IRQ path follows the flow above.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Address / action</th>
+<th>Corresponding location</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The CPU reads the physical vector</td>
+<td><code>0x002E</code> enters the Boot's fixed stub / dispatcher</td>
+<td><code>INTTM01</code> in the App's <code>iodefine.h</code><br>Boot <code>f24_boot_vectors.asm</code></td>
+</tr>
+<tr>
+<td>owner selects the App</td>
+<td><code>0x55</code> forwards to App slot <code>0x205C</code></td>
+<td>Boot dispatcher<br>The slot is BIN offset <code>0x5C</code></td>
+</tr>
+<tr>
+<td>Jump to the ISR</td>
+<td>The slot's <code>BR !!_Device_TimerIsr</code> instruction (slot)</td>
+<td>App <code>app_irq_table.inc</code><br>Generated from <code>X(0x2E, Device_TimerIsr)</code></td>
+</tr>
+<tr>
+<td>ISR return</td>
+<td>After execution, <code>Device_TimerIsr</code> returns with RETI</td>
+<td>The App's <code>hal/device/device_board.c</code></td>
+</tr>
+</tbody></table>
+<p><code>0x205C</code> is a jump slot, not a fixed code address of the ISR body.
+The generator and linker fill in the <code>BR</code> target from the App's mapping and actual linked result; no manual ISR address is required.</p>
+<p><a id="device-irq-dispatch-cost"></a></p>
+<h5>Forwarding latency, CPU load and stack</h5>
+<ul>
+<li><p>Whenever the RL78 <strong>accepts an interrupt and enters this ordinary IRQ entry path</strong>, it executes the stub / dispatcher.</p>
+</li>
+<li><p>Enabled sources such as the timer, external interrupts and CAN RX incur this cost; it is not limited to Boot to App handoff.</p>
+</li>
+<li><p>A disabled IRQ does not execute the dispatcher.</p>
+</li>
+<li><p>If multiple events from one source coalesce into a single pending state, the dispatcher does not run once per individual event.</p>
+</li>
+<li><p>Compared with a physical vector targeting the same ISR directly, additional work includes CALL, PUSH / POP, owner / slot calculations and the App BR.</p>
+</li>
+<li><p>Convert time using the <strong>CPU clock</strong>, not CAN bitrate or the UART baud rate.</p>
+</li>
+<li><p>At 32 MHz, one clock takes 31.25 ns; at 40 MHz, it takes 25 ns.</p>
+</li>
+<li><p>An instruction may require multiple clocks.</p>
+</li>
+<li><p>Across the complete forwarding path, the additional RL78 latency in this project is <strong>on the order of 1 µs</strong>.</p>
+</li>
+<li><p>The following values are <strong>nominal clock estimates from the source assembly and vendor instruction tables, rather than board measurements or worst-case latency guarantees</strong>.</p>
+</li>
+<li><p>The assumptions are RL78-S3, instructions executing in Code Flash, and stack/owner in RAM. The corresponding clocks are taken from <a href="https://www.renesas.com/en/document/mah/rl78-family-users-manual-software-rev230">RL78 Software Manual</a> §5.5.3 Table5-7.</p>
+</li>
+<li><p>ROM data reads use the table's Code Flash column.</p>
+</li>
+<li><p>The sources are <code>f13_boot_vectors.asm</code>/<code>f24_boot_vectors.asm</code> in each Boot and <code>app_irq_table.inc</code> in the App.</p>
+</li>
+</ul>
+<p>The App path for owner=<code>0x55</code> is identical across the three RL78 projects and executes 22 instructions:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Included operations</th>
+<th>CPU clocks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot stub</td>
+<td><code>CALL !dispatcher</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>Register saving</td>
+<td>Three PUSH operations plus <code>MOV A,ES</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>Read the vector and calculate the slot</td>
+<td>Set ES, read the return address, read the ROM literal, and calculate the App slot</td>
+<td>12</td>
+</tr>
+<tr>
+<td>owner selection</td>
+<td>CMP against the RAM owner, followed by a taken BZ</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Restore and enter the slot</td>
+<td>Write back the return address, POP/restore ES, and RET</td>
+<td>11</td>
+</tr>
+<tr>
+<td>App slot</td>
+<td><code>BR !!App_ISR</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>Total</td>
+<td><code>3 + 4 + 12 + 5 + 11 + 3</code></td>
+<td><strong>38</strong></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Here, <code>MOV A,ES:[HL]</code> reads the vector literal from Code Flash and costs 5 clocks.</li>
+<li>A taken BZ costs 4 clocks.</li>
+<li><code>.DB</code> defines data to read, rather than an instruction to execute.</li>
+<li>These values exclude the CPU's hardware IRQ entry, the compiler-generated ISR prologue/epilogue, the ISR body, and the final RETI.</li>
+<li>The App ISR returns directly to the interrupted location through RETI. It does not return to the Boot dispatcher for a second forwarding pass.</li>
+</ul>
+<pre><code class="language-text">Extra dispatch time (us) = dispatch CPU clocks / CPU frequency (MHz)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Device/execution state</th>
+<th>Selected path</th>
+<th>Nominal clocks</th>
+<th>Estimated additional forwarding time</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13，CPU32 MHz</td>
+<td>App owner</td>
+<td>38</td>
+<td>1.1875 µs（1187.5 ns）</td>
+</tr>
+<tr>
+<td>F24 Classical／FD，CPU40 MHz</td>
+<td>App owner</td>
+<td>38</td>
+<td>0.950 µs（950 ns）</td>
+</tr>
+<tr>
+<td>F13，CPU32 MHz</td>
+<td>Boot owner，timer</td>
+<td>43</td>
+<td>1.34375 µs</td>
+</tr>
+<tr>
+<td>F24 Classical／FD，CPU40 MHz</td>
+<td>Boot owner，timer</td>
+<td>40</td>
+<td>1.000 µs</td>
+</tr>
+<tr>
+<td>F24 FD，CPU40 MHz</td>
+<td>Boot owner，CAN RX</td>
+<td>45</td>
+<td>1.125 µs</td>
+</tr>
+</tbody></table>
+<p>The owner and source determine these paths; they do not search all IRQ entries in sequence.
+Increasing the number of App IRQ mapping entries, the App BIN length, or the metadata contents does not add another table search to each dispatch.
+Changes to the dispatcher, MCU, clock, memory layout, or wait conditions require another check against the assembled output and measurements.</p>
+<ul>
+<li>**Example: <code>Device_TimerIsr</code> in the F24 App.</li>
+<li>** The physical timer vector <code>0x2E</code> reaches the ISR through App slot <code>0x205C</code>. See the <a href="#device-irq-slot">slot example</a>.</li>
+<li>The current 1 ms tick produces 1000 IRQ entries per second. Forwarding alone uses about 0.95 ms of CPU time per second, or 0.095%.</li>
+<li>For a higher frequency of the same IRQ type, the estimates are as follows.</li>
+<li>These frequencies are load calculations, rather than configurations that have been set or tested.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Actual IRQ entry rate</th>
+<th>Average interval</th>
+<th>Additional forwarding time per second</th>
+<th>CPU share for dispatch alone</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1000 per second</td>
+<td>1 ms</td>
+<td>0.95 ms</td>
+<td>0.095%</td>
+</tr>
+<tr>
+<td>10000 per second</td>
+<td>100 µs</td>
+<td>9.5 ms</td>
+<td>0.95%</td>
+</tr>
+<tr>
+<td>100000 per second</td>
+<td>10 µs</td>
+<td>95 ms</td>
+<td>9.5%</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>The CPU share is <code>IRQ entries/second × extra dispatch seconds × 100%</code>.</p>
+</li>
+<li><p>For example, if the ISR prologue/body/epilogue, including RETI, adds 2 µs, the total software time for a 1 ms tick is about 2.95 µs.</p>
+</li>
+<li><p>Hardware IRQ acceptance time and other blocking are accounted for separately.</p>
+</li>
+<li><p>One CAN FIFO IRQ may handle multiple frames. Estimates use the actual IRQ entry count, rather than the CAN frame count directly.</p>
+</li>
+<li><p>**Response latency and measurement.</p>
+</li>
+<li><p>** The time from an external event to an App ISR action includes waits for IRQ mask/higher-priority sources, completion of the current instruction, hardware IRQ acceptance, the dispatcher, compiler register saving, and ISR instructions before that action.</p>
+</li>
+<li><p>IE remains disabled during the dispatcher, so this interval also belongs in the interrupt acceptance budget.</p>
+</li>
+<li><p>Record nominal fixed-path cost separately from jitter caused by system blocking.</p>
+</li>
+<li><p>An independent measurement project can apply the same periodic external signal and toggle a GPIO at the first observable point in the ISR. Compare the waveforms for a physical vector going directly to the same ISR and for Boot dispatcher → App slot → the same ISR.</p>
+</li>
+<li><p>Use the same CPU clock, priority, GPIO action, and load for both cases, and record the minimum/maximum across multiple samples.</p>
+</li>
+<li><p>Event-to-GPIO time is the overall response latency.</p>
+</li>
+<li><p>The difference between the cases approximates additional forwarding cost. Also check differences in GPIO operations, prologues, and instruction-fetch placement.</p>
+</li>
+<li><p>Measuring only a GPIO pulse width inside the ISR covers the code between the pulse edges. It excludes the dispatcher before ISR entry.</p>
+</li>
+<li><p>**Stack。</p>
+</li>
+<li><p>** Forwarding temporarily uses an additional 10 bytes: a CALL return address of 4 bytes plus three PUSH operations totaling 6 bytes.</p>
+</li>
+<li><p>These 10 bytes are released before entering the App ISR.</p>
+</li>
+<li><p>Hardware IRQ frame, the ISR's own saves/local variables, and nested IRQ are counted separately. Check the overall stack against peak usage at each execution stage.</p>
+</li>
+</ul>
+<h5>Porting scope</h5>
+<ul>
+<li>This forwarding architecture does not depend on hardware boot swap and can serve as a porting baseline for other RL78 projects.</li>
+<li>The shared elements are the design and table-generation workflow.</li>
+<li>Each MCU still needs a matching Boot/App for its vectors, Flash, startup, and RAM layout.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-irq-porting">porting checklist</a> owns cross-MCU requirements and interrupt conditions during Flash erase/program operations.</li>
+</ul>
+
+<h4 id="device-app-irq-source">C1. Add a regular ISR and register its source in the App MTPJ</h4>
+<ul>
+<li>Add <code>app_extra_irq.c</code> to the selected App and use CS+ to register it among that App's compilation sources.</li>
+<li>The following function only clears the flag and records the event.</li>
+<li><strong>It does not initialize or enable INTP1</strong>.</li>
+</ul>
+<pre><code class="language-c">#include "r_cg_macrodriver.h"
+
+volatile unsigned char g_app_aux_irq_count;
+
+#pragma interrupt app_aux_irq
+void __near app_aux_irq(void)
+{
+    /* Clear the source flag and capture bounded state only. */
+    PIF1 = 0U;
+    g_app_aux_irq_count++;
+}
+</code></pre>
+<ul>
+<li>The ISR declaration and return rules follow <a href="#device-irq-ownership">interrupt ownership</a>.</li>
+<li>Before enabling the interrupt, initialize the pin, edge, priority, pending flag, and mask for the actual board.</li>
+<li>The example does not provide an INTP1 pin configuration ready for direct wiring.</li>
+<li>Unused IRQ sources should remain under mask.</li>
+<li>After regenerating SC/Code Generator output, check the ISR pragma and remove the App's <code>vect=</code> to preserve the Boot's ownership of physical vectors.</li>
+</ul>
+<h4 id="c2-f13-mapping保留原有項目新增-0x0a">C2. F13 mapping: retain existing entries and add 0x0A</h4>
+<p>The Vector address comes from the interrupt definitions in this App's <a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/iodefine.h">iodefine.h</a>.
+The hardware specifications can be checked against the interrupt-source/vector tables in the RL78/F13 hardware manual's "Interrupt functions" chapter.</p>
+<table>
+<thead>
+<tr>
+<th>Vector address</th>
+<th>header definition</th>
+<th>ISR name</th>
+<th>Function source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>0x08</code></td>
+<td><code>INTP0 = 0x0008</code></td>
+<td><code>r_intc0_interrupt</code></td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/src/code_gen/r_cg_intc_user.c">r_cg_intc_user.c</a></td>
+</tr>
+<tr>
+<td><code>0x0A</code></td>
+<td><code>INTP1 = 0x000A</code></td>
+<td><code>app_aux_irq</code></td>
+<td><code>app_extra_irq.c</code> from C1 in this chapter</td>
+</tr>
+<tr>
+<td><code>0x16</code></td>
+<td><code>INTST0 = 0x0016</code></td>
+<td><code>r_uart0_interrupt_send</code></td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/src/code_gen/r_cg_serial_user.c">r_cg_serial_user.c</a></td>
+</tr>
+<tr>
+<td><code>0x18</code></td>
+<td><code>INTSR0 = 0x0018</code></td>
+<td><code>r_uart0_interrupt_receive</code></td>
+<td>The same <code>r_cg_serial_user.c</code></td>
+</tr>
+<tr>
+<td><code>0x1E</code></td>
+<td><code>INTTRJ0 = 0x001E</code></td>
+<td><code>r_tmr_rj0_interrupt</code></td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/src/code_gen/r_cg_timer_user.c">r_cg_timer_user.c</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Search the header for the peripheral interrupt name, then check <code>#pragma interrupt</code> and the function definition in the ISR C file.</li>
+<li>One vector may have CSI/IIC/UART aliases. The peripheral mode enabled in this project determines the actual source.</li>
+<li>Each entry in <code>APP_IRQ_HANDLERS(X)</code> uses <code>X(vector, handler)</code>. The first argument is the physical vector address; the second is the App's C ISR name.</li>
+<li>The list uses C macro continuation. Keep a trailing <code>\</code> on every line except the last entry.</li>
+<li>An empty macro definition is valid when no entries are used.</li>
+</ul>
+<p>Before:</p>
+<pre><code class="language-c">#ifndef APP_IRQ_HANDLERS_H
+#define APP_IRQ_HANDLERS_H
+
+#define APP_IRQ_HANDLERS(X) \
+    X(0x08, r_intc0_interrupt) \
+    X(0x16, r_uart0_interrupt_send) \
+    X(0x18, r_uart0_interrupt_receive) \
+    X(0x1E, r_tmr_rj0_interrupt)
+
+#endif
+</code></pre>
+<p>After:</p>
+<pre><code class="language-c">#ifndef APP_IRQ_HANDLERS_H
+#define APP_IRQ_HANDLERS_H
+
+#define APP_IRQ_HANDLERS(X) \
+    X(0x08, r_intc0_interrupt) \
+    X(0x0A, app_aux_irq) \
+    X(0x16, r_uart0_interrupt_send) \
+    X(0x18, r_uart0_interrupt_receive) \
+    X(0x1E, r_tmr_rj0_interrupt)
+
+#endif
+</code></pre>
+<h4 id="c3-f24-device-mapping保留自己的-timer">C3. F24 device mapping: retain the project's timer</h4>
+<p><code>iodefine.h</code> in the F24 App defines <code>INTTM01 = 0x002E</code>.
+This project's timer ISR is <code>Device_TimerIsr</code> in <code>hal/device/device_board.c</code>, so the entry is <code>X(0x2E, Device_TimerIsr)</code>.
+<code>0x0A</code> corresponds to <code>INTP1 = 0x000A</code> in this App header and uses the <code>app_aux_irq</code> example from C1.</p>
+<p>Before:</p>
+<pre><code class="language-c">#ifndef APP_IRQ_HANDLERS_H
+#define APP_IRQ_HANDLERS_H
+
+#define APP_IRQ_HANDLERS(X) \
+    X(0x2E, Device_TimerIsr)
+
+#endif
+</code></pre>
+<p>After:</p>
+<pre><code class="language-c">#ifndef APP_IRQ_HANDLERS_H
+#define APP_IRQ_HANDLERS_H
+
+#define APP_IRQ_HANDLERS(X) \
+    X(0x0A, app_aux_irq) \
+    X(0x2E, Device_TimerIsr)
+
+#endif
+</code></pre>
+<p>Each App's C header keeps the IRQ list used by that project. Preserve the existing mapping when adding entries.
+A function rename must be reflected in the C pragma, function definition, and C header.
+Removing a mapping also requires disabling the corresponding peripheral IRQ.</p>
+<h4 id="c4-產生結果與核對欄位">C4. Generated output and fields to check</h4>
+<table>
+<thead>
+<tr>
+<th>Check location</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>vector <code>0x0A</code> in the F13 <code>app_irq_table.inc</code></td>
+<td><code>BR !!f13_app_default_isr</code></td>
+<td><code>BR !!_app_aux_irq</code>，slot <code>0x2014</code></td>
+</tr>
+<tr>
+<td>vector <code>0x0A</code> in the F24 device <code>app_irq_table.inc</code></td>
+<td><code>BR !!device_default_isr</code></td>
+<td><code>BR !!_app_aux_irq</code><br>table start <code>0x2000</code></td>
+</tr>
+<tr>
+<td>App map</td>
+<td>No new ISR symbol</td>
+<td><code>_app_aux_irq</code> has a valid code address<br>It must be an interrupt ISR</td>
+</tr>
+<tr>
+<td>offset <code>0x14..0x17</code> in the final BIN</td>
+<td>Points to the original default ISR</td>
+<td><code>EC</code> plus the new ISR's absolute 3-byte little-endian address</td>
+</tr>
+<tr>
+<td>Boot physical vector/source</td>
+<td>Fixed forwarding interface</td>
+<td>Unchanged by App function names or the active list</td>
+</tr>
+</tbody></table>
+<ul>
+<li>The generator adds the Assembler symbol prefix <code>_</code>. The C header uses the original C function name <code>app_aux_irq</code>.</li>
+<li>The table has a fixed 64 4-byte slot layout. Adding an IRQ does not shift subsequent entry positions.</li>
+<li>The App reset slot enters <code>_start</code> rather than <code>main</code> directly.</li>
+<li><code>0x02</code> remains reserved and cannot be added to the C header.</li>
+<li>F13 fills this slot with <code>FF</code>; F24 device generates a default branch.</li>
+<li>Neither case permits enabling a reserved IRQ.</li>
+<li>The physical BRK <code>0x7E</code> is not forwarded by the Boot.</li>
+<li>The App's reserved BRK slot uses RETB, rather than the RETI used by a regular IRQ.</li>
+</ul>
+<h4 id="c5-irq-的產生與執行路徑">C5. IRQ generation and execution path</h4>
+<pre><code class="language-mermaid">flowchart TD
+    C["App C file&lt;br/&gt;global ISR / no vect"] --&gt; M["Register in this App's MTPJ"]
+    J["This App's app_irq_handlers.h"] --&gt; GEN["App pre-build validation and table generation"]
+    M --&gt; GEN
+    GEN --&gt; TABLE["Fixed App table&lt;br/&gt;vector 0A maps to slot2014"]
+    TABLE --&gt; LINK["Linker resolves ISR address&lt;br/&gt;post-build validation / CRC"]
+    IRQ["Hardware INTP1 IRQ"] --&gt; BOOT["Boot physical vector / owner selection"]
+    BOOT --&gt;|"App owner"| SLOT["BR in App slot2014"]
+    LINK --&gt; SLOT
+    SLOT --&gt; ISR["app_aux_irq → RETI&lt;br/&gt;Return to the interrupted App"]
+</code></pre>
+<p><a id="device-app-build"></a></p>
+
+<h3 id="guide-app-development-4">D. Generation and build</h3>
+<ul>
+<li>Open the selected App's <code>.mtpj</code> in CS+, select <code>DefaultBuild</code>, and run <strong>Build/Rebuild</strong>.</li>
+<li>CS+ automatically runs the existing pre/post-build hooks; no separate command entry is needed.</li>
+<li>Both projects include their own table-generation, packaging, and validation tools.</li>
+<li>An adjacent Boot checkout is not required.</li>
+<li>Ordinary App feature or IRQ changes require building only the App.</li>
+<li>Changes to partitions, communication, or the image contract also require updating the installed matching Boot according to the <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">porting checklist</a>.</li>
+</ul>
+<h4 id="d0-第一次操作逐步完成一次-app-變更">D0. First use: complete one App change step by step</h4>
+<ol>
+<li>Download the selected App project and confirm that <code>app_image_config.h</code>, <code>app_irq_handlers.h</code>, and the local build tools are present.</li>
+<li>Edit the App version/build<br>Field definitions are in <a href="#device-app-config">Metadata settings</a>.</li>
+<li>When adding an IRQ, follow the <a href="#guide-app-development-3">IRQ example</a> to complete the ISR, MTPJ source registration, mapping, and peripheral initialization.<br>Skip this step for a version-only change.</li>
+<li>Run <strong>Rebuild</strong> in the App project's CS+.</li>
+<li>Confirm that pre-build, linker, and post-build all succeed.<br>In <code>DefaultBuild/app_build_report.html</code>, check the actual BIN, metadata, CRC, and IRQ table.</li>
+<li>Use this build's <code>*_update.bin</code> to update and confirm the App following the <a href="https://released.github.io/slide_simple_renesas_isp_tool/can-update.html">Tool CAN update operation</a>.<br>Verify the new IRQ's actual behavior.</li>
+</ol>
+<ul>
+<li>The generator owns the <code>.inc</code>, identity, and table outputs.</li>
+<li>These files are not manual editing entry points.</li>
+<li>Adding only a regular App IRQ does not require changing the fixed table size or Boot image.</li>
+<li>The App still implements the ISR, peripheral initialization, and interrupt-flag handling.</li>
+</ul>
+<p><a id="d1-f13-device"></a>
+<a id="d2-f24-device"></a></p>
+<h4 id="工程自動產生與封裝">Automatic project generation and packaging</h4>
+<p>CS+ runs the following hooks automatically through the App <code>.mtpj</code>. Routine builds do not require running them individually.</p>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>pre-build</th>
+<th>post-build</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13 App</td>
+<td><code>generate_irq_contract.ps1 -Mode App -AppProject .</code></td>
+<td><code>generate_update_image.ps1</code></td>
+</tr>
+<tr>
+<td>F24 App</td>
+<td><code>tools/prepare_projects.ps1 -Kind app -Project . -ArtifactsOnly</code></td>
+<td><code>tools/package_images.ps1 -Kind app -Project .</code></td>
+</tr>
+</tbody></table>
+<p>Successful table generation does not establish that a new BIN is complete. Packaging also checks the map, linked vectors, and actual code.
+After regenerating SC, check the source/include, MTPJ hooks, map, and output naming, then run Rebuild in CS+.
+App sources do not point into another Boot project.</p>
+
+<h4 id="rl78-command-build">CS+ build and artifact checks</h4>
+<ol>
+<li>Open the selected project's <code>.mtpj</code> in CS+ and select <code>DefaultBuild</code>.</li>
+<li>Use the project's configured CC-RL and select <strong>Build / Rebuild</strong>.</li>
+<li>Check Output for successful compilation, linking and the existing project pre/post-build checks.</li>
+<li>Check the selected App project's outputs against the table below.</li>
+</ol>
+<p>Keep the existing project hooks configuration; CS+ runs them automatically.</p>
+<table>
+<thead>
+<tr>
+<th>Outputs</th>
+<th>F13 device</th>
+<th>F24 device</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Metadata <code>.inc</code> (generated; do not edit manually)</td>
+<td><code>ftable.inc</code></td>
+<td><code>ftable.inc</code></td>
+</tr>
+<tr>
+<td>App pre-build identity</td>
+<td><code>app_identity.h</code></td>
+<td><code>app_identity.h</code></td>
+</tr>
+<tr>
+<td>App vector table</td>
+<td><code>app_irq_table.inc</code></td>
+<td><code>app_irq_table.inc</code></td>
+</tr>
+<tr>
+<td>Build summary for browser viewing</td>
+<td><code>DefaultBuild/app_build_report.html</code></td>
+<td><code>DefaultBuild/app_build_report.html</code></td>
+</tr>
+<tr>
+<td>Subsequent CAN updates</td>
+<td><code>DefaultBuild/RL78_F13_Boot_loader_CAN_app_update.bin</code></td>
+<td><code>DefaultBuild/&lt;MTPJ stem&gt;_update.bin</code></td>
+</tr>
+<tr>
+<td>Initial App installation with a programmer</td>
+<td><code>DefaultBuild/flash_app_variable_CRC.hex</code></td>
+<td><code>DefaultBuild/flash_app_variable_CRC.hex</code></td>
+</tr>
+<tr>
+<td>Initial matching Boot installation</td>
+<td>matching <code>boot0000_1FFF.hex</code> plus the packaged App HEX; check their respective address ranges</td>
+<td>matching <code>boot0000_1FFF.hex</code> plus the packaged App HEX; check the erase range against the programmer settings</td>
+</tr>
+</tbody></table>
+<ul>
+<li>For initial installation with a programmer, select the Boot HEX and packaged App HEX separately and check both address ranges.</li>
+<li>If any build/guard fails, an earlier BIN may remain. Check the current build result before using it.</li>
+<li>A raw App MOT/ABS may contain low-address physical records. It should not replace the packaged App HEX or update BIN.</li>
+<li>post-build rejects build outputs whose compiled metadata/IRQ tables differ from the C header.</li>
+<li>Perform a clean rebuild after changing a C header.</li>
+<li>F13 also directly compares the App map, actual BR destination, and mapped ISR's RETI. This App check does not depend on a Boot map.</li>
+<li>CheckOnly reports manually edited or stale generated files without repairing them.</li>
+<li>Regenerate first, then perform a clean rebuild.</li>
+</ul>
+
+<h4 id="device-app-build-report">D3. Inspect the build summary in a browser</h4>
+<ul>
+<li>After the App post-build passes the C header, compiled metadata, linker map, and BR/ISR checks and packages the BIN, it generates <code>app_build_report.html</code> in the same <code>DefaultBuild</code> directory.</li>
+<li>Both device projects use the same PowerShell/.NET reporting code, without additional software installation.</li>
+<li>The HTML can be opened offline.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Contents available for comparison</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Packaged image</td>
+<td>MCU part, App version/build, and the BIN filename and actual length</td>
+</tr>
+<tr>
+<td>CRC32／SHA-256</td>
+<td>Recalculated CRC32 and its stored trailing value, plus the entire BIN's SHA-256</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>Boot, App vector table, metadata, code start, and actual trailing CRC address</td>
+</tr>
+<tr>
+<td>Metadata field summary</td>
+<td>Field offset, decoded value, and C header/Boot contract/post-build source</td>
+</tr>
+<tr>
+<td>App vector table</td>
+<td>All 64 slot entries, <code>iodefine.h</code> interrupt names, App slot addresses, actual BR bytes/destinations, and configured handler</td>
+</tr>
+<tr>
+<td>Metadata byte addresses</td>
+<td>Expand to list all 256 bytes: metadata offset, BIN offset, Flash address, values, and field indices</td>
+</tr>
+</tbody></table>
+<p>From the App root, run:</p>
+<pre><code class="language-powershell">Start-Process '.\DefaultBuild\app_build_report.html'
+Get-FileHash '.\DefaultBuild\RL78_F13_Boot_loader_CAN_app_update.bin' -Algorithm SHA256
+</code></pre>
+<ul>
+<li>The hash command for the F24 device uses <code>RL78_F24_Boot_loader_CAN_app_update.bin</code>.</li>
+<li>First confirm that this CS+ build succeeded, then compare the report date and BIN SHA-256.</li>
+<li>After a failed build, an earlier report and BIN may remain in the directory.</li>
+<li>A report describes its associated output; it does not establish that the current source built successfully.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Report type</th>
+<th>Generation time and purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app_build_report.html</code></td>
+<td>After MCU App compilation/packaging<br>Check the image, metadata, vector, and program settings</td>
+</tr>
+<tr>
+<td>Tool <code>reports/update_*.json</code></td>
+<td>After one actual update operation<br>Records the outcome, phase durations, retries, counter deltas, and errors; see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-confirmation">update reports</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>The build summary does not connect to the MCU or establish that Flash has been programmed or the App has started.</li>
+<li>A Tool update report also does not replace inspection of build outputs.</li>
+<li>Board startup and IRQ behavior are checked separately through the <a href="#device-app-validation">validation steps</a>.</li>
+</ul>
+
+<h4 id="device-test-images">Generate FF-padded test images from the existing App BIN</h4>
+<ul>
+<li><p>After a successful normal build, packaging, and image validation, the App automatically generates large test BIN files under <code>test_bins/auto/</code>.</p>
+</li>
+<li><p>Build/Rebuild in CS+ automatically runs the project's existing post-build workflow.</p>
+</li>
+<li><p>Open <code>test_bins/auto/index.html</code> to select a test file by actual BIN size, CRC, and SHA-256.</p>
+</li>
+<li><p>The generator does not recompile the Boot or change <code>DefaultBuild/*_update.bin</code>.</p>
+</li>
+<li><p>Each independent App uses its own metadata, Flash capacity, and IRQ contract.</p>
+</li>
+<li><p>The CAN, CAN FD, UART, I2C, and Xmodem update interfaces are inherited from the source BIN and remain unchanged by padding.</p>
+</li>
+<li><p>The following are the default capacities for RL78 projects.</p>
+</li>
+<li><p>Other MCU models use their matching project configurations:</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU</th>
+<th>Boot reserve</th>
+<th>Maximum complete App BIN</th>
+<th>Trailing protection</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td>8 KiB</td>
+<td>119 KiB</td>
+<td>Final 1 KiB</td>
+</tr>
+<tr>
+<td>F24</td>
+<td>8 KiB</td>
+<td>247 KiB</td>
+<td>Final 1 KiB</td>
+</tr>
+<tr>
+<td>G16</td>
+<td>8 KiB</td>
+<td>23 KiB</td>
+<td>Final 1 KiB</td>
+</tr>
+<tr>
+<td>G22</td>
+<td>8 KiB</td>
+<td>54 KiB</td>
+<td>Final 2 KiB</td>
+</tr>
+</tbody></table>
+<p>For a separate manual test batch, double-click <code>generate_test_bins.bat</code> from the App root, or run:</p>
+<pre><code class="language-powershell">powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\generate_test_bins.ps1
+</code></pre>
+<p>The script uses Windows PowerShell/.NET and <code>app_config.ps1</code> within that App,
+reading <code>DefaultBuild/*_update.bin</code> without recompiling or changing Boot/App sources.
+The source metadata, CRC, vector range, and App C header identity must pass validation before test files are created.</p>
+<table>
+<thead>
+<tr>
+<th>Output/handling</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>test_bins/auto/*.bin</code></td>
+<td>One test set maintained by automatic builds<br>Filenames identify the Flash size tier and actual App BIN size</td>
+</tr>
+<tr>
+<td><code>test_bins/&lt;batch&gt;/*.bin</code></td>
+<td>The manual entry creates a separate batch on each run without overwriting earlier batches</td>
+</tr>
+<tr>
+<td>Default Flash size tiers</td>
+<td>16/32/64/128/256/512/1024 KiB<br>Subtract the actual App start and limit to App capacity<br>Automatic output also includes that project's maximum App capacity</td>
+</tr>
+<tr>
+<td><code>0xFF</code> padding</td>
+<td>Preserve the executable App and vector table<br>Pad from the old CRC location up to the new CRC without truncating code</td>
+</tr>
+<tr>
+<td>Length and CRC</td>
+<td>Update image_size at BIN <code>0x118..0x11B</code><br>The last 4 bytes hold the recalculated little-endian CRC32</td>
+</tr>
+<tr>
+<td><code>index.html</code>／<code>manifest.csv</code></td>
+<td>Actual bytes, CRC, SHA-256, source hash, version, build, update interface, and padding value<br>The HTML provides links to each BIN</td>
+</tr>
+<tr>
+<td><code>skipped.csv</code></td>
+<td>Explains size tiers that exceed physical Flash or cannot hold the existing App</td>
+</tr>
+<tr>
+<td><code>.owned.csv</code></td>
+<td>Generator file-ownership and hash record<br>Not a user configuration input</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>1 KiB equals 1024 bytes.</p>
+</li>
+<li><p>The F13 App limit is 119 KiB.</p>
+</li>
+<li><p>Both CAN modes on F24 allow 247 KiB, reserving the final 1 KiB.</p>
+</li>
+<li><p>For the full 120/248 KiB, project settings and RFP installation limits are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-debug-monitor">Flash trailing protection</a>.</p>
+</li>
+<li><p>If the existing App grows, size tiers that cannot hold it are skipped.</p>
+</li>
+<li><p>Other valid files are still generated, without duplicate outputs of the same length.</p>
+</li>
+<li><p>Automatic builds reuse the existing set when the source and outputs are unchanged.</p>
+</li>
+<li><p>When the source changes, only automatic outputs with matching ownership and hashes are replaced.</p>
+</li>
+<li><p>Manual changes or extra files in <code>auto</code> stop replacement with an explanation, preserving the existing files.</p>
+</li>
+<li><p>To retain that set, rename the entire <code>auto</code> directory, for example to <code>manual_saved</code>, then rebuild to create a new <code>auto</code>.</p>
+</li>
+<li><p>Automatic replacement does not affect existing <code>test_bins/&lt;batch&gt;</code> directories.</p>
+</li>
+<li><p>Git excludes the entire <code>test_bins/</code> directory.</p>
+</li>
+<li><p>Version, build, minimum Boot, and update policy are inherited from the source. The Tool still applies its existing checks against board information.</p>
+</li>
+<li><p>Use the existing <a href="https://released.github.io/slide_simple_renesas_isp_tool/#mcu-can-device">CAN Device update operation</a> or <a href="https://released.github.io/slide_simple_renesas_isp_tool/#uart-device-operation">UART/Xmodem/I2C update operation</a> for each test file's interface. Actual outcomes are retained in <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-confirmation">Tool JSON update reports</a>.</p>
+</li>
+<li><p><code>0xFF</code> padding describes this particular data pattern.</p>
+</li>
+<li><p>Offline checks do not establish successful board updates or write performance for arbitrary data.</p>
+</li>
+</ul>
+
+<h4 id="device-app-runtime-log">D4. App runtime label and per-second counter</h4>
+<ul>
+<li>The diagnostic UART uses 115200.</li>
+<li>Both App projects print an incrementing per-second counter from the main loop. The timer ISR provides only the timebase/events.</li>
+<li>Text is not formatted or transmitted inside the ISR.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Editable location</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td><code>APP_RUNTIME_LOG_TAG</code> in App <code>custom_func.h</code></td>
+<td>Select an observation label such as <code>"V1"</code>/<code>"V2"</code><br>The main loop in <code>custom_func.c</code> prints the counter</td>
+</tr>
+<tr>
+<td>F24</td>
+<td><code>APP_RUNTIME_LOG_TAG</code> in App <code>app_runtime_log.h</code></td>
+<td>Select the same observation label<br><code>custom_func.c</code> calls the App-specific counter formatter each second, then outputs through UART</td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">app image tag: V1
+log(timer)-V1: 0
+log(timer)-V1: 1
+log(timer)-V1: 2
+</code></pre>
+<ul>
+<li>The counter starts at zero when the App starts and increments in decimal.</li>
+<li>Space alignment does not change its value.</li>
+<li>The label is independent of <code>APP_IMAGE_VERSION</code> in the metadata.</li>
+<li>Changing only the label does not change the Tool's version comparison.</li>
+<li>After editing, repackage through the <a href="#device-app-build">App-only build</a> and load the update BIN. After updating, check both the Tool's App startup confirmation and UART output.</li>
+</ul>
+<p><a id="device-app-validation"></a></p>
+
+<h3 id="guide-app-development-5">E. BIN and vector validation</h3>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Expected result</th>
+<th>If the check fails</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Table generation</td>
+<td>The new C header entry maps to the correct slot<br>source contains exactly the corresponding regular ISR</td>
+<td>Fix the source/MTPJ/C header rather than manually editing generated files</td>
+</tr>
+<tr>
+<td>map/vector bytes</td>
+<td>The table is at <code>0x2000</code> and metadata does not occupy code<br>BR points to App code, and the ISR contains RETI</td>
+<td>Do not update the MCU<br>Check the linker/pragma/registration first</td>
+</tr>
+<tr>
+<td>BIN offline</td>
+<td>size equals the file length; metadata reserved is FF; CRC match and role/CAN/ABI are correct</td>
+<td>Do not bypass the check by editing Tool fields</td>
+</tr>
+<tr>
+<td>Tool Load Update Image</td>
+<td>Metadata VALID, CRC MATCH, and the new version/build<br>These remain offline information</td>
+<td>Recheck the producer/packaging and the file actually loaded</td>
+</tr>
+<tr>
+<td>Discover live device</td>
+<td>Compatible MCU/target/geometry/CAN/IRQ ABI/minimum Boot</td>
+<td>Do not send START<br>A loaded BIN identity cannot serve as the live identity</td>
+</tr>
+<tr>
+<td>Update and reset</td>
+<td>After successful END, confirm that App INFO/UART matches the loaded image, existing and new IRQ work, and the Boot region is unchanged</td>
+<td>Keep log/trace and separately record END ACK and App execution evidence</td>
+</tr>
+</tbody></table>
+<h4 id="e1-tool-驗證與更新後-app-證據">E1. Tool validation and post-update App evidence</h4>
+<pre><code class="language-mermaid">flowchart TD
+    BUILD["App clean rebuild / packaging guards"] --&gt; OFF["Inspect the new BIN&lt;br/&gt;metadata / version / size / CRC"]
+    OFF --&gt; LIVE["Tool: Probe host + Discover device&lt;br/&gt;Compare the live contract"]
+    LIVE --&gt; OK{"All compatible?"}
+    OK --&gt;|"No"| STOP["Stop; no START / no Flash erase"]
+    OK --&gt;|"Yes"| CAN["Enter Boot → metadata SEAL&lt;br/&gt;START → blocks → END"]
+    CAN --&gt; RESET["After Reset, the Boot validates again"]
+    RESET --&gt; APP["Confirm the App version / IRQ behavior&lt;br/&gt;Keep separate evidence that the Boot is unchanged"]
+</code></pre>
+<ul>
+<li>The INTP1 example covers source registration and table generation.</li>
+<li>Actual IRQ behavior still requires board initialization and measurement.</li>
+<li>Normal CAN App updates and startup on F13 and the F24 device have been validated on hardware.</li>
+<li>The F24 reports and UART counter are in <a href="https://released.github.io/slide_simple_renesas_isp_tool/#f24-device-update-example">update results</a>.</li>
+<li>Different rates, other IRQ sources, cancellation, and power loss require separate validation.</li>
+<li>CRC provides integrity checking.</li>
+<li>After an interrupted update, the Boot revalidates the existing image on the next startup and enters the App only if it is valid.</li>
+</ul>
+
+<h3 id="guide-app-development-6">F. Common errors and the limits of App-only updates</h3>
+<table>
+<thead>
+<tr>
+<th>Change/error</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Only the App version/build or compatible regular IRQ changes</td>
+<td>Generate tables, rebuild, and package the App<br>An ISR rename alone does not require reprogramming the Boot</td>
+</tr>
+<tr>
+<td>Change to the MCU/App start/geometry/IRQ ABI/update protocol</td>
+<td>This changes the shared contract<br>Synchronize the Boot, App, producer, and Tool/validator, then validate again</td>
+</tr>
+<tr>
+<td>A Vector address is entered as <code>0x2014</code>, an IRQ index, or a reserved/odd vector</td>
+<td>Enter a valid physical byte address<br>The INTP1 example uses <code>0x0A</code>; check it against the project's header</td>
+</tr>
+<tr>
+<td>The C file is copied into the directory but not added to the MTPJ</td>
+<td>The generator or linker should reject it<br>Correct project registration first</td>
+</tr>
+<tr>
+<td>The ISR has <code>vect=</code>/static/a regular function declaration, or the symbol is misspelled</td>
+<td>Use a regular global interrupt ISR, then check the C header and generated table</td>
+</tr>
+<tr>
+<td>Existing UART/timer mappings are overwritten</td>
+<td>Restore the list still in use first<br>Adding an entry does not mean replacing the entire C header</td>
+</tr>
+<tr>
+<td>Manual edits to <code>.inc</code>, the generated table, identity, or BIN bytes/CRC</td>
+<td>Change the two C header files/ISR sources and rebuild<br>CheckOnly only validates; it does not update generated files</td>
+</tr>
+</tbody></table>
+<p>The same Boot can support different ISR lists in App A/B, provided the complete shared contract is unchanged.
+After adding an IRQ, also check hardware initialization, stack, the pending flag, and actual IRQ behavior.</p>
+<p><a id="device-can-bitrate"></a></p>
+
+<h3 id="guide-app-development-7">G. Device CAN rates: 250K / 500K / 1M</h3>
+<ul>
+<li>This section configures the Classical CAN update rate of the MCU CAN device in kbit/s or Mbit/s.</li>
+<li>The Boot and App use the same rate for INFO/ENTER/update communication.</li>
+<li>The example defaults to 500 kbit/s.</li>
+<li>The Tool's CAN Nominal selector configures the MCU CAN host's bus timing. It does not rewrite device register or metadata.</li>
+<li>The Host Baud between the PC and host remains a separate UART setting.</li>
+</ul>
+<h4 id="g1-修改位置與計算來源">G1. Editing locations and calculation sources</h4>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Actual CAN timing input</th>
+<th>How Boot/App reference the settings</th>
+<th>Current clock/timing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td><code>CAN_CFG_C0_BAUDRATE_L</code> in <strong>each Boot and App</strong>'s <code>hal/can/RSCANlite.h</code></td>
+<td>Edit both driver configurations and check each project's <code>can_boot_config.h</code> metadata contract</td>
+<td>fCAN 16 MHz<br>SS／TSEG1／TSEG2＝1／11／4 TQ<br>sample point 75%</td>
+</tr>
+<tr>
+<td>F24</td>
+<td>Boot <code>hal/device/f24_device_config.h</code>：<code>CAN_CFG_NBRP</code></td>
+<td>The Boot/App CS+ preinclude settings each reference that project's header<br>Retain this configuration rather than directly editing generated <code>smc_gen</code> files</td>
+<td>fCAN 40 MHz<br>SS／TSEG1／TSEG2＝1／15／4 TQ<br>sample point 80%</td>
+</tr>
+</tbody></table>
+<p>Both use the same formula:</p>
+<p><code>bitrate = fCAN / ((BRP register + 1) × (1 + TSEG1 + TSEG2))</code></p>
+<ul>
+<li><p>F13: writes <code>C0CFGL/C0CFGH</code> in <code>r_rl78_can_drv.c</code>.</p>
+</li>
+<li><p>F24: writes <code>C0NCFGL/C0NCFGH</code> in the generated driver <code>r_rscanfd_rl78.c</code><br>The <code>CAN_CFG_NMNL_TSEG1/2</code> setting is converted from the configuration header to register encoding.</p>
+</li>
+<li><p>Reference: each project's sources and the MCU hardware manual's CAN bit timing/configuration register definitions.
+The original F13 settings are available in <a href="https://github.com/released/RL78_F13_Boot_loader_CAN/blob/main/hal/can/RSCANlite.h">Boot RSCANlite.h</a>
+and <a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/hal/can/RSCANlite.h">App RSCANlite.h</a>.</p>
+</li>
+<li><p>The following changes only BRP, retaining the clock, TSEG1/2, and current SJW above.</p>
+</li>
+<li><p>Changing the clock or TSEG requires recalculation.</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Selected rate</th>
+<th>F13 <code>CAN_CFG_BAUDRATEL(...)</code> parameter</th>
+<th>F24 <code>CAN_CFG_NBRP</code></th>
+<th>nominal mask/single bit</th>
+<th>Metadata LE32 bytes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>250 kbit/s</td>
+<td><code>3U</code>, divide by 4</td>
+<td><code>(7)</code>, divide by 8</td>
+<td><code>0x00000002UL</code>／bit1</td>
+<td><code>02 00 00 00</code></td>
+</tr>
+<tr>
+<td>500 kbit/s</td>
+<td><code>1U</code>, divide by 2</td>
+<td><code>(3)</code>, divide by 4</td>
+<td><code>0x00000004UL</code>／bit2</td>
+<td><code>04 00 00 00</code></td>
+</tr>
+<tr>
+<td>1 Mbit/s</td>
+<td><code>0U</code>, divide by 1</td>
+<td><code>(1)</code>, divide by 2</td>
+<td><code>0x00000010UL</code>／bit4</td>
+<td><code>10 00 00 00</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>The rate declaration is <code>CAN_BOOT_NOMINAL_500K_MASK</code> in each Boot and App's <code>can_boot_config.h</code>. Its value is the selected rate's single bit from the table.</li>
+<li>It supplies comparison values for metadata and live INFO; it does not configure the CAN register.</li>
+<li>A device with one fixed rate does not advertise multiple rate bit values.</li>
+<li>For example, <code>0x16</code> does not make the Boot automatically detect three rates.</li>
+<li><code>CAN_BOOT_DATA_BITRATE_MASK</code> stays zero for Classical.</li>
+<li>The nominal mask is at metadata <code>0x30..0x33</code>, corresponding to BIN offset <code>0x130..0x133</code> and, for this layout, Flash <code>0x2130..0x2133</code>.</li>
+</ul>
+<h4 id="g2-以-250-kbits-完成一次配置">G2. Complete one configuration at 250 kbit/s</h4>
+<ol>
+<li>Save the current Boot HEX, App BIN, and configuration files<br>Select the matching MCU CAN device Boot/App.</li>
+<li>Change the actual timing: for F13, change <code>CAN_CFG_BAUDRATEL(1U)</code> to <code>CAN_CFG_BAUDRATEL(3U)</code> in <strong>both</strong> <code>RSCANlite.h</code> files<br>
+For F24, change <code>CAN_CFG_NBRP (3)</code> to <code>(7)</code> in <code>hal/device/f24_device_config.h</code> in each Boot and App.</li>
+<li>In each project for that device, set <code>CAN_BOOT_NOMINAL_500K_MASK</code> in <code>can_boot_config.h</code> to <code>(0x00000002UL)</code>.
+The App's metadata/INFO is generated from its local contract. Do not edit the generated INC/BIN manually.</li>
+<li>Check the App release version/build, then clean rebuild <strong>both Boot and App</strong>, running their existing pre-build/post-build.
+For both F13/F24, run Rebuild on the two <code>.mtpj</code> projects in CS+, or run the following from each Boot and App root:</li>
+</ol>
+<p>Run <strong>Build/Rebuild</strong> in this App's CS+ project and check table generation, linking, and packaging results in Output.</p>
+<ol start="5">
+<li>Confirm successful builds, the Boot partition/512-byte spare space, App metadata, BR table, and CRC.</li>
+</ol>
+<ul>
+<li>In <code>app_build_report.html</code>, confirm that the nominal mask is <code>0x02</code> and check the source timing.</li>
+<li>The report is not a bus waveform measurement.</li>
+<li>For 1 Mbit/s instead, use the table's BRP and mask <code>0x10</code>; the remaining workflow is the same.</li>
+</ul>
+<ol start="6">
+<li>Use a programmer to install the new-rate Boot HEX and packaged App HEX separately.</li>
+</ol>
+<ul>
+<li>Preserve partitions, option bytes, and protected ranges.</li>
+<li>File selection is described in <a href="https://released.github.io/slide_simple_renesas_isp_tool/#downloads">firmware download and installation</a>.</li>
+<li>A CAN update changes only the App. It cannot also replace an installed 500K Boot with a 250K Boot.</li>
+</ul>
+<ol start="7">
+<li>In the Tool, Open + Probe Host, then select Classical CAN/250K on the CAN page<br>Set the analyzer to 250K as well.
+Load this build's <code>*_update.bin</code> and confirm Interface / Rate, Metadata VALID, and CRC MATCH.</li>
+<li>Discover device and check that the live INFO nominal mask matches the BIN/Tool.</li>
+</ol>
+<ul>
+<li>If the App is running, use Enter Boot followed by Start Device Update.</li>
+<li>After completion, check App confirmation, the UART counter, and the next Discover.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    RATE["Select the MCU CAN device rate"] --&gt; DRIVER["Actual Boot/App CAN timing"]
+    RATE --&gt; META["nominal mask in the CAN contract"]
+    DRIVER --&gt; BUILD["Clean rebuild of Boot and App"]
+    META --&gt; BUILD
+    BUILD --&gt; CHECK["Check packaging/metadata/CRC/partitions"]
+    CHECK --&gt; INSTALL["Program the matching Boot/App"]
+    INSTALL --&gt; TOOL["Select the same CAN rate in the Tool and analyzer"]
+    TOOL --&gt; LIVE{"Discover/BIN/live settings match?"}
+    LIVE --&gt;|"Yes"| UPDATE["Enter Boot/update/confirm App"]
+    LIVE --&gt;|"No"| STOP["Stop the update; check timing and the contract"]
+</code></pre>
+<h4 id="g3-驗證與錯誤定位">G3. Validation and fault isolation</h4>
+<table>
+<thead>
+<tr>
+<th>Observation/check</th>
+<th>Where to check and expected result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Discover timeout</td>
+<td>First check the device's actual Boot/App timing, Tool/analyzer rate, clock, ACK, wiring, and termination<br>Before receiving INFO, the BIN declaration cannot establish the board settings</td>
+</tr>
+<tr>
+<td>BIN or live rate mismatch</td>
+<td>Check whether the nominal mask, App producer, and installed Boot/App come from the same paired build<br>Changing only the driver or only the mask is incomplete</td>
+</tr>
+<tr>
+<td>The App is discoverable, but communication is lost after Enter Boot</td>
+<td>Check that the Boot and App actual timing matches<br>For F13, check both <code>RSCANlite.h</code> files in particular</td>
+</tr>
+<tr>
+<td>Post-update App validation</td>
+<td>Confirm CRC/App INFO/UART counter separately<br>Use an analyzer to check the actual rate and error frame</td>
+</tr>
+<tr>
+<td>Rate validation scope</td>
+<td>This section lists presets calculated from the existing clock<br>Normal updates are recorded at 500K; repeated updates, restart, and fault recovery at 250K/1M each need separate board evidence</td>
+</tr>
+<tr>
+<td><a href="experiments.html#device-update-timing">App update measurements</a>.</td>
+<td></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_WORKSHOP_END -->
+
+<hr>
+<p><a href="xmodem-device.html">Previous: Xmodem Bootloader and protocol format</a> · <a href="index.html">Guide home</a> · <a href="serial-device.html">Next: Serial ISP project settings</a></p>

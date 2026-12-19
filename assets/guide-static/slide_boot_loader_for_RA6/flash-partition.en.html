@@ -1,0 +1,174 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RA6 Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">Resize the Boot Flash partition</h1>
+<p>Update Boot, App, IRQ and image ranges together for the selected model.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/flash-partition.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-partition.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-partition.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- BOOT_PARTITION_RESIZE_BEGIN -->
+
+<h2 id="boot-partition-resize">Resize the Boot Flash partition</h2>
+<ul>
+<li>The parameters below use UART reference-project names.</li>
+<li>For another interface, replace project names in subsequent steps with the <a href="project-integration.html#profile-porting-paths">selected Boot/App pair</a><br>Use that interface table's generator and IRQ settings.</li>
+</ul>
+<p>This example uses the UART Boot/App pair on EK-RA6M3 v1/R7FA6M3AH3CFC. I2C and Xmodem use the same partition concepts, with settings owned by each project.</p>
+<ul>
+<li>The current Boot reservation is 64 KiB, with App starting at <code>0x10000</code>.</li>
+<li>The 32/128 KiB layouts are porting designs. They do not establish successful compilation or board acceptance for either layout.</li>
+<li>A partition change requires coordinated Boot, App, image tools and PC validator changes, followed by programmer installation of the new Boot.</li>
+<li>The complete App BIN includes entry, Metadata, descriptor, vectors, code, padding and CRC32. Capacity is larger in scope than application code alone.</li>
+</ul>
+<h3 id="檔案與設定位置">Files and configuration</h3>
+<p>Paths are relative to the selected <code>Sample_Project_RA6M3_ISP_Boot_loader_UART</code> and its <code>_app</code> project. Other interfaces substitute their project names while retaining data and Log configuration.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Role</th>
+<th>Required changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/hal/image/ra6m3_image_layout.h</code></td>
+<td>Boot／App</td>
+<td><code>RA6M3_IMAGE_BOOT_SIZE</code>, <code>RA6M3_IMAGE_APP_START</code><br>Capacity is the reserved-region start minus the App start</td>
+</tr>
+<tr>
+<td><code>src/hal/image/image_metadata_profile.c</code></td>
+<td>Boot／App</td>
+<td>The existing arrays contain numeric App start, capacity and Boot reservation constants<br>Update <code>g_image_metadata_contract</code> and the App's <code>g_app_metadata</code></td>
+</tr>
+<tr>
+<td><code>src/image_metadata_config.h</code></td>
+<td>Boot／App</td>
+<td>Check the capacity alias and minimum image length<br><code>IMAGE_BOOT_VERSION</code> is a version, not a partition address</td>
+</tr>
+<tr>
+<td><code>scripts/prepare_linker.ps1</code></td>
+<td>Each project's local copy</td>
+<td>Boot Flash limit and RAM-code load-source limit<br>App header, vector gap, code start and length</td>
+</tr>
+<tr>
+<td><code>scripts/package_image.ps1</code></td>
+<td>App</td>
+<td><code>Write-AppHex</code> base, App length limit and capacity-test list<br>Repackage size/CRC32 and HEX addresses</td>
+</tr>
+<tr>
+<td><code>scripts/verify_boot_startup.ps1</code></td>
+<td>Boot</td>
+<td>Move the reset/bootstrap range check to the new Boot limit<br>Keep the RAM-copy-before-FSP check</td>
+</tr>
+<tr>
+<td><code>src/hal/flash/ra6m3_flash.c</code></td>
+<td>Boot</td>
+<td>Physical block count and range in <code>Ra6m3FlashErase</code><br>Preserve the 128-byte writer, FACI protection and RAM closure</td>
+</tr>
+<tr>
+<td><code>.cproject</code>、<code>makefile.targets</code></td>
+<td>Boot／App</td>
+<td>Check existing linker/pre/post-build bindings<br><code>Debug/isp_layout.lld</code> is generated output and is not edited directly</td>
+</tr>
+<tr>
+<td>Tool：<code>firmware/common/isp_ra6m3/ra6m3_image_layout.h</code>、<code>src/core/image_vectors.h</code></td>
+<td>PC validator</td>
+<td>Current A3V1 validation fixes the 64 KiB geometry<br>Add a recognized partition configuration and pair checks while retaining the current configuration</td>
+</tr>
+</tbody></table>
+<h3 id="兩種分區範例">Two partition examples</h3>
+<p>Keep the 2 MiB Code Flash, final 32 KiB protected region and existing A3V1 relative offsets. The protected region still starts at <code>0x1F8000</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Boot 32 KiB</th>
+<th>Boot 128 KiB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot range</td>
+<td><code>0x00000–0x07FFF</code></td>
+<td><code>0x00000–0x1FFFF</code></td>
+</tr>
+<tr>
+<td><code>RA6M3_IMAGE_BOOT_SIZE</code>／<code>RA6M3_IMAGE_APP_START</code></td>
+<td><code>0x8000</code></td>
+<td><code>0x20000</code></td>
+</tr>
+<tr>
+<td>Complete App capacity</td>
+<td><code>0x1F0000</code>，2,031,616 bytes／1984 KiB</td>
+<td><code>0x1D8000</code>，1,933,312 bytes／1888 KiB</td>
+</tr>
+<tr>
+<td>Metadata／descriptor</td>
+<td><code>0x8100</code>／<code>0x8200</code></td>
+<td><code>0x20100</code>／<code>0x20200</code></td>
+</tr>
+<tr>
+<td>VTOR vectors/code start</td>
+<td><code>0x8400</code>／<code>0x8600</code></td>
+<td><code>0x20400</code>／<code>0x20600</code></td>
+</tr>
+<tr>
+<td>Boot <code>FLASH_LENGTH</code></td>
+<td><code>0x7BC0</code></td>
+<td><code>0x1FBC0</code></td>
+</tr>
+<tr>
+<td>App <code>FLASH_START</code>／<code>FLASH_LENGTH</code></td>
+<td><code>0x8600</code>／<code>0x1EFA00</code></td>
+<td><code>0x20600</code>／<code>0x1D7A00</code></td>
+</tr>
+<tr>
+<td>App <code>FLASH_GAP_START</code>/length</td>
+<td><code>0x8400</code>／<code>0x200</code></td>
+<td><code>0x20400</code>／<code>0x200</code></td>
+</tr>
+<tr>
+<td>App <code>APP_HEADER</code> start/length</td>
+<td><code>0x8000</code>／<code>0x400</code></td>
+<td><code>0x20000</code>／<code>0x400</code></td>
+</tr>
+</tbody></table>
+<p><code>FLASH_LENGTH</code> is a linker-region length, not the whole Boot or App capacity. The current FSP Boot code region starts at <code>0x440</code>, so the Boot length is the partition limit minus <code>0x440</code>. The App code region starts at the App base plus <code>0x600</code>.</p>
+<p>32 KiB header example:</p>
+<pre><code class="language-c">#define RA6M3_IMAGE_APP_START (0x00008000UL)
+#define RA6M3_IMAGE_BOOT_SIZE (0x00008000UL)
+</code></pre>
+<p>128 KiB header example:</p>
+<pre><code class="language-c">#define RA6M3_IMAGE_APP_START (0x00020000UL)
+#define RA6M3_IMAGE_BOOT_SIZE (0x00020000UL)
+</code></pre>
+<p>Keep the existing subtraction formula for <code>RA6M3_IMAGE_APP_CAPACITY</code>. <code>RA6M3_IMAGE_FLASH_SIZE</code>, the Metadata offset, RAM cookie and FSP physical-region definitions keep their original meanings.</p>
+<h3 id="32-kib-範例的擦除差異">Erase differences in the 32 KiB example</h3>
+<ul>
+<li>FSP <code>num_blocks</code> counts physical blocks, not the size of an ISP logical range.</li>
+<li>Physical blocks in <code>0x00000–0x0FFFF</code> are 8 KiB, with 32 KiB blocks from <code>0x10000</code> onward.</li>
+<li>When retaining the ISP 32-KiB logical erase unit, the first range <code>0x8000–0xFFFF</code> requires four 8-KiB blocks.</li>
+<li>Current <code>Ra6m3FlashErase</code> calls <code>R_FLASH_HP_Erase(..., 1U)</code>, which erases only 8 KiB at <code>0x8000</code>. The backend block count must change along with the header.</li>
+<li>From <code>0x10000</code>, each 32 KiB range still maps to one physical block. The App base for a 128-KiB Boot already lies in this region.</li>
+</ul>
+<p>Sources: <a href="https://renesas.github.io/fsp/group___f_l_a_s_h___h_p.html">FSP Flash HP API</a> and the project's <code>ra/fsp/src/bsp/mcu/ra6m3/bsp_feature.h</code>. Follow the actual device geometry rather than changing the vendor FSP region definitions to fit the partition.</p>
+<h3 id="ide-修改、重建與安裝流程">IDE changes, rebuild and installation</h3>
+<ol>
+<li>Preserve the original Boot/App pair and recovery image. Create a porting pair for the same interface and list the new Boot limit, App start and protected tail.</li>
+<li>Update both layout headers and metadata arrays. Keep the relative Metadata <code>+0x100</code>, descriptor <code>+0x200</code>, vector <code>+0x400</code> and code <code>+0x600</code> offsets.</li>
+<li>Update header/gap/code regions and ASSERT checks in <code>prepare_linker.ps1</code>. Both the Boot Flash limit and RAM load-source limit use the new partition. Preserve the checks.</li>
+<li>Update the Flash backend, packaging limit, HEX base and test BIN size list together. The 128-KiB example must exclude valid capacity-test images larger than 1888 KiB.</li>
+<li>Extend PC RA6M3 partition recognition and vector validation. The current GUI has no option to turn 64 KiB into an arbitrary size. Firmware-only changes are rejected by the current Tool.</li>
+<li>Select the Boot and App projects separately in e² studio and Rebuild each. Check the actual ELF/map, generated linker, metadata, complete vectors, Boot RAM closure and CRC32.</li>
+<li>Install the new Boot with the on-board J-Link or a suitable programmer, then update with the matching Tool/App BIN. App-only build must preserve the newly built Boot. A preservation list for the old Boot is not pairing evidence.</li>
+</ol>
+<p>See <a href="/slide_boot_loader_for_RL78/flash-partition.html#boot-partition-checks">partition-change acceptance</a>. Also check the initial four-block erase in the 32-KiB example and continuous writes on both sides of <code>0x10000</code>.</p>
+<hr>
+<!-- BOOT_PARTITION_RESIZE_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

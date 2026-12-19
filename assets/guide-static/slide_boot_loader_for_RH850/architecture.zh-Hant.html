@@ -1,0 +1,375 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">Bootloader 整體架構</h1>
+<p>Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。</p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/architecture.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/architecture.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/architecture.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot、App 與 Host 的責任</td>
+<td><a href="#boot-architecture">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/architecture.html#boot-architecture">RL78</a></td>
+</tr>
+<tr>
+<td>啟動、更新與交接</td>
+<td><a href="#boot-app-handoff">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">RL78</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+
+<h2 id="boot-architecture">Boot、App 與 Host 的責任</h2>
+<p><a href="../slide_boot_loader_for_RL78/architecture.html#boot-architecture">共用整體架構與生命週期</a>集中說明 Tool、bridge、Boot 與 App 分工。</p>
+
+<h2 id="boot-app-handoff">啟動、更新與交接</h2>
+<ul>
+<li><p>RH850 保留 64 KiB Boot，App 以 R8V1 契約交接 EBASE／INTBP。</p>
+</li>
+<li><p>RAM 與 ECC 初始化須避開交接區。</p>
+</li>
+<li><p>各介面的實際保留位址見該頁 MCU 工程表。</p>
+</li>
+<li><p><a href="../slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">共用啟動與更新流程圖</a>：適用共用 ISP 生命週期，不代表沿用 RL78 位址或 Flash driver。</p>
+</li>
+<li><p><a href="../slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">ENTER、正常 reset 與保留 RAM 的共用條件</a></p>
+</li>
+<li><p><a href="porting.html">RH850 startup、FCL RAM 與 Flash 移植</a></p>
+</li>
+<li><p><a href="app-development.html">512-entry IRQ table 與 App 設定</a></p>
+</li>
+</ul>
+<!-- APP_ENTER_MECHANISM_BEGIN -->
+<p><a id="app-enter-boot"></a></p>
+<p><a href="#profile-enter-paths">依型號與介面查看實際 App 返回程式</a></p>
+<h2 id="app-返回-boot-的機制">App 返回 Boot 的機制</h2>
+<p><a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">共用返回流程</a>說明 ENTER、回覆完成與重置的順序。RH850 使用自己的保留 RAM 與啟動契約。</p>
+<ol>
+<li>串列 App 的 <code>custom_func.c</code> 在 <code>hardware_init()</code> 執行 <code>RuntimeStart()</code>，並由 <code>loop()</code> 持續呼叫 <code>RuntimePoll()</code>，處理串列命令與待執行動作。</li>
+<li>串列回覆完成後，<code>Action()</code> 呼叫 <code>Device_RequestReset(BOOT_APP_ENTER_REQUEST)</code>，寫入返回要求並觸發 reset。</li>
+<li>Boot 讀取返回要求，驗證映像並停留於更新服務。正常啟動及後續交接仍使用 R8V1 的 EBASE／INTBP 契約。</li>
+</ol>
+<ul>
+<li>保留區為 <code>0xFEDFFFF0..0xFEDFFFFF</code>。Linker、startup 與 RAM／ECC 初始化均須避開此區。</li>
+<li>UART／Xmodem 的資料介面是 RLIN31，Log 使用獨立 RLIN30。I2C 使用 RIIC1。</li>
+<li>I2C 的完整回覆還需要最後 NACK／STOP 與預取資料計數，不能以放入傳送暫存器當作完成。</li>
+<li>回覆失敗、逾時或放棄會取消串列待執行動作。UART0 的 z/Z 是獨立正常重置。</li>
+<li>CAN／CAN FD 保留各自的控制命令與回覆路徑，見<a href="can-device.html#guide-can-device-4">介面流程</a>。</li>
+</ul>
+<p><a href="/slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Tool 操作與狀態確認</a> · <a href="porting.html">啟動與移植</a></p>
+<!-- APP_ENTER_MECHANISM_END -->
+
+
+<h2 id="platform-differences">RL78 與 RH850 的實作差異</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>RL78</th>
+<th>RH850/F1KM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot 分區與 App 起點</td>
+<td>依型號與工程配置，不由其他系列容量推定</td>
+<td>本系列範例保留 64 KiB Boot，App 從 0x10000 開始</td>
+</tr>
+<tr>
+<td>Flash backend</td>
+<td>F13 FSL、F24 RFD Type02、G16 RFSP、G22 RFD Type01</td>
+<td>FCL<br>準備環境與需要的程式／資料位於 RAM</td>
+</tr>
+<tr>
+<td>App IRQ 交接</td>
+<td>各 MCU 的固定向量／dispatcher 與 IRQ ABI</td>
+<td>R8V1、EBASE／INTBP 與 512-entry IRQ table</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td>保留區與 startup／stack／BSS 設定依各 MCU 工程</td>
+<td>保留 0xFEDFFFF0..0xFEDFFFFF，ECC 初始化避開交接區</td>
+</tr>
+<tr>
+<td>通訊周邊</td>
+<td>各工程的 CAN、SAU UART 或 IICA</td>
+<td>CAN／CAN FD、RLIN31 或 RIIC1<br>RLIN30 為獨立 Log</td>
+</tr>
+</tbody></table>
+<p>各介面的收包、CRC、完整回覆與失敗狀態由介面流程說明：<a href="can-device.html#guide-can-device-4">CAN／CAN FD 啟動與更新</a>／<a href="i2c-device.html#i2c-boot-flow">I2C</a>／<a href="uart-device.html#uart-boot-flow">UART</a>／<a href="xmodem-device.html#xmodem-boot-flow">Xmodem</a>。</p>
+<!-- MODEL_BOOT_FLOWS_BEGIN -->
+
+<h2 id="model-boot-flows">依型號與介面確認 Boot 流程</h2>
+<ul>
+<li>更新生命週期相同。</li>
+<li>初始化順序、停留條件與 CPU 交接仍以所選工程為準。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>型號／介面</th>
+<th>啟動順序</th>
+<th>停留／退出條件</th>
+<th>App 交接</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a id="boot-flow-rh850-can"></a>RH850 / CAN</td>
+<td>ECC/RAM 初始化避開交接區。<br>讀取 cookie，初始化周邊後驗證映像。</td>
+<td>有效 App 且非 ENTER 要求時啟動。<br>ENTER 的閒置退出受尚未開始更新條件限制。</td>
+<td>停止 CAN／RLIN31／RIIC1 等本工程周邊，設定 App owner。<br>依 R8V1 交接 EBASE/INTBP 與 App entry。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-rh850-can-fd"></a>RH850 / CAN FD</td>
+<td>ECC/RAM 初始化避開交接區。<br>讀取 cookie，初始化周邊後驗證映像。</td>
+<td>有效 App 且非 ENTER 要求時啟動。<br>ENTER 的閒置退出受尚未開始更新條件限制。</td>
+<td>停止 CAN／RLIN31／RIIC1 等本工程周邊，設定 App owner。<br>依 R8V1 交接 EBASE/INTBP 與 App entry。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-rh850-uart"></a>RH850 / UART</td>
+<td>ECC/RAM 初始化避開交接區。<br>讀取 cookie，初始化周邊後驗證映像。</td>
+<td>有效 App 且非 ENTER 要求時啟動。<br>閒置退出還須映像有效、未 dirty、未 active。</td>
+<td>停止 CAN／RLIN31／RIIC1 等本工程周邊，設定 App owner。<br>依 R8V1 交接 EBASE/INTBP 與 App entry。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-rh850-i2c"></a>RH850 / I2C</td>
+<td>ECC/RAM 初始化避開交接區。<br>讀取 cookie，初始化周邊後驗證映像。</td>
+<td>有效 App 且非 ENTER 要求時啟動。<br>閒置退出還須映像有效、未 dirty、未 active。</td>
+<td>停止 CAN／RLIN31／RIIC1 等本工程周邊，設定 App owner。<br>依 R8V1 交接 EBASE/INTBP 與 App entry。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-rh850-xmodem"></a>RH850 / Xmodem</td>
+<td>ECC/RAM 初始化避開交接區。<br>讀取 cookie，初始化周邊後驗證映像。</td>
+<td>有效 App 且非 ENTER 要求時啟動。<br>閒置退出還須映像有效、未 dirty、未 active。</td>
+<td>停止 CAN／RLIN31／RIIC1 等本工程周邊，設定 App owner。<br>依 R8V1 交接 EBASE/INTBP 與 App entry。</td>
+</tr>
+</tbody></table>
+<p>原始碼入口為各工程的 <code>custom_func.c</code>（RA6M3 為 <code>src/custom_func.c</code>）、啟動 adapter 與本機 handoff／Flash 模組。Transfer 不進入這條 Boot／App 交接路徑。</p>
+
+<h2 id="boot-flash-usage">Boot Flash 保留與實際用量</h2>
+<ul>
+<li>數值取自各工程的 DefaultBuild linker map 或 Debug ELF 載入區段。</li>
+<li>位址占用從 Boot 起點計至最後使用位址，包含間隙與對齊。</li>
+<li>尾端連續餘裕為保留空間減去位址占用。</li>
+<li>RAM 執行程式的 Flash 初始化資料計入用量，BSS 與 Boot 外的 monitor／option 區域不計入。</li>
+<li>HEX 文字檔長度與補滿分區的填充 bytes 不代表程式用量。</li>
+<li>編譯器與建置選項會影響數值，原有工程的容量保護條件仍適用。</li>
+</ul>
+<p>單位：bytes。<a href="data/boot_flash_usage.json">建置來源識別</a>。</p>
+<table>
+<thead>
+<tr>
+<th>型號／介面</th>
+<th align="right">Boot 保留</th>
+<th align="right">區段合計</th>
+<th align="right">位址占用</th>
+<th align="right">尾端連續餘裕</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RH850 / CAN</td>
+<td align="right"><code>65,536</code></td>
+<td align="right"><code>46,724</code></td>
+<td align="right"><code>48,272</code></td>
+<td align="right"><code>17,264</code></td>
+</tr>
+<tr>
+<td>RH850 / CAN FD</td>
+<td align="right"><code>65,536</code></td>
+<td align="right"><code>46,704</code></td>
+<td align="right"><code>48,252</code></td>
+<td align="right"><code>17,284</code></td>
+</tr>
+<tr>
+<td>RH850 / UART</td>
+<td align="right"><code>65,536</code></td>
+<td align="right"><code>32,042</code></td>
+<td align="right"><code>33,592</code></td>
+<td align="right"><code>31,944</code></td>
+</tr>
+<tr>
+<td>RH850 / I2C</td>
+<td align="right"><code>65,536</code></td>
+<td align="right"><code>33,670</code></td>
+<td align="right"><code>35,220</code></td>
+<td align="right"><code>30,316</code></td>
+</tr>
+<tr>
+<td>RH850 / Xmodem</td>
+<td align="right"><code>65,536</code></td>
+<td align="right"><code>33,002</code></td>
+<td align="right"><code>34,552</code></td>
+<td align="right"><code>30,984</code></td>
+</tr>
+</tbody></table>
+<!-- MODEL_BOOT_FLOWS_END -->
+
+
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+
+<h3 id="profile-enter-paths">各型號與介面的 App 返回程式</h3>
+<p>以下列出實際 App 前景服務、回覆條件與配對 Boot 的消費位置。這些程式需連同原有 parser、driver、timer、metadata、IRQ 與保留 RAM 契約留下。</p>
+
+<h4 id="enter-profile-rh850-can">RH850/F1KM-S1 / CAN</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>RuntimeStart()</code>、<code>Device_CanInit()</code><br><code>loop()</code>：<code>Device_CanRead()</code> 與控制命令處理</td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>loop()</code> 以 <code>Device_CanSend()</code> 成功且 status 為零作為返回條件</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>Device_RequestReset(BOOT_APP_ENTER_REQUEST)</code><br>保留 <code>0xFEDFFFF0..0xFEDFFFFF</code>，Boot <code>hardware_init()</code> 消費 cookie</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-rh850-can">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-rh850-can-fd">RH850/F1KM-S1 / CAN FD</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN_FD_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>RuntimeStart()</code>、<code>Device_CanInit()</code><br><code>loop()</code>：<code>Device_CanRead()</code> 與控制命令處理</td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>loop()</code> 以 <code>Device_CanSend()</code> 成功且 status 為零作為返回條件</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>Device_RequestReset(BOOT_APP_ENTER_REQUEST)</code><br>保留 <code>0xFEDFFFF0..0xFEDFFFFF</code>，Boot <code>hardware_init()</code> 消費 cookie</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-rh850-can-fd">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-rh850-uart">RH850/F1KM-S1 / UART</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>Sample_Project_RH850_S1_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>RuntimeStart()</code><br><code>loop()</code>：<code>RuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>RuntimePoll()</code> 由 <code>IspBusReplyComplete()</code> 放行 <code>Action()</code></td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>Device_RequestReset(BOOT_APP_ENTER_REQUEST)</code><br>保留 <code>0xFEDFFFF0..0xFEDFFFFF</code>，Boot <code>hardware_init()</code> 消費 cookie</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-rh850-uart">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-rh850-i2c">RH850/F1KM-S1 / I2C</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>RuntimeStart()</code><br><code>loop()</code>：<code>RuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>RuntimePoll()</code> 由 <code>IspBusReplyComplete()</code> 放行 <code>Action()</code><br><code>IspBusReplyIdle()</code> 取消被放棄的 pending action<br>RIIC 的 NACK／STOP 才結束回覆</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>Device_RequestReset(BOOT_APP_ENTER_REQUEST)</code><br>保留 <code>0xFEDFFFF0..0xFEDFFFFF</code>，Boot <code>hardware_init()</code> 消費 cookie</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-rh850-i2c">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-rh850-xmodem">RH850/F1KM-S1 / Xmodem</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>RuntimeStart()</code><br><code>loop()</code>：<code>RuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>RuntimePoll()</code> 由 <code>IspBusReplyComplete()</code> 放行 <code>Action()</code></td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>Device_RequestReset(BOOT_APP_ENTER_REQUEST)</code><br>保留 <code>0xFEDFFFF0..0xFEDFFFFF</code>，Boot <code>hardware_init()</code> 消費 cookie</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-rh850-xmodem">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+<!-- PROFILE_ENTER_PATHS_END -->
+
+<hr>
+<p><a href="index.html">指南入口</a> · <a href="protocols.html">下一主題：ISP 封包格式入口</a></p>

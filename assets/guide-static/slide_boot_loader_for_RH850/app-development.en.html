@@ -1,0 +1,968 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">App Metadata and IRQ</h1>
+<p>Image configuration, Metadata generation, IRQ mapping and build validation.</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="architecture.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/app-development.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/app-development.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/app-development.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A. Project configuration and shared interfaces</td>
+<td><a href="#guide-app-development-1">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/app-development.html#guide-app-development-1">RL78</a></td>
+</tr>
+<tr>
+<td>B. Metadata configuration and generation sources</td>
+<td><a href="#guide-app-development-2">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/app-development.html#guide-app-development-2">RL78</a></td>
+</tr>
+<tr>
+<td>C. App Vector Table: adding an IRQ</td>
+<td><a href="#guide-app-development-3">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/app-development.html#guide-app-development-3">RL78</a></td>
+</tr>
+<tr>
+<td>D. Generation and build</td>
+<td><a href="#guide-app-development-4">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/app-development.html#guide-app-development-4">RL78</a></td>
+</tr>
+<tr>
+<td>E. BIN and vector validation</td>
+<td><a href="#guide-app-development-5">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/app-development.html#guide-app-development-5">RL78</a></td>
+</tr>
+<tr>
+<td>F. Common errors and the limits of App-only updates</td>
+<td><a href="#guide-app-development-6">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/app-development.html#guide-app-development-6">RL78</a></td>
+</tr>
+<tr>
+<td>G. Device CAN rates: 250K / 500K / 1M</td>
+<td><a href="#guide-app-development-7">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/app-development.html#guide-app-development-7">RL78</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- RH850_APP_CHAPTER_BEGIN -->
+
+<h2 id="rh850-app-editing">Device development: edit Metadata, add an IRQ, generate and validate the App</h2>
+
+<h3 id="guide-app-development-1">A. Project configuration and shared interfaces</h3>
+<h4 id="metadata輸入、產生與驗證">Metadata: inputs, generation and validation</h4>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Edit location</th>
+<th>Generation / usage location</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App release</td>
+<td><code>app_image_config.h</code>：version、build、target、role、update transports、version control</td>
+<td>pre-build → <code>generated_projection/app_identity.h</code></td>
+</tr>
+<tr>
+<td>MCU / Flash / format</td>
+<td><code>image_metadata_config.h</code> in each project</td>
+<td>Boot / App each compile <code>image_metadata_profile.c</code></td>
+</tr>
+<tr>
+<td>CAN mode / rate / ID</td>
+<td><code>can_boot_config.h</code> and <code>hal/can/can_config.c</code> in each project</td>
+<td>Actual register timing and metadata masks must agree</td>
+</tr>
+<tr>
+<td>IRQ</td>
+<td>The App's <code>app_irq_handlers.h</code></td>
+<td>pre-build → <code>generated_projection/device_vectors.c</code></td>
+</tr>
+<tr>
+<td>Build results</td>
+<td>Actual <code>.mot</code> / <code>.map</code></td>
+<td>post-build → image size, trailing CRC32, update BIN and HTML report</td>
+</tr>
+<tr>
+<td>Device validation</td>
+<td><code>hal/image/image_metadata.c/.h</code>、<code>device_image.c/.h</code></td>
+<td>Independent C90 parsing, profile, range, CRC and vector checks</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>When changing MCU, check Flash geometry, FCL support, clock / pins, ECC / RAM, exception / EIINT sources and metadata profile as one project configuration.</p>
+</li>
+<li><p>Keep the App release identity, IRQ header, build generation and actual image validation flow consistent.</p>
+</li>
+<li><p>Boot / App versions are independent.</p>
+</li>
+<li><p>App minimum Boot comes from the paired Boot contract and does not require the App version to equal the Boot version.</p>
+</li>
+<li><p>For byte-level field definitions, see the <a href="reference.html#rh850-metadata-bytes">metadata byte reference</a>.</p>
+</li>
+<li><p>Each field offset in that table is shared.</p>
+</li>
+<li><p>Calculate actual absolute addresses using this section's mapping.</p>
+</li>
+<li><p>For example, metadata <code>0x74..0x77</code> maps to <code>0x10174..0x10177</code> in this project and stores the App version control LE32 value.</p>
+</li>
+<li><p>This profile uses target <code>0x8501</code> and IRQ ABI <code>0x31563852</code> (R8V1).</p>
+</li>
+<li><p><code>APP_IMAGE_VERSION_CONTROL=0</code> is the default.</p>
+</li>
+<li><p>When the currently valid App sets this to 1, normal START accepts the same or newer version and rejects older versions.</p>
+</li>
+<li><p>Maintenance downgrades still check identity, layout, CRC, IRQ and minimum Boot. See <a href="https://released.github.io/slide_simple_renesas_isp_tool/#force-old-version">Version policy</a> for operation details.</p>
+</li>
+<li><p>Without a valid App, no independent version floor is retained.</p>
+</li>
+</ul>
+<h4 id="a1-設定檔與產物分工">A1. Configuration files and generated artifacts</h4>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>User-edited content</th>
+<th>Build results / verification</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app_image_config.h</code></td>
+<td>App version、build、target、role、transport、version control</td>
+<td><code>generated_projection/app_identity.h</code> and Metadata in the actual BIN</td>
+</tr>
+<tr>
+<td><code>app_irq_handlers.h</code></td>
+<td>EIINT index and global ISR symbol</td>
+<td><code>generated_projection/device_vectors.c</code> and the complete 512-entry table</td>
+</tr>
+<tr>
+<td><code>image_metadata_config.h</code></td>
+<td>MCU, Flash, Boot reserve, IRQ ABI and minimum Boot contract</td>
+<td>Separate Boot / App profile and linker / packaging checks</td>
+</tr>
+<tr>
+<td><code>can_boot_config.h</code></td>
+<td>CAN mode, IDs and compile-time rate declarations</td>
+<td>Boot / App INFO, Metadata and driver timing agree</td>
+</tr>
+<tr>
+<td><code>boot_app_handoff.h</code></td>
+<td>RAM cookie、signature／request／owner</td>
+<td>startup and handoff API use the same definitions</td>
+</tr>
+<tr>
+<td><code>DefaultBuild/*_update.bin</code></td>
+<td>Generated by the packager</td>
+<td>Load in the Tool<br>Do not edit bytes manually</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-app-development-2">B. Metadata configuration and generation sources</h3>
+<h4 id="編輯-app_image_configh">Edit app_image_config.h</h4>
+<ul>
+<li>Edit these six release settings in the selected Classical CAN or CAN FD App root.</li>
+<li>This table uses the CAN App as its example.</li>
+<li>Allowed UART / Xmodem / I2C interfaces are configured by their respective projects.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Define</th>
+<th>Example</th>
+<th>Purpose and change conditions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>APP_IMAGE_VERSION</code></td>
+<td><code>0x00010203UL</code></td>
+<td>1.2.3<br>Each byte represents major / minor / patch, rather than a decimal date</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_BUILD</code></td>
+<td><code>20261027UL</code></td>
+<td>build identifier, independent of version ordering<br>The YYYYMMDD convention can be used</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_TARGET_ID</code></td>
+<td><code>0x8501U</code></td>
+<td>This EVM project contract<br>Changing only the target does not complete a port; a profile mismatch is rejected</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_ROLE</code></td>
+<td><code>1U</code></td>
+<td>DEVICE_APP<br>For example, 5 is not a valid role for this App; generation / validation stops</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_UPDATE_TRANSPORTS</code></td>
+<td><code>0x01U</code></td>
+<td>CAN=01, I2C=02, UART=04<br>The CAN project must match its Boot update interface</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_VERSION_CONTROL</code></td>
+<td><code>0U</code>／<code>1U</code></td>
+<td>0 permits any version<br>When the valid installed App sets 1, normal START accepts only the same or newer version</td>
+</tr>
+</tbody></table>
+<pre><code class="language-c">/* Example release identity for the existing CAN engineering contract. */
+#define APP_IMAGE_VERSION           (0x00010203UL)
+#define APP_IMAGE_BUILD             (20261027UL)
+#define APP_IMAGE_TARGET_ID         (0x8501U)
+#define APP_IMAGE_ROLE              (1U)
+#define APP_IMAGE_UPDATE_TRANSPORTS (0x01U)
+#define APP_IMAGE_VERSION_CONTROL   (0U)
+</code></pre>
+<h4 id="用-address-與-byte-核對結果">Check results by address and byte</h4>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Metadata offset</th>
+<th>BIN offset</th>
+<th>Flash address of this App</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>version／build</td>
+<td><code>0x10</code>／<code>0x14</code></td>
+<td><code>0x110</code>／<code>0x114</code></td>
+<td><code>0x10110</code>／<code>0x10114</code></td>
+</tr>
+<tr>
+<td>image_size</td>
+<td><code>0x18</code></td>
+<td><code>0x118</code></td>
+<td><code>0x10118</code></td>
+</tr>
+<tr>
+<td>target</td>
+<td><code>0x0C</code></td>
+<td><code>0x10C</code></td>
+<td><code>0x1010C</code></td>
+</tr>
+<tr>
+<td>role／transports</td>
+<td><code>0x66</code>／<code>0x67</code></td>
+<td><code>0x166</code>／<code>0x167</code></td>
+<td><code>0x10166</code>／<code>0x10167</code></td>
+</tr>
+<tr>
+<td>IRQ ABI／minimum Boot</td>
+<td><code>0x68</code>／<code>0x6C</code></td>
+<td><code>0x168</code>／<code>0x16C</code></td>
+<td><code>0x10168</code>／<code>0x1016C</code></td>
+</tr>
+<tr>
+<td>version control</td>
+<td><code>0x74</code></td>
+<td><code>0x174</code></td>
+<td><code>0x10174</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Four-byte integers use little-endian.</li>
+<li>For example, version1.2.3 is <code>03 02 01 00</code> at Metadata0x10..13.</li>
+<li>For all 256 bytes, see <a href="reference.html#rh850-metadata-bytes">Metadata addresses and examples</a>.</li>
+</ul>
+<h4 id="metadata-產生路徑">Metadata generation path</h4>
+<pre><code class="language-mermaid">flowchart LR
+    H["App C headers"] --&gt; PRE["pre-build: generate identity / vector"]
+    PRE --&gt; LINK["CC-RH compilation and linking"]
+    LINK --&gt; POST["post-build: check actual MOT / map"]
+    POST --&gt; BIN["image_size / CRC32 / update.bin"]
+    BIN --&gt; REPORT["HTML build summary / Tool load validation"]
+</code></pre>
+<h4 id="metadata-c-模組與移植入口">Metadata C modules and porting entry points</h4>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Responsibility</th>
+<th>Porting checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>hal/image/image_metadata.c/.h</code></td>
+<td>Parse and validate the 256-byte format</td>
+<td>endian, 32-bit word, length and reserved<br>Does not call CAN / Flash API</td>
+</tr>
+<tr>
+<td><code>hal/image/image_metadata_profile.c</code></td>
+<td>MCU / Flash / interface / policy expected by this project</td>
+<td>Format contract of the paired Boot / App</td>
+</tr>
+<tr>
+<td><code>hal/image/device_image.c/.h</code></td>
+<td>Full image CRC, entry, exception / INTBP and ranges</td>
+<td>RH850 layout, 512 destinations and App code range</td>
+</tr>
+<tr>
+<td>Project RAM reader</td>
+<td>Safely read Code Flash that may be blank or partially updated</td>
+<td>ECC control, RAM copy and read results</td>
+</tr>
+<tr>
+<td><code>tools/app_config.ps1</code>／<code>tools/device_build.ps1</code></td>
+<td>C header reading, generation, packaging and actual image checks</td>
+<td>Project-local inputs and outputs, without another Boot checkout dependency</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Port in this order: MCU / Flash contract → reader / Flash API → profile → startup / IRQ → packaging and actual BIN validation.</li>
+<li>Change App release settings within the established project contract.</li>
+<li>Maintain Boot and App versions separately.</li>
+</ul>
+
+<h3 id="guide-app-development-3">C. App Vector Table: adding an IRQ</h3>
+<h4 id="irq-編輯與-boot／app-交接">IRQ editing and Boot / App handoff</h4>
+<ul>
+<li>Numbers in <code>app_irq_handlers.h</code> are <strong>EIINT channel index</strong> values.</li>
+<li>Their sources are this MCU's SC <code>r_cg_intvector.c</code> and the hardware manual interrupt table.</li>
+<li>They are not Flash byte address values.</li>
+<li>For example, the channel23 App table entry address is <code>0x10400 + 23 × 4 = 0x1045C</code>.</li>
+</ul>
+<pre><code class="language-c">/* App-local normal EIINT handlers; generated table contains all512 entries. */
+#define APP_IRQ_HANDLERS(X) \
+    X(23U, Device_CanRxIsr) \
+    X(84U, r_Config_OSTM0_interrupt)
+</code></pre>
+<h4 id="c0-boot／app-中斷入口與交接">C0. Boot / App interrupt entry and handoff</h4>
+
+<h4 id="rh850-irq-entry">IRQ entry and handoff cost</h4>
+<ul>
+<li>CAN RX / OSTM0 TB uses table reference; App EIINT does not return to Boot to read the owner on every interrupt.</li>
+<li><code>Device_JumpAsm()</code> switches EBASE / INTBP only during handoff.</li>
+<li>The App EIINT path is CPU → App INTBP entry → App ISR → EIRET.</li>
+<li>Hardware interrupt acceptance, table access and ISR prologue / epilogue still have costs, measured according to CPU / memory wait configuration.</li>
+<li>A GPIO pulse can separately expose IRQ entry and ISR execution time.</li>
+<li>Configuration follows the <a href="https://tool-support.renesas.com/autoupdate/support/onlinehelp/csp/V8.14.00/CS%2B.chm/Compiler-CCRH.chm/Output/ccrh08c0201y.html">Renesas RH850 initialization guidance</a>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Project behavior</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>reset／Boot table</td>
+<td>Boot owns the reset entry and its own complete EIINT table</td>
+<td>Boot startup, table generation and linker</td>
+</tr>
+<tr>
+<td>App table</td>
+<td>EBASE=<code>0x10200</code>, INTBP=<code>0x10400</code>, with 512 entries of 4-byte each</td>
+<td><code>app_entry.asm</code>、<code>device_vectors.c</code></td>
+</tr>
+<tr>
+<td>owner</td>
+<td>Boot=<code>AA</code>, App=<code>55</code>, stored in RAM handoff</td>
+<td><code>boot_app_handoff.h</code></td>
+</tr>
+<tr>
+<td>App IRQ execution path</td>
+<td>CPU → App INTBP entry → App ISR → EIRET</td>
+<td>EIINT with table reference enabled / CC-RH pragma</td>
+</tr>
+<tr>
+<td>channel23 slot</td>
+<td><code>0x10400 + 23 × 4 = 0x1045C</code></td>
+<td>EIINT index in the CAN RX</td>
+</tr>
+<tr>
+<td>Adding IRQ sources</td>
+<td>Edit the mapping and rebuild App<br>The fixed 512-entry table size stays unchanged</td>
+<td>local generator／post-build guard</td>
+</tr>
+</tbody></table>
+<ul>
+<li>At CPU120MHz, 1cycle is about 8.33ns and 120cycles equal 1µs.</li>
+<li>This is a unit conversion.</li>
+<li>Measure IRQ acceptance and ISR prologue / epilogue using actual instructions, memory wait and GPIO boundaries.</li>
+</ul>
+<h4 id="c1-加入一般-isr並在-app-mtpj-註冊來源">C1. Add a regular ISR and register its source in the App MTPJ</h4>
+<ol>
+<li>Find the actual EIINT index in the RH850 hardware manual interrupt table and SC <code>r_cg_intvector.c</code>.</li>
+<li>Configure the required peripheral clock / pin / IRQ<br>Read data in the ISR and clear or handle flags according to the driver.</li>
+<li>Define a global ISR using this project's CC-RH interrupt pragma, without <code>channel=</code>.</li>
+<li>Register new <code>.c</code> files in the App CS+ source registration<br>A symbol cannot be defined more than once in an image.</li>
+<li>Keep the existing CAN RX23 and tick84 in <code>APP_IRQ_HANDLERS(X)</code>, then add the selected peripheral index / symbol.</li>
+</ol>
+<pre><code class="language-c">/* Add the real peripheral's EIINT index to APP_IRQ_HANDLERS. */
+#pragma interrupt app_aux_irq(enable=false, fpu=true, callt=false)
+void app_aux_irq(void)
+{
+    /* Read/acknowledge the configured source and queue bounded work. */
+}
+</code></pre>
+<h4 id="c2-mapping、產生結果與核對欄位">C2. Mapping, generated results and check fields</h4>
+<p>For example, enable UART1 (RLIN31) RX in SC, check EIINT122 against its generated interrupt table, retain the two original entries and add one:</p>
+<pre><code class="language-c">#define APP_IRQ_HANDLERS(X) \
+    X(23U, Device_CanRxIsr) \
+    X(84U, r_Config_OSTM0_interrupt) \
+    X(122U, app_aux_irq)
+</code></pre>
+<ul>
+<li>Implement <code>app_aux_irq</code> data reads, flag handling and queue according to that UART driver.</li>
+<li>mapping does not replace peripheral initialization.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>X(index, app_aux_irq)</code></td>
+<td>index is an EIINT index<br>It is neither a Flash address nor an RL78 vector byte offset</td>
+</tr>
+<tr>
+<td>ISR definition</td>
+<td>The generated table's 32-bit address points to App code<br>CC-RH returns with EIRET</td>
+</tr>
+<tr>
+<td>Unused slots</td>
+<td>The generator still fills the default handler without removing table entries</td>
+</tr>
+<tr>
+<td>SC regeneration</td>
+<td>Original SC sources are retained<br>The project uses its controlled no-channel projection to avoid duplicate table / ISR definitions</td>
+</tr>
+<tr>
+<td>Increase from 4 IRQ groups to 10</td>
+<td>Retain the linker EBASE / INTBP regions<br>Complete source registration, mapping, initialization and flag handling</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-app-development-4">D. Generation and build</h3>
+<h4 id="d0-第一次操作逐步完成一次-app-變更">D0. First use: complete one App change step by step</h4>
+<ol>
+<li>Edit version / build in the App project's <code>app_image_config.h</code>. The header comments explain target, role, transports and version control<br>When the MCU / Flash / interface contract changes, also check the paired Boot.</li>
+<li>Find the peripheral EIINT channel index in SC and this MCU's <code>r_cg_intvector.c</code> / hardware manual, then edit <code>app_irq_handlers.h</code>. CAN RX currently uses 23 and OSTM0 uses 84<br>These numbers are interrupt indices.</li>
+<li>For the ISR, use a global, non-static EIRET handler without <code>channel=</code>. Handle peripheral reads, flag clearing and interrupt enablement according to the selected SC driver sources<br>Each ISR retains only bounded data or events; foreground work belongs in <code>custom_func.c</code>.</li>
+<li>Add new <code>.c</code> files to that App's CS+ source registration. The existing linker / 512-entry table supports added mapping without a separate table capacity change when IRQ count grows from 4 to 10.</li>
+<li>Run <strong>Rebuild</strong> in the App project's CS+. pre-build generates identity / vector, and post-build validates the actual image before generating the update BIN.</li>
+<li>Open <code>DefaultBuild/app_build_report.html</code> and check version, Metadata, CRC, all 512 IRQ entries and destinations. <code>test_bins/auto/index.html</code> provides capacity test BIN files generated from the same App<br>Record physical updates separately in the Tool's Firmware update report.</li>
+</ol>
+<p>An App-only build uses local sources and configuration without a Boot checkout. The two installed images still require compatible Flash / IRQ / format contracts.</p>
+<pre><code class="language-mermaid">flowchart LR
+    HDR["App C headers&lt;br/&gt;image config / IRQ mapping"] --&gt; PRE["pre-build&lt;br/&gt;identity / 512-entry table"]
+    PRE --&gt; CC["CS+ / CC-RH&lt;br/&gt;compile and link"]
+    CC --&gt; GATE["post-build&lt;br/&gt;metadata / vectors / CRC / ranges"]
+    GATE --&gt; OUT["Update BIN / HTML report&lt;br/&gt;Capacity test BIN"]
+</code></pre>
+<h4 id="d1-app-only-建置">D1. App-only build</h4>
+<!-- RH850_BUILD_BEGIN -->
+
+<h4 id="rh850-build-products">Building and using outputs</h4>
+<ol>
+<li>Open the selected Boot, App or Transfer project's <code>.mtpj</code> in CS+.</li>
+<li>Select <code>DefaultBuild</code> and run <strong>Build / Rebuild</strong> with the project's configured CC-RH.</li>
+<li>Check Output for successful compilation, linking, pre/post-build checks and packaging.</li>
+</ol>
+<p>CS+ automatically executes the project's existing table generation, validation and packaging hooks.</p>
+<p><a id="rh850-command-build"></a></p>
+<h5>CS+ build and artifact checks</h5>
+<p>Keep the existing project hooks configuration; CS+ runs them automatically.</p>
+<ul>
+<li>Classical CAN and CAN FD projects use the same local build method.</li>
+<li>App sources, configuration and tools are contained in the App project. Building requires no separate Boot checkout and does not rebuild Boot.</li>
+<li>CS+ Rebuild uses the same pre / post checks.</li>
+<li>After SC regeneration, check project configuration and run Rebuild.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Outputs (<code>DefaultBuild</code> in each project)</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot <code>boot0000_FFFF.hex</code></td>
+<td>Programmer installation of the 64 KiB Boot, excluding the App range</td>
+</tr>
+<tr>
+<td>App <code>&lt;AppProject&gt;_update.bin</code></td>
+<td>Input for Tool CAN Upgrade<br>Contains entry, metadata, vectors, code and trailing CRC</td>
+</tr>
+<tr>
+<td>App <code>flash_app_variable_CRC.hex</code></td>
+<td>Direct App installation with a programmer and absolute addresses, excluding Boot</td>
+</tr>
+<tr>
+<td>App <code>app_build_report.html</code></td>
+<td>Browser view of actual BIN size / CRC / SHA256, 256-byte metadata and 512 IRQ entries</td>
+</tr>
+<tr>
+<td>Transfer <code>&lt;TransferProject&gt;.mot</code></td>
+<td>Standalone communication test running from address zero, installed with a programmer</td>
+</tr>
+<tr>
+<td>Original linker <code>.mot</code> / <code>.abs</code> / <code>.map</code> / <code>.asm</code></td>
+<td>Project diagnostics and packaging checks<br>The original App MOT has no packaged image size / trailing CRC and is not update input</td>
+</tr>
+</tbody></table>
+<p>For update operations and reports, see <a href="tool-guides.html">Tool entry points</a>.
+After completion, compare App confirmation with the independent UART image tag and incrementing <code>log(timer)-V1</code> counter.</p>
+<!-- RH850_BUILD_END -->
+
+<h4 id="d3-以瀏覽器核對編譯摘要">D3. Inspect the build summary in a browser</h4>
+<ul>
+<li>Open <code>DefaultBuild/app_build_report.html</code> and compare actual packaged BIN size, CRC32, SHA256, version / build, 256-byte Metadata and all 512 IRQ entries.</li>
+<li>The build summary describes the output.</li>
+<li>Verify board startup through Tool App confirmation and the independent Log.</li>
+</ul>
+<h4 id="由現有-app-bin-產生-ff-填充測試映像">Generate FF-padded test images from the existing App BIN</h4>
+<ul>
+<li>Successful packaging automatically generates <code>test_bins/auto/</code>.</li>
+<li>Open its <code>index.html</code> to select actual length and CRC.</li>
+<li>To retain a manual batch, execute <code>generate_test_bins.bat</code> in the same App root, or:</li>
+</ul>
+<pre><code class="language-powershell">powershell -NoProfile -ExecutionPolicy Bypass -File .\generate_test_bins.ps1
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>RH850 project configuration</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Code Flash／Boot reserve</td>
+<td>1024／64 KiB</td>
+</tr>
+<tr>
+<td>Maximum full App BIN</td>
+<td>960 KiB, including entry, Metadata, vectors, code, padding and trailing CRC32</td>
+</tr>
+<tr>
+<td>Example Flash tiers: 128 / 256 / 512 / 1024 KiB</td>
+<td>App BIN sizes: 64 / 192 / 448 / 960 KiB<br>Skip tiers too small for the source App</td>
+</tr>
+<tr>
+<td><code>0xFF</code> extension</td>
+<td>Preserve executable content and IRQ<br>Adjust image_size and recalculate the final 4-byte CRC32</td>
+</tr>
+<tr>
+<td><code>index.html</code>／<code>manifest.csv</code>／<code>skipped.csv</code></td>
+<td>Length, CRC, SHA256, source and reasons for skipping</td>
+</tr>
+<tr>
+<td>Automatic / manual batches</td>
+<td><code>auto</code> replaces only outputs with matching ownership and hashes<br>Manual batches remain independent; <code>test_bins</code> is not uploaded</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Local PowerShell reads that App's contract without a separate Boot project.</li>
+<li>It does not rebuild Boot or change the formal <code>*_update.bin</code>.</li>
+<li>For measured durations, see <a href="experiments.html#rh850-update-timing">App BIN update timing reference</a>.</li>
+</ul>
+
+<h4 id="rh850-runtime-log">D4. App runtime label and per-second counter</h4>
+<ul>
+<li>The App's <code>app_runtime_log.h</code> sets <code>APP_RUNTIME_LOG_TAG</code>, such as V1 / V2.</li>
+<li><code>custom_func.c</code> prints a counter that increments each second in the foreground.</li>
+<li>The ISR only provides tick / events.</li>
+</ul>
+<pre><code class="language-text">app image tag: V1
+log(timer)-V1: 0
+log(timer)-V1: 1
+</code></pre>
+<p>Text output directly uses <code>tiny_printf()</code> from project-local <code>retarget.c</code> / <code>retarget.h</code>.
+After including <code>retarget.h</code> in <code>custom_func.c</code>, the foreground flow can use the following after UART0 initialization:</p>
+<pre><code class="language-c">tiny_printf("log(timer)-" APP_RUNTIME_LOG_TAG ": %lu\r\n", counter++);
+tiny_printf("status=0x%08lX byte=0x%02X\r\n", status, (unsigned int)byte);
+</code></pre>
+<p>Select formatter mode in project-local <code>retarget_config.h</code>, then rebuild:</p>
+<pre><code class="language-c">#define TINY_PRINTF_FULL 1 /* Full C99 format mode; use 0 for Current mode. */
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Formats and behavior</th>
+<th>Return value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>1</code>: Full, default</td>
+<td>C99 formats, dynamic width / precision, full length modifiers, decimal and hexadecimal floating point<br>Fixed C locale and nearest / ties-to-even rounding</td>
+<td>Number of characters successfully handed to UART<br>Returns a negative value for format, count overflow, character conversion or UART timeout errors</td>
+</tr>
+<tr>
+<td><code>0</code>：Current</td>
+<td>Retains previous formats and finite-value rounding<br>Fixed numeric width / precision</td>
+<td>Counts attempted output characters<br>Does not report UART timeout</td>
+</tr>
+</tbody></table>
+<p>Formats shared by both modes:</p>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Purpose</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>%s</code>、<code>%c</code>、<code>%%</code></td>
+<td>Strings, characters and percent sign</td>
+<td><code>"name=%s char=%c %%"</code></td>
+</tr>
+<tr>
+<td><code>%d</code>／<code>%i</code>、<code>%u</code></td>
+<td>Signed / unsigned decimal</td>
+<td><code>"value=%d count=%u"</code></td>
+</tr>
+<tr>
+<td><code>%x</code>／<code>%X</code>、<code>%o</code>、<code>%p</code></td>
+<td>Hexadecimal, octal and pointers</td>
+<td><code>"byte=%02X ptr=%p"</code></td>
+</tr>
+<tr>
+<td><code>l</code>／<code>ll</code></td>
+<td><code>long</code> / <code>long long</code> integers</td>
+<td><code>"count=%lu total=%llu"</code></td>
+</tr>
+<tr>
+<td><code>%f</code>／<code>%F</code>、<code>%e</code>／<code>%E</code></td>
+<td>Floating point and scientific notation</td>
+<td><code>"voltage=%.3f value=%.2e"</code></td>
+</tr>
+<tr>
+<td>Width, precision and format flags</td>
+<td>Zero padding, left alignment, positive sign and string length</td>
+<td><code>"[%+08d][%-12.8s]"</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Use <code>%lu</code> / <code>%lX</code> for <code>unsigned long</code>.</li>
+<li>Use <code>%llu</code> / <code>%llX</code> for <code>unsigned long long</code>.</li>
+<li>Cast byte / short to <code>unsigned int</code> for <code>%u</code> / <code>%X</code>.</li>
+<li>Cast pointers to <code>void *</code> for <code>%p</code>.</li>
+<li>Floating-point NaN / Inf display as <code>nan</code> / <code>inf</code>; uppercase formats use uppercase text.</li>
+<li>Negative zero retains its sign.</li>
+<li>Scientific notation prints the full exponent.</li>
+<li>Decimal digits are streamed according to precision, without a fixed string buffer length limit.</li>
+<li>More digits require more UART output time.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Additional Full formats</th>
+<th>Purpose</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>*</code> width and <code>.*</code> precision</td>
+<td>Taken from <code>int</code> arguments<br>Negative width means left alignment; negative precision is unspecified</td>
+<td><code>tiny_printf("[%*.*f]", 12, 3, voltage);</code></td>
+</tr>
+<tr>
+<td><code>hh</code>、<code>h</code>、<code>j</code>、<code>z</code>、<code>t</code></td>
+<td>Corresponding narrow integers, <code>intmax_t</code>, <code>size_t</code> and <code>ptrdiff_t</code></td>
+<td><code>tiny_printf("size=%zu delta=%td", size, delta);</code></td>
+</tr>
+<tr>
+<td><code>L</code></td>
+<td>Corresponding <code>long double</code><br>Precision still depends on the project's floating-point type settings</td>
+<td><code>tiny_printf("%.6Lg", value);</code></td>
+</tr>
+<tr>
+<td><code>%g</code>／<code>%G</code></td>
+<td>Select fixed or scientific notation according to significant digits</td>
+<td><code>tiny_printf("%.6g", value);</code></td>
+</tr>
+<tr>
+<td><code>%a</code>／<code>%A</code></td>
+<td>Hexadecimal floating point and binary exponent</td>
+<td><code>tiny_printf("%a", value);</code></td>
+</tr>
+<tr>
+<td><code>%n</code> and its integer length modifiers</td>
+<td>Write the current successful output count through a pointer of the corresponding type</td>
+<td><code>tiny_printf("ABC%n", &amp;count);</code></td>
+</tr>
+<tr>
+<td><code>%lc</code>／<code>%ls</code></td>
+<td>ASCII wide character conversion with fixed C locale</td>
+<td><code>tiny_printf("%lc %ls", L'A', L"ABC");</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Full <code>%#x</code> produces the <code>0x</code> prefix.</li>
+<li>Integer precision 0 with value 0 prints no digits, while <code>%#.0o</code> prints <code>0</code>.</li>
+<li>Integer precision suppresses the <code>0</code> padding flag; left alignment also suppresses <code>0</code>.</li>
+<li><code>%p</code> uses <code>0x</code> followed by hexadecimal digits; a null pointer is <code>0x0</code>.</li>
+<li>This is the formatter's pointer representation.</li>
+</ul>
+<p>Format behavior and scope:</p>
+<ul>
+<li><p>Baseline: Full implements C99 formatting without delegating to CC-RH native <code>printf</code><br>Their coverage differs.</p>
+</li>
+<li><p>Locale / rounding: fixed C locale and nearest / ties-to-even, without dynamic locale or floating-point rounding environment switching.</p>
+</li>
+<li><p>Wide characters: <code>%lc</code> / <code>%ls</code> return a negative value for characters outside ASCII<br><code>%s</code> can still print existing encoded strings byte by byte.</p>
+</li>
+<li><p>Floating-point types: CC-RH project <code>double</code> / <code>long double</code> depend on <code>-Xdbl_size</code><br>More printed decimal places do not increase the original floating-point significant digits.</p>
+</li>
+<li><p>References: Full formatting follows the <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">C11 draft §7.21.6</a><br>For CC-RH formats and <code>%p</code>, see the <a href="https://tool-support.renesas.com/autoupdate/support/onlinehelp/csp/V8.14.00/CS%2B.chm/Compiler-CCRH.chm/Output/ccrh07c0407y1300.html">vendor sprintf documentation</a>.</p>
+</li>
+<li><p><code>retarget.c</code> uses C99, and the CS+ project includes the corresponding compiler settings.</p>
+</li>
+<li><p>Other handwritten modules retain C90 authoring style.</p>
+</li>
+<li><p><code>SendChar()</code> retains the existing UART wait bound, returning the byte when accepted by the data register or <code>-1</code> on timeout.</p>
+</li>
+<li><p>Full stops that text output and returns a negative value.</p>
+</li>
+<li><p>A successful character count does not establish acknowledgment by the receiver on the UART wire.</p>
+</li>
+<li><p>The formatter calls <code>SendChar()</code> through <code>putchar()</code> to output to UART0, retaining a bounded wait for each character.</p>
+</li>
+<li><p>Log output belongs in the foreground.</p>
+</li>
+<li><p>The ISR retains reception, tick or event recording; text formatting also stays outside Flash erase / write periods.</p>
+</li>
+<li><p>CAN, UART / Xmodem and I2C ISP data each use their respective data interface.</p>
+</li>
+<li><p>The Log tag does not participate in version ordering.</p>
+</li>
+<li><p>Version / build still comes from Metadata.</p>
+</li>
+</ul>
+
+<h3 id="guide-app-development-5">E. BIN and vector validation</h3>
+<table>
+<thead>
+<tr>
+<th>Check layer</th>
+<th>Checks</th>
+<th>On mismatch</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>pre-build</td>
+<td>Effective C header values, IRQ index / symbol and generated-file freshness</td>
+<td>Stop compilation or generation</td>
+</tr>
+<tr>
+<td>linker／post-build</td>
+<td>entry, EBASE, 512-entry INTBP and code / RAM / FCL regions</td>
+<td>Stop packaging</td>
+</tr>
+<tr>
+<td>Actual BIN</td>
+<td>256-byte Metadata、identity、layout、IRQ ABI、size、CRC32</td>
+<td>Do not produce a deliverable update file</td>
+</tr>
+<tr>
+<td>Tool load and discovery</td>
+<td>offline BIN and live Boot / App identity, mode, rate, minimum Boot and policy</td>
+<td>Disallow START</td>
+</tr>
+<tr>
+<td>Boot START／END／reset</td>
+<td>Full contract, allowed ranges, complete image and vector destinations</td>
+<td>Reject erase / write or remain in Boot</td>
+</tr>
+<tr>
+<td>After update</td>
+<td>END success, APP_READY / live identity and independent UART counter</td>
+<td>Keep the report and device state; investigate according to actual results</td>
+</tr>
+</tbody></table>
+<p>For full operations and report fields, see <a href="/slide_simple_renesas_isp_tool/update-results.html#update-confirmation">Simple Renesas ISP Tool</a>.</p>
+
+<h3 id="guide-app-development-6">F. Common errors and the limits of App-only updates</h3>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Check location / handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>target / role / transport mismatch</td>
+<td>App header and installed Boot profile<br>Changing identity values does not automatically port the MCU / interface</td>
+</tr>
+<tr>
+<td>IRQ symbol fails to link</td>
+<td>global definition, source registration, mapping spelling and duplicate ISR</td>
+</tr>
+<tr>
+<td>table / entry validation fails</td>
+<td>Actual BIN EBASE / INTBP, index, handler range and generated files</td>
+</tr>
+<tr>
+<td>Metadata or CRC mismatch</td>
+<td>Rerun normal generation / packaging and check that <code>*_update.bin</code> is loaded</td>
+</tr>
+<tr>
+<td>Same version accepted, older version rejected</td>
+<td>Read the valid installed App version control<br>See Tool version policy for maintenance operations</td>
+</tr>
+<tr>
+<td>Only App functionality, version or established IRQ mapping changes</td>
+<td>App-only rebuild<br>Preserve Boot Flash and its outputs</td>
+</tr>
+<tr>
+<td>Change App start, Boot reserve, IRQ ABI or update interface</td>
+<td>Check paired Boot / App contracts, linker and generators together, then install compatible images separately</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-app-development-7">G. Device CAN rates: 250K / 500K / 1M</h3>
+<!-- RH850_CAN_TIMING_BEGIN -->
+<h4 id="速率、id-與移植">Rates, ID and porting</h4>
+<ul>
+<li>When changing CAN nominal / data rate, edit paired Boot / App <code>hal/can/can_config.c</code> timing / profile and <code>can_boot_config.h</code> masks separately, then rebuild Boot, App and their BIN.</li>
+<li>The Tool rate setting changes only the MCU CAN host, not device registers.</li>
+<li>The 500K nominal mask is <code>0x04</code>.</li>
+<li>250K uses <code>0x02</code> and 1M uses <code>0x10</code>, corresponding to Tool preset index 2, 1 and 4.</li>
+<li>The mask describes actual compiled timing; changing the mask alone does not change the hardware rate.</li>
+<li>FD data mask <code>0x02</code> means 2M; BRS and DLC / length are also checked.</li>
+<li>This page's example uses 500K / FD data2M.</li>
+<li>Calculate other timing using the 40MHz communication clock and verify board conditions.</li>
+</ul>
+<!-- RH850_CAN_TIMING_END -->
+
+<h4 id="g1-修改位置與計算來源">G1. Editing locations and calculation sources</h4>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Files checked together in Boot / App</th>
+<th>Verification</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actual nominal / data timing</td>
+<td>The <code>hal/can/can_config.c</code>'s <code>rs_canfd_bit_timing_t</code></td>
+<td>communication clock40MHz and driver encoded fields</td>
+</tr>
+<tr>
+<td>Declared bps</td>
+<td><code>g_can_profiles[].nominal_bps</code>／<code>data_bps</code></td>
+<td>Matches actual register timing</td>
+</tr>
+<tr>
+<td>Metadata / INFO declarations</td>
+<td>nominal / data masks in <code>can_boot_config.h</code></td>
+<td>250K=<code>02</code>、500K=<code>04</code>、1M=<code>10</code><br>FD2M=<code>02</code></td>
+</tr>
+<tr>
+<td>channel／ID</td>
+<td><code>can_port_config.h</code>、<code>can_boot_config.h</code>、filters</td>
+<td>Actual wiring, reply bus and request / response / raw IDs</td>
+</tr>
+</tbody></table>
+<p>The values below are calculated from driver encoded fields: <code>bit/s = 40000000 / ((NBRP+1) × (1+NTSEG1+1+NTSEG2+1))</code>.</p>
+<table>
+<thead>
+<tr>
+<th>nominal</th>
+<th>NBRP</th>
+<th>NTSEG1</th>
+<th>NTSEG2</th>
+<th>NSJW</th>
+<th>sample point</th>
+<th>Metadata mask</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>250K calculation example</td>
+<td>1</td>
+<td>58</td>
+<td>19</td>
+<td>19</td>
+<td>75%</td>
+<td>02h</td>
+</tr>
+<tr>
+<td>Project default 500K</td>
+<td>0</td>
+<td>58</td>
+<td>19</td>
+<td>19</td>
+<td>75%</td>
+<td>04h</td>
+</tr>
+<tr>
+<td>1M calculation example</td>
+<td>0</td>
+<td>28</td>
+<td>9</td>
+<td>9</td>
+<td>75%</td>
+<td>10h</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Default FD data phase DBRP / DTSEG1 / DTSEG2 / DSJW values are 0 / 13 / 4 / 4, corresponding to 2M.</li>
+<li>The 250K and 1M table entries are register calculation examples.</li>
+<li>Check actual sample point, transceiver and bus conditions separately.</li>
+</ul>
+<h4 id="g2-以250-kbits完成一次配置">G2. Complete a configuration at 250 kbit/s</h4>
+<ul>
+<li>In both paired Boot / App projects, select 250K nominal timing at 40MHz, set profile bps to 250000 and change the existing nominal mask declaration to <code>0x02</code>.</li>
+<li>If FD data phase remains 2M, retain its data timing, mask and BRS configuration.</li>
+<li>Rebuild and install compatible Boot, then use the normally packaged App BIN.</li>
+<li>Select matching nominal / data settings in the Tool.</li>
+<li>Transfer is an independent project; check its own timing and declarations when testing that rate.</li>
+</ul>
+<h4 id="g3-驗證與錯誤定位">G3. Validation and fault isolation</h4>
+<ul>
+<li>First check compiled timing and Metadata, then live INFO, Tool options, channel wiring, termination and transceiver.</li>
+<li>Cross-check request / response, CAN errors and UART Log from the same test run.</li>
+<li>Changing Tool options does not write device timing.<!-- RH850_APP_CHAPTER_END --></li>
+</ul>
+<hr>
+<p><a href="xmodem-device.html">Previous: Xmodem Bootloader and protocol format</a> · <a href="index.html">Guide home</a> · <a href="serial-device.html">Next: Serial ISP project settings</a></p>

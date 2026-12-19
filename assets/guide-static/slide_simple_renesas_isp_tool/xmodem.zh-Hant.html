@@ -1,0 +1,78 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">ISP Tool</a></p>
+
+<h1 id="article_top">Xmodem 操作</h1>
+<p>XMODEM-CRC128 更新與無 Flash 串流測試。</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g22.html#flash-only-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<p><a id="xmodem-operation"></a></p>
+<ol>
+<li>依下表 MCU／EVM 接線完成資料 UART 接線，再執行 <a href="operation.html#tool-operation">Open + Probe Host</a>。Xmodem 使用同一個 <strong>UART / Xmodem</strong> tab，不另開 COM。</li>
+<li>設定 <strong>Bridge port</strong> 與 <strong>Device baud</strong><br>更新 App 時 Workflow 選 <strong>XMODEM-CRC</strong>，使用配對 Xmodem App BIN，依<a href="serial-app-update.html#serial-app-update">共用更新流程</a>執行。</li>
+<li>測試獨立 Xmodem Transfer 時選 <strong>Xmodem Transfer → Discover Test Target → Transfer Test</strong>。Tool 執行 PING／ECHO／counters 與 CRC128 streaming，資料進入診斷 RAM sink，不擦寫 Flash。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>需要查閱的資料</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU 工程、Boot／App 機制、實驗資料</td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html">RL78 Xmodem</a>／<a href="../slide_boot_loader_for_RH850/xmodem-device.html">RH850 Xmodem</a>／<a href="../slide_boot_loader_for_RA6/xmodem-device.html">RA6 Xmodem</a></td>
+</tr>
+<tr>
+<td>MCU／EVM 資料與獨立 Log 接線</td>
+<td><a href="../slide_boot_loader_for_RL78/examples.html#example-wiring">RL78</a>／<a href="../slide_boot_loader_for_RH850/examples.html#example-wiring">RH850</a>／<a href="../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">RA6</a></td>
+</tr>
+<tr>
+<td>App 如何回到 Boot、需保留哪些程式</td>
+<td><a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></td>
+</tr>
+<tr>
+<td>導入自己的 App：逐步移植</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>CRC16、block、EOT 與 ACK</td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol">Xmodem 協定格式</a></td>
+</tr>
+<tr>
+<td>完成、取消與未知結果</td>
+<td><a href="status-and-reports.html">共用報告與結果判讀</a></td>
+</tr>
+</tbody></table>
+<hr>
+<p><a href="index.html">Tool 首頁</a> · <a href="serial-isp.html">共用接線與更新流程</a> · <a href="status-and-reports.html">結果與報告</a></p>

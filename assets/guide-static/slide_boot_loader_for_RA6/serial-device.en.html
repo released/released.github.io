@@ -1,0 +1,150 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RA6 Bootloader</a></p>
+
+<h1 id="article_top">Serial projects, EVM and wiring</h1>
+<p>Serial projects, EVM and wiring</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/serial-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/serial-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/serial-device.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>Packet reference:</strong> <a href="serial-protocol.html#guide-serial-device-5">Frame, commands, INFO and Status</a></p>
+<!-- TASK_AID_END -->
+
+
+<ul>
+<li><a href="#ra6m3-evm-wiring">EK-RA6M3 wiring</a></li>
+<li><a href="#ra6m3-debug-boot">J-Link, J15 and J16</a></li>
+<li><a href="#guide-serial-device-1">Configuration and sources</a></li>
+<li><a href="#guide-serial-device-2">e² studio build and outputs</a></li>
+</ul>
+
+<h2 id="ra6m3-evm-wiring">EK-RA6M3 wiring quick reference</h2>
+<ul>
+<li>EVM: <strong>EK-RA6M3 v1</strong>. MCU: <strong>R7FA6M3AH3CFC, LQFP176</strong>. Data connects to the MCU Host Bridge</li>
+<li>SCI7 Log uses a separate USB-UART.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>MCU signal</th>
+<th>EVM connector</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART／Xmodem TX</td>
+<td>SCI8／P105</td>
+<td>PMOD2 J25-2</td>
+</tr>
+<tr>
+<td>UART／Xmodem RX</td>
+<td>SCI8／P104</td>
+<td>PMOD2 J25-3</td>
+</tr>
+<tr>
+<td>I2C SCL</td>
+<td>IIC2／P512</td>
+<td>J24-10</td>
+</tr>
+<tr>
+<td>I2C SDA</td>
+<td>IIC2／P511</td>
+<td>J24-9</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td>SCI7／P613</td>
+<td>J23-2</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td>SCI7／P614</td>
+<td>J23-1</td>
+</tr>
+<tr>
+<td>Common ground</td>
+<td>GND</td>
+<td>For example J25-5 / J25-11</td>
+</tr>
+<tr>
+<td>LED1</td>
+<td>P403，active-high</td>
+<td>Blue LED, E27 connected</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Cross UART TX to peer RX, and RX to peer TX.</li>
+<li>Use compatible 3.3 V I/O signals and a common ground.</li>
+<li>R11/R41 provide 1.5 kΩ I2C pull-ups to 3.3 V. Account for pull-ups on other modules.</li>
+<li>Avoid competing outputs on shared PMOD, mikroBUS and shield signals.</li>
+<li>Device UART0 Log in the Tool guide maps to SCI7 here. SCI8 is not a Bridge port number.</li>
+</ul>
+<p>Source: <a href="https://www.renesas.com/en/document/mat/ek-ra6m3-v1-users-manual">EK-RA6M3 v1 manual</a>, connector tables and schematics.</p>
+
+<h2 id="ra6m3-debug-boot">J-Link, J15, and J16</h2>
+<ul>
+<li>J10 DEBUG USB provides the onboard SEGGER J-Link. Select SWD for download/debug.</li>
+<li>Use J8 pins 1–2, J9 open, and all four J29 pairs fitted.</li>
+<li>Keep J16 open for user Flash and this Boot/App pair.</li>
+<li>Closing J16 and resetting selects the MCU ROM SCI/USB loader.</li>
+<li>Reserve P201/MD as the hardware boot-mode strap, without a GPIO output assignment.</li>
+<li>J15 defaults to pins 1–2 and selects the USB FS power path.</li>
+<li>SCI7 Log is routed from J23 separately from J-Link debug USB.</li>
+</ul>
+
+<h2 id="guide-serial-device-1">Configuration and data sources</h2>
+<table>
+<thead>
+<tr>
+<th>Editable input</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>configuration.xml</code></td>
+<td>FSP Stack／Pins／Clock</td>
+</tr>
+<tr>
+<td><code>src/isp_project_config.h</code></td>
+<td>bus rate、I2C address、Log enable</td>
+</tr>
+<tr>
+<td><code>src/app_image_config.h</code></td>
+<td>App version、build、version policy</td>
+</tr>
+<tr>
+<td><code>src/custom_func.c/.h</code></td>
+<td>hardware_init／loop、timer flags、LED／Log</td>
+</tr>
+<tr>
+<td><code>src/hal/</code></td>
+<td>ISP、bus、image、Flash adapters</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at 60 MHz. GPT0 counts every 1 ms and raises flags</li>
+<li>foreground services LED/Log.</li>
+</ul>
+
+<h2 id="guide-serial-device-2">e² studio build and outputs</h2>
+<ol>
+<li>Import the selected project with Existing Projects into Workspace.</li>
+<li>Select R7FA6M3AH3CFC, FSP 6.7.0 and LLVM22.1.0.</li>
+<li>Inspect Stacks, Pins and Clocks in <code>configuration.xml</code>.</li>
+<li>Run Generate Project Content after editing FSP configuration.</li>
+<li>Use Project → Build Project.</li>
+</ol>
+<ul>
+<li><code>Debug/*.elf</code>: J-Link download/debug.</li>
+<li><code>Debug/*.hex</code>: programmer image for the selected role.</li>
+<li>App <code>Debug/*_update.bin</code>: ISP update image.</li>
+<li>App <code>test_bins/auto/</code>: code-preserving 64/128/256/512/1024/1952-KiB test images.</li>
+<li>Normal builds validate existing FSP output without resetting editable settings.</li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">Guide home</a></p>

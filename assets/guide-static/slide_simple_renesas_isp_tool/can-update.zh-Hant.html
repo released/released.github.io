@@ -1,0 +1,206 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">Simple Renesas ISP Tool 與 MCU bridge 操作</a></p>
+
+<h1 id="article_top">CAN 操作</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g22.html#flash-only-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<ul>
+<li>Classical CAN：F13／F24／RH850。</li>
+<li>CAN FD：F24／RH850。</li>
+</ul>
+<p><a id="f13-device-update"></a></p>
+<ul>
+<li>操作順序適用支援此更新契約的F13／F24／RH850 device。</li>
+<li>下方Classical操作圖使用F13。</li>
+<li>平台位址、IRQ與Flash寫入單位見 <a href="../slide_boot_loader_for_RL78/can-device.html">RL78工程</a>／<a href="../slide_boot_loader_for_RH850/can-device.html">RH850工程</a>。</li>
+<li>CAN FD的模式、BRS及資料幀見 <a href="#can-fd-update">CAN FD操作</a>。</li>
+</ul>
+
+<h2 id="mcu-can-device">MCU CAN device：App 更新</h2>
+<p>F13、F24 device 各自提供獨立的 Boot／App 工程。
+Tool 使用同一組 CAN Upgrade 操作，依實際 BIN 與 live device 的 metadata 核對 MCU 與更新條件。</p>
+<ul>
+<li>BIN size 包含尾端 CRC，capacity 則為可用 App 區域。</li>
+<li>App Start 使用 BIN metadata。</li>
+<li>手動 override 作為額外核對值。</li>
+</ul>
+<!-- TOOL_DEVICE_MEDIA_BEGIN -->
+<p><a id="device-update-example"></a></p>
+<blockquote>
+<p><strong>重要：預設 App 容量為 F13 119 KiB、F24 247 KiB，均保護 Flash 最後 1 KiB。</strong>
+<strong>若工程改為用滿 120／248 KiB，Boot 只能以 RFP 安裝<br>使用 CS+ Debug 下載 Boot 後做滿容量更新，可能導致 App 異常。</strong>
+配對工程設定、monitor 位址及安裝步驟見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-debug-monitor">Boot 燒錄方式與 Flash 尾端保護</a>。</p>
+</blockquote>
+<h3 id="device-app-更新操作圖">Device App 更新操作圖</h3>
+<ul>
+<li>先完成 Host Probe，在 CAN 頁選取 <code>CAN Upgrade</code>、Bridge port 與 device 使用的 bitrate。</li>
+<li>以下圖片使用 F13 (MCU CAN device)，各欄數值來自所載入 BIN 與 live device。</li>
+<li>操作順序依回報模式選擇。</li>
+<li>F13 與 F24 device 的正常 CAN App 更新皆已完成實板驗證，使用相同的載入、探索、進 Boot、更新及 App 確認流程。</li>
+<li>F24 的完成報告與執行畫面見 <a href="#f24-device-update-example">F24 device 更新結果</a>。</li>
+<li>完整<a href="https://released.github.io/slide_simple_renesas_isp_tool/#tool-ui-fields">欄位與狀態判讀</a>集中於 Tool operation。</li>
+</ul>
+<h4 id="1-載入-device-app-bin">1. 載入 Device App BIN</h4>
+<ul>
+<li><code>Load Update Image</code> 選取 <code>RL78_F13_Boot_loader_CAN_app_update.bin</code>，核對 MCU、App version、Metadata VALID 與 CRC MATCH。</li>
+<li>此時尚未 Discover，LIVE 資訊為 N/A。</li>
+<li>離線驗證通過不代表已與 device 連線。</li>
+</ul>
+<p><a href="images/tool_operation/tool_CAN_update1_load_image.jpg"><img src="images/tool_operation/tool_CAN_update1_load_image.jpg" alt="CAN 載入 Device App BIN 並核對離線 metadata" width="1919" height="1020" loading="eager" decoding="async"></a></p>
+<h4 id="2-discover-target">2. Discover Target</h4>
+<ul>
+<li><code>Discover Target</code> 讀取目前模式、Boot 與 installed App 資訊。</li>
+<li>圖中為 <code>APPLICATION MODE</code>，下一步是 Enter Boot。</li>
+<li>若回報 <code>BOOTLOADER MODE</code>，直接進入步驟 4。</li>
+</ul>
+<p><a href="images/tool_operation/tool_CAN_update2_discover_target.jpg"><img src="images/tool_operation/tool_CAN_update2_discover_target.jpg" alt="Discover Target 回報正在執行的 Device App" width="1917" height="1021" loading="lazy" decoding="async"></a></p>
+<h4 id="3-enter-boot-與操作等待時間">3. Enter Boot 與操作等待時間</h4>
+<p>按 <code>Enter Boot</code>，等 DEVICE TARGET 回報 <code>BOOTLOADER MODE</code> 與 prerequisite 的 Ready。</p>
+<ul>
+<li><p>F13 Boot 在<strong>原 App 有效、ENTER 後尚未接受 START</strong>時，若連續約 <strong>30 秒沒有符合接收條件的 CAN request</strong>，會返回原 App。</p>
+</li>
+<li><p>這是 inactivity 計時，不是 ENTER 後固定等待 30 秒。</p>
+</li>
+<li><p>符合條件的 INFO 等 request 也會刷新計時。</p>
+</li>
+<li><p>在確認視窗停留過久，裝置也可能已返回 App，無法直接開始更新。</p>
+</li>
+<li><p>此時重新 <code>Discover Target</code>。</p>
+</li>
+<li><p>若為 App 模式，再 <code>Enter Boot</code>，確認目前仍在 Boot 後執行 <code>Start Device Update</code>。</p>
+</li>
+<li><p>畫面先前取得的 Boot 資訊不是持續連線保證。</p>
+</li>
+<li><p>原 App 無效、START 已接受或錯誤處理後的行為，見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#f13-boot-decision">Boot 逾時與更新狀態</a>，不沿用此「返回原 App」條件。</p>
+</li>
+</ul>
+<p><a href="images/tool_operation/tool_CAN_update3_enter_boot.jpg"><img src="images/tool_operation/tool_CAN_update3_enter_boot.jpg" alt="Enter Boot 成功後確認 Boot 模式及 Ready" width="1918" height="1017" loading="lazy" decoding="async"></a></p>
+<h4 id="4-確認並開始更新">4. 確認並開始更新</h4>
+<ul>
+<li>按 <code>Start Device Update</code>，核對確認視窗的 MCU、檔案、版本、size、CRC 與改寫範圍，再確認寫入。</li>
+<li>若出現狀態已改變、Boot 未就緒或 timeout，依步驟 3 重新取得目前模式，再確認更新條件。</li>
+<li>Tool 在真正更新前會重新讀取模式。</li>
+<li><code>Device is no longer in Boot; update not started.</code> 表示沒有開始更新，需重新 Discover／Enter Boot。</li>
+</ul>
+<p><a href="images/tool_operation/tool_CAN_update4_start_update.jpg"><img src="images/tool_operation/tool_CAN_update4_start_update.jpg" alt="Device 更新前核對映像與 Flash 範圍" width="1918" height="1020" loading="lazy" decoding="async"></a></p>
+<h4 id="5-更新進行中">5. 更新進行中</h4>
+<ul>
+<li>觀察階段、progress 與 Log。</li>
+<li>保持供電及 CAN 連線。</li>
+<li><code>Cancel</code> 取消目前工作，<code>Close COM</code> 會取消並結束連線。</li>
+<li>START 已接受後失聯不會沿用步驟 3 的自動返回原 App 行為。</li>
+<li>取消、錯誤與不完整映像的處理見 Boot 狀態章節。</li>
+</ul>
+<p><a href="images/tool_operation/tool_CAN_update5_during_update.jpg"><img src="images/tool_operation/tool_CAN_update5_during_update.jpg" alt="Device App 分階段更新與進度" width="1917" height="1018" loading="lazy" decoding="async"></a></p>
+<h4 id="6-更新完成與-app-確認">6. 更新完成與 App 確認</h4>
+<ul>
+<li>只有 END／CRC 通過、APP_READY 與 live INFO 核對完成後，才顯示 <code>[COMPLETE]</code> 與 Device App update complete。</li>
+<li>正常完成會停止 Host CAN、保留 COM（Host UART），讓使用者檢查 App 與板上功能。</li>
+<li>因此 DEVICE TARGET 回到 N/A 並要求再次 Discover 是完成清理後的狀態。</li>
+<li>App 未確認或 CAN STOP 未確認時，依<a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-completion">完成提示與下一步</a>處理，不自動重寫。</li>
+<li>Tool 自動保存 Firmware update report。</li>
+<li>右下 <code>Logs &amp; Reports</code> 的 <code>Open Last Report</code> 可開啟報告，操作見<a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-html-report">更新報告</a>。</li>
+</ul>
+<p><a href="images/tool_operation/tool_CAN_update6_after_update.jpg"><img src="images/tool_operation/tool_CAN_update6_after_update.jpg" alt="Device 更新完成並確認 App 後停止 CAN 保留 COM" width="1918" height="1018" loading="lazy" decoding="async"></a></p>
+<pre><code class="language-mermaid">flowchart TD
+    LOAD["載入 Device App BIN&lt;br/&gt;核對 metadata / CRC"] --&gt; DISCOVER["Discover Target / live 資訊"]
+    DISCOVER --&gt; MATCH{"MCU / 分區 / 更新政策符合？"}
+    MATCH --&gt;|否| STOP["BLOCKED / 顯示原因"]
+    MATCH --&gt;|是| MODE{"目前為 App 模式？"}
+    MODE --&gt;|是| ENTER["Enter Boot / 確認 Boot Ready"]
+    MODE --&gt;|已在 Boot| UPDATE["Start Device Update / 接受 START"]
+    ENTER --&gt; WAIT{"START 接受前的狀態"}
+    WAIT --&gt;|仍在 Boot / 確認寫入| UPDATE
+    WAIT --&gt;|原 App 有效 / inactivity 到期| RETURN["返回原 App&lt;br/&gt;重新 Discover，再 Enter Boot"]
+    RETURN --&gt; DISCOVER
+    UPDATE --&gt; END["Transfer / END 驗證 / reset"]
+    END --&gt; APP["確認 APP_READY 與 live INFO"]
+    APP --&gt; DONE["停止 Host CAN / 保留 COM&lt;br/&gt;顯示完成或停止警告"]
+</code></pre>
+
+<h3 id="f24-device-update-example">F24 (MCU CAN device)：更新結果與 App 執行</h3>
+<p>F24 device 已確認可完整執行正常 CAN App 更新：配對 Boot 驗證映像、寫入 App、
+END／CRC 通過、reset 後回報 APP_READY，Tool 再核對 live INFO 並停止 Host CAN。
+操作沿用上方六個步驟，載入檔案改為 <code>RL78_F24_Boot_loader_CAN_app_update.bin</code>，
+並核對 F24 device 自己的 MCU、target、Flash 配置與 IRQ ABI。</p>
+<h4 id="更新報告">更新報告</h4>
+<p>HTML 報告的 <code>PASS | CAN device update</code> 與 <code>[COMPLETE]</code> 表示寫入、CRC 及 App 啟動確認均完成，
+不以進度到達 100% 單獨判定成功。圖中 Host Link 為 115200，CAN 為 Classical 500K。</p>
+<p><a href="images/tool_operation/firmware_update_report.png"><img src="images/tool_operation/firmware_update_report.png" alt="F24 device CAN App 更新報告顯示 PASS 與 App 啟動已確認" width="1907" height="873" loading="lazy" decoding="async"></a></p>
+<table>
+<thead>
+<tr>
+<th>報告項目</th>
+<th>判讀方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Target before operation</code></td>
+<td>更新前的 device 模式與已安裝 App<br>不是更新後版本</td>
+</tr>
+<tr>
+<td><code>Input bytes</code></td>
+<td>此次載入並傳送的 App BIN 長度，與 Flash capacity 分開</td>
+</tr>
+<tr>
+<td><code>App version / Build / Image bytes</code> 比對</td>
+<td>完整 HTML 的 live 值與載入 BIN 相符，代表重啟後辨識到此次 App</td>
+</tr>
+<tr>
+<td><code>CAN stopped; Host COM remains open</code></td>
+<td>App 確認後停止 CAN、保留 Host COM<br>下一次更新先重新 Discover</td>
+</tr>
+</tbody></table>
+<p>開啟方式、完整欄位與錯誤判讀集中於 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-html-report">更新報告</a>。</p>
+<h4 id="device-uart-執行紀錄">Device UART 執行紀錄</h4>
+<ul>
+<li>UART 畫面顯示 <code>boot-validated</code>、<code>CAN update: completed</code>，以及 <code>log(timer)-V1</code> counter 從 0 持續遞增。</li>
+<li>這份紀錄與 Tool 的 APP_READY／live INFO 一起確認 App 已啟動、timer 與主迴圈持續運作。</li>
+<li>V1 是可編輯的觀察標籤，不取代 metadata 的版本號。</li>
+<li>修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-runtime-log">App 執行標籤</a>。</li>
+</ul>
+<p><a href="images/tool_operation/MCU_F24_Device_app_log.png"><img src="images/tool_operation/MCU_F24_Device_app_log.png" alt="F24 device 更新後 App UART 顯示 V1 與遞增 counter" width="1560" height="624" loading="lazy" decoding="async"></a></p>
+<p>以上確認正常 115200 Host Link／500K CAN 更新與 App 執行。
+250K／1M、長時間壓力、其他 IRQ、取消、拔線及斷電復原各自依 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-confirmation">實板驗證矩陣</a> 保留測試結果。</p>
+<!-- TOOL_DEVICE_MEDIA_END -->
+
+
+<h3 id="can-upgrade-performance">更新速度與紀錄</h3>
+<p>每64-byte區塊使用一次 ACK，raw frame 每次攜帶最多8 bytes。
+更新耗時由映像大小、Host Link／CAN 速度、Flash 與 trace 負載共同決定。</p>
+<p>量測時保存 BIN、介面速度、耗時、CRC、retry／error／overflow counters。
+封包與 Flash 處理細節集中於以下逐層導讀。</p>
+<p><a href="can-fd.html">CAN FD 操作</a>。</p>
+<hr>
+<p><a href="status-and-reports.html">上一主題：欄位、更新確認與報告</a> · <a href="index.html">指南入口</a> · <a href="can-protocol.html">下一主題：CAN 更新逐層導讀</a></p>

@@ -1,0 +1,63 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">ISP 封包格式入口</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/protocols.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/protocols.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/protocols.html">RA6</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<ul>
+<li><a href="#packet-layers">通訊層與映像格式</a></li>
+<li><a href="#device-wire-formats">依介面查格式</a></li>
+</ul>
+
+<h2 id="packet-layers">通訊層與映像格式</h2>
+<ul>
+<li>PC ↔ Host Bridge 使用 Host Link v2。Bridge command number 與 Device command number 分屬不同層。</li>
+<li>Device UART／I2C／Xmodem control 使用既有 framed ISP。</li>
+<li>Xmodem data 使用 XMODEM-CRC128。</li>
+<li>App BIN 使用 Metadata format 6、UPD1 policy 與完整映像 CRC32。RA6M3 的 IRQ ABI 為 A3V1。</li>
+</ul>
+<p><a href="/slide_boot_loader_for_RL78/serial-protocol.html#guide-serial-device-5">共用 frame、command、INFO 與 Status</a>。</p>
+
+<h2 id="device-wire-formats">依介面查格式</h2>
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>完整格式的固定來源</th>
+<th>RA6M3 實作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="../slide_boot_loader_for_RL78/reference.html#guide-reference-10">CAN control／raw data</a></td>
+<td>此套工程未提供</td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="../slide_boot_loader_for_RL78/can-fd-device.html">FD+BRS 與 raw blocks</a></td>
+<td>此套工程未提供</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol">STOP／reply window</a></td>
+<td><a href="i2c-device.html">IIC2 adapter</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="../slide_boot_loader_for_RL78/uart-device.html#uart-protocol">Framed ISP</a></td>
+<td><a href="uart-device.html">SCI8 adapter</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol">CRC128／EOT／ACK</a></td>
+<td><a href="xmodem-device.html">串流與 page writer</a></td>
+</tr>
+</tbody></table>
+<p>完整 byte offset、endianness、命令 payload 與 CRC 覆蓋範圍保留在上述來源，平台頁不另定一份封包格式。</p>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">章節索引</a></p>

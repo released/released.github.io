@@ -1,0 +1,533 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">CAN FD Bootloader 與工程</h1>
+<ul>
+<li>CAN FD 的設定、接收與更新契約。</li>
+<li>各 MCU 工程直接入口。</li>
+</ul>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="architecture.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="flash-partition.html#boot-partition-g22">RL78/G22</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="flash-library-g22.html#flash-only-g22">RL78/G22</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/can-fd-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/can-fd-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/can-fd-device.html">RA6（範圍與共用協定）</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU CAN FD device 工程設定</td>
+<td><a href="#guide-can-device-5">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/can-fd-device.html#guide-can-device-5">RH850</a></td>
+</tr>
+<tr>
+<td>設定來源</td>
+<td><a href="#guide-can-device-6">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/can-fd-device.html#guide-can-device-6">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU 工程與實驗索引</h2>
+<ul>
+<li>工程設定與實板紀錄分開列出。</li>
+<li>每個入口直接到達對應主題。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU／料號</th>
+<th>工程設定</th>
+<th>實驗資料</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F24／R7F124FPJ5xFB</td>
+<td><a href="#upgrade-f24-can-fd">配對工程與配置</a></td>
+<td><a href="experiments.html#device-update-timing">實板紀錄與限制</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- FD_DEVICE_BEGIN -->
+<p><a id="can-fd-device-engineering"></a></p>
+
+<h2 id="guide-can-device-5">MCU CAN FD device 工程設定</h2>
+<ul>
+<li>F24 device 使用獨立 <code>RL78_F24_Boot_loader_CAN_FD</code> 與 <code>RL78_F24_Boot_loader_CAN_FD_app</code> 工程。</li>
+<li>各自包含本地來源與工具，可分開建置。</li>
+<li>App 使用本工程的 <code>hal</code> API、metadata 設定與建置工具。</li>
+<li>App 發行與 IRQ 編輯沿用 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-metadata-vector-workshop">C header 工作流程</a>。</li>
+</ul>
+
+<h3 id="guide-can-device-6">設定來源</h3>
+<table>
+<thead>
+<tr>
+<th>可編輯來源</th>
+<th>作用／此範例值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App <code>app_image_config.h</code></td>
+<td>版本、build、target、role、允許更新介面、版本政策</td>
+</tr>
+<tr>
+<td>App <code>app_irq_handlers.h</code></td>
+<td>App-local IRQ mapping<br>無 vect ISR</td>
+</tr>
+<tr>
+<td>Boot <code>image_metadata_config.h</code></td>
+<td>Flash／metadata格式／IRQ ABI／最低Boot相容契約</td>
+</tr>
+<tr>
+<td>Boot <code>can_boot_config.h</code></td>
+<td>mode2、nominal mask4、data mask2及ID</td>
+</tr>
+<tr>
+<td>Boot <code>hal/device/f24_device_config.h</code></td>
+<td>實際40MHz CAN clock timing、FD模式、64-byte RXMB及中斷來源</td>
+</tr>
+<tr>
+<td>Boot <code>boot_app_handoff.h</code></td>
+<td>owner Boot=AA／App=55、no-init RAM</td>
+</tr>
+<tr>
+<td><code>image_metadata_profile.c</code></td>
+<td>由獨立metadata parser比對的工程契約</td>
+</tr>
+<tr>
+<td><code>tools/device_common.ps1</code></td>
+<td>讀取上述C headers、產生metadata</td>
+</tr>
+</tbody></table>
+<ul>
+<li>mode mask 的 bit1 表示 CAN FD。</li>
+<li>nominal mask 的 bit2 表示500K。</li>
+<li>data mask 的 bit1表示2M。</li>
+<li>這些值描述已編譯的設定，不會重新設定周邊。</li>
+<li>變更速率時，Boot／App 的實際 timing、metadata及Tool選項需一起對應。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Timing輸入</th>
+<th>Nominal</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>fCAN</td>
+<td>40MHz</td>
+<td>40MHz</td>
+</tr>
+<tr>
+<td>BRP register</td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>實際divider</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>TSEG1／TSEG2／SJW（時間單位數）</td>
+<td>15／4／1</td>
+<td>7／2／1</td>
+</tr>
+<tr>
+<td>計算</td>
+<td>40M/(4×(1+15+4))=500K</td>
+<td>40M/(2×(1+7+2))=2M</td>
+</tr>
+<tr>
+<td>Sample point</td>
+<td>80%</td>
+<td>80%</td>
+</tr>
+</tbody></table>
+<ul>
+<li>preinclude 在SC header之後覆寫CLOE=0、FDOE=1與RXMB RMPLS=7（64bytes）。</li>
+<li>SC重新產生後仍需執行工程prepare及clean build，核對實際linked產物。</li>
+<li>硬體來源見 <a href="https://www.renesas.com/en/design-resources/boards-kits/rtk7f124fpc01000bj">Renesas F24 Target Board</a>。</li>
+<li>4MHz resonator與周邊接線依實際板本確認。</li>
+</ul>
+<p><a id="can-fd-device-rx"></a></p>
+
+<h3 id="guide-can-device-7">接收與中斷</h3>
+<ul>
+<li>Boot 與 App 各自連結 <code>hal/can/device_can.c</code>，使用精簡 RXMB0 ISR 與 8 筆 RAM queue。</li>
+<li>主迴圈負責命令、metadata、CRC 及 Flash 流程。</li>
+<li>ISR 只核對幀的型態／長度並搬移資料，不解析更新命令、不輸出 UART，也不等待 TX。</li>
+<li>主迴圈不直接輪詢 RXMB0。</li>
+<li>TX 完成狀態仍使用有上限的輪詢。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>設定與來源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RXMB0</td>
+<td><code>CAN_CFG_NRXMB=1</code>、<code>CAN_CFG_RMPLS=7</code><br>RMNB=0x0701，保存完整 64-byte payload</td>
+</tr>
+<tr>
+<td>接收規則</td>
+<td>Boot 接收 standard 0x700 與 0x720<br>App 接收 0x700<br>exact mask 0x7FF，只存 RXMB0</td>
+</tr>
+<tr>
+<td>硬體中斷</td>
+<td>RMIEC bit0=1<br>初始化完成後 RCANGRVCMK=0</td>
+</tr>
+<tr>
+<td>Driver ISR 設定</td>
+<td><code>CAN_CFG_INTRCANGRVC_USE=0</code> 只停用 driver 自帶的 vect ISR<br>硬體 RXMB 中斷由 <code>Device_CanRxIsr</code> 處理</td>
+</tr>
+<tr>
+<td>接收 FIFO</td>
+<td>RF0／RF1 關閉，不與 RXMB0 重複存放</td>
+</tr>
+<tr>
+<td>向量來源</td>
+<td>App <code>iodefine.h</code> 的 <code>INTRCANGRVC=0x004C</code>，對應此 MCU 的硬體手冊中斷表</td>
+</tr>
+<tr>
+<td>Boot owner=AA</td>
+<td>Boot 的實體 vector 0x4C → 完整 dispatcher → Boot <code>Device_CanRxIsr</code></td>
+</tr>
+<tr>
+<td>App owner=55</td>
+<td>同一實體 vector → App table 的 0x2098 槽位 → App <code>Device_CanRxIsr</code></td>
+</tr>
+<tr>
+<td>App 編輯來源</td>
+<td><code>app_irq_handlers.h</code> 的 <code>X(0x4C, Device_CanRxIsr)</code><br>函式使用 global、無 <code>vect=</code> 的 interrupt pragma，以 RETI 返回</td>
+</tr>
+</tbody></table>
+<p>槽位換算、Boot／App ISR 名稱及一般 IRQ 轉送規則見
+<a href="https://released.github.io/slide_boot_loader_for_RL78/#device-irq-ownership">中斷所有權與向量轉送</a>。
+建置會檢查完整向量、實際 CAN ISR 槽位、RETI 及實體 vector 所有權。</p>
+<ul>
+<li>queue 使用 9 個儲存槽提供 8 筆容量。</li>
+<li>producer 發布 head、consumer 釋放 tail 都在完成複製後進行。</li>
+<li>queue 滿時丟棄新到訊息，保留原有順序。</li>
+<li>ISR 確認 RMND 後讀取 RXMB0，保存／還原 CAN RAM window。</li>
+<li>讀取期間若再次收到訊息，該次副本不入列。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>診斷</th>
+<th>意義與取得方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Device_CanRxFaults()</code> bit0</td>
+<td>queue 滿載或 CAN 尚未 ready 時的丟棄</td>
+</tr>
+<tr>
+<td>bit1</td>
+<td>讀取 RXMB0 期間發生覆寫</td>
+</tr>
+<tr>
+<td>bit2</td>
+<td>不符合 standard data／FD+BRS／支援長度的幀</td>
+</tr>
+<tr>
+<td><code>Device_CanRxDrops()</code></td>
+<td>丟棄觀察計數，累計到 255 後飽和<br>不是線上所有遺失幀的精確數量</td>
+</tr>
+<tr>
+<td>觀察位置</td>
+<td>App 在 UART counter 旁顯示非零 faults／drops<br>Boot 可由 debugger 查看 <code>g_rx_faults</code>／<code>g_device_rx_drops</code>，位址由當次 map 查詢</td>
+</tr>
+<tr>
+<td>重設範圍</td>
+<td>上述值只在 CAN 初始化時歸零<br>正常一問一答應保持 0</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-can-device-8">更新區塊與 Flash 交接</h3>
+<ul>
+<li>一個區塊的 BEGIN8、DATA64、COMMIT8 可先入 queue，再由 Boot 主迴圈依序處理。</li>
+<li>metadata、分區、版本政策、重送序號與區塊 CRC 檢查完成後，才允許 Flash 寫入。</li>
+<li>Boot 的回覆由 HAL 固定為 standard response ID、FD+BRS、8-byte payload。</li>
+<li>不從收到的幀複製回覆路由或長度。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    BUS["MCU CAN device / RXMB0 interrupt"] --&gt; QUEUE["RAM queue / BEGIN8 + DATA64 + COMMIT8"]
+    QUEUE --&gt; MAIN["Boot 主迴圈依序取出"]
+    MAIN --&gt; GATE{"metadata / 範圍 / 序號 / CRC 通過？"}
+    GATE --&gt;|否| REJECT["拒絕寫入 / 回覆狀態"]
+    GATE --&gt;|是| RAM["DI / RAM-only Flash call chain"]
+    RAM --&gt; FLASH["必要 erase / write / 有上限完成等待"]
+    FLASH --&gt; READ["還原可讀模式 / EI"]
+    READ --&gt; ACK["COMMIT ACK / Host 才傳下一區塊"]
+</code></pre>
+<ul>
+<li>Flash 忙碌期間，RFD 呼叫鏈及必要資料位於 RAM，全域中斷關閉。</li>
+<li>恢復可讀模式後才重新開啟中斷。</li>
+<li>8 筆 RAM queue 不代表 DI 期間硬體可額外保存 8 幀。</li>
+<li>RXMB0 仍只有一筆硬體容量。</li>
+<li>Host 在 COMMIT ACK 前等待，不連續送下一個區塊。</li>
+<li>逾時與斷線結果保持有限重送與明確失敗，不以自動重置掩蓋。</li>
+</ul>
+<h3 id="flash與建置">Flash與建置</h3>
+<p><code>RL78_F24_Boot_loader_CAN_FD</code>、<code>RL78_F24_Boot_loader_CAN_FD_app</code> 與 <code>RL78_F24_CAN_FD_Transfer</code>
+各自包含來源碼與建置工具，可單獨建置。
+搭配安裝的 Boot／App 使用相容契約。
+來源分工見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-project-entry">工程目錄與程式入口</a>。
+詳細相依與生成路徑檢查見 <a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/GITHUB_PUBLISH_zh-TW.md#fd-publication-layout">工程發佈說明</a>。
+SC 重新產生後，核對工程設定並在 CS+ 執行 Rebuild。</p>
+<table>
+<thead>
+<tr>
+<th>絕對address</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0x0000..0x1FFF</td>
+<td>8KiB Boot與實體vectors</td>
+</tr>
+<tr>
+<td>0x2000..0x20FF</td>
+<td>完整64-slot App跳轉表</td>
+</tr>
+<tr>
+<td>0x2100..0x217F</td>
+<td>128-byte metadata core</td>
+</tr>
+<tr>
+<td>0x2180..0x21FF</td>
+<td>128-byte reservedFF</td>
+</tr>
+<tr>
+<td>0x2200起</td>
+<td>App startup／code</td>
+</tr>
+<tr>
+<td>App start + image_size -4</td>
+<td>全映像 CRC32 tail</td>
+</tr>
+<tr>
+<td>0x3FC00..0x3FFFF</td>
+<td>保護區</td>
+</tr>
+</tbody></table>
+<ul>
+<li>以 CS+ 開啟所選 FD Boot 或 App 的 <code>.mtpj</code>，執行 <strong>Build／Rebuild</strong>。</li>
+<li>工程既有的 pre/post-build hooks 自動執行檢查與封裝。</li>
+<li>IDE 建置流程見 <a href="https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build">CS+ 建置與產物核對</a>。</li>
+<li>封裝維持至少512-byte Boot餘裕、完整IRQ表、RAM-only RFD與分區界線。</li>
+<li>App-only建置不改Boot。</li>
+<li>操作見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#can-fd-update">CAN FD更新</a>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>產物</th>
+<th>使用方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot <code>DefaultBuild/boot0000_1FFF.hex</code></td>
+<td>燒錄器安裝 FD Boot</td>
+</tr>
+<tr>
+<td>App <code>DefaultBuild/flash_app_variable_CRC.hex</code></td>
+<td>燒錄器安裝含metadata／CRC的App</td>
+</tr>
+<tr>
+<td>App <code>boot_app.hex</code></td>
+<td>合併Boot/App初裝</td>
+</tr>
+<tr>
+<td>App <code>DefaultBuild/RL78_F24_Boot_loader_CAN_FD_app_update.bin</code></td>
+<td>Tool CAN FD更新</td>
+</tr>
+<tr>
+<td>App <code>DefaultBuild/app_build_report.html</code></td>
+<td>實際BIN metadata／CRC／hash／IRQ報告</td>
+</tr>
+</tbody></table>
+
+<h3 id="can-fd-wire-format">CAN FD 封包格式</h3>
+<ul>
+<li>每個區塊最多64個有效映像 bytes。</li>
+<li>控制與 ACK 也使用 FD+BRS。</li>
+<li>控制 payload 保留各命令原有長度。</li>
+<li>下列 LE 值皆為 little-endian，offset 以 App BIN 開頭為0。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>CAN ID／payload</th>
+<th>Byte位置</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0x700 BEGIN，8 bytes</td>
+<td>0</td>
+<td>0x0B</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>1..3</td>
+<td>區塊 offset，LE24、64-byte對齊</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>4..7</td>
+<td>實際有效區塊資料的 CRC32</td>
+</tr>
+<tr>
+<td>0x720 DATA，64 bytes、wire DLC15</td>
+<td>0..N-1</td>
+<td>N=min(64,image_size-offset) 個映像 bytes</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>N..63</td>
+<td>尾塊不足64時固定補FF<br>Boot逐byte檢查，不計入區塊 CRC</td>
+</tr>
+<tr>
+<td>0x700 COMMIT，8 bytes</td>
+<td>0／1..3／4..7</td>
+<td>0x0C／相同offset／相同CRC</td>
+</tr>
+<tr>
+<td>0x701 ACK，8 bytes</td>
+<td>0／1／2..3／4..7</td>
+<td>0x0C／status／LE16區塊序號／LE32下個絕對寫入address</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>完整區塊使用 BEGIN8 + DATA64 + COMMIT8，共3幀。</p>
+</li>
+<li><p>Host Link command22 的 version2 將它們放入101-byte payload，仍低於128-byte上限。</p>
+</li>
+<li><p>Header12 bytes之後，每筆為 LE16 standard ID、wire DLC、decoded-length data。</p>
+</li>
+<li><p>version2 的所有幀及預期回覆均為 FD+BRS，header byte9固定0x0C。</p>
+</li>
+<li><p>此擴充僅接受 DLC0..8 或15（64bytes）。</p>
+</li>
+<li><p>Classical version1／bit12保持原有格式。</p>
+</li>
+<li><p>Host 只解碼與傳輸幀，不解讀 BEGIN、Flash address 或 device metadata。</p>
+</li>
+<li><p>同一區塊可因明確逾時／CRC／sequence結果有限重送。</p>
+</li>
+<li><p>Boot接受相同資料的重複幀，拒絕衝突幀，最近已提交區塊的重送不會再次寫入。</p>
+</li>
+<li><p>線路中斷後不自動續寫。</p>
+</li>
+<li><p>重新連線並確認 device 狀態後再操作。</p>
+</li>
+</ul>
+<!-- FD_DEVICE_END -->
+
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-f24-can-fd">F24 × CAN FD：工程設定</h3>
+<h4 id="配對工程、接線與映像">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F124FPJ5xFB／<code>0xF24B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_F24_Boot_loader_CAN_FD</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>7,570</code> bytes<br>位址占用：<code>7,636</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>556</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_F24_Boot_loader_CAN_FD_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_F24_Boot_loader_CAN_FD_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x02000</code>，容量 <code>247 KiB</code><br>8 KiB Boot、App 最大 247 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>nominal 500K、data 2M、BRS<br>standard control 0x700／reply 0x701，raw 0x720（64 bytes）</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFF710..0xFF71F</code><br>返回 Boot request：<code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/can-fd.html">Tool CAN FD 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/can-fd-device.html#can-fd-device-engineering">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#device-update-timing">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f24-can-fd">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-f24-can-fd">App 返回 Boot 實作</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="can-device.html">上一主題：CAN Bootloader 與工程</a> · <a href="index.html">指南入口</a> · <a href="i2c-device.html">下一主題：I2C Bootloader 與協定格式</a></p>

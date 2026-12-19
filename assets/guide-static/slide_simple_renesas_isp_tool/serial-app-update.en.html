@@ -1,0 +1,184 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">ISP Tool</a> · <a href="serial-isp.html">Shared serial wiring and update flow</a></p>
+
+<h1 id="article_top">Serial App update workflow</h1>
+<p>Complete discovery, Enter Boot, App update and result confirmation.</p>
+<!-- TASK_BODY_BEGIN -->
+
+<h3 id="serial-app-update">App update operations</h3>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Operations and checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Install paired Boot with a programmer<br>Wire data interface and separately observe UART0 Log</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Select bridge COM and press <strong>Open + Probe Host</strong><br>Check that interface port and capabilities</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Select matching tab / Workflow / port and configure Device baud or I2C address / speed to match Boot / App communication contracts<br>See <a href="#serial-update-requirements">Update requirements</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Load paired App _update.bin<br>Check offline MCU, interface / protocol, CRC and version policy</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Discover Target</strong> reads live INFO<br>For a valid App, read back all 256-byte installed metadata</td>
+</tr>
+<tr>
+<td>6</td>
+<td>For App, press <strong>Enter Boot</strong><br>If already in Boot, proceed directly</td>
+</tr>
+<tr>
+<td>7</td>
+<td>After <strong>Compare Metadata / Preflight</strong>, press <strong>Start Device Update</strong> and confirm</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Show completion after full image CRC and App confirmation pass<br><strong>Open Last Report</strong> opens HTML<br>UART0 exposes counter</td>
+</tr>
+</tbody></table>
+<p><strong>App-to-Boot return mechanism:</strong> <a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a> / <a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a> / <a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a>.</p>
+<ul>
+<li><p>After a valid App enters Boot, 30 seconds without a complete ISP request returns to App if updating has not begun.</p>
+</li>
+<li><p>Discover Target → Enter Boot again in that case.</p>
+</li>
+<li><p>This idle transition does not apply during an active update.</p>
+</li>
+<li><p>Each Enter Boot operation sends ENTER only once. If its ACK is not confirmed, the Tool preserves the original error, releases the Bridge transaction and restores the original port / baud or I2C speed settings before checking device state with time-bounded, read-only INFO queries.</p>
+</li>
+<li><p>Start Device Update is enabled only after the same target, matching communication and image contracts, Boot mode and matching values for all installed Metadata have been confirmed. The warning about the unconfirmed original ACK remains in Log.</p>
+</li>
+<li><p>An explicit rejection, target change, Metadata mismatch, cancellation or confirmation timeout retains the failed result and requires Discover Target again.</p>
+</li>
+<li><p>UART / Xmodem updates take additional Bridge UART1 counter snapshots at two points: after all image data is confirmed by ACK, and after END / EOT is confirmed by ACK. Final UART1 observations also cover the subsequent App confirmation.</p>
+</li>
+<li><p>Bridge UART1 phase observations are recorded in Log and update-report details<br>every delta is relative to the snapshot taken before that update. They help identify whether an RX error was first observed during data writing, between END / EOT and restart, or during subsequent App confirmation.</p>
+</li>
+<li><p>A failed phase counter query is marked unavailable. The update result and error counters are still evaluated by the complete update checks.</p>
+</li>
+</ul>
+
+<h4 id="serial-update-requirements">Communication settings and update requirements</h4>
+<ul>
+<li>UART / Xmodem <strong>Device baud</strong> accepts decimal 300..2000000 or common presets.</li>
+<li>Bridge must advertise numeric-rate capability and accept the value.</li>
+<li>F24 host rejects divisor error exceeding 2%.</li>
+<li>I2C addresses use 0x08..0x77<br>reserved addresses are unavailable.</li>
+<li>The port capabilities provide 100 / 400kHz rates.</li>
+<li>These values are saved in INI.</li>
+<li>After changing port, baud, address or speed, run Discover Target again.</li>
+<li>Tool settings configure the bridge, without automatically rewriting device peripherals or performing a slave address scan.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Check item</th>
+<th>Required correspondence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Data interface and protocol</td>
+<td>Workflow, Boot, App and BIN protocol / transport agree<br>Xmodem uses CRC / 128-byte block<br>I2C uses STOP mailbox</td>
+</tr>
+<tr>
+<td>UART baud / format</td>
+<td>Tool Device baud, Boot / App UART divisors, live INFO rate and BIN metadata+0x70 agree<br>8-N-1, independent of Host Baud / diagnostic Log</td>
+</tr>
+<tr>
+<td>I2C address</td>
+<td>Selected Tool 7-bit address, Boot / App slave settings and BIN metadata+0x34 agree<br>For device 0x20, enter Tool value 0x20 rather than 0x40</td>
+</tr>
+<tr>
+<td>I2C speed</td>
+<td>Selected 100 / 400kHz, Boot / App compiled rate, live INFO and BIN metadata+0x30 agree<br>Also check pull-ups, load and slave timing</td>
+</tr>
+<tr>
+<td>MCU and Flash layout</td>
+<td>BIN and live INFO family / part / target, App start / capacity, Boot reserve and erase units agree</td>
+</tr>
+<tr>
+<td>Image and IRQ contracts</td>
+<td>Valid metadata format, CRC32 and vector / IRQ ABI<br>App minimum Boot does not exceed installed Boot</td>
+</tr>
+<tr>
+<td>App version policy</td>
+<td>Use the valid installed App policy<br>When enabled, normal updates allow same / newer versions<br>maintenance downgrade requires separate confirmation</td>
+</tr>
+</tbody></table>
+<ul>
+<li>I2C INFO does not report slave address.</li>
+<li>The Tool binds the session to the actual selected transaction address, then checks read-back metadata<br>it does not infer address from INFO.</li>
+<li>When porting, set <code>ISP_UART_BAUD</code> / <code>ISP_POLICY_UART_BAUD</code>, or <code>ISP_BUS_RATE</code> / <code>ISP_I2C_ADDRESS</code> / <code>ISP_LINK_PARAMETER_0</code> / <code>ISP_LINK_PARAMETER_1</code> in paired Boot <code>isp_transport_config.h</code>.</li>
+<li>Adjust board adapter divisors, slave address and timing together, then rebuild Boot / App and install paired Boot.</li>
+<li>For outputs and build locations, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#serial-device-engineering">Serial project configuration</a>.</li>
+<li>Examples currently retain 115200 and 0x20 / 100kHz.</li>
+<li>Electrical / board validation of other settings belongs to the actual project.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    A["Open + Probe Host"] --&gt; B["Select interface / Workflow / paired App BIN"]
+    B --&gt; C["Discover Target / live INFO"]
+    C --&gt; D{"Device mode"}
+    D -- App --&gt; E["Enter Boot / confirm Boot / 30-second idle window"]
+    D -- Boot --&gt; F["Compare MCU / metadata / IRQ / version / interface"]
+    E --&gt; F
+    F -- Mismatch --&gt; X["Show differences / no erase or write"]
+    F -- Match --&gt; G["START / data transfer / full CRC"]
+    G --&gt; H["Restart / APP_READY / live identity"]
+    H --&gt; I["Completion guidance / HTML and JSON reports / diagnostic Log"]
+</code></pre>
+
+<h3 id="serial-recovery-guidance">Interpretation, cancellation and reports</h3>
+<table>
+<thead>
+<tr>
+<th>Message / situation</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No available port</td>
+<td>Probe again<br>Check bridge-advertised UART forwarding / I2C capabilities and selected port</td>
+</tr>
+<tr>
+<td>Check BIN update interface / protocol</td>
+<td>Select paired BIN and Workflow<br>Do not merely change extensions or metadata bytes</td>
+</tr>
+<tr>
+<td>MCU／Flash／IRQ ABI／minimum Boot mismatch</td>
+<td>View Compare Metadata<br>Rebuild paired projects</td>
+</tr>
+<tr>
+<td>I2C busy / reply incomplete</td>
+<td>Check address, pull-ups and complete 111-byte read<br>The Tool only polls by reading<br>it does not repeat write commands</td>
+</tr>
+<tr>
+<td>XMODEM handshake / block / EOT unconfirmed</td>
+<td>Keep Log<br>Check C, ACK / NAK and full CRC separately<br>Send EOT once only</td>
+</tr>
+<tr>
+<td>END passes but APP_READY unconfirmed</td>
+<td>Keep report and check App initialization, power and Log<br>No automatic rewrite or repeated END</td>
+</tr>
+<tr>
+<td>Cancel</td>
+<td>Worker cleans device / bridge transactions<br>UI does not independently close another COM</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Success, failure and cancellation all produce a JSON / HTML report pair.</li>
+<li>The Tool does not launch a browser automatically.</li>
+<li>For fields and opening reports, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-html-report">Firmware update report</a>.</li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="serial-isp.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

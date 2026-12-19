@@ -1,0 +1,3691 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">Flash、Metadata 與 CAN 封包參考</h1>
+<p>位址、全部 Metadata bytes、對應程式與 CAN payload。</p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/reference.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/reference.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/reference.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 適用角色與閱讀方式</td>
+<td><a href="#guide-reference-1">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/reference.html#guide-reference-1">RH850</a></td>
+</tr>
+<tr>
+<td>Flash絕對位址、BIN offset與metadata offset</td>
+<td><a href="#guide-reference-2">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/reference.html#guide-reference-2">RH850</a></td>
+</tr>
+<tr>
+<td>CRC 類型、計算範圍與用途</td>
+<td><a href="#guide-reference-3">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/reference.html#guide-reference-3">RH850</a></td>
+</tr>
+<tr>
+<td>CRC 的連續 Flash 位址</td>
+<td><a href="#guide-reference-4">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/reference.html#guide-reference-4">RH850</a></td>
+</tr>
+<tr>
+<td>2. 每個metadata byte：address、範例值與來源</td>
+<td><a href="#guide-reference-5">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/reference.html#guide-reference-5">RH850</a></td>
+</tr>
+<tr>
+<td>逐 byte 實體位址與範例值</td>
+<td><a href="#guide-reference-6">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/reference.html#guide-reference-6">RH850</a></td>
+</tr>
+<tr>
+<td>欄位的語意與修改限制</td>
+<td><a href="#guide-reference-7">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/reference.html#guide-reference-7">RH850</a></td>
+</tr>
+<tr>
+<td>3. 範例程式、產生端與修改位置</td>
+<td><a href="#guide-reference-8">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/reference.html#guide-reference-8">RH850</a></td>
+</tr>
+<tr>
+<td>C90示例：讀metadata而不依賴struct padding</td>
+<td><a href="#guide-reference-9">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/reference.html#guide-reference-9">RH850</a></td>
+</tr>
+<tr>
+<td>4. CAN payload逐byte格式</td>
+<td><a href="#guide-reference-10">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/reference.html#guide-reference-10">RH850</a></td>
+</tr>
+<tr>
+<td>與Custom Transfer／Bridge Self Test的區別</td>
+<td><a href="#guide-reference-11">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/reference.html#guide-reference-11">RH850</a></td>
+</tr>
+<tr>
+<td>5. 改成自己的專案：修改順序與驗證</td>
+<td><a href="#guide-reference-12">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/reference.html#guide-reference-12">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- FLASH_REFERENCE_BEGIN -->
+<p><a id="flash-metadata-can-reference"></a></p>
+
+<h2 id="guide-reference-1">1. 適用角色與閱讀方式</h2>
+<p>本節對照 <strong>F13 (MCU CAN device)</strong> 與 <strong>F24 (MCU CAN device)</strong> 的 App metadata、Flash 位址與 CAN 封包。
+兩者各自有獨立的 Boot／App 工程，共用欄位格式與更新流程概念。</p>
+<p>映像識別碼為 ASCII <code>CAN\0</code>（數值 <code>0x004E4143</code>，bytes <code>43 41 4E 00</code>）。
+這是檔案格式的 magic，與 CAN0／CAN1 等通道編號無關。
+CAN channel 與 pin 由各 MCU 工程設定，bridge port 由 Tool 選擇。</p>
+
+<h4 id="guide-reference-2">欄位查閱索引</h4>
+<table>
+<thead>
+<tr>
+<th>想核對的內容</th>
+<th>Metadata offset</th>
+<th>修改或產生來源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 版本／build</td>
+<td><code>0x10..0x17</code></td>
+<td><code>app_image_config.h</code></td>
+</tr>
+<tr>
+<td>實際大小／Flash配置</td>
+<td><code>0x18..0x2F</code>、<code>0x5C..0x5F</code></td>
+<td><code>image_metadata_config.h</code>、linker及post-build<br>實際大小由封裝產生</td>
+</tr>
+<tr>
+<td>通訊模式、速度與路由</td>
+<td><code>0x0E..0x0F</code>、<code>0x30..0x3F</code>、<code>0x70..0x73</code></td>
+<td>通訊header、driver及metadata profile<br>串列解讀見各介面章節</td>
+</tr>
+<tr>
+<td>角色、介面、IRQ ABI及最低Boot</td>
+<td><code>0x60..0x6F</code></td>
+<td>映像契約及profile<br>與live Boot核對</td>
+</tr>
+<tr>
+<td>版本政策</td>
+<td><code>0x74..0x77</code></td>
+<td><code>APP_IMAGE_VERSION_CONTROL</code><br>依目前有效App決定一般更新政策</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p><strong>Metadata offset</strong> 從metadata第一個byte起算。</p>
+</li>
+<li><p><strong>BIN offset</strong> 從整份App映像起算。</p>
+</li>
+<li><p><strong>Flash address</strong> 是MCU絕對位址。</p>
+</li>
+<li><p>App映像起點包含向量／entry與metadata，與C程式碼起點不同。</p>
+</li>
+<li><p>image size是本份BIN長度，capacity是允許上限。</p>
+</li>
+</ul>
+<p>下方保留完整256-byte對照與來源表，可依上述offset定位欄位。</p>
+<h3 id="flash絕對位址、bin-offset與metadata-offset">Flash絕對位址、BIN offset與metadata offset</h3>
+<pre><code class="language-text">metadata_base = app_start + 0x100
+field_flash_address = app_start + 0x100 + metadata_offset
+field_bin_offset = 0x100 + metadata_offset
+crc_flash_address = app_start + image_size - 4
+crc_bin_offset = image_size - 4
+</code></pre>
+<p>例如兩個 device 的 target_id 都位於 metadata offset <code>0x0C..0x0D</code>，Flash 位址為 <code>0x0210C..0x0210D</code>，BIN offset 為 <code>0x10C..0x10D</code>。
+多 byte 整數採 little-endian，低位 byte 放在低位址。</p>
+<table>
+<thead>
+<tr>
+<th>區域</th>
+<th>F13 (MCU CAN device)</th>
+<th>F24 (MCU CAN device)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Code Flash</td>
+<td>0x00000..0x1FFFF</td>
+<td>0x00000..0x3FFFF</td>
+</tr>
+<tr>
+<td>Boot</td>
+<td>0x00000..0x01FFF</td>
+<td>0x00000..0x01FFF</td>
+</tr>
+<tr>
+<td>App 可用範圍</td>
+<td>0x02000..0x1FBFF</td>
+<td>0x02000..0x3FBFF</td>
+</tr>
+<tr>
+<td>App 固定跳轉表</td>
+<td>0x02000..0x020FF</td>
+<td>0x02000..0x020FF</td>
+</tr>
+<tr>
+<td>Metadata 整區</td>
+<td>0x02100..0x021FF</td>
+<td>0x02100..0x021FF</td>
+</tr>
+<tr>
+<td>已定義 core／含 UPD1</td>
+<td>0x02100..0x0217F</td>
+<td>0x02100..0x0217F</td>
+</tr>
+<tr>
+<td>Reserved FF</td>
+<td>0x02180..0x021FF</td>
+<td>0x02180..0x021FF</td>
+</tr>
+<tr>
+<td>Linked code 起點</td>
+<td>0x02200</td>
+<td>0x02200</td>
+</tr>
+<tr>
+<td>Flash 尾端保護</td>
+<td>0x1FC00..0x1FFFF</td>
+<td>0x3FC00..0x3FFFF</td>
+</tr>
+<tr>
+<td>Image CRC32</td>
+<td>實際 BIN 最後4 bytes</td>
+<td>實際 BIN 最後4 bytes</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-reference-3">CRC 類型、計算範圍與用途</h3>
+<table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>存放／傳送位置</th>
+<th>計算範圍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Image CRC32</td>
+<td>BIN最後4 bytes／LE32</td>
+<td>BIN[0..image_size-5]，含跳轉表、metadata、reserved及填洞FF<br>排除CRC自身</td>
+</tr>
+<tr>
+<td>Metadata staging CRC32</td>
+<td>CAN SEAL或Host BEGIN的command payload</td>
+<td>完整metadata 256 bytes<br>不是多佔用一組metadata內的CRC欄位</td>
+</tr>
+<tr>
+<td>CAN block CRC32</td>
+<td>BLOCK_BEGIN及BLOCK_COMMIT的Byte4..7</td>
+<td>本區塊實際image bytes，最多64<br>不含control header或未傳送padding</td>
+</tr>
+<tr>
+<td>Custom Transfer CRC8</td>
+<td>固定8-byte payload的Byte7</td>
+<td>該Transfer封包Byte0..6<br>不是CAN Upgrade的固定Byte7規則</td>
+</tr>
+<tr>
+<td>CAN控制器鏈路CRC</td>
+<td>CAN frame硬體協定欄位</td>
+<td>由CAN控制器處理，不佔本文件Byte0..7的payload</td>
+</tr>
+<tr>
+<td>Host Link CRC16</td>
+<td>UART frame的header CRC／payload CRC</td>
+<td>CRC16/CCITT-FALSE<br>header覆蓋Byte2..9，payload CRC只覆蓋UART payload，不是image CRC</td>
+</tr>
+<tr>
+<td>Intel HEX／S-record checksum</td>
+<td>HEX／MOT每筆文字record</td>
+<td>燒錄檔record完整性<br>不是App image CRC32</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Image／metadata／block採CRC32/ISO-HDLC，reflected polynomial0xEDB88320，init及xorout0xFFFFFFFF。</li>
+<li>CRC提供完整性，不是簽章、認證或防回滾。</li>
+<li>image_size隨linker結果改變，所以CRC實際address必須重新計算。</li>
+</ul>
+<p><a id="image-crc-linear-address"></a></p>
+
+<h3 id="guide-reference-4">CRC 的連續 Flash 位址</h3>
+<ul>
+<li>Boot 在 END 與啟動判斷時，依 metadata 的 <code>image_size</code> 讀取整個 App 映像並計算 CRC32。</li>
+<li>讀取範圍可以跨越多個 64 KiB 區域。</li>
+<li>末端四個 CRC bytes 不參與計算。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>範例映像</th>
+<th>映像 Flash 範圍</th>
+<th>CRC32 儲存位址</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 24 KiB</td>
+<td><code>0x02000..0x07FFF</code></td>
+<td><code>0x07FFC..0x07FFF</code></td>
+</tr>
+<tr>
+<td>App 56 KiB</td>
+<td><code>0x02000..0x0FFFF</code></td>
+<td><code>0x0FFFC..0x0FFFF</code></td>
+</tr>
+<tr>
+<td>App 119 KiB</td>
+<td><code>0x02000..0x1FBFF</code></td>
+<td><code>0x1FBFC..0x1FBFF</code></td>
+</tr>
+<tr>
+<td>App 247 KiB</td>
+<td><code>0x02000..0x3FBFF</code></td>
+<td><code>0x3FBFC..0x3FBFF</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>表中的 App 起點為 <code>0x2000</code>。</li>
+<li>可用容量仍由各工程的 Flash 配置決定。</li>
+<li>滿容量 120／248 KiB 的 RFP 安裝條件，見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-debug-monitor">Flash 尾端保護的重要事項</a>。</li>
+</ul>
+<p>CC-RL 的 <code>__far</code> 指標加法只更新低 16 位。
+連續讀取使用 32-bit 整數位址運算，再轉回 <code>__far</code> 指標，讓 <code>0x0FFFF</code> 的下一個 byte 為 <code>0x10000</code>。
+此規則也適用於後續的 <code>0x1FFFF</code>、<code>0x2FFFF</code> 邊界。
+來源為 <a href="https://tool-support.renesas.com/autoupdate/support/onlinehelp/csp/V8.15.00/CS%2B.chm/Compiler-CCRL.chm/Output/ccrl04c0206y0003.html">CC-RL 記憶體配置與 Pointer operation</a>。</p>
+<ul>
+<li>各 Boot 工程的 <code>sw_crc32.c</code> 以 <code>F13_Crc32Bytes()</code> 實作上述讀取及 CRC 運算， <code>caculate_crc32_checksum()</code> 提供 Flash 起點／長度入口。</li>
+<li>移植時一併核對目標編譯器的整數寬度、指標運算與可讀 Flash 範圍。</li>
+<li>實板驗證可使用<a href="https://released.github.io/slide_boot_loader_for_RL78/#device-test-images">各 App 的測試 BIN 產生流程</a>， 分別檢查跨界映像的 END CRC 與重啟後 APP_READY。</li>
+<li>離線 CRC 測試不代替 Flash 擦寫驗證。</li>
+</ul>
+
+<h2 id="guide-reference-5">2. 每個metadata byte：address、範例值與來源</h2>
+<ul>
+<li>下表所有offset均相對metadata_base。</li>
+<li>address／offset以0x標示，value欄是兩位十六進位byte，bytes欄長度為十進位。</li>
+<li>「產生端來源」對照下一節的範例程式連結。</li>
+<li>欄位後[0]／[1]等表示該欄位內的byte。</li>
+<li>產生來源為各 App 的 <code>ftable.inc</code>。</li>
+<li>F13 由 <code>ftable_RL78_F13.asm</code> 組譯，F24 由 <code>ftable_RL78_F24.asm</code> 組譯。</li>
+<li>兩者的 App 身分由各自的 C header 提供，固定欄位來自各自 Boot 契約。</li>
+</ul>
+<!-- METADATA_BYTES_BEGIN -->
+<h3 id="mcu-can-devicemetadata-欄位與產生端">MCU CAN device：Metadata 欄位與產生端</h3>
+<table>
+<thead>
+<tr>
+<th>Metadata offset</th>
+<th>bytes</th>
+<th>欄位</th>
+<th>產生端來源符號／位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0x00..0x03</td>
+<td>4</td>
+<td>image_magic (ASCII CAN\0)</td>
+<td>IMAGE_MANIFEST_MAGIC</td>
+</tr>
+<tr>
+<td>0x04..0x04</td>
+<td>1</td>
+<td>image_format</td>
+<td>IMAGE_MANIFEST_FORMAT_INFO</td>
+</tr>
+<tr>
+<td>0x05..0x05</td>
+<td>1</td>
+<td>core_length</td>
+<td>IMAGE_MANIFEST_FORMAT_INFO</td>
+</tr>
+<tr>
+<td>0x06..0x07</td>
+<td>2</td>
+<td>flags</td>
+<td>IMAGE_MANIFEST_FORMAT_INFO</td>
+</tr>
+<tr>
+<td>0x08..0x09</td>
+<td>2</td>
+<td>protocol_id</td>
+<td>IMAGE_MANIFEST_PROTOCOL</td>
+</tr>
+<tr>
+<td>0x0A..0x0A</td>
+<td>1</td>
+<td>protocol_version</td>
+<td>IMAGE_MANIFEST_PROTOCOL</td>
+</tr>
+<tr>
+<td>0x0B..0x0B</td>
+<td>1</td>
+<td>checksum_type</td>
+<td>IMAGE_MANIFEST_PROTOCOL</td>
+</tr>
+<tr>
+<td>0x0C..0x0D</td>
+<td>2</td>
+<td>target_id</td>
+<td>IMAGE_MANIFEST_TARGET</td>
+</tr>
+<tr>
+<td>0x0E..0x0E</td>
+<td>1</td>
+<td>can_mode_mask</td>
+<td>IMAGE_MANIFEST_TARGET</td>
+</tr>
+<tr>
+<td>0x0F..0x0F</td>
+<td>1</td>
+<td>can_id_format</td>
+<td>IMAGE_MANIFEST_TARGET</td>
+</tr>
+<tr>
+<td>0x10..0x13</td>
+<td>4</td>
+<td>app_version</td>
+<td>APP_IMAGE_VERSION</td>
+</tr>
+<tr>
+<td>0x14..0x17</td>
+<td>4</td>
+<td>app_build</td>
+<td>APP_IMAGE_BUILD</td>
+</tr>
+<tr>
+<td>0x18..0x1B</td>
+<td>4</td>
+<td>image_size</td>
+<td>IMAGE_SIZE_POST_BUILD / post-build</td>
+</tr>
+<tr>
+<td>0x1C..0x1F</td>
+<td>4</td>
+<td>app_start</td>
+<td>FLASH_TABLE</td>
+</tr>
+<tr>
+<td>0x20..0x23</td>
+<td>4</td>
+<td>app_capacity</td>
+<td>APP_REGION_SIZE</td>
+</tr>
+<tr>
+<td>0x24..0x27</td>
+<td>4</td>
+<td>flash_size</td>
+<td>CODE_FLASH_SIZE</td>
+</tr>
+<tr>
+<td>0x28..0x2B</td>
+<td>4</td>
+<td>boot_size</td>
+<td>BOOT_RESERVED_SIZE</td>
+</tr>
+<tr>
+<td>0x2C..0x2F</td>
+<td>4</td>
+<td>erase_size</td>
+<td>FLASH_ERASE_BLOCK_SIZE</td>
+</tr>
+<tr>
+<td>0x30..0x33</td>
+<td>4</td>
+<td>nominal_rate_mask</td>
+<td>CAN_NOMINAL_BITRATE_MASK</td>
+</tr>
+<tr>
+<td>0x34..0x37</td>
+<td>4</td>
+<td>data_rate_mask</td>
+<td>CAN_DATA_BITRATE_MASK</td>
+</tr>
+<tr>
+<td>0x38..0x3B</td>
+<td>4</td>
+<td>request_id</td>
+<td>CAN_REQUEST_ID</td>
+</tr>
+<tr>
+<td>0x3C..0x3F</td>
+<td>4</td>
+<td>response_id</td>
+<td>CAN_RESPONSE_ID</td>
+</tr>
+<tr>
+<td>0x40..0x4F</td>
+<td>16</td>
+<td>mcu_part ASCII</td>
+<td>MCU_PART_0..1 / zero padding</td>
+</tr>
+<tr>
+<td>0x50..0x5B</td>
+<td>12</td>
+<td>mcu_family ASCII</td>
+<td>MCU_FAMILY_0..1 / zero padding</td>
+</tr>
+<tr>
+<td>0x5C..0x5F</td>
+<td>4</td>
+<td>minimum_size</td>
+<td>MINIMUM_IMAGE_SIZE</td>
+</tr>
+<tr>
+<td>0x60..0x63</td>
+<td>4</td>
+<td>UPD1 magic</td>
+<td>UPD1 policy</td>
+</tr>
+<tr>
+<td>0x64..0x64</td>
+<td>1</td>
+<td>policy_version</td>
+<td>UPD1 policy</td>
+</tr>
+<tr>
+<td>0x65..0x65</td>
+<td>1</td>
+<td>policy_size</td>
+<td>UPD1 policy</td>
+</tr>
+<tr>
+<td>0x66..0x66</td>
+<td>1</td>
+<td>image_role</td>
+<td>UPD1 policy</td>
+</tr>
+<tr>
+<td>0x67..0x67</td>
+<td>1</td>
+<td>update_transports</td>
+<td>UPD1 policy</td>
+</tr>
+<tr>
+<td>0x68..0x6B</td>
+<td>4</td>
+<td>irq_abi</td>
+<td>UPD1 policy</td>
+</tr>
+<tr>
+<td>0x6C..0x6F</td>
+<td>4</td>
+<td>minimum_boot</td>
+<td>UPD1 policy</td>
+</tr>
+<tr>
+<td>0x70..0x73</td>
+<td>4</td>
+<td>device_uart_baud</td>
+<td>UPD1 policy</td>
+</tr>
+<tr>
+<td>0x74..0x77</td>
+<td>4</td>
+<td>version_control</td>
+<td>APP_IMAGE_VERSION_CONTROL</td>
+</tr>
+<tr>
+<td>0x78..0x7F</td>
+<td>8</td>
+<td>reserved_zero</td>
+<td>UPD1 policy</td>
+</tr>
+<tr>
+<td>0x80..0xFF</td>
+<td>128</td>
+<td>reserved_FF</td>
+<td>reserved region</td>
+</tr>
+</tbody></table>
+<ul>
+<li>F13 的來源符號由 ftable.inc 產生。</li>
+<li>F24 的相同欄位由 device_common.ps1 的 Get-DeviceMetadata 依 App C header／Boot config 產生。</li>
+</ul>
+
+<h3 id="guide-reference-6">逐 byte 實體位址與範例值</h3>
+<ul>
+<li>方括號是欄位內byte索引。</li>
+<li>LE數值的[0]是最低有效byte。</li>
+<li>ASCII依字元順序，reserved依原始順序。</li>
+<li>範例值取配套BIN，不是所有專案的固定值。</li>
+<li>每個metadata byte皆各列一行，包含128個reserved FF。</li>
+</ul>
+<h4 id="metadata-0x000x1f">Metadata 0x00..0x1F</h4>
+<table>
+<thead>
+<tr>
+<th>offset</th>
+<th>F13 device address</th>
+<th>value</th>
+<th>F13欄位[byte]</th>
+<th>F24 device address</th>
+<th>value</th>
+<th>F24欄位[byte]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0x00</td>
+<td>0x02100</td>
+<td>43</td>
+<td>image_magic (ASCII CAN\0)[0]</td>
+<td>0x02100</td>
+<td>43</td>
+<td>image_magic (ASCII CAN\0)[0]</td>
+</tr>
+<tr>
+<td>0x01</td>
+<td>0x02101</td>
+<td>41</td>
+<td>image_magic (ASCII CAN\0)[1]</td>
+<td>0x02101</td>
+<td>41</td>
+<td>image_magic (ASCII CAN\0)[1]</td>
+</tr>
+<tr>
+<td>0x02</td>
+<td>0x02102</td>
+<td>4E</td>
+<td>image_magic (ASCII CAN\0)[2]</td>
+<td>0x02102</td>
+<td>4E</td>
+<td>image_magic (ASCII CAN\0)[2]</td>
+</tr>
+<tr>
+<td>0x03</td>
+<td>0x02103</td>
+<td>00</td>
+<td>image_magic (ASCII CAN\0)[3]</td>
+<td>0x02103</td>
+<td>00</td>
+<td>image_magic (ASCII CAN\0)[3]</td>
+</tr>
+<tr>
+<td>0x04</td>
+<td>0x02104</td>
+<td>06</td>
+<td>image_format[0]</td>
+<td>0x02104</td>
+<td>06</td>
+<td>image_format[0]</td>
+</tr>
+<tr>
+<td>0x05</td>
+<td>0x02105</td>
+<td>80</td>
+<td>core_length[0]</td>
+<td>0x02105</td>
+<td>80</td>
+<td>core_length[0]</td>
+</tr>
+<tr>
+<td>0x06</td>
+<td>0x02106</td>
+<td>03</td>
+<td>flags[0]</td>
+<td>0x02106</td>
+<td>03</td>
+<td>flags[0]</td>
+</tr>
+<tr>
+<td>0x07</td>
+<td>0x02107</td>
+<td>00</td>
+<td>flags[1]</td>
+<td>0x02107</td>
+<td>00</td>
+<td>flags[1]</td>
+</tr>
+<tr>
+<td>0x08</td>
+<td>0x02108</td>
+<td>01</td>
+<td>protocol_id[0]</td>
+<td>0x02108</td>
+<td>01</td>
+<td>protocol_id[0]</td>
+</tr>
+<tr>
+<td>0x09</td>
+<td>0x02109</td>
+<td>00</td>
+<td>protocol_id[1]</td>
+<td>0x02109</td>
+<td>00</td>
+<td>protocol_id[1]</td>
+</tr>
+<tr>
+<td>0x0A</td>
+<td>0x0210A</td>
+<td>05</td>
+<td>protocol_version[0]</td>
+<td>0x0210A</td>
+<td>05</td>
+<td>protocol_version[0]</td>
+</tr>
+<tr>
+<td>0x0B</td>
+<td>0x0210B</td>
+<td>01</td>
+<td>checksum_type[0]</td>
+<td>0x0210B</td>
+<td>01</td>
+<td>checksum_type[0]</td>
+</tr>
+<tr>
+<td>0x0C</td>
+<td>0x0210C</td>
+<td>3B</td>
+<td>target_id[0]</td>
+<td>0x0210C</td>
+<td>4B</td>
+<td>target_id[0]</td>
+</tr>
+<tr>
+<td>0x0D</td>
+<td>0x0210D</td>
+<td>F1</td>
+<td>target_id[1]</td>
+<td>0x0210D</td>
+<td>F2</td>
+<td>target_id[1]</td>
+</tr>
+<tr>
+<td>0x0E</td>
+<td>0x0210E</td>
+<td>01</td>
+<td>can_mode_mask[0]</td>
+<td>0x0210E</td>
+<td>01</td>
+<td>can_mode_mask[0]</td>
+</tr>
+<tr>
+<td>0x0F</td>
+<td>0x0210F</td>
+<td>00</td>
+<td>can_id_format[0]</td>
+<td>0x0210F</td>
+<td>00</td>
+<td>can_id_format[0]</td>
+</tr>
+<tr>
+<td>0x10</td>
+<td>0x02110</td>
+<td>01</td>
+<td>app_version[0]</td>
+<td>0x02110</td>
+<td>03</td>
+<td>app_version[0]</td>
+</tr>
+<tr>
+<td>0x11</td>
+<td>0x02111</td>
+<td>06</td>
+<td>app_version[1]</td>
+<td>0x02111</td>
+<td>00</td>
+<td>app_version[1]</td>
+</tr>
+<tr>
+<td>0x12</td>
+<td>0x02112</td>
+<td>01</td>
+<td>app_version[2]</td>
+<td>0x02112</td>
+<td>01</td>
+<td>app_version[2]</td>
+</tr>
+<tr>
+<td>0x13</td>
+<td>0x02113</td>
+<td>00</td>
+<td>app_version[3]</td>
+<td>0x02113</td>
+<td>00</td>
+<td>app_version[3]</td>
+</tr>
+<tr>
+<td>0x14</td>
+<td>0x02114</td>
+<td>99</td>
+<td>app_build[0]</td>
+<td>0x02114</td>
+<td>9B</td>
+<td>app_build[0]</td>
+</tr>
+<tr>
+<td>0x15</td>
+<td>0x02115</td>
+<td>28</td>
+<td>app_build[1]</td>
+<td>0x02115</td>
+<td>28</td>
+<td>app_build[1]</td>
+</tr>
+<tr>
+<td>0x16</td>
+<td>0x02116</td>
+<td>35</td>
+<td>app_build[2]</td>
+<td>0x02116</td>
+<td>35</td>
+<td>app_build[2]</td>
+</tr>
+<tr>
+<td>0x17</td>
+<td>0x02117</td>
+<td>01</td>
+<td>app_build[3]</td>
+<td>0x02117</td>
+<td>01</td>
+<td>app_build[3]</td>
+</tr>
+<tr>
+<td>0x18</td>
+<td>0x02118</td>
+<td>54</td>
+<td>image_size[0]</td>
+<td>0x02118</td>
+<td>80</td>
+<td>image_size[0]</td>
+</tr>
+<tr>
+<td>0x19</td>
+<td>0x02119</td>
+<td>4F</td>
+<td>image_size[1]</td>
+<td>0x02119</td>
+<td>10</td>
+<td>image_size[1]</td>
+</tr>
+<tr>
+<td>0x1A</td>
+<td>0x0211A</td>
+<td>00</td>
+<td>image_size[2]</td>
+<td>0x0211A</td>
+<td>00</td>
+<td>image_size[2]</td>
+</tr>
+<tr>
+<td>0x1B</td>
+<td>0x0211B</td>
+<td>00</td>
+<td>image_size[3]</td>
+<td>0x0211B</td>
+<td>00</td>
+<td>image_size[3]</td>
+</tr>
+<tr>
+<td>0x1C</td>
+<td>0x0211C</td>
+<td>00</td>
+<td>app_start[0]</td>
+<td>0x0211C</td>
+<td>00</td>
+<td>app_start[0]</td>
+</tr>
+<tr>
+<td>0x1D</td>
+<td>0x0211D</td>
+<td>20</td>
+<td>app_start[1]</td>
+<td>0x0211D</td>
+<td>20</td>
+<td>app_start[1]</td>
+</tr>
+<tr>
+<td>0x1E</td>
+<td>0x0211E</td>
+<td>00</td>
+<td>app_start[2]</td>
+<td>0x0211E</td>
+<td>00</td>
+<td>app_start[2]</td>
+</tr>
+<tr>
+<td>0x1F</td>
+<td>0x0211F</td>
+<td>00</td>
+<td>app_start[3]</td>
+<td>0x0211F</td>
+<td>00</td>
+<td>app_start[3]</td>
+</tr>
+</tbody></table>
+<h4 id="metadata-0x200x3f">Metadata 0x20..0x3F</h4>
+<table>
+<thead>
+<tr>
+<th>offset</th>
+<th>F13 device address</th>
+<th>value</th>
+<th>F13欄位[byte]</th>
+<th>F24 device address</th>
+<th>value</th>
+<th>F24欄位[byte]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0x20</td>
+<td>0x02120</td>
+<td>00</td>
+<td>app_capacity[0]</td>
+<td>0x02120</td>
+<td>00</td>
+<td>app_capacity[0]</td>
+</tr>
+<tr>
+<td>0x21</td>
+<td>0x02121</td>
+<td>DC</td>
+<td>app_capacity[1]</td>
+<td>0x02121</td>
+<td>DC</td>
+<td>app_capacity[1]</td>
+</tr>
+<tr>
+<td>0x22</td>
+<td>0x02122</td>
+<td>01</td>
+<td>app_capacity[2]</td>
+<td>0x02122</td>
+<td>03</td>
+<td>app_capacity[2]</td>
+</tr>
+<tr>
+<td>0x23</td>
+<td>0x02123</td>
+<td>00</td>
+<td>app_capacity[3]</td>
+<td>0x02123</td>
+<td>00</td>
+<td>app_capacity[3]</td>
+</tr>
+<tr>
+<td>0x24</td>
+<td>0x02124</td>
+<td>00</td>
+<td>flash_size[0]</td>
+<td>0x02124</td>
+<td>00</td>
+<td>flash_size[0]</td>
+</tr>
+<tr>
+<td>0x25</td>
+<td>0x02125</td>
+<td>00</td>
+<td>flash_size[1]</td>
+<td>0x02125</td>
+<td>00</td>
+<td>flash_size[1]</td>
+</tr>
+<tr>
+<td>0x26</td>
+<td>0x02126</td>
+<td>02</td>
+<td>flash_size[2]</td>
+<td>0x02126</td>
+<td>04</td>
+<td>flash_size[2]</td>
+</tr>
+<tr>
+<td>0x27</td>
+<td>0x02127</td>
+<td>00</td>
+<td>flash_size[3]</td>
+<td>0x02127</td>
+<td>00</td>
+<td>flash_size[3]</td>
+</tr>
+<tr>
+<td>0x28</td>
+<td>0x02128</td>
+<td>00</td>
+<td>boot_size[0]</td>
+<td>0x02128</td>
+<td>00</td>
+<td>boot_size[0]</td>
+</tr>
+<tr>
+<td>0x29</td>
+<td>0x02129</td>
+<td>20</td>
+<td>boot_size[1]</td>
+<td>0x02129</td>
+<td>20</td>
+<td>boot_size[1]</td>
+</tr>
+<tr>
+<td>0x2A</td>
+<td>0x0212A</td>
+<td>00</td>
+<td>boot_size[2]</td>
+<td>0x0212A</td>
+<td>00</td>
+<td>boot_size[2]</td>
+</tr>
+<tr>
+<td>0x2B</td>
+<td>0x0212B</td>
+<td>00</td>
+<td>boot_size[3]</td>
+<td>0x0212B</td>
+<td>00</td>
+<td>boot_size[3]</td>
+</tr>
+<tr>
+<td>0x2C</td>
+<td>0x0212C</td>
+<td>00</td>
+<td>erase_size[0]</td>
+<td>0x0212C</td>
+<td>00</td>
+<td>erase_size[0]</td>
+</tr>
+<tr>
+<td>0x2D</td>
+<td>0x0212D</td>
+<td>04</td>
+<td>erase_size[1]</td>
+<td>0x0212D</td>
+<td>04</td>
+<td>erase_size[1]</td>
+</tr>
+<tr>
+<td>0x2E</td>
+<td>0x0212E</td>
+<td>00</td>
+<td>erase_size[2]</td>
+<td>0x0212E</td>
+<td>00</td>
+<td>erase_size[2]</td>
+</tr>
+<tr>
+<td>0x2F</td>
+<td>0x0212F</td>
+<td>00</td>
+<td>erase_size[3]</td>
+<td>0x0212F</td>
+<td>00</td>
+<td>erase_size[3]</td>
+</tr>
+<tr>
+<td>0x30</td>
+<td>0x02130</td>
+<td>04</td>
+<td>nominal_rate_mask[0]</td>
+<td>0x02130</td>
+<td>04</td>
+<td>nominal_rate_mask[0]</td>
+</tr>
+<tr>
+<td>0x31</td>
+<td>0x02131</td>
+<td>00</td>
+<td>nominal_rate_mask[1]</td>
+<td>0x02131</td>
+<td>00</td>
+<td>nominal_rate_mask[1]</td>
+</tr>
+<tr>
+<td>0x32</td>
+<td>0x02132</td>
+<td>00</td>
+<td>nominal_rate_mask[2]</td>
+<td>0x02132</td>
+<td>00</td>
+<td>nominal_rate_mask[2]</td>
+</tr>
+<tr>
+<td>0x33</td>
+<td>0x02133</td>
+<td>00</td>
+<td>nominal_rate_mask[3]</td>
+<td>0x02133</td>
+<td>00</td>
+<td>nominal_rate_mask[3]</td>
+</tr>
+<tr>
+<td>0x34</td>
+<td>0x02134</td>
+<td>00</td>
+<td>data_rate_mask[0]</td>
+<td>0x02134</td>
+<td>00</td>
+<td>data_rate_mask[0]</td>
+</tr>
+<tr>
+<td>0x35</td>
+<td>0x02135</td>
+<td>00</td>
+<td>data_rate_mask[1]</td>
+<td>0x02135</td>
+<td>00</td>
+<td>data_rate_mask[1]</td>
+</tr>
+<tr>
+<td>0x36</td>
+<td>0x02136</td>
+<td>00</td>
+<td>data_rate_mask[2]</td>
+<td>0x02136</td>
+<td>00</td>
+<td>data_rate_mask[2]</td>
+</tr>
+<tr>
+<td>0x37</td>
+<td>0x02137</td>
+<td>00</td>
+<td>data_rate_mask[3]</td>
+<td>0x02137</td>
+<td>00</td>
+<td>data_rate_mask[3]</td>
+</tr>
+<tr>
+<td>0x38</td>
+<td>0x02138</td>
+<td>00</td>
+<td>request_id[0]</td>
+<td>0x02138</td>
+<td>00</td>
+<td>request_id[0]</td>
+</tr>
+<tr>
+<td>0x39</td>
+<td>0x02139</td>
+<td>07</td>
+<td>request_id[1]</td>
+<td>0x02139</td>
+<td>07</td>
+<td>request_id[1]</td>
+</tr>
+<tr>
+<td>0x3A</td>
+<td>0x0213A</td>
+<td>00</td>
+<td>request_id[2]</td>
+<td>0x0213A</td>
+<td>00</td>
+<td>request_id[2]</td>
+</tr>
+<tr>
+<td>0x3B</td>
+<td>0x0213B</td>
+<td>00</td>
+<td>request_id[3]</td>
+<td>0x0213B</td>
+<td>00</td>
+<td>request_id[3]</td>
+</tr>
+<tr>
+<td>0x3C</td>
+<td>0x0213C</td>
+<td>01</td>
+<td>response_id[0]</td>
+<td>0x0213C</td>
+<td>01</td>
+<td>response_id[0]</td>
+</tr>
+<tr>
+<td>0x3D</td>
+<td>0x0213D</td>
+<td>07</td>
+<td>response_id[1]</td>
+<td>0x0213D</td>
+<td>07</td>
+<td>response_id[1]</td>
+</tr>
+<tr>
+<td>0x3E</td>
+<td>0x0213E</td>
+<td>00</td>
+<td>response_id[2]</td>
+<td>0x0213E</td>
+<td>00</td>
+<td>response_id[2]</td>
+</tr>
+<tr>
+<td>0x3F</td>
+<td>0x0213F</td>
+<td>00</td>
+<td>response_id[3]</td>
+<td>0x0213F</td>
+<td>00</td>
+<td>response_id[3]</td>
+</tr>
+</tbody></table>
+<h4 id="metadata-0x400x5f">Metadata 0x40..0x5F</h4>
+<table>
+<thead>
+<tr>
+<th>offset</th>
+<th>F13 device address</th>
+<th>value</th>
+<th>F13欄位[byte]</th>
+<th>F24 device address</th>
+<th>value</th>
+<th>F24欄位[byte]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0x40</td>
+<td>0x02140</td>
+<td>52</td>
+<td>mcu_part ASCII[0]</td>
+<td>0x02140</td>
+<td>52</td>
+<td>mcu_part ASCII[0]</td>
+</tr>
+<tr>
+<td>0x41</td>
+<td>0x02141</td>
+<td>35</td>
+<td>mcu_part ASCII[1]</td>
+<td>0x02141</td>
+<td>37</td>
+<td>mcu_part ASCII[1]</td>
+</tr>
+<tr>
+<td>0x42</td>
+<td>0x02142</td>
+<td>46</td>
+<td>mcu_part ASCII[2]</td>
+<td>0x02142</td>
+<td>46</td>
+<td>mcu_part ASCII[2]</td>
+</tr>
+<tr>
+<td>0x43</td>
+<td>0x02143</td>
+<td>31</td>
+<td>mcu_part ASCII[3]</td>
+<td>0x02143</td>
+<td>31</td>
+<td>mcu_part ASCII[3]</td>
+</tr>
+<tr>
+<td>0x44</td>
+<td>0x02144</td>
+<td>30</td>
+<td>mcu_part ASCII[4]</td>
+<td>0x02144</td>
+<td>32</td>
+<td>mcu_part ASCII[4]</td>
+</tr>
+<tr>
+<td>0x45</td>
+<td>0x02145</td>
+<td>42</td>
+<td>mcu_part ASCII[5]</td>
+<td>0x02145</td>
+<td>34</td>
+<td>mcu_part ASCII[5]</td>
+</tr>
+<tr>
+<td>0x46</td>
+<td>0x02146</td>
+<td>4D</td>
+<td>mcu_part ASCII[6]</td>
+<td>0x02146</td>
+<td>46</td>
+<td>mcu_part ASCII[6]</td>
+</tr>
+<tr>
+<td>0x47</td>
+<td>0x02147</td>
+<td>47</td>
+<td>mcu_part ASCII[7]</td>
+<td>0x02147</td>
+<td>50</td>
+<td>mcu_part ASCII[7]</td>
+</tr>
+<tr>
+<td>0x48</td>
+<td>0x02148</td>
+<td>00</td>
+<td>mcu_part ASCII[8]</td>
+<td>0x02148</td>
+<td>4A</td>
+<td>mcu_part ASCII[8]</td>
+</tr>
+<tr>
+<td>0x49</td>
+<td>0x02149</td>
+<td>00</td>
+<td>mcu_part ASCII[9]</td>
+<td>0x02149</td>
+<td>35</td>
+<td>mcu_part ASCII[9]</td>
+</tr>
+<tr>
+<td>0x4A</td>
+<td>0x0214A</td>
+<td>00</td>
+<td>mcu_part ASCII[10]</td>
+<td>0x0214A</td>
+<td>78</td>
+<td>mcu_part ASCII[10]</td>
+</tr>
+<tr>
+<td>0x4B</td>
+<td>0x0214B</td>
+<td>00</td>
+<td>mcu_part ASCII[11]</td>
+<td>0x0214B</td>
+<td>46</td>
+<td>mcu_part ASCII[11]</td>
+</tr>
+<tr>
+<td>0x4C</td>
+<td>0x0214C</td>
+<td>00</td>
+<td>mcu_part ASCII[12]</td>
+<td>0x0214C</td>
+<td>42</td>
+<td>mcu_part ASCII[12]</td>
+</tr>
+<tr>
+<td>0x4D</td>
+<td>0x0214D</td>
+<td>00</td>
+<td>mcu_part ASCII[13]</td>
+<td>0x0214D</td>
+<td>00</td>
+<td>mcu_part ASCII[13]</td>
+</tr>
+<tr>
+<td>0x4E</td>
+<td>0x0214E</td>
+<td>00</td>
+<td>mcu_part ASCII[14]</td>
+<td>0x0214E</td>
+<td>00</td>
+<td>mcu_part ASCII[14]</td>
+</tr>
+<tr>
+<td>0x4F</td>
+<td>0x0214F</td>
+<td>00</td>
+<td>mcu_part ASCII[15]</td>
+<td>0x0214F</td>
+<td>00</td>
+<td>mcu_part ASCII[15]</td>
+</tr>
+<tr>
+<td>0x50</td>
+<td>0x02150</td>
+<td>52</td>
+<td>mcu_family ASCII[0]</td>
+<td>0x02150</td>
+<td>52</td>
+<td>mcu_family ASCII[0]</td>
+</tr>
+<tr>
+<td>0x51</td>
+<td>0x02151</td>
+<td>4C</td>
+<td>mcu_family ASCII[1]</td>
+<td>0x02151</td>
+<td>4C</td>
+<td>mcu_family ASCII[1]</td>
+</tr>
+<tr>
+<td>0x52</td>
+<td>0x02152</td>
+<td>37</td>
+<td>mcu_family ASCII[2]</td>
+<td>0x02152</td>
+<td>37</td>
+<td>mcu_family ASCII[2]</td>
+</tr>
+<tr>
+<td>0x53</td>
+<td>0x02153</td>
+<td>38</td>
+<td>mcu_family ASCII[3]</td>
+<td>0x02153</td>
+<td>38</td>
+<td>mcu_family ASCII[3]</td>
+</tr>
+<tr>
+<td>0x54</td>
+<td>0x02154</td>
+<td>2F</td>
+<td>mcu_family ASCII[4]</td>
+<td>0x02154</td>
+<td>2F</td>
+<td>mcu_family ASCII[4]</td>
+</tr>
+<tr>
+<td>0x55</td>
+<td>0x02155</td>
+<td>46</td>
+<td>mcu_family ASCII[5]</td>
+<td>0x02155</td>
+<td>46</td>
+<td>mcu_family ASCII[5]</td>
+</tr>
+<tr>
+<td>0x56</td>
+<td>0x02156</td>
+<td>31</td>
+<td>mcu_family ASCII[6]</td>
+<td>0x02156</td>
+<td>32</td>
+<td>mcu_family ASCII[6]</td>
+</tr>
+<tr>
+<td>0x57</td>
+<td>0x02157</td>
+<td>33</td>
+<td>mcu_family ASCII[7]</td>
+<td>0x02157</td>
+<td>34</td>
+<td>mcu_family ASCII[7]</td>
+</tr>
+<tr>
+<td>0x58</td>
+<td>0x02158</td>
+<td>00</td>
+<td>mcu_family ASCII[8]</td>
+<td>0x02158</td>
+<td>00</td>
+<td>mcu_family ASCII[8]</td>
+</tr>
+<tr>
+<td>0x59</td>
+<td>0x02159</td>
+<td>00</td>
+<td>mcu_family ASCII[9]</td>
+<td>0x02159</td>
+<td>00</td>
+<td>mcu_family ASCII[9]</td>
+</tr>
+<tr>
+<td>0x5A</td>
+<td>0x0215A</td>
+<td>00</td>
+<td>mcu_family ASCII[10]</td>
+<td>0x0215A</td>
+<td>00</td>
+<td>mcu_family ASCII[10]</td>
+</tr>
+<tr>
+<td>0x5B</td>
+<td>0x0215B</td>
+<td>00</td>
+<td>mcu_family ASCII[11]</td>
+<td>0x0215B</td>
+<td>00</td>
+<td>mcu_family ASCII[11]</td>
+</tr>
+<tr>
+<td>0x5C</td>
+<td>0x0215C</td>
+<td>04</td>
+<td>minimum_size[0]</td>
+<td>0x0215C</td>
+<td>04</td>
+<td>minimum_size[0]</td>
+</tr>
+<tr>
+<td>0x5D</td>
+<td>0x0215D</td>
+<td>02</td>
+<td>minimum_size[1]</td>
+<td>0x0215D</td>
+<td>02</td>
+<td>minimum_size[1]</td>
+</tr>
+<tr>
+<td>0x5E</td>
+<td>0x0215E</td>
+<td>00</td>
+<td>minimum_size[2]</td>
+<td>0x0215E</td>
+<td>00</td>
+<td>minimum_size[2]</td>
+</tr>
+<tr>
+<td>0x5F</td>
+<td>0x0215F</td>
+<td>00</td>
+<td>minimum_size[3]</td>
+<td>0x0215F</td>
+<td>00</td>
+<td>minimum_size[3]</td>
+</tr>
+</tbody></table>
+<h4 id="metadata-0x600x7f">Metadata 0x60..0x7F</h4>
+<table>
+<thead>
+<tr>
+<th>offset</th>
+<th>F13 device address</th>
+<th>value</th>
+<th>F13欄位[byte]</th>
+<th>F24 device address</th>
+<th>value</th>
+<th>F24欄位[byte]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0x60</td>
+<td>0x02160</td>
+<td>55</td>
+<td>UPD1 magic[0]</td>
+<td>0x02160</td>
+<td>55</td>
+<td>UPD1 magic[0]</td>
+</tr>
+<tr>
+<td>0x61</td>
+<td>0x02161</td>
+<td>50</td>
+<td>UPD1 magic[1]</td>
+<td>0x02161</td>
+<td>50</td>
+<td>UPD1 magic[1]</td>
+</tr>
+<tr>
+<td>0x62</td>
+<td>0x02162</td>
+<td>44</td>
+<td>UPD1 magic[2]</td>
+<td>0x02162</td>
+<td>44</td>
+<td>UPD1 magic[2]</td>
+</tr>
+<tr>
+<td>0x63</td>
+<td>0x02163</td>
+<td>31</td>
+<td>UPD1 magic[3]</td>
+<td>0x02163</td>
+<td>31</td>
+<td>UPD1 magic[3]</td>
+</tr>
+<tr>
+<td>0x64</td>
+<td>0x02164</td>
+<td>03</td>
+<td>policy_version[0]</td>
+<td>0x02164</td>
+<td>03</td>
+<td>policy_version[0]</td>
+</tr>
+<tr>
+<td>0x65</td>
+<td>0x02165</td>
+<td>20</td>
+<td>policy_size[0]</td>
+<td>0x02165</td>
+<td>20</td>
+<td>policy_size[0]</td>
+</tr>
+<tr>
+<td>0x66</td>
+<td>0x02166</td>
+<td>01</td>
+<td>image_role[0]</td>
+<td>0x02166</td>
+<td>01</td>
+<td>image_role[0]</td>
+</tr>
+<tr>
+<td>0x67</td>
+<td>0x02167</td>
+<td>01</td>
+<td>update_transports[0]</td>
+<td>0x02167</td>
+<td>01</td>
+<td>update_transports[0]</td>
+</tr>
+<tr>
+<td>0x68</td>
+<td>0x02168</td>
+<td>46</td>
+<td>irq_abi[0]</td>
+<td>0x02168</td>
+<td>46</td>
+<td>irq_abi[0]</td>
+</tr>
+<tr>
+<td>0x69</td>
+<td>0x02169</td>
+<td>31</td>
+<td>irq_abi[1]</td>
+<td>0x02169</td>
+<td>32</td>
+<td>irq_abi[1]</td>
+</tr>
+<tr>
+<td>0x6A</td>
+<td>0x0216A</td>
+<td>56</td>
+<td>irq_abi[2]</td>
+<td>0x0216A</td>
+<td>56</td>
+<td>irq_abi[2]</td>
+</tr>
+<tr>
+<td>0x6B</td>
+<td>0x0216B</td>
+<td>31</td>
+<td>irq_abi[3]</td>
+<td>0x0216B</td>
+<td>31</td>
+<td>irq_abi[3]</td>
+</tr>
+<tr>
+<td>0x6C</td>
+<td>0x0216C</td>
+<td>02</td>
+<td>minimum_boot[0]</td>
+<td>0x0216C</td>
+<td>01</td>
+<td>minimum_boot[0]</td>
+</tr>
+<tr>
+<td>0x6D</td>
+<td>0x0216D</td>
+<td>07</td>
+<td>minimum_boot[1]</td>
+<td>0x0216D</td>
+<td>01</td>
+<td>minimum_boot[1]</td>
+</tr>
+<tr>
+<td>0x6E</td>
+<td>0x0216E</td>
+<td>01</td>
+<td>minimum_boot[2]</td>
+<td>0x0216E</td>
+<td>01</td>
+<td>minimum_boot[2]</td>
+</tr>
+<tr>
+<td>0x6F</td>
+<td>0x0216F</td>
+<td>00</td>
+<td>minimum_boot[3]</td>
+<td>0x0216F</td>
+<td>00</td>
+<td>minimum_boot[3]</td>
+</tr>
+<tr>
+<td>0x70</td>
+<td>0x02170</td>
+<td>00</td>
+<td>device_uart_baud[0]</td>
+<td>0x02170</td>
+<td>00</td>
+<td>device_uart_baud[0]</td>
+</tr>
+<tr>
+<td>0x71</td>
+<td>0x02171</td>
+<td>00</td>
+<td>device_uart_baud[1]</td>
+<td>0x02171</td>
+<td>00</td>
+<td>device_uart_baud[1]</td>
+</tr>
+<tr>
+<td>0x72</td>
+<td>0x02172</td>
+<td>00</td>
+<td>device_uart_baud[2]</td>
+<td>0x02172</td>
+<td>00</td>
+<td>device_uart_baud[2]</td>
+</tr>
+<tr>
+<td>0x73</td>
+<td>0x02173</td>
+<td>00</td>
+<td>device_uart_baud[3]</td>
+<td>0x02173</td>
+<td>00</td>
+<td>device_uart_baud[3]</td>
+</tr>
+<tr>
+<td>0x74</td>
+<td>0x02174</td>
+<td>00</td>
+<td>version_control[0]</td>
+<td>0x02174</td>
+<td>00</td>
+<td>version_control[0]</td>
+</tr>
+<tr>
+<td>0x75</td>
+<td>0x02175</td>
+<td>00</td>
+<td>version_control[1]</td>
+<td>0x02175</td>
+<td>00</td>
+<td>version_control[1]</td>
+</tr>
+<tr>
+<td>0x76</td>
+<td>0x02176</td>
+<td>00</td>
+<td>version_control[2]</td>
+<td>0x02176</td>
+<td>00</td>
+<td>version_control[2]</td>
+</tr>
+<tr>
+<td>0x77</td>
+<td>0x02177</td>
+<td>00</td>
+<td>version_control[3]</td>
+<td>0x02177</td>
+<td>00</td>
+<td>version_control[3]</td>
+</tr>
+<tr>
+<td>0x78</td>
+<td>0x02178</td>
+<td>00</td>
+<td>reserved_zero[0]</td>
+<td>0x02178</td>
+<td>00</td>
+<td>reserved_zero[0]</td>
+</tr>
+<tr>
+<td>0x79</td>
+<td>0x02179</td>
+<td>00</td>
+<td>reserved_zero[1]</td>
+<td>0x02179</td>
+<td>00</td>
+<td>reserved_zero[1]</td>
+</tr>
+<tr>
+<td>0x7A</td>
+<td>0x0217A</td>
+<td>00</td>
+<td>reserved_zero[2]</td>
+<td>0x0217A</td>
+<td>00</td>
+<td>reserved_zero[2]</td>
+</tr>
+<tr>
+<td>0x7B</td>
+<td>0x0217B</td>
+<td>00</td>
+<td>reserved_zero[3]</td>
+<td>0x0217B</td>
+<td>00</td>
+<td>reserved_zero[3]</td>
+</tr>
+<tr>
+<td>0x7C</td>
+<td>0x0217C</td>
+<td>00</td>
+<td>reserved_zero[4]</td>
+<td>0x0217C</td>
+<td>00</td>
+<td>reserved_zero[4]</td>
+</tr>
+<tr>
+<td>0x7D</td>
+<td>0x0217D</td>
+<td>00</td>
+<td>reserved_zero[5]</td>
+<td>0x0217D</td>
+<td>00</td>
+<td>reserved_zero[5]</td>
+</tr>
+<tr>
+<td>0x7E</td>
+<td>0x0217E</td>
+<td>00</td>
+<td>reserved_zero[6]</td>
+<td>0x0217E</td>
+<td>00</td>
+<td>reserved_zero[6]</td>
+</tr>
+<tr>
+<td>0x7F</td>
+<td>0x0217F</td>
+<td>00</td>
+<td>reserved_zero[7]</td>
+<td>0x0217F</td>
+<td>00</td>
+<td>reserved_zero[7]</td>
+</tr>
+</tbody></table>
+<h4 id="metadata-0x800x9f">Metadata 0x80..0x9F</h4>
+<table>
+<thead>
+<tr>
+<th>offset</th>
+<th>F13 device address</th>
+<th>value</th>
+<th>F13欄位[byte]</th>
+<th>F24 device address</th>
+<th>value</th>
+<th>F24欄位[byte]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0x80</td>
+<td>0x02180</td>
+<td>FF</td>
+<td>reserved_FF[0]</td>
+<td>0x02180</td>
+<td>FF</td>
+<td>reserved_FF[0]</td>
+</tr>
+<tr>
+<td>0x81</td>
+<td>0x02181</td>
+<td>FF</td>
+<td>reserved_FF[1]</td>
+<td>0x02181</td>
+<td>FF</td>
+<td>reserved_FF[1]</td>
+</tr>
+<tr>
+<td>0x82</td>
+<td>0x02182</td>
+<td>FF</td>
+<td>reserved_FF[2]</td>
+<td>0x02182</td>
+<td>FF</td>
+<td>reserved_FF[2]</td>
+</tr>
+<tr>
+<td>0x83</td>
+<td>0x02183</td>
+<td>FF</td>
+<td>reserved_FF[3]</td>
+<td>0x02183</td>
+<td>FF</td>
+<td>reserved_FF[3]</td>
+</tr>
+<tr>
+<td>0x84</td>
+<td>0x02184</td>
+<td>FF</td>
+<td>reserved_FF[4]</td>
+<td>0x02184</td>
+<td>FF</td>
+<td>reserved_FF[4]</td>
+</tr>
+<tr>
+<td>0x85</td>
+<td>0x02185</td>
+<td>FF</td>
+<td>reserved_FF[5]</td>
+<td>0x02185</td>
+<td>FF</td>
+<td>reserved_FF[5]</td>
+</tr>
+<tr>
+<td>0x86</td>
+<td>0x02186</td>
+<td>FF</td>
+<td>reserved_FF[6]</td>
+<td>0x02186</td>
+<td>FF</td>
+<td>reserved_FF[6]</td>
+</tr>
+<tr>
+<td>0x87</td>
+<td>0x02187</td>
+<td>FF</td>
+<td>reserved_FF[7]</td>
+<td>0x02187</td>
+<td>FF</td>
+<td>reserved_FF[7]</td>
+</tr>
+<tr>
+<td>0x88</td>
+<td>0x02188</td>
+<td>FF</td>
+<td>reserved_FF[8]</td>
+<td>0x02188</td>
+<td>FF</td>
+<td>reserved_FF[8]</td>
+</tr>
+<tr>
+<td>0x89</td>
+<td>0x02189</td>
+<td>FF</td>
+<td>reserved_FF[9]</td>
+<td>0x02189</td>
+<td>FF</td>
+<td>reserved_FF[9]</td>
+</tr>
+<tr>
+<td>0x8A</td>
+<td>0x0218A</td>
+<td>FF</td>
+<td>reserved_FF[10]</td>
+<td>0x0218A</td>
+<td>FF</td>
+<td>reserved_FF[10]</td>
+</tr>
+<tr>
+<td>0x8B</td>
+<td>0x0218B</td>
+<td>FF</td>
+<td>reserved_FF[11]</td>
+<td>0x0218B</td>
+<td>FF</td>
+<td>reserved_FF[11]</td>
+</tr>
+<tr>
+<td>0x8C</td>
+<td>0x0218C</td>
+<td>FF</td>
+<td>reserved_FF[12]</td>
+<td>0x0218C</td>
+<td>FF</td>
+<td>reserved_FF[12]</td>
+</tr>
+<tr>
+<td>0x8D</td>
+<td>0x0218D</td>
+<td>FF</td>
+<td>reserved_FF[13]</td>
+<td>0x0218D</td>
+<td>FF</td>
+<td>reserved_FF[13]</td>
+</tr>
+<tr>
+<td>0x8E</td>
+<td>0x0218E</td>
+<td>FF</td>
+<td>reserved_FF[14]</td>
+<td>0x0218E</td>
+<td>FF</td>
+<td>reserved_FF[14]</td>
+</tr>
+<tr>
+<td>0x8F</td>
+<td>0x0218F</td>
+<td>FF</td>
+<td>reserved_FF[15]</td>
+<td>0x0218F</td>
+<td>FF</td>
+<td>reserved_FF[15]</td>
+</tr>
+<tr>
+<td>0x90</td>
+<td>0x02190</td>
+<td>FF</td>
+<td>reserved_FF[16]</td>
+<td>0x02190</td>
+<td>FF</td>
+<td>reserved_FF[16]</td>
+</tr>
+<tr>
+<td>0x91</td>
+<td>0x02191</td>
+<td>FF</td>
+<td>reserved_FF[17]</td>
+<td>0x02191</td>
+<td>FF</td>
+<td>reserved_FF[17]</td>
+</tr>
+<tr>
+<td>0x92</td>
+<td>0x02192</td>
+<td>FF</td>
+<td>reserved_FF[18]</td>
+<td>0x02192</td>
+<td>FF</td>
+<td>reserved_FF[18]</td>
+</tr>
+<tr>
+<td>0x93</td>
+<td>0x02193</td>
+<td>FF</td>
+<td>reserved_FF[19]</td>
+<td>0x02193</td>
+<td>FF</td>
+<td>reserved_FF[19]</td>
+</tr>
+<tr>
+<td>0x94</td>
+<td>0x02194</td>
+<td>FF</td>
+<td>reserved_FF[20]</td>
+<td>0x02194</td>
+<td>FF</td>
+<td>reserved_FF[20]</td>
+</tr>
+<tr>
+<td>0x95</td>
+<td>0x02195</td>
+<td>FF</td>
+<td>reserved_FF[21]</td>
+<td>0x02195</td>
+<td>FF</td>
+<td>reserved_FF[21]</td>
+</tr>
+<tr>
+<td>0x96</td>
+<td>0x02196</td>
+<td>FF</td>
+<td>reserved_FF[22]</td>
+<td>0x02196</td>
+<td>FF</td>
+<td>reserved_FF[22]</td>
+</tr>
+<tr>
+<td>0x97</td>
+<td>0x02197</td>
+<td>FF</td>
+<td>reserved_FF[23]</td>
+<td>0x02197</td>
+<td>FF</td>
+<td>reserved_FF[23]</td>
+</tr>
+<tr>
+<td>0x98</td>
+<td>0x02198</td>
+<td>FF</td>
+<td>reserved_FF[24]</td>
+<td>0x02198</td>
+<td>FF</td>
+<td>reserved_FF[24]</td>
+</tr>
+<tr>
+<td>0x99</td>
+<td>0x02199</td>
+<td>FF</td>
+<td>reserved_FF[25]</td>
+<td>0x02199</td>
+<td>FF</td>
+<td>reserved_FF[25]</td>
+</tr>
+<tr>
+<td>0x9A</td>
+<td>0x0219A</td>
+<td>FF</td>
+<td>reserved_FF[26]</td>
+<td>0x0219A</td>
+<td>FF</td>
+<td>reserved_FF[26]</td>
+</tr>
+<tr>
+<td>0x9B</td>
+<td>0x0219B</td>
+<td>FF</td>
+<td>reserved_FF[27]</td>
+<td>0x0219B</td>
+<td>FF</td>
+<td>reserved_FF[27]</td>
+</tr>
+<tr>
+<td>0x9C</td>
+<td>0x0219C</td>
+<td>FF</td>
+<td>reserved_FF[28]</td>
+<td>0x0219C</td>
+<td>FF</td>
+<td>reserved_FF[28]</td>
+</tr>
+<tr>
+<td>0x9D</td>
+<td>0x0219D</td>
+<td>FF</td>
+<td>reserved_FF[29]</td>
+<td>0x0219D</td>
+<td>FF</td>
+<td>reserved_FF[29]</td>
+</tr>
+<tr>
+<td>0x9E</td>
+<td>0x0219E</td>
+<td>FF</td>
+<td>reserved_FF[30]</td>
+<td>0x0219E</td>
+<td>FF</td>
+<td>reserved_FF[30]</td>
+</tr>
+<tr>
+<td>0x9F</td>
+<td>0x0219F</td>
+<td>FF</td>
+<td>reserved_FF[31]</td>
+<td>0x0219F</td>
+<td>FF</td>
+<td>reserved_FF[31]</td>
+</tr>
+</tbody></table>
+<h4 id="metadata-0xa00xbf">Metadata 0xA0..0xBF</h4>
+<table>
+<thead>
+<tr>
+<th>offset</th>
+<th>F13 device address</th>
+<th>value</th>
+<th>F13欄位[byte]</th>
+<th>F24 device address</th>
+<th>value</th>
+<th>F24欄位[byte]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0xA0</td>
+<td>0x021A0</td>
+<td>FF</td>
+<td>reserved_FF[32]</td>
+<td>0x021A0</td>
+<td>FF</td>
+<td>reserved_FF[32]</td>
+</tr>
+<tr>
+<td>0xA1</td>
+<td>0x021A1</td>
+<td>FF</td>
+<td>reserved_FF[33]</td>
+<td>0x021A1</td>
+<td>FF</td>
+<td>reserved_FF[33]</td>
+</tr>
+<tr>
+<td>0xA2</td>
+<td>0x021A2</td>
+<td>FF</td>
+<td>reserved_FF[34]</td>
+<td>0x021A2</td>
+<td>FF</td>
+<td>reserved_FF[34]</td>
+</tr>
+<tr>
+<td>0xA3</td>
+<td>0x021A3</td>
+<td>FF</td>
+<td>reserved_FF[35]</td>
+<td>0x021A3</td>
+<td>FF</td>
+<td>reserved_FF[35]</td>
+</tr>
+<tr>
+<td>0xA4</td>
+<td>0x021A4</td>
+<td>FF</td>
+<td>reserved_FF[36]</td>
+<td>0x021A4</td>
+<td>FF</td>
+<td>reserved_FF[36]</td>
+</tr>
+<tr>
+<td>0xA5</td>
+<td>0x021A5</td>
+<td>FF</td>
+<td>reserved_FF[37]</td>
+<td>0x021A5</td>
+<td>FF</td>
+<td>reserved_FF[37]</td>
+</tr>
+<tr>
+<td>0xA6</td>
+<td>0x021A6</td>
+<td>FF</td>
+<td>reserved_FF[38]</td>
+<td>0x021A6</td>
+<td>FF</td>
+<td>reserved_FF[38]</td>
+</tr>
+<tr>
+<td>0xA7</td>
+<td>0x021A7</td>
+<td>FF</td>
+<td>reserved_FF[39]</td>
+<td>0x021A7</td>
+<td>FF</td>
+<td>reserved_FF[39]</td>
+</tr>
+<tr>
+<td>0xA8</td>
+<td>0x021A8</td>
+<td>FF</td>
+<td>reserved_FF[40]</td>
+<td>0x021A8</td>
+<td>FF</td>
+<td>reserved_FF[40]</td>
+</tr>
+<tr>
+<td>0xA9</td>
+<td>0x021A9</td>
+<td>FF</td>
+<td>reserved_FF[41]</td>
+<td>0x021A9</td>
+<td>FF</td>
+<td>reserved_FF[41]</td>
+</tr>
+<tr>
+<td>0xAA</td>
+<td>0x021AA</td>
+<td>FF</td>
+<td>reserved_FF[42]</td>
+<td>0x021AA</td>
+<td>FF</td>
+<td>reserved_FF[42]</td>
+</tr>
+<tr>
+<td>0xAB</td>
+<td>0x021AB</td>
+<td>FF</td>
+<td>reserved_FF[43]</td>
+<td>0x021AB</td>
+<td>FF</td>
+<td>reserved_FF[43]</td>
+</tr>
+<tr>
+<td>0xAC</td>
+<td>0x021AC</td>
+<td>FF</td>
+<td>reserved_FF[44]</td>
+<td>0x021AC</td>
+<td>FF</td>
+<td>reserved_FF[44]</td>
+</tr>
+<tr>
+<td>0xAD</td>
+<td>0x021AD</td>
+<td>FF</td>
+<td>reserved_FF[45]</td>
+<td>0x021AD</td>
+<td>FF</td>
+<td>reserved_FF[45]</td>
+</tr>
+<tr>
+<td>0xAE</td>
+<td>0x021AE</td>
+<td>FF</td>
+<td>reserved_FF[46]</td>
+<td>0x021AE</td>
+<td>FF</td>
+<td>reserved_FF[46]</td>
+</tr>
+<tr>
+<td>0xAF</td>
+<td>0x021AF</td>
+<td>FF</td>
+<td>reserved_FF[47]</td>
+<td>0x021AF</td>
+<td>FF</td>
+<td>reserved_FF[47]</td>
+</tr>
+<tr>
+<td>0xB0</td>
+<td>0x021B0</td>
+<td>FF</td>
+<td>reserved_FF[48]</td>
+<td>0x021B0</td>
+<td>FF</td>
+<td>reserved_FF[48]</td>
+</tr>
+<tr>
+<td>0xB1</td>
+<td>0x021B1</td>
+<td>FF</td>
+<td>reserved_FF[49]</td>
+<td>0x021B1</td>
+<td>FF</td>
+<td>reserved_FF[49]</td>
+</tr>
+<tr>
+<td>0xB2</td>
+<td>0x021B2</td>
+<td>FF</td>
+<td>reserved_FF[50]</td>
+<td>0x021B2</td>
+<td>FF</td>
+<td>reserved_FF[50]</td>
+</tr>
+<tr>
+<td>0xB3</td>
+<td>0x021B3</td>
+<td>FF</td>
+<td>reserved_FF[51]</td>
+<td>0x021B3</td>
+<td>FF</td>
+<td>reserved_FF[51]</td>
+</tr>
+<tr>
+<td>0xB4</td>
+<td>0x021B4</td>
+<td>FF</td>
+<td>reserved_FF[52]</td>
+<td>0x021B4</td>
+<td>FF</td>
+<td>reserved_FF[52]</td>
+</tr>
+<tr>
+<td>0xB5</td>
+<td>0x021B5</td>
+<td>FF</td>
+<td>reserved_FF[53]</td>
+<td>0x021B5</td>
+<td>FF</td>
+<td>reserved_FF[53]</td>
+</tr>
+<tr>
+<td>0xB6</td>
+<td>0x021B6</td>
+<td>FF</td>
+<td>reserved_FF[54]</td>
+<td>0x021B6</td>
+<td>FF</td>
+<td>reserved_FF[54]</td>
+</tr>
+<tr>
+<td>0xB7</td>
+<td>0x021B7</td>
+<td>FF</td>
+<td>reserved_FF[55]</td>
+<td>0x021B7</td>
+<td>FF</td>
+<td>reserved_FF[55]</td>
+</tr>
+<tr>
+<td>0xB8</td>
+<td>0x021B8</td>
+<td>FF</td>
+<td>reserved_FF[56]</td>
+<td>0x021B8</td>
+<td>FF</td>
+<td>reserved_FF[56]</td>
+</tr>
+<tr>
+<td>0xB9</td>
+<td>0x021B9</td>
+<td>FF</td>
+<td>reserved_FF[57]</td>
+<td>0x021B9</td>
+<td>FF</td>
+<td>reserved_FF[57]</td>
+</tr>
+<tr>
+<td>0xBA</td>
+<td>0x021BA</td>
+<td>FF</td>
+<td>reserved_FF[58]</td>
+<td>0x021BA</td>
+<td>FF</td>
+<td>reserved_FF[58]</td>
+</tr>
+<tr>
+<td>0xBB</td>
+<td>0x021BB</td>
+<td>FF</td>
+<td>reserved_FF[59]</td>
+<td>0x021BB</td>
+<td>FF</td>
+<td>reserved_FF[59]</td>
+</tr>
+<tr>
+<td>0xBC</td>
+<td>0x021BC</td>
+<td>FF</td>
+<td>reserved_FF[60]</td>
+<td>0x021BC</td>
+<td>FF</td>
+<td>reserved_FF[60]</td>
+</tr>
+<tr>
+<td>0xBD</td>
+<td>0x021BD</td>
+<td>FF</td>
+<td>reserved_FF[61]</td>
+<td>0x021BD</td>
+<td>FF</td>
+<td>reserved_FF[61]</td>
+</tr>
+<tr>
+<td>0xBE</td>
+<td>0x021BE</td>
+<td>FF</td>
+<td>reserved_FF[62]</td>
+<td>0x021BE</td>
+<td>FF</td>
+<td>reserved_FF[62]</td>
+</tr>
+<tr>
+<td>0xBF</td>
+<td>0x021BF</td>
+<td>FF</td>
+<td>reserved_FF[63]</td>
+<td>0x021BF</td>
+<td>FF</td>
+<td>reserved_FF[63]</td>
+</tr>
+</tbody></table>
+<h4 id="metadata-0xc00xdf">Metadata 0xC0..0xDF</h4>
+<table>
+<thead>
+<tr>
+<th>offset</th>
+<th>F13 device address</th>
+<th>value</th>
+<th>F13欄位[byte]</th>
+<th>F24 device address</th>
+<th>value</th>
+<th>F24欄位[byte]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0xC0</td>
+<td>0x021C0</td>
+<td>FF</td>
+<td>reserved_FF[64]</td>
+<td>0x021C0</td>
+<td>FF</td>
+<td>reserved_FF[64]</td>
+</tr>
+<tr>
+<td>0xC1</td>
+<td>0x021C1</td>
+<td>FF</td>
+<td>reserved_FF[65]</td>
+<td>0x021C1</td>
+<td>FF</td>
+<td>reserved_FF[65]</td>
+</tr>
+<tr>
+<td>0xC2</td>
+<td>0x021C2</td>
+<td>FF</td>
+<td>reserved_FF[66]</td>
+<td>0x021C2</td>
+<td>FF</td>
+<td>reserved_FF[66]</td>
+</tr>
+<tr>
+<td>0xC3</td>
+<td>0x021C3</td>
+<td>FF</td>
+<td>reserved_FF[67]</td>
+<td>0x021C3</td>
+<td>FF</td>
+<td>reserved_FF[67]</td>
+</tr>
+<tr>
+<td>0xC4</td>
+<td>0x021C4</td>
+<td>FF</td>
+<td>reserved_FF[68]</td>
+<td>0x021C4</td>
+<td>FF</td>
+<td>reserved_FF[68]</td>
+</tr>
+<tr>
+<td>0xC5</td>
+<td>0x021C5</td>
+<td>FF</td>
+<td>reserved_FF[69]</td>
+<td>0x021C5</td>
+<td>FF</td>
+<td>reserved_FF[69]</td>
+</tr>
+<tr>
+<td>0xC6</td>
+<td>0x021C6</td>
+<td>FF</td>
+<td>reserved_FF[70]</td>
+<td>0x021C6</td>
+<td>FF</td>
+<td>reserved_FF[70]</td>
+</tr>
+<tr>
+<td>0xC7</td>
+<td>0x021C7</td>
+<td>FF</td>
+<td>reserved_FF[71]</td>
+<td>0x021C7</td>
+<td>FF</td>
+<td>reserved_FF[71]</td>
+</tr>
+<tr>
+<td>0xC8</td>
+<td>0x021C8</td>
+<td>FF</td>
+<td>reserved_FF[72]</td>
+<td>0x021C8</td>
+<td>FF</td>
+<td>reserved_FF[72]</td>
+</tr>
+<tr>
+<td>0xC9</td>
+<td>0x021C9</td>
+<td>FF</td>
+<td>reserved_FF[73]</td>
+<td>0x021C9</td>
+<td>FF</td>
+<td>reserved_FF[73]</td>
+</tr>
+<tr>
+<td>0xCA</td>
+<td>0x021CA</td>
+<td>FF</td>
+<td>reserved_FF[74]</td>
+<td>0x021CA</td>
+<td>FF</td>
+<td>reserved_FF[74]</td>
+</tr>
+<tr>
+<td>0xCB</td>
+<td>0x021CB</td>
+<td>FF</td>
+<td>reserved_FF[75]</td>
+<td>0x021CB</td>
+<td>FF</td>
+<td>reserved_FF[75]</td>
+</tr>
+<tr>
+<td>0xCC</td>
+<td>0x021CC</td>
+<td>FF</td>
+<td>reserved_FF[76]</td>
+<td>0x021CC</td>
+<td>FF</td>
+<td>reserved_FF[76]</td>
+</tr>
+<tr>
+<td>0xCD</td>
+<td>0x021CD</td>
+<td>FF</td>
+<td>reserved_FF[77]</td>
+<td>0x021CD</td>
+<td>FF</td>
+<td>reserved_FF[77]</td>
+</tr>
+<tr>
+<td>0xCE</td>
+<td>0x021CE</td>
+<td>FF</td>
+<td>reserved_FF[78]</td>
+<td>0x021CE</td>
+<td>FF</td>
+<td>reserved_FF[78]</td>
+</tr>
+<tr>
+<td>0xCF</td>
+<td>0x021CF</td>
+<td>FF</td>
+<td>reserved_FF[79]</td>
+<td>0x021CF</td>
+<td>FF</td>
+<td>reserved_FF[79]</td>
+</tr>
+<tr>
+<td>0xD0</td>
+<td>0x021D0</td>
+<td>FF</td>
+<td>reserved_FF[80]</td>
+<td>0x021D0</td>
+<td>FF</td>
+<td>reserved_FF[80]</td>
+</tr>
+<tr>
+<td>0xD1</td>
+<td>0x021D1</td>
+<td>FF</td>
+<td>reserved_FF[81]</td>
+<td>0x021D1</td>
+<td>FF</td>
+<td>reserved_FF[81]</td>
+</tr>
+<tr>
+<td>0xD2</td>
+<td>0x021D2</td>
+<td>FF</td>
+<td>reserved_FF[82]</td>
+<td>0x021D2</td>
+<td>FF</td>
+<td>reserved_FF[82]</td>
+</tr>
+<tr>
+<td>0xD3</td>
+<td>0x021D3</td>
+<td>FF</td>
+<td>reserved_FF[83]</td>
+<td>0x021D3</td>
+<td>FF</td>
+<td>reserved_FF[83]</td>
+</tr>
+<tr>
+<td>0xD4</td>
+<td>0x021D4</td>
+<td>FF</td>
+<td>reserved_FF[84]</td>
+<td>0x021D4</td>
+<td>FF</td>
+<td>reserved_FF[84]</td>
+</tr>
+<tr>
+<td>0xD5</td>
+<td>0x021D5</td>
+<td>FF</td>
+<td>reserved_FF[85]</td>
+<td>0x021D5</td>
+<td>FF</td>
+<td>reserved_FF[85]</td>
+</tr>
+<tr>
+<td>0xD6</td>
+<td>0x021D6</td>
+<td>FF</td>
+<td>reserved_FF[86]</td>
+<td>0x021D6</td>
+<td>FF</td>
+<td>reserved_FF[86]</td>
+</tr>
+<tr>
+<td>0xD7</td>
+<td>0x021D7</td>
+<td>FF</td>
+<td>reserved_FF[87]</td>
+<td>0x021D7</td>
+<td>FF</td>
+<td>reserved_FF[87]</td>
+</tr>
+<tr>
+<td>0xD8</td>
+<td>0x021D8</td>
+<td>FF</td>
+<td>reserved_FF[88]</td>
+<td>0x021D8</td>
+<td>FF</td>
+<td>reserved_FF[88]</td>
+</tr>
+<tr>
+<td>0xD9</td>
+<td>0x021D9</td>
+<td>FF</td>
+<td>reserved_FF[89]</td>
+<td>0x021D9</td>
+<td>FF</td>
+<td>reserved_FF[89]</td>
+</tr>
+<tr>
+<td>0xDA</td>
+<td>0x021DA</td>
+<td>FF</td>
+<td>reserved_FF[90]</td>
+<td>0x021DA</td>
+<td>FF</td>
+<td>reserved_FF[90]</td>
+</tr>
+<tr>
+<td>0xDB</td>
+<td>0x021DB</td>
+<td>FF</td>
+<td>reserved_FF[91]</td>
+<td>0x021DB</td>
+<td>FF</td>
+<td>reserved_FF[91]</td>
+</tr>
+<tr>
+<td>0xDC</td>
+<td>0x021DC</td>
+<td>FF</td>
+<td>reserved_FF[92]</td>
+<td>0x021DC</td>
+<td>FF</td>
+<td>reserved_FF[92]</td>
+</tr>
+<tr>
+<td>0xDD</td>
+<td>0x021DD</td>
+<td>FF</td>
+<td>reserved_FF[93]</td>
+<td>0x021DD</td>
+<td>FF</td>
+<td>reserved_FF[93]</td>
+</tr>
+<tr>
+<td>0xDE</td>
+<td>0x021DE</td>
+<td>FF</td>
+<td>reserved_FF[94]</td>
+<td>0x021DE</td>
+<td>FF</td>
+<td>reserved_FF[94]</td>
+</tr>
+<tr>
+<td>0xDF</td>
+<td>0x021DF</td>
+<td>FF</td>
+<td>reserved_FF[95]</td>
+<td>0x021DF</td>
+<td>FF</td>
+<td>reserved_FF[95]</td>
+</tr>
+</tbody></table>
+<h4 id="metadata-0xe00xff">Metadata 0xE0..0xFF</h4>
+<table>
+<thead>
+<tr>
+<th>offset</th>
+<th>F13 device address</th>
+<th>value</th>
+<th>F13欄位[byte]</th>
+<th>F24 device address</th>
+<th>value</th>
+<th>F24欄位[byte]</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0xE0</td>
+<td>0x021E0</td>
+<td>FF</td>
+<td>reserved_FF[96]</td>
+<td>0x021E0</td>
+<td>FF</td>
+<td>reserved_FF[96]</td>
+</tr>
+<tr>
+<td>0xE1</td>
+<td>0x021E1</td>
+<td>FF</td>
+<td>reserved_FF[97]</td>
+<td>0x021E1</td>
+<td>FF</td>
+<td>reserved_FF[97]</td>
+</tr>
+<tr>
+<td>0xE2</td>
+<td>0x021E2</td>
+<td>FF</td>
+<td>reserved_FF[98]</td>
+<td>0x021E2</td>
+<td>FF</td>
+<td>reserved_FF[98]</td>
+</tr>
+<tr>
+<td>0xE3</td>
+<td>0x021E3</td>
+<td>FF</td>
+<td>reserved_FF[99]</td>
+<td>0x021E3</td>
+<td>FF</td>
+<td>reserved_FF[99]</td>
+</tr>
+<tr>
+<td>0xE4</td>
+<td>0x021E4</td>
+<td>FF</td>
+<td>reserved_FF[100]</td>
+<td>0x021E4</td>
+<td>FF</td>
+<td>reserved_FF[100]</td>
+</tr>
+<tr>
+<td>0xE5</td>
+<td>0x021E5</td>
+<td>FF</td>
+<td>reserved_FF[101]</td>
+<td>0x021E5</td>
+<td>FF</td>
+<td>reserved_FF[101]</td>
+</tr>
+<tr>
+<td>0xE6</td>
+<td>0x021E6</td>
+<td>FF</td>
+<td>reserved_FF[102]</td>
+<td>0x021E6</td>
+<td>FF</td>
+<td>reserved_FF[102]</td>
+</tr>
+<tr>
+<td>0xE7</td>
+<td>0x021E7</td>
+<td>FF</td>
+<td>reserved_FF[103]</td>
+<td>0x021E7</td>
+<td>FF</td>
+<td>reserved_FF[103]</td>
+</tr>
+<tr>
+<td>0xE8</td>
+<td>0x021E8</td>
+<td>FF</td>
+<td>reserved_FF[104]</td>
+<td>0x021E8</td>
+<td>FF</td>
+<td>reserved_FF[104]</td>
+</tr>
+<tr>
+<td>0xE9</td>
+<td>0x021E9</td>
+<td>FF</td>
+<td>reserved_FF[105]</td>
+<td>0x021E9</td>
+<td>FF</td>
+<td>reserved_FF[105]</td>
+</tr>
+<tr>
+<td>0xEA</td>
+<td>0x021EA</td>
+<td>FF</td>
+<td>reserved_FF[106]</td>
+<td>0x021EA</td>
+<td>FF</td>
+<td>reserved_FF[106]</td>
+</tr>
+<tr>
+<td>0xEB</td>
+<td>0x021EB</td>
+<td>FF</td>
+<td>reserved_FF[107]</td>
+<td>0x021EB</td>
+<td>FF</td>
+<td>reserved_FF[107]</td>
+</tr>
+<tr>
+<td>0xEC</td>
+<td>0x021EC</td>
+<td>FF</td>
+<td>reserved_FF[108]</td>
+<td>0x021EC</td>
+<td>FF</td>
+<td>reserved_FF[108]</td>
+</tr>
+<tr>
+<td>0xED</td>
+<td>0x021ED</td>
+<td>FF</td>
+<td>reserved_FF[109]</td>
+<td>0x021ED</td>
+<td>FF</td>
+<td>reserved_FF[109]</td>
+</tr>
+<tr>
+<td>0xEE</td>
+<td>0x021EE</td>
+<td>FF</td>
+<td>reserved_FF[110]</td>
+<td>0x021EE</td>
+<td>FF</td>
+<td>reserved_FF[110]</td>
+</tr>
+<tr>
+<td>0xEF</td>
+<td>0x021EF</td>
+<td>FF</td>
+<td>reserved_FF[111]</td>
+<td>0x021EF</td>
+<td>FF</td>
+<td>reserved_FF[111]</td>
+</tr>
+<tr>
+<td>0xF0</td>
+<td>0x021F0</td>
+<td>FF</td>
+<td>reserved_FF[112]</td>
+<td>0x021F0</td>
+<td>FF</td>
+<td>reserved_FF[112]</td>
+</tr>
+<tr>
+<td>0xF1</td>
+<td>0x021F1</td>
+<td>FF</td>
+<td>reserved_FF[113]</td>
+<td>0x021F1</td>
+<td>FF</td>
+<td>reserved_FF[113]</td>
+</tr>
+<tr>
+<td>0xF2</td>
+<td>0x021F2</td>
+<td>FF</td>
+<td>reserved_FF[114]</td>
+<td>0x021F2</td>
+<td>FF</td>
+<td>reserved_FF[114]</td>
+</tr>
+<tr>
+<td>0xF3</td>
+<td>0x021F3</td>
+<td>FF</td>
+<td>reserved_FF[115]</td>
+<td>0x021F3</td>
+<td>FF</td>
+<td>reserved_FF[115]</td>
+</tr>
+<tr>
+<td>0xF4</td>
+<td>0x021F4</td>
+<td>FF</td>
+<td>reserved_FF[116]</td>
+<td>0x021F4</td>
+<td>FF</td>
+<td>reserved_FF[116]</td>
+</tr>
+<tr>
+<td>0xF5</td>
+<td>0x021F5</td>
+<td>FF</td>
+<td>reserved_FF[117]</td>
+<td>0x021F5</td>
+<td>FF</td>
+<td>reserved_FF[117]</td>
+</tr>
+<tr>
+<td>0xF6</td>
+<td>0x021F6</td>
+<td>FF</td>
+<td>reserved_FF[118]</td>
+<td>0x021F6</td>
+<td>FF</td>
+<td>reserved_FF[118]</td>
+</tr>
+<tr>
+<td>0xF7</td>
+<td>0x021F7</td>
+<td>FF</td>
+<td>reserved_FF[119]</td>
+<td>0x021F7</td>
+<td>FF</td>
+<td>reserved_FF[119]</td>
+</tr>
+<tr>
+<td>0xF8</td>
+<td>0x021F8</td>
+<td>FF</td>
+<td>reserved_FF[120]</td>
+<td>0x021F8</td>
+<td>FF</td>
+<td>reserved_FF[120]</td>
+</tr>
+<tr>
+<td>0xF9</td>
+<td>0x021F9</td>
+<td>FF</td>
+<td>reserved_FF[121]</td>
+<td>0x021F9</td>
+<td>FF</td>
+<td>reserved_FF[121]</td>
+</tr>
+<tr>
+<td>0xFA</td>
+<td>0x021FA</td>
+<td>FF</td>
+<td>reserved_FF[122]</td>
+<td>0x021FA</td>
+<td>FF</td>
+<td>reserved_FF[122]</td>
+</tr>
+<tr>
+<td>0xFB</td>
+<td>0x021FB</td>
+<td>FF</td>
+<td>reserved_FF[123]</td>
+<td>0x021FB</td>
+<td>FF</td>
+<td>reserved_FF[123]</td>
+</tr>
+<tr>
+<td>0xFC</td>
+<td>0x021FC</td>
+<td>FF</td>
+<td>reserved_FF[124]</td>
+<td>0x021FC</td>
+<td>FF</td>
+<td>reserved_FF[124]</td>
+</tr>
+<tr>
+<td>0xFD</td>
+<td>0x021FD</td>
+<td>FF</td>
+<td>reserved_FF[125]</td>
+<td>0x021FD</td>
+<td>FF</td>
+<td>reserved_FF[125]</td>
+</tr>
+<tr>
+<td>0xFE</td>
+<td>0x021FE</td>
+<td>FF</td>
+<td>reserved_FF[126]</td>
+<td>0x021FE</td>
+<td>FF</td>
+<td>reserved_FF[126]</td>
+</tr>
+<tr>
+<td>0xFF</td>
+<td>0x021FF</td>
+<td>FF</td>
+<td>reserved_FF[127]</td>
+<td>0x021FF</td>
+<td>FF</td>
+<td>reserved_FF[127]</td>
+</tr>
+</tbody></table>
+<h3 id="本表範例bin與crc位置">本表範例BIN與CRC位置</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>F13 (MCU CAN device)</th>
+<th>F24 (MCU CAN device)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>image_size</td>
+<td>0x4F54</td>
+<td>0x1080</td>
+</tr>
+<tr>
+<td>stored image CRC32</td>
+<td>0x0C297B5E</td>
+<td>0x4837111E</td>
+</tr>
+<tr>
+<td>CRC32 Flash address</td>
+<td>0x06F50..0x06F53</td>
+<td>0x0307C..0x0307F</td>
+</tr>
+<tr>
+<td>metadata staging CRC32</td>
+<td>0x6305ABC5</td>
+<td>0x1EFB688C</td>
+</tr>
+<tr>
+<td>F13 device 範例BIN SHA-256：<code>EBF2B63264968F7D9609C9D99EE4F23DD5AE49F4AB9D15CD4EE2B8FEC136B125</code>。</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>F24 device 範例BIN SHA-256：<code>CD2B4A51038888FF7E35C0C70A250C598BFCBE1A5760530645C5B6F91E36388C</code>。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<!-- METADATA_BYTES_END -->
+
+
+<h3 id="guide-reference-7">欄位的語意與修改限制</h3>
+<ul>
+<li><p>core_length=128，metadata 整區為256 bytes<br>0x80..0xFF 為保留區，依契約全部填FF。</p>
+</li>
+<li><p>flags=0x0003、protocol ID／version、checksum type及magic屬於固定契約。</p>
+</li>
+<li><p>flags 以完整0x0003比對。</p>
+</li>
+<li><p>調整位元定義時同步產生端與驗證端。</p>
+</li>
+<li><p>CAN mode mask的bit0代表Classical<br>目前F13 id_format=0代表standard。nominal_rate_mask的bit2表示500K，mask不是十進位500000。</p>
+</li>
+<li><p>target_id／board_id是邏輯識別<br>MCU part／family是零結尾、其餘零填補ASCII，不是Flash address。</p>
+</li>
+<li><p>image_size是實際封裝BIN含最後4-byte CRC的長度<br>app_capacity是分區允許的最大容量。</p>
+</li>
+<li><p>app_version為0x00MMmmpp，app_build為32-bit建置識別。
+image_size／CRC由post-build依實際建置結果產生。</p>
+</li>
+<li><p>UPD1 image_role：1=DEVICE_APP、2=HOST_BRIDGE_APP<br>update_transports：bit0 CAN、bit1 I2C、bit2 UART。</p>
+</li>
+<li><p>irq_abi是固定向量介面的識別，minimum_boot是最低相容Boot版本，不是App最低版本。</p>
+</li>
+<li><p>CAN device 的 policy_version=3，device_uart_baud 為0<br><code>version_control</code> 位於 <code>0x74..0x77</code>，其後 <code>0x78..0x7F</code> 為0。</p>
+</li>
+<li><p><code>version_control</code> 由 App header 產生。</p>
+</li>
+<li><p><code>0</code> 允許任意版本，<code>1</code> 由 Boot 在一般 START 限制為同版／新版。</p>
+</li>
+<li><p>操作與維護確認見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#force-old-version">Tool 版本政策</a>。</p>
+</li>
+</ul>
+
+<h2 id="guide-reference-8">3. 範例程式、產生端與修改位置</h2>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>原始碼／位置</th>
+<th>要如何閱讀或修改</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13 metadata生成常數</td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/ftable.inc">ftable.inc</a></td>
+<td>此檔現為生成檔<br>編輯App的app_image_config.h，由App-mode generator結合Boot contract產生常數<br>不可手改.inc</td>
+</tr>
+<tr>
+<td>F13 byte排列／policy</td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/ftable_RL78_F13.asm">ftable_RL78_F13.asm</a></td>
+<td>.appmeta從APP_MANIFEST_TABLE開始，.DB4依LE放4 bytes<br>尾128 bytes填FF</td>
+</tr>
+<tr>
+<td>F13實際size／CRC封裝</td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/generate_update_image.ps1">generate_update_image.ps1</a></td>
+<td>依map決定結尾、patch image_size、計算尾CRC<br>ExpectedTargetId等驗證亦須與新專案一致</td>
+</tr>
+<tr>
+<td>Device metadata 解碼／驗證</td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN">Boot 原始碼</a>內的 <code>image_metadata.c/.h</code>、<code>image_metadata_config.h</code>、<code>image_metadata_profile.c</code></td>
+<td>ImageMetadataRead32 解碼 LE32<br>ImageMetadataValidate 對照 g_image_metadata_contract<br>完整 API 見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-metadata-parser">C 模組移植</a></td>
+</tr>
+<tr>
+<td>CAN metadata 暫存／SEAL</td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN/blob/main/can_boot_metadata.inc">can_boot_metadata.inc</a></td>
+<td>MetadataStage 核對順序／重送<br>MetadataSeal 呼叫共用驗證並核對 staging CRC，不在 parser 內擦寫 Flash</td>
+</tr>
+<tr>
+<td>F13 CAN解碼與回覆</td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN/blob/main/hal/isp/can_boot_transport.c">can_boot_transport.c</a>／<a href="https://github.com/released/RL78_F13_Boot_loader_CAN/blob/main/hal/isp/can_boot_block.inc">can_boot_block.inc</a></td>
+<td>CAN_BootReceive、CAN_BootSend、BlockBegin／Segment／Check</td>
+</tr>
+<tr>
+<td>F24 device 契約與封裝</td>
+<td><code>image_metadata_config.h</code>、<code>can_boot_config.h</code>、<code>tools/device_common.ps1</code>、<code>tools/package_images.ps1</code><br><a href="https://released.github.io/slide_boot_loader_for_RL78/#f24-can-device">工程入口</a></td>
+<td>Get-DeviceMetadata 結合映像／CAN 設定產生欄位，Get-PackagedDeviceApp 核對連結內容與 CRC</td>
+</tr>
+<tr>
+<td>共用政策常數</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/firmware/common/image_policy.h">image_policy.h</a></td>
+<td>ROLE／CAN／I2C／UART bits、IRQ ABI、core／policy長度</td>
+</tr>
+<tr>
+<td>Tool image解析</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/core/firmware_update_profile.cpp">firmware_update_profile.cpp</a></td>
+<td>檢查BIN、metadata、CRC及目的地</td>
+</tr>
+<tr>
+<td>Tool CAN frame編碼</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/core/f13_boot_profile.cpp">f13_boot_profile.cpp</a></td>
+<td>BuildStartRequest、BuildBlockRequest、Client::StageMetadata／SendBlock，與下方逐byte表核對</td>
+</tr>
+</tbody></table>
+<h3 id="f13組語常數與實際byte的關係">F13組語常數與實際byte的關係</h3>
+<pre><code class="language-asm">; Values from the paired F13 CAN example, not a new device configuration.
+IMAGE_MANIFEST_FORMAT_INFO .EQU 0x00038006
+IMAGE_MANIFEST_PROTOCOL    .EQU 0x01050001
+IMAGE_MANIFEST_TARGET      .EQU 0x0001F13B
+; .DB4 emits little-endian words:
+; metadata 04..07 = 06 80 03 00
+; metadata 08..0B = 01 00 05 01
+; metadata 0C..0F = 3B F1 01 00
+</code></pre>
+<p>例如改 target_id 要核對 Boot metadata header 的 IMAGE_TARGET_ID、App 的 IMAGE_MANIFEST_TARGET、
+post-build驗證及Tool live INFO，不是只修改0x0210C。改CAN ID還須保持control／response與raw720..727不重疊。</p>
+
+<h3 id="guide-reference-9">C90示例：讀metadata而不依賴struct padding</h3>
+<pre><code class="language-c">/* The input is a RAM copy beginning at metadata offset 0x00. */
+static unsigned long ReadLe32(const unsigned char *p)
+{
+    return (unsigned long)p[0] |
+           ((unsigned long)p[1] &lt;&lt; 8) |
+           ((unsigned long)p[2] &lt;&lt; 16) |
+           ((unsigned long)p[3] &lt;&lt; 24);
+}
+
+static unsigned long ExampleDeviceAppStart(const unsigned char *metadata)
+{
+    return ReadLe32(metadata + 0x1C);
+}
+</code></pre>
+<ul>
+<li>此示例示意 LE 及欄位 offset。</li>
+<li>完整驗證另核對 magic、format、長度與 CRC。</li>
+<li>讀RL78遠端Flash須依實際編譯器的far pointer／讀取API搬到RAM，不能將上例near pointer直接指向所有Flash。</li>
+<li>Flash erase／write必須走該MCU的FSL／RFD及保護流程，不能用普通pointer賦值取代。</li>
+</ul>
+
+<h2 id="guide-reference-10">4. CAN payload逐byte格式</h2>
+<p>Byte0..Byte7指CAN Data payload，不含ID、DLC、CAN硬體CRC／ACK。不是每個command都DLC8。
+下表的「-」代表沒有傳送該byte，不是要求補00。所有offset／size／CRC數值皆LE。</p>
+<h3 id="can-upgradecontrol-requestid0x700">CAN Upgrade：control request（ID0x700）</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>DLC</th>
+<th>B0</th>
+<th>B1</th>
+<th>B2</th>
+<th>B3</th>
+<th>B4</th>
+<th>B5</th>
+<th>B6</th>
+<th>B7</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HELLO</td>
+<td>1</td>
+<td>01</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>START</td>
+<td>8</td>
+<td>02</td>
+<td>protocol</td>
+<td>target0</td>
+<td>target1</td>
+<td>size0</td>
+<td>size1</td>
+<td>size2</td>
+<td>size3</td>
+</tr>
+<tr>
+<td>FORCE_START</td>
+<td>8</td>
+<td>0E</td>
+<td>protocol</td>
+<td>target0</td>
+<td>target1</td>
+<td>size0</td>
+<td>size1</td>
+<td>size2</td>
+<td>size3</td>
+</tr>
+<tr>
+<td>END</td>
+<td>1</td>
+<td>04</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>ABORT</td>
+<td>1</td>
+<td>05</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>ENTER</td>
+<td>1</td>
+<td>06</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>INFO</td>
+<td>2</td>
+<td>07</td>
+<td>page</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>METADATA</td>
+<td>8</td>
+<td>08</td>
+<td>metaOff0</td>
+<td>metaOff1</td>
+<td>00</td>
+<td>data0</td>
+<td>data1</td>
+<td>data2</td>
+<td>data3</td>
+</tr>
+<tr>
+<td>SEAL</td>
+<td>8</td>
+<td>09</td>
+<td>00</td>
+<td>00</td>
+<td>00</td>
+<td>metaCrc0</td>
+<td>metaCrc1</td>
+<td>metaCrc2</td>
+<td>metaCrc3</td>
+</tr>
+<tr>
+<td>METADATA_RESET</td>
+<td>1</td>
+<td>0A</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>BLOCK_BEGIN</td>
+<td>8</td>
+<td>0B</td>
+<td>imageOff0</td>
+<td>imageOff1</td>
+<td>imageOff2</td>
+<td>blockCrc0</td>
+<td>blockCrc1</td>
+<td>blockCrc2</td>
+<td>blockCrc3</td>
+</tr>
+<tr>
+<td>BLOCK_COMMIT</td>
+<td>8</td>
+<td>0C</td>
+<td>imageOff0</td>
+<td>imageOff1</td>
+<td>imageOff2</td>
+<td>blockCrc0</td>
+<td>blockCrc1</td>
+<td>blockCrc2</td>
+<td>blockCrc3</td>
+</tr>
+</tbody></table>
+<ul>
+<li>protocol目前=05。</li>
+<li>target目前=0xF13B，所以START B2／B3=3B／F1。</li>
+<li>App只處理INFO／ENTER。</li>
+<li>HELLO與更新命令供Boot使用，已在Boot時不需再送ENTER。</li>
+<li>本表ID為目前F13範例。</li>
+<li>Tool仍須依metadata／live INFO核對。</li>
+<li>raw data base ID與block size由INFO page0x1A宣告， 不在metadata的request_id／response_id欄位內。</li>
+<li>移植時三組ID不得重疊。</li>
+<li>size為整個BIN長度、不是capacity。</li>
+<li>metaOff相對256-byte metadata。</li>
+<li>imageOff相對整個BIN、64-byte對齊。</li>
+<li>data0..3是本次METADATA chunk的4個原始byte。</li>
+<li>metaCrc是完整256-byte CRC，blockCrc是本區塊實際長度CRC。</li>
+<li>BEGIN與COMMIT必須使用相同imageOff／blockCrc。</li>
+<li>BEGIN不回ACK，COMMIT驗證並寫入成功才回ACK。</li>
+</ul>
+<h3 id="raw-image-frameid0x7200x727">Raw image frame（ID0x720..0x727）</h3>
+<table>
+<thead>
+<tr>
+<th>Byte</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>B0</td>
+<td>BIN[imageOff + segment*8 + 0]</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>BIN[imageOff + segment*8 + 1]</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>BIN[imageOff + segment*8 + 2]</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>BIN[imageOff + segment*8 + 3]</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>BIN[imageOff + segment*8 + 4]</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>BIN[imageOff + segment*8 + 5]</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>BIN[imageOff + segment*8 + 6]</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>BIN[imageOff + segment*8 + 7]</td>
+</tr>
+</tbody></table>
+<ul>
+<li>segment=CAN_ID-0x720，範圍0..7。</li>
+<li>這8個byte全部是image，不另放command／sequence／CRC8。</li>
+<li>最後不足8但仍4-byte對齊時DLC4，只傳B0..B3。</li>
+<li>未使用byte不寫Flash。</li>
+<li>raw frame本身不逐筆回覆。</li>
+</ul>
+<h3 id="responseid0x701">Response（ID0x701）</h3>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>DLC</th>
+<th>B0</th>
+<th>B1</th>
+<th>B2</th>
+<th>B3</th>
+<th>B4</th>
+<th>B5</th>
+<th>B6</th>
+<th>B7</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HELLO</td>
+<td>8</td>
+<td>01</td>
+<td>status</td>
+<td>protocol</td>
+<td>format</td>
+<td>target0</td>
+<td>target1</td>
+<td>capKiB0</td>
+<td>capKiB1</td>
+</tr>
+<tr>
+<td>INFO</td>
+<td>8</td>
+<td>07</td>
+<td>status</td>
+<td>page</td>
+<td>state</td>
+<td>value0</td>
+<td>value1</td>
+<td>value2</td>
+<td>value3</td>
+</tr>
+<tr>
+<td>ENTER</td>
+<td>2</td>
+<td>06</td>
+<td>status</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>common ACK／NACK</td>
+<td>8</td>
+<td>echoedCmd</td>
+<td>status</td>
+<td>detail0</td>
+<td>detail1</td>
+<td>value0</td>
+<td>value1</td>
+<td>value2</td>
+<td>value3</td>
+</tr>
+</tbody></table>
+<ul>
+<li>status=00為成功，非零必須依command／狀態解讀。</li>
+<li>例如01 BAD_COMMAND、03 BAD_SEQUENCE、 05 FLASH_ERROR、06 CRC_ERROR、09 BAD_IMAGE。</li>
+<li>INFO state=1 App、2 Boot。</li>
+<li>INFO page0的value包含target／protocol／format， 其他page與定義見<a href="https://github.com/released/RL78_F13_Boot_loader_CAN/blob/main/CAN_BOOT_PROTOCOL.md">CAN協定</a>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>ACK command</th>
+<th>detail（B2..3）</th>
+<th>value（B4..7）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>START</td>
+<td>0</td>
+<td>App起點絕對Flash address</td>
+</tr>
+<tr>
+<td>METADATA_RESET</td>
+<td>0</td>
+<td>256</td>
+</tr>
+<tr>
+<td>METADATA</td>
+<td>下一個metadata offset</td>
+<td>256</td>
+</tr>
+<tr>
+<td>SEAL</td>
+<td>256</td>
+<td>256</td>
+</tr>
+<tr>
+<td>BLOCK_COMMIT</td>
+<td>(imageOff / 64)低16 bits</td>
+<td>下一個預期Flash絕對address</td>
+</tr>
+<tr>
+<td>END</td>
+<td>(image_size / 4)低16 bits</td>
+<td>device計算的完整image CRC32</td>
+</tr>
+<tr>
+<td>ABORT</td>
+<td>當前expected image byte offset / 4低16 bits</td>
+<td>當前Flash address<br>不等於可斷線續傳承諾</td>
+</tr>
+</tbody></table>
+<ul>
+<li>只讀INFO範例：TX ID0x700／DLC2／<code>07 00</code>。</li>
+<li>Boot正常回ID0x701／DLC8／ <code>07 00 00 02 3B F1 05 06</code>，分別是command、OK、page0、Boot state、target LE16、protocol、format。</li>
+<li>第一個64-byte block成功的ACK為<code>0C 00 00 00 40 20 00 00</code>，最後四byte解為下一個Flash address 0x02040。</li>
+<li>ACK範例不是完整燒錄流程。</li>
+<li>必須先完成live比對、metadata staging／SEAL及START，不能直接拿任意raw frame寫入。</li>
+</ul>
+
+<h3 id="guide-reference-11">與Custom Transfer／Bridge Self Test的區別</h3>
+<table>
+<thead>
+<tr>
+<th>Byte</th>
+<th>Transfer request 0x710</th>
+<th>Transfer response 0x711</th>
+<th>Self Test 0x123</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>B0</td>
+<td>A5 magic</td>
+<td>5A magic</td>
+<td>11</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>protocol 01</td>
+<td>protocol 01</td>
+<td>22</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>非零sequence</td>
+<td>對應sequence</td>
+<td>33</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>command</td>
+<td>對應command<br>錯誤為7F</td>
+<td>44</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>argument0</td>
+<td>response0</td>
+<td>55</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>argument1</td>
+<td>response1</td>
+<td>66</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>argument2</td>
+<td>response2</td>
+<td>77</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>CRC8(Byte0..6)</td>
+<td>CRC8(Byte0..6)</td>
+<td>counter，每次Start從00遞增、FF後回00</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Transfer固定DLC8，CRC8 polynomial07、init00、xorout00、不反射。</li>
+<li>命令參數見 <a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/F13_TRANSFER_PROTOCOL.md">Transfer協定</a>。</li>
+<li>Self Test不是更新協定，也沒有Byte7 CRC。</li>
+<li>需CAN analyzer觀察實際bus訊號。</li>
+</ul>
+
+<h2 id="guide-reference-12">5. 改成自己的專案：修改順序與驗證</h2>
+<ol>
+<li>先選定 MCU CAN device 工程，確認硬體手冊的 Flash／RAM 範圍、CAN clock 與實體向量位址。</li>
+<li>在 Boot 的 <code>image_metadata_config.h</code> 設定分區、target ID 與 IRQ ABI<br>
+<code>can_boot_config.h</code> 設定 CAN IDs／rate，<code>boot_app_handoff.h</code> 設定共用 RAM 交接。
+Linker 的 App 起點及向量表／metadata 配置對應同一分區。</li>
+<li>在 App 編輯 <code>app_image_config.h</code> 與 <code>app_irq_handlers.h</code>。</li>
+</ol>
+<ul>
+<li>F13 由 PowerShell 產生 <code>ftable.inc</code>。</li>
+<li>F24 由 <code>Get-DeviceMetadata</code> 產生 metadata INC，兩者皆由 App-local pre-build 產表。</li>
+</ul>
+<ol start="4">
+<li>建置後核對 map、封裝 BIN 的 metadata／CRC 及所有 BR 目的地。</li>
+</ol>
+<ul>
+<li>App 起點是 link 設定。</li>
+<li>Tool 的 App Start Override 用於比對，不會重定位 BIN。</li>
+</ul>
+<ol start="5">
+<li>在 Tool 載入 BIN，先做離線驗證，再以 Discover 取得 live device 資料。
+更新流程將完整 metadata staging／SEAL 後，才允許進入 START 與區塊寫入。</li>
+<li>封裝欄位或契約變動時，一併更新產生器、Boot 驗證、Tool parser 與測試。</li>
+</ol>
+<!-- FLASH_REFERENCE_END -->
+
+
+<!-- REPORT_CAN_HEALTH_BEGIN -->
+<p><a id="mcu-can-device-健康回覆與唯讀驗證"></a></p>
+
+<h3 id="can-health-reference">MCU CAN device 健康回覆與唯讀驗證</h3>
+<ul>
+<li>APP_READY 與 INFO 分開：INFO 是描述資訊。</li>
+<li>APP_READY 表示必要初始化完成且本機檢查通過。</li>
+<li>目前參考 App 的本機檢查為 clock、CAN 初始化與已觀察到 timer IRQ。</li>
+<li>新增應用功能時，可將其必要檢查接入 App 的 readiness 判定。</li>
+<li>不需要因而改動固定 IRQ 轉送介面。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>CAN frame</th>
+<th>格式／意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Health request</td>
+<td>control request ID，DLC2：<code>07 1B</code></td>
+</tr>
+<tr>
+<td>Diagnostics capability</td>
+<td>INFO page <code>1C</code>，LE32 bit0 health、bit1 Boot VERIFY、bit2 細分錯誤<br>Tool 依 live bit1 啟用 VERIFY，不從 MCU 名稱／版號推測</td>
+</tr>
+<tr>
+<td>Health response</td>
+<td>response ID，DLC8：<code>07 status 1B state health0 health1 health2 health3</code></td>
+</tr>
+<tr>
+<td>health byte0</td>
+<td><code>01</code>＝READY，<code>00</code>＝尚未 ready</td>
+</tr>
+<tr>
+<td>health byte1</td>
+<td>bit0 clock、bit1 CAN、bit2 timer<br>目前全通過為 <code>07</code></td>
+</tr>
+<tr>
+<td>health byte2</td>
+<td>bit0 由 Boot 交接、bit1 本次完成更新</td>
+</tr>
+<tr>
+<td>health byte3</td>
+<td>MCU RESF reset flags<br>對照該 MCU 硬體手冊</td>
+</tr>
+<tr>
+<td>VERIFY request</td>
+<td>control request ID，DLC1：<code>0D</code></td>
+</tr>
+<tr>
+<td>VERIFY response</td>
+<td>response ID，DLC8：<code>0D status 00 00 crc0 crc1 crc2 crc3</code><br>映像範圍由 live INFO 的 App start／installed size 對照</td>
+</tr>
+</tbody></table>
+<ul>
+<li>VERIFY 在 Boot 無 active update 時執行，只讀 Flash。</li>
+<li>Tool 只有在對應 device Boot 提供此功能時啟用 Verify Installed。</li>
+<li>F13 device 支援唯讀 VERIFY。</li>
+<li>App 健康頁適用於 F13／F24 device 各自的參考 App。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Device Boot status</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>0A METADATA</code></td>
+<td>metadata 固定欄位或 reserved bytes 不符</td>
+</tr>
+<tr>
+<td><code>0B UPDATE_POLICY</code></td>
+<td>role、允許的更新介面或 minimum Boot 不符</td>
+</tr>
+<tr>
+<td><code>0C IRQ_ABI</code></td>
+<td>固定向量轉送契約不符</td>
+</tr>
+<tr>
+<td><code>0D FLASH_LAYOUT</code></td>
+<td>App start／capacity／Flash／Boot／erase 分區不符</td>
+</tr>
+<tr>
+<td><code>0E VERSION_DOWNGRADE</code></td>
+<td>有效已安裝 App 啟用版控，目標 App 版本較舊<br>一般 START 拒絕，尚未擦寫</td>
+</tr>
+<tr>
+<td><code>09 BAD_IMAGE</code></td>
+<td>其餘映像／完整性前置條件不符</td>
+</tr>
+</tbody></table>
+<!-- REPORT_CAN_HEALTH_END -->
+
+<hr>
+<p><a href="porting.html">上一主題：Boot／App 移植與 Flash</a> · <a href="index.html">指南入口</a> · <a href="experiments.html">下一主題：各介面實驗資料</a></p>

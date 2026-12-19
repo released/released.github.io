@@ -1,0 +1,598 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">各介面實驗資料</h1>
+<p>依介面與 MCU 查閱實板紀錄、量測條件、報告與確認範圍。</p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/experiments.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/experiments.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/experiments.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>實驗資料與確認範圍</td>
+<td><a href="#experiment-scope">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/experiments.html#experiment-scope">RL78</a></td>
+</tr>
+<tr>
+<td>App BIN 更新耗時參考</td>
+<td><a href="#guide-app-development-8">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/experiments.html#guide-app-development-8">RL78</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+
+<h2 id="experiment-scope">實驗資料與確認範圍</h2>
+<ul>
+<li>各表保留所選映像、傳輸條件、結果及限制。</li>
+<li>工程存在與實板確認是不同資訊。</li>
+<li>未列紀錄的組合不推定為未實作或已驗證。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>MCU／資料</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td>RH850<br>按報告條件分列</td>
+<td><a href="#rh850-can-update-measurements">映像大小與報告</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td>RH850<br>FD+BRS</td>
+<td><a href="#rh850-can-fd-update-measurements">映像大小與報告</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>RH850<br>Transfer 與 App 更新</td>
+<td><a href="#rh850-i2c-update-measurements">實板量測</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td>RH850<br>Transfer 與 App 更新</td>
+<td><a href="#rh850-uart-update-measurements">實板量測</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td>RH850<br>App 更新</td>
+<td><a href="#rh850-xmodem-update-measurements">實板量測</a></td>
+</tr>
+</tbody></table>
+<p>各表以毫秒顯示 Tool 寫入階段、App 確認及總耗時。「—」表示原有記錄缺少該欄數值。量測摘要列出有據可查的分階段資料，來源報告連至可公開的 JSON 欄位摘錄。</p>
+<!-- RH850_TIMING_BEGIN -->
+<p><a id="rh850-update-timing"></a></p>
+
+<h3 id="guide-app-development-8">App BIN 更新耗時參考</h3>
+<ul>
+<li><p>下表採用 Firmware update report 的實際紀錄，作為估算更新時間的參考。</p>
+</li>
+<li><p>映像大小使用 <code>input_bytes</code>。</p>
+</li>
+<li><p>總耗時使用 <code>elapsed_ms</code>，包含 Metadata、START、傳送、END CRC、App 啟動確認與 Tool 流程開銷。</p>
+</li>
+<li><p>同大小及相同映像／通訊條件採首次完成 CRC／App 確認的紀錄。</p>
+</li>
+<li><p>其餘測次保留在來源摘要。</p>
+</li>
+<li><p>App BIN 包含 entry、Metadata、IRQ table、程式、填充與 CRC。</p>
+</li>
+<li><p>64 KiB Boot 不在更新 BIN 內，此 EVM 的 App 容量為960 KiB。</p>
+</li>
+<li><p>Classical CAN 與 CAN FD 依 Host Baud／bus 條件分組，各自保留量測日期、Tool 與來源報告。</p>
+</li>
+<li><p>各筆量測提供 HTML 摘要與公開 JSON 欄位摘錄，包含來源檔名、SHA-256 及各階段數值。</p>
+</li>
+<li><p>Classical CAN 量測條件為 R7F701684 EVM、X1 16 MHz／CPU 120 MHz／CAN 40 MHz、500 kbit/s，Host Link 115200 baud。</p>
+</li>
+<li><p>Host firmware 1.8.1／build 20261023。</p>
+</li>
+<li><p>Device Boot 1.0.0／build 20261022、App 1.0.0／build 20261021。</p>
+</li>
+<li><p>原始 App 為35,768 bytes。</p>
+</li>
+<li><p>填充測試 BIN 為64／192／448／960 KiB。</p>
+</li>
+<li><p>五次均通過 END CRC、App 啟動／映像比對及 CAN_STOP。</p>
+</li>
+<li><p>UART timer 持續遞增，重試與已記錄的 Host 錯誤差值均為 0。</p>
+</li>
+<li><p>CAN FD的完成紀錄另包含35,768 bytes原始App、64／192／448 KiB與944／956／959／960 KiB填充映像。</p>
+</li>
+<li><p>944／956／959／960 KiB的報告依序確認前一個已安裝映像及更新後live INFO。</p>
+</li>
+<li><p>四次均完成END CRC、 App啟動確認及CAN_STOP，記錄的Host錯誤差值與重試為0。</p>
+</li>
+<li><p>這些結果涵蓋最後32 KiB Flash block， 其中960 KiB包含完整尾端。</p>
+</li>
+<li><p>不代表每種電源、debugger連線或故障條件皆已驗證。</p>
+</li>
+<li><p>相同960 KiB映像亦曾發生END CRC通過、App未確認的結果。</p>
+</li>
+<li><p>失敗紀錄與成功測次分別保留， 原因尚未確定。</p>
+</li>
+<li><p>960 KiB映像另經使用者實板操作確認，冷啟動可正常動作。</p>
+</li>
+<li><p>這項人工觀察結果與下表報告中的更新後App確認分別記錄，未另附冷啟動UART紀錄。</p>
+</li>
+<li><p>Flash／Work RAM範圍見 <a href="boot-app-contract.html#guide-porting-4">Boot安裝與尾端配置</a>。</p>
+</li>
+</ul>
+<!-- RH850_TIMING_DATA_BEGIN -->
+
+<h4 id="rh850-can-update-measurements">Classical CAN／Host 115200 baud</h4>
+<ul>
+<li>量測日期：2026-11-02。</li>
+<li>Tool：0.1.0.0114。</li>
+<li>Host Baud：115200 bit/s。</li>
+<li>報告記錄的 bus 條件：Classical CAN 500K, standard data RX filter 0x00000701 / 0x000007FF。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>34.93 KiB</td>
+<td align="right">35,768</td>
+<td>0xAD7DD399</td>
+<td align="right">18,168</td>
+<td align="right">1,489</td>
+<td align="right">21,291</td>
+<td><a href="data/update_20261102_104340_302_63508_432104234_17.html">摘要</a></td>
+<td><a href="data/update_20261102_104340_302_63508_432104234_17.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td align="right">65,536</td>
+<td>0x2D01230A</td>
+<td align="right">33,046</td>
+<td align="right">1,506</td>
+<td align="right">36,234</td>
+<td><a href="data/update_20261102_104440_865_63508_432164796_18.html">摘要</a></td>
+<td><a href="data/update_20261102_104440_865_63508_432164796_18.json">JSON</a></td>
+</tr>
+<tr>
+<td>192 KiB</td>
+<td align="right">196,608</td>
+<td>0x434C2F85</td>
+<td align="right">99,187</td>
+<td align="right">2,515</td>
+<td align="right">103,513</td>
+<td><a href="data/update_20261102_104640_859_63508_432284781_19.html">摘要</a></td>
+<td><a href="data/update_20261102_104640_859_63508_432284781_19.json">JSON</a></td>
+</tr>
+<tr>
+<td>448 KiB</td>
+<td align="right">458,752</td>
+<td>0x7ADB00FA</td>
+<td align="right">231,390</td>
+<td align="right">4,565</td>
+<td align="right">238,036</td>
+<td><a href="data/update_20261102_105059_529_63508_432543421_20.html">摘要</a></td>
+<td><a href="data/update_20261102_105059_529_63508_432543421_20.json">JSON</a></td>
+</tr>
+<tr>
+<td>960 KiB</td>
+<td align="right">983,040</td>
+<td>0x54AE5981</td>
+<td align="right">496,944</td>
+<td align="right">6,488</td>
+<td align="right">506,058</td>
+<td><a href="data/update_20261102_105946_691_63508_433070515_21.html">摘要</a></td>
+<td><a href="data/update_20261102_105946_691_63508_433070515_21.json">JSON</a></td>
+</tr>
+</tbody></table>
+
+<h4 id="rh850-can-fd-update-measurements">CAN FD／Host 115200 baud</h4>
+<ul>
+<li>量測日期：2026-10-27、2026-11-05。</li>
+<li>Tool：0.1.0.0109、0.1.0.0115。</li>
+<li>Host Baud：115200 bit/s。</li>
+<li>報告記錄的 bus 條件：CAN FD 500K/2M, standard data RX filter 0x00000701 / 0x000007FF。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>29.18 KiB</td>
+<td align="right">29,876</td>
+<td>0x124A14E6</td>
+<td align="right">15,077</td>
+<td align="right">10,099</td>
+<td align="right">26,795</td>
+<td><a href="data/update_20261027_070530_320_31112_4626953_1.html">摘要</a></td>
+<td><a href="data/update_20261027_070530_320_31112_4626953_1.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td align="right">65,536</td>
+<td>0x3949BA50</td>
+<td align="right">33,151</td>
+<td align="right">9,761</td>
+<td align="right">44,578</td>
+<td><a href="data/update_20261027_070726_000_31112_4742640_2.html">摘要</a></td>
+<td><a href="data/update_20261027_070726_000_31112_4742640_2.json">JSON</a></td>
+</tr>
+<tr>
+<td>192 KiB</td>
+<td align="right">196,608</td>
+<td>0xAB3FB559</td>
+<td align="right">99,113</td>
+<td align="right">10,441</td>
+<td align="right">111,366</td>
+<td><a href="data/update_20261027_070952_777_31112_4889406_3.html">摘要</a></td>
+<td><a href="data/update_20261027_070952_777_31112_4889406_3.json">JSON</a></td>
+</tr>
+<tr>
+<td>448 KiB</td>
+<td align="right">458,752</td>
+<td>0xAD67DD2E</td>
+<td align="right">232,331</td>
+<td align="right">10,305</td>
+<td align="right">244,718</td>
+<td><a href="data/update_20261027_071505_750_31112_5202390_4.html">摘要</a></td>
+<td><a href="data/update_20261027_071505_750_31112_5202390_4.json">JSON</a></td>
+</tr>
+<tr>
+<td>960 KiB</td>
+<td align="right">983,040</td>
+<td>0x49986C9A</td>
+<td align="right">497,394</td>
+<td align="right">11,751</td>
+<td align="right">511,840</td>
+<td><a href="data/update_20261027_072426_940_31112_5763562_5.html">摘要</a></td>
+<td><a href="data/update_20261027_072426_940_31112_5763562_5.json">JSON</a></td>
+</tr>
+<tr>
+<td>34.93 KiB</td>
+<td align="right">35,768</td>
+<td>0x47BDE4F7</td>
+<td align="right">18,118</td>
+<td align="right">1,473</td>
+<td align="right">21,226</td>
+<td><a href="data/update_20261105_023439_091_16348_73046265_1.html">摘要</a></td>
+<td><a href="data/update_20261105_023439_091_16348_73046265_1.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td align="right">65,536</td>
+<td>0x73BA9049</td>
+<td align="right">32,998</td>
+<td align="right">1,489</td>
+<td align="right">36,169</td>
+<td><a href="data/update_20261105_023543_273_16348_73110453_2.html">摘要</a></td>
+<td><a href="data/update_20261105_023543_273_16348_73110453_2.json">JSON</a></td>
+</tr>
+<tr>
+<td>192 KiB</td>
+<td align="right">196,608</td>
+<td>0x79DEACDA</td>
+<td align="right">100,053</td>
+<td align="right">2,643</td>
+<td align="right">104,513</td>
+<td><a href="data/update_20261105_023742_825_16348_73230000_3.html">摘要</a></td>
+<td><a href="data/update_20261105_023742_825_16348_73230000_3.json">JSON</a></td>
+</tr>
+<tr>
+<td>448 KiB</td>
+<td align="right">458,752</td>
+<td>0x6B88CB4D</td>
+<td align="right">232,770</td>
+<td align="right">4,565</td>
+<td align="right">239,435</td>
+<td><a href="data/update_20261105_024204_512_16348_73491671_4.html">摘要</a></td>
+<td><a href="data/update_20261105_024204_512_16348_73491671_4.json">JSON</a></td>
+</tr>
+<tr>
+<td>944 KiB</td>
+<td align="right">966,656</td>
+<td>0x52277288</td>
+<td align="right">487,526</td>
+<td align="right">6,472</td>
+<td align="right">496,995</td>
+<td><a href="data/update_20261105_110744_756_15320_103831187_1.html">摘要</a></td>
+<td><a href="data/update_20261105_110744_756_15320_103831187_1.json">JSON</a></td>
+</tr>
+<tr>
+<td>956 KiB</td>
+<td align="right">978,944</td>
+<td>0x75C04946</td>
+<td align="right">493,488</td>
+<td align="right">6,472</td>
+<td align="right">502,954</td>
+<td><a href="data/update_20261105_112021_170_15320_104587578_2.html">摘要</a></td>
+<td><a href="data/update_20261105_112021_170_15320_104587578_2.json">JSON</a></td>
+</tr>
+<tr>
+<td>959 KiB</td>
+<td align="right">982,016</td>
+<td>0x7632E406</td>
+<td align="right">495,009</td>
+<td align="right">6,488</td>
+<td align="right">504,505</td>
+<td><a href="data/update_20261105_112941_593_15320_105148000_3.html">摘要</a></td>
+<td><a href="data/update_20261105_112941_593_15320_105148000_3.json">JSON</a></td>
+</tr>
+<tr>
+<td>960 KiB</td>
+<td align="right">983,040</td>
+<td>0xF54CD5D8</td>
+<td align="right">496,234</td>
+<td align="right">6,471</td>
+<td align="right">505,715</td>
+<td><a href="data/update_20261105_114227_919_15320_105914296_4.html">摘要</a></td>
+<td><a href="data/update_20261105_114227_919_15320_105914296_4.json">JSON</a></td>
+</tr>
+</tbody></table>
+<!-- RH850_TIMING_DATA_END -->
+
+<ul>
+<li>寫入欄為 Tool 的 transfer 階段。</li>
+<li>總耗時包含 Metadata、START、寫入、END CRC、App 確認及流程開銷。</li>
+<li>Classical CAN 使用 500 kbit/s。</li>
+<li>CAN FD 使用 nominal 500 kbit/s／data 2 Mbit/s，對應範例的資料幀使用 BRS。</li>
+<li>PC 到 MCU host 的 Host Baud 與 CAN bus 速率分別記錄，不將 data rate 當成實際有效寫入速率。</li>
+<li>耗時供相同 Host Baud／CAN 設定下的量級參考。</li>
+</ul>
+<p>容量與 Boot 分區見 <a href="boot-app-contract.html#rh850-flash-layout">Flash mapping</a>，封包與 page 累積見 <a href="reference.html#rh850-can-frames">格式參考</a>，App IRQ／交接見 <a href="app-development.html#rh850-app-editing">App 開發</a>。
+操作後的實際結果以 <a href="/slide_simple_renesas_isp_tool/update-results.html#update-confirmation">Firmware update report</a> 為準。</p>
+<!-- RH850_TIMING_END -->
+
+<!-- RH850_I2C_MEASURED_BEGIN -->
+
+<h3 id="rh850-i2c-update-measurements">I2C ISP 實板量測</h3>
+<p>R7F701684、F24 Bridge、I2C 100 kHz、7-bit 位址 <code>0x20</code>，Host Link 115200。接線、配對映像及流程見 <a href="i2c-device.html#upgrade-rh850-i2c">RH850 × I2C 工程設定</a>。</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正式 App</td>
+<td align="right">26,380</td>
+<td>0x1E2D1D94</td>
+<td align="right">45,242</td>
+<td align="right">1,996</td>
+<td align="right">48,401</td>
+<td><a href="data/rh850_i2c_26380b.html">摘要</a></td>
+<td><a href="data/rh850_i2c_26380b.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td align="right">65,536</td>
+<td>0x052022B6</td>
+<td align="right">112,564</td>
+<td align="right">2,007</td>
+<td align="right">115,796</td>
+<td><a href="data/rh850_i2c_65536b.html">摘要</a></td>
+<td><a href="data/rh850_i2c_65536b.json">JSON</a></td>
+</tr>
+<tr>
+<td>192 KiB</td>
+<td align="right">196,608</td>
+<td>0xD7C171E5</td>
+<td align="right">337,683</td>
+<td align="right">3,033</td>
+<td align="right">342,004</td>
+<td><a href="data/rh850_i2c_196608b.html">摘要</a></td>
+<td><a href="data/rh850_i2c_196608b.json">JSON</a></td>
+</tr>
+<tr>
+<td>448 KiB</td>
+<td align="right">458,752</td>
+<td>0xD14E042C</td>
+<td align="right">790,122</td>
+<td align="right">5,069</td>
+<td align="right">796,665</td>
+<td><a href="data/rh850_i2c_458752b.html">摘要</a></td>
+<td><a href="data/rh850_i2c_458752b.json">JSON</a></td>
+</tr>
+<tr>
+<td>960 KiB</td>
+<td align="right">983,040</td>
+<td>0x153845EB</td>
+<td align="right">1,695,078</td>
+<td align="right">6,993</td>
+<td align="right">1,703,928</td>
+<td><a href="data/rh850_i2c_983040b.html">摘要</a></td>
+<td><a href="data/rh850_i2c_983040b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>五筆更新均確認 START、END、APP_READY 和全部 256 bytes 的已安裝 Metadata。每筆都觀察到 App 進入 Boot，更新後 UART0 印出 App 啟動標記及完成訊息。</li>
+<li>獨立 Transfer 完成三輪 PING、ECHO、計數器及最終 INFO。UART0 紀錄中的三對 96-byte ECHO 內容相符，全程無 Flash 指令。</li>
+<li>Host Link retry 為 0，Host 錯誤計數差值無法比較。測試範圍為正常更新與 warm ENTER。獨立冷啟動、UART0 z/Z 和更新中斷復原另需驗證。<!-- RH850_I2C_MEASURED_END --></li>
+</ul>
+<!-- RH850_UART_MEASURED_BEGIN -->
+
+<h3 id="rh850-uart-update-measurements">UART ISP 實板量測</h3>
+<p>R7F701684、F24 Bridge、Host Link 與 Device UART 各為 115200／8-N-1，framed UART ISP。工程與接線見 <a href="uart-device.html#upgrade-rh850-uart">RH850 × UART 工程設定</a>。</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正式 App</td>
+<td align="right">24,936</td>
+<td>0x0381E090</td>
+<td align="right">37,438</td>
+<td align="right">1,962</td>
+<td align="right">40,529</td>
+<td><a href="data/rh850_uart_24936b.html">摘要</a></td>
+<td><a href="data/rh850_uart_24936b.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td align="right">65,536</td>
+<td>0xA2917A98</td>
+<td align="right">98,779</td>
+<td align="right">1,962</td>
+<td align="right">101,902</td>
+<td><a href="data/rh850_uart_65536b.html">摘要</a></td>
+<td><a href="data/rh850_uart_65536b.json">JSON</a></td>
+</tr>
+<tr>
+<td>192 KiB</td>
+<td align="right">196,608</td>
+<td>0xDD67D0B1</td>
+<td align="right">295,662</td>
+<td align="right">2,987</td>
+<td align="right">299,908</td>
+<td><a href="data/rh850_uart_196608b.html">摘要</a></td>
+<td><a href="data/rh850_uart_196608b.json">JSON</a></td>
+</tr>
+<tr>
+<td>448 KiB</td>
+<td align="right">458,752</td>
+<td>0x6CB00CE7</td>
+<td align="right">690,280</td>
+<td align="right">5,038</td>
+<td align="right">696,749</td>
+<td><a href="data/rh850_uart_458752b.html">摘要</a></td>
+<td><a href="data/rh850_uart_458752b.json">JSON</a></td>
+</tr>
+<tr>
+<td>960 KiB</td>
+<td align="right">983,040</td>
+<td>0xC49C53D4</td>
+<td align="right">1,479,786</td>
+<td align="right">6,960</td>
+<td align="right">1,488,516</td>
+<td><a href="data/rh850_uart_983040b.html">摘要</a></td>
+<td><a href="data/rh850_uart_983040b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>五筆更新均確認 START、END、APP_READY 及全部 256 bytes 的已安裝 Metadata<br>UART0 有五次更新完成與 App 啟動。首筆從 Boot 開始，後續四次 warm ENTER 均正常確認 Boot。</li>
+<li>接線採 <a href="serial-device.html#rh850-uart-wiring">RH850 接線速查</a>的獨立 RLIN31 資料與 RLIN30 Log 路徑，J21 3–4、5–6 保持移除。</li>
+<li>END 前、END ACK 後與更新結束的 Bridge RX error／drop 均為 0<br>Device UART error／drop／TX timeout 與 Host Link retry 亦為 0。backend abort 為 1，Host 通用計數比較為 UNAVAILABLE，保留各自範圍。</li>
+<li>Standalone UART Transfer 完成六輪 PING／ECHO／counter 及最終 INFO，全程無 Flash 指令。UART0 錄製範圍涵蓋後五組 96-byte ECHO，RX／TX 內容相符，每列八個 bytes<br>第一輪早於 UART0 錄製起點。<a href="data/rh850_uart_transfer.html">量測摘要</a>／<a href="data/rh850_uart_transfer.json">來源 JSON 摘錄</a>。</li>
+<li>Transfer 紀錄開頭另有 Host Link 開啟逾時<br>後續六輪 Device 通訊結果分開記錄。獨立冷啟動、UART0 z/Z、更新中斷與完整故障復原不在上述正常更新的確認範圍。<!-- RH850_UART_MEASURED_END --></li>
+</ul>
+<!-- RH850_XMODEM_MEASURED_BEGIN -->
+
+<h3 id="rh850-xmodem-update-measurements">Xmodem ISP 實板量測</h3>
+<p>R7F701684、F24 Bridge、Host Link 與 Device UART 各為 115200／8-N-1，XMODEM-CRC128。工程與接線見 <a href="xmodem-device.html#upgrade-rh850-xmodem">RH850 × Xmodem 工程設定</a>。</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">寫入（ms）</th>
+<th align="right">App 確認（ms）</th>
+<th align="right">總耗時（ms）</th>
+<th>量測摘要</th>
+<th>來源報告</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正式 App</td>
+<td align="right">26,108</td>
+<td>0x9B31BF9D</td>
+<td align="right">21,221</td>
+<td align="right">1,946</td>
+<td align="right">25,304</td>
+<td><a href="data/rh850_xmodem_26108b.html">摘要</a></td>
+<td><a href="data/rh850_xmodem_26108b.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td align="right">65,536</td>
+<td>0x4B316275</td>
+<td align="right">53,591</td>
+<td align="right">1,964</td>
+<td align="right">57,725</td>
+<td><a href="data/rh850_xmodem_65536b.html">摘要</a></td>
+<td><a href="data/rh850_xmodem_65536b.json">JSON</a></td>
+</tr>
+<tr>
+<td>192 KiB</td>
+<td align="right">196,608</td>
+<td>0x7A06BCF1</td>
+<td align="right">160,987</td>
+<td align="right">2,989</td>
+<td align="right">166,241</td>
+<td><a href="data/rh850_xmodem_196608b.html">摘要</a></td>
+<td><a href="data/rh850_xmodem_196608b.json">JSON</a></td>
+</tr>
+<tr>
+<td>448 KiB</td>
+<td align="right">458,752</td>
+<td>0xCBC3A972</td>
+<td align="right">377,163</td>
+<td align="right">5,038</td>
+<td align="right">384,626</td>
+<td><a href="data/rh850_xmodem_458752b.html">摘要</a></td>
+<td><a href="data/rh850_xmodem_458752b.json">JSON</a></td>
+</tr>
+<tr>
+<td>960 KiB</td>
+<td align="right">983,040</td>
+<td>0xF72A285D</td>
+<td align="right">808,758</td>
+<td align="right">6,927</td>
+<td align="right">818,449</td>
+<td><a href="data/rh850_xmodem_983040b.html">摘要</a></td>
+<td><a href="data/rh850_xmodem_983040b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>五筆更新均確認 START、EOT、APP_READY 及全部 256 bytes 的已安裝 Metadata。UART0 記錄五次更新完成及 App 啟動<br>五次 warm ENTER 均正常確認 Boot。</li>
+<li>測試時移除 J21 3–4、5–6 短路帽<br>完整切換與接線條件由 <a href="serial-device.html#rh850-uart-wiring">RH850 接線速查</a>維護。</li>
+<li>EOT 前、EOT ACK 後及更新結束的 Bridge UART RX error／drop 均為 0<br>Device UART error／drop／TX timeout 亦為 0。Host Link retry 為 0<br>backend abort 計數為 1，與 RX error 分開記錄。</li>
+<li>Host 通用錯誤計數比較仍為 UNAVAILABLE，不代表已取得所有 bus counter 的乾淨比較。獨立冷啟動、UART0 z/Z、更新中斷及完整故障復原不在這五筆更新的確認範圍。</li>
+<li>Standalone Xmodem Transfer 於 2026-11-27 完成三輪 PING／96-byte ECHO／counter、CRC128 RAM streaming 及最終 INFO，未執行 Flash 指令。</li>
+<li>UART0 的 23 組 RX／TX 封包可依 sequence 與 command 配對，三組 ECHO 資料相符。每輪串流為 389 bytes、CRC32 <code>0x815B903C</code>，累計接收量依序為 389／778／1,167 bytes。</li>
+<li>四次 Device UART 診斷快照中的 RX errors／drops／TX timeouts 均為 0。摘要與來源雜湊見 <a href="data/rh850_xmodem_transfer.html">Transfer 通訊摘要</a>／<a href="data/rh850_xmodem_transfer.json">JSON 摘錄</a>。</li>
+<li>目前交付 HEX 已另行確認通過實板 Transfer Test。11/27 的逐封包擷取與目前 HEX 的實板確認分別記錄，以上三輪次數及封包統計僅對應 11/27 紀錄。<!-- RH850_XMODEM_MEASURED_END --></li>
+</ul>
+<hr>
+<p><a href="reference.html">上一主題：Flash、Metadata 與 CAN 封包參考</a> · <a href="index.html">指南入口</a> · <a href="tool-guides.html">下一主題：Tool 操作與通訊驗證入口</a></p>

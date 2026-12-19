@@ -1,0 +1,136 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">ISP Tool</a></p>
+
+<h1 id="article_top">Shared serial wiring and update flow</h1>
+<p>Shared wiring, compatibility requirements, workflows and diagnostics for I2C/UART/Xmodem.</p>
+<!-- TASK_BODY_BEGIN -->
+<!-- UART_TOOL_GUIDE_BEGIN -->
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wiring, projects and installation outputs</td>
+<td><a href="serial-wiring.html">Read</a></td>
+</tr>
+<tr>
+<td>Update the paired App</td>
+<td><a href="serial-app-update.html">Read</a></td>
+</tr>
+<tr>
+<td>Standalone Transfer communication test</td>
+<td><a href="serial-transfer.html">Read</a></td>
+</tr>
+<tr>
+<td>Log, RX/TX and diagnostic counters</td>
+<td><a href="serial-diagnostics.html">Read</a></td>
+</tr>
+<tr>
+<td>G16 Reference read-only discovery</td>
+<td><a href="i2c-reference.html">Read</a></td>
+</tr>
+</tbody></table>
+<p><a id="uart-device-operation"></a>
+<a id="serial-device-operation"></a></p>
+<h2 id="串列介面共用操作">Shared serial-interface operation</h2>
+<ul>
+<li>Wiring, updates, communication tests and diagnostics have separate task entries.</li>
+<li>Independent operation pages cover interface-specific settings.</li>
+</ul>
+<!-- SERIAL_PLATFORM_NAV_BEGIN -->
+<p><strong>Wiring quick reference:</strong> <a href="serial-wiring.html#serial-rl78-wiring">RL78</a> · <a href="https://released.github.io/slide_boot_loader_for_RH850/examples.html#example-wiring">RH850</a> · <a href="https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Operation entry</th>
+<th>Bootloader / MCU projects</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I2C</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/i2c.html">I2C operation</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html">RL78</a>／<a href="https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html">RH850</a>／<a href="https://released.github.io/slide_boot_loader_for_RA6/i2c-device.html">RA6</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/uart.html">UART operation</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html">RL78</a>／<a href="https://released.github.io/slide_boot_loader_for_RH850/uart-device.html">RH850</a>／<a href="https://released.github.io/slide_boot_loader_for_RA6/uart-device.html">RA6</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html">Xmodem operation</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html">RL78</a>／<a href="https://released.github.io/slide_boot_loader_for_RH850/xmodem-device.html">RH850</a>／<a href="https://released.github.io/slide_boot_loader_for_RA6/xmodem-device.html">RA6</a></td>
+</tr>
+</tbody></table>
+<!-- SERIAL_PLATFORM_NAV_END -->
+
+<ul>
+<li>The Tool opens only the bridge Host Link COM.</li>
+<li>Device data interface and UART0 diagnostic text are separate.</li>
+<li>For each MCU, project availability and board records follow the project guide and experiments chapter respectively.</li>
+</ul>
+<h3 id="選擇介面與-workflow">Select interface and Workflow</h3>
+<table>
+<thead>
+<tr>
+<th>Tool tab</th>
+<th>Workflow</th>
+<th>Device project</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART / Xmodem</td>
+<td>UART ISP</td>
+<td>UART Boot／App</td>
+<td>framed ISP update</td>
+</tr>
+<tr>
+<td>UART / Xmodem</td>
+<td>Custom Transfer</td>
+<td>UART Transfer</td>
+<td>PING, 96-byte ECHO and counters, without Flash erase / write</td>
+</tr>
+<tr>
+<td>UART / Xmodem</td>
+<td>XMODEM-CRC</td>
+<td>Xmodem Boot／App</td>
+<td>ISP control plus XMODEM-CRC128 data transfer</td>
+</tr>
+<tr>
+<td>UART / Xmodem</td>
+<td>Xmodem Transfer</td>
+<td>Xmodem Transfer</td>
+<td>Diagnostics above plus a 389-byte CRC32 sink, without Flash erase / write</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>I2C ISP</td>
+<td>I2C Boot／App</td>
+<td>STOP mailbox ISP update</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>Custom Transfer</td>
+<td>I2C Slave Transfer</td>
+<td>mailbox PING, ECHO and counters, without Flash erase / write</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>G16 Reference (read-only)</td>
+<td>Corresponding reference sample</td>
+<td>Read-only discovery<br>No erase / write / jump</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Xmodem is under <strong>UART / Xmodem → Workflow</strong>, not another COM or separate tab.</li>
+<li>Each Device Boot supports only its own interface / protocol.</li>
+<li>UART0 diagnostic output is not a second update interface.<!-- UART_TOOL_GUIDE_END --></li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">Guide home</a></p>

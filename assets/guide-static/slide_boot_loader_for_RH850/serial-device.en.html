@@ -1,0 +1,506 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">Serial ISP project settings</h1>
+<p>Look up platform configuration, C header, builds, Metadata and SC settings.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/serial-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/serial-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/serial-device.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>Packet reference:</strong> <a href="serial-protocol.html#guide-serial-device-5">Frame, commands, INFO and Status</a></p>
+<!-- TASK_AID_END -->
+
+<!-- RH850_SERIAL_CHAPTER_BEGIN -->
+<h2 id="mcu-串列-isp-工程配置">MCU serial ISP project configurations</h2>
+<p>This chapter's UART / Xmodem / I2C each use independent Boot / App / Transfer projects and retain a separate text Log.
+Flash, IRQ and RAM execution details are maintained in <a href="porting.html">Porting and Flash</a>.</p>
+<h4 id="rh850-文件入口">RH850 documentation entry points</h4>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Classical CAN / CAN FD, CAN port and receive resources</td>
+<td><a href="can-device.html">CAN device projects</a></td>
+</tr>
+<tr>
+<td>UART / Xmodem / I2C, independent Log and serial main loop</td>
+<td>This document</td>
+</tr>
+<tr>
+<td>Tool operations, completion guidance and update reports</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html">Serial operations</a>, <a href="../slide_simple_renesas_isp_tool/operation.html">Shared operations</a></td>
+</tr>
+<tr>
+<td>Format fields and communication packets</td>
+<td><a href="#guide-serial-device-3">Serial project configuration</a><br>Actual addresses and IRQ follow this document</td>
+</tr>
+</tbody></table>
+<p>Each interface has independent Boot / App / Transfer projects.</p>
+<ul>
+<li>Shared formats and operations are linked above</li>
+<li>platform addresses, pins and interrupts remain in each project chapter.</li>
+</ul>
+<!-- RH850_SERIAL_WIRING_BEGIN -->
+
+<h2 id="rh850-serial-wiring">RH850 wiring quick reference</h2>
+<ul>
+<li>Board: RH850/F1KM-S1 BLDC Starter Kit V2, MCU R7F701684. Data interfaces connect to F24 Bridge</li>
+<li>UART0 diagnostic Log uses another UART/USB path.</li>
+</ul>
+<p><a href="#rh850-uart-wiring">UART / Xmodem data wiring</a> · <a href="#rh850-i2c-wiring">I2C data wiring</a> · <a href="#rh850-uart0-wiring">UART0 Log wiring</a> · <a href="can-device.html#rh850-evm-can-ports">CAN / CAN FD wiring</a></p>
+
+<h3 id="rh850-uart-wiring">UART / Xmodem data wiring</h3>
+<table>
+<thead>
+<tr>
+<th>F24 Bridge</th>
+<th>RH850 Device</th>
+<th>Direction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART1 TX <code>P74</code></td>
+<td>RLIN31 RX <code>P0_4</code></td>
+<td>Bridge → Device</td>
+</tr>
+<tr>
+<td>UART1 RX <code>P75</code></td>
+<td>RLIN31 TX <code>P0_5</code></td>
+<td>Device → Bridge</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>Common ground</td>
+</tr>
+</tbody></table>
+<ul>
+<li>UART and Xmodem share this data wiring using 8-N-1<br>Device baud must match installed firmware<br>the example uses 115200.</li>
+<li>When using CN9, pin 4 connects to TX through <code>S8_2</code> and pin 5 to RX through <code>S8_5</code><br>Disconnect I2C / CAN selections sharing these contacts.</li>
+<li><code>P0_4</code> / <code>P0_5</code> also connect to CAN1 transceiver selections <code>S7_1</code> / <code>S7_3</code> and LPS selection <code>J21</code>. Disconnect these shared branches for a direct Bridge connection to prevent another peripheral from occupying data pins.</li>
+<li><strong>Remove <code>J21</code> jumpers 3–4 (RX) and 5–6 (TX)</strong>. 3–4 connects to <code>R152</code>, and 5–6 to <code>R151</code>, both 10 kΩ pull-downs<br>These branches affect the idle level when reset releases UART pins to input.</li>
+<li>Both boards require common ground and compatible I/O voltages<br>TX / RX here are MCU logic signals, not RS-232 levels.</li>
+</ul>
+
+<h3 id="rh850-i2c-wiring">I2C data wiring</h3>
+<table>
+<thead>
+<tr>
+<th>F24 Bridge</th>
+<th>RH850 Device</th>
+<th>Signal</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IICA0 SCL <code>P62</code></td>
+<td>RIIC1 SCL <code>P8_1</code></td>
+<td>SCL</td>
+</tr>
+<tr>
+<td>IICA0 SDA <code>P63</code></td>
+<td>RIIC1 SDA <code>P8_0</code></td>
+<td>SDA</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>Common ground</td>
+</tr>
+</tbody></table>
+<ul>
+<li>SCL / SDA require pull-ups compatible with both I/O endpoints<br>7-bit address and rate follow firmware and Tool settings<br>the example uses <code>0x20</code> / 100 kHz.</li>
+<li>The CN9 I2C selection path connects to RIIC0 <code>P0_11</code> / <code>P0_12</code>. This RIIC1 project requires wiring from the actual <code>P8_1</code> / <code>P8_0</code> breakout points.</li>
+</ul>
+
+<h3 id="rh850-uart0-wiring">UART0 diagnostic Log wiring</h3>
+<table>
+<thead>
+<tr>
+<th>RH850 Device</th>
+<th>BLDC Starter Kit V2 onboard path</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RLIN30 TX <code>P0_2</code></td>
+<td><code>J14</code> 1–2 → UART/USB</td>
+</tr>
+<tr>
+<td>RLIN30 RX <code>P0_3</code></td>
+<td><code>J14</code> 3–4 ← UART/USB</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Select the board's UART/USB COM in Terminal at 115200, 8-N-1. This path matches CAN / CAN FD examples.</li>
+<li>UART0 handles text Log<br>Update data uses RLIN31 or RIIC1 above.</li>
+<li>Connector, selection and shared-pin reference: <a href="https://www.renesas.com/en/document/mat/rh850f1km-s1-bldc-starter-kit-v2-users-manual">Renesas board manual</a>, tables 15, 26, 27 and 32<br>Check MCU pins together with actual project configuration.<!-- RH850_SERIAL_WIRING_END --></li>
+</ul>
+
+<h3 id="guide-serial-device-1">Configuration and data sources</h3>
+<h4 id="專案與目錄">Projects and directories</h4>
+<ul>
+<li>Each Boot / App / Transfer below contains sources, configuration and build tools and compiles independently.</li>
+<li>Each interface uses its own project and image contract.</li>
+<li>Keep compatible settings in paired installed Boot / App.</li>
+<li>For directories and user entry points, see <a href="boot-app-contract.html#rh850-project-entry">Project directories and program entry points</a>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Boot</th>
+<th>App</th>
+<th>Custom Transfer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART ISP</td>
+<td>Sample_Project_RH850_S1_ISP_Boot_loader_UART</td>
+<td>Boot name with <code>_app</code> appended</td>
+<td>Sample_Project_RH850_S1_UART_Transfer</td>
+</tr>
+<tr>
+<td>XMODEM-CRC128</td>
+<td>Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem</td>
+<td>Boot name with <code>_app</code> appended</td>
+<td>Sample_Project_RH850_S1_Xmodem_Transfer</td>
+</tr>
+<tr>
+<td>I2C ISP</td>
+<td>Sample_Project_RH850_S1_ISP_Boot_loader_I2C</td>
+<td>Boot name with <code>_app</code> appended</td>
+<td>Sample_Project_RH850_S1_I2C_Slave_Transfer</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Transfer is a standalone diagnostic program installed with a programmer, rather than an App update BIN.</li>
+<li>The diagnostic path does not erase or write Flash.</li>
+<li>Xmodem Transfer uses command24 to receive a stream and verify CRC32.</li>
+</ul>
+<h4 id="周邊、中斷與時脈">Peripherals, interrupts and clocks</h4>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>MCU peripheral / pins</th>
+<th>Setting</th>
+<th>EIINT channel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART / Xmodem data</td>
+<td><a href="#rh850-uart-wiring">RLIN31 wiring</a></td>
+<td>115200、8-N-1</td>
+<td>RX122、Error123</td>
+</tr>
+<tr>
+<td>I2C data</td>
+<td><a href="#rh850-i2c-wiring">RIIC1 wiring</a></td>
+<td>7-bit address0x20、100kHz</td>
+<td>TX240, Event241, RX242<br>TEI243 remains masked</td>
+</tr>
+<tr>
+<td>Independent text Log</td>
+<td><a href="#rh850-uart0-wiring">RLIN30 wiring</a></td>
+<td>115200, 8-N-1, receive IRQ masked</td>
+<td>Foreground reads</td>
+</tr>
+<tr>
+<td>System tick</td>
+<td>OSTM0</td>
+<td>1ms</td>
+<td>84</td>
+</tr>
+<tr>
+<td>System clock</td>
+<td>External 16MHz / PLL</td>
+<td>CPU120MHz</td>
+<td>App checks the clock inherited from Boot</td>
+</tr>
+</tbody></table>
+<p>Data and Log pins, connectors and selections are maintained in <a href="#rh850-serial-wiring">RH850 wiring quick reference</a>.</p>
+<p>Text Log uses project-local <code>tiny_printf()</code> from <code>retarget.c</code> / <code>retarget.h</code>, with <code>SendChar()</code> output to UART0.
+For formats and usage locations, see <a href="app-development.html#rh850-runtime-log">App runtime tags and counter</a>.</p>
+<ul>
+<li>UART builds use <code>validate_serial_settings.ps1</code> to compare INFO / metadata baud with project SC-generated sampling, prescaler and LBRP.</li>
+<li>Runtime also checks baud error calculated from actual UART registers<br>the EVM RLIN source is 40MHz.</li>
+<li>When changing rates, update paired Boot / App SC and <code>isp_transport_config.h</code> together.</li>
+<li>Keep independent text Log settings unchanged.</li>
+</ul>
+
+<h3 id="guide-serial-device-2">Editing, generation, and builds</h3>
+<h4 id="建置與檔案使用">Building and file usage</h4>
+<ol>
+<li>Open the selected Boot, App or Transfer project's <code>.mtpj</code> in CS+.</li>
+<li>Select <code>DefaultBuild</code> and run <strong>Build/Rebuild</strong>.</li>
+<li>Check Output for successful compilation, linking and pre/post-build checks, then inspect outputs.</li>
+</ol>
+<p>CS+ automatically executes the project's existing generation, validation and packaging hooks.
+For the IDE build workflow, see <a href="app-development.html#rh850-build-products">CS+ build and artifact checks</a>.</p>
+<ul>
+<li>The project retains its selected UART / RIIC Smart Configurator component.</li>
+<li>Builds use controlled clock and system / IRQ projection.</li>
+<li>After regenerating SC sources, check independent Log, data pins and clocks, then run the same build checks.</li>
+</ul>
+<h4 id="建置訊息">Build diagnostics</h4>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Source and handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>W0561322</code> <code>.text</code> alignment mismatch</td>
+<td>Project inputs use 4-byte alignment<br>the vendor precompiled C library uses 2-byte. Final <code>.text</code> still links at 4-byte alignment<br>The diagnostic is retained without modifying the library or disabling the warning</td>
+</tr>
+<tr>
+<td><code>W0561017</code> CC-RH license</td>
+<td>Generated by the current compiler environment's license state<br>Handle through formal CC-RH licensing. It is not a firmware functionality warning and does not mean a zero-warning build</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Outputs</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot DefaultBuild/boot0000_FFFF.hex</td>
+<td>Install Boot with a programmer</td>
+</tr>
+<tr>
+<td>App DefaultBuild/project-name_update.bin</td>
+<td>Tool updates the device App</td>
+</tr>
+<tr>
+<td>App DefaultBuild/app_build_report.html</td>
+<td>Build results for actual BIN, CRC and metadata / IRQ</td>
+</tr>
+<tr>
+<td>Transfer DefaultBuild/project-name.hex</td>
+<td>Install the standalone Transfer test program with a programmer</td>
+</tr>
+</tbody></table>
+<p>Select the matching UART / Xmodem or I2C Workflow in the Tool.</p>
+<ul>
+<li>For operations and messages, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html">Serial ISP operations</a></li>
+<li>for field definitions, see <a href="#guide-serial-device-3">Serial project configuration</a>.
+This page's MCU, address, EIINT and pin tables define RH850 project configuration.</li>
+</ul>
+
+<h3 id="guide-serial-device-3">Metadata offset and protocol configuration</h3>
+<ul>
+<li>Addresses use App start 10000h and Metadata start 10100h.</li>
+<li>Field offset is relative to Metadata, rather than the BIN start.</li>
+<li>CAN and serial projects use their respective interface contracts.</li>
+<li>This table covers serial ISP.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Bytes</th>
+<th>Content / source in this RH850 serial project</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>00</td>
+<td>4</td>
+<td>ISP plus NUL, 49 53 50 00</td>
+</tr>
+<tr>
+<td>04..07</td>
+<td>4</td>
+<td>format6, core128 and project flags</td>
+</tr>
+<tr>
+<td>08..0B</td>
+<td>4</td>
+<td>UART protocol55h, I2C49h, Xmodem58h<br>Version / checksum declarations</td>
+</tr>
+<tr>
+<td>0C</td>
+<td>2</td>
+<td>target8501h<br>Additional interface configuration bytes</td>
+</tr>
+<tr>
+<td>10／14／18</td>
+<td>4 each</td>
+<td>App version / build / actual image_size</td>
+</tr>
+<tr>
+<td>1C／20／24／28／2C</td>
+<td>4 each</td>
+<td>App10000h／capacityF0000h／Flash100000h／Boot10000h／erase8000h</td>
+</tr>
+<tr>
+<td>30／34／38／3C</td>
+<td>4 each</td>
+<td>I2C compiled Hz / 7-bit address / 0 / 0<br>UART and Xmodem use 0</td>
+</tr>
+<tr>
+<td>40..4F／50..5B</td>
+<td>16／12</td>
+<td>part and family ASCII, NUL padding</td>
+</tr>
+<tr>
+<td>5C</td>
+<td>4</td>
+<td>Minimum format length<br>actual vector / code ranges are checked separately by the image validator</td>
+</tr>
+<tr>
+<td>60..67</td>
+<td>8</td>
+<td>UPD1, policy3, 32bytes, DEVICE_APP<br>UART / Xmodem allow UART04<br>I2C allows 02</td>
+</tr>
+<tr>
+<td>68／6C</td>
+<td>4 each</td>
+<td>R8V1 IRQ ABI31563852h/minimum Boot version</td>
+</tr>
+<tr>
+<td>70／74</td>
+<td>4 each</td>
+<td>UART / Xmodem compiled baud (0 for I2C) / version control</td>
+</tr>
+<tr>
+<td>78..7F／80..FF</td>
+<td>8／128</td>
+<td>zero／FF</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Edit <code>app_image_config.h</code>, <code>image_metadata_config.h</code> and <code>isp_transport_config.h</code>.</li>
+<li>post-build generates size and CRC.</li>
+<li>For example, version control is at Flash10174h.</li>
+<li>Calculate other addresses by adding table offset to 10100h.</li>
+</ul>
+
+<h3 id="guide-serial-device-4">SC settings and regeneration</h3>
+
+<h4 id="rh850-serial-sc-roundtrip">Smart Configurator regeneration and build</h4>
+<ol>
+<li>Save project configuration and both App C header files<br>Open Smart Configurator from the project's <code>.scfg</code>.</li>
+<li>Check device R7F701684 and external crystal 16MHz. Select Config_UART1 or Config_RIIC1 for data, retaining Config_UART0, Config_OSTM0 and Config_TAUJ0_0.</li>
+<li>Run Generate Code and save SC outputs. Retain callback hooks in existing user-code regions<br>The data ISP adapter stays outside generated files.</li>
+<li>Run <strong>Rebuild</strong> in that project's CS+. The build generates controlled clock, timer / system and full IRQ table from current SC sources without automatically resetting user <code>.scfg</code>.</li>
+<li>Check successful post-build validation<br>For App, also open <code>app_build_report.html</code> to confirm metadata, CRC, all 512 IRQ entries and actual BIN. App-only changes do not rebuild Boot.</li>
+<li>On hardware, check data transfer, diagnostic Log, tick, interrupts and restart<br>An offline build pass does not validate these hardware actions.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Editable source</th>
+<th>Derived build results</th>
+<th>Key checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.scfg</code> / SC user-code region</td>
+<td><code>src/smc_gen</code></td>
+<td>Selected peripheral and pin settings</td>
+</tr>
+<tr>
+<td>SC clock / system / timer sources</td>
+<td>Controlled C files in <code>generated_projection</code></td>
+<td>Boot clock setup, App inheritance check and timer ISR without duplicate channel ownership</td>
+</tr>
+<tr>
+<td><code>app_irq_handlers.h</code></td>
+<td>Complete 512-entry IRQ table</td>
+<td>Use EIINT channel<br>Compiled destinations match the C header</td>
+</tr>
+<tr>
+<td><code>app_image_config.h</code> / shared project contract</td>
+<td>identity, metadata, update BIN and HTML</td>
+<td>Edited values match the actual linked image</td>
+</tr>
+</tbody></table>
+
+<h4 id="rh850-serial-runtime">UART / I2C interrupts and completion boundaries</h4>
+<table>
+<thead>
+<tr>
+<th>Platform implementation</th>
+<th>Interrupts and data handling</th>
+<th>Completion conditions and notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RLIN31 UART</td>
+<td>RX IRQ only queues data in a 512-slot RAM ring (511 bytes usable)<br>When full, drop new data and count it. Error IRQ clears and records errors</td>
+<td>Main loop handles protocol / CRC / Flash / Log<br>Execute pending action only after complete TX transmission. See <a href="uart-device.html#uart-boot-flow">UART flow</a></td>
+</tr>
+<tr>
+<td>RIIC1 I2C</td>
+<td>Event IRQ precedes byte IRQ<br>If STOP and final RX are both pending, receive that byte first. Retain NACK until STOP and mask NACK IRQ meanwhile</td>
+<td>Completion count subtracts DRT prefetch<br>An incomplete ready read does not reset. See <a href="i2c-device.html#i2c-protocol">I2C format</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td>Shares the data UART receive queue<br>framed / raw parser use separate phases</td>
+<td>reset only after full final ACK transmission<br>App / Transfer uses a RAM sink. See <a href="xmodem-device.html#xmodem-boot-flow">Xmodem flow</a></td>
+</tr>
+</tbody></table>
+<p>RLIN31 data transmission completion boundary:</p>
+<ul>
+<li><p><code>LUOR1.UTIGTS=1</code> selects transmission-end events. TX CPU interrupts remain masked while foreground code polls the request flag.</p>
+</li>
+<li><p>For each byte, clear the old TX request, write LUTDR and synchronize<br>Continue only after a new completion request and <code>LST.UTS=0</code>.</p>
+</li>
+<li><p>Waits retain a deadline calculated from frame bytes / baud and a bounded polling guard. On transmission failure, the existing runtime cancels pending reset and retains error counters.</p>
+</li>
+<li><p>UART0 text Log, RIIC1 completion conditions and binary packet formats retain their respective contracts.</p>
+</li>
+<li><p>App ready replies require an observed system tick.</p>
+</li>
+<li><p>Transfer does not advertise an installed App or Flash partition.</p>
+</li>
+<li><p>Serial Boot startup first initializes retained RAM ECC on cold startup</p>
+</li>
+<li><p>Boot then clears the latched power-on reset flag through <code>RESFC9</code>. Later software reset and App entry preserve Boot / App handoff markers.
+Serial diagnostic fields are maintained in <a href="uart-device.html#serial-uart-diagnostics">UART diagnostic format</a>.
+Check RIIC registers and transaction order against the <a href="https://in.element14.com/wcsstore/ExtendedSitesCatalogAssetStore/cms/asset/pdf/common/renesas-automotive/rh850-users-manual.pdf">RH850/F1KH, F1KM hardware manual</a> chapter 23, especially 23.3.15, 23.4 and 23.5.5.</p>
+</li>
+</ul>
+
+<h3 id="guide-serial-device-9">Validation coverage</h3>
+<h4 id="離線檢查與實板範圍">Offline checks and board coverage</h4>
+<ul>
+<li><p><code>test_rh850_isp.ps1</code> uses actual App BIN, C engine / Flash page adapter / image validator and Tool client to check full 960KiB, 512-entry table, CRC / replay and no reset after failure.</p>
+</li>
+<li><p><code>test_rh850_isp_runtime.ps1</code> directly compiles actual <code>RuntimePoll</code>, role configuration and Flash / stream adapter to test Boot / App / Transfer for all three interfaces.</p>
+</li>
+<li><p>Tests cover fragmented / corrupt packets, exact replay, ready, role permissions, final reply completion and transmission failure.</p>
+</li>
+<li><p>Xmodem diagnostics additionally cover short tails, block wrap, CRC16 retries, full CRC32, cancellation and timeout.</p>
+</li>
+<li><p><code>test_rh850_isp_hal.ps1</code> uses actual ISR adapter code and simulated registers to check queue / NACK / STOP / short reads.</p>
+</li>
+<li><p>It does not model electrical waveforms or hardware timing.</p>
+</li>
+<li><p><code>test_rh850_scfg_roundtrip.ps1</code> invokes installed Smart Configurator in an isolated copy to regenerate sources, then builds and checks image / RAM / IRQ.</p>
+</li>
+<li><p>Manual source copying does not substitute for SC generation.</p>
+</li>
+<li><p>After completion, compare original project sources and App-only Boot delivery hashes, recording configuration checks, actual generation, link results and hardware results separately.</p>
+</li>
+<li><p>Normal UART, I2C and Xmodem update and warm ENTER evidence is maintained in <a href="experiments.html#experiment-scope">Interface experiments</a>.</p>
+</li>
+<li><p>Each table identifies its image and Transfer version scope.</p>
+</li>
+<li><p>Normal updates do not replace independent cold startup, UART0 z/Z, interruption / power loss and full recovery validation.</p>
+<!-- RH850_SERIAL_CHAPTER_END --></li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">Guide home</a></p>

@@ -1,0 +1,309 @@
+<p><a href="index.html">Topic index</a> · <a href="https://released.github.io/">Knowledge base index</a></p>
+<h1 id="app-建置與燒錄設定">App build and programming settings</h1>
+<!-- CHAPTER_SCOPE -->
+<p>App build and programming settings: configuration locations, operation screens, and corresponding code/document links.</p>
+<ul>
+<li>The models, clock, pin, addresses, and tool interfaces shown are conditions of the respective reference projects. They do not define a fixed configuration for every model.</li>
+<li>Actual settings and results follow the selected MCU manual, project configuration, linker map, and measurements<br>Original documentation and example links are retained in each section.</li>
+</ul>
+<hr>
+
+<h2 id="project-app-code-property-modifictaion---e2-lite-setting">Project : app code property modification - E2 lite setting</h2>
+<p><a href="../img/app_e2_lite_property_flash.jpg"><img src="../img/app_e2_lite_property_flash.jpg" alt="Project : app code property modifictaion - E2 lite setting — app e2 lite property flash" width="1437" height="495" loading="eager" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<u>CS+ User’s Manual: CC-RL Build Tool Operation</u></p>
+<hr>
+
+<h2 id="project-app-code-property-modifictaion---cc-rl-build-tool-setting">Project : app code property modification - CC-RL Build Tool setting</h2>
+<p><strong>Common Options</strong></p>
+<p>refer to How to Divide Boot and Flash Areas :
+<strong>4.2.3  Specifying hex file output only to the flash area address range</strong></p>
+<p><a href="../img/app_property_common_01.jpg"><img src="../img/app_property_common_01.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app property common 01" width="1439" height="496" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Frequently Used Options (for Hex Output)] &gt; [Division output file]</strong><ul>
+<li>base on MCU (ex : RL78F24 , 256K flash) , to ==app code start address and end address== as file name</li>
+</ul>
+</li>
+<li>file size will be different if use other platform (ex : RL78 F13 , RL78 G16 , etc)<ul>
+<li><a href="boot-startup.html#map_const">map const define ?</a></li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">%BuildModeName%\flash5000_3FFFF.hex=5000-3FFFF
+</code></pre>
+<hr>
+<p><a href="../img/app_property_common_02.jpg"><img src="../img/app_property_common_02.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app property common 02" width="1441" height="500" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Other] &gt; [Commands executed after build processing]</strong><ul>
+<li>add : boot_flash.bat , for RL78 F24 (256K)</li>
+<li>use srecord tool , do action as below<ul>
+<li>save app code hex to back hex file<ul>
+<li>1backupHex.cmd</li>
+</ul>
+</li>
+<li>base on app code hex , generate CRC<ul>
+<li>2generateChecksum.cmd</li>
+</ul>
+</li>
+<li>base on app code hex (w/ CRC) , generate CRC into hex<ul>
+<li>3generateCRCHex.cmd</li>
+</ul>
+</li>
+<li>covert app code hex (w/ CRC) to app code bin<ul>
+<li>4generateCRCBin.cmd</li>
+</ul>
+</li>
+<li>base on app code hex (w/ CRC) , to over lap original hex<ul>
+<li>5generateCRCHexOverlap.cmd</li>
+</ul>
+</li>
+<li>combine boot code and app code<ul>
+<li>6generateBootAppHex.cmd</li>
+</ul>
+</li>
+<li>covert boot/app code hex (w/ CRC) to boot/app code bin<ul>
+<li>7generateBootAppBin.cmd</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<br>
+
+<p><strong>1backupHex.cmd</strong></p>
+<pre><code class="language-c"># input file
+.\DefaultBuild\flash5000_3FFFF.hex -Intel
+
+-crop 0x005000 0x40000
+
+# produce the output file
+-Output
+.\DefaultBuild\flash5000_3FFFF_backup.hex -Intel
+</code></pre>
+<br>
+
+<p><strong>2generateChecksum.cmd</strong></p>
+<pre><code class="language-c"># input file
+.\DefaultBuild\flash5000_3FFFF.hex -Intel
+
+-crop 0x5000 0x3FFFC
+
+-crc32-l-e 0x3FFFC&#9;&#9;
+
+-crop 0x3FFFC 0x40000
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+-Output&#32;
+-&#32;
+-HEX_Dump
+</code></pre>
+<br>
+
+<p><strong>3generateCRCHex.cmd</strong></p>
+<pre><code class="language-c">
+# input file
+.\DefaultBuild\flash5000_3FFFF.hex -Intel
+
+-crop 0x5000 0x3FFFC
+
+-crc32-l-e 0x3FFFC
+
+-Output
+.\DefaultBuild\flash5000_3FFFF_CRC.hex -Intel
+</code></pre>
+<br>
+
+<p><strong>4generateCRCBin.cmd</strong></p>
+<pre><code class="language-c">
+# input file
+.\DefaultBuild\flash5000_3FFFF_CRC.hex -Intel
+
+-crop 0x005000 0x40000 -offset -0x005000
+
+# produce the output file
+-Output
+.\DefaultBuild\flash5000_3FFFF.bin -binary
+</code></pre>
+<br>
+
+<p><strong>5generateCRCHexOverlap.cmd</strong></p>
+<pre><code class="language-c">
+# input file
+.\DefaultBuild\flash5000_3FFFF_CRC.hex -Intel
+
+-crop 0x005000 0x40000
+
+# produce the output file
+-Output
+.\DefaultBuild\flash5000_3FFFF.hex -intel
+</code></pre>
+<br>
+
+<p><strong>6generateBootAppHex.cmd</strong></p>
+<pre><code class="language-c">..\RL78_F24_Basic_Boot_loader_UART\DefaultBuild\boot0000_4FFF.hex -Intel .\DefaultBuild\flash5000_3FFFF.hex -Intel -o .\boot_app.hex -Intel -Output_Block_Size=16
+</code></pre>
+<br>
+
+<p><strong>7generateBootAppBin.cmd</strong></p>
+<pre><code class="language-c">
+# input file
+.\boot_app.hex -Intel
+
+-crop 0x00000 0x40000
+
+# produce the output file
+-Output
+.\boot_app.bin -binary
+</code></pre>
+<hr>
+<p>use RFP to download whole program : boot_app.bin(boot code + app code)</p>
+<p><a href="../img/app_RFP_01.jpg"><img src="../img/app_RFP_01.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app RFP 01" width="756" height="753" loading="lazy" decoding="async"></a></p>
+<p><strong>boot+app binary folder</strong> :&#32;
+RL78_F24_Basic_Boot_loader_app\boot_app.bin</p>
+<p><strong>boot code binary folder</strong> :&#32;
+RL78_F24_Basic_Boot_loader_UART\DefaultBuild\boot0000_4FFF.hex</p>
+<p><strong>app code binary folder</strong> :&#32;
+RL78_F24_Basic_Boot_loader_app\DefaultBuild\flash5000_3FFFF.bin
+RL78_F24_Basic_Boot_loader_app\DefaultBuild\flash5000_3FFFF.hex</p>
+<hr>
+
+<h2 id="project-app-code-property-modifictaion---cc-rl-build-tool-setting-2">Project : app code property modification - CC-RL Build Tool setting</h2>
+<p><strong>Compile Options</strong></p>
+<p><a href="../img/app_property_compile_01.jpg"><img src="../img/app_property_compile_01.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app property compile 01" width="1442" height="505" loading="lazy" decoding="async"></a></p>
+<p><u>How to Divide Boot and Flash Areas</u>
+<u>CC-RL Compiler User's Manual</u>
+<u>CS+ User’s Manual: CC-RL Build Tool Operation</u></p>
+<hr>
+
+<h2 id="project-app-code-property-modifictaion---cc-rl-build-tool-setting-3">Project : app code property modification - CC-RL Build Tool setting</h2>
+<p><strong>Link Options</strong></p>
+<p><a href="../img/app_property_link_01.jpg"><img src="../img/app_property_link_01.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app property link 01" width="1466" height="466" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Device] &gt; [Option byte values for OCD]</strong><ul>
+<li>set to <code>A5</code></li>
+<li>default will be 0xFF</li>
+</ul>
+</li>
+</ul>
+<br>
+
+<p><a href="../img/app_property_link_02.jpg"><img src="../img/app_property_link_02.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app property link 02" width="1437" height="497" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Output Code] &gt; [Execute start address]</strong><ul>
+<li>will be called by cstart.asm<br></li>
+</ul>
+</li>
+</ul>
+<hr>
+<p><a href="../img/app_property_link_03.jpg"><img src="../img/app_property_link_03.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app property link 03" width="1439" height="499" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><p><strong>[List] &gt; [Ooutput link map file]</strong></p>
+<ul>
+<li>select -SHow=ALL , will display the compile result (function , address) in map file for debug</li>
+<li>map file under /DefaultBuild</li>
+</ul>
+</li>
+<li><p>refer to document : </p>
+<ul>
+<li>How to Divide Boot and Flash Areas (R20UT3475EJ0300) <ul>
+<li><strong>3.2.2  Specifying the section allocation</strong></li>
+</ul>
+</li>
+<li>Renesas Flash Driver RL78 Type 02 User’s  Manual (R20UT5009EJ0110) <ul>
+<li><strong>6.1.3.3  Section Item Settings</strong><br></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<p><a href="../img/app_property_link_04.jpg"><img src="../img/app_property_link_04.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app property link 04" width="1466" height="499" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Section] &gt; [Section start address]</strong></li>
+</ul>
+<p>refer to How to Divide Boot and Flash Areas :
+<strong>4.2.2  Specifying the section allocation</strong></p>
+<ul>
+<li>set <strong>Layout sections automatically</strong> to ==NO== </li>
+<li>app code will start from 0x5000 (RL78 F24) , and reserved branch table area (0x5200)</li>
+<li>entry editor and modify as below ( for data flash library )</li>
+<li>flash area</li>
+</ul>
+<pre><code>RFD_DATA_n&#32;
+RFD_CMN_f&#32;
+RFD_DF_f&#32;
+SMP_CMN_f&#32;
+SMP_DF_f&#32;
+</code></pre>
+<ul>
+<li>ram area</li>
+</ul>
+<pre><code>RFD_DATA_nR&#32;
+</code></pre>
+<ul>
+<li><p>reserve SRAM flag 0xFF700 area <a href="architecture.html#ram_flag">(ram flag)</a> , to prevent initial when power on</p>
+</li>
+<li><p><strong>[Section] &gt; [ROM to RAM mapped section]</strong></p>
+<ul>
+<li>entry editor and modify as below :</li>
+</ul>
+</li>
+</ul>
+<pre><code>.data=.dataR
+.sdata=.sdataR
+RFD_DATA_n=RFD_DATA_nR
+</code></pre>
+<p><a href="../img/app_property_link_04_3.jpg"><img src="../img/app_property_link_04_3.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app property link 04 3" width="547" height="483" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>set <strong>Layout sections automatically</strong> to ==YES==</li>
+<li>the final result :</li>
+</ul>
+<p><a href="../img/app_property_link_04_2.jpg"><img src="../img/app_property_link_04_2.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app property link 04 2" width="511" height="724" loading="lazy" decoding="async"></a></p>
+<br>
+
+<hr>
+<p><a href="../img/app_property_link_05.jpg"><img src="../img/app_property_link_05.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app property link 05" width="1444" height="501" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Others] &gt; [Display total size sections]</strong><ul>
+<li>select -Total_size , will display the section size in output window</li>
+<li>display build code size in Output window</li>
+</ul>
+</li>
+</ul>
+<p><u>How to Divide Boot and Flash Areas</u>
+<u>CC-RL Compiler User's Manual</u>
+<u>CS+ User’s Manual: CC-RL Build Tool Operation</u>
+<u>Renesas Flash Driver RL78 Type 02 User’s  Manual</u></p>
+<hr>
+
+<h2 id="project-app-code-property-modifictaion---cc-rl-build-tool-setting-4">Project : app code property modification - CC-RL Build Tool setting</h2>
+<p><strong>Hex Output Options</strong></p>
+<p>refer to How to Divide Boot and Flash Areas :
+<strong>4.2.3  Specifying hex file output only to the flash area address range</strong></p>
+<p><a href="../img/app_hex_output_01.jpg"><img src="../img/app_hex_output_01.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app hex output 01" width="1437" height="496" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Output File] &gt; [Division output file]</strong>  <ul>
+<li>base on MCU (ex : RL78F24) , to set ==app code start address and end address== as file name</li>
+</ul>
+</li>
+<li>file size will be different if use other platform (ex : RL78 F13 , RL78 G16 , etc)<ul>
+<li><a href="boot-startup.html#map_const">map const define ?</a></li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">%BuildModeName%\flash5000_3FFFF.hex=5000-3FFFF
+</code></pre>
+<hr>
+<p><a href="../img/app_hex_output_02.jpg"><img src="../img/app_hex_output_02.jpg" alt="Project : app code property modifictaion - CC-RL Build Tool setting — app hex output 02" width="1436" height="471" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Hex Format]</strong>  <ul>
+<li>follow the setting of the picture</li>
+</ul>
+</li>
+</ul>
+<p><u>How to Divide Boot and Flash Areas</u>
+<u>CC-RL Compiler User's Manual</u>
+<u>CS+ User’s Manual: CC-RL Build Tool Operation</u>
+<u>Renesas Flash Driver RL78 Type 02 User’s  Manual</u></p>
+<p><a href="index.html">Topic index</a> · <a href="app.html">Previous</a> · <a href="irq-crc.html">Next</a></p>

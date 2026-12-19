@@ -1,0 +1,111 @@
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="flash-分區與啟動">Flash 分區與啟動</h1>
+<!-- CHAPTER_SCOPE -->
+<p>Flash 分區與啟動 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準<br>原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="flash-architecture">Flash 分區</h2>
+<ul>
+<li>參考工程將 Code Flash 分為 Boot 區域與 App 區域。</li>
+<li>分界由 <code>ftable.inc</code>、linker 設定與輸出映像共同定義。</li>
+</ul>
+<p><a href="../img/flash_arch.jpg"><img src="../img/flash_arch.jpg" alt="Flash architecture — flash arch" width="863" height="478" loading="eager" decoding="async"></a></p>
+<p><u>How to Divide Boot and Flash Areas</u></p>
+<hr>
+
+<h2 id="scenario-boot-area-boot-code">Boot 區域的啟動與更新</h2>
+<ul>
+<li>UART0 使用 P15/TX、P16/RX，輸出啟動與更新狀態。</li>
+<li><strong>condition_check</strong> : <ul>
+<li>detect ==flag== store in ram specific area (ex : 0xFF700) , to determine if re-boot from Flash area (app code) </li>
+<li>if no app code in app section</li>
+</ul>
+</li>
+</ul>
+<p><a href="../img/boot_check_app_empty.jpg"><img src="../img/boot_check_app_empty.jpg" alt="Scenario : Boot area (boot code) — boot check app empty" width="1348" height="275" loading="lazy" decoding="async"></a></p>
+<p><a href="../img/boot_flag_check.jpg"><img src="../img/boot_flag_check.jpg" alt="Scenario : Boot area (boot code) — boot flag check" width="980" height="794" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><p>base on the ==flag== or ==BUTTON presssed (active LOW)== , to determine </p>
+<ul>
+<li>need to stay in boot code , to receive data flow from interface (ex : I2C , UART , ...) </li>
+<li>ready to jump into Flash area (app code)</li>
+</ul>
+</li>
+<li><p><strong>verify_application_chksum</strong> : </p>
+<ul>
+<li>compare CRC checksum when power on </li>
+<li>at Flash area (app code) last 4 bytes , will store ==CRC data==</li>
+<li>calculate the Flash area (app code) CRC byte (==caculate_crc32_checksum==) and compare to the CRC data store in last 4 bytes of Flash area (app code)</li>
+<li>if comapare error , stay in Boot area (boot code)</li>
+</ul>
+</li>
+</ul>
+<p><a href="../img/boot_compare_check_err.jpg"><img src="../img/boot_compare_check_err.jpg" alt="Scenario : Boot area (boot code) — boot compare check err" width="1347" height="277" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><p>any other custom user defined condition</p>
+</li>
+<li><p><strong>programming Flash area (app code) flow</strong></p>
+<ul>
+<li>refer the code flash sample function : Sample_CodeFlashControl and modify as : <ul>
+<li>==Sample_CodeFlashControl_Erase==</li>
+<li>==Sample_CodeFlashControl_SingleWrite==</li>
+<li><strong>KEY POINT : SAMPLE_START_SECTION_SMP_CF</strong></li>
+</ul>
+</li>
+<li>after Flash area (app code) update finish , <ul>
+<li>UART (xmodem , UART1 : P74/TX , P75/RX) : reboot MCU </li>
+<li>I2C (IICA0 , P62/SCL , P63/SDA): reboot MCU</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>xmodem
+<a href="../img/boot_update_finish.jpg"><img src="../img/boot_update_finish.jpg" alt="Scenario : Boot area (boot code) — boot update finish" width="1350" height="405" loading="lazy" decoding="async"></a></p>
+<p>I2C
+<a href="../img/i2c_transfer_s_program_finish.jpg"><img src="../img/i2c_transfer_s_program_finish.jpg" alt="Scenario : Boot area (boot code) — i2c transfer s program finish" width="1349" height="758" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>if CRC compare OK and no detect update inquiry , jump to Flash area (app code)</li>
+</ul>
+<p><a href="../img/boot_comapre_ok_jump_to_app.jpg"><img src="../img/boot_comapre_ok_jump_to_app.jpg" alt="Scenario : Boot area (boot code) — boot comapre ok jump to app" width="1347" height="645" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>at project:RL78_F24_Basic_Boot_loader_UART_CRC , add timer to control reset flow<ul>
+<li>when entry boot code in upgrade process , count down to 30 sec and execute reboot MCU if no receive data from interface (XMODEM , IICA0)</li>
+</ul>
+</li>
+</ul>
+<p><a href="../img/boot_timer_irq_couting.jpg"><img src="../img/boot_timer_irq_couting.jpg" alt="Scenario : Boot area (boot code) — boot timer irq couting" width="1352" height="780" loading="lazy" decoding="async"></a></p>
+<hr>
+<p><a id="ram_flag"></a></p>
+
+<h2 id="scenario-flash-area-app-code">App 區域的執行與更新請求</h2>
+<ul>
+<li>set ==ram flag== store in ram specific area (ex : 0xFF700) <ul>
+<li>change flag data and execute reset , when<ul>
+<li>receive interface boot command (ex : I2C , UART , ...)</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p><a href="../img/app_flag_set.jpg"><img src="../img/app_flag_set.jpg" alt="Scenario : Flash area (app code) — app flag set" width="706" height="394" loading="lazy" decoding="async"></a>
+<a href="../img/app_flag_set_2.jpg"><img src="../img/app_flag_set_2.jpg" alt="Scenario : Flash area (app code) — app flag set 2" width="749" height="321" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>any other custom user defined condition (ex : ADC , GPIO etc)</li>
+<li>use terminal (UART0 : P15/TX , P16/RX) , by press ==digit 3== ,to set ram flag and reset</li>
+</ul>
+<p><a href="../img/app_digit_3.jpg"><img src="../img/app_digit_3.jpg" alt="Scenario : Flash area (app code) — app digit 3" width="1351" height="332" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>by press ==digit 1== to write data flash </li>
+<li>by press ==digit 2== to read data flash</li>
+</ul>
+<p><a href="../img/app_data_flash_wr.jpg"><img src="../img/app_data_flash_wr.jpg" alt="Scenario : Flash area (app code) — app data flash wr" width="1353" height="759" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>at Flash area (app code) last 4 bytes , will add ==CRC data== after ==project compile finish==</li>
+</ul>
+<p><a href="../img/app_code_crc_address.jpg"><img src="../img/app_code_crc_address.jpg" alt="Scenario : Flash area (app code) — app code crc address" width="957" height="214" loading="lazy" decoding="async"></a></p>
+<p><a href="index.html">主題索引</a> · <a href="boot-startup.html">下一主題</a></p>

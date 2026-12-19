@@ -1,0 +1,200 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">App Metadata and IRQ</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="app-development.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/app-development.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/app-development.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/app-development.html">RA6</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<ul>
+<li><a href="#app-settings">App settings and outputs</a></li>
+<li><a href="#app-vectors">Adding IRQs and validating vectors</a></li>
+<li><a href="#app-enter-boot">App commands and return to Boot</a></li>
+</ul>
+
+<h2 id="app-settings">App settings and outputs</h2>
+<ul>
+<li>Edit versions and update policy in the selected App's <code>app_image_config.h</code>.</li>
+<li><code>isp_project_config.h</code> and FSP settings define the data interface and must match the paired Boot.</li>
+<li>The IDE build hook <code>package_image.ps1</code> produces Metadata, whole-image CRC and update BIN from the actual ELF.</li>
+<li>App HEX/BIN contain only the App region. App-only builds preserve the paired Boot.</li>
+<li><a href="reference.html#ra6m3-metadata">Fields by byte and address conversion</a>.</li>
+</ul>
+
+<h2 id="app-vectors">Adding IRQs and validating vectors</h2>
+<ol>
+<li>Configure the App FSP peripheral and IRQ callback in <code>configuration.xml</code>.</li>
+<li>After Generate Project Content, inspect <code>ra_gen/vector_data.*</code> and <code>hal_data.*</code>.</li>
+<li>Preserve the 112-entry A3V1 table and 512-byte alignment.</li>
+<li>Build and inspect the entry prefix, descriptor and all vectors.</li>
+</ol>
+<p>A present handler must be a Thumb address in App code, outside Metadata, RAM, FF gaps and the CRC trailer. Unused ICU entries are zero. Boot uses its own RAM IRQ closure during Code Flash PE.</p>
+<p><a id="app-enter-boot"></a></p>
+<p><a href="#profile-enter-paths">Actual App return programs by MCU/interface</a></p>
+<h2 id="app-命令與返回-boot">App commands and return to Boot</h2>
+<p>INFO and metadata readback report the installed image. ENTER resets only after a complete physical reply. Failure, expiry or abandonment cancels the pending reset.</p>
+<ol>
+<li>The <code>loop()</code> in <code>src/custom_func.c</code> keeps calling <code>IspProjectPoll()</code> to process data-interface commands.</li>
+<li>App replies to a valid ENTER first. UART/Xmodem confirms complete transmission; I2C confirms the full READY reply and final NACK/STOP.</li>
+<li>Only after reply completion does <code>PerformAction()</code> call <code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code>, write a one-shot cookie and request a software reset.</li>
+<li>Boot uses <code>Ra6m3TakeBootRequest()</code> to check the cookie, inverse words and software-reset source, consume the request and remain in the update service.</li>
+</ol>
+<ul>
+<li><code>src/hal/isp/ra6m3_isp_runtime.c</code> owns command handling and the reply-completion action gate.</li>
+<li><code>src/hal/device/ra6m3_handoff.c</code> owns the cookie, reset and App handoff.</li>
+<li>Reserved RAM is <code>0x2007FFE0..0x2007FFFF</code>, excluded from stack/data allocation.</li>
+<li>ENTER does not erase or program App Flash. UART Log z/Z and x/X request a normal reset, separately from the ENTER stay request.</li>
+<li>The Tool enables updates only after confirming the same target is in Boot. See the <a href="/slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">shared operation flow</a> for read-only reconciliation of an unconfirmed reply.</li>
+</ul>
+<p>App also retains PING, ECHO and counters. Xmodem App diagnostic streams use a RAM sink without Flash writes. The diagram focuses on the INFO and ENTER handoff paths.</p>
+<p>See the <a href="protocols.html">shared protocol owner</a> for complete commands and Status.</p>
+<div class="flow-start"></div>
+
+<h3 id="ra6m3-app-enter-and-one-shot-boot-request">RA6M3 App ENTER and one-shot Boot request</h3>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: RA6M3 App ENTER and one-shot Boot request
+    accDescr: The App verifies its Boot-supplied entry marker and image, serves read-only commands, and resets into resident Boot only after completing the ENTER acknowledgement. Abandoned replies cancel the pending reset.
+A[Boot-supplied marker and App reset entry] --&gt; B[Check marker and installed image]
+    B --&gt; C[Initialize data link and foreground loop]
+    C --&gt; D{CRC-valid command}
+    D --&gt;|INFO or readback| E[Return live state and metadata]
+    D --&gt;|ENTER| F[Prepare acknowledgement]
+    F --&gt; G{Complete physical reply confirmed?}
+    G --&gt;|No| H[Cancel pending reset]
+    G --&gt;|Yes| I[Write one-shot ENTER cookie]
+    I --&gt; J[Software reset, Boot waits for update]
+</code></pre>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">Chapters</a></p>
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+
+<h3 id="profile-enter-paths">App return programs by MCU and interface</h3>
+<p>The entries below identify actual App foreground service, reply conditions and the paired Boot consumer. Retain them with their parser, driver, timer, metadata, IRQ and retained RAM contract.</p>
+
+<h4 id="enter-profile-ra6m3-i2c">RA6M3 / I2C</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>Sample_Project_RA6M3_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>src/custom_func.c</code>：<code>Ra6m3BoardInit()</code>、<code>IspProjectInit()</code><br><code>loop()</code>：<code>IspProjectPoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>src/hal/isp/ra6m3_isp_runtime.c</code>: <code>Ra6m3BusReplyComplete()</code> authorizes <code>PerformAction()</code><br><code>Ra6m3BusReplyAbandoned()</code> or expiry clears pending</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code> → reset<br><code>Ra6m3TakeBootRequest()</code> in <code>src/hal/device/ra6m3_handoff.c</code> consumes the one-shot cookie</td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-ra6m3-i2c">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-ra6m3-uart">RA6M3 / UART</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>Sample_Project_RA6M3_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>src/custom_func.c</code>：<code>Ra6m3BoardInit()</code>、<code>IspProjectInit()</code><br><code>loop()</code>：<code>IspProjectPoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>src/hal/isp/ra6m3_isp_runtime.c</code>: <code>Ra6m3BusReplyComplete()</code> authorizes <code>PerformAction()</code><br><code>Ra6m3BusReplyAbandoned()</code> or expiry clears pending</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code> → reset<br><code>Ra6m3TakeBootRequest()</code> in <code>src/hal/device/ra6m3_handoff.c</code> consumes the one-shot cookie</td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-ra6m3-uart">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-ra6m3-xmodem">RA6M3 / Xmodem</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>src/custom_func.c</code>：<code>Ra6m3BoardInit()</code>、<code>IspProjectInit()</code><br><code>loop()</code>：<code>IspProjectPoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>src/hal/isp/ra6m3_isp_runtime.c</code>: <code>Ra6m3BusReplyComplete()</code> authorizes <code>PerformAction()</code><br><code>Ra6m3BusReplyAbandoned()</code> or expiry clears pending</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code> → reset<br><code>Ra6m3TakeBootRequest()</code> in <code>src/hal/device/ra6m3_handoff.c</code> consumes the one-shot cookie</td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-ra6m3-xmodem">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+<!-- PROFILE_ENTER_PATHS_END -->

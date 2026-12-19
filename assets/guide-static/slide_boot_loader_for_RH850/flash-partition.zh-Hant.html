@@ -1,0 +1,189 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RH850 Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">修改 Boot Flash 分區</h1>
+<p>依型號同步修改 Boot、App、IRQ 與映像範圍。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/flash-partition.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-partition.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-partition.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- BOOT_PARTITION_RESIZE_BEGIN -->
+
+<h2 id="boot-partition-resize">調整 Boot Flash 分區</h2>
+<ul>
+<li>以下參數以 UART 參考工程命名。</li>
+<li>其他介面將後續步驟的工程名稱換成<a href="project-integration.html#profile-porting-paths">所選的 Boot／App 配對</a><br>生成器與 IRQ 使用該介面表列的設定。</li>
+</ul>
+<p>以下以 R7F701684 的 <code>Sample_Project_RH850_S1_ISP_Boot_loader_UART</code> 與其 <code>_app</code> 為例。CAN／CAN FD／I2C／Xmodem 依自己的工程檔名與建置工具核對同一組契約。</p>
+<ul>
+<li>現行 Boot 預留 64 KiB，App 起點為 <code>0x10000</code>。</li>
+<li>32／128 KiB 是移植設計範例，尚未代表這兩種分區已通過編譯或實板驗證。</li>
+<li>修改分區需要重建並重新安裝 Boot，再使用相容的 App。單次 App 更新不會改寫 Boot 分區。</li>
+<li>現行 UART Boot 的位址占用為 33,592 bytes，無法放進 32 KiB。保留 512-byte spare 後，新映像的位址占用上限為 32,256 bytes，必須先縮減映像或重排配置再驗證，不能直接改值燒錄。</li>
+<li><a href="architecture.html#boot-flash-usage">現行各介面 Boot 用量</a>同時列出載入量與位址占用。僅看到較小的載入量，不代表中間間隙與 spare 都已符合分區。</li>
+</ul>
+<h3 id="檔案與設定位置">檔案與設定位置</h3>
+<table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>角色</th>
+<th>調整內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>image_metadata_config.h</code></td>
+<td>Boot／App</td>
+<td><code>IMAGE_APPLICATION_START</code>、<code>IMAGE_APPLICATION_CAPACITY</code>、<code>IMAGE_RESERVED_SIZE</code><br>保留器件 Flash 大小與相對 IRQ offsets</td>
+</tr>
+<tr>
+<td>App <code>.mtpj</code> 的 <code>LinkOptionStart-0</code></td>
+<td>App</td>
+<td><code>APP_ENTRY</code>、<code>APP_METADATA.const</code>、<code>RESET</code>、<code>EIINTTBL.const</code>、程式區的位址</td>
+</tr>
+<tr>
+<td><code>hal/device/device_cpu.asm</code></td>
+<td>Boot／App 本地副本</td>
+<td><code>Device_JumpAsm</code> 內的 App entry、EBASE、INTBP 絕對位址</td>
+</tr>
+<tr>
+<td><code>tools/device_build.ps1</code></td>
+<td>串列 Boot／App</td>
+<td>post-build 的 <code>$low</code>、<code>$code</code>、<code>$table</code>、Metadata 位址<br>Boot 上限／spare guard、輸出長度及 HEX 名稱</td>
+</tr>
+<tr>
+<td><code>hal/flash/flash_geometry.c</code>、<code>flash_geometry.h</code></td>
+<td>Boot</td>
+<td>實體 block 編號、全器件區塊數、邏輯擦除對應</td>
+</tr>
+<tr>
+<td><code>hal/flash/device_flash.c</code></td>
+<td>Boot</td>
+<td><code>Device_FlashInit</code> 的邊界查詢、<code>Device_FlashErase</code> 的 count<br>保留 FCL RAM copy 與錯誤檢查</td>
+</tr>
+<tr>
+<td><code>generate_test_bins.ps1</code>、<code>app_build_report</code> 相關產生端</td>
+<td>App</td>
+<td>新容量上限、每個映像的 metadata size／CRC32 與報告</td>
+</tr>
+<tr>
+<td>Tool：<code>src/core/image_vectors.h</code>、<code>can_image_contract.h</code></td>
+<td>PC</td>
+<td>R8V1 以 App 相對偏移驗證向量<br>仍須確認 BIN 與 live Boot 的分區完全相符</td>
+</tr>
+</tbody></table>
+<p>CAN／CAN FD 的建置入口可能使用 <code>tools/device_common.ps1</code>、<code>prepare_projects.ps1</code>、<code>package_images.ps1</code>。依所選工程的 <code>.mtpj</code> pre/post-build 命令追到實際 owner，不把串列腳本名稱硬套到其他工程。</p>
+<h3 id="兩種分區範例">兩種分區範例</h3>
+<p>此 1-MiB 器件範例的 App 上限為 <code>0x100000</code>，不另扣除 RL78 或 RA6 的尾端保留量。<code>IMAGE_RESERVED_SIZE</code> 表示 Boot 預留量。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>Boot 32 KiB</th>
+<th>Boot 128 KiB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot 範圍</td>
+<td><code>0x00000–0x07FFF</code></td>
+<td><code>0x00000–0x1FFFF</code></td>
+</tr>
+<tr>
+<td>App 起點／Boot 預留量</td>
+<td><code>0x8000</code></td>
+<td><code>0x20000</code></td>
+</tr>
+<tr>
+<td>App 完整容量</td>
+<td><code>0xF8000</code>，1,015,808 bytes／992 KiB</td>
+<td><code>0xE0000</code>，917,504 bytes／896 KiB</td>
+</tr>
+<tr>
+<td>Metadata／EBASE</td>
+<td><code>0x8100</code>／<code>0x8200</code></td>
+<td><code>0x20100</code>／<code>0x20200</code></td>
+</tr>
+<tr>
+<td>INTBP／程式起點</td>
+<td><code>0x8400</code>／<code>0x9000</code></td>
+<td><code>0x20400</code>／<code>0x21000</code></td>
+</tr>
+<tr>
+<td>Boot 最高使用位址 guard</td>
+<td><code>&lt; 0x7E00</code>，保留 512 bytes</td>
+<td><code>&lt; 0x1FE00</code>，保留 512 bytes</td>
+</tr>
+<tr>
+<td>建議安裝 HEX 範圍名稱</td>
+<td><code>boot0000_7FFF.hex</code></td>
+<td><code>boot0000_1FFFF.hex</code></td>
+</tr>
+</tbody></table>
+<p>32 KiB 的 header 修改範例：</p>
+<pre><code class="language-c">#define IMAGE_APPLICATION_START (0x00008000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x000F8000UL)
+#define IMAGE_RESERVED_SIZE (0x00008000UL)
+</code></pre>
+<p>128 KiB 的 header 修改範例：</p>
+<pre><code class="language-c">#define IMAGE_APPLICATION_START (0x00020000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x000E0000UL)
+#define IMAGE_RESERVED_SIZE (0x00020000UL)
+</code></pre>
+<p><code>IMAGE_APP_EXCEPTION_OFFSET=0x200</code>、<code>IMAGE_APP_IRQ_OFFSET=0x400</code>、512-entry table 及 <code>IMAGE_APP_CODE_OFFSET=0x1000</code> 維持原相對契約。RAM cookie、FCL RAM、ECC／monitor RAM 保護不隨 Boot 容量搬動。</p>
+<h3 id="實體-block-與邊界查詢">實體 block 與邊界查詢</h3>
+<p>器件的 block 0–7 各為 8 KiB，其後為 32 KiB。1 MiB Code Flash 共 38 個實體區塊，不能用新的 App 容量重新推算整顆器件的區塊數。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>Boot 32 KiB</th>
+<th>現行 64 KiB</th>
+<th>Boot 128 KiB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第一個 App 實體 block</td>
+<td><code>4</code></td>
+<td><code>8</code></td>
+<td><code>10</code></td>
+</tr>
+<tr>
+<td>Boot 最後一個實體 block</td>
+<td><code>3</code></td>
+<td><code>7</code></td>
+<td><code>9</code></td>
+</tr>
+<tr>
+<td>第一段 32-KiB 邏輯擦除所需實體數</td>
+<td><code>4</code>，block 4–7</td>
+<td><code>1</code></td>
+<td><code>1</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>現行 <code>Device_FlashBlockAllowed</code> 使用 <code>8 + (address - IMAGE_APPLICATION_START) / 0x8000</code>，只適用現行起點，不能直接沿用到兩個新範例。</li>
+<li>映射需依器件的絕對區域計算：<code>address &lt; 0x10000</code> 使用 <code>address / 0x2000</code>，其餘使用 <code>8 + (address - 0x10000) / 0x8000</code>。</li>
+<li>保留 <code>IMAGE_ERASE_BLOCK_SIZE=0x8000</code> 作為邏輯單位時，<code>0x8000–0xFFFF</code> 對應四個 8-KiB block。從 <code>0x10000</code> 開始才是一個 32-KiB block。</li>
+<li>現行 <code>Device_FlashInit</code> 查詢 block <code>7</code> 並要求其尾端等於 App 起點減一。新範例分別改查 block <code>3</code>／<code>9</code>，保留查詢與相等檢查。</li>
+<li><code>DEVICE_FLASH_BLOCK_COUNT</code> 應維持實際器件的 <code>38</code>，而非繼續使用 <code>8 + AppCapacity / 0x8000</code>。</li>
+</ul>
+<h3 id="ide-修改、重建與安裝流程">IDE 修改、重建與安裝流程</h3>
+<ol>
+<li>保留原 Boot／App 及恢復映像。為同一 MCU／介面建立移植配對，選定上述分區並檢查 Boot 實際 ROM 與至少 512-byte spare。</li>
+<li>同步兩邊 <code>image_metadata_config.h</code>。修改 App linker 的五個 Flash 入口，保留原有 RAM、FCL、reader 及 cookie 區域。</li>
+<li>修改 <code>Device_JumpAsm</code> 的三個絕對位址。以 map 與反組譯核對 entry、EBASE、INTBP，不只核對 header。</li>
+<li>修改 FCL geometry、整顆器件的 block count、Boot 邊界查詢及每段實體擦除 count。保留所有失敗回傳與 RAM 執行條件。</li>
+<li>同步 post-build 的硬編碼位址、Boot 512-byte guard、填充長度、HEX 輸出名稱及 App test BIN 上限。依實際 header 重新生成 Metadata、向量與 CRC32。</li>
+<li>在 CS+ 分別 Rebuild 所選 Boot、App。核對 MOT／HEX／map、512-entry IRQ 目的地及報告。App-only build 仍保留配對的新 Boot。</li>
+<li>以適用燒錄器重新安裝新 Boot，再以 Tool Discover 核對新的分區與 App BIN。現行 R8V1 PC 向量驗證使用相對位址，仍不能跳過 live／BIN 配對與容量檢查。</li>
+</ol>
+<p>驗收項目見<a href="/slide_boot_loader_for_RL78/flash-partition.html#boot-partition-checks">分區變更驗收</a>。32-KiB 範例另測 block 4–7 與 block 8 的轉換，128-KiB 範例確認 block 0–9 均不受 App 更新擦寫。</p>
+<hr>
+<!-- BOOT_PARTITION_RESIZE_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

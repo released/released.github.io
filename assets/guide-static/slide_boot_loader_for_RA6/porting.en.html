@@ -1,0 +1,51 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RA6 Bootloader</a></p>
+
+<h1 id="article_top">Boot/App porting and Flash</h1>
+<p>Boot/App porting and Flash</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/porting.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/porting.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/porting.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<p><a id="porting-start"></a></p>
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Task path</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Use the complete examples and ISP Tool</td>
+<td><a href="project-integration.html">Paired projects and integration steps</a></td>
+</tr>
+<tr>
+<td>Change the reserved Boot capacity</td>
+<td><a href="flash-partition.html">Partition change examples</a></td>
+</tr>
+<tr>
+<td>An existing custom Host / protocol</td>
+<td><a href="flash-library.html">Flash library and IDE tutorial</a></td>
+</tr>
+<tr>
+<td>Look up linker, IRQ and handoff requirements</td>
+<td><a href="boot-app-contract.html">Project and handoff reference</a></td>
+</tr>
+</tbody></table>
+<h2 id="移植起步路徑">Porting starting path</h2>
+<p><a href="project-integration.html#project-integration-walkthrough">Integrate an application from the paired example</a></p>
+<p><a href="flash-partition.html#boot-partition-resize">Boot Flash partition resize examples</a></p>
+<ol>
+<li>Start with <code>Sample_Project_RA6M3_UART_printf</code> for independent Log, 1-ms GPT0 and LED.</li>
+<li>Select a Transfer interface and check binary RX/TX and diagnostic counters.</li>
+<li>Define matching Boot/App Flash, RAM, vectors and Metadata contracts.</li>
+<li>Integrate the Flash adapter and inspect the RAM closure of all busy-time IRQs, helpers and constants.</li>
+<li>Install the Boot programmer image, then update App BIN through the Tool.</li>
+<li>Record default/large BIN, reset and fault evidence separately in <a href="experiments.html">experiments</a>.</li>
+</ol>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">Guide home</a></p>

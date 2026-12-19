@@ -1,0 +1,597 @@
+<p><a href="https://released.github.io/">Knowledge base home</a> · <a href="index.html">Simple Renesas ISP Tool and MCU bridge operations</a></p>
+
+<h1 id="article_top">Custom Transfer communication validation</h1>
+<p>Independent F13 / F24 / RH850 Classical CAN and F24 / RH850 CAN FD communication tests.</p>
+
+<h2 id="custom-transfer">Custom Transfer: MCU CAN device communication validation</h2>
+<!-- TRANSFER_EXAMPLES_BEGIN -->
+<p>Custom Transfer uses the device's independent Transfer project.
+Tests include DEVICE_INFO, PING, ECHO, PATTERN and STATS, without App Flash erase / write or an update BIN.</p>
+<h3 id="can_transfer-範例分類">CAN_Transfer example categories</h3>
+<table>
+<thead>
+<tr>
+<th>MCU device / mode</th>
+<th>Example sources</th>
+<th>Tool settings</th>
+<th>Operations and references</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13 Classical CAN</td>
+<td><a href="https://github.com/released/RL78_F13_CAN_Transfer">RL78_F13_CAN_Transfer</a></td>
+<td>Classical CAN／500K</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#f13-transfer-example">F13 measurement example</a></td>
+</tr>
+<tr>
+<td>F24 Classical CAN</td>
+<td><a href="https://github.com/released/RL78_F24_CAN_Transfer">RL78_F24_CAN_Transfer</a></td>
+<td>Classical CAN／500K</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#f24-custom-transfer-example">F24 operations and screenshots</a></td>
+</tr>
+<tr>
+<td>F24 CAN FD</td>
+<td><a href="https://github.com/released/RL78_F24_CAN_FD_Transfer">RL78_F24_CAN_FD_Transfer</a></td>
+<td>CAN FD／500K／2M、BRS</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#can-fd-custom-transfer">CAN FD operations and interrupt reception</a></td>
+</tr>
+<tr>
+<td>RH850 Classical CAN</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/can-device.html#rh850-can-device">Projects and EVM wiring</a></td>
+<td>Classical CAN／500K</td>
+<td>Device enables CAN1 / CAN4; test each according to actual wiring</td>
+</tr>
+<tr>
+<td>RH850 CAN FD</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/can-device.html#guide-can-device-5">Projects and FD settings</a></td>
+<td>CAN FD／500K／2M、BRS</td>
+<td>Use FD Transfer and check 8-byte commands and 64-byte ECHO</td>
+</tr>
+</tbody></table>
+<h3 id="classical-can-操作">Classical CAN operation</h3>
+<ol>
+<li>Program the device Transfer project and power it on.</li>
+<li>Select Custom Transfer and Classical500K in the Tool.</li>
+<li>Press <code>Discover Test Target</code> and check returned part / target / protocol.</li>
+<li>Press <code>Transfer Test</code>.</li>
+<li>Compare sequence, command, payload, CRC and counters across PC log, device UART TRACE and analyzer trace.</li>
+<li>Export results with <code>Export Summary</code>.</li>
+</ol>
+<p>Request uses standard <code>0x710</code>, response <code>0x711</code>, with DLC8.
+The Payload Byte7 is CRC-8/ATM.</p>
+<!-- TRANSFER_EXAMPLES_END -->
+
+<!-- TRANSFER_DIAGNOSTICS_BEGIN -->
+
+<h3 id="transfer-diagnostics">Custom Transfer diagnostics</h3>
+<p>Device UART (P15 / P16, 115200) startup and errors help correlate initialization, CAN connection and packet handling.</p>
+<table>
+<thead>
+<tr>
+<th>Device UART field</th>
+<th>Meaning and checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CAN init: OK/FAIL</code>、<code>result</code></td>
+<td>CAN initialization result<br><code>0x0000</code> means success; nonzero values follow the MCU driver definition</td>
+</tr>
+<tr>
+<td><code>global_status</code>／<code>channel_status</code></td>
+<td>Raw F24 controller status<br>Retain the full value for diagnostics; do not directly compare status numbers with F13</td>
+</tr>
+<tr>
+<td><code>stage</code></td>
+<td>F24 initialization stage<br><code>5</code> means ready; see incomplete <code>1..4</code> stages below</td>
+</tr>
+<tr>
+<td><code>CAN config</code></td>
+<td>Compiled settings: Classical 500K, request <code>0x710</code>, response <code>0x711</code>, filter <code>0x710/0x7FF</code></td>
+</tr>
+<tr>
+<td><code>STB=P12_LOW/HIGH</code></td>
+<td>MCU P12 output latch<br>LOW after success and HIGH after initialization failure. This is not a power or pin-voltage measurement</td>
+</tr>
+<tr>
+<td><code>TRACE CT RX/TX</code></td>
+<td>ID, DLC, full data, sequence, command and CRC<br>TX means driver acceptance, not received CAN ACK</td>
+</tr>
+<tr>
+<td><code>TRACE CT CAN_ERROR</code></td>
+<td>Captured Classical CAN error flags and names<br>Printed at most once per 250 ms during repeated faults</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th align="right">F24 stage 1..4</th>
+<th>Check location</th>
+<th>Checks when unsuccessful</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td>driver configuration</td>
+<td>Retain result and check SC / clock / CAN configuration</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>ID／global／channel reset state</td>
+<td>Check request ID and controller raw status</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>start communication</td>
+<td>Check driver result and mode transition</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>communication active</td>
+<td>Bounded wait<br>Timeout reports WAITING; check controller / bus state</td>
+</tr>
+</tbody></table>
+<p>F24 <code>clock status: OK</code> indicates a passed clock initialization check, not a frequency measurement.
+If clock initialization fails, the program retains standby and avoids UART output before clock requirements are met.</p>
+<ul>
+<li>GET_STATS index 7 / 8 / 9 are captured warning / error-passive / bus-off counts; index 11 is the last captured error flags.</li>
+<li>F13 captures them in the error ISR.</li>
+<li>F24 polls and clears observed flags in the main loop, without text formatting in the ISR.</li>
+<li>Hardware flags may merge multiple events; counts represent software captures.</li>
+<li>counter saturates at <code>0xFFFF</code>.</li>
+<li><code>CLEAR_STATS</code> resets statistics; a zero record does not establish a measurement free of physical errors.</li>
+</ul>
+<p>Packet comparison and measurement conditions:</p>
+<ul>
+<li>Packet comparison: enable Tool <code>Detailed trace (slower)</code> and Log, and separately save device UART and analyzer trace.</li>
+<li>F13 receive rule: one standard data <code>0x710／0x7FF</code> into RX FIFO0<br>Boot <code>0x700</code> and raw-block IDs do not apply to Transfer.</li>
+<li>Link checks: <code>tools/verify_transfer_filter.ps1 -CheckImage</code> reads map / MOT to check the actually linked rule table; CS+ builds also run this automatically.</li>
+<li>Startup message: <code>F13 Custom Transfer: UART0 ready; starting CAN</code> appears before CAN initialization<br>If absent, check startup / clock / UART; <code>TX_END</code> does not establish normal Device main-program execution.</li>
+<li>Speed measurements: set device <code>CAN_TRANSFER_UART_TRACE_ENABLE</code> to <code>0U</code>, rebuild and disable Tool detailed trace<br>Error capture and GET_STATS remain active.</li>
+</ul>
+<p>For complete byte / command / counter definitions, see <a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/F13_TRANSFER_PROTOCOL.md">Communication test protocol</a>.</p>
+<!-- TRANSFER_DIAGNOSTICS_END -->
+
+<p>An Analyzer can send DEVICE_INFO page0:
+ID <code>0x710</code>, data <code>A5 01 01 01 00 00 00 DC</code>.
+The F13 example replies with ID <code>0x711</code>, <code>5A 01 01 01 00 01 00 8D</code>.
+Tool discovery reads each subsequent page in order.</p>
+
+<h3 id="f13-transfer-example">F13 Classical CAN Transfer measurement example</h3>
+<figure><a href="img/benchmark_pcan.jpg"><img src="img/benchmark_pcan.jpg" alt="Custom Transfer request and response" width="724" height="980" loading="eager" decoding="async"></a><figcaption>CAN analyzer request / response and error counter.</figcaption></figure>
+
+<figure><a href="img/benchmark_mcu_log.jpg"><img src="img/benchmark_mcu_log.jpg" alt="Device UART TRACE RX/TX" width="1560" height="624" srcset="/assets/previews/45ea8d9c5fd5782bd1cb3808.webp 1280w, img/benchmark_mcu_log.jpg 1560w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a><figcaption>MCU UART sequence, command, payload and CRC messages.</figcaption></figure>
+
+<!-- CUSTOM_TRANSFER_MEDIA_BEGIN -->
+
+<h3 id="f24-custom-transfer-example">F24 (MCU CAN device): Custom Transfer operation example</h3>
+<ul>
+<li><p>The example uses <code>RL78_F24_CAN_Transfer</code>, Classical CAN 500K and request / response <code>0x710／0x711</code>.</p>
+</li>
+<li><p>Operation screenshots and MCU UART correlate discovery, test commands and results.</p>
+</li>
+<li><p>Click images to view their original size.</p>
+</li>
+<li><p>The F13 App BIN retained above is <strong>OFFLINE</strong> file information; Custom Transfer does not use this BIN.</p>
+</li>
+<li><p>The connected device is identified by the <strong>DEVICE TARGET</strong> live reply.</p>
+</li>
+<li><p>This example is <code>R7F124FP</code>, target <code>0xF24B</code>.</p>
+</li>
+<li><p>Custom Transfer does not report Boot / App metadata; <code>N/A</code> in the corresponding LIVE INFO is normal in this mode.</p>
+</li>
+</ul>
+<h4 id="1-tool選擇通訊測試">1. Tool: select communication testing</h4>
+<p>After Host connection, select <code>Custom Transfer</code> and Classical 500K on the CAN page, then run <code>Discover Test Target</code>.</p>
+<p><a href="images/custom_transfer/CAN_custom_transfer_1.png"><img src="images/custom_transfer/CAN_custom_transfer_1.png" alt="Tool selects Custom Transfer before device discovery" width="1916" height="1018" srcset="/assets/previews/43271370499766a4a52005ef.webp 1280w, images/custom_transfer/CAN_custom_transfer_1.png 1916w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<p>Figure: Host connected, device not yet discovered. This mode uses communication test commands and disables update buttons.</p>
+<h4 id="2-mcu-uartdiscovery-回覆">2. MCU UART: Discovery replies</h4>
+<ul>
+<li><code>DEVICE_INFO</code> sequence 1..7 replies contain protocol, target, part prefix and capabilities in order.</li>
+<li>RX / TX in the screenshot are <code>0x710／0x711</code>, with <code>crc=OK</code> for each record.</li>
+<li>The target page's <code>4B F2</code> is little-endian <code>0xF24B</code>.</li>
+</ul>
+<p><a href="images/custom_transfer/CAN_custom_transfer_mcu_log_1.png"><img src="images/custom_transfer/CAN_custom_transfer_mcu_log_1.png" alt="MCU UART DEVICE_INFO sequence 1 to 7 exchange" width="1561" height="628" loading="lazy" decoding="async"></a></p>
+<p>Figure: Device discovery CAN request / response; compare matching sequence, command, payload and CRC.</p>
+<h4 id="3-tooltransfer-test-完成">3. Tool: Transfer Test completed</h4>
+<p>After discovery, DEVICE TARGET shows <code>R7F124FP / 0xF24B / protocol 1.0</code>.
+After <code>Transfer Test</code>, Log shows <code>Custom Transfer test completed successfully</code> and progress reaches 100%.</p>
+<p><a href="images/custom_transfer/CAN_custom_transfer_2.png"><img src="images/custom_transfer/CAN_custom_transfer_2.png" alt="Tool shows F24 device identity and completed Custom Transfer test" width="1917" height="1020" srcset="/assets/previews/dfafce5c5207103ee9ccf90a.webp 1280w, images/custom_transfer/CAN_custom_transfer_2.png 1917w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>Figure: Normal communication test completion.</li>
+<li>Log <code>F24 counters: CAN RX=22, TX=22</code> contains <strong>MCU host</strong> statistics.</li>
+<li><code>Custom Transfer statistic[index]</code> comes from <strong>MCU device</strong> GET_STATS replies.</li>
+</ul>
+<h4 id="4-mcu-uart測試命令與統計">4. MCU UART: test commands and statistics</h4>
+<p>Sequence 8..22 corresponds to PING (<code>0x02</code>), ECHO (<code>0x03</code>), PATTERN_TEST (<code>0x04</code>) and GET_STATS (<code>0x05</code>).
+Each UART request / response shows <code>crc=OK</code>, allowing cross-checks with Tool results.</p>
+<p><a href="images/custom_transfer/CAN_custom_transfer_mcu_log_2.png"><img src="images/custom_transfer/CAN_custom_transfer_mcu_log_2.png" alt="MCU UART PING ECHO PATTERN and GET_STATS exchanges" width="1560" height="626" loading="lazy" decoding="async"></a></p>
+<p>Figure: Device test commands and statistics. For Counter definitions and interpretation, see <a href="#transfer-diagnostics">Custom Transfer diagnostics</a>.</p>
+<ul>
+<li>These operation records show normal discovery / communication tests.</li>
+<li>They do not include CAN waveform measurements, fault injection, disconnected recovery or Boot / App erase / write validation.</li>
+</ul>
+<!-- CUSTOM_TRANSFER_MEDIA_END -->
+
+<!-- FD_TRANSFER_BEGIN -->
+
+<h2 id="can-fd-custom-transfer">CAN FD Custom Transfer communication tests</h2>
+<p>Custom Transfer validates MCU CAN host / MCU CAN device transmission and reception without update BIN or Flash erase / write.
+The FD example uses the <code>RL78_F24_CAN_FD_Transfer</code> independent full-device image, installed with a programmer.
+This image includes its own SC project and <code>hal/can</code> backend, installed as a standalone Transfer program with a programmer.</p>
+<ul>
+<li>Reception uses RX Message Buffer 0 (64-byte capacity) and interrupts, delivering data to the main loop through an 8-entry RAM queue.</li>
+<li>The Standard 0x710 / mask 0x7FF rule stores only to RXMB0.</li>
+<li>Receive FIFO is disabled; the main loop still polls TX completion.</li>
+<li>The startup message is <code>CAN RX backend: RXMB0 interrupt -&gt; RAM queue=8 -&gt; main; payload=64 TX=polling</code>.</li>
+<li>For ISR, queue and main-loop responsibilities, see <a href="#can-fd-transfer-rx-interrupt">Interrupt reception path</a>.</li>
+</ul>
+<h3 id="操作與核對">Operations and checks</h3>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Setting / operation</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Program <code>DefaultBuild/RL78_F24_CAN_FD_Transfer.hex</code></td>
+<td>UART115200 shows <code>FD 500K/2M BRS payload=8/64</code> and CAN init OK</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tool Open + Probe Host</td>
+<td>Host supports CAN FD, standard ID and generic TX_WAIT_RX<br>F24 Host App1.7.0 is supported</td>
+</tr>
+<tr>
+<td>3</td>
+<td>CAN TAB → Custom Transfer</td>
+<td>BIN and metadata do not participate<br>The retained OFFLINE file above does not represent the live target</td>
+</tr>
+<tr>
+<td>4</td>
+<td>CAN FD、Nominal500K、Data2M、RX Filter Metadata/default</td>
+<td>standard request0x710／response0x711、mask0x7FF</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Discover Test Target</td>
+<td>Read 7 DEVICE_INFO pages and display live target / capabilities</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Transfer Test</td>
+<td>PING / ECHO / PATTERN, 3 FD64 ECHO groups and 12 statistics pass</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Disconnect</td>
+<td>Other settings can be selected after ending the CAN session</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Existing Classical device firmware uses Classical CAN and its compiled rate.</li>
+<li>FD mode does not automatically add FD support to Classical firmware.</li>
+<li>Nodes on the test bus must support the selected frame format and rate.</li>
+<li>Bridge Self Test is a separate Classical function, distinct from <code>Transfer Test</code> FD64 validation.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    SELECT["Select Custom Transfer / CAN FD / 500K / 2M"] --&gt; DISC["Discover Test Target / live capabilities"]
+    DISC --&gt; SMALL["FD+BRS 8-byte PING / ECHO / PATTERN"]
+    SMALL --&gt; CAP{"FD64 capability bit6?"}
+    CAP --&gt;|Available| LARGE["3 groups of 64-byte ECHO / 59-byte data and CRC8 checks"]
+    CAP --&gt;|None| MISSING["Indicate FD64 validation was not performed"]
+    LARGE --&gt; RESULT{"Reply complete and correct?"}
+    RESULT --&gt;|Yes| STATS["Read 12 GET_STATS items"]
+    RESULT --&gt;|No| FAIL["Record ID / mode / BRS / length / data or CRC errors"]
+    STATS --&gt; ALL{"All 12 statistics completed?"}
+    ALL --&gt;|Yes| DONE["Full test passes"]
+    ALL --&gt;|No| DIAG["Record failed index / compare device STATE and REGS"]
+</code></pre>
+<h3 id="幀格式與能力">Frame format and capabilities</h3>
+<ul>
+<li>Discovery, PING, ECHO, PATTERN and statistics retain 8-byte payload; FD mode uses FDF=1 and BRS=1.</li>
+<li>Classical commands and formats retain their existing behavior.</li>
+<li>The device advertises FD64 through DEVICE_INFO page6 bit6 (0x0040).</li>
+<li>The full example capabilities value is 0x007F.</li>
+<li>Without this capability, the Tool does not treat an 8-byte test alone as a passed 64-byte test.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>64-byte FD payload location</th>
+<th>Request</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>byte0</td>
+<td>A5</td>
+<td>5A</td>
+</tr>
+<tr>
+<td>byte1</td>
+<td>Protocol major1</td>
+<td>Same as request</td>
+</tr>
+<tr>
+<td>byte2</td>
+<td>Nonzero sequence</td>
+<td>Same as request</td>
+</tr>
+<tr>
+<td>byte3</td>
+<td>ECHO_FD64 command07</td>
+<td>Same as request</td>
+</tr>
+<tr>
+<td>byte4..62</td>
+<td>59 test data bytes</td>
+<td>Return all data unchanged</td>
+</tr>
+<tr>
+<td>byte63</td>
+<td>CRC8-ATM covers byte0..62</td>
+<td>CRC8-ATM covers response byte0..62</td>
+</tr>
+<tr>
+<td>CAN frame</td>
+<td>standard0x710、FDF/BRS、wire DLC15</td>
+<td>standard0x711、FDF/BRS、wire DLC15</td>
+</tr>
+</tbody></table>
+<ul>
+<li>CRC8-ATM uses poly0x07, init0 and no reflection / xorout.</li>
+<li>The Tool tests incrementing, reversed and alternating AA/55 data.</li>
+<li>Each frame has 64bytes actual payload: 5bytes protocol fields and 59bytes test data.</li>
+<li>Device retains the full reply for an identical request replay.</li>
+<li>The same sequence with changed data, a CRC error or invalid 64-byte format is counted and discarded.</li>
+<li>Tool reports failure for mode / BRS / ID / DLC / sequence / data / CRC mismatches.</li>
+<li>Waits and retries retain finite bounds.</li>
+<li>UART trace distinguishes <code>wire_dlc=15 bytes=64</code> and lists the full data.</li>
+<li>Disable device UART trace and Tool detailed trace for throughput measurements; retain them for normal test comparison.</li>
+</ul>
+
+<h3 id="can-fd-transfer-rx-interrupt">Interrupt reception path</h3>
+<table>
+<thead>
+<tr>
+<th>Execution context</th>
+<th>Work</th>
+<th>Corresponding code / configuration</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hardware reception</td>
+<td>standard 0x710 writes RXMB0 and raises INTRCANGRVC</td>
+<td><code>add_rule()</code><br>RMNB=0x0701, RMIEC=0x0001<br>Physical vector 0x4C</td>
+</tr>
+<tr>
+<td>Renesas ISR</td>
+<td>Capture source and acknowledge / clear RMND, then invoke callback</td>
+<td><code>r_can_glb_rxmb_isr()</code><br><code>CAN_CFG_INTRCANGRVC_USE=1</code></td>
+</tr>
+<tr>
+<td>Callback</td>
+<td>Call InHandler, copy complete header / payload, then publish queue head</td>
+<td><code>my_can_glb_rxmb_callback()</code>、<code>R_CAN_ReadRXMBInHandler()</code></td>
+</tr>
+<tr>
+<td>Main loop</td>
+<td>Read the queue, validate frame format, protocol and CRC, then handle request / reply and UART log</td>
+<td><code>Device_CanRead()</code>、<code>CAN_TransferProtocol_Process()</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>The ISR already handles RMND, so callback uses <code>R_CAN_ReadRXMBInHandler()</code>.</li>
+<li>This API saves / restores the RAM window and checks for overwrite during reads.</li>
+<li>ISR does not parse protocols, print UART text or wait for TX.</li>
+<li>The main loop only consumes RAM queue and does not read RXMB0 directly by polling.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    BUS["FD+BRS request / standard 0x710"] --&gt; MB["RXMB0 / 64-byte payload"]
+    MB --&gt; IRQ["INTRCANGRVC / vector 0x4C / vendor ISR"]
+    IRQ --&gt; READ["Acknowledge RMND / callback / ReadRXMBInHandler"]
+    READ --&gt; VALID{"Read successful without overwrite?"}
+    VALID --&gt;|No| DROP["Record overwritten or api_errors / return"]
+    VALID --&gt;|Yes| SPACE{"RAM queue has room?"}
+    SPACE --&gt;|No| FULL["Drop new item / increment drops / preserve existing order"]
+    SPACE --&gt;|Yes| QUEUE["Copy header and payload / publish head / return"]
+    QUEUE --&gt; MAIN["Main loop dequeues / releases tail"]
+    MAIN --&gt; CHECK["Format and CRC / protocol handling / UART log"]
+    CHECK --&gt; TX["Reply on 0x711 / poll TX completion"]
+</code></pre>
+<ul>
+<li><p>The RAM queue holds 8 complete messages.</p>
+</li>
+<li><p>The implementation uses 9 slots to distinguish empty from full.</p>
+</li>
+<li><p>ISR is the sole producer and the main loop the sole consumer; slot ownership changes only after the complete copy.</p>
+</li>
+<li><p>When the queue is full, drop new arrivals and accumulate <code>drops</code>.</p>
+</li>
+<li><p>Do not overwrite unprocessed data.</p>
+</li>
+<li><p>RXMB0 itself still holds only one hardware message.</p>
+</li>
+<li><p>Hardware overwrite during reads and RAM queue fullness are counted separately.</p>
+</li>
+<li><p>This configuration belongs to the standalone Transfer image.</p>
+</li>
+<li><p>For update-project receive configuration, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#can-fd-device-engineering">FD device projects</a>.</p>
+</li>
+<li><p>This Custom Transfer interrupt receive configuration passed normal request / reply board validation.</p>
+</li>
+<li><p>The result covers communication testing.</p>
+</li>
+<li><p>Validate Flash updates, full queue, continuous traffic and power interruption separately.</p>
+</li>
+</ul>
+
+<h3 id="can-fd-transfer-diagnostics">Timeout and RXMB / TX diagnostics</h3>
+<p><code>Host returned TIMEOUT for command 0x21.</code> means the Host returned a CAN transaction timeout through UART.
+Interpret separately from <code>Host Link response timeout after retries.</code>, where the PC received no Host UART reply.
+The Tool retains the original error and also shows <code>attempts</code>, <code>last_tx_result</code> and the failed <code>GET_STATS index</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Tool diagnostics</th>
+<th>Meaning / checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>attempts=2</code></td>
+<td>Host made two CAN transaction attempts, including the initial transmission</td>
+</tr>
+<tr>
+<td><code>last_tx_result=2 (TX_END)</code></td>
+<td>The final CAN TX completed<br>Does not establish that device software dequeued or processed the request</td>
+</tr>
+<tr>
+<td><code>TRANSMITTING</code>／<code>ABORT_OVER</code>／<code>END_WITH_ABORT</code></td>
+<td>Transmission did not complete normally or included abort<br>Check together with final CAN controller status</td>
+</tr>
+<tr>
+<td><code>invalid diagnostic payload</code></td>
+<td>Reply length or reserved fields differ; Tool does not interpret it as a valid TX result</td>
+</tr>
+<tr>
+<td><code>GET_STATS index=3</code></td>
+<td>Stopped while reading the device TX failure counter<br>Does not mean the counter itself caused the fault</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Device <code>CAN_TRANSFER_RUNTIME_DIAGNOSTICS_ENABLE</code> follows <code>CAN_TRANSFER_UART_TRACE_ENABLE</code> by default.</li>
+<li>When enabled, initialization, every 16 received messages and TX anomalies print <code>TRACE CT STATE</code>, <code>TRACE CT IRQ</code> and two <code>TRACE CT REGS</code> lines.</li>
+<li>Without new reception, idle snapshots print at most once per second, for at most three consecutive groups.</li>
+<li>Reception restarts the count.</li>
+<li>Idle snapshots also appear during normal waiting and do not alone indicate an error.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Device UART field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>reason</code></td>
+<td><code>INIT</code>, <code>RX_CHECKPOINT</code>, <code>IDLE_WAIT</code> or the specific TX timeout / abort reason</td>
+</tr>
+<tr>
+<td><code>tick</code>／<code>seq</code>／<code>cmd</code></td>
+<td>device tick and most recently received protocol sequence / command<br>Not PC time</td>
+</tr>
+<tr>
+<td><code>sw_tx</code></td>
+<td>Software state: 0 idle, 1 sending, 2 aborting, 3 fault<br>A sending snapshot may simply precede completion polling</td>
+</tr>
+<tr>
+<td><code>rx</code>／<code>tx</code>／<code>last_driver</code>／<code>errors</code></td>
+<td>Software RX / TX counts, latest HAL result and captured CAN error flags</td>
+</tr>
+<tr>
+<td><code>RMNB</code></td>
+<td>RXMB configuration<br>This example uses 0x0701: 1 RXMB with 64-byte capacity</td>
+</tr>
+<tr>
+<td><code>RMND</code></td>
+<td>Receive completion flag<br>bit0=1 means RXMB0 has a new message; vendor ISR acknowledges / clears it</td>
+</tr>
+<tr>
+<td><code>reads</code>／<code>overwritten</code></td>
+<td>Successful receive API reads / overwrite detections during reads; both are saturating 16-bit software observation counts</td>
+</tr>
+<tr>
+<td><code>before</code>／<code>after</code></td>
+<td>RMND before and after InHandler inside callback<br>The ISR already acknowledged the flag, so <code>before=0</code> is normal</td>
+</tr>
+<tr>
+<td><code>entries</code></td>
+<td>RXMB callback count<br>No copy for a zero source or not-ready state; need not equal protocol RX count</td>
+</tr>
+<tr>
+<td><code>queued</code>／<code>dequeued</code></td>
+<td>Successfully queued / main-loop dequeued counts<br>Should match with no pending data; stop interpreting differences after saturation</td>
+</tr>
+<tr>
+<td><code>depth</code>／<code>peak</code></td>
+<td>Current pending count / peak since initialization, range 0..8</td>
+</tr>
+<tr>
+<td><code>drops</code>／<code>api_errors</code></td>
+<td>New messages dropped due to full RAM queue / other receive API errors or invalid lengths</td>
+</tr>
+<tr>
+<td><code>RMIEC</code>／<code>mask</code>／<code>pending</code></td>
+<td>RXMB interrupt enable bit, CPU mask before snapshot and CPU request flag<br>Normal startup: RMIEC=1, mask=0</td>
+</tr>
+<tr>
+<td><code>window</code></td>
+<td>Raw CAN RAM window values<br>Read RXMB0 data through page2, then restore the original window</td>
+</tr>
+<tr>
+<td><code>TMC0</code>／<code>TMSTS0</code>／<code>last_tmsts</code></td>
+<td>Current TX control / status and raw values saved by TX polling before normal completion-flag clearing</td>
+</tr>
+<tr>
+<td><code>GSTS</code>／<code>C0STSL</code>／<code>C0ERFLL</code>／<code>STB</code></td>
+<td>Global / channel state, current error flags and transceiver standby level</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>The main-loop snapshot temporarily masks RXMB interrupts to obtain consistent ISR software counters, then restores the original mask.</p>
+</li>
+<li><p>It does not clear receive flags, consume queue, reset or automatically retry.</p>
+</li>
+<li><p>Hardware may still receive meanwhile; registers are read sequentially.</p>
+</li>
+<li><p><code>before</code> / <code>after</code> alone do not establish communication integrity.</p>
+</li>
+<li><p>For ISR / InHandler usage, see <a href="https://www.renesas.com/en/document/apn/rl78f24-rs-canfd-lite-module-software-integration-system">Renesas RS-CANFD Lite driver documentation</a>; for receive registers, see <a href="https://www.renesas.com/en/document/apn/rl78f24-rs-canfd-lite-configuration-reception-and-transmission-rev100">Receive buffer documentation</a>.</p>
+</li>
+<li><p>On timeout, retain Tool detailed trace and the final device UART RX / TX, <code>STATE</code> / <code>IRQ</code> / <code>REGS</code>.</p>
+</li>
+<li><p>First compare request arrival, RMND / reads / overwritten changes and TX completion before choosing further action.</p>
+</li>
+<li><p>UART output increases main-loop latency.</p>
+</li>
+<li><p>For throughput measurements, set both trace switches to <code>0U</code> and rebuild.</p>
+</li>
+<li><p>For repeated testing, run <code>Transfer Test</code> in the same connection, check all 12 statistics in each round and observe cumulative UART <code>rx</code> passing 16, 32 and 64.</p>
+</li>
+<li><p>The same session can continue receiving.</p>
+</li>
+<li><p>RXMB0 is not reinitialized based on cumulative count.</p>
+</li>
+<li><p>In normal request / reply testing, <code>drops</code>, <code>overwritten</code> and <code>api_errors</code> should remain 0; after dequeue, <code>depth=0</code> and <code>queued=dequeued</code>.</p>
+</li>
+<li><p>If <code>entries</code> does not increase, first check RMIEC / mask / pending and the actual vector.</p>
+</li>
+<li><p>If <code>entries</code> increases but <code>dequeued</code> stalls, compare queue and main-loop state.</p>
+</li>
+<li><p>After power cycling, reconnect device UART and begin recording before checking <code>INIT</code>, <code>CAN init</code> and <code>STB</code>.</p>
+</li>
+<li><p>An LED heartbeat alone does not establish CAN readiness.</p>
+</li>
+</ul>
+<h3 id="工程與產物">Projects and outputs</h3>
+<ul>
+<li>FD Transfer includes its own <code>hal</code> sources, header and build tools and builds independently without a Boot checkout.</li>
+<li>Open FD Transfer <code>.mtpj</code> in CS+ and run <strong>Build / Rebuild</strong>.</li>
+<li>Build only FD Transfer, without rebuilding Boot or App.</li>
+<li>MTPJ pre/post-build hooks automatically run project-local preparation and checks.</li>
+<li>After SC regeneration, check project configuration and run Rebuild.</li>
+<li>For the IDE build workflow, see <a href="https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build">CS+ build and artifact checks</a>.</li>
+<li>The formal output is <code>DefaultBuild/RL78_F24_CAN_FD_Transfer.hex</code> for programmer installation, not CAN Upgrade input.</li>
+<li>Installing standalone Transfer replaces the existing board program.</li>
+<li>Check actual MCU, image and erase range before programming.</li>
+<li>For CRC / diagnostic fields, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#transfer-diagnostics">Custom Transfer diagnostics</a>.</li>
+<li>Normal interrupt reception and Transfer Test have board validation.</li>
+<li>Record queue pressure, waveform and fault tests separately.</li>
+</ul>
+<!-- FD_TRANSFER_END -->
+
+<hr>
+<p><a href="serial-isp.html">Previous: UART / Xmodem / I2C operations</a> · <a href="index.html">Guide home</a> · <a href="host-firmware.html">Next: MCU host firmware and self-update</a></p>

@@ -1,0 +1,597 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">CAN Bootloader and engineering</h1>
+<p>Boot/App projects and startup workflows for F13/F24 Classical CAN and F24 CAN FD.</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="architecture.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="flash-partition.html#boot-partition-g22">RL78/G22</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="flash-library-g22.html#flash-only-g22">RL78/G22</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/can-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/can-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/can-device.html">RA6 (scope and shared protocol)</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Projects and purposes</td>
+<td><a href="#guide-can-device-1">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/can-device.html#guide-can-device-1">RH850</a></td>
+</tr>
+<tr>
+<td>Board and update settings</td>
+<td><a href="#guide-can-device-2">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/can-device.html#guide-can-device-2">RH850</a></td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td><a href="#guide-can-device-3">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/can-device.html#guide-can-device-3">RH850</a></td>
+</tr>
+<tr>
+<td>Boot startup and update</td>
+<td><a href="#f13-boot-decision">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/can-device.html#guide-can-device-4">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU project and experiment index</h2>
+<ul>
+<li>Project settings and board records are listed separately.</li>
+<li>Each entry links directly to its subject.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU/part number</th>
+<th>Project settings</th>
+<th>Experiment data</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13／R5F10BMG</td>
+<td><a href="#upgrade-f13-can">Matching projects and configuration</a></td>
+<td><a href="experiments.html#device-update-timing">Board records and limits</a></td>
+</tr>
+<tr>
+<td>F24／R7F124FPJ5xFB</td>
+<td><a href="#upgrade-f24-can">Matching projects and configuration</a></td>
+<td><a href="experiments.html#device-update-timing">Board records and limits</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- RL78_CAN_INDEX_BEGIN -->
+
+<h3 id="guide-can-device-1">Projects and purposes</h3>
+<table>
+<thead>
+<tr>
+<th>Mode/MCU</th>
+<th>Transfer</th>
+<th>Boot</th>
+<th>App</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Classical CAN／F13</td>
+<td><code>RL78_F13_CAN_Transfer</code></td>
+<td><code>RL78_F13_Boot_loader_CAN</code></td>
+<td><code>RL78_F13_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>Classical CAN／F24</td>
+<td><code>RL78_F24_CAN_Transfer</code></td>
+<td><code>RL78_F24_Boot_loader_CAN</code></td>
+<td><code>RL78_F24_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>CAN FD／F24</td>
+<td><code>RL78_F24_CAN_FD_Transfer</code></td>
+<td><code>RL78_F24_Boot_loader_CAN_FD</code></td>
+<td><code>RL78_F24_Boot_loader_CAN_FD_app</code></td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>MCU/mode</th>
+<th>Boot reserve</th>
+<th>Default complete App capacity</th>
+<th>Compiled bus conditions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13 Classical CAN</td>
+<td>8KiB</td>
+<td>119KiB</td>
+<td>nominal500K</td>
+</tr>
+<tr>
+<td>F24 Classical CAN</td>
+<td>8KiB</td>
+<td>247KiB</td>
+<td>nominal500K</td>
+</tr>
+<tr>
+<td>F24 CAN FD</td>
+<td>8KiB</td>
+<td>247KiB</td>
+<td>nominal500K／data2M、BRS</td>
+</tr>
+</tbody></table>
+<ul>
+<li>The Boot, App, and standalone Transfer are built independently.</li>
+<li>Download/output selection is owned by the <a href="https://released.github.io/slide_simple_renesas_isp_tool/downloads.html">download entry</a>.</li>
+<li>Board settings and startup branches follow this page's F13/F24 project descriptions.</li>
+<li>Full addresses and trailing protection are owned by <a href="porting.html">porting and Flash</a>.</li>
+</ul>
+<!-- RL78_CAN_INDEX_END -->
+
+<h2 id="f13-mcu-can-deviceboot-啟動與更新">F13 (MCU CAN device): Boot startup and update</h2>
+<!-- F13_BOOT_DECISION_BEGIN -->
+<p><a id="f13-boot-decision"></a></p>
+<ul>
+<li>This section describes the Boot startup and update states for F13 (MCU CAN device).</li>
+<li>The workflow entry points are <code>hardware_init()</code>/<code>loop()</code> in <code>custom_func.c</code>.</li>
+<li><code>r_main.c</code> retains the startup adapter. <code>hal/isp/can_boot_transport.c</code> handles CAN commands.</li>
+</ul>
+<h4 id="a-每次-reset-的-app-有效性檢查全部通過才可啟動">A. app validity checks on every reset: all must pass before startup</h4>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Required by the current F13 build</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Reset entry</td>
+<td>The first DWORD at <code>0x2000</code> is not <code>0xFFFFFFFF</code><br>This only checks for non-erased contents; it does not fully disassemble or validate the branch destination</td>
+</tr>
+<tr>
+<td>Metadata header</td>
+<td>At <code>0x2100</code>, magic=<code>0x004E4143</code><br>format6, core length128, flags=<code>0x0003</code><br>protocol ID1/version5, checksum type1 (CRC32), target=<code>0xF13B</code>, and Classical CAN/standard ID format must all match</td>
+</tr>
+<tr>
+<td>Metadata reserved</td>
+<td>The latter 128 bytes (<code>0x2180..0x21FF</code>) of the complete 256 bytes region must all be <code>0xFF</code></td>
+</tr>
+<tr>
+<td>Metadata policy</td>
+<td>UPD1 version3/size32, DEVICE_APP/CAN, F1V1 IRQ ABI<br>minimum Boot is no higher than the current Boot<br><code>0x74..0x77</code> version control is 0 or 1; UART baud and the other reserved fields are 0</td>
+</tr>
+<tr>
+<td>Image size</td>
+<td>The manifest size includes the trailing CRC4 bytes, ranges from 516 to 121856 bytes, and is 4-byte aligned</td>
+</tr>
+<tr>
+<td>App version</td>
+<td><code>0x00MMmmpp</code><br>Startup checks that the field is valid. Update version comparison occurs at START according to the valid installed App's version control<br>build does not participate in comparison</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>app start=<code>0x2000</code>, capacity=<code>0x1DC00</code>, code Flash=<code>0x20000</code>, boot reserve=<code>0x2000</code>, erase=<code>0x400</code>, and minimum=<code>0x204</code> must match the compiled boot settings</td>
+</tr>
+<tr>
+<td>CAN contract</td>
+<td>nominal mask=<code>0x04</code> (500K), data mask=0, request ID=<code>0x700</code>, and response ID=<code>0x701</code> must match the compiled boot settings</td>
+</tr>
+<tr>
+<td>CRC32</td>
+<td>Calculate CRC32 over <code>[app_start, app_start + image_size - 4)</code>; it must equal the LE32 stored CRC in the last 4 bytes of that image</td>
+</tr>
+</tbody></table>
+<ul>
+<li>The Boot directly compares the MCU ASCII family/part, requires an initialized build, and checks the UPD1 update policy, IRQ ABI, and minimum boot version.</li>
+<li>The PC must still independently compare image/live device information.</li>
+<li>CRC provides integrity, rather than a signature or authentication.</li>
+<li>A minimum boot version does not mean app rollback protection.</li>
+</ul>
+<h4 id="b-enter-marker-與啟動路徑">B. ENTER marker and startup path</h4>
+<ol>
+<li>A valid app without an ENTER marker returns normally to startup and branches to the app table at <code>0x2000</code>.</li>
+<li>When the app receives an explicit ENTER request with standard data ID=<code>0x700</code>, DLC1, and data=<code>06</code>,
+it first attempts to send ACK (ID=<code>0x701</code>, DLC2, <code>06 00</code>), then writes <code>0xAA55AA55</code> to
+no-init RAM <code>0xFF700</code> and finally performs a software reset. The ACK does not guarantee reliable delivery before reset.</li>
+<li>The boot clears the marker immediately after reading it. It requests update mode for this startup rather than permanently locking the boot.
+P13.7/INTP0 does not participate in the boot decision. Normal app startup does not require an online tool or analyzer.</li>
+<li>Invalid app: no branch to the app<br>When CAN is ready, stay in the boot for a complete update. If clock/CAN initialization fails,
+retry through a software reset without permitting an invalid app to run.</li>
+<li>A valid app with a request to enter the boot, but failed clock/CAN initialization: the current implementation returns to the valid app,</li>
+</ol>
+<ul>
+<li>rather than remaining permanently in the boot.</li>
+<li>CAN ready/FSL ready is not an additional gate required for every normal startup.</li>
+</ul>
+<ol start="6">
+<li>Immediately before handoff, disable interrupts, write the handoff signature at <code>0xFF714</code>, and set the ISR owner at <code>0xFF710</code>
+to app (<code>0x55</code>). startup then performs the branch to the app table. These are boot outputs rather than additional external startup requirements.</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    RESET["Reset; initialize clock/CAN&lt;br/&gt;Check entry, metadata, and CRC"] --&gt; VALID{"All App checks valid?"}
+    VALID --&gt;|No| RECOVERY{"CAN ready？"}
+    RECOVERY --&gt;|No| RETRY["Block the app; retry through software reset"]
+    RECOVERY --&gt;|Yes| MUST["Stay in the boot; do not enable the inactivity timer"]
+    VALID --&gt;|Yes| ENTER{"One-time ENTER marker present?"}
+    ENTER --&gt;|No| JUMP["DI；handoff / owner=app&lt;br/&gt;startup branch 0x2000"]
+    ENTER --&gt;|Yes: clear the marker| CAN{"CAN ready？"}
+    CAN --&gt;|No| JUMP
+    CAN --&gt;|Yes| WAIT["Stay in the boot; initialize the Flash driver&lt;br/&gt;Enable 30s inactivity"]
+</code></pre>
+<h4 id="c-30-秒-inactivity、start、失敗與更新成功">C. 30-second inactivity, START, failures, and successful updates</h4>
+<ul>
+<li>After Enter Boot in the Tool, leaving file selection or a confirmation dialog open without starting an update may let the original valid App run again when inactivity expires.</li>
+<li>First use <code>Discover Target</code> to read the current mode.</li>
+<li>If it reports App, use <code>Enter Boot</code> again, confirm Boot Ready, then run <code>Start Device Update</code>.</li>
+<li>Operation diagrams are owned by the <a href="https://released.github.io/slide_simple_renesas_isp_tool/#device-update-example">Device App update operation diagrams</a>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Actual boot result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original app valid; after ENTER, before accepting START</td>
+<td>After 30 consecutive seconds without a CAN request meeting the low-level receive conditions, close the initialized FSL and return to the original app</td>
+</tr>
+<tr>
+<td>Continuous INFO/HELLO/other qualifying frame reception</td>
+<td>All refresh inactivity<br>This is neither a fixed 30 seconds after power-on nor refreshed only by DATA<br>Unknown command values/incorrect DLC may also refresh it</td>
+</tr>
+<tr>
+<td>Original app invalid</td>
+<td>The inactivity timer is disabled from the beginning and is not automatically enabled after accepting START<br>Communication loss still leaves the boot waiting for another attempt</td>
+</tr>
+<tr>
+<td>START rejected (protocol/target/size/FSL not ready)</td>
+<td>The started state was not entered<br>This rejection does not establish that the app was erased/programmed<br>If the original app is valid and the timer enabled, inactivity can still return to it</td>
+</tr>
+<tr>
+<td>inactivity expires after accepting START</td>
+<td>If the timer was enabled for this session, return a session-timeout error, remain in the boot, and disable further automatic return<br>Do not branch to a potentially partial app</td>
+</tr>
+<tr>
+<td>ABORT/erase-write error/END metadata or CRC error</td>
+<td>The error returns to the main loop, disables further automatic return, and stays in the boot for a new session<br>ABORT takes this stay-in-boot path even before START</td>
+</tr>
+<tr>
+<td>Incomplete END length/state</td>
+<td>Return an error but retain the session<br>Do not announce success or branch to the app first</td>
+</tr>
+<tr>
+<td>END complete, metadata size equals START size, and Flash metadata and CRC are valid</td>
+<td>Send a successful ACK, close the FSL, write the update-complete marker at <code>0xFF718</code>, then perform a software reset<br>On the next reset, section A and the ENTER decision must pass again before entering the app</td>
+</tr>
+<tr>
+<td>Power loss during erase/programming</td>
+<td>Run section A again on the next power-on<br>A valid image without ENTER can start; otherwise stay in the boot<br>This does not guarantee dual-image recovery</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Low-level receive conditions are standard/non-RTR, ID700 or 720..727, and DLC &gt; 0.</li>
+<li>Meeting those conditions refreshes the timer before the command is checked.</li>
+<li>Timing accumulates through the 1ms TMRJ0 IRQ. When Flash operations disable IRQ, it is not a strict wall-clock 30 seconds.</li>
+<li>When the timer is disabled or was never enabled, loss of the PC does not imply that the target will automatically timeout/reset.</li>
+<li>The tool's bounded wait/ABORT does not replace board validation of power, Flash, IRQ, or power-loss behavior.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    WAIT["Boot receive loop"] --&gt; EVENT{"Event"}
+    EVENT --&gt;|"Before START; timer expires"| OLD["Only when the original app is valid and the timer enabled&lt;br/&gt;Return to the unchanged original app"]
+    EVENT --&gt;|"Original app invalid/timer disabled"| STAY["Stay in the boot; wait for a complete new session"]
+    EVENT --&gt;|"START accepted; timer expires"| STAY
+    EVENT --&gt;|"ABORT／Flash／END metadata-CRC error"| STAY
+    EVENT --&gt;|"END complete and validated"| RESET["ACK；Flash driver close；update marker&lt;br/&gt;software reset"]
+    RESET --&gt; CHECK["Recheck every boot decision&lt;br/&gt;Do not branch unconditionally to the app"]
+</code></pre>
+<h4 id="app-工程設定">App project settings</h4>
+<p>The fixed vector interface and ISR registration are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-irq">Device IRQ settings</a>.
+Metadata and App-only build commands are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-build">the Device App build</a>.</p>
+<!-- F13_BOOT_DECISION_END -->
+
+<!-- F24_DEVICE_BEGIN -->
+
+<h2 id="f24-can-device">F24 (MCU CAN device): Boot/App project configuration</h2>
+<ul>
+<li>The F24 CAN device uses independent Transfer, Boot, and App projects.</li>
+<li>The board is the RL78/F24 Target Board R7F124FPJ5xFB.</li>
+<li>Normal CAN App updates have been board-validated. Operation follows the F13 device workflow: load the matching BIN, Discover, Enter Boot when needed, update, and confirm the App.</li>
+<li>Reports and the UART counter are in <a href="https://released.github.io/slide_simple_renesas_isp_tool/#f24-device-update-example">F24 device update results</a>.</li>
+</ul>
+
+<h3 id="guide-can-device-2">Board and update settings</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>X1／CPU／CAN clock</td>
+<td>4 MHz／40 MHz／40 MHz，PLL80</td>
+</tr>
+<tr>
+<td>CAN backend</td>
+<td>RS-CANFD，Classical CAN 500K</td>
+</tr>
+<tr>
+<td>CAN pins</td>
+<td>P10 TX、P11 RX、P12 STB LOW</td>
+</tr>
+<tr>
+<td>Diagnostic UART</td>
+<td>P15 TX、P16 RX、115200</td>
+</tr>
+<tr>
+<td>Flash driver</td>
+<td>RFD Type02; the programming-mode path executes in RAM</td>
+</tr>
+<tr>
+<td>Target／IRQ ABI</td>
+<td><code>0xF24B</code>／F2V1</td>
+</tr>
+<tr>
+<td>IRQ owner</td>
+<td><code>0xAA</code>：Boot<br><code>0x55</code>：App</td>
+</tr>
+<tr>
+<td>CAN IDs</td>
+<td>Control <code>0x700</code>、response <code>0x701</code>、raw <code>0x720..0x727</code></td>
+</tr>
+<tr>
+<td>Update format</td>
+<td>App image format6、CAN protocol5、64-byte blocks</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-can-device-3">Flash layout</h3>
+<table>
+<thead>
+<tr>
+<th>Absolute address</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>0x00000..0x01FFF</code></td>
+<td>8 KiB Boot, including physical vector/option</td>
+</tr>
+<tr>
+<td><code>0x02000..0x020FF</code></td>
+<td>App jump table with 64 4-byte entries</td>
+</tr>
+<tr>
+<td><code>0x02100..0x0217F</code></td>
+<td>128-byte metadata core</td>
+</tr>
+<tr>
+<td><code>0x02180..0x021FF</code></td>
+<td>128-byte metadata reserved FF</td>
+</tr>
+<tr>
+<td><code>0x02200..</code></td>
+<td>App startup／code／far constants</td>
+</tr>
+<tr>
+<td><code>app_start + image_size - 4</code></td>
+<td>App CRC32 trailer</td>
+</tr>
+<tr>
+<td><code>0x3FC00..0x3FFFF</code></td>
+<td>Final 1 KiB reserved, including the debug monitor</td>
+</tr>
+</tbody></table>
+<p>The maximum App capacity is <code>0x3DC00</code> (247 KiB). The erase unit is 1 KiB; the programming unit is 4 bytes.
+Build checks retain at least 512 bytes of Boot ROM spare space. The Boot UART log is disabled by default.
+Complete field definitions are in <a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference">the Device metadata address table</a>.</p>
+<h3 id="boot-啟動與更新">Boot startup and update</h3>
+<ul>
+<li>The Boot checks metadata, the jump table, and the full-image CRC.</li>
+<li>SW1 (P137 LOW) or an ENTER marker enters update mode.</li>
+<li>An ENTER session for a valid App uses 30-second inactivity.</li>
+<li>Flash operations update the App range through the RFD execution path in RAM.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    RESET["MCU CAN device reset"] --&gt; CHECK{"Valid App and no update request?"}
+    CHECK --&gt;|Yes| APP["Set the App owner / handoff&lt;br/&gt;Run App startup"]
+    CHECK --&gt;|No| WAIT["The Boot receives a CAN update"]
+    WAIT --&gt; META["Stage the complete metadata / SEAL"]
+    META --&gt; BLOCK["START version policy / complete blocks / CRC checks"]
+    BLOCK --&gt; FLASH["The Flash driver programs the App"]
+    FLASH --&gt; END{"END full-image validation passed?"}
+    END --&gt;|Yes| RESET
+    END --&gt;|No| WAIT
+</code></pre>
+
+<h3 id="guide-can-device-9">Projects and builds</h3>
+<p>Each project owns its <code>hal</code> API, configuration header, SC, and MTPJ and builds independently.
+Directory responsibilities are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-project-entry">project directories and code entry points</a>.</p>
+<ul>
+<li><p>Open the selected project's <code>.mtpj</code> in CS+, select <code>DefaultBuild</code>, and run <strong>Build/Rebuild</strong>.</p>
+</li>
+<li><p>For the IDE build workflow, see <a href="https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build">CS+ build and artifact checks</a>.</p>
+</li>
+<li><p>The CS+ hooks run table generation and packaging in order.</p>
+</li>
+<li><p>Scripts check the map, ROM/RAM, vectors, metadata, and CRC.</p>
+</li>
+<li><p>C header editing, ISR, and App-only commands are owned by <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-build">Device App configuration and builds</a>.</p>
+</li>
+<li><p>Initial installation uses the Boot <code>boot0000_1FFF.hex</code> plus App <code>flash_app_variable_CRC.hex</code>. Check both address ranges.</p>
+</li>
+<li><p>A CAN update uses the App <code>*_update.bin</code>.</p>
+</li>
+<li><p>App table generation produces <code>ftable.inc</code>, <code>app_identity.h</code>, and <code>app_irq_table.inc</code>, assembled by <code>ftable_RL78_F24.asm</code>.</p>
+</li>
+<li><p>The two C header files remain the editing entry points.</p>
+</li>
+</ul>
+
+<h3 id="guide-can-device-10">Validation items</h3>
+<ul>
+<li>Software checks cover compilation, vectors/RETI, IRQ stack, the RFD RAM path, and metadata/block handling.</li>
+<li>Normal 500K CAN App programming, END CRC, post-reset APP_READY/live INFO, and the UART timer counter have been confirmed.</li>
+<li>CAN waveform measurement, 250K/1M, other IRQ sources, extended stress, cancellation, disconnection, and power-loss recovery require separate validation; see the <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-confirmation">update validation matrix</a>.</li>
+</ul>
+<!-- F24_DEVICE_END -->
+
+
+
+<hr>
+<p><a href="index.html">Guide home</a> · <a href="app-development.html">Next: App, Metadata, IRQ, and update duration</a></p>
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-f13-can">F13 × CAN: project settings</h3>
+<h4 id="配對工程、接線與映像">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F10BMG／<code>0xF13B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_F13_Boot_loader_CAN</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>7,310</code> bytes<br>Address span: <code>7,386</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>806</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_F13_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_F13_Boot_loader_CAN_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App starts at <code>0x02000</code> with capacity <code>119 KiB</code><br>8 KiB Boot; maximum App is 119 KiB<br>The last 1 KiB is reserved. The App capacity includes vectors, Metadata, padding, and CRC.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>Classical 500K<br>standard control 0x700 / reply 0x701; raw 0x720..0x727 (8 bytes each)</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFF710..0xFF71F</code><br>Return-to-Boot request: <code>0xFF700</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/can-update.html">Tool CAN operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/can-device.html#f13-boot-decision">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#device-update-timing">Experiment data and limits for this combination</a> are presented separately from project settings. Combinations without board records are not inferred to be validated.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f13-can">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-f13-can">App return to Boot implementation</a></p>
+
+<h3 id="upgrade-f24-can">F24 × CAN: project settings</h3>
+<h4 id="配對工程、接線與映像-2">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F124FPJ5xFB／<code>0xF24B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_F24_Boot_loader_CAN</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>7,609</code> bytes<br>Address span: <code>7,674</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>518</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_F24_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_F24_Boot_loader_CAN_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App starts at <code>0x02000</code> with capacity <code>247 KiB</code><br>8 KiB Boot; maximum App is 247 KiB<br>The last 1 KiB is reserved. The App capacity includes vectors, Metadata, padding, and CRC.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>Classical 500K<br>standard control 0x700 / reply 0x701; raw 0x720..0x727 (8 bytes each)</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFF710..0xFF71F</code><br>Return-to-Boot request: <code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/can-update.html">Tool CAN operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/can-device.html#f13-boot-decision">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#device-update-timing">Experiment data and limits for this combination</a> are presented separately from project settings. Combinations without board records are not inferred to be validated.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f24-can">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-f24-can">App return to Boot implementation</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="examples.html">Previous: MCU examples and wiring index</a> · <a href="index.html">Guide home</a> · <a href="can-fd-device.html">Next: CAN FD Bootloader and engineering</a></p>

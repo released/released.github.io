@@ -1,0 +1,36 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">RL78/F24 Flash library 與 IDE 實作</h1>
+<p>依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/flash-library-f24.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-library.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-library.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>共同前置步驟：</strong> <a href="flash-library.html#flash-library-workshop">記憶體契約、工程建立與驗收</a></p>
+<!-- TASK_AID_END -->
+
+
+<h3 id="flash-only-f24">F24：RFD Type02 逐步配置</h3>
+<p><a href="flash-library.html#flash-library-workshop">共同流程與驗收</a> · <a href="flash-library.html#flash-csplus">CS+ 建立工程</a> · <a href="flash-library.html#flash-rl78-handoff">IRQ／返回安排</a></p>
+<p>器件 <code>R7F124FPJ5xFB</code>，此路徑以串列範例的 CPU <code>40 MHz</code> 為準。CAN 比較範例的 <code>4 MHz</code> 不能直接代入。</p>
+<ol>
+<li>依共用 CS+ 步驟建立工程。加入本工程 <code>RFDRL78T02/include</code> 與 common／Code Flash source，保留其 CC-RL 設定。</li>
+<li>使用<a href="https://github.com/released/RL78_F24_ISP_Boot_loader_UART/blob/main/hal/flash/f24_flash.c">完整 adapter</a>與 <a href="https://www.renesas.com/en/document/mat/renesas-flash-driver-rl78-type-02-users-manual-rl78f23-and-rl78f24-rev111">RFD Type02 手冊</a>。CPU 時鐘確認後呼叫 <code>R_RFD_Init(40U)</code>。</li>
+<li>linker 將 ROM 的 <code>RFD_DATA_n</code>、<code>RFD_CMN_f</code>、<code>RFD_CF_f</code>、<code>DRAM_f</code> 與對應 RAM 執行區分開。現有 Boot 的 RAM 群組從 <code>0xF9F00</code> 起，實際區間依 map 核對。</li>
+<li>startup 在第一次 Flash 呼叫前完成 ROM→RAM copy。F24 原工程的手寫投影位於 <code>generated_projection/cstart.asm</code>，不是只修改 SC 原始 startup 就會生效。</li>
+<li>將 adapter 的 <code>execute()</code>、<code>wait_end()</code>、失敗 reset 與所需 constants 一起放在 <code>DRAM</code> 執行區。Flash programming mode 期間的整條呼叫鏈都不能回到 Code Flash。</li>
+<li>先保存 IRQ 狀態並 DI，再進入 <code>R_RFD_ENUM_FLASH_MODE_CODE_PROGRAMMING</code>。擦除 <code>0x2000</code> 使用 block <code>8</code>，以 <code>R_RFD_EraseCodeFlashReq()</code> 送出要求。</li>
+<li>依序等待 <code>R_RFD_CheckCFDFSeqEndStep1()</code>、<code>R_RFD_CheckCFDFSeqEndStep2()</code>，取得 error status，再呼叫 <code>R_RFD_ClearSeqRegister()</code>。保留 adapter 的有限等待與失敗 reset。</li>
+<li>四 位元組 RAM buffer 透過 <code>R_RFD_WriteCodeFlashReq()</code> 寫入四 位元組 對齊位址，完成後使用相同結束流程。</li>
+<li>必須切到並確認 <code>R_RFD_ENUM_FLASH_MODE_CODE_TO_NONPROGRAMMABLE</code>，才返回 Flash-resident 呼叫端、readback 與恢復 IRQ。切換失敗走 RAM 中的 reset 路徑。</li>
+<li>App text 起點 <code>0x02200</code>，IRQ slots 從 <code>0x02000</code> 起。交接 RAM <code>0xFF710</code>／<code>16</code> 位元組，與 startup 的清除範圍及 vector owner 配對。</li>
+</ol>
+<p><a href="https://github.com/released/RL78_F24_ISP_Boot_loader_UART">F24 Boot 工程與設定</a> · <a href="https://github.com/released/RL78_F24_ISP_Boot_loader_UART_app">F24 App startup／IRQ 參照</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

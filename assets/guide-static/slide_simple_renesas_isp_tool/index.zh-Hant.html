@@ -1,0 +1,168 @@
+<!-- GUIDE_OVERVIEW -->
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="../slide_boot_loader_for_RL78/">RL78 Bootloader</a> · <a href="../slide_boot_loader_for_RH850/">RH850 Bootloader</a> · <a href="../slide_boot_loader_for_RA6/">RA6 Bootloader</a></p>
+
+<h1 id="article_top">Simple Renesas ISP Tool 操作指南</h1>
+<p>透過 MCU bridge 使用 CAN、CAN FD、I2C、UART 或 Xmodem 更新 Device App，並執行各介面的通訊測試。</p>
+<p><a href="downloads.html">第一次使用：下載</a> → <a href="operation.html#tool-operation">連接並識別 Host</a> → 選擇下列介面。</p>
+<p><strong>接線速查：</strong> <a href="serial-wiring.html#serial-rl78-wiring">RL78：F13／F24／G16／G22</a> · <a href="../slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring">RH850：UART／Xmodem、I2C 與 Log</a> · <a href="../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">RA6：EK-RA6M3</a></p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g22.html#flash-only-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+
+<h2 id="reader-tasks">依目的開始</h2>
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISP 架構與更新流程</td>
+<td><a href="../slide_boot_loader_for_RL78/architecture.html">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html">RH850</a>／<a href="../slide_boot_loader_for_RA6/architecture.html">RA6</a></td>
+</tr>
+<tr>
+<td>App 返回 Boot 的機制</td>
+<td><a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></td>
+</tr>
+<tr>
+<td>App Metadata 與 IRQ</td>
+<td><a href="../slide_boot_loader_for_RL78/app-development.html">RL78</a>／<a href="../slide_boot_loader_for_RH850/app-development.html">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html">RA6</a></td>
+</tr>
+<tr>
+<td>各介面 ISP 封包格式</td>
+<td><a href="../slide_boot_loader_for_RL78/protocols.html">RL78</a>／<a href="../slide_boot_loader_for_RH850/protocols.html">RH850</a>／<a href="../slide_boot_loader_for_RA6/protocols.html">RA6</a></td>
+</tr>
+<tr>
+<td>ISP Tool 操作</td>
+<td><a href="#tool-interfaces">設定、更新、通訊測試與結果</a></td>
+</tr>
+<tr>
+<td>導入自己的專案與 Flash 移植</td>
+<td><a href="../slide_boot_loader_for_RL78/porting.html#porting-start">RL78</a>／<a href="../slide_boot_loader_for_RH850/porting.html#porting-start">RH850</a>／<a href="../slide_boot_loader_for_RA6/porting.html#porting-start">RA6</a></td>
+</tr>
+<tr>
+<td>MCU、介面與角色範例</td>
+<td><a href="../slide_boot_loader_for_RL78/examples.html#device-upgrade-paths">RL78</a>／<a href="../slide_boot_loader_for_RH850/examples.html#device-upgrade-paths">RH850</a>／<a href="../slide_boot_loader_for_RA6/examples.html#device-upgrade-paths">RA6</a></td>
+</tr>
+<tr>
+<td>MCU／EVM 配置與接線</td>
+<td><a href="../slide_boot_loader_for_RL78/examples.html#example-wiring">RL78</a>／<a href="../slide_boot_loader_for_RH850/examples.html#example-wiring">RH850</a>／<a href="../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">RA6</a></td>
+</tr>
+<tr>
+<td>更新耗時、量測與來源報告</td>
+<td><a href="../slide_boot_loader_for_RL78/experiments.html#experiment-scope">RL78</a>／<a href="../slide_boot_loader_for_RH850/experiments.html#experiment-scope">RH850</a>／<a href="../slide_boot_loader_for_RA6/experiments.html#experiment-scope">RA6</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="tool-interfaces">依介面選擇操作</h2>
+<!-- ISP_MODE_NAV_BEGIN -->
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>Tool 操作</th>
+<th>MCU 工程與實驗資料</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="can-update.html">設定、更新與通訊測試</a></td>
+<td><a href="../slide_boot_loader_for_RL78/can-device.html">RL78</a>／<a href="../slide_boot_loader_for_RH850/can-device.html">RH850</a>／<a href="../slide_boot_loader_for_RA6/can-device.html">RA6</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="can-fd.html">設定、更新與通訊測試</a></td>
+<td><a href="../slide_boot_loader_for_RL78/can-fd-device.html">RL78</a>／<a href="../slide_boot_loader_for_RH850/can-fd-device.html">RH850</a>／<a href="../slide_boot_loader_for_RA6/can-fd-device.html">RA6</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="i2c.html">設定、更新與通訊測試</a></td>
+<td><a href="../slide_boot_loader_for_RL78/i2c-device.html">RL78</a>／<a href="../slide_boot_loader_for_RH850/i2c-device.html">RH850</a>／<a href="../slide_boot_loader_for_RA6/i2c-device.html">RA6</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="uart.html">設定、更新與通訊測試</a></td>
+<td><a href="../slide_boot_loader_for_RL78/uart-device.html">RL78</a>／<a href="../slide_boot_loader_for_RH850/uart-device.html">RH850</a>／<a href="../slide_boot_loader_for_RA6/uart-device.html">RA6</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="xmodem.html">設定、更新與通訊測試</a></td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html">RL78</a>／<a href="../slide_boot_loader_for_RH850/xmodem-device.html">RH850</a>／<a href="../slide_boot_loader_for_RA6/xmodem-device.html">RA6</a></td>
+</tr>
+</tbody></table>
+<!-- ISP_MODE_NAV_END -->
+
+<h2 id="共用功能">共用功能</h2>
+<table>
+<thead>
+<tr>
+<th>主題</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BIN／live 欄位、完成與錯誤判讀</td>
+<td><a href="field-reference.html">欄位參考</a><br><a href="update-results.html">更新結果</a><br><a href="reports-and-recovery.html">報告與復原</a></td>
+</tr>
+<tr>
+<td>I2C／UART／Xmodem 接線與共用更新流程</td>
+<td><a href="serial-isp.html">串列共用操作</a></td>
+</tr>
+<tr>
+<td>CAN 通訊測試</td>
+<td><a href="custom-transfer.html">Custom Transfer</a></td>
+</tr>
+<tr>
+<td>Tool、Host、Device 的資料流</td>
+<td><a href="can-protocol.html">CAN 協定逐層導讀</a></td>
+</tr>
+<tr>
+<td>更新 bridge 自己的 Host App</td>
+<td><a href="host-firmware.html">Misc／Host 自身更新</a></td>
+</tr>
+<tr>
+<td>Bootloader 架構、Metadata、IRQ 與移植</td>
+<td><a href="../slide_boot_loader_for_RL78/">RL78</a>／<a href="../slide_boot_loader_for_RH850/">RH850</a>／<a href="../slide_boot_loader_for_RA6/">RA6</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>工程存在、支援的更新介面與實板驗證範圍分開判讀。</li>
+<li>各型號的配置與紀錄由 MCU 指南集中說明。</li>
+</ul>
+<!-- RH850_DEVICE_BEGIN -->
+
+<h2 id="rh850-can-device">其他 MCU 指南</h2>
+<p><a href="https://released.github.io/slide_boot_loader_for_RH850/index.html#boot-interfaces">其他 MCU 指南</a></p>
+<!-- RH850_DEVICE_END -->

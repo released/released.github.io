@@ -1,0 +1,653 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RH850 Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">Boot / App project and handoff reference</h1>
+<p>Look up linker, startup, Flash, RAM and project handoff requirements.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/boot-app-contract.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/boot-app-contract.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/boot-app-contract.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<h2 id="boot／app-工程與映像契約">Boot/App projects and image contract</h2>
+
+<h3 id="guide-porting-1">Basic examples and the CAN golden sample</h3>
+<p>This guide uses ISP projects with Metadata, IRQ, version policy and full image CRC as its configuration baseline.
+When comparing a simple Boot or integrating another RH850 project, use the table below to select contracts to retain.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>This RH850 ISP project specification</th>
+<th>Checks when integrating another Boot</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Update entry</td>
+<td>Boot / App with one data interface and independent diagnostic Log</td>
+<td>Wiring, protocol, reply completion and reset</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>App entry, 256-byte Metadata, exception, 512-entry INTBP, code and CRC</td>
+<td>linker / packaging / Boot validation use the same layout</td>
+</tr>
+<tr>
+<td>Project configuration</td>
+<td>C header / CS+ pre-build generation and post-build actual image checks</td>
+<td>Separate editable inputs from generated outputs</td>
+</tr>
+<tr>
+<td>Startup protection</td>
+<td>profile / range / IRQ destinations / CRC / valid App version policy</td>
+<td>Apply the same contracts at startup and during update</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>FCL RAM execution, geometry and App range protection</td>
+<td>Use the target MCU supported library and RAM configuration</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-porting-2">1. Project sources</h3>
+<ul>
+<li>CAN / CAN FD Boot, App and Transfer are independent projects.</li>
+<li>Serial ISP projects also own their sources and tools.</li>
+<li>For names, see <a href="can-device.html#rh850-can-device">Projects and roles</a> and <a href="serial-device.html">Serial projects</a>.</li>
+<li>Start App functionality changes in that App's <code>custom_func.c</code>, <code>app_image_config.h</code> and <code>app_irq_handlers.h</code>.</li>
+</ul>
+<h4 id="依修改目的選擇設定入口">Select configuration entries by change goal</h4>
+<table>
+<thead>
+<tr>
+<th>Change goal</th>
+<th>Main editing location</th>
+<th>Does the Boot need matching changes?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App functionality, version, or regular IRQ</td>
+<td>App <code>custom_func.c</code>、ISR、<code>app_image_config.h</code>、<code>app_irq_handlers.h</code></td>
+<td>No Boot rebuild within the contract and existing forwarding scope<br>Check the report after App Rebuild</td>
+</tr>
+<tr>
+<td>Update interface, rate, or ID/address</td>
+<td>Boot/App communication header, SC/driver, metadata profile, and Tool options</td>
+<td>Yes<br>Configure each single-interface project separately and retain the diagnostic UART</td>
+</tr>
+<tr>
+<td>Flash partitions or capacity</td>
+<td><code>image_metadata_config.h</code>, linker, startup, packaging, and Flash backend</td>
+<td>Yes<br>Check erase/write units, protected ranges, and installation method</td>
+</tr>
+<tr>
+<td>New MCU/board</td>
+<td>MCU header, clock/pin, IRQ layout, RAM, Flash library, and the contracts above</td>
+<td>Yes<br>First complete independent Boot/App/Transfer builds and board validation</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-porting-3">2. Flash and image layout</h3>
+
+<h3 id="rh850-flash-layout">Flash and RAM addresses</h3>
+<p>The following byte address ranges include both endpoints.
+Check Flash erase / write units against <a href="https://www.renesas.com/en/document/mah/rh850f1k-users-manual-flash-hardware-interface">Flash hardware interface</a> and FCL device information.</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Address / size</th>
+<th>Purpose and source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot</td>
+<td><code>0x00000000..0x0000FFFF</code>，64 KiB</td>
+<td>reset / Boot INTBP / FCL / validation<br>Retain at least 512 bytes of build headroom</td>
+</tr>
+<tr>
+<td>App entry</td>
+<td><code>0x00010000..0x000100FF</code></td>
+<td>Initial <code>jr32 __start</code> and reserved space<br><code>app_entry.asm</code></td>
+</tr>
+<tr>
+<td>App metadata</td>
+<td><code>0x00010100..0x000101FF</code>，256 bytes</td>
+<td>core128＋reserved128<br><code>image_metadata_profile.c</code></td>
+</tr>
+<tr>
+<td>App exception table</td>
+<td><code>0x00010200..0x000103FF</code>，512 bytes</td>
+<td>EBASE<br>32 exception slots of 16-byte each</td>
+</tr>
+<tr>
+<td>App EIINT table</td>
+<td><code>0x00010400..0x00010BFF</code>，2048 bytes</td>
+<td>INTBP<br>512 LE32 handler address entries</td>
+</tr>
+<tr>
+<td>App code／constants</td>
+<td>Starting at <code>0x00011000</code></td>
+<td><code>device_build.ps1</code> linker layout</td>
+</tr>
+<tr>
+<td>App capacity</td>
+<td><code>0x00010000..0x000FFFFF</code>，960 KiB</td>
+<td>The final 4 bytes of the actual image contain CRC32, located according to image size</td>
+</tr>
+<tr>
+<td>Flash erase</td>
+<td>Boot block0..7: 8 KiB each<br>App block8..37: 32 KiB each</td>
+<td>FCL initialization checks 38 blocks, block7 end and the last block end</td>
+</tr>
+<tr>
+<td>Flash program</td>
+<td>256-byte aligned page</td>
+<td><code>flash_geometry.c</code>、<code>Device_FlashWritePage()</code></td>
+</tr>
+<tr>
+<td>General RAM / stack</td>
+<td>Starting at <code>0xFEDF0000</code>, restricted to addresses below <code>0xFEDF4800</code></td>
+<td>post-build map guard</td>
+</tr>
+<tr>
+<td>CS+ Work RAM reservation</td>
+<td><code>0xFEDF4800..0xFEDF6DFF</code></td>
+<td>This project uses global alias <code>0xFEBF4800</code>, 9728 bytes</td>
+</tr>
+<tr>
+<td>RAM reader</td>
+<td><code>0xFEDF7000..0xFEDF7FFF</code>，4 KiB</td>
+<td>copied <code>RAM_READ.text</code><br>Parse possibly blank Flash data</td>
+</tr>
+<tr>
+<td>FCL copy reservation</td>
+<td><code>0xFEDF8000..0xFEDFEFFF</code>，28 KiB</td>
+<td><code>FCL_RAM_ADDRESS</code><br>post-build checks section order and copy extent</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFEDFFFF0..0xFEDFFFFF</code>，16 bytes</td>
+<td>signature / request / complement / owner<br><code>boot_app_handoff.h</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>The final Code Flash erase block is <code>0x000F8000..0x000FFFFF</code>, 32 KiB.</p>
+</li>
+<li><p>The maximum 960 KiB App occupies exactly 30 blocks of 32 KiB.</p>
+</li>
+<li><p>Flash writes use a 256-byte page<br>the last page is <code>0x000FFF00..0x000FFFFF</code>.</p>
+</li>
+<li><p>Boot64 KiB and App960 KiB cover the entire 1 MiB Code Flash.</p>
+</li>
+<li><p>App capacity includes entry, Metadata, IRQ, padding and trailing CRC, without a separately reserved Flash block.</p>
+</li>
+<li><p>The vendor <a href="https://www.renesas.com/en/document/mat/e1e20-emulator-e2-emulator-additional-document-users-manual-notes-connection-rh850f1kh-and-rh850f1km">E2 / E2 Lite / E1 / E20 RH850/F1KM connection supplement §4.3.21</a> states that debugger Flash downloads, Memory changes and software breakpoint operations use internal RAM as a workspace.</p>
+</li>
+<li><p>This differs from the Code Flash addresses at the App tail.</p>
+</li>
+<li><p>There is currently no basis for treating the last 32 KiB as a separate monitor reservation.</p>
+</li>
+<li><p>Check Work RAM size and address against debug tool / project settings<br>9728 bytes in the table is this project's configuration.</p>
+</li>
+<li><p>A connected Debugger may initialize RAM and affect ECC observations and startup state.</p>
+</li>
+<li><p>Validate connected execution separately from full power-up after disconnection.</p>
+</li>
+<li><p>When updating through Boot FCL, also check CS+ manual self-programming, software break and Flash cache settings.</p>
+</li>
+<li><p>A debugger display alone does not establish standalone execution or Flash readback.</p>
+</li>
+<li><p>Cold reset initializes handoff RAM ECC.</p>
+</li>
+<li><p>Boot→App and software reset retain the initialized cookie.</p>
+</li>
+<li><p>EVM startup LRAM ECC initialization starts at <code>0xFEDE0000</code> and covers 96 KiB LRAM.</p>
+</li>
+<li><p>The table above shows the subregions actually configured by this project.</p>
+</li>
+<li><p>The Cookie carries startup handoff information<br>it provides neither authentication nor persistent version-control storage after power loss.</p>
+</li>
+</ul>
+
+<h4 id="guide-porting-4">Key conditions: Boot installation and Flash trailing protection</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Configuration / checks for this R7F701684 project</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot installation file</td>
+<td><code>boot0000_FFFF.hex</code>, range 0..FFFF<br>Check the target MCU and programming range first</td>
+</tr>
+<tr>
+<td>Full App capacity</td>
+<td>960KiB, start 10000h, upper limit FFFFFh<br>Length includes Metadata, IRQ, padding and CRC</td>
+</tr>
+<tr>
+<td>Full-capacity CRC location</td>
+<td>FFFFCh..FFFFFh<br>Determined by actual image_size, rather than separately reserved data</td>
+</tr>
+<tr>
+<td>CS+ Work RAM</td>
+<td>Project-reserved RAM FEDF4800h..FEDF6DFFh<br>global alias FEBF4800h, 9728bytes</td>
+</tr>
+<tr>
+<td>After CS+ download</td>
+<td>Check actual Boot image, clock and Work RAM settings<br>After leaving debug, test under standalone conditions</td>
+</tr>
+<tr>
+<td>After programmer installation</td>
+<td>Check the Boot range using programmer readback / compare<br>Then validate startup with the same App BIN</td>
+</tr>
+</tbody></table>
+<p>The linker / post-build guard separately protects monitor RAM, RAM reader and FCL regions in this project.
+When changing MCU, debug tool or partitioning, recheck corresponding tool settings and the full image tail rather than reusing another MCU reservation.</p>
+
+<h3 id="guide-porting-5">3. Startup, RAM, and interrupt handoff</h3>
+
+<h4 id="rh850-startup-handoff">Startup, RAM and IRQ handoff</h4>
+<ul>
+<li>The EVM uses R7F701684 and external 16 MHz<br>the project configures CPU 120 MHz and CAN communication clock 40 MHz.</li>
+<li>Boot establishes clock and RAM / ECC state.</li>
+<li>App checks the inherited clock, then initializes its own peripherals.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Boot / App configuration</th>
+<th>Sources for changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot partitions</td>
+<td>Start 0<br>Reserve 64 KiB</td>
+<td><code>image_metadata_config.h</code>, linker and actual map</td>
+</tr>
+<tr>
+<td>App entry</td>
+<td>Jump entry at <code>0x10000</code></td>
+<td><code>app_entry.asm</code> and actual packaged BIN</td>
+</tr>
+<tr>
+<td>Exception table</td>
+<td>App EBASE points to <code>0x10200</code></td>
+<td>App startup／exception stub</td>
+</tr>
+<tr>
+<td>EIINT table</td>
+<td>App INTBP points to <code>0x10400</code>, 512 entries</td>
+<td><code>app_irq_handlers.h</code>, table generator and linker</td>
+</tr>
+<tr>
+<td>RAM cookie</td>
+<td>signature, request, complement and AA / 55 owner</td>
+<td>Local <code>boot_app_handoff.h</code> and handoff API</td>
+</tr>
+<tr>
+<td>FCL／RAM reader</td>
+<td>Dedicated RAM region and executable ranges</td>
+<td>Flash / image API, linker and post-build guard</td>
+</tr>
+</tbody></table>
+<p>Boot→App handoff first masks interrupts, stops Boot peripherals and updates the RAM cookie, then sets App EBASE / INTBP through the assembly entry.</p>
+<p>RH850 CAN / CAN FD and serial ISP projects each retain <code>boot_app_handoff.h</code>, using 16-byte retention RAM at <code>0xFEDFFFF0..0xFEDFFFFF</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Relative position</th>
+<th>Contents</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>+0</td>
+<td>signature</td>
+<td>Identify the handoff structure</td>
+</tr>
+<tr>
+<td>+4</td>
+<td>request</td>
+<td>One-shot requests such as ENTER / update completion</td>
+</tr>
+<tr>
+<td>+8</td>
+<td>request complement</td>
+<td>Check request integrity</td>
+</tr>
+<tr>
+<td>+12</td>
+<td>owner／updated flag</td>
+<td>Boot=<code>0xAA</code>, App=<code>0x55</code>, plus update state bits</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>General stack / <code>.bss</code> / data initialization skips this region<br>On cold reset, Boot initializes it according to ECC rules before use.</p>
+</li>
+<li><p>Request consumption and Flash metadata / CRC validation remain separate<br>Addresses and fields do not reuse the RL78 layout.</p>
+</li>
+<li><p>Normal App EIINT obtains the handler directly from the App table.</p>
+</li>
+<li><p>For the full path and IRQ addition steps, see <a href="app-development.html#rh850-app-editing">IRQ editing</a>.</p>
+</li>
+</ul>
+
+<h4 id="guide-porting-6">User code entry and Generate Code</h4>
+<p><a id="rh850-project-entry"></a></p>
+<h5>Project directories and user entry points</h5>
+<p>Boot, App and Custom Transfer each contain sources, configuration and build tools.
+Open the selected project's <code>.mtpj</code> in CS+ and use <strong>Build / Rebuild</strong> to build only that project.</p>
+<ul>
+<li><code>hardware_init()</code> in <code>custom_func.c</code> initializes hardware</li>
+<li><code>loop()</code> handles subsequent foreground work.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Responsibility</th>
+<th>Common changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>custom_func.c</code></td>
+<td>Initialization order, foreground protocol handling, App tasks and text Log</td>
+<td>Add App initialization and periodic tasks</td>
+</tr>
+<tr>
+<td><code>hal/can</code></td>
+<td>CAN profile、pin／clock binding、RX queue、TX completion</td>
+<td>CAN port, timing and board configuration</td>
+</tr>
+<tr>
+<td><code>hal/device</code></td>
+<td>MCU / peripheral and board API</td>
+<td>UART, timer, GPIO and board porting</td>
+</tr>
+<tr>
+<td><code>hal/image</code></td>
+<td>Metadata profile / parser, image, CRC and handoff API</td>
+<td>Image contracts and architecture-specific validation</td>
+</tr>
+<tr>
+<td><code>hal/flash</code></td>
+<td>FCL, Flash geometry and erase / write adapter</td>
+<td>Target Flash geometry and RAM execution layout</td>
+</tr>
+<tr>
+<td><code>hal/isp</code></td>
+<td>CAN or serial update / Transfer engine</td>
+<td>Communication state, packets, staging and retransmission</td>
+</tr>
+<tr>
+<td>Configuration header in the project root</td>
+<td>App release, MCU / Flash, interface, IRQ and RAM handoff</td>
+<td>Editable inputs for corresponding contracts</td>
+</tr>
+<tr>
+<td><code>src</code>／<code>generated_projection</code></td>
+<td>SC originals and project-controlled outputs</td>
+<td>SC configuration<br>Generated files are maintained by the build flow</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Each project retains the directories it actually uses.</li>
+<li>Vendor Flash library files retain their existing structure.</li>
+<li>English source comments explain API boundaries and key conditions.</li>
+<li>For full App editing steps, see <a href="app-development.html#rh850-app-editing">App configuration and IRQ</a>.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    MAIN["Project main / startup"] --&gt; INIT["custom_func.c&lt;br/&gt;hardware_init"]
+    MAIN --&gt; LOOP["custom_func.c&lt;br/&gt;loop"]
+    INIT --&gt; HAL["This project's HAL APIs"]
+    LOOP --&gt; HAL
+    HEAD["This project's C configuration header"] --&gt; BUILD["CS+ pre / post build"]
+    BUILD --&gt; OUT["identity / vectors / BIN / HTML"]
+</code></pre>
+<ul>
+<li>SC originals and custom entry points are maintained separately: configure peripherals in SC, generate code, then use the project's controlled projection and source registration.</li>
+<li><code>main.c</code> / startup adapter connects <code>hardware_init()</code> and <code>loop()</code>.</li>
+<li>Add App functionality in <code>custom_func.c</code> without adding a second main.</li>
+</ul>
+
+<h4 id="guide-porting-7">Code Flash erase/programming: ROM storage and RAM execution</h4>
+<p><a id="rh850-flash-ram"></a></p>
+<h5>Flash library and RAM execution</h5>
+<p>Boot uses RH850 FCL internal-handler mode.
+<code>Device_FlashInit()</code> runs <code>R_FCL_Init()</code>, <code>R_FCL_CopySections()</code> and <code>R_FCL_CMD_PREPARE_ENV</code> in order, then reads back and checks Flash block count and boundaries.</p>
+<ul>
+<li>Code sections and the call chain must satisfy FCL RAM execution requirements</li>
+<li>the transport interface does not call the library directly.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Corresponding code / action</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Setting</td>
+<td>Project-registered <code>fcl_descriptor.c</code> and FCL configuration</td>
+<td>MCU, clock, workspace and library mode</td>
+</tr>
+<tr>
+<td>Establish execution environment</td>
+<td>The <code>hal/flash/device_flash.c</code>'s <code>Device_FlashInit()</code></td>
+<td>RAM address, successful copy, PREPARE_ENV and geometry</td>
+</tr>
+<tr>
+<td>Erase</td>
+<td><code>Device_FlashErase()</code></td>
+<td>Completed initialization, App block boundaries and Boot protection</td>
+</tr>
+<tr>
+<td>Write</td>
+<td><code>Device_FlashWritePage()</code></td>
+<td>256-byte page alignment, buffer alignment and App range</td>
+</tr>
+<tr>
+<td>Read / validate</td>
+<td>Image and RAM reader API in <code>hal/image</code></td>
+<td>Metadata, full CRC, entry and IRQ destinations</td>
+</tr>
+<tr>
+<td>Post-build checks</td>
+<td><code>tools/device_build.ps1</code> and related guard</td>
+<td>Actual linker map, RAM copy extent and constrained execution chain</td>
+</tr>
+</tbody></table>
+<p>CAN 64-byte update blocks accumulate in RAM and are written only when a full 256-byte Flash page is ready.
+The last partial page is padded with FF. Block ACK, physical page write and END full image validation represent different stages.</p>
+<pre><code class="language-mermaid">flowchart TD
+    INIT["FCL Init / CopySections / PREPARE_ENV"] --&gt; GEOM{"Flash geometry matches the project?"}
+    GEOM -- No --&gt; BLOCK["Retain diagnostics and reject erase / write"]
+    GEOM -- Yes --&gt; STAGE["Validate update contract and accumulate RAM page"]
+    STAGE --&gt; RANGE{"App range and alignment valid?"}
+    RANGE -- No --&gt; BLOCK
+    RANGE -- Yes --&gt; FLASH["Execute FCL RAM erase / write chain with IRQ masked"]
+    FLASH --&gt; VERIFY["Full image / CRC / entry / IRQ checks"]
+    VERIFY --&gt; REPLY["Handoff or reset after successful reply transmission completes"]
+</code></pre>
+<ul>
+<li>The RAM reader handles possibly blank or interrupted-update Flash data, temporarily applying data ECC control through the existing API and then restoring settings.</li>
+<li>This is the image data read flow.</li>
+<li>Validate electrical timing, ECC fault and interrupt / power-loss behavior separately under board conditions.</li>
+</ul>
+
+<h4 id="guide-porting-8">Image CRC32 and hardware CRC</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Project specification / selection rationale</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Full image CRC</td>
+<td>CRC32/ISO-HDLC，reflected polynomial EDB88320h，initial／final XOR FFFFFFFFh</td>
+</tr>
+<tr>
+<td>Calculation range</td>
+<td>App BIN excluding trailing 4bytes<br>Includes entry, Metadata, exception / INTBP, code and padding</td>
+</tr>
+<tr>
+<td>Software backend</td>
+<td><code>Device_Crc32Update()</code> / <code>Device_Crc32()</code> in <code>hal/image/device_image.c</code></td>
+</tr>
+<tr>
+<td>Flash reads</td>
+<td>A safe read callback supplies RAM data<br>The CRC algorithm does not directly depend on CAN, FCL or peripheral registers</td>
+</tr>
+<tr>
+<td>Purpose of software CRC</td>
+<td>The PC packager and each MCU use identical input, byte order and check vector for comparison byte by byte</td>
+</tr>
+<tr>
+<td>Replacing with a hardware backend</td>
+<td>Check poly, reflection, seed, final XOR, feeding order and remainder handling, then compare identical vectors and actual BIN</td>
+</tr>
+</tbody></table>
+<ul>
+<li>The standard check string <code>123456789</code> yields <code>CBF43926h</code>.</li>
+<li>Changing the CRC backend can preserve the same image format.</li>
+<li>The platform API still owns Code Flash ECC and RAM execution requirements.</li>
+<li>For the algorithm and full address range, see <a href="reference.html#rh850-crc-reference">CRC reference</a>.</li>
+</ul>
+
+<h3 id="guide-porting-9">4. Fixed vector interface</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>RH850 App specification</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App entry</td>
+<td>Jump entry at 10000h</td>
+</tr>
+<tr>
+<td>Exception table</td>
+<td>EBASE=10200h, 32 slots of 16-byte each</td>
+</tr>
+<tr>
+<td>EIINT table</td>
+<td>INTBP=10400h, 512 handler addresses of 4-byte each</td>
+</tr>
+<tr>
+<td>Mapping input</td>
+<td><code>app_irq_handlers.h</code><br>numbers are EIINT channel index values</td>
+</tr>
+<tr>
+<td>At handoff</td>
+<td>Boot masks IRQ, stops peripherals, sets App EBASE / INTBP and PSW.EBV, then enters App startup</td>
+</tr>
+<tr>
+<td>During App IRQ</td>
+<td>table reference uses the App table directly<br>CC-RH ISR returns with EIRET</td>
+</tr>
+</tbody></table>
+<ul>
+<li>For full ISR and mapping addition steps, see <a href="app-development.html#rh850-app-editing">App Vector Table</a>.</li>
+<li>Table location and size are fixed.</li>
+<li>Boot / App link and validate destinations independently.</li>
+</ul>
+
+<h3 id="guide-porting-10">5. Configuration files and builds</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Editable inputs</th>
+<th>Build checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App identity／IRQ</td>
+<td><code>app_image_config.h</code>／<code>app_irq_handlers.h</code></td>
+<td>pre-build generates identity / 512-entry table</td>
+</tr>
+<tr>
+<td>MCU／Flash／ISP</td>
+<td><code>image_metadata_config.h</code> and interface configuration header</td>
+<td>Both image contracts, linker, actual timing / pin</td>
+</tr>
+<tr>
+<td>RAM／Flash API</td>
+<td><code>hal/device</code>／<code>hal/image</code>／<code>hal/flash</code></td>
+<td>ECC, FCL copy extent, Flash geometry and constrained call chain</td>
+</tr>
+<tr>
+<td>User flow</td>
+<td><code>custom_func.c</code></td>
+<td>source registration, linked entry and initialization order</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Open the selected project's <code>.mtpj</code> in CS+ and run <strong>Build/Rebuild</strong>.</li>
+<li>CS+ automatically executes the project's existing pre/post-build hooks.</li>
+<li>For the IDE build workflow, see <a href="app-development.html#rh850-build-products">CS+ build and artifact checks</a>.</li>
+<li>Each run builds only the selected project.</li>
+<li>App-only needs no Boot checkout and does not rebuild or modify Boot outputs.</li>
+</ul>
+
+<h3 id="guide-porting-11">6. Initial installation and subsequent updates</h3>
+<ol>
+<li>Prepare Boot and App according to board MCU, clock and project contracts<br>Retain addressed files recognized by the programmer / CS+.</li>
+<li>Install Boot with <code>boot0000_FFFF.hex</code><br>Install App directly with <code>flash_app_variable_CRC.hex</code><br>check each programming range.</li>
+<li>For ISP App updates, load that App's <code>*_update.bin</code> in the Tool<br>Enter Boot according to discovery results, then update.</li>
+<li>After completion, check END, App confirmation, live identity and independent Log<br>The Tool retains reports.</li>
+</ol>
+<ul>
+<li>Output differences are maintained in <a href="app-development.html#rh850-build-products">Building and using outputs</a></li>
+<li>for operation steps, see <a href="tool-guides.html">Tool entry points</a>.</li>
+</ul>
+
+<h3 id="guide-porting-12">7. Startup and update workflow</h3>
+<p>Boot checks the image and vectors at every startup, also checks Metadata / policy before update, and proceeds to handoff only after the complete reply is transmitted.</p>
+<ul>
+<li>States and branches are maintained in <a href="can-device.html#rh850-boot-flow">Boot startup and update</a></li>
+<li>for Flash accumulation, see <a href="can-fd-device.html#rh850-can-page-flow">Update blocks and Flash handoff</a>.</li>
+</ul>
+
+<h3 id="guide-porting-13">8. App changes and validation</h3>
+<h4 id="平台移植核對">Platform porting checks</h4>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Items to check together</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU / Flash capacity</td>
+<td>device header, FCL support, block geometry and RAM / ECC ranges</td>
+</tr>
+<tr>
+<td>Boot size / App start</td>
+<td>Both projects' image contract, entry, EBASE / INTBP, linker, packaging and Tool contract</td>
+</tr>
+<tr>
+<td>IRQ mapping</td>
+<td>Hardware EIINT index, global ISR, SC, table generation and actual destinations</td>
+</tr>
+<tr>
+<td>CAN port / rate</td>
+<td>pins / transceiver, driver timing, resource allocation, Boot / App metadata and Tool</td>
+</tr>
+<tr>
+<td>UART／I2C／Xmodem</td>
+<td>Independent data interface, Log, rate / address, IRQ and action after complete reply</td>
+</tr>
+</tbody></table>
+<p>Use an App-only build for App functionality, version and established IRQ mapping changes.
+For cross-image configuration changes, update and check the paired installed Boot and App separately.</p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

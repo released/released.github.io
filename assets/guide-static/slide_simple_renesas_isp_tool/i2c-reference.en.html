@@ -1,0 +1,24 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">ISP Tool</a> · <a href="serial-isp.html">Shared serial wiring and update flow</a></p>
+
+<h1 id="article_top">G16 I2C Reference read-only discovery</h1>
+<p>Read reference sample information and check the read-only operation scope.</p>
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="4-i2c-master">I2C: G16 Reference discovery</h2>
+<p>G16 Reference workflow reads reference-device information at the specified port / address.
+See <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html">serial device operation</a> for UART/Xmodem/I2C App updates and Custom Transfer.</p>
+<ol>
+<li>Probe Host → I2C Master → IICA0／100kHz。</li>
+<li>Slave uses 7-bit address <code>0x09</code>.</li>
+<li><code>Probe G16 Reference</code> reads inquiry / signature / area.</li>
+<li>Probe again after changing Port, rate or address.</li>
+</ol>
+<p>Discovery replies check connectivity and reference information.</p>
+<ul>
+<li>This mode provides discovery and BIN CRC16 checks</li>
+<li>Start Firmware Update shows BLOCKED.</li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="serial-isp.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

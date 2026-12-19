@@ -1,0 +1,81 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">Boot/App porting and Flash</h1>
+<p>Partitions, Boot installation, the debug monitor, Flash RAM execution, and CRC backends.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/porting.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/porting.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/porting.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<p><a id="porting-start"></a></p>
+<!-- RL78_PORTING_BEGIN -->
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Task path</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Use the complete examples and ISP Tool</td>
+<td><a href="project-integration.html">Paired projects and integration steps</a></td>
+</tr>
+<tr>
+<td>Change the reserved Boot capacity</td>
+<td><a href="flash-partition.html">Partition change examples</a></td>
+</tr>
+<tr>
+<td>An existing custom Host / protocol</td>
+<td><a href="flash-library.html">Flash library and IDE tutorial</a></td>
+</tr>
+<tr>
+<td>Look up linker, IRQ and handoff requirements</td>
+<td><a href="boot-app-contract.html">Project and handoff reference</a></td>
+</tr>
+</tbody></table>
+<h2 id="移植起步路徑">Porting starting path</h2>
+<p><a href="project-integration.html#project-integration-walkthrough">Integrate an application from the paired example</a></p>
+<p><a href="flash-partition.html#boot-partition-resize">Boot Flash partition resize examples</a></p>
+<ul>
+<li>The change scope determines the starting point.</li>
+<li>Each interface uses its own independent projects. Do not apply CAN-specific settings to serial projects.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Change scope</th>
+<th>Starting point</th>
+<th>Related items to check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Change only App functionality</td>
+<td>Select a matching App from the <a href="examples.html#device-upgrade-paths">MCU/interface examples</a><br>edit custom_func.c, app_image_config.h, and App IRQ settings</td>
+<td>Rebuild the App within the existing image/IRQ contract<br>check the BIN and report<br>Leave the paired Boot unchanged</td>
+</tr>
+<tr>
+<td>Change the interface, rate, or address</td>
+<td>The selected Boot/App communication header, SC/driver, and metadata profile</td>
+<td>Boot, App, and Tool settings agree<br>Retain an independent Log</td>
+</tr>
+<tr>
+<td>Port to a new MCU/board or change partitions</td>
+<td>Create independent Transfer, Boot, and App projects from the closest MCU/interface example</td>
+<td>Recheck the Flash library, geometry, RAM, startup, IRQ, image packaging, and board behavior</td>
+</tr>
+</tbody></table>
+<h3 id="最小導入順序">Minimal integration sequence</h3>
+<ol>
+<li>Use the <a href="examples.html">example index</a> to select the MCU, data interface, and role<br>check installation HEX, update BIN, and <a href="examples.html#example-wiring">wiring</a>.</li>
+<li>Check the clock, pin, SC/driver, timer, and independent Log<br>Use the standalone Transfer to confirm the data channel.</li>
+<li>Configure the Boot/App according to this chapter's Flash/RAM, startup, and vector descriptions, protecting the Boot, reserved RAM, and required trailing region.</li>
+<li>Configure compatible contracts through <a href="app-development.html">Metadata/IRQ</a>, build, and inspect the actual HEX/BIN, CRC, and app_build_report.html.</li>
+<li>Initially install the Boot with a programmer, then follow <a href="../slide_simple_renesas_isp_tool/index.html#tool-interfaces">Tool operation</a> to update the matching App BIN.</li>
+<li>Confirm the complete image, APP_READY, installed identity, and report<br>Assess cold startup, return to the Boot, and interrupted-update recovery against their own test results.<!-- RL78_PORTING_END --></li>
+</ol>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">Guide home</a></p>

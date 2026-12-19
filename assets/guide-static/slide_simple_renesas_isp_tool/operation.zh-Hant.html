@@ -1,0 +1,383 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">Simple Renesas ISP Tool 與 MCU bridge 操作</a></p>
+
+<h1 id="article_top">Tool 連線與操作</h1>
+<p>COM／Host 識別、畫面、接線、更新政策與錯誤資訊。</p>
+
+<h2 id="tool-operation">Tool 連線與主畫面</h2>
+<ol>
+<li><code>Refresh</code> 後選取 <code>COMx: Windows friendly name</code>。</li>
+<li>選擇 Host Baud，按 <code>Open + Probe Host</code>。</li>
+<li>核對 HOST BRIDGE 卡片的 MCU、board ID 與 firmware 資訊。</li>
+<li>在 CAN／I2C／UART / Xmodem 頁選擇 host 回報的 Bridge port 與對應 workflow。</li>
+<li>功能是否可執行，會顯示於狀態列及 prerequisite 區。</li>
+</ol>
+<ul>
+<li><code>Reset Host</code> 重新啟動 host。</li>
+<li><code>Disconnect</code> 結束 bus／target 連線。</li>
+<li><code>Close COM</code> 結束 UART 連線並取消工作。</li>
+<li>COM friendly name 用於選擇介面，MCU 身分由 Probe 回覆取得。</li>
+</ul>
+<!-- TOOL_CONNECT_MEDIA_BEGIN -->
+<ul>
+<li>COM 清單為空時，先核對裝置管理員的連接埠、USB 資料線與驅動，再按 <code>Refresh</code>。</li>
+<li>板子有供電不代表 USB 串口已被辨識。</li>
+</ul>
+
+<h3 id="tool-connect-example">COM 連線操作圖</h3>
+<ul>
+<li><p>選擇 COM 與 Host Baud 後按 <code>Open + Probe Host</code>，核對 <code>HOST BRIDGE | VERIFIED LINK</code> 與實際 MCU。</p>
+</li>
+<li><p>下圖的 COM 已驗證，但 Misc 仍保留 Device CAN BIN，因此出現 <code>INVALID - HOST APP required</code>。</p>
+</li>
+<li><p>連線成功與選檔相容是兩項獨立判斷。</p>
+</li>
+<li><p>進行更新前，依<a href="https://released.github.io/slide_simple_renesas_isp_tool/#downloads">下載與操作總覽</a>載入對應目的地的 App BIN。</p>
+</li>
+<li><p>圖中的版本、COM 與大小是操作範例。</p>
+</li>
+<li><p>本機檔案與報告路徑已遮蔽，狀態與操作結果保留。</p>
+</li>
+<li><p>網頁上的操作圖可點選開啟原尺寸，方便查看欄位與訊息。</p>
+</li>
+</ul>
+<p><a href="images/tool_operation/tool_connect_COM.jpg"><img src="images/tool_operation/tool_connect_COM.jpg" alt="COM 連線成功與映像目的地分別核對" width="1919" height="1013" loading="eager" decoding="async"></a></p>
+<!-- TOOL_CONNECT_MEDIA_END -->
+
+<h3 id="五張資訊卡">五張資訊卡</h3>
+<table>
+<thead>
+<tr>
+<th>資訊卡</th>
+<th>內容</th>
+<th>來源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HOST BRIDGE</td>
+<td>Host MCU／COM／firmware／能力</td>
+<td>Host Link</td>
+</tr>
+<tr>
+<td>DEVICE TARGET</td>
+<td>Device MCU／target／目前模式</td>
+<td>Device live INFO</td>
+</tr>
+<tr>
+<td>BOOT CODE</td>
+<td>Boot version／build／分區</td>
+<td>Live INFO</td>
+</tr>
+<tr>
+<td>INSTALLED APP</td>
+<td>板上 App version／build／大小</td>
+<td>Live INFO</td>
+</tr>
+<tr>
+<td>LOADED APP BIN</td>
+<td>檔案 version／build／MCU／大小／CRC</td>
+<td>離線 BIN</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>畫面使用 Windows 系統灰白底與加粗群組邊框。</p>
+</li>
+<li><p>綠色表示條件符合，黃色表示等待／政策提示，紅色表示錯誤或 BLOCKED。</p>
+</li>
+<li><p>卡片同時顯示文字。</p>
+</li>
+<li><p>滑鼠停留時可閱讀完整內容。</p>
+</li>
+<li><p>主畫面保留12項metadata。</p>
+</li>
+<li><p><code>BIN Details...</code>可查看全部20項。</p>
+</li>
+<li><p>欄位、正常／錯誤訊息與處理方式集中於 <a href="#tool-ui-fields">欄位與狀態判讀</a>。</p>
+</li>
+<li><p>其中也分開說明離線 BIN 與 live 裝置資料，以及 Device ISP／Misc／Reference 的顯示差異。</p>
+</li>
+<li><p>最上方為 Host 連線，次上方為 BIN／裝置資訊。</p>
+</li>
+<li><p>下方分成周邊設定、載入／更新映像、Message Log。</p>
+</li>
+<li><p>底部顯示進度與耗時，只有 Log 歷史和下拉選單捲動。</p>
+</li>
+<li><p>群組間的資料關聯見 <a href="#tool-console-layout">畫面群組</a>。</p>
+</li>
+<li><p>Log 的 <a href="#tool-log-auto-scroll">Auto scroll down</a> 預設啟用，可記憶於 INI。</p>
+</li>
+<li><p>切換介面後沿用同一份映像與 log，live 資訊則依目前連線重新取得。</p>
+</li>
+</ul>
+<h3 id="接線與介面參數">接線與介面參數</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC ↔ host UART</td>
+<td>TX／RX 交叉、共地，預設115200</td>
+</tr>
+<tr>
+<td>F24 MCU CAN host</td>
+<td>CAN P10 TX／P11 RX／P12 STB<br>UART P15 TX／P16 RX</td>
+</tr>
+<tr>
+<td>CAN bus</td>
+<td>CAN H／L、共地、兩端終端電阻、相同 bitrate</td>
+</tr>
+<tr>
+<td>F13 device EVB</td>
+<td>X1 4MHz、CAN16MHz<br>TJA1050T VCC 5V、S LOW</td>
+</tr>
+<tr>
+<td>F24 device Target Board</td>
+<td>X1 4MHz、CAN40MHz<br>接線依該板原理圖</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>IICA0 P62／P63<br>範例100kHz、7-bit0x20，速度與位址依工程及host能力選擇<br>pull-up電壓依slave規格</td>
+</tr>
+<tr>
+<td>UART／Xmodem</td>
+<td>Bridge UART1 P74 TX／P75 RX，Device baud與Host Baud分開<br><a href="serial-app-update.html#serial-update-requirements">接線與設定</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>終端電阻以斷電狀態量測。</li>
+<li>CAN analyzer 設定與 bus bitrate 一致。</li>
+<li>active 節點提供 ACK。</li>
+</ul>
+<h3 id="bridge-board-self-test">Bridge Board Self Test</h3>
+<ol>
+<li>Probe Host，選定 CAN port，保持 CAN stopped。</li>
+<li>選取 host 支援的 Classical CAN 250K／500K／1M，analyzer 使用同一速率。</li>
+<li>按 <code>Start Bridge Board Self Test</code><br>旁邊 <code>?</code> 提供 analyzer 提示。</li>
+<li>觀察 standard ID <code>0x123</code>、DLC8、<code>11 22 33 44 55 66 77 counter</code>。</li>
+<li>Counter 每次啟動從00開始，每秒遞增，FF後回00<br>按 Stop 結束。</li>
+</ol>
+<p>此功能驗證 host TX 路徑。Device 端收發見 <a href="custom-transfer.html">Custom Transfer 通訊驗證</a>。</p>
+
+<h2 id="6-連線與錯誤資訊">連線與錯誤資訊</h2>
+<table>
+<thead>
+<tr>
+<th>現象</th>
+<th>對應檢查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Host Link timeout</td>
+<td>COM、UART 接線、Host Baud、host firmware</td>
+</tr>
+<tr>
+<td>Clock error</td>
+<td>晶振、SC 與 runtime clock</td>
+</tr>
+<tr>
+<td>CAN bus error</td>
+<td>transceiver 供電、STB、共地、H／L、終端、bitrate／ACK</td>
+</tr>
+<tr>
+<td>Request 無 response</td>
+<td>device firmware、filter、ID、RX／TX 路徑</td>
+</tr>
+<tr>
+<td>Metadata／CRC error</td>
+<td>App 工程與載入 BIN</td>
+</tr>
+<tr>
+<td>CRC MATCH但按鈕未啟用</td>
+<td>prerequisite、live mode／layout、busy 狀態</td>
+</tr>
+<tr>
+<td>Misc 無更新能力</td>
+<td>Host live capability／Boot 描述器</td>
+</tr>
+</tbody></table>
+<ul>
+<li>完整故障矩陣涵蓋重送、取消、斷線、reset、斷電與 Flash error。</li>
+<li>實板結果由各工程記錄。</li>
+<li>CRC 驗證用於映像完整性，詳細政策如下。</li>
+</ul>
+<!-- COMMON_IMAGE_POLICY_BEGIN -->
+
+<h2 id="image-update-policy">更新政策與通訊速度</h2>
+<p>BIN metadata 提供更新目的地、允許介面、MCU 身分與 Boot 契約。
+版本政策與密碼確認的維護操作集中於 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#force-old-version">force 降版</a>。
+Tool 將這些欄位與目前選定的 port、live device 資訊一併核對。</p>
+<table>
+<thead>
+<tr>
+<th>UI 資訊</th>
+<th>來源與作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Allowed Updates</td>
+<td>App 目的地及允許 CAN／I2C／UART 更新的清單</td>
+</tr>
+<tr>
+<td>Min Boot / IRQ ABI</td>
+<td>映像所需的最低 Boot 版本、固定向量介面</td>
+</tr>
+<tr>
+<td>MCU、版本、分區、CRC</td>
+<td>載入 BIN 的離線資訊</td>
+</tr>
+<tr>
+<td>LIVE INFO</td>
+<td>目前連線裝置回報的資訊</td>
+</tr>
+</tbody></table>
+<ul>
+<li>選定介面與映像政策不同時，Tool 保留 BIN 原有資訊並顯示 BLOCKED。</li>
+<li>UI、worker 與 device Boot 分別執行對應驗證。</li>
+<li>改變 port／address／rate 後會重新探索。</li>
+</ul>
+<p>Metadata 位址與欄位格式見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference">Device 映像對照</a>。</p>
+
+<h3 id="三條通訊路徑的速度">通訊路徑與速度</h3>
+<table>
+<thead>
+<tr>
+<th>路徑</th>
+<th>設定來源</th>
+<th>範例與調整方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC ↔ MCU host 的 Host Link</td>
+<td>Tool Host Baud 與 host live 能力</td>
+<td>上電115200，可協商460800／921600<br>與 device bus 速度獨立</td>
+</tr>
+<tr>
+<td>Host ↔ CAN device</td>
+<td>Device Boot／App driver、metadata 與 Tool CAN Mode／rate</td>
+<td>Classical 500K<br>FD nominal500K／data2M、BRS<br>選項需符合 live 能力與映像</td>
+</tr>
+<tr>
+<td>Host ↔ UART／Xmodem device</td>
+<td>Boot／App UART 分頻、metadata、Tool Device baud</td>
+<td>範例115200、8-N-1<br>可選或輸入 baud，仍須符合實際時脈分頻與 host 能力</td>
+</tr>
+<tr>
+<td>Host ↔ I2C device</td>
+<td>Slave address、Boot／App timing、metadata 與 Tool I2C 設定</td>
+<td>範例7-bit0x20／100kHz<br>address不左移，速度依 host 宣告能力選擇</td>
+</tr>
+<tr>
+<td>PC ↔ host Boot 的自身 App 更新</td>
+<td>Host Boot 描述器</td>
+<td>Misc／UART115200</td>
+</tr>
+</tbody></table>
+<p>Device 串列配置的必要一致項目見 <a href="serial-app-update.html#serial-update-requirements">通訊設定與更新必要條件</a>。</p>
+<ul>
+<li><p>Host Link 換速完成後會重新確認 host 身分。</p>
+</li>
+<li><p>尚未確認時，host 在2秒內回到115200。</p>
+</li>
+<li><p>已確認後維持該次連線速度。</p>
+</li>
+<li><p>Device 改為 250K／1M 時，依 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-can-bitrate">Device CAN 速率配置</a> 同步修改 driver timing、Boot／App 的速率契約並重建安裝。</p>
+</li>
+<li><p>Tool 下拉選單只設定 host，不改變 device。</p>
+</li>
+</ul>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant P as PC Tool
+    participant H as MCU CAN host
+    P-&gt;&gt;H: 115200 Probe / Baud INFO
+    P-&gt;&gt;H: SET 460800 或921600
+    H--&gt;&gt;P: 原速度 ACK 傳送完成
+    Note over P,H: 切換 Host Link 速度
+    P-&gt;&gt;H: 新速度 CONFIRM
+    H--&gt;&gt;P: ACK / 身分資訊
+    Note over H: 2秒未確認則回115200
+</code></pre>
+<h3 id="更新前的核對路徑">更新前的核對路徑</h3>
+<pre><code class="language-mermaid">flowchart TD
+    BIN["讀取 BIN metadata 與 CRC"] --&gt; ROUTE{"目的地／介面符合？"}
+    ROUTE --&gt;|否| STOP["顯示 BLOCKED；停止更新"]
+    ROUTE --&gt;|是| LIVE["核對 live device&lt;br/&gt;MCU、分區、IRQ ABI、最低 Boot 版本"]
+    LIVE --&gt; META["完整 metadata 暫存與驗證"]
+    META --&gt; VALID{"驗證通過？"}
+    VALID --&gt;|否| STOP
+    VALID --&gt;|是| WRITE["更新 App；END 驗證 Flash 映像"]
+    WRITE --&gt; BOOT["重啟時由 MCU device Boot&lt;br/&gt;驗證映像後啟動 App"]
+</code></pre>
+<p>CRC提供完整性檢查。映像驗證與實板功能測試分別記錄。
+Device UART metadata 的 <code>device_uart_baud</code> 由 Boot／App 編譯設定決定，獨立於 Host Baud。</p>
+<!-- COMMON_IMAGE_POLICY_END -->
+
+
+<!-- REPORT_PREFLIGHT_BEGIN -->
+<p><a id="更新前檢查摘要"></a></p>
+
+<h3 id="tool-preflight">更新前檢查摘要</h3>
+<p>在共用映像區按下 <code>Preflight</code>，可於未連線或未載入 BIN 時先查看缺少的條件。
+摘要使用目前 UI／session 快照，不傳送 command，也不執行擦寫。</p>
+<table>
+<thead>
+<tr>
+<th>範圍</th>
+<th>摘要內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共用</td>
+<td>已驗證的 live Host、載入 BIN／CRC、目的地與介面</td>
+</tr>
+<tr>
+<td>CAN device</td>
+<td>CAN Upgrade workflow、live Device／Boot、Host burst 能力、選定模式／速度、App start、版本政策及 Metadata 差異</td>
+</tr>
+<tr>
+<td>Misc Host App</td>
+<td>live Boot、Flash ready、固定更新 UART 速度、HOST BIN、board／分區／IRQ／minimum Boot 契約</td>
+</tr>
+<tr>
+<td>I2C reference</td>
+<td>選定的 port／speed／address 是否已探索，以及該 adapter 的唯讀操作範圍</td>
+</tr>
+</tbody></table>
+<ul>
+<li>標題顯示未滿足的條件數。</li>
+<li><code>MATCH</code> 與 <code>MISMATCH</code> 分別搭配綠色、紅色，版本等資訊差異以 <code>CHANGE</code>／黃色表示。</li>
+<li><code>Compare Metadata</code> 保留完整映像／live 欄位對照。</li>
+<li>摘要不保存操作許可。</li>
+<li>開始更新時，UI、worker 與 Device 仍執行各自的即時檢查。<!-- REPORT_PREFLIGHT_END --></li>
+</ul>
+<!-- REPORT_COM_HINTS_BEGIN -->
+<p><a id="com-拔插與裝置提示"></a></p>
+
+<h3 id="tool-com-hints">COM 拔插與裝置提示</h3>
+<ul>
+<li><p>COM 清單保留 Windows 友善名稱，通訊仍只使用標準 COM 名稱。</p>
+</li>
+<li><p>成功 Probe 後，Tool 可在本機 INI 記錄該 port 與可取得的 Windows PnP instance hint。</p>
+</li>
+<li><p>這是 USB adapter 的選擇提示，不是 MCU Host 身分認證，也不推定所有 adapter 都具有唯一序號。</p>
+</li>
+<li><p>Windows 通知裝置清單變更後，Tool 會延後至 worker 閒置且 COM 已關閉時更新清單。</p>
+</li>
+<li><p>原 port 消失、被不同 Windows 裝置使用，或相同 hint 出現在其他 COM 時，log／狀態區提供提示。</p>
+</li>
+<li><p>原選擇消失時不自動改選另一個 port。</p>
+</li>
+<li><p>使用者明確選擇後，再執行 <code>Open + Probe Host</code>。</p>
+</li>
+<li><p>重複 hint 或無法取得 hint 時，以明確選擇與實際 Probe 結果為準。</p>
+</li>
+<li><p>拔插通知不開啟其他 COM、不關閉 worker 持有的連線、不自動重連或重寫。</p>
+</li>
+<li><p>PnP hint 僅保存於本機設定，不輸出到更新報告。</p>
+</li>
+<li><p>分享設定、截圖與 log 前可檢查個人資訊。</p>
+<!-- REPORT_COM_HINTS_END --></li>
+</ul>
+<hr>
+<p><a href="downloads.html">上一主題：下載與韌體產物</a> · <a href="index.html">指南入口</a> · <a href="status-and-reports.html">下一主題：欄位、更新確認與報告</a></p>

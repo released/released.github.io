@@ -1,0 +1,388 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a> · <a href="serial-device.html">Serial ISP project settings</a></p>
+
+<h1 id="article_top">Serial Frame, commands and INFO reference</h1>
+<p>Look up shared control frames, commands, fields and Status for UART/I2C/Xmodem.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/serial-protocol.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/serial-protocol.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/serial-protocol.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+
+<h3 id="guide-serial-device-5">Framed control and INFO</h3>
+<table>
+<thead>
+<tr>
+<th>Frame byte</th>
+<th>Bytes</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0..1</td>
+<td>2</td>
+<td>49 53 marker</td>
+</tr>
+<tr>
+<td>2／3</td>
+<td>1 each</td>
+<td>framing version1/request0 or response1</td>
+</tr>
+<tr>
+<td>4..5</td>
+<td>2</td>
+<td>sequence LE16，1..65535</td>
+</tr>
+<tr>
+<td>6／7</td>
+<td>1 each</td>
+<td>command／status，request status0</td>
+</tr>
+<tr>
+<td>8..9</td>
+<td>2</td>
+<td>payload length LE16, 0..96</td>
+</tr>
+<tr>
+<td>10..</td>
+<td>0..96</td>
+<td>payload</td>
+</tr>
+<tr>
+<td>After the payload</td>
+<td>4</td>
+<td>CRC32 of the header and payload, LE32</td>
+</tr>
+</tbody></table>
+<ul>
+<li>CRC32/ISO-HDLC：reflected polynomial EDB88320，initial／final XOR FFFFFFFF。</li>
+<li>123456789=CBF43926。</li>
+<li>The Frame is at most 110bytes.</li>
+<li>UART partial frame200ms timeout.</li>
+<li>The same sequence permits replay only of an identical request.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01 INFO</td>
+<td>88-byte live contract／mode／MCU／geometry／installed App／capabilities</td>
+</tr>
+<tr>
+<td>02 ENTER</td>
+<td>After reply completion, reset to the Boot<br>The Boot directly returns ACK</td>
+</tr>
+<tr>
+<td>03 METADATA</td>
+<td>LE16 offset plus 4..64bytes<br>stage256 in order without erasing Flash</td>
+</tr>
+<tr>
+<td>04 START／0E FORCE_START</td>
+<td>LE32 complete size plus LE32 trailing CRC<br>Validate metadata and policy first</td>
+</tr>
+<tr>
+<td>05 WRITE／06 END</td>
+<td>UART/I2C: ordered64-byte write and full-image validation<br>The Xmodem Boot rejects this and uses raw block/EOT instead</td>
+</tr>
+<tr>
+<td>07 ABORT</td>
+<td>Clear session/staging without restoring erased/programmed contents</td>
+</tr>
+<tr>
+<td>08 READ_METADATA／09 VERIFY</td>
+<td>Read back valid App metadata/Boot read-only full-image recalculation</td>
+</tr>
+<tr>
+<td>20 PING／21 ECHO</td>
+<td>The App/Transfer returns 0..96bytes</td>
+</tr>
+<tr>
+<td>22 STATS／23 CLEAR_STATS</td>
+<td>App/Transfer four LE32 values: requests, replays, errors, written</td>
+</tr>
+<tr>
+<td>24 STREAM_TEST</td>
+<td>Xmodem App/Transfer declares size1..65536 and CRC32, then enters the RAM diagnostic sink</td>
+</tr>
+<tr>
+<td>25 DIAGNOSTICS</td>
+<td>A capability-advertising UART/Xmodem App/Transfer replies with a read-only 24-byte UART snapshot</td>
+</tr>
+</tbody></table>
+<p>The following offset values are relative to INFO payload byte 0. Multi-byte integers use little-endian.</p>
+<h4 id="info-payload88-bytes">INFO payload：88 bytes</h4>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Bytes</th>
+<th>Field and meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>00</td>
+<td>1</td>
+<td>contract：UART＝1、I2C＝2、Xmodem＝3</td>
+</tr>
+<tr>
+<td>01</td>
+<td>1</td>
+<td>mode：Boot＝0、App＝1、Transfer＝2</td>
+</tr>
+<tr>
+<td>02</td>
+<td>1</td>
+<td>transport：I2C＝02、UART／Xmodem＝04</td>
+</tr>
+<tr>
+<td>03</td>
+<td>1</td>
+<td>max-write：UART／I2C＝64、Xmodem＝128</td>
+</tr>
+<tr>
+<td>04..05</td>
+<td>2</td>
+<td>MCU target ID</td>
+</tr>
+<tr>
+<td>06／07</td>
+<td>1 each</td>
+<td>installed App valid/update active</td>
+</tr>
+<tr>
+<td>08..0B</td>
+<td>4</td>
+<td>App start</td>
+</tr>
+<tr>
+<td>0C..0F</td>
+<td>4</td>
+<td>Complete App BIN capacity</td>
+</tr>
+<tr>
+<td>10..13</td>
+<td>4</td>
+<td>Code Flash bytes</td>
+</tr>
+<tr>
+<td>14..17</td>
+<td>4</td>
+<td>Reserved Boot bytes</td>
+</tr>
+<tr>
+<td>18..1B</td>
+<td>4</td>
+<td>Flash erase bytes</td>
+</tr>
+<tr>
+<td>1C..1F／20..23</td>
+<td>4 each</td>
+<td>Boot version／build</td>
+</tr>
+<tr>
+<td>24..27</td>
+<td>4</td>
+<td>Compiled bus rate: UART baud or I2C Hz</td>
+</tr>
+<tr>
+<td>28..2B／2C..2F／30..33</td>
+<td>4 each</td>
+<td>installed App version/build/complete BIN size</td>
+</tr>
+<tr>
+<td>34／35</td>
+<td>1 each</td>
+<td>installed version-control policy／App ready</td>
+</tr>
+<tr>
+<td>36..37</td>
+<td>2</td>
+<td>capabilities bitmap</td>
+</tr>
+<tr>
+<td>38..47</td>
+<td>16</td>
+<td>part ASCII，NUL padding</td>
+</tr>
+<tr>
+<td>48..53</td>
+<td>12</td>
+<td>family ASCII，NUL padding</td>
+</tr>
+<tr>
+<td>54..57</td>
+<td>4</td>
+<td>IRQ ABI</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Boot capability 0F, App3C, Transfer10.</li>
+<li>The Transfer does not report installed App/Boot partitions or IRQ ABI<br>corresponding values are zero.</li>
+<li>An App/Transfer with a UART diagnostic callback additionally advertises capability bit6 (0x40).</li>
+<li>The Boot does not add this bit.</li>
+</ul>
+<h4 id="更新命令-payload">Update command payload</h4>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Payload offset</th>
+<th>Bytes</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>03 METADATA</td>
+<td>00..01</td>
+<td>2</td>
+<td>Metadata offset, 4-byte aligned</td>
+</tr>
+<tr>
+<td>03 METADATA</td>
+<td>02..</td>
+<td>4..64</td>
+<td>Metadata bytes<br>Each chunk is a multiple of 4, sequentially covering 256 bytes</td>
+</tr>
+<tr>
+<td>04 START／0E FORCE_START</td>
+<td>00..03</td>
+<td>4</td>
+<td>Complete BIN bytes, including vectors, Metadata, padding, and trailing CRC</td>
+</tr>
+<tr>
+<td>04 START／0E FORCE_START</td>
+<td>04..07</td>
+<td>4</td>
+<td>CRC32 value stored at the BIN end</td>
+</tr>
+<tr>
+<td>05 WRITE</td>
+<td>00..03</td>
+<td>4</td>
+<td>offset from the BIN start</td>
+</tr>
+<tr>
+<td>05 WRITE</td>
+<td>04..</td>
+<td>4..64</td>
+<td>UART/I2C bytes programmed in this transaction<br>Non-final blocks use 64 bytes<br>the final block uses the actual remainder</td>
+</tr>
+<tr>
+<td>06 END／07 ABORT／09 VERIFY</td>
+<td>None</td>
+<td>0</td>
+<td>END complete validation, ABORT clears the transaction, VERIFY read-only validation</td>
+</tr>
+<tr>
+<td>08 READ_METADATA</td>
+<td>00..01／02</td>
+<td>2／1</td>
+<td>Metadata offset/requested bytes<br>Requires a valid installed App</td>
+</tr>
+<tr>
+<td>24 STREAM_TEST</td>
+<td>00..03／04..07</td>
+<td>4 each</td>
+<td>Xmodem App/Transfer useful size/CRC32</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Successful replies retain the request sequence and command, with type=response and status=00.</li>
+<li>Commands with data include their corresponding payload.</li>
+<li>A decodable but rejected command returns an error status and an empty payload.</li>
+</ul>
+
+<h4 id="serial-status-codes">Status and error handling</h4>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Name</th>
+<th>Meaning and checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>00</td>
+<td>OK</td>
+<td>Command accepted<br>Completed updates still require END/EOT validation and App confirmation</td>
+</tr>
+<tr>
+<td>01</td>
+<td>BAD_COMMAND</td>
+<td>Command is outside the current role, protocol, or capability</td>
+</tr>
+<tr>
+<td>02</td>
+<td>BAD_SIZE</td>
+<td>payload, offset alignment, or data-block length does not meet the requirements</td>
+</tr>
+<tr>
+<td>03</td>
+<td>BAD_STATE</td>
+<td>Incomplete Metadata staging, no START, or the current state rejects the command</td>
+</tr>
+<tr>
+<td>04</td>
+<td>BAD_SEQUENCE</td>
+<td>Command sequence/replay contents or Metadata/BIN offset is out of order</td>
+</tr>
+<tr>
+<td>05</td>
+<td>BAD_METADATA</td>
+<td>MCU, interface, layout, size, IRQ, or image-contract mismatch</td>
+</tr>
+<tr>
+<td>06</td>
+<td>BAD_VERSION</td>
+<td>A valid installed App enables version control and the incoming version is older</td>
+</tr>
+<tr>
+<td>07</td>
+<td>FLASH_ERROR</td>
+<td>Actual erase or write API failure</td>
+</tr>
+<tr>
+<td>08</td>
+<td>CRC_ERROR</td>
+<td>Full-image or VERIFY validation failed</td>
+</tr>
+</tbody></table>
+<p>Data that cannot form a valid frame executes no command and is not guaranteed a status reply.</p>
+<ul>
+<li>Status names/values come from project-local <code>hal/isp/isp_protocol.h</code></li>
+<li><code>isp_device.c</code> checks command conditions.</li>
+</ul>
+<h4 id="各介面-bootloader-與協定格式">Bootloader and protocol format by interface</h4>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Boot workflow</th>
+<th>Protocol Format</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#uart-boot-flow">Reception, interrupts, and updates</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#uart-protocol">UART frames and diagnostics</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow">Slave mailbox and updates</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol">I2C request／reply window</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#xmodem-boot-flow">Control/raw block and completion</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol">XMODEM-CRC128</a></td>
+</tr>
+</tbody></table>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="serial-device.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

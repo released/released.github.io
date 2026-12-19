@@ -1,0 +1,63 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">ISP packet format index</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/protocols.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/protocols.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/protocols.html">RA6</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<ul>
+<li><a href="#packet-layers">Transport and image layers</a></li>
+<li><a href="#device-wire-formats">Formats by interface</a></li>
+</ul>
+
+<h2 id="packet-layers">Communication layers and image formats</h2>
+<ul>
+<li>PC to Host Bridge uses Host Link v2. The Bridge command number and Device command number belong to different layers.</li>
+<li>Device UART, I2C and Xmodem control retain framed ISP.</li>
+<li>Xmodem data uses XMODEM-CRC128.</li>
+<li>App BIN uses Metadata format 6, UPD1 policy and whole-image CRC32. RA6M3 uses A3V1 as its IRQ ABI.</li>
+</ul>
+<p><a href="/slide_boot_loader_for_RL78/serial-protocol.html#guide-serial-device-5">Shared frame, command, INFO and Status</a>.</p>
+
+<h2 id="device-wire-formats">Formats by interface</h2>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Canonical complete format</th>
+<th>RA6M3 implementation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="../slide_boot_loader_for_RL78/reference.html#guide-reference-10">CAN control／raw data</a></td>
+<td>Not provided by this set</td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="../slide_boot_loader_for_RL78/can-fd-device.html">FD+BRS and raw blocks</a></td>
+<td>Not provided by this set</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol">STOP／reply window</a></td>
+<td><a href="i2c-device.html">IIC2 adapter</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="../slide_boot_loader_for_RL78/uart-device.html#uart-protocol">Framed ISP</a></td>
+<td><a href="uart-device.html">SCI8 adapter</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol">CRC128／EOT／ACK</a></td>
+<td><a href="xmodem-device.html">Stream and page writer</a></td>
+</tr>
+</tbody></table>
+<p>Complete byte offset, endianness, command payload and CRC coverage definitions remain in those owners. Platform pages do not define another wire format.</p>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">Chapters</a></p>

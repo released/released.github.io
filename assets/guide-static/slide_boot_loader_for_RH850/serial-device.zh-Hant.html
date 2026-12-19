@@ -1,0 +1,494 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">串列 ISP 工程設定</h1>
+<p>查閱平台配置、C header、建置、Metadata 與 SC 設定。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/serial-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/serial-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/serial-device.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>封包查表：</strong> <a href="serial-protocol.html#guide-serial-device-5">Frame、命令、INFO 與 Status</a></p>
+<!-- TASK_AID_END -->
+
+<!-- RH850_SERIAL_CHAPTER_BEGIN -->
+<h2 id="mcu-串列-isp-工程配置">MCU 串列 ISP 工程配置</h2>
+<p>本章的UART／Xmodem／I2C各使用獨立Boot／App／Transfer工程，並保留獨立文字Log。
+Flash、IRQ與RAM執行細節集中於 <a href="porting.html">移植與Flash</a>。</p>
+<h4 id="rh850-文件入口">RH850 文件入口</h4>
+<table>
+<thead>
+<tr>
+<th>目的</th>
+<th>說明位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Classical CAN／CAN FD、CAN port 與接收資源</td>
+<td><a href="can-device.html">CAN device 工程</a></td>
+</tr>
+<tr>
+<td>UART／Xmodem／I2C、獨立 Log 與串列主迴圈</td>
+<td>本文件</td>
+</tr>
+<tr>
+<td>Tool 操作、完成提示與更新報告</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html">串列操作</a>、<a href="../slide_simple_renesas_isp_tool/operation.html">共用操作</a></td>
+</tr>
+<tr>
+<td>格式欄位與通訊封包</td>
+<td><a href="#guide-serial-device-3">串列工程配置</a><br>實際地址與 IRQ 使用本文件配置</td>
+</tr>
+</tbody></table>
+<p>各介面都有獨立 Boot／App／Transfer 工程。
+共用格式與操作透過上方連結查閱，平台地址、腳位與中斷配置集中在各自工程章節。</p>
+<!-- RH850_SERIAL_WIRING_BEGIN -->
+
+<h2 id="rh850-serial-wiring">RH850 接線速查</h2>
+<p>適用板卡：RH850/F1KM-S1 BLDC Starter Kit V2，MCU 為 R7F701684。資料介面連到 F24 Bridge，UART0 診斷 Log 使用另一條 UART/USB 路徑。</p>
+<p><a href="#rh850-uart-wiring">UART／Xmodem 資料接線</a> · <a href="#rh850-i2c-wiring">I2C 資料接線</a> · <a href="#rh850-uart0-wiring">UART0 Log 接線</a> · <a href="can-device.html#rh850-evm-can-ports">CAN／CAN FD 接線</a></p>
+
+<h3 id="rh850-uart-wiring">UART／Xmodem 資料接線</h3>
+<table>
+<thead>
+<tr>
+<th>F24 Bridge</th>
+<th>RH850 Device</th>
+<th>方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART1 TX <code>P74</code></td>
+<td>RLIN31 RX <code>P0_4</code></td>
+<td>Bridge → Device</td>
+</tr>
+<tr>
+<td>UART1 RX <code>P75</code></td>
+<td>RLIN31 TX <code>P0_5</code></td>
+<td>Device → Bridge</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>共地</td>
+</tr>
+</tbody></table>
+<ul>
+<li>UART 與 Xmodem 共用此組資料接線，使用 8-N-1<br>Device baud 須與已安裝韌體一致，範例為 115200。</li>
+<li>從 CN9 引出時，pin 4 經 <code>S8_2</code> 接 TX，pin 5 經 <code>S8_5</code> 接 RX<br>同一接點的 I2C／CAN 選擇須斷開。</li>
+<li><code>P0_4</code>／<code>P0_5</code> 也連到 CAN1 transceiver 選擇 <code>S7_1</code>／<code>S7_3</code> 與 LPS 選擇 <code>J21</code>。直接連接 Bridge 時，這些共用分支須斷開，避免另一個周邊占用資料腳位。</li>
+<li><code>J21</code> 的 <strong>3–4（RX）及 5–6（TX）短路帽須移除</strong>。3–4 接到 <code>R152</code>、5–6 接到 <code>R151</code>，兩者均為 10 kΩ 下拉<br>重置期間 UART 腳位釋放為輸入時，這些分支會影響閒置電位。</li>
+<li>兩板須共地並確認 I/O 電壓相容<br>此處的 TX／RX 為 MCU 邏輯訊號，不接 RS-232 電位。</li>
+</ul>
+
+<h3 id="rh850-i2c-wiring">I2C 資料接線</h3>
+<table>
+<thead>
+<tr>
+<th>F24 Bridge</th>
+<th>RH850 Device</th>
+<th>訊號</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IICA0 SCL <code>P62</code></td>
+<td>RIIC1 SCL <code>P8_1</code></td>
+<td>SCL</td>
+</tr>
+<tr>
+<td>IICA0 SDA <code>P63</code></td>
+<td>RIIC1 SDA <code>P8_0</code></td>
+<td>SDA</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>共地</td>
+</tr>
+</tbody></table>
+<ul>
+<li>SCL／SDA 使用與兩端 I/O 相容的上拉<br>7-bit 位址及速率依韌體與 Tool 設定，範例為 <code>0x20</code>／100 kHz。</li>
+<li>CN9 的 I2C 切換路徑接到 RIIC0 <code>P0_11</code>／<code>P0_12</code>。此處 RIIC1 工程須從 <code>P8_1</code>／<code>P8_0</code> 的實際引出點接線。</li>
+</ul>
+
+<h3 id="rh850-uart0-wiring">UART0 診斷 Log 接線</h3>
+<table>
+<thead>
+<tr>
+<th>RH850 Device</th>
+<th>BLDC Starter Kit V2 板載路徑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RLIN30 TX <code>P0_2</code></td>
+<td><code>J14</code> 1–2 → UART/USB</td>
+</tr>
+<tr>
+<td>RLIN30 RX <code>P0_3</code></td>
+<td><code>J14</code> 3–4 ← UART/USB</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Terminal 選板卡的 UART/USB COM，使用 115200、8-N-1。此路徑與 CAN／CAN FD 範例一致。</li>
+<li>UART0 負責文字 Log<br>更新資料走前述 RLIN31 或 RIIC1。</li>
+<li>接頭、切換與共用腳位來源：<a href="https://www.renesas.com/en/document/mat/rh850f1km-s1-bldc-starter-kit-v2-users-manual">Renesas 板卡手冊</a>，表 15、26、27、32<br>MCU 腳位與實際工程設定須一併核對。<!-- RH850_SERIAL_WIRING_END --></li>
+</ul>
+
+<h3 id="guide-serial-device-1">配置與資料來源</h3>
+<h4 id="專案與目錄">專案與目錄</h4>
+<ul>
+<li>下列 Boot／App／Transfer 各自包含來源碼、設定與建置工具，可獨立編譯。</li>
+<li>每個介面使用自己的工程與映像契約。</li>
+<li>搭配安裝的 Boot／App 保持相容設定。</li>
+<li>目錄與使用者入口見 <a href="boot-app-contract.html#rh850-project-entry">工程目錄與程式入口</a>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>Boot</th>
+<th>App</th>
+<th>Custom Transfer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART ISP</td>
+<td>Sample_Project_RH850_S1_ISP_Boot_loader_UART</td>
+<td>Boot 名稱加 <code>_app</code></td>
+<td>Sample_Project_RH850_S1_UART_Transfer</td>
+</tr>
+<tr>
+<td>XMODEM-CRC128</td>
+<td>Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem</td>
+<td>Boot 名稱加 <code>_app</code></td>
+<td>Sample_Project_RH850_S1_Xmodem_Transfer</td>
+</tr>
+<tr>
+<td>I2C ISP</td>
+<td>Sample_Project_RH850_S1_ISP_Boot_loader_I2C</td>
+<td>Boot 名稱加 <code>_app</code></td>
+<td>Sample_Project_RH850_S1_I2C_Slave_Transfer</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Transfer 是以燒錄器安裝的獨立診斷程式，不是 App 更新 BIN。</li>
+<li>診斷路徑不擦寫 Flash。</li>
+<li>Xmodem Transfer 使用 command24 接收串流並核對 CRC32。</li>
+</ul>
+<h4 id="周邊、中斷與時脈">周邊、中斷與時脈</h4>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>MCU 周邊／腳位</th>
+<th>設定</th>
+<th>EIINT channel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART／Xmodem 資料</td>
+<td><a href="#rh850-uart-wiring">RLIN31 接線</a></td>
+<td>115200、8-N-1</td>
+<td>RX122、Error123</td>
+</tr>
+<tr>
+<td>I2C 資料</td>
+<td><a href="#rh850-i2c-wiring">RIIC1 接線</a></td>
+<td>7-bit address0x20、100kHz</td>
+<td>TX240、Event241、RX242<br>TEI243 保持遮罩</td>
+</tr>
+<tr>
+<td>獨立文字 Log</td>
+<td><a href="#rh850-uart0-wiring">RLIN30 接線</a></td>
+<td>115200、8-N-1，接收 IRQ 遮罩</td>
+<td>前景讀取</td>
+</tr>
+<tr>
+<td>系統 tick</td>
+<td>OSTM0</td>
+<td>1ms</td>
+<td>84</td>
+</tr>
+<tr>
+<td>系統時脈</td>
+<td>外部16MHz／PLL</td>
+<td>CPU120MHz</td>
+<td>App 檢查 Boot 交接時脈</td>
+</tr>
+</tbody></table>
+<p>資料與 Log 的腳位、接頭及切換集中於 <a href="#rh850-serial-wiring">RH850 接線速查</a>。</p>
+<p>文字 Log 使用專案內 <code>retarget.c</code>／<code>retarget.h</code> 的 <code>tiny_printf()</code>，由 <code>SendChar()</code> 輸出至 UART0。
+格式與使用位置見 <a href="app-development.html#rh850-runtime-log">App 執行標記與 counter</a>。</p>
+<ul>
+<li>UART建置以 <code>validate_serial_settings.ps1</code> 比對INFO／metadata baud與該工程SC產生的採樣、prescaler及LBRP。</li>
+<li>執行時另核對實際UART暫存器計算的baud誤差，EVM的RLIN source為40MHz。</li>
+<li>變更速率時同步調整配對Boot／App的SC與 <code>isp_transport_config.h</code>。</li>
+<li>不變更獨立文字Log設定。</li>
+</ul>
+
+<h3 id="guide-serial-device-2">編輯、產生與建置</h3>
+<h4 id="建置與檔案使用">建置與檔案使用</h4>
+<ol>
+<li>以 CS+ 開啟所選 Boot、App 或 Transfer 工程的 <code>.mtpj</code>。</li>
+<li>選擇 <code>DefaultBuild</code>，執行 <strong>Build／Rebuild</strong>。</li>
+<li>在 Output 確認編譯、連結及 pre/post-build 檢查均成功，再核對產物。</li>
+</ol>
+<p>CS+ 會自動執行工程既有的產生、驗證與封裝 hooks。
+IDE 建置流程見 <a href="app-development.html#rh850-build-products">CS+ 建置與產物核對</a>。</p>
+<ul>
+<li>工程保留所選 UART／RIIC 的 Smart Configurator component。</li>
+<li>建置使用受控的 clock、system／IRQ projection。</li>
+<li>重新產生 SC 原始碼後，核對獨立 Log、資料腳位與時脈設定，再執行同一份建置檢查。</li>
+</ul>
+<h4 id="建置訊息">建置訊息</h4>
+<table>
+<thead>
+<tr>
+<th>訊息</th>
+<th>來源與處理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>W0561322</code> <code>.text</code> alignment mismatch</td>
+<td>專案輸入採4-byte 對齊，原廠預編譯 C library 採2-byte。最終 <code>.text</code> 仍以4-byte 連結<br>保留診斷，未修改 library 或關閉警告</td>
+</tr>
+<tr>
+<td><code>W0561017</code> CC-RH 授權</td>
+<td>由目前編譯環境的授權狀態產生<br>依正式 CC-RH 授權配置處理。不是 firmware 功能警告，也不表示零警告建置</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>產物</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot DefaultBuild/boot0000_FFFF.hex</td>
+<td>燒錄器安裝 Boot</td>
+</tr>
+<tr>
+<td>App DefaultBuild/專案名稱_update.bin</td>
+<td>Tool 對 device 更新 App</td>
+</tr>
+<tr>
+<td>App DefaultBuild/app_build_report.html</td>
+<td>實際 BIN、CRC、metadata／IRQ 的建置結果</td>
+</tr>
+<tr>
+<td>Transfer DefaultBuild/專案名稱.hex</td>
+<td>燒錄器安裝獨立 Transfer 測試程式</td>
+</tr>
+</tbody></table>
+<p>Tool 使用 UART／Xmodem 或 I2C 的對應 Workflow。
+操作步驟及訊息說明見<a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html">串列 ISP 操作</a>，欄位定義見<a href="#guide-serial-device-3">串列工程配置</a>。
+本頁的MCU、地址、EIINT與腳位表作為RH850工程配置來源。</p>
+
+<h3 id="guide-serial-device-3">Metadata offset與協定配置</h3>
+<ul>
+<li>位址以App起點10000h、Metadata起點10100h計算。</li>
+<li>欄位offset的基準為Metadata，不是BIN起點。</li>
+<li>CAN與串列工程分別使用其介面契約。</li>
+<li>此表為串列ISP。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Bytes</th>
+<th>此RH850串列工程的內容／來源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>00</td>
+<td>4</td>
+<td>ISP加NUL，49 53 50 00</td>
+</tr>
+<tr>
+<td>04..07</td>
+<td>4</td>
+<td>format6、core128、工程flags</td>
+</tr>
+<tr>
+<td>08..0B</td>
+<td>4</td>
+<td>UART protocol55h、I2C49h、Xmodem58h<br>版本／checksum宣告</td>
+</tr>
+<tr>
+<td>0C</td>
+<td>2</td>
+<td>target8501h<br>另有介面配置bytes</td>
+</tr>
+<tr>
+<td>10／14／18</td>
+<td>各4</td>
+<td>App version／build／實際image_size</td>
+</tr>
+<tr>
+<td>1C／20／24／28／2C</td>
+<td>各4</td>
+<td>App10000h／capacityF0000h／Flash100000h／Boot10000h／erase8000h</td>
+</tr>
+<tr>
+<td>30／34／38／3C</td>
+<td>各4</td>
+<td>I2C編譯Hz／7-bit address／0／0<br>UART、Xmodem為0</td>
+</tr>
+<tr>
+<td>40..4F／50..5B</td>
+<td>16／12</td>
+<td>part與family ASCII、NUL padding</td>
+</tr>
+<tr>
+<td>5C</td>
+<td>4</td>
+<td>最小格式長度，實際向量／code範圍另由映像驗證器檢查</td>
+</tr>
+<tr>
+<td>60..67</td>
+<td>8</td>
+<td>UPD1、policy3、32bytes、DEVICE_APP<br>UART／Xmodem允許UART04，I2C允許02</td>
+</tr>
+<tr>
+<td>68／6C</td>
+<td>各4</td>
+<td>R8V1 IRQ ABI31563852h／最低Boot版本</td>
+</tr>
+<tr>
+<td>70／74</td>
+<td>各4</td>
+<td>UART／Xmodem編譯baud（I2C為0）／version control</td>
+</tr>
+<tr>
+<td>78..7F／80..FF</td>
+<td>8／128</td>
+<td>zero／FF</td>
+</tr>
+</tbody></table>
+<ul>
+<li>編輯位置為<code>app_image_config.h</code>、<code>image_metadata_config.h</code>及<code>isp_transport_config.h</code>。</li>
+<li>size與CRC由post-build產生。</li>
+<li>例如version control位於Flash10174h。</li>
+<li>其餘位址依本表offset加10100h換算。</li>
+</ul>
+
+<h3 id="guide-serial-device-4">SC設定與重新產生</h3>
+
+<h4 id="rh850-serial-sc-roundtrip">Smart Configurator 重新產生與建置</h4>
+<ol>
+<li>保存工程設定及 App 的兩份 C header<br>由本工程 <code>.scfg</code> 開啟 Smart Configurator。</li>
+<li>核對 device 為 R7F701684、外部晶振16MHz。資料介面選用 Config_UART1 或 Config_RIIC1，另保留 Config_UART0、Config_OSTM0 與 Config_TAUJ0_0。</li>
+<li>執行 Generate Code，保存 SC 產生結果。既有 user-code 區保留對應 callback<br>資料 ISP adapter 不置於產生檔中。</li>
+<li>在該工程的 CS+ 執行 <strong>Rebuild</strong>。建置會由最新 SC 來源產生受控 clock、timer／system 與完整 IRQ table，不自動重設使用者 <code>.scfg</code>。</li>
+<li>核對建置後檢查成功<br>App 另開啟 <code>app_build_report.html</code>，確認 metadata、CRC、512項 IRQ 與實際 BIN。App-only 變更不重建 Boot。</li>
+<li>上板時確認資料傳輸、診斷 Log、tick、中斷及重啟<br>離線建置通過不代表這些硬體動作已驗證。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>可編輯來源</th>
+<th>建置衍生結果</th>
+<th>核對重點</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.scfg</code>／SC user-code 區</td>
+<td><code>src/smc_gen</code></td>
+<td>選定周邊與 pin 設定</td>
+</tr>
+<tr>
+<td>SC clock／system／timer 來源</td>
+<td><code>generated_projection</code> 的受控 C 檔</td>
+<td>Boot 時脈設定、App 繼承檢查、timer ISR 無重複 channel 所有權</td>
+</tr>
+<tr>
+<td><code>app_irq_handlers.h</code></td>
+<td>完整512-entry IRQ table</td>
+<td>使用 EIINT channel<br>編譯後目的地與 C header 相符</td>
+</tr>
+<tr>
+<td><code>app_image_config.h</code>／共用工程契約</td>
+<td>identity、metadata、更新 BIN、HTML</td>
+<td>編輯值與實際連結映像一致</td>
+</tr>
+</tbody></table>
+
+<h4 id="rh850-serial-runtime">UART／I2C 中斷與完成邊界</h4>
+<table>
+<thead>
+<tr>
+<th>平台實作</th>
+<th>中斷與資料處理</th>
+<th>完成條件與說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RLIN31 UART</td>
+<td>RX IRQ 只放入512-slot RAM ring（511 bytes可用）<br>滿時丟棄新資料並計數。Error IRQ 清除並記錄錯誤</td>
+<td>主迴圈處理 protocol／CRC／Flash／Log<br>TX 完整送完才執行 pending action。見<a href="uart-device.html#uart-boot-flow">UART流程</a></td>
+</tr>
+<tr>
+<td>RIIC1 I2C</td>
+<td>Event IRQ 優先於 byte IRQ<br>STOP 與最後 RX 同時待處理時先收該 byte。NACK 保留至 STOP，期間遮罩 NACK IRQ</td>
+<td>完成計數扣除 DRT 預載<br>未完成 ready read 不 reset。見<a href="i2c-device.html#i2c-protocol">I2C格式</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td>與資料 UART 共用接收 queue，framed／raw parser 分階段使用</td>
+<td>最終 ACK 完整送完才可 reset<br>App／Transfer使用RAM sink。見<a href="xmodem-device.html#xmodem-boot-flow">Xmodem流程</a></td>
+</tr>
+</tbody></table>
+<p>RLIN31 資料傳送的完成邊界：</p>
+<ul>
+<li><p><code>LUOR1.UTIGTS=1</code> 選擇傳送結束事件，TX CPU 中斷保持遮罩，以前景輪詢 request flag。</p>
+</li>
+<li><p>每個 byte 先清除舊 TX request，再寫入 LUTDR 並同步<br>收到新的完成 request 且 <code>LST.UTS=0</code> 才能繼續。</p>
+</li>
+<li><p>等待保留依 frame bytes／baud 計算的期限及有限輪詢 guard。傳送失敗時，現有 runtime 取消 pending reset，保留錯誤計數。</p>
+</li>
+<li><p>UART0 文字 Log、RIIC1 完成條件及二進位封包格式各自維持原有契約。</p>
+</li>
+<li><p>App 的 ready 回覆須已觀察到系統 tick。</p>
+</li>
+<li><p>Transfer 不宣告已安裝 App 或 Flash 分區。</p>
+</li>
+</ul>
+<p>串列 Boot 的啟動碼先完成保留 RAM 的冷啟動 ECC 初始化，Boot 再透過 <code>RESFC9</code> 清除已鎖存的上電重置旗標。後續軟體重置與 App 入口保留 Boot／App 交接標記。
+串列診斷欄位集中於<a href="uart-device.html#serial-uart-diagnostics">UART診斷格式</a>。
+RIIC 暫存器與交易順序依 <a href="https://in.element14.com/wcsstore/ExtendedSitesCatalogAssetStore/cms/asset/pdf/common/renesas-automotive/rh850-users-manual.pdf">RH850/F1KH、F1KM 硬體手冊</a> 第23章核對，特別是23.3.15、23.4、23.5.5。</p>
+
+<h3 id="guide-serial-device-9">驗證範圍</h3>
+<h4 id="離線檢查與實板範圍">離線檢查與實板範圍</h4>
+<ul>
+<li><p><code>test_rh850_isp.ps1</code> 使用實際 App BIN、C 引擎／Flash page adapter／映像驗證器及 Tool client，核對完整960KiB、512-entry table、CRC／replay／失敗後不得 reset 等條件。</p>
+</li>
+<li><p><code>test_rh850_isp_runtime.ps1</code> 直接編譯實際 <code>RuntimePoll</code>、角色設定與 Flash／串流 adapter，分別測試三介面的 Boot／App／Transfer。</p>
+</li>
+<li><p>測試包含分段／損壞封包、精確重送、ready、角色權限、最終回覆完成及傳送失敗。</p>
+</li>
+<li><p>Xmodem 診斷另涵蓋短尾、block wrap、CRC16 重試、完整 CRC32、取消與 timeout。</p>
+</li>
+<li><p><code>test_rh850_isp_hal.ps1</code> 使用實際 ISR adapter 與模擬暫存器，核對 queue／NACK／STOP／短讀。</p>
+</li>
+<li><p>它不模擬電氣波形與硬體時序。</p>
+</li>
+<li><p><code>test_rh850_scfg_roundtrip.ps1</code> 在隔離副本呼叫已安裝的 Smart Configurator 重新產生原始碼，再建置及核對映像／RAM／IRQ。</p>
+</li>
+<li><p>不以手工複製來源取代 SC 產生動作。</p>
+</li>
+<li><p>完成後比較原工程來源與 App-only Boot 交付檔雜湊，將設定檢查、實際產生、連結結果及硬體結果分開記錄。</p>
+</li>
+<li><p>UART、I2C、Xmodem 的正常更新與 warm ENTER 證據集中於 <a href="experiments.html#experiment-scope">各介面實驗資料</a>。</p>
+</li>
+<li><p>各表分別標明映像與 Transfer 版本範圍。</p>
+</li>
+<li><p>正常更新不代替獨立冷啟動、UART0 z/Z、中斷／斷電及完整復原驗證。</p>
+<!-- RH850_SERIAL_CHAPTER_END --></li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">指南入口</a></p>

@@ -1,0 +1,189 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RH850 Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">Resize the Boot Flash partition</h1>
+<p>Update Boot, App, IRQ and image ranges together for the selected model.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/flash-partition.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-partition.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-partition.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- BOOT_PARTITION_RESIZE_BEGIN -->
+
+<h2 id="boot-partition-resize">Resize the Boot Flash partition</h2>
+<ul>
+<li>The parameters below use UART reference-project names.</li>
+<li>For another interface, replace project names in subsequent steps with the <a href="project-integration.html#profile-porting-paths">selected Boot/App pair</a><br>Use that interface table's generator and IRQ settings.</li>
+</ul>
+<p>This example uses <code>Sample_Project_RH850_S1_ISP_Boot_loader_UART</code> and its <code>_app</code> on R7F701684. CAN/CAN FD/I2C/Xmodem check the same contracts through their own project names and build tools.</p>
+<ul>
+<li>The current Boot reservation is 64 KiB and App starts at <code>0x10000</code>.</li>
+<li>The 32/128 KiB layouts are porting designs. They do not establish successful compilation or board acceptance for either layout.</li>
+<li>A partition change requires rebuilding and reinstalling Boot before using a compatible App. An App update does not rewrite the Boot partition.</li>
+<li>Current UART Boot has an address span of 33,592 bytes and cannot fit 32 KiB. With 512-byte spare retained, the new image must occupy at most 32,256 bytes. Reduce the image or reorganize placement and validate before programming, as changing values alone is insufficient.</li>
+<li><a href="architecture.html#boot-flash-usage">Current Boot usage by interface</a> lists both load bytes and address span. A smaller load count alone does not establish that gaps and spare fit the partition.</li>
+</ul>
+<h3 id="檔案與設定位置">Files and configuration</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Role</th>
+<th>Required changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>image_metadata_config.h</code></td>
+<td>Boot／App</td>
+<td><code>IMAGE_APPLICATION_START</code>, <code>IMAGE_APPLICATION_CAPACITY</code>, <code>IMAGE_RESERVED_SIZE</code><br>Keep the device Flash size and relative IRQ offsets</td>
+</tr>
+<tr>
+<td><code>LinkOptionStart-0</code> in App <code>.mtpj</code></td>
+<td>App</td>
+<td>Addresses for <code>APP_ENTRY</code>, <code>APP_METADATA.const</code>, <code>RESET</code>, <code>EIINTTBL.const</code> and code</td>
+</tr>
+<tr>
+<td><code>hal/device/device_cpu.asm</code></td>
+<td>Boot/App local copies</td>
+<td>Absolute App entry, EBASE and INTBP addresses in <code>Device_JumpAsm</code></td>
+</tr>
+<tr>
+<td><code>tools/device_build.ps1</code></td>
+<td>Serial Boot/App</td>
+<td>post-build <code>$low</code>, <code>$code</code>, <code>$table</code> and Metadata addresses<br>Boot limit/spare guard, output length and HEX name</td>
+</tr>
+<tr>
+<td><code>hal/flash/flash_geometry.c</code>、<code>flash_geometry.h</code></td>
+<td>Boot</td>
+<td>Physical block indices, whole-device block count and logical erase mapping</td>
+</tr>
+<tr>
+<td><code>hal/flash/device_flash.c</code></td>
+<td>Boot</td>
+<td>Boundary query in <code>Device_FlashInit</code> and count in <code>Device_FlashErase</code><br>Keep FCL RAM copy and error checks</td>
+</tr>
+<tr>
+<td><code>generate_test_bins.ps1</code>, <code>app_build_report</code> producers</td>
+<td>App</td>
+<td>New capacity limit and each image's metadata size/CRC32 and report</td>
+</tr>
+<tr>
+<td>Tool：<code>src/core/image_vectors.h</code>、<code>can_image_contract.h</code></td>
+<td>PC</td>
+<td>R8V1 validates vectors using App-relative offsets<br>BIN and live Boot still require identical partitions</td>
+</tr>
+</tbody></table>
+<p>CAN/CAN FD build entries may use <code>tools/device_common.ps1</code>, <code>prepare_projects.ps1</code> and <code>package_images.ps1</code>. Follow the selected project's <code>.mtpj</code> pre/post-build commands to the actual owner rather than applying serial script names to other projects.</p>
+<h3 id="兩種分區範例">Two partition examples</h3>
+<p>The App limit for this 1-MiB device example is <code>0x100000</code>. Do not subtract the RL78 or RA6 protected-tail size. <code>IMAGE_RESERVED_SIZE</code> is the Boot reservation.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Boot 32 KiB</th>
+<th>Boot 128 KiB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot range</td>
+<td><code>0x00000–0x07FFF</code></td>
+<td><code>0x00000–0x1FFFF</code></td>
+</tr>
+<tr>
+<td>App start/Boot reservation</td>
+<td><code>0x8000</code></td>
+<td><code>0x20000</code></td>
+</tr>
+<tr>
+<td>Complete App capacity</td>
+<td><code>0xF8000</code>，1,015,808 bytes／992 KiB</td>
+<td><code>0xE0000</code>，917,504 bytes／896 KiB</td>
+</tr>
+<tr>
+<td>Metadata／EBASE</td>
+<td><code>0x8100</code>／<code>0x8200</code></td>
+<td><code>0x20100</code>／<code>0x20200</code></td>
+</tr>
+<tr>
+<td>INTBP/code start</td>
+<td><code>0x8400</code>／<code>0x9000</code></td>
+<td><code>0x20400</code>／<code>0x21000</code></td>
+</tr>
+<tr>
+<td>Boot high-address guard</td>
+<td><code>&lt; 0x7E00</code>, 512 bytes spare</td>
+<td><code>&lt; 0x1FE00</code>, 512 bytes spare</td>
+</tr>
+<tr>
+<td>Suggested installation HEX range name</td>
+<td><code>boot0000_7FFF.hex</code></td>
+<td><code>boot0000_1FFFF.hex</code></td>
+</tr>
+</tbody></table>
+<p>32 KiB header example:</p>
+<pre><code class="language-c">#define IMAGE_APPLICATION_START (0x00008000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x000F8000UL)
+#define IMAGE_RESERVED_SIZE (0x00008000UL)
+</code></pre>
+<p>128 KiB header example:</p>
+<pre><code class="language-c">#define IMAGE_APPLICATION_START (0x00020000UL)
+#define IMAGE_APPLICATION_CAPACITY (0x000E0000UL)
+#define IMAGE_RESERVED_SIZE (0x00020000UL)
+</code></pre>
+<p>Keep the relative contract: <code>IMAGE_APP_EXCEPTION_OFFSET=0x200</code>, <code>IMAGE_APP_IRQ_OFFSET=0x400</code>, the 512-entry table and <code>IMAGE_APP_CODE_OFFSET=0x1000</code>. RAM cookie, FCL RAM, ECC/monitor RAM protection do not move with Boot capacity.</p>
+<h3 id="實體-block-與邊界查詢">Physical blocks and boundary queries</h3>
+<p>Device blocks 0–7 are 8 KiB each, followed by 32 KiB blocks. The 1 MiB Code Flash has 38 physical blocks. The new App capacity must not determine the whole-device block count.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Boot 32 KiB</th>
+<th>Current 64 KiB</th>
+<th>Boot 128 KiB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>First App physical block</td>
+<td><code>4</code></td>
+<td><code>8</code></td>
+<td><code>10</code></td>
+</tr>
+<tr>
+<td>Last Boot physical block</td>
+<td><code>3</code></td>
+<td><code>7</code></td>
+<td><code>9</code></td>
+</tr>
+<tr>
+<td>Physical count for the first 32-KiB logical erase</td>
+<td><code>4</code>，block 4–7</td>
+<td><code>1</code></td>
+<td><code>1</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Current <code>Device_FlashBlockAllowed</code> uses <code>8 + (address - IMAGE_APPLICATION_START) / 0x8000</code>. This is tied to the current start and cannot be reused unchanged for either new example.</li>
+<li>Map from the absolute device region: <code>address &lt; 0x10000</code> uses <code>address / 0x2000</code><br>otherwise use <code>8 + (address - 0x10000) / 0x8000</code>.</li>
+<li>When keeping <code>IMAGE_ERASE_BLOCK_SIZE=0x8000</code> as the logical unit, <code>0x8000–0xFFFF</code> maps to four 8-KiB blocks. One 32-KiB block per logical unit starts at <code>0x10000</code>.</li>
+<li>Current <code>Device_FlashInit</code> queries block <code>7</code> and requires its end to equal App start minus one. The new examples query block <code>3</code>/<code>9</code>, retaining the query and equality check.</li>
+<li><code>DEVICE_FLASH_BLOCK_COUNT</code> must remain the actual device count <code>38</code>, rather than continuing to use <code>8 + AppCapacity / 0x8000</code>.</li>
+</ul>
+<h3 id="ide-修改、重建與安裝流程">IDE changes, rebuild and installation</h3>
+<ol>
+<li>Preserve the original Boot/App pair and recovery image. Create a porting pair for the same MCU/interface, choose the partition above and check actual Boot ROM with at least 512-byte spare.</li>
+<li>Synchronize <code>image_metadata_config.h</code> in both projects. Move the five App linker Flash entries while retaining existing RAM, FCL, reader and cookie regions.</li>
+<li>Update the three absolute addresses in <code>Device_JumpAsm</code>. Check entry, EBASE and INTBP through the map and disassembly, not the header alone.</li>
+<li>Update FCL geometry, whole-device block count, Boot boundary query and physical erase count per logical range. Preserve every failure return and RAM execution condition.</li>
+<li>Update post-build address constants, the Boot 512-byte guard, padded length, HEX output name and App test BIN limit. Regenerate Metadata, vectors and CRC32 from the actual headers.</li>
+<li>Rebuild the selected Boot and App separately in CS+. Check MOT/HEX/map, all 512-entry IRQ destinations and reports. App-only build must preserve the new paired Boot.</li>
+<li>Reinstall the new Boot with a suitable programmer, then use Tool Discover to check its new partition and App BIN. Current R8V1 PC vector checks are relative<br>live/BIN pairing and capacity checks remain required.</li>
+</ol>
+<p>See <a href="/slide_boot_loader_for_RL78/flash-partition.html#boot-partition-checks">partition-change acceptance</a>. For the 32-KiB example, also test the transition from blocks 4–7 to block 8. For 128-KiB Boot, verify App updates cannot erase blocks 0–9.</p>
+<hr>
+<!-- BOOT_PARTITION_RESIZE_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

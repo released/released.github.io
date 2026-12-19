@@ -1,0 +1,40 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RA6 Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">Boot／App 工程與交接參考</h1>
+<p>查閱 linker、startup、Flash、RAM 與工程交接條件。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/boot-app-contract.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/boot-app-contract.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/boot-app-contract.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="flash-ram">Flash 與 RAM 執行</h2>
+<ul>
+<li>FSP Flash HP 擁有 Code Flash PE chain，Boot adapter 提供範圍與順序檢查。</li>
+<li>START 僅驗證／建立 session。每個 32-KiB App block 在第一次 WRITE 才擦除。</li>
+<li>既有 4-byte 寫入介面由 page writer 合併為 128 bytes，最後不足頁補 FF。</li>
+<li>Flash 錯誤鎖定 session，不自動重試可能已執行的寫入。</li>
+<li>busy-time SCI／IIC／GPT、callbacks、相關 constants 與 helper 必須可在 RAM 執行。</li>
+<li>SRAM 執行程式尾端保留至少 12 個已初始化 bytes，並檢查實際 ELF。</li>
+<li><a href="reference.html#ra6m3-memory-map">固定區域與尾端保護</a>。</li>
+</ul>
+
+<h2 id="startup-porting">Startup 與使用者入口</h2>
+<ul>
+<li>保留 FSP startup、warm-start、clock 與 reset-source 邏輯。</li>
+<li>使用 BSP soft-reset clock 設定，不以 <code>BSP_CFG_SKIP_INIT</code> 略過必要初始化。</li>
+<li>RAM cookie 排除於 stack／BSS／data 初始化，並驗證 reset source。</li>
+<li>保留 <code>hardware_init()</code>／<code>loop()</code>／<code>tmr_1ms_IRQ()</code>／<code>SendChar()</code>。</li>
+<li>Timer ISR 計數與舉旗標，前景進行 LED、Log 與 ISP dispatch。</li>
+<li>FSP 重產生後檢查資料／Log pin、IRQ binding 與 linker。</li>
+<li>一般建置不重設 FSP 設定。</li>
+</ul>
+<p><a href="architecture.html#boot-app-handoff">RAM cookie 與 Cortex-M 交接流程</a>。</p>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">章節索引</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

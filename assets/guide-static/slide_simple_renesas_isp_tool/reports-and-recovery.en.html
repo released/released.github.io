@@ -1,0 +1,273 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">ISP Tool</a> · <a href="status-and-reports.html">Fields, update confirmation and reports</a></p>
+
+<h1 id="article_top">Reports, errors and recovery</h1>
+<p>Review reports, diagnostic counters, unconfirmed results and recovery conditions.</p>
+<!-- TASK_BODY_BEGIN -->
+<!-- GUIDE_TASK_REPORTS -->
+<h3 id="自動報告與-host-診斷">Automatic reports and Host diagnostics</h3>
+<p><a id="update-html-report"></a></p>
+<ul>
+<li>After CAN, UART / Xmodem / I2C updates, Misc updates and Misc RUN, Tool saves same-named UTF-8 JSON and HTML files in <code>reports/</code> beside the EXE.</li>
+<li>Success, failure and cancellation are all recorded.</li>
+<li>Time and unique suffixes distinguish files without overwriting existing reports.</li>
+<li>Directory or write failures appear in shared log<br>manual Export Summary remains available.</li>
+</ul>
+<h4 id="更新完成後開啟-firmware-update-report">Open Firmware update report after completion</h4>
+<ol>
+<li>After success, check the completion dialog and <code>[COMPLETE]</code>. Reports save automatically without requiring Export Summary first.</li>
+<li>Press <code>Open Last Report</code> in lower-right <code>Logs &amp; Reports</code> to open <strong>Firmware update report</strong> in the default browser<br>Tool does not open browsers automatically.</li>
+<li>First check <code>operation</code>, <code>result</code> and <code>message</code>, then destination, loaded image, CRC, App confirmation and phase timing.</li>
+</ol>
+<ul>
+<li>CAN updates include App startup confirmation.</li>
+<li>Misc writing still requires explicit RUN<br>RUN confirmation is saved in a separate report.</li>
+<li>For each result, see <a href="update-results.html#update-completion">Completion guidance and next steps</a>.</li>
+</ul>
+<ol start="4">
+<li>For retention or sharing, retrieve same-named <code>update_*.html</code> and <code>update_*.json</code> from <code>reports/</code> beside the EXE.</li>
+</ol>
+<ul>
+<li>HTML can be read directly offline.</li>
+<li>Before sharing publicly, review COM, file paths and device information.</li>
+</ul>
+<p>Report status appears with operation number, paths and storage errors, independently of the firmware update result.</p>
+<table>
+<thead>
+<tr>
+<th>Button / status</th>
+<th>Opened content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Open Last Report</code></td>
+<td>HTML saved for this operation<br>Any JSON storage failure is listed separately</td>
+</tr>
+<tr>
+<td><code>Open Report JSON</code></td>
+<td>Only JSON saved for this operation<br>Open with the system default program</td>
+</tr>
+<tr>
+<td><code>Open Previous Report</code></td>
+<td>No current output is available<br>button explicitly points to the previously saved report</td>
+</tr>
+<tr>
+<td>No saved report yet</td>
+<td>Button disabled<br>Completion guidance and Log list storage status</td>
+</tr>
+</tbody></table>
+<ul>
+<li>On report storage failure, retain the confirmed update result and check directory permissions / free space using Log.</li>
+<li>There is no need to reflash App for a report.</li>
+<li>After reopening Tool, access historical reports directly in <code>reports/</code>.</li>
+<li>For actual UI, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#f24-device-update-example">MCU CAN device update report example</a>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Outputs</th>
+<th>Reading and usage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTML update report</td>
+<td>Open offline in a browser<br>Shows result, Host / Device, BIN CRC / identity, phase timing, counter scope and suggested checks</td>
+</tr>
+<tr>
+<td>JSON update report</td>
+<td>Retains structured fields for tests, record comparison and automation</td>
+</tr>
+<tr>
+<td>App build report</td>
+<td>Records generated BIN, Metadata and vector tables<br>See <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-build-report">Build report</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>An update report describes an actual Tool operation.</p>
+</li>
+<li><p>A build report describes build outputs<br>their purposes differ.</p>
+</li>
+<li><p>HTML reports require no external scripts or resources.</p>
+</li>
+<li><p>The worker handles generation, encoding and file writing.</p>
+</li>
+<li><p>Write temporary files and complete flush first, then publish without overwriting existing files.</p>
+</li>
+<li><p>If one format fails to save, log lists completed files and errors separately.</p>
+</li>
+<li><p>Report storage failure does not change the device update result.</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Report field</th>
+<th>Content / scope</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>operation／result／message</td>
+<td>Update destination, PASS / PASS_WITH_WARNINGS / FAIL / CANCELED, completion scope or failure reason</td>
+</tr>
+<tr>
+<td>recorded_at_utc</td>
+<td>Report creation time in UTC ISO 8601</td>
+</tr>
+<tr>
+<td>failure_guidance</td>
+<td>Original error, operation / COM / Host Baud / phase and suggested checks<br>Empty on success</td>
+</tr>
+<tr>
+<td>host／port／host_baud／can</td>
+<td>Selected Host identity, COM / rate and CAN settings</td>
+</tr>
+<tr>
+<td>elapsed_ms／phases_ms</td>
+<td>Whole-operation and per-phase durations<br>Not analyzer-measured bus time</td>
+</tr>
+<tr>
+<td>details</td>
+<td>Image CRC / size / version / build, blocks with ACK, ABORT and App confirmation results</td>
+</tr>
+<tr>
+<td>device_program</td>
+<td>UART / I2C / Xmodem last-confirmed stage, START and END / EOT results, accepted bytes and END / EOT duration<br>null on other update paths</td>
+</tr>
+<tr>
+<td>host_deltas</td>
+<td>Pre/post CAN update deltas for UART overflow, CAN lost / warning / error-passive / TX failure / bus-off / recovery</td>
+</tr>
+<tr>
+<td>host_counter_assessment／host_counter_note</td>
+<td>Counter comparison assessment and scope<br>Recorded separately from image writing / App confirmation</td>
+</tr>
+<tr>
+<td>host_peaks</td>
+<td>Host queue high-water and longest wait / transaction / dispatcher times since boot or CLEAR_STATS<br>Not operation-interval peaks</td>
+</tr>
+<tr>
+<td>link_retries</td>
+<td>Host Link retries this run<br>null after a known reconnection reset<br>not treated as zero</td>
+</tr>
+</tbody></table>
+<p><code>device_program.start/end</code> is classified as <code>not_attempted</code>, <code>unconfirmed</code>, <code>rejected</code> or <code>acknowledged</code>.</p>
+<ul>
+<li><p><code>not_attempted</code> means exchange has not been called<br>Entering an END progress phase alone does not establish transmission.</p>
+</li>
+<li><p><code>unconfirmed</code> means exchange was attempted without valid confirmation<br>it does not establish that the device did nothing.</p>
+</li>
+<li><p><code>rejected</code> means an explicit rejection matching sequence / command / CRC was received.</p>
+</li>
+<li><p><code>acknowledged</code> means valid confirmation<br>Update success still requires subsequent App and installed metadata checks.</p>
+</li>
+<li><p><code>accepted_bytes</code> is data accepted by this session, not proof that each byte completed Flash programming.</p>
+</li>
+<li><p>After END / EOT is attempted, do not use device ABORT, repeated END / EOT or image rewriting to resolve unknown outcomes.</p>
+</li>
+<li><p>Host bus reservation cleanup still runs independently.</p>
+</li>
+<li><p>Overall <code>FAIL/CANCELED</code> coexists with confirmed write stages<br>the report retains both.</p>
+</li>
+</ul>
+
+<h3 id="tool-error-guidance">Error information and suggested checks</h3>
+<p>Failure dialogs retain original errors with Layer, operation, COM, Host Baud and available phase.
+<code>Error Details</code> reopens current-operation errors and suggested checks.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Information to inspect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC／Host Link</td>
+<td>COM selection, another terminal occupying it, Host power and Host Baud<br>Boot updates use a fixed rate</td>
+</tr>
+<tr>
+<td>Host／CAN controller</td>
+<td>Returned command / status / CAN error detail, Host clock, transceiver and bus settings</td>
+</tr>
+<tr>
+<td>Host／Device bus</td>
+<td>Bridge port, wiring, termination, Device power, rates and request / response ID<br>Compare analyzer trace</td>
+</tr>
+<tr>
+<td>Image／Device contract</td>
+<td>Preflight, Metadata differences, MCU, partitions, interface, IRQ ABI and CRC</td>
+</tr>
+<tr>
+<td>Device version policy</td>
+<td>Installed version policy and image version<br>For maintenance, see <a href="update-results.html#force-old-version">Version maintenance</a></td>
+</tr>
+<tr>
+<td>Device Flash</td>
+<td>Flash reply, power, Boot recovery and discovery again</td>
+</tr>
+<tr>
+<td>App confirmation</td>
+<td>Separate written / END results from App startup confirmation<br>retain unconfirmed outcomes and evidence</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Categories suggest checks<br>they do not establish a physical root cause.</li>
+<li>Unknown errors retain their original text.</li>
+<li>The Tool never automatically retries erase / write or RUN based on suggested checks.</li>
+</ul>
+<h3 id="host-計數器與停留原因">Host counters and Boot stay reasons</h3>
+<ul>
+<li>Host counter saturation, identifiable reset (such as decreasing counts) or missing snapshots show unavailable, never treating incomparable values as zero.</li>
+<li>Counter snapshots contain no boot sequence number.</li>
+<li>If Host counters exceed the previous snapshot after restart, deltas alone cannot identify that restart.</li>
+<li>Misc crosses Boot / App reset, so counter values across those states are not subtracted.</li>
+<li>Timing diagnostics use 1 ms resolution<br>sub-resolution values may be 0.</li>
+<li>queue levels are expressed in bytes or frames / pending transactions.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Counter assessment</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>NO_RECORDED_ERRORS</code></td>
+<td>All seven comparable error counters above did not increase<br>Not evidence of passed analyzer waveform or device queue stress testing</td>
+</tr>
+<tr>
+<td><code>WARNING</code></td>
+<td>At least one comparable error counter increased<br>Other incomparable fields still retain unavailable</td>
+</tr>
+<tr>
+<td><code>UNAVAILABLE</code></td>
+<td>No confirmed increase, but missing, decreasing or saturated snapshots prevent full comparison<br>Not a zero-error conclusion</td>
+</tr>
+</tbody></table>
+<ul>
+<li>When update / App confirmation succeeds but Host error counters rise or CAN STOP is unconfirmed, report <code>PASS_WITH_WARNINGS</code> with yellow HTML guidance.</li>
+<li>Failure / cancellation remain <code>FAIL</code> / <code>CANCELED</code><br>counter assessment cannot change them to success.</li>
+<li>Nonzero lifetime values alone do not trigger a warning for this operation.</li>
+<li>Tool compares pre/post-operation increases without automatically clearing Host counters or restarting boards.</li>
+<li>Asynchronous event text may appear later.</li>
+<li>To locate the phase, compare original detailed-trace <code>TRACE UART EVENT</code> records rather than only summary display time.</li>
+</ul>
+<p><a href="host-firmware.html#host-boot-stay-reasons">Host Boot stay reasons</a> · <a href="../slide_boot_loader_for_RL78/reference.html#can-health-reference">CAN health and read-only verification format</a></p>
+
+<h3 id="update-validation-scope">Board validation scope</h3>
+<p>Normal F13 and F24 device CAN App updates have board validation.
+F24 reports, post-reset App confirmation and UART counter are maintained in <a href="https://released.github.io/slide_simple_renesas_isp_tool/#f24-device-update-example">F24 device update results</a>.</p>
+<p>Current public evidence covers:</p>
+<ul>
+<li>Host Link 115200 baud, Classical CAN 500 kbit/s and paired Boot / App.</li>
+<li>Writing, END CRC, post-reset APP_READY, live INFO and F24 UART counter.</li>
+</ul>
+<p>The following are outside current board evidence and are not inferred from normal update reports:</p>
+<ul>
+<li>Repeated Host Link 460800 / 921600 baud updates and Misc rate-switching boundaries.</li>
+<li>Independent cancellation during Metadata, Transfer, END / confirmation, plus disconnection / reconnection.</li>
+<li>CAN bus-off / recovery, Device or Host power loss, SW1 reset and interrupted Flash recovery.</li>
+<li>Actual A / B App IRQ behavior, CAN waveforms and electrical properties.</li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="status-and-reports.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

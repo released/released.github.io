@@ -1,0 +1,21 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">ISP Tool</a> · <a href="serial-isp.html">串列共用接線與更新流程</a></p>
+
+<h1 id="article_top">G16 I2C Reference 唯讀探索</h1>
+<p>讀取 reference sample 資訊與核對唯讀操作範圍。</p>
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="4-i2c-master">I2C：G16 Reference 探索</h2>
+<p>選擇 G16 Reference workflow 時，可依指定 port／address 讀取參考裝置資訊。
+UART／Xmodem／I2C App 更新與 Custom Transfer 見<a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html">串列 device 操作</a>。</p>
+<ol>
+<li>Probe Host → I2C Master → IICA0／100kHz。</li>
+<li>Slave 使用7-bit位址 <code>0x09</code>。</li>
+<li><code>Probe G16 Reference</code> 讀取 inquiry／signature／area。</li>
+<li>Port、rate 或 address 調整後重新 Probe。</li>
+</ol>
+<p>探索回覆用於核對連線與參考資訊。
+此模式提供探索及 BIN CRC16 檢查，Start Firmware Update 顯示 BLOCKED。</p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="serial-isp.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

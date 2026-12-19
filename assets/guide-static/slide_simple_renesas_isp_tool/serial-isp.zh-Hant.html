@@ -1,0 +1,136 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">ISP Tool</a></p>
+
+<h1 id="article_top">串列共用接線與更新流程</h1>
+<p>I2C／UART／Xmodem 的共用接線、相容條件、操作流程與診斷。</p>
+<!-- TASK_BODY_BEGIN -->
+<!-- UART_TOOL_GUIDE_BEGIN -->
+<table>
+<thead>
+<tr>
+<th>閱讀任務</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>接線、工程與安裝產物</td>
+<td><a href="serial-wiring.html">閱讀</a></td>
+</tr>
+<tr>
+<td>更新配對 App</td>
+<td><a href="serial-app-update.html">閱讀</a></td>
+</tr>
+<tr>
+<td>獨立 Transfer 通訊測試</td>
+<td><a href="serial-transfer.html">閱讀</a></td>
+</tr>
+<tr>
+<td>Log、RX／TX 與診斷計數</td>
+<td><a href="serial-diagnostics.html">閱讀</a></td>
+</tr>
+<tr>
+<td>G16 Reference 唯讀探索</td>
+<td><a href="i2c-reference.html">閱讀</a></td>
+</tr>
+</tbody></table>
+<p><a id="uart-device-operation"></a>
+<a id="serial-device-operation"></a></p>
+<h2 id="串列介面共用操作">串列介面共用操作</h2>
+<ul>
+<li>接線、更新、通訊測試與診斷依閱讀任務提供獨立入口。</li>
+<li>各介面設定由獨立操作頁說明。</li>
+</ul>
+<!-- SERIAL_PLATFORM_NAV_BEGIN -->
+<p><strong>接線速查：</strong> <a href="serial-wiring.html#serial-rl78-wiring">RL78</a> · <a href="https://released.github.io/slide_boot_loader_for_RH850/examples.html#example-wiring">RH850</a> · <a href="https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>操作入口</th>
+<th>Bootloader／MCU 工程</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I2C</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/i2c.html">I2C 操作</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html">RL78</a>／<a href="https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html">RH850</a>／<a href="https://released.github.io/slide_boot_loader_for_RA6/i2c-device.html">RA6</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/uart.html">UART 操作</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html">RL78</a>／<a href="https://released.github.io/slide_boot_loader_for_RH850/uart-device.html">RH850</a>／<a href="https://released.github.io/slide_boot_loader_for_RA6/uart-device.html">RA6</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html">Xmodem 操作</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html">RL78</a>／<a href="https://released.github.io/slide_boot_loader_for_RH850/xmodem-device.html">RH850</a>／<a href="https://released.github.io/slide_boot_loader_for_RA6/xmodem-device.html">RA6</a></td>
+</tr>
+</tbody></table>
+<!-- SERIAL_PLATFORM_NAV_END -->
+
+<ul>
+<li>Tool 只開啟 bridge 的 Host Link COM。</li>
+<li>Device 的資料介面與 UART0 診斷文字分開。</li>
+<li>各 MCU 的工程是否存在、是否具有實板紀錄，分別以工程指南與實驗資料章節為準。</li>
+</ul>
+<h3 id="選擇介面與-workflow">選擇介面與 Workflow</h3>
+<table>
+<thead>
+<tr>
+<th>Tool tab</th>
+<th>Workflow</th>
+<th>Device 使用的工程</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART / Xmodem</td>
+<td>UART ISP</td>
+<td>UART Boot／App</td>
+<td>framed ISP 更新</td>
+</tr>
+<tr>
+<td>UART / Xmodem</td>
+<td>Custom Transfer</td>
+<td>UART Transfer</td>
+<td>PING、96-byte ECHO、counters，不擦寫 Flash</td>
+</tr>
+<tr>
+<td>UART / Xmodem</td>
+<td>XMODEM-CRC</td>
+<td>Xmodem Boot／App</td>
+<td>ISP control 加 XMODEM-CRC128 資料傳輸</td>
+</tr>
+<tr>
+<td>UART / Xmodem</td>
+<td>Xmodem Transfer</td>
+<td>Xmodem Transfer</td>
+<td>上述診斷加389-byte CRC32 sink，不擦寫 Flash</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>I2C ISP</td>
+<td>I2C Boot／App</td>
+<td>STOP mailbox ISP 更新</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>Custom Transfer</td>
+<td>I2C Slave Transfer</td>
+<td>mailbox 的 PING、ECHO、counters，不擦寫 Flash</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>G16 Reference (read-only)</td>
+<td>對應 reference sample</td>
+<td>唯讀探索<br>不開放 erase／write／jump</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Xmodem 位於 <strong>UART / Xmodem → Workflow</strong>，不是另一個 COM 或獨立 tab。</li>
+<li>Device 每份 Boot 只支援其所屬的介面／協定。</li>
+<li>UART0 診斷輸出不屬於第二種更新介面。<!-- UART_TOOL_GUIDE_END --></li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">指南入口</a></p>

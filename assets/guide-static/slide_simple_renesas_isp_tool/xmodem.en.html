@@ -1,0 +1,78 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">ISP Tool</a></p>
+
+<h1 id="article_top">Xmodem operation</h1>
+<p>XMODEM-CRC128 updates and no-Flash streaming tests.</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g22.html#flash-only-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<p><a id="xmodem-operation"></a></p>
+<ol>
+<li>Follow the MCU/EVM wiring entries below for the data UART, then run <a href="operation.html#tool-operation">Open + Probe Host</a>. Xmodem uses the same <strong>UART / Xmodem</strong> tab without opening another COM.</li>
+<li>Set <strong>Bridge port</strong> and <strong>Device baud</strong><br>For App updates, select <strong>XMODEM-CRC</strong> Workflow and paired Xmodem App BIN, then follow <a href="serial-app-update.html#serial-app-update">Shared update flow</a>.</li>
+<li>For standalone Xmodem Transfer, select <strong>Xmodem Transfer → Discover Test Target → Transfer Test</strong>. Tool runs PING / ECHO / counters and CRC128 streaming into a diagnostic RAM sink, without Flash erase / write.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Reference topic</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU projects, Boot / App mechanisms and experiment data</td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html">RL78 Xmodem</a>／<a href="../slide_boot_loader_for_RH850/xmodem-device.html">RH850 Xmodem</a>／<a href="../slide_boot_loader_for_RA6/xmodem-device.html">RA6 Xmodem</a></td>
+</tr>
+<tr>
+<td>MCU/EVM data and independent Log wiring</td>
+<td><a href="../slide_boot_loader_for_RL78/examples.html#example-wiring">RL78</a>／<a href="../slide_boot_loader_for_RH850/examples.html#example-wiring">RH850</a>／<a href="../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">RA6</a></td>
+</tr>
+<tr>
+<td>How App returns to Boot and retained programs</td>
+<td><a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></td>
+</tr>
+<tr>
+<td>Step-by-step App integration</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>CRC16, block, EOT and ACK</td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol">Xmodem protocol format</a></td>
+</tr>
+<tr>
+<td>Completion, cancellation and unknown results</td>
+<td><a href="status-and-reports.html">Shared reports and result interpretation</a></td>
+</tr>
+</tbody></table>
+<hr>
+<p><a href="index.html">Tool home</a> · <a href="serial-isp.html">Shared wiring and update flow</a> · <a href="status-and-reports.html">Results and reports</a></p>

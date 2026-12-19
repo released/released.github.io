@@ -1,0 +1,151 @@
+<!-- GUIDE_OVERVIEW -->
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="../slide_boot_loader_for_RL78/">RL78 Bootloader</a> · <a href="../slide_boot_loader_for_RA6/">RA6 Bootloader</a></p>
+
+<h1 id="article_top">RH850 Bootloader 實作指南</h1>
+<p>本指南說明 Boot／App 架構與更新流程、Metadata／IRQ、封包格式、MCU 配置、Flash 移植及實驗資料。</p>
+<p>使用 Tool 更新 App 見 <a href="../slide_simple_renesas_isp_tool/">ISP Tool 操作</a>。</p>
+<p><strong>接線速查：</strong> <a href="serial-device.html#rh850-uart-wiring">UART／Xmodem</a> · <a href="serial-device.html#rh850-i2c-wiring">I2C</a> · <a href="serial-device.html#rh850-uart0-wiring">UART0 Log</a> · <a href="can-device.html#rh850-evm-can-ports">CAN／CAN FD</a></p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="architecture.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+
+<h2 id="reader-tasks">依目的開始</h2>
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISP 架構與更新流程</td>
+<td><a href="architecture.html">Boot／App 生命週期</a></td>
+</tr>
+<tr>
+<td>App 返回 Boot 的機制</td>
+<td><a href="architecture.html#app-enter-boot">ENTER、回覆完成與重置</a></td>
+</tr>
+<tr>
+<td>App Metadata 與 IRQ</td>
+<td><a href="app-development.html">映像與中斷設定</a></td>
+</tr>
+<tr>
+<td>各介面 ISP 封包格式</td>
+<td><a href="protocols.html">通訊層與封包格式</a></td>
+</tr>
+<tr>
+<td>ISP Tool 操作</td>
+<td><a href="../slide_simple_renesas_isp_tool/index.html#tool-interfaces">設定、更新、通訊測試與結果</a></td>
+</tr>
+<tr>
+<td>導入自己的專案與 Flash 移植</td>
+<td><a href="porting.html#porting-start">移植起步路徑</a></td>
+</tr>
+<tr>
+<td>MCU、介面與角色範例</td>
+<td><a href="examples.html#device-upgrade-paths">工程與範例索引</a></td>
+</tr>
+<tr>
+<td>MCU／EVM 配置與接線</td>
+<td><a href="examples.html#example-wiring">資料、Log 與板卡設定</a></td>
+</tr>
+<tr>
+<td>更新耗時、量測與來源報告</td>
+<td><a href="experiments.html#experiment-scope">各介面實驗資料</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="boot-interfaces">依介面進入主題</h2>
+<ul>
+<li>各介面頁頂端提供 MCU 工程與實驗索引。</li>
+<li>可直接前往指定 MCU 的配置及對應紀錄。</li>
+</ul>
+<!-- RH850_MODE_NAV_BEGIN -->
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>Bootloader、MCU 與實驗入口</th>
+<th>Tool 操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="can-device.html">機制與 MCU 索引</a>／<a href="can-device.html#guide-can-device-4">流程</a>／<a href="reference.html#guide-reference-10">格式</a></td>
+<td><a href="../slide_simple_renesas_isp_tool/can-update.html">操作步驟</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="can-fd-device.html">機制與 MCU 索引</a>／<a href="can-device.html#guide-can-device-4">流程</a>／<a href="../slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format">格式</a></td>
+<td><a href="../slide_simple_renesas_isp_tool/can-fd.html">操作步驟</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="i2c-device.html">機制與 MCU 索引</a>／<a href="i2c-device.html#i2c-boot-flow">流程</a>／<a href="i2c-device.html#i2c-protocol">格式</a></td>
+<td><a href="../slide_simple_renesas_isp_tool/i2c.html">操作步驟</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="uart-device.html">機制與 MCU 索引</a>／<a href="uart-device.html#uart-boot-flow">流程</a>／<a href="uart-device.html#uart-protocol">格式</a></td>
+<td><a href="../slide_simple_renesas_isp_tool/uart.html">操作步驟</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="xmodem-device.html">機制與 MCU 索引</a>／<a href="xmodem-device.html#xmodem-boot-flow">流程</a>／<a href="xmodem-device.html#xmodem-protocol">格式</a></td>
+<td><a href="../slide_simple_renesas_isp_tool/xmodem.html">操作步驟</a></td>
+</tr>
+</tbody></table>
+<!-- RH850_MODE_NAV_END -->
+
+<h2 id="延伸主題">延伸主題</h2>
+<table>
+<thead>
+<tr>
+<th>目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>編輯映像資訊或增加 IRQ</td>
+<td><a href="app-development.html">Metadata 與 IRQ</a></td>
+</tr>
+<tr>
+<td>查看實驗條件、耗時與報告</td>
+<td><a href="experiments.html">各介面實驗資料</a></td>
+</tr>
+<tr>
+<td>使用 Tool、安裝映像或確認結果</td>
+<td><a href="tool-guides.html">Tool 操作入口</a></td>
+</tr>
+</tbody></table>

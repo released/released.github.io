@@ -1,0 +1,170 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">ISP Tool</a> · <a href="serial-isp.html">Shared serial wiring and update flow</a></p>
+
+<h1 id="article_top">Serial wiring, projects and installation outputs</h1>
+<p>Find wiring, independent Log, IDE and installation images by MCU.</p>
+<!-- TASK_BODY_BEGIN -->
+
+<h3 id="serial-wiring">Wiring and rates</h3>
+<!-- SERIAL_WIRING_NAV_BEGIN -->
+<p><a href="#serial-rl78-wiring">RL78</a> · <a href="https://released.github.io/slide_boot_loader_for_RH850/examples.html#example-wiring">RH850</a> · <a href="https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">RA6</a></p>
+<!-- SERIAL_WIRING_NAV_END -->
+
+<table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>Settings and connections</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC ↔ bridge UART0</td>
+<td>Host Link binary, default 115200<br>Host Baud is independent of device rate</td>
+</tr>
+<tr>
+<td>bridge UART1 ↔ device UART1</td>
+<td>Bridge TX P74 to device RX<br>bridge RX P75 to device TX<br>Select or enter Device baud, 8-N-1, default example 115200</td>
+</tr>
+<tr>
+<td>bridge IICA0 ↔ device I2C Slave</td>
+<td>Bridge SCL P62 / SDA P63 to device SCL / SDA<br>Set an unshifted 7-bit address and host-advertised speed<br>example defaults 0x20 / 100kHz</td>
+</tr>
+<tr>
+<td>device UART0 ↔ terminal</td>
+<td>Diagnostic text and V1 / V2 counter<br>115200, 8-N-1</td>
+</tr>
+<tr>
+<td>All connections</td>
+<td>Common ground and compatible I/O voltage<br>Use appropriate I2C pull-ups<br>do not directly connect incompatible levels</td>
+</tr>
+</tbody></table>
+
+<h4 id="serial-rl78-wiring">RL78 Device pins</h4>
+<table>
+<thead>
+<tr>
+<th>Device board</th>
+<th>UART1 TX／RX</th>
+<th>UART0 Log TX／RX</th>
+<th>IICA0 SCL／SDA</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13，R5F10BMG</td>
+<td>P74／P75</td>
+<td>P15／P16</td>
+<td>P62／P63</td>
+</tr>
+<tr>
+<td>F24，R7F124FPJ5xFB</td>
+<td>P74／P75</td>
+<td>P15／P16</td>
+<td>P62／P63</td>
+</tr>
+<tr>
+<td>G16，R5F121BCAFP</td>
+<td>P11／P10</td>
+<td>P03／P04</td>
+<td>P60／P61</td>
+</tr>
+<tr>
+<td>G22，R7F102GGE2DFB</td>
+<td>P00／P01</td>
+<td>P12／P11</td>
+<td>P60／P61</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>F13 UART1：CN1 pin35／34。</p>
+</li>
+<li><p>F24 UART1：CN1 pin42／41。</p>
+</li>
+<li><p>On both boards, UART0 TX P15 is CN2 pin5<br>ground can use TP2 / VSS.</p>
+</li>
+<li><p>F13 / F24 UART1 uses PIOR42=1.</p>
+</li>
+<li><p>G16 uses SAU0 channels2 / 3 and corresponding PIOR<br>G22 uses project SAU0 routing.</p>
+</li>
+<li><p>Wiring references: F13 target board R20UT2272XJ0200 page 2, F24 target board R12UZ0100XJ0101 page 2, G16 FPB schematic R12TU0180EJ and G22 FPB schematic R20UT5122EJ.</p>
+</li>
+<li><p>Check connector orientation and solder bridges against each schematic.</p>
+</li>
+<li><p>The pins match firmware adapter configuration<br>this does not establish measured physical waveforms.</p>
+</li>
+<li><p>RH850 RLIN31 / RIIC1, independent Log and EVM pins are maintained in <a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring">RH850 wiring quick reference</a>.</p>
+</li>
+</ul>
+<h3 id="工程與產物">Projects and outputs</h3>
+<ul>
+<li>The table below uses RL78 project naming, with MCU F13, F24, G16 or G22.</li>
+<li>Each cell represents independent projects for each MCU.</li>
+<li>RH850 project names and installation files are maintained in <a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#guide-serial-device-2">RH850 projects and builds</a>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Boot</th>
+<th>App</th>
+<th>Custom Transfer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART</td>
+<td>RL78_＜MCU＞_ISP_Boot_loader_UART</td>
+<td>Boot name with _app appended</td>
+<td>RL78_＜MCU＞_UART_Transfer</td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td>RL78_＜MCU＞_ISP_Boot_loader_Xmodem</td>
+<td>Boot name with _app appended</td>
+<td>RL78_＜MCU＞_Xmodem_Transfer</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>RL78_＜MCU＞_ISP_Boot_loader_I2C</td>
+<td>Boot name with _app appended</td>
+<td>RL78_＜MCU＞_I2C_Slave_Transfer</td>
+</tr>
+</tbody></table>
+<p>Boot / App / Transfer each contain sources, configuration and build tools and compile independently.
+Installed Boot / App pairs require compatible Metadata, IRQ, Flash and communication contracts.
+Open example <code>.mtpj</code> directly in CS+ and use <strong>Build / Rebuild</strong>.</p>
+<!-- SERIAL_PROJECT_NAV_BEGIN -->
+<p>Project configuration, builds and outputs are covered by <a href="https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-2">RL78 projects</a> / <a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#guide-serial-device-2">RH850 projects</a> / <a href="https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#guide-serial-device-2">RA6 projects</a>.</p>
+<!-- SERIAL_PROJECT_NAV_END -->
+
+<ul>
+<li>Open independent RA6M3 projects in e² studio. Install Boot/Transfer using <code>Debug/*.elf</code> or <code>Debug/*.hex</code><br>update App using <code>Debug/*_update.bin</code>.</li>
+<li>The RA6 project page above covers RA6M3 wiring, FSP and build settings. Retain its platform-specific Flash/IRQ contract.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Outputs</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RL78 Boot DefaultBuild/boot0000_1FFF.hex</td>
+<td>Install 8-KiB Boot with a programmer<br>For RH850 installation files, see the platform build chapter above</td>
+</tr>
+<tr>
+<td>App DefaultBuild/＜App project name＞_update.bin</td>
+<td>Load in Tool<br>Includes vectors, metadata, code / padding and trailing CRC32</td>
+</tr>
+<tr>
+<td>App DefaultBuild/app_build_report.html</td>
+<td>Inspect actual BIN metadata / IRQ / CRC / hash in a browser</td>
+</tr>
+<tr>
+<td>Transfer DefaultBuild/＜Transfer project name＞.hex</td>
+<td>Install standalone communication test with a programmer<br>Do not load it in the App update field</td>
+</tr>
+</tbody></table>
+<p>Partition, capacity, metadata and ISR editing are maintained in <a href="https://released.github.io/slide_boot_loader_for_RL78/#serial-device-engineering">Serial device project configuration</a>.
+For initial Boot installation and Flash tail reservations, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-debug-monitor">Boot installation and App capacity</a>.</p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="serial-isp.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

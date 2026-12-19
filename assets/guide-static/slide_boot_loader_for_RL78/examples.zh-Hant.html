@@ -1,0 +1,119 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">MCU 範例與接線索引</h1>
+<p>依 MCU 與介面選擇範例、角色、接線及實板紀錄。</p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/examples.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/examples.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/examples.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>依型號選擇介面</td>
+<td><a href="#device-upgrade-paths">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/examples.html#device-upgrade-paths">RH850</a></td>
+</tr>
+<tr>
+<td>Transfer、Boot 與 App</td>
+<td><a href="#example-roles">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/examples.html#example-roles">RH850</a></td>
+</tr>
+<tr>
+<td>接線入口</td>
+<td><a href="#example-wiring">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/examples.html#example-wiring">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+
+<h2 id="device-upgrade-paths">依型號與周邊更新 App</h2>
+<p>各入口包含接線、配對映像、Tool 操作、Boot 接收驗證及 App 返回 Boot 流程。</p>
+<table>
+<thead>
+<tr>
+<th>型號</th>
+<th>Classical CAN</th>
+<th>CAN FD</th>
+<th>UART ISP</th>
+<th>I2C ISP</th>
+<th>Xmodem</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td><a href="can-device.html#upgrade-f13-can">操作與機制</a></td>
+<td>—</td>
+<td><a href="uart-device.html#upgrade-f13-uart">操作與機制</a></td>
+<td><a href="i2c-device.html#upgrade-f13-i2c">操作與機制</a></td>
+<td><a href="xmodem-device.html#upgrade-f13-xmodem">操作與機制</a></td>
+</tr>
+<tr>
+<td>F24</td>
+<td><a href="can-device.html#upgrade-f24-can">操作與機制</a></td>
+<td><a href="can-fd-device.html#upgrade-f24-can-fd">操作與機制</a></td>
+<td><a href="uart-device.html#upgrade-f24-uart">操作與機制</a></td>
+<td><a href="i2c-device.html#upgrade-f24-i2c">操作與機制</a></td>
+<td><a href="xmodem-device.html#upgrade-f24-xmodem">操作與機制</a></td>
+</tr>
+<tr>
+<td>G16</td>
+<td>—</td>
+<td>—</td>
+<td><a href="uart-device.html#upgrade-g16-uart">操作與機制</a></td>
+<td><a href="i2c-device.html#upgrade-g16-i2c">操作與機制</a></td>
+<td><a href="xmodem-device.html#upgrade-g16-xmodem">操作與機制</a></td>
+</tr>
+<tr>
+<td>G22</td>
+<td>—</td>
+<td>—</td>
+<td><a href="uart-device.html#upgrade-g22-uart">操作與機制</a></td>
+<td><a href="i2c-device.html#upgrade-g22-i2c">操作與機制</a></td>
+<td><a href="xmodem-device.html#upgrade-g22-xmodem">操作與機制</a></td>
+</tr>
+</tbody></table>
+<p>「—」表示本指南沒有該型號與介面的配對工程。</p>
+<p><a href="https://released.github.io/slide_simple_renesas_isp_tool/downloads.html#sample-repositories-rl78">完整 GitHub 範例入口：Custom Transfer／Boot／App</a></p>
+<p>每個配置入口連到配對工程、安裝 HEX、App 更新 BIN、Tool 操作與實板紀錄。
+工程存在、公開程式碼與各角色的實板確認範圍分開列於配置及實驗章節，不由同介面其他角色的結果推定。</p>
+
+<h2 id="example-roles">Transfer、Boot 與 App</h2>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>用途與檔案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Standalone Transfer</td>
+<td>獨立通訊測試<br>以 programmer 安裝自己的 HEX，不載入 App BIN、不擦寫 App Flash</td>
+</tr>
+<tr>
+<td>Boot</td>
+<td>以 programmer 初次安裝 Boot HEX<br>管理相容 App 的更新及啟動</td>
+</tr>
+<tr>
+<td>App</td>
+<td>使用配對工程產生的 update BIN，由 Tool 更新<br>不能以 Boot／Transfer HEX 代替</td>
+</tr>
+</tbody></table>
+
+<h2 id="example-wiring">接線入口</h2>
+<p><a href="/slide_simple_renesas_isp_tool/serial-wiring.html#serial-rl78-wiring">F13／F24／G16／G22 串列資料與 Log</a> · <a href="can-device.html#guide-can-device-2">CAN 板端配置</a> · <a href="can-fd-device.html#guide-can-device-6">CAN FD 配置</a></p>
+<ul>
+<li>接線表由各平台的既有章節維護。</li>
+<li>資料介面與獨立診斷 Log 分開核對。</li>
+</ul>
+<p><a href="experiments.html#experiment-scope">各介面實驗資料與確認範圍</a>。</p>
+<hr>
+<p><a href="protocols.html">上一主題：ISP 封包格式入口</a> · <a href="index.html">指南入口</a> · <a href="can-device.html">下一主題：CAN Bootloader 與工程</a></p>

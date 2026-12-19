@@ -1,0 +1,55 @@
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="boot-driver-與主程式">Boot Driver 與主程式</h1>
+<!-- CHAPTER_SCOPE -->
+<p>Boot Driver 與主程式 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準<br>原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---use-smart-config-tool-to-generate-driver">Project : boot code modification - use smart config tool to generate driver</h2>
+<ul>
+<li>Smart Configurator 產生所選介面的 driver，供 Boot 工程使用。</li>
+<li>Generate Code 後核對 <code>cstart.asm</code>、<code>stkinit.asm</code> 是否仍註冊於工程<br>缺少時依 Startup 章節重新加入。</li>
+</ul>
+<p><a href="../img/boot_project_tree_02.jpg"><img src="../img/boot_project_tree_02.jpg" alt="Project : boot code modifictaion - use smart config tool to generate driver — boot project tree 02" width="363" height="359" loading="eager" decoding="async"></a></p>
+<ul>
+<li>工程將使用的 driver 初始化整合至 <code>boot_main.c</code>。</li>
+<li>以該工程的註冊清單排除重複的 C／ASM 實作，避免 Boot 與 App 同時連入相同初始化。</li>
+</ul>
+<p><a href="../img/boot_smc_01.jpg"><img src="../img/boot_smc_01.jpg" alt="Project : boot code modifictaion - use smart config tool to generate driver — boot smc 01" width="379" height="312" loading="lazy" decoding="async"></a>
+<a href="../img/boot_smc_02.jpg"><img src="../img/boot_smc_02.jpg" alt="Project : boot code modifictaion - use smart config tool to generate driver — boot smc 02" width="570" height="384" loading="lazy" decoding="async"></a>
+<a href="../img/boot_smc_03.jpg"><img src="../img/boot_smc_03.jpg" alt="Project : boot code modifictaion - use smart config tool to generate driver — boot smc 03" width="572" height="315" loading="lazy" decoding="async"></a>
+<a href="../img/boot_smc_04.jpg"><img src="../img/boot_smc_04.jpg" alt="Project : boot code modifictaion - use smart config tool to generate driver — boot smc 04" width="570" height="338" loading="lazy" decoding="async"></a>
+<a href="../img/boot_smc_05.jpg"><img src="../img/boot_smc_05.jpg" alt="Project : boot code modifictaion - use smart config tool to generate driver — boot smc 05" width="565" height="359" loading="lazy" decoding="async"></a></p>
+<hr>
+<p>Smart Configurator 的系統設定對照如下。</p>
+<p><a href="../img/smc_system.jpg"><img src="../img/smc_system.jpg" alt="Project : boot code modifictaion - use smart config tool to generate driver — smc system" width="1345" height="826" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---boot_mainc">Project : boot code modification - boot_main.c</h2>
+<ul>
+<li>for boot_hdwinit() , will be initialized by <a href="boot-startup.html#boot_hdwinit">cstart.asm</a><ul>
+<li>==copy== below function from driver and ==rename== with prefix: ==boot_== in boot_main.c for boot_hdwinit<ul>
+<li>bsp_init_system() <ul>
+<li>copy mcu_clock_setup()</li>
+</ul>
+</li>
+<li>R_Config_PORT_Create</li>
+<li>if use UART for debug or download<ul>
+<li>R_SAU0_Create()</li>
+<li>R_Config_UART0_Start()</li>
+<li>R_SAU1_Create()</li>
+<li>R_Config_UART1_Start()</li>
+</ul>
+</li>
+<li>R_Config_IICA0_Create()</li>
+<li>R_Config_TAU0_0_Start , for delay function (1ms)</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>for boot_main() , will start with condition check and judge if need to start programming</li>
+</ul>
+<p><a href="index.html">主題索引</a> · <a href="boot-crc.html">上一主題</a> · <a href="i2c.html">下一主題</a></p>

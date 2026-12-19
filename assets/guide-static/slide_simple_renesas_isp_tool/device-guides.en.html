@@ -1,0 +1,101 @@
+<p><a href="https://released.github.io/">Knowledge base home</a> · <a href="index.html">Simple Renesas ISP Tool and MCU bridge operations</a></p>
+
+<h1 id="article_top">MCU device project entry points</h1>
+<p>Topic links for Boot / App, Metadata, IRQ and porting.</p>
+<h2 id="device-firmware-與工程說明">Device firmware and project documentation</h2>
+<p><strong>MCU family shortcuts:</strong> <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a> · <a href="../slide_boot_loader_for_RA6/">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>RL78</th>
+<th>RH850</th>
+<th>RA6</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISP architecture and update flow</td>
+<td><a href="../slide_boot_loader_for_RL78/architecture.html">Boot/App lifecycle</a></td>
+<td><a href="../slide_boot_loader_for_RH850/architecture.html">Boot/App lifecycle</a></td>
+<td><a href="../slide_boot_loader_for_RA6/architecture.html">Boot/App lifecycle</a></td>
+</tr>
+<tr>
+<td>App-to-Boot return mechanism</td>
+<td><a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">ENTER, reply completion and reset</a></td>
+<td><a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">ENTER, reply completion and reset</a></td>
+<td><a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">ENTER, reply completion and reset</a></td>
+</tr>
+<tr>
+<td>App Metadata and IRQ</td>
+<td><a href="../slide_boot_loader_for_RL78/app-development.html">Image and interrupt configuration</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html">Image and interrupt configuration</a></td>
+<td><a href="../slide_boot_loader_for_RA6/app-development.html">Image and interrupt configuration</a></td>
+</tr>
+<tr>
+<td>ISP packet formats by interface</td>
+<td><a href="../slide_boot_loader_for_RL78/protocols.html">Communication layers and packet formats</a></td>
+<td><a href="../slide_boot_loader_for_RH850/protocols.html">Communication layers and packet formats</a></td>
+<td><a href="../slide_boot_loader_for_RA6/protocols.html">Communication layers and packet formats</a></td>
+</tr>
+<tr>
+<td>Project integration and Flash porting</td>
+<td><a href="../slide_boot_loader_for_RL78/porting.html#porting-start">Porting starting point</a></td>
+<td><a href="../slide_boot_loader_for_RH850/porting.html#porting-start">Porting starting point</a></td>
+<td><a href="../slide_boot_loader_for_RA6/porting.html#porting-start">Porting starting point</a></td>
+</tr>
+<tr>
+<td>MCU, interface and role examples</td>
+<td><a href="../slide_boot_loader_for_RL78/examples.html#device-upgrade-paths">Project and example index</a></td>
+<td><a href="../slide_boot_loader_for_RH850/examples.html#device-upgrade-paths">Project and example index</a></td>
+<td><a href="../slide_boot_loader_for_RA6/examples.html#device-upgrade-paths">Project and example index</a></td>
+</tr>
+<tr>
+<td>MCU/EVM configuration and wiring</td>
+<td><a href="../slide_boot_loader_for_RL78/examples.html#example-wiring">Data, Log and board settings</a></td>
+<td><a href="../slide_boot_loader_for_RH850/examples.html#example-wiring">Data, Log and board settings</a></td>
+<td><a href="../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">Data, Log and board settings</a></td>
+</tr>
+<tr>
+<td>Update timings, measurements and source reports</td>
+<td><a href="../slide_boot_loader_for_RL78/experiments.html#experiment-scope">Experiments by interface</a></td>
+<td><a href="../slide_boot_loader_for_RH850/experiments.html#experiment-scope">Experiments by interface</a></td>
+<td><a href="../slide_boot_loader_for_RA6/experiments.html#experiment-scope">Experiments by interface</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>The links below preserve topic bookmarks.</li>
+<li>Full explanations are maintained in the corresponding platform chapters.</li>
+</ul>
+<p><a id="f13-boot-flow"></a></p>
+<!-- F13_BOOT_DECISION_BEGIN -->
+
+<h2 id="f13-boot-decision">F13 (MCU CAN device): Boot startup and update states</h2>
+<p><a href="https://released.github.io/slide_boot_loader_for_RL78/can-device.html#f13-boot-decision">F13 (MCU CAN device): Boot startup and update states</a></p>
+<!-- F13_BOOT_DECISION_END -->
+
+<!-- F24_DEVICE_BEGIN -->
+
+<h2 id="f24-can-device">F24 (MCU CAN device): project configuration</h2>
+<p><a href="https://released.github.io/slide_boot_loader_for_RL78/can-device.html#f24-can-device">F24 (MCU CAN device): project configuration</a></p>
+<!-- F24_DEVICE_END -->
+
+<!-- DEVICE_WORKSHOP_BEGIN -->
+
+<h2 id="device-metadata-vector-workshop">Device App: Metadata and IRQ settings</h2>
+<p><a href="https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-metadata-vector-workshop">Device App: Metadata and IRQ settings</a></p>
+<!-- DEVICE_WORKSHOP_END -->
+
+<!-- FD_DEVICE_BEGIN -->
+
+<h2 id="can-fd-device-engineering">MCU CAN FD device project settings</h2>
+<p><a href="https://released.github.io/slide_boot_loader_for_RL78/can-fd-device.html#can-fd-device-engineering">MCU CAN FD device project configuration</a></p>
+<!-- FD_DEVICE_END -->
+
+<!-- SERIAL_DEVICE_GUIDE_BEGIN -->
+
+<h2 id="serial-device-engineering">Shared serial ISP engineering and protocol contracts</h2>
+<p><a href="https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#serial-device-engineering">Shared serial ISP project and protocol contracts</a></p>
+<!-- SERIAL_DEVICE_GUIDE_END -->
+
+<hr>
+<p><a href="host-firmware.html">Previous: MCU host firmware and self-update</a> · <a href="index.html">Guide home</a></p>

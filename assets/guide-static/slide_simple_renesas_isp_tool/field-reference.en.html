@@ -1,0 +1,733 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">ISP Tool</a> · <a href="status-and-reports.html">Fields, update confirmation and reports</a></p>
+
+<h1 id="article_top">Tool fields and BIN Details</h1>
+<p>Look up BIN, live identity, status colors and image fields.</p>
+<!-- TASK_BODY_BEGIN -->
+
+<!-- GUIDE_TASK_FIELDS -->
+<h3 id="tool-ui-fields">Tool field and status interpretation</h3>
+<ul>
+<li>UI information comprises offline BIN, connected device and current-operation settings.</li>
+<li><code>UPDATE BIN | OFFLINE</code> and most shared-image fields come from files, not proof of matching installed board content.</li>
+<li><code>Installed Rule (LIVE)</code> comes from the discovered device.</li>
+<li>Do not fill missing live information from BIN.</li>
+<li>For five-card positions and sources, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#tool-operation">Main window</a>.</li>
+</ul>
+
+<h4 id="tool-console-layout">UI groups and data relationships</h4>
+<ul>
+<li>The UI uses Windows system gray, white data fields and bold group borders.</li>
+<li>Titles, matching border colors and <code>OFFLINE</code> / <code>LIVE</code> labels distinguish information sources.</li>
+<li>Green, yellow and red still indicate assessment results.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Source identity</th>
+<th>Matching-color areas</th>
+<th>Data source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Blue-gray</td>
+<td>HOST BRIDGE</td>
+<td>bridge identity / capabilities read by Probe</td>
+</tr>
+<tr>
+<td>Teal</td>
+<td>DEVICE TARGET、DEVICE BOOT、DEVICE APP</td>
+<td>Selected device live INFO<br>Three cards belong to the same device</td>
+</tr>
+<tr>
+<td>Beige</td>
+<td>Second-row UPDATE BIN and three BIN groups on the right</td>
+<td>Loaded-file metadata / CRC, without establishing a device write</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Misc live cards belong to the bridge and use Host blue-gray identification.</li>
+<li><code>Installed Rule (LIVE)</code> has an explicit LIVE label as a device-sourced policy among the lower fields.</li>
+<li>Other BIN fields primarily come from file parsing.</li>
+<li>Source colors do not indicate success or failure.</li>
+<li>Red error backgrounds and status sidebars remain, keeping source identity separate from validation results.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Position and purpose</th>
+<th>Data relationship</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Host Connection</td>
+<td>Top<br>COM, Host Baud, Probe, Close, Reset and Cancel</td>
+<td>PC ↔ bridge connection<br>Probe first to obtain Host identity and peripheral capabilities</td>
+</tr>
+<tr>
+<td>2. Live Status &amp; Update BIN</td>
+<td>First row: Host / Device / Boot / App live information<br>Second row: Loaded BIN and compact metadata</td>
+<td>Live board replies and loaded files are checked independently</td>
+</tr>
+<tr>
+<td>3. Interface &amp; Target</td>
+<td>Lower left<br>CAN / I2C / UART / Xmodem / Misc, port, rate, ID / address and discovery</td>
+<td>Determines communication path and current target<br>TAB covers only this group</td>
+</tr>
+<tr>
+<td>4. Image &amp; Update</td>
+<td>Lower center<br>Load BIN, App Start, Compare Metadata, Preflight and update</td>
+<td>After loading, group 2 shows parsing results<br>Prerequisites and post-completion next steps appear here</td>
+</tr>
+<tr>
+<td>5. Logs &amp; Reports</td>
+<td>Lower right<br>Messages, file recording, reports, detailed trace and auto-scroll</td>
+<td>Records operations<br>Pause following new messages to read history</td>
+</tr>
+</tbody></table>
+<p>Main-window information responsibilities:</p>
+<ul>
+<li>Identity cards show Host, Device, Boot, installed App and offline BIN<br>Source labels remain<br>cards do not repeat operation tutorials.</li>
+<li>The status bar shows connection or operation results<br>Image &amp; Update shows the main blocker and next step. View all requirements in <code>Preflight</code><br>worker still revalidates before writing.</li>
+<li>Custom Transfer uses <code>Discover Test Target</code> and <code>Transfer Test</code><br>No BIN or Flash write is required. Update buttons are hidden<br>offline BIN viewing remains available.</li>
+<li>I2C / UART main view retains data port, diagnostic UART0, ground and voltage conditions. <code>Connection Details...</code> provides MCU example pins and address / rate requirements<br>Read-only, opens no COM and is disabled while busy.</li>
+<li><code>New App Rule</code> is the version rule after installing the BIN<br><code>Installed Rule (LIVE)</code> is the rule controlled by the currently valid App.</li>
+<li>Completion guidance shows the next action<br>The status bar retains CRC, App startup and communication cleanup results. Keep explicit warnings for unconfirmed App or unknown cleanup<br>repeated updates do not resolve unknown outcomes.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Second-row group</th>
+<th>Main-view fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BIN validation / layout</td>
+<td>CRC Result、Metadata Status、App Range、Image / Capacity</td>
+</tr>
+<tr>
+<td>BIN update contract</td>
+<td>Interface / Rate、Routing / IDs、Allowed Updates、Protocol / Format</td>
+</tr>
+<tr>
+<td>Compatibility / version rules</td>
+<td>Min Boot / IRQ ABI、New App Rule、Installed Rule (LIVE)、Flash / Boot</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>Loaded BIN card provides MCU, version, build and file size.</p>
+</li>
+<li><p><code>BIN Details...</code> below opens a read-only window with all 20 fields, full path and current Workflow checks.</p>
+</li>
+<li><p>The card uses a four-line summary.</p>
+</li>
+<li><p>Long single-line or additional content uses ellipses<br>hover to view the full text.</p>
+</li>
+<li><p>Includes Calculated / Stored CRC, Target, Minimum / Erase and other details.</p>
+</li>
+<li><p>No connection is needed, and a BIN incompatible with the current route can still be inspected.</p>
+</li>
+<li><p><code>Installed Rule (LIVE)</code> remains explicitly device-sourced<br>offline BIN never fills live data.</p>
+</li>
+<li><p>Details opening is disabled during operations, without interrupting worker or sending commands.</p>
+</li>
+<li><p><a href="#tool-ui-metadata">Field reference</a> explains each field.</p>
+</li>
+<li><p>Hover over long main-view values to read their full text.</p>
+</li>
+<li><p>Use Compare Metadata / Preflight for live differences and operation conditions respectively.</p>
+</li>
+<li><p>The main window has no vertical scrollbar<br>only Log history and dropdowns scroll.</p>
+</li>
+<li><p>Minimum window height adjusts to font dimensions.</p>
+</li>
+</ul>
+
+<h4 id="tool-log-auto-scroll">Message Log auto-scroll</h4>
+<p><code>Auto scroll down</code> is in the Message Log controls, checked by default and configured separately from <code>Detailed trace (slower)</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>When new messages arrive</th>
+<th>Reading behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Checked</td>
+<td>Show the bottom after each append</td>
+<td>Follow latest messages<br>Rechecking also immediately returns to the bottom</td>
+</tr>
+<tr>
+<td>Unchecked</td>
+<td>Append normally while preserving scroll position and selected text</td>
+<td>Scroll upward to read or copy<br>New messages do not move the viewport</td>
+</tr>
+</tbody></table>
+<p>Settings are stored in <code>FirmwareUpgradeTool.ini</code> beside the EXE and reused when restarting Tool:</p>
+<pre><code class="language-ini">[ui]
+log_auto_scroll=1
+</code></pre>
+<ul>
+<li><p><code>1</code> follows<br><code>0</code> pauses following.</p>
+</li>
+<li><p>If absent, this setting defaults on.</p>
+</li>
+<li><p>This option controls only the view, without stopping communication, canceling operations or affecting enabled file Log recording.</p>
+</li>
+<li><p><code>Detailed trace</code> controls message detail volume.</p>
+</li>
+<li><p><code>Start Log</code> / <code>Stop Log</code> control file recording<br>all three functions are independent.</p>
+</li>
+<li><p>Each <code>Start Log</code> creates a separate UTF-8 file<br>rapid stop / restart does not overwrite the previous Log.</p>
+</li>
+<li><p>If conversion, writing or saving fails, Tool stops file recording and shows the reason and path in Message Log.</p>
+</li>
+<li><p>Onscreen messages and communication can continue.</p>
+</li>
+<li><p><code>Export Summary</code> reports success only after writing and file closing succeed.</p>
+</li>
+</ul>
+
+<h4 id="tool-image-loading">Tool startup and existing window</h4>
+<ul>
+<li>One Tool is retained per Windows session<br>renamed, moved and Debug / Release EXE copies share the same identity.</li>
+<li>A second launch attempts to activate the existing window, preserving current image, update and dialogs.</li>
+<li>Startup waiting or notification timeout stops explicitly without opening a second operation window.</li>
+</ul>
+<h4 id="bin-載入與檢查">BIN loading and checks</h4>
+<ul>
+<li><p><code>Load Update Image</code> and startup restoration read, parse and check CRC in the background, displaying an animated <code>Load BIN / inspect image</code> wait bar.</p>
+</li>
+<li><p>After completion, cards show the content actually read.</p>
+</li>
+<li><p>Use <code>BIN Details</code> for full offline fields.</p>
+</li>
+<li><p><code>Cancel</code> remains available during loading.</p>
+</li>
+<li><p>After cancellation or read failure, update remains disabled<br>select a file again to continue.</p>
+</li>
+<li><p>Tool loading is limited to 16 MiB<br>larger files are rejected before allocating image memory.</p>
+</li>
+<li><p>Actual update capacity still follows BIN and Device Flash layout contracts.</p>
+</li>
+<li><p>Interface or App Start changes reassess the offline data's applicability.</p>
+</li>
+<li><p>At update start, worker and Device still validate image and live information independently.</p>
+</li>
+<li><p>PC preflight checks App entry and vector destinations for known RL78 / RH850 IRQ ABI.</p>
+</li>
+<li><p>RH850 additionally checks EBASE / 512-entry INTBP.</p>
+</li>
+<li><p>A BIN with valid CRC but invalid vector structure is rejected before START.</p>
+</li>
+<li><p>Unknown CAN IRQ ABI retains extensibility but must still match live Boot contracts and pass device validation.</p>
+</li>
+<li><p>This does not mean PC understands that ABI vector structure.</p>
+</li>
+</ul>
+<h4 id="連線、介面與載入欄位">Connection, interface and load fields</h4>
+<table>
+<thead>
+<tr>
+<th>Field / action</th>
+<th>Purpose</th>
+<th>Normal display / selection</th>
+<th>Mismatch interpretation and handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>COM／Open + Probe Host</td>
+<td>Select PC-to-bridge connection and read Host identity / capabilities</td>
+<td><code>COM6: USB Serial Port (COM6)</code><br>After Probe, HOST BRIDGE shows <code>VERIFIED LINK</code></td>
+<td>friendly name is not MCU identity<br>If unverified or timed out, check COM, power, occupying programs and Host Baud first</td>
+</tr>
+<tr>
+<td>Host Baud</td>
+<td>PC-to-Host-Link UART rate</td>
+<td><code>115200</code>, <code>460800</code>, <code>921600</code>, negotiated according to Host capabilities</td>
+<td>Not CAN bitrate or device update UART<br>Misc updates use fixed <code>115200</code><br>see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#image-update-policy">Communication rates</a></td>
+</tr>
+<tr>
+<td>Bridge port</td>
+<td>Use peripheral port actually reported by Host</td>
+<td>Select a listed port after Probe</td>
+<td><code>N/A - Probe bridge first</code> means capabilities are unavailable, not a port inferred from MCU model</td>
+</tr>
+<tr>
+<td>CAN Mode／Nominal／Data</td>
+<td>Current CAN mode, arbitration and data rates</td>
+<td><code>Classical CAN</code>／<code>500K</code>／<code>N/A</code></td>
+<td>Classical Data <code>N/A</code> is normal<br>Mode and rates must match Host, BIN and device<br>Tool changes do not alter compiled device Boot settings</td>
+</tr>
+<tr>
+<td>RX Filter／ID／Mask</td>
+<td>Host reply receive filter</td>
+<td><code>Metadata/default</code> or a custom filter matching the reply ID</td>
+<td>A wrong receive ID may cause timeout<br>Custom mask must be nonzero. This receive filter does not rewrite BIN request / response ID</td>
+</tr>
+<tr>
+<td>Workflow</td>
+<td>Select update or communication test</td>
+<td>Use <code>CAN Upgrade</code> for updates<br>Use <code>Custom Transfer</code> for communication validation</td>
+<td>Transfer uses no update BIN and provides no Boot / App metadata<br>See <a href="https://released.github.io/slide_simple_renesas_isp_tool/#custom-transfer">Custom Transfer</a></td>
+</tr>
+<tr>
+<td>Load Update Image／Update image</td>
+<td>Read a file and display its actual path</td>
+<td>CAN loads <code>_update.bin</code><br>Misc loads <code>_bridge_update.bin</code></td>
+<td>The path helps identify the selection, but filename is not validation<br>HEX, MOT, unpackaged BIN or another role's image cannot be used by renaming the extension</td>
+</tr>
+<tr>
+<td>App Start Override</td>
+<td>Additional CAN update start consistency check</td>
+<td><code>Auto</code> uses the BIN metadata start</td>
+<td>A manual value must match BIN start<br>Does not relocate the image, rebuild vectors or rewrite metadata. Unavailable in Misc</td>
+</tr>
+</tbody></table>
+
+<h4 id="tool-ui-status">Status text and colors</h4>
+<ul>
+<li>Each color applies only to that field's assessment scope.</li>
+<li>Ordinary numeric fields are not individually compared against live values and colored red.</li>
+<li>Use <code>Compare Metadata</code>, <code>Preflight</code> and prerequisite for actual differences and unmet requirements.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Display text / location</th>
+<th>Color</th>
+<th>Meaning</th>
+<th>Next reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>VALID</code>／Metadata Status</td>
+<td>Green</td>
+<td>CAN image format, fields and layout checks pass<br>Does not guarantee matching CRC or live device compatibility</td>
+<td>Also inspect CRC Result, Allowed Updates and Preflight<br>For Misc scope, see <a href="#tool-ui-adapters">Interface differences</a></td>
+</tr>
+<tr>
+<td><code>INVALID (see log)</code>／Metadata Status</td>
+<td>Red</td>
+<td>CAN metadata violates the image contract<br>Some fields remain <code>N/A</code></td>
+<td>Original reason in Shared Log<br>Do not treat undisplayed values as zero</td>
+</tr>
+<tr>
+<td><code>MATCH</code>／CRC Result</td>
+<td>Green</td>
+<td>Calculated value matches stored file value</td>
+<td>metadata and live device still need checking<br>CRC is not source authentication</td>
+</tr>
+<tr>
+<td><code>MISMATCH</code>／CRC Result</td>
+<td>Red</td>
+<td>Calculated and stored values differ</td>
+<td>Check truncation, post-packaging edits or a non-update output<br>Rebuild and package again</td>
+</tr>
+<tr>
+<td><code>UNAVAILABLE</code>／CRC Result</td>
+<td>Red</td>
+<td>CAN file is too short to read trailing CRC32</td>
+<td>Check file and size<br>do not update</td>
+</tr>
+<tr>
+<td><code>N/A</code> / information fields</td>
+<td>Gray / neutral</td>
+<td>No data, parsing unavailable or operation not applicable</td>
+<td>Interpret according to field source<br>Neither zero nor a passed check</td>
+</tr>
+<tr>
+<td><code>N/A - not verified</code>／HOST BRIDGE<br><code>N/A - not discovered</code>／DEVICE TARGET</td>
+<td>Waiting / neutral</td>
+<td>Host Probe or device discovery incomplete</td>
+<td>Probe first, then discover according to Workflow<br>Loaded BIN MCU does not replace live identity</td>
+</tr>
+<tr>
+<td><code>BOOTLOADER MODE</code>／<code>APPLICATION MODE</code>／DEVICE TARGET</td>
+<td>When live information exists, display its state</td>
+<td>Current device-reported Boot or App mode</td>
+<td>Boot and other update requirements still apply<br>Mode alone does not establish Flash CRC validation</td>
+</tr>
+<tr>
+<td><code>N/A - not installed</code>／INSTALLED APP</td>
+<td>Yellow</td>
+<td>Device reports no valid installed App</td>
+<td>Distinct from <code>N/A</code> before discovery<br>Loading offline BIN does not change it</td>
+</tr>
+<tr>
+<td><code>ENABLED | same / newer</code> / version policy</td>
+<td>Yellow</td>
+<td>Same-or-newer restriction enabled<br>policy guidance rather than an error</td>
+<td>Distinguish BIN from Installed<br>See <a href="update-results.html#force-old-version">Version maintenance</a></td>
+</tr>
+<tr>
+<td><code>DISABLED | any version</code> / version policy</td>
+<td>Green</td>
+<td>No version-order restriction</td>
+<td>CRC, MCU, partitions, interface and IRQ checks still apply</td>
+</tr>
+<tr>
+<td><code>RECOVERY | no valid App</code>／Installed Policy</td>
+<td>Gray / neutral</td>
+<td>live device reports no valid App version policy</td>
+<td>Follow image / device validation<br>No independently retained minimum version floor</td>
+</tr>
+<tr>
+<td><code>WRONG ROUTE</code> / loaded image card</td>
+<td>Red</td>
+<td>Loaded role or allowed interface differs from current TAB</td>
+<td>Select correct TAB / image<br>Switching TAB does not convert file format</td>
+</tr>
+<tr>
+<td><code>Ready:</code>／prerequisite</td>
+<td>Green</td>
+<td>Current operation prerequisites are met</td>
+<td>Operation may start<br>Not an already completed update</td>
+</tr>
+<tr>
+<td><code>[COMPLETE]</code> / status and shared image area</td>
+<td>Green<br>Yellow warning if CAN stop remains unconfirmed</td>
+<td>Update / startup checks complete<br>retain this result and next step</td>
+<td>Follow <a href="update-results.html#update-completion">Completion guidance</a> to check App or explicitly RUN<br>Needing Boot for the next update does not mean this run failed</td>
+</tr>
+<tr>
+<td><code>Missing:</code> / prerequisite or disabled button</td>
+<td>Yellow<br>May be red for incompatibility</td>
+<td>Missing connection, Boot mode, image, capability or another condition<br>Buttons are also disabled while busy</td>
+<td>Read that area's text first, then Preflight<br>Not necessarily a BIN error</td>
+</tr>
+<tr>
+<td><code>[BLOCKED] Selected CAN mode/bitrate...</code> / prerequisite area</td>
+<td>Bold black text, error background and border</td>
+<td>Loaded BIN does not support selected CAN mode or rate</td>
+<td>Follow <code>Match Interface / Rate</code> to check <code>Interface / Rate</code>, Device Boot and CAN settings<br>Discover / Enter Boot next steps appear only after compatibility</td>
+</tr>
+<tr>
+<td><code>CAN stop is not confirmed</code></td>
+<td>Bold action guidance</td>
+<td>Host CAN stop result unconfirmed</td>
+<td>Close COM → Open + Probe Host → Discover<br>No interface switching or updates until confirmed</td>
+</tr>
+<tr>
+<td><code>Host returned I2C_NACK / I2C_ARBITRATION_LOST / I2C_BUS_ERROR</code></td>
+<td>Error</td>
+<td>Host returned an I2C transaction result</td>
+<td>Check selected port, 7-bit address, SCL speed, pull-up and Device power<br>Retain original error and Log</td>
+</tr>
+<tr>
+<td><code>Next: Enter Boot.</code> / prerequisite area</td>
+<td>Bold black text with waiting background</td>
+<td>Discover confirmed App mode and Enter Boot is available</td>
+<td>Enter Boot first, then Start Device Update according to BIN / requirements<br>BIN mode / rate mismatches take priority in blocker guidance</td>
+</tr>
+</tbody></table>
+<ul>
+<li><code>Allowed Updates</code> and <code>Min Boot / IRQ ABI</code> backgrounds currently indicate whether image role / allowed interfaces match the selected TAB.</li>
+<li>Green in both fields does not establish a successful live Boot version or IRQ ABI comparison.</li>
+<li>For actual contract comparison, see <a href="update-results.html#tool-metadata-comparison">Metadata differences</a>.</li>
+<li>Status <code>[WORKING]</code> indicates an active operation<br><code>[ERROR]</code> / red indicates an original error available again through <code>Error Details</code>.</li>
+</ul>
+
+<h4 id="tool-ui-metadata">BIN Details: 20-field reference</h4>
+<p>Values below illustrate interpretation and are not fixed for every MCU project.
+Example CAN device BIN: <code>8192</code> bytes, image start <code>0x00002000</code>, final byte at <code>0x00003FFF</code>.</p>
+<ul>
+<li>CRC example <code>0x12345678</code> only illustrates equality between two fields</li>
+<li>it is not a measured checksum for this example.</li>
+</ul>
+<h5>File and integrity</h5>
+<table>
+<thead>
+<tr>
+<th>UI field</th>
+<th>Source and purpose</th>
+<th>Example display</th>
+<th>Interpretation and handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BIN Size</td>
+<td>Actual loaded file length, including vectors, metadata, code and trailing CRC</td>
+<td><code>8192 bytes (0x00002000)</code></td>
+<td>Must match packaging and metadata image size<br>Not code size alone</td>
+</tr>
+<tr>
+<td>Calculated CRC32</td>
+<td>Tool calculates CRC32 over file content preceding the final 4 bytes</td>
+<td><code>0x12345678</code></td>
+<td>Excludes stored trailing CRC32<br>Compare with Stored CRC32<br>not a board Flash readback</td>
+</tr>
+<tr>
+<td>Stored CRC32</td>
+<td>little-endian CRC32 in the final 4 file bytes</td>
+<td><code>0x12345678</code></td>
+<td>Generated by packaging<br>Repackage after BIN edits rather than manually inserting an arbitrary matching number</td>
+</tr>
+<tr>
+<td>CRC Result</td>
+<td>Comparison of the two values above</td>
+<td><code>MATCH</code></td>
+<td><code>MISMATCH</code> rejects update<br><code>MATCH</code> only establishes matching file checksum, not suitability for the connected device</td>
+</tr>
+<tr>
+<td>Metadata Status</td>
+<td>Offline image contract check result</td>
+<td><code>VALID</code></td>
+<td>Device ISP, Misc and Reference have different boundaries<br><code>VALID</code> still requires destination and live compatibility checks</td>
+</tr>
+</tbody></table>
+<h5>Identity and format</h5>
+<table>
+<thead>
+<tr>
+<th>UI field</th>
+<th>Source and purpose</th>
+<th>Example display</th>
+<th>Interpretation and handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU</td>
+<td>MCU family / part declared by BIN</td>
+<td><code>RL78/F13 / R5F10BMG</code></td>
+<td>Separate from DEVICE TARGET live identity<br>On mismatch, check selected project and target board</td>
+</tr>
+<tr>
+<td>App Version</td>
+<td>BIN App major.minor.patch</td>
+<td><code>1.2.3</code></td>
+<td>Used in version-policy comparison<br>Not current board or Boot version</td>
+</tr>
+<tr>
+<td>Build</td>
+<td>BIN build identifier</td>
+<td><code>20260101</code></td>
+<td>Date is a project convention<br>build magnitude does not determine downgrade permission</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>target ID declared by BIN</td>
+<td><code>0x0000F13B</code></td>
+<td>Must match the device contract<br>Editing ID alone does not make another MCU program usable</td>
+</tr>
+<tr>
+<td>Protocol / Format</td>
+<td>Update protocol ID.version / image format / checksum type</td>
+<td><code>1.5 / 6 / CRC32</code></td>
+<td><code>1.5</code> combines protocol ID and version, rather than App version or CAN port<br>On mismatch, check project configuration and packaging</td>
+</tr>
+</tbody></table>
+<h5>Image range and Flash layout</h5>
+<table>
+<thead>
+<tr>
+<th>UI field</th>
+<th>Source and purpose</th>
+<th>Example display</th>
+<th>Interpretation and handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App Range</td>
+<td>Whole-image start / final byte address</td>
+<td><code>0x00002000 / 0x00003FFF</code></td>
+<td>End address is start + image size - 1, including trailing CRC<br>Not the C entry point or end of the entire available partition</td>
+</tr>
+<tr>
+<td>Image / Capacity</td>
+<td>Current image size / available App image capacity</td>
+<td><code>8192 / 121856 B</code></td>
+<td>The former must not exceed the latter<br>Capacity is not remaining space<br>equality is unnecessary</td>
+</tr>
+<tr>
+<td>Flash / Boot</td>
+<td>MCU code Flash size / Boot reservation size</td>
+<td><code>131072 / 8192 B</code></td>
+<td>From project contract, not current Boot consumption<br>Must match live layout</td>
+</tr>
+<tr>
+<td>Minimum / Erase</td>
+<td>Minimum complete image length / Flash erase unit</td>
+<td><code>516 / 1024 B</code></td>
+<td>Minimum length includes vectors, metadata and CRC<br>Erase is neither CAN data block size nor total erased amount</td>
+</tr>
+</tbody></table>
+<h5>Update interface, compatibility and version policy</h5>
+<table>
+<thead>
+<tr>
+<th>UI field</th>
+<th>Source and purpose</th>
+<th>Example display</th>
+<th>Interpretation and handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Interface / Rate</td>
+<td>Update interface and rate declared by BIN</td>
+<td><code>Classical; 500K / N/A</code></td>
+<td>Not current dropdown settings or Host Baud<br>Classical data rate is inapplicable<br>Misc shows its update UART</td>
+</tr>
+<tr>
+<td>Routing / IDs</td>
+<td>BIN ID format and request / response ID</td>
+<td><code>STD 0x00000700 / 0x00000701</code></td>
+<td>CAN shows request / response ID<br>UART shows bridge data channel<br>I2C shows 7-bit address<br>all require live contract checks</td>
+</tr>
+<tr>
+<td>Allowed Updates</td>
+<td>BIN role and allowed update interfaces</td>
+<td><code>DEVICE APP | CAN</code></td>
+<td>Switching CAN BIN to I2C / Misc does not make it updatable<br>On incompatibility, check destination and compiled contract first</td>
+</tr>
+<tr>
+<td>Min Boot / IRQ ABI</td>
+<td>BIN minimum Boot version / IRQ interface identifier</td>
+<td><code>1.0.0 / 0x31563146</code></td>
+<td>live Boot must meet minimum version, with matching IRQ ABI<br>App and Boot versions need not equal<br>values and colors do not replace live comparison</td>
+</tr>
+<tr>
+<td>New App Rule</td>
+<td>Version-order policy adopted after successfully installing this BIN</td>
+<td><code>ENABLED | same / newer</code> or <code>DISABLED | any version</code></td>
+<td>Does not decide downgrade permission for this update<br>The currently valid App Installed Rule (LIVE) decides</td>
+</tr>
+<tr>
+<td>Installed Rule (LIVE)</td>
+<td>Current valid App policy reported by live device</td>
+<td><code>ENABLED | same / newer</code><br>Before discovery: <code>Discover Target required</code></td>
+<td>Normal updates follow this rule<br><code>RECOVERY | no valid App</code> and <code>N/A</code> do not establish a disabled policy</td>
+</tr>
+</tbody></table>
+<ul>
+<li>For field editing and generation, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-config">App configuration and build</a>.</li>
+<li>For each byte offset / Flash address and code, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference">Metadata address reference</a>.</li>
+<li>This section interprets the UI only.</li>
+<li>Changing display text or filenames does not change project contracts.</li>
+</ul>
+<p><a id="tool-ui-adapters"></a></p>
+
+<h4 id="can-misc-與-i2c-的顯示差異">Update interfaces and image formats</h4>
+<ul>
+<li>The shared UI displays information according to the detected image format.</li>
+<li>Even on a wrong TAB, file identity may be parsed before update policy rejects the route.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Operation scope</th>
+<th>Format and normal display</th>
+<th>Validation scope and inapplicable fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN device update</td>
+<td>CAN device manifest<br>CRC32<br><code>DEVICE APP | CAN</code></td>
+<td><code>Metadata Status = VALID</code> and <code>CRC Result = MATCH</code> are assessed separately<br>Even after both pass, check live identity, partitions, rate, IRQ and version policy</td>
+</tr>
+<tr>
+<td>UART ISP / Xmodem update</td>
+<td>Device image format6 / CRC32<br><code>DEVICE APP | UART</code><br>UART baud and data channel</td>
+<td>protocol distinguishes UART from Xmodem<br>Compare Device baud, live identity, layout, IRQ and version policy<br>Host Baud is not Device baud</td>
+</tr>
+<tr>
+<td>I2C ISP update</td>
+<td>Device image format6 / CRC32<br><code>DEVICE APP | I2C</code><br>kHz and 7-bit address</td>
+<td>Compare Slave address, rate, live identity and image contracts<br>Distinct from the Reference raw BIN / CRC16 flow below</td>
+</tr>
+<tr>
+<td>Misc Host App update</td>
+<td>BUR1<br><code>Bridge UART contract3 / BUR1</code><br><code>UART / 115200</code><br><code>PC -&gt; HOST BRIDGE</code></td>
+<td><code>VALID</code> includes BUR1 format, layout, file length and CRC checks. <code>INVALID - HOST APP required</code> can also indicate length / CRC errors<br>inspect log. Unrecognized BUR1 may leave CRC as <code>N/A</code><br>Both version-policy fields remain empty<br><code>N/A</code> does not mean disabled</td>
+</tr>
+<tr>
+<td>I2C reference raw BIN inspection</td>
+<td><code>RAW BIN - no manifest</code><br>Fields are <code>Calculated CRC16</code> / <code>Stored CRC16</code><br>May show <code>MATCH (G16 reference)</code></td>
+<td>Without manifest, infer no MCU, version or App start from raw BIN and do not fill offline fields from live data. Matching CRC16 does not enable erase / write<br>Currently a read-only reference workflow</td>
+</tr>
+</tbody></table>
+<ul>
+<li>I2C reference uses CRC16/XMODEM with initial 0, excluding the final 4 file bytes.</li>
+<li>Stored CRC16 occupies two bytes starting 4 bytes before file end, in little-endian order.</li>
+<li>This scope differs from Device ISP / Misc trailing CRC32<br><code>MATCH</code> cannot be interpreted interchangeably.</li>
+<li>For Misc update and explicit RUN, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#host-bridge-firmware">Host App update</a>.</li>
+</ul>
+<h4 id="常見組合與原始訊息">Common combinations and original messages</h4>
+<table>
+<thead>
+<tr>
+<th>UI combination / original log text</th>
+<th>Meaning</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>VALID</code> + <code>MISMATCH</code></td>
+<td>CAN metadata passes, file checksum differs</td>
+<td>Obtain or package BIN again<br>No update</td>
+</tr>
+<tr>
+<td><code>MATCH</code> + <code>INVALID (see log)</code></td>
+<td>checksum matches, image contract fails</td>
+<td>File type, metadata layout and log reason<br>CRC does not replace format checks</td>
+</tr>
+<tr>
+<td><code>VALID</code> + <code>MATCH</code>, update still disabled</td>
+<td>Offline file checks pass, but live requirements or compatibility differences may remain</td>
+<td><a href="/slide_simple_renesas_isp_tool/operation.html#tool-preflight">Preflight</a>, <a href="update-results.html#tool-metadata-comparison">Metadata differences</a> and prerequisite text</td>
+</tr>
+<tr>
+<td><code>BIN does not support the selected CAN mode.</code></td>
+<td>BIN allowed mode differs from Tool selection<br>For example, CAN FD BIN with Classical CAN</td>
+<td>Follow <code>Match Interface / Rate</code>, check BIN <code>Interface / Rate</code> and load a BIN matching Device Boot and CAN Mode<br>No Discover guidance follows in this state</td>
+</tr>
+<tr>
+<td><code>Selected CAN bitrate is not supported by the image.</code></td>
+<td>BIN allowed nominal / data bitrate differs from options</td>
+<td>Check BIN <code>Interface / Rate</code>, Device Boot settings and selected rate<br>Tool settings do not change Device Boot rate</td>
+</tr>
+<tr>
+<td><code>App Start Override does not match image metadata (...)</code></td>
+<td>Manual start differs from BIN<br>Actual addresses appear in parentheses</td>
+<td>Return to <code>Auto</code> or use a project-matching value<br>Do not relocate BIN through this field</td>
+</tr>
+<tr>
+<td><code>Device image metadata magic is invalid (CAN or ISP required).</code></td>
+<td>Image identifier mismatch</td>
+<td>Check for the correct packaged output rather than HEX, raw BIN or another role's image</td>
+</tr>
+<tr>
+<td><code>Image update policy is missing, malformed or unsupported.</code></td>
+<td>Update role / interface policy parsing fails</td>
+<td>App / project header, generation flow and packaged output</td>
+</tr>
+<tr>
+<td><code>Firmware image length does not match its metadata.</code></td>
+<td>File size differs from declared size, or violates minimum length / 4-byte alignment</td>
+<td>Check truncation, wrong output, incorrect minimum length or data appended after packaging</td>
+</tr>
+<tr>
+<td><code>Reserved metadata extension bytes must be 0xFF for this image format.</code></td>
+<td>Reserved bytes differ from required <code>0xFF</code></td>
+<td>metadata generation settings<br>Do not insert custom data into reserved regions</td>
+</tr>
+<tr>
+<td><code>Firmware CRC32 trailer does not match the calculated CRC32.</code></td>
+<td>Trailing CRC32 mismatch</td>
+<td>Rebuild / package without directly editing the produced BIN</td>
+</tr>
+</tbody></table>
+<p>For full update decisions and data transfer, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#can-update-walkthrough">CAN update walkthrough</a>.
+For communication and device reply error categories, see <a href="reports-and-recovery.html#tool-error-guidance">Error information</a>.
+UI field implementations:</p>
+<ul>
+<li><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/main_frame_image.cpp">CAN image display</a></li>
+<li><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/main_frame_status.cpp">Status colors</a></li>
+<li><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/main_frame_misc.cpp">Misc</a></li>
+<li><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/main_frame_i2c_image.cpp">I2C</a></li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="status-and-reports.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

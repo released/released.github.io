@@ -1,0 +1,20 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">ISP Tool</a> · <a href="serial-isp.html">Shared serial wiring and update flow</a></p>
+
+<h1 id="article_top">Serial Custom Transfer communication tests</h1>
+<p>Verify standalone Transfer communication and CRC without writing Flash.</p>
+<!-- TASK_BODY_BEGIN -->
+
+<h3 id="serial-transfer-test">Custom Transfer and Xmodem</h3>
+<p>After installing the selected standalone Transfer HEX, select its Transfer workflow and run <strong>Discover Test Target → Transfer Test</strong>.
+These tests use no App BIN, perform no Flash erase / write and report no installed Boot / App metadata.</p>
+<ul>
+<li>Xmodem Transfer first declares 389 useful bytes and CRC32 through command0x24, then receives 128-byte block data.</li>
+<li>The final partial 128 bytes use 1A padding<br>after completion, return to framed control and read counters.</li>
+<li>CRC16 validates each block<br>CRC32 validates useful bytes.</li>
+<li>The diagnostic RAM sink does not start Flash or reset.</li>
+</ul>
+<p><a href="serial-wiring.html">Wiring and installation outputs</a> · <a href="serial-diagnostics.html">Log and diagnostics</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="serial-isp.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

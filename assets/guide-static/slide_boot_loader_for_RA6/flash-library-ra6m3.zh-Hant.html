@@ -1,0 +1,78 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RA6 Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">RA6M3 Flash library 與 IDE 實作</h1>
+<p>依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/flash-library.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-library.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-library-ra6m3.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>共同前置步驟：</strong> <a href="flash-library.html#flash-library-workshop">記憶體契約、工程建立與驗收</a></p>
+<!-- TASK_AID_END -->
+
+
+<h3 id="flash-only-ra6m3">RA6M3：e² studio、FSP Flash HP 與交接逐步配置</h3>
+<p><a href="flash-library.html#flash-library-workshop">先完成共同流程與驗收設定</a></p>
+<p>板卡為 EK-RA6M3，器件 <code>R7FA6M3AH3CFC</code>，使用專案配置相符的 FSP <code>6.7.0</code> 與 GCC。</p>
+<h4 id="1．建立-e²-studio-boot／app">1．建立 e² studio Boot／App</h4>
+<ol>
+<li>選 <code>File → New → Renesas C/C++ Project → Renesas RA</code>，分別建立獨立 Boot 與 App，選 EK-RA6M3／<code>R7FA6M3AH3CFC</code>、FSP <code>6.7.0</code>、GCC 與 bare-metal。</li>
+<li>開啟 <code>configuration.xml</code>，先設定 clocks、GPIO、SCI Log 與 GPT tick，再 <code>Generate Project Content</code>。確認 MCU／board package 與 FSP 版本都能解析。</li>
+<li>於 Stacks 選 <code>New Stack → Storage → Flash (r_flash_hp)</code>，instance 命名 <code>g_flash</code>。啟用 Code Flash Programming，停用 Data Flash Programming 及 Data Flash Background Operation。</li>
+<li>再次生成後核對 <code>hal_data.h</code> 的 <code>g_flash_ctrl</code>／<code>g_flash_cfg</code> 與 <code>ra_cfg/fsp_cfg/r_flash_hp_cfg.h</code> 的 Code Flash enable。一般 App 不需更新 Flash 時可不加入此 stack。</li>
+<li>由 Project Properties → C/C++ Build → Settings 的 linker 設定選本工程的 linker script。保留 FSP <code>script/fsp.lld</code> 的 section／copy table 結構，以本地受控 script 設定位址，不直接手改下一次生成會覆蓋的檔案。</li>
+<li>Boot FLASH 範圍為 <code>[0, 0x10000)</code>。App 保留 <code>[0x10000, 0x10400)</code> 的洞、vectors 從 <code>0x10400</code>、code 從 <code>0x10600</code>，最後四 位元組 checksum 位於 <code>0x1F7FFC</code>。</li>
+<li>SRAM origin <code>0x1FFE0000</code>，供一般 sections／stack 使用的上限 <code>0x2007FFE0</code>，其後 <code>32</code> 位元組 是交接區。核對 linker 的 RAM length <code>0x9FFE0</code>。</li>
+<li>App 的 vector 區保留 <code>112</code> words，前 <code>16</code> 為 core vectors，其後 <code>96</code> 為 ICU slots。FSP 的 vector／ELC event table 與 App 自己的生成設定必須一致。</li>
+</ol>
+<p>在受控 linker 設定加入下列值，並保留 FSP 的固定 vectors／options：</p>
+<pre><code class="language-text">Boot:
+  FLASH_START = 0x440;
+  FLASH_LENGTH = 0xFBC0;
+App:
+  FLASH_START = 0x10600;
+  FLASH_LENGTH = 0x1E79FC;
+  FLASH_GAP_START = 0x10400;
+  FLASH_GAP_LENGTH = 0x200;
+Both:
+  RAM_START = 0x1FFE0000;
+  RAM_LENGTH = 0x9FFE0;
+</code></pre>
+<p>Boot 的低位址固定 vectors／options 由 FSP 保留。App 將 <code>.fixed_vectors</code> 接 <code>.application_vectors</code> 放入 <code>FLASH_GAP</code>，總長 <code>448</code> 位元組，再補到 <code>512</code> 位元組。將 <code>__flash_readonly_gap$$</code> 內的 BSP 初始化表改放 <code>FLASH</code>，不能占用此向量區。</p>
+<p>App 不加入 <code>image_metadata_profile.c</code>，也不需要 <code>.app_prefix</code>、<code>.app_metadata</code>、<code>.app_descriptor</code> 或原映像 descriptor 驗證。保留標準 <code>Reset_Handler</code>、FSP core／ICU vectors 與 App-entry cookie 的 startup 檢查。
+9. 用 <code>Build Project</code> 建置所選工程。於 <code>Run → Debug Configurations</code> 核對 Project 與 C/C++ Application 指向該工程的本次 ELF，避免下載另一工程的舊 ELF。</p>
+<p><a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART/blob/main/scripts/prepare_linker.ps1">現有 Boot 的 linker 配置參照</a>展示 RAM sections 與邊界 assertions。自訂工程需要其中的平台配置，不需要範例 Metadata header／descriptor section 或其封裝指令。</p>
+<h4 id="2．flash-hp-初始化、擦除與寫入">2．Flash HP 初始化、擦除與寫入</h4>
+<ol>
+<li>以 <a href="https://renesas.github.io/fsp/group___f_l_a_s_h___h_p.html">FSP Flash HP 文件</a>核對 API。使用 RA6M3 器件的 FCLK 規格，現有 adapter 要求 <code>20..60 MHz</code>，不能以其他 RA 的最低時鐘直接套用。</li>
+<li>呼叫 <code>R_FLASH_HP_Open(&amp;g_flash_ctrl, &amp;g_flash_cfg)</code>，檢查 <code>FSP_SUCCESS</code>。Data Flash BGO 必須保持停用，本流程 Code Flash 操作為 blocking。</li>
+<li>Boot 的 Code Flash P/E driver、busy-time helper、constants 與必要 IRQ closure 都在 RAM。FSP 使用 <code>.ram_from_flash</code>／<code>.ram_code_from_flash</code>，保留 startup copy table 及 linker placement。</li>
+<li>若 Flash busy 期間繼續收 I2C／SCI 或 timer，中斷本體、所有被呼叫函式及資料也都必須在 RAM，並將 VTOR 指到對齊 <code>512</code> 位元組 的 RAM vector table。</li>
+<li>以<a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART/blob/main/src/hal/flash/ra6m3_flash.c">完整 Flash adapter</a>的 <code>Ra6m3FlashInit()</code> 檢查 RAM vector 範圍。只把 API 名稱標成 RAM，仍不足以保證整個 IRQ 呼叫鏈安全。</li>
+<li>擦除 App 第一個 block：<code>R_FLASH_HP_Erase(&amp;g_flash_ctrl, 0x10000U, 1U)</code>。count <code>1</code> 是一個 <code>32 KiB</code> block，不是一個 byte。</li>
+<li>寫入使用 <code>R_FLASH_HP_Write(&amp;g_flash_ctrl, source, destination, 128U)</code>。source 為四 位元組 對齊、整段有效的 RAM buffer，destination 為 <code>128</code> 位元組 對齊位址。</li>
+<li>一個 <code>128</code> 位元組 實體單位只寫一次。資料小於此單位時先累積到 RAM page，完成或最後一頁才補 <code>0xFF</code> 後寫入，避免重複寫同頁產生 Flash error。</li>
+<li>API 成功及 read mode 恢復後執行 readback。完成全部資料再算整體 checksum。使用完畢並確認 idle 後才 <code>R_FLASH_HP_Close()</code>。</li>
+<li>正式更新驗收需以 standalone 執行。先 Terminate debug session，再重新斷電啟動，不能以 debugger 正在停住 CPU 的結果判斷 Host streaming。</li>
+</ol>
+<h4 id="3．boot→app-與可選-app→boot">3．Boot→App 與可選 App→Boot</h4>
+<ol>
+<li>Boot 的 raw image 檢查需確認 MSP 對齊且位於允許 RAM，reset vector 的 Thumb bit 為 <code>1</code>，入口與非空白 IRQ handlers 都在 App 範圍。</li>
+<li>使用<a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART/blob/main/src/hal/device/ra6m3_handoff.c">完整 handoff source</a>的 <code>Ra6m3LaunchApp()</code> 順序，保留 CPU 清理及 naked assembly branch。</li>
+<li>停資料、GPT、Log、SysTick，disable／clear NVIC pending，清除 PendSV／SysTick pending。App 以自己的 FSP startup 重新建立 ICU event links。</li>
+<li>更換 MSP 前停用 Boot 的 stack monitor，保留原 source 的 SPMON unlock／disable。PRIMASK 無法阻止錯誤 stack bounds 所產生的 NMI。</li>
+<li>建立 App-entry cookie，VTOR 指向 <code>0x10400</code>，重設需要的 FPU 狀態。assembly 設定 MSP、CONTROL／BASEPRI／FAULTMASK，最後 branch 到 App reset handler。</li>
+<li>App 的 return adapter 完整回覆後，在前景呼叫 <code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code>。保留 magic／reason／complement、barrier 與 <code>NVIC_SystemReset()</code>，不直接呼叫 Boot main。</li>
+<li>Boot startup 在一般 BSS 清除前保留並消費此 RAM 要求。<code>Ra6m3TakeBootRequest()</code> 核對 software reset／POR，再清除要求與 sticky reset flags，避免重啟後誤留 Boot。</li>
+<li>若產品沒有 App return 服務，Boot 仍需提供明確的硬體 recovery 條件，且無效 App 必須保持可更新。這個條件不能由 PC Tool 憑空補上。</li>
+</ol>
+<p><a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART">RA6M3 Boot 工程</a> · <a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART_app">RA6M3 App 工程</a></p>
+<!-- FLASH_LIBRARY_WORKSHOP_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

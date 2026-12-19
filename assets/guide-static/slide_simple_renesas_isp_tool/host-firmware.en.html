@@ -1,0 +1,438 @@
+<p><a href="https://released.github.io/">Knowledge base home</a> · <a href="index.html">Simple Renesas ISP Tool and MCU bridge operations</a></p>
+
+<h1 id="article_top">MCU host firmware and self-update</h1>
+<p>Misc / UART Host App updates, Host projects and vector settings.</p>
+
+<h2 id="host-bridge-firmware">MCU CAN host: update Host App through Misc / UART</h2>
+<p>This section updates the PC-connected host App itself through host Boot UART.</p>
+<ol>
+<li>Open + Probe Host, then switch to Misc.</li>
+<li><code>Read Bridge Update Info</code> reads host MCU, partitions and App information.</li>
+<li>For APP, press <code>Enter Bridge Boot (UART)</code> and the Tool reconnects at 115200<br>For BOOT, proceed directly to the next step.</li>
+<li>Load <code>*_bridge_update.bin</code> and check HOST APP, MCU, metadata and CRC.</li>
+<li>Confirm <code>Update HOST APP</code> to update.</li>
+<li>After completion, press <code>Run Validated Bridge App</code>; the Tool reconnects and confirms App information automatically.</li>
+</ol>
+<pre><code class="language-mermaid">flowchart TD
+    INFO["Probe MCU CAN host / Read Info"] --&gt; MODE{"LIVE Host mode?"}
+    MODE --&gt;|APP| ENTER["Misc / Enter Bridge Boot"]
+    ENTER --&gt; LINK["Recheck identity at 115200"]
+    MODE --&gt;|BOOT| IMAGE["Load Host App BIN / metadata"]
+    LINK --&gt; IMAGE
+    IMAGE --&gt; STAGE["Stage and validate complete metadata"]
+    STAGE --&gt; UPDATE["BEGIN / update Host App / END"]
+    UPDATE --&gt; RUN["Run Validated Bridge App"]
+    RUN --&gt; PROBE["Tool reconnects on the same COM and confirms Host App automatically"]
+</code></pre>
+<h3 id="host-初次安裝">Initial Host installation</h3>
+<ul>
+<li><p>Boot-only MOT, programmer App <code>_flash.mot</code> and Misc <code>_bridge_update.bin</code> filenames / downloads are maintained in <a href="#downloads">Delivery files and installation ranges</a>.</p>
+</li>
+<li><p>Install Boot with a programmer, then update App through Misc.</p>
+</li>
+<li><p>Alternatively, install paired Boot and App MOT with a programmer.</p>
+</li>
+<li><p>Host Boot reserves 20 KiB, App starts at 0x5000 and the final 1 KiB is reserved.</p>
+</li>
+<li><p>Host Boot retains fixed UART115200.</p>
+</li>
+<li><p>For normal Host Link connection rates, see <a href="#image-update-policy">Update policy and communication rates</a>.</p>
+</li>
+</ul>
+<!-- TOOL_BRIDGE_MEDIA_BEGIN -->
+
+<h3 id="bridge-update-example">Host App update screenshots</h3>
+<p>The following uses F24 (MCU CAN host). Misc updates the PC-connected host App itself at fixed UART115200.
+For initial Boot MOT, programmer App MOT and Misc BIN selection, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#downloads">Download and operation overview</a>.</p>
+<ul>
+<li>Inspect Misc <strong>LIVE Host mode</strong> before choosing the next step.</li>
+<li>This information comes from the connected Host descriptor.</li>
+<li>A loaded BIN does not establish whether the board is currently running App or Boot.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Reported Host state</th>
+<th>Next step</th>
+<th>Enter Bridge Boot</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BOOT without a valid App (such as immediately after Boot installation)</td>
+<td>Load HOST APP BIN → Update HOST APP → Run Validated Bridge App</td>
+<td>Already in Boot<br>The disabled button shows <code>Bridge Boot active</code></td>
+</tr>
+<tr>
+<td>BOOT with a valid App</td>
+<td>Update directly<br>To start the installed App only, press Run Validated Bridge App</td>
+<td>Already in Boot; no further Enter needed</td>
+</tr>
+<tr>
+<td>APP, running Host App (routine update)</td>
+<td>Enter Bridge Boot (UART) → confirm Boot → load / check BIN → Update HOST APP → Run</td>
+<td>Switch to Boot first</td>
+</tr>
+<tr>
+<td>Writing, CRC and metadata readback complete; still in Boot</td>
+<td><strong>Run Validated Bridge App</strong><br>Do not repeat writing</td>
+<td>No Enter needed</td>
+</tr>
+<tr>
+<td>Mode unconfirmed</td>
+<td>Open + Probe Host, then Read Bridge Update Info</td>
+<td>Unavailable until a valid mode is obtained</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Misc left-side guidance and Preflight follow this mode.</li>
+<li>While busy, show the last confirmed mode and wait guidance; after completion, the operation result determines the next step.</li>
+<li>The Enter Boot screenshot below demonstrates a <strong>routine APP → BOOT update</strong>.</li>
+<li>If BOOT is already reported after initial Boot installation, proceed from step 1 directly to step 3.</li>
+</ul>
+<h4 id="1-載入-host-app-bin">1. Load Host App BIN</h4>
+<ul>
+<li>Select Misc and load <code>RL78_F24_Bridge_app_bridge_update.bin</code>.</li>
+<li>Check HOST BRIDGE destination, MCU, metadata, CRC MATCH and UART115200.</li>
+<li>Device App BIN is rejected for a destination mismatch.</li>
+</ul>
+<p><a href="images/tool_operation/tool_Bridge_update1_load_image.jpg"><img src="images/tool_operation/tool_Bridge_update1_load_image.jpg" alt="Misc loads Host App BIN and checks destination" width="1919" height="1017" loading="eager" decoding="async"></a></p>
+<h4 id="2-確認-host-模式app-模式才進入-boot">2. Confirm Host mode; enter Boot only from App</h4>
+<ul>
+<li>Press <code>Read Bridge Update Info</code> to read current information.</li>
+<li>Press <code>Enter Bridge Boot (UART)</code> <strong>only when APP is reported</strong>.</li>
+<li>Check HOST BRIDGE, COM and MCU in the confirmation dialog.</li>
+<li>This enters Boot without App erase / write.</li>
+<li>For BOOT, skip Enter and check update requirements directly.</li>
+</ul>
+<p><a href="images/tool_operation/tool_Bridge_update2_enter_boot.jpg"><img src="images/tool_operation/tool_Bridge_update2_enter_boot.jpg" alt="Confirm switching Host App to Bridge Boot" width="1917" height="1019" loading="lazy" decoding="async"></a></p>
+<h4 id="3-確認-host-boot-已連線">3. Confirm Host Boot connection</h4>
+<ul>
+<li>After entering Boot from App, wait for the Tool to Probe again on the same COM / 115200.</li>
+<li>If already in Boot, check the live descriptor directly.</li>
+<li>Update only after the destination reports BOOT and prerequisite Ready.</li>
+<li><code>Bridge Boot active</code> means already in Boot, rather than a missing Boot entry step.</li>
+</ul>
+<p><a href="images/tool_operation/tool_Bridge_update3_enter_boot.jpg"><img src="images/tool_operation/tool_Bridge_update3_enter_boot.jpg" alt="Reconnect and confirm Host Boot mode and update requirements" width="1917" height="1019" loading="lazy" decoding="async"></a></p>
+<h4 id="4-確認並寫入-host-app">4. Confirm and write Host App</h4>
+<ul>
+<li>Press <code>Update HOST APP</code>, check file, MCU, App start and size, then confirm writing.</li>
+<li>Maintain UART and power.</li>
+<li>Boot / option / reserved regions are outside Misc App writing scope.</li>
+</ul>
+<p><a href="images/tool_operation/tool_Bridge_update4_start_update.jpg"><img src="images/tool_operation/tool_Bridge_update4_start_update.jpg" alt="Confirm Host App update range and UART writing" width="1920" height="1018" loading="lazy" decoding="async"></a></p>
+<h4 id="5-寫入完成仍停留-boot">5. Writing complete; still in Boot</h4>
+<ul>
+<li><code>Host App update complete - RUN required</code> means image writing, CRC and metadata readback passed; <strong>App has not started yet</strong>.</li>
+<li>Explicit RUN is next; no reflashing is needed.</li>
+<li>The write result is saved automatically as a Firmware update report; view it with <code>Open Last Report</code>.</li>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-html-report">Report operations</a> explains storage and interpretation.</li>
+</ul>
+<p><a href="images/tool_operation/tool_Bridge_update5_after_update.jpg"><img src="images/tool_operation/tool_Bridge_update5_after_update.jpg" alt="Host App written; RUN still required" width="1921" height="1021" loading="lazy" decoding="async"></a></p>
+<h4 id="6-run-validated-bridge-app">6. Run Validated Bridge App</h4>
+<p>Press <code>Run Validated Bridge App</code>, check HOST BRIDGE destination and confirm.</p>
+<p><a href="images/tool_operation/tool_Bridge_update6_run_valid.jpg"><img src="images/tool_operation/tool_Bridge_update6_run_valid.jpg" alt="Confirm execution of validated Host App" width="1918" height="1018" loading="lazy" decoding="async"></a></p>
+<h4 id="7-host-app-啟動確認">7. Host App startup confirmation</h4>
+<ul>
+<li>The Tool reconnects on the same COM and rereads / checks installed App information automatically.</li>
+<li><code>Host App startup confirmed</code> and <code>[COMPLETE] Host App is running</code> indicate completion of this stage.</li>
+<li>Other device interfaces such as CAN can then be selected.</li>
+<li>A Log counter marked unavailable means no comparable pre/post-restart snapshot exists for that run; it does not itself mean App update failure.</li>
+<li><code>Open Last Report</code> now opens this RUN confirmation report.</li>
+<li>The earlier write report remains in <code>reports/</code>.</li>
+</ul>
+<p><a href="images/tool_operation/tool_Bridge_update7_update_finish.jpg"><img src="images/tool_operation/tool_Bridge_update7_update_finish.jpg" alt="Automatic reconnection and Host App confirmation after RUN" width="1919" height="1022" loading="lazy" decoding="async"></a></p>
+<!-- TOOL_BRIDGE_MEDIA_END -->
+
+<h3 id="recovery-入口">Recovery entry</h3>
+<p>Hold SW1 (P32 LOW) and reset / power-cycle to enter host Boot.
+Use the Tool to Probe at 115200, confirm Boot information and update App with the Misc flow above.</p>
+<!-- F24_APP_IRQ_BEGIN -->
+
+<h3 id="host-app-engineering">F24 (MCU CAN host): App project</h3>
+<p>This section supports developers reading or adapting host firmware.</p>
+<table>
+<thead>
+<tr>
+<th>Source directory</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>firmware/RL78_F24_Bridge_boot</code></td>
+<td>Host Boot、UART recovery</td>
+</tr>
+<tr>
+<td><code>firmware/RL78_F24_Bridge_app</code></td>
+<td>Host App、Host Link dispatch、bus service</td>
+</tr>
+<tr>
+<td><code>firmware/f24_board</code></td>
+<td>Shared board / driver / SC</td>
+</tr>
+<tr>
+<td><code>firmware/f24_bridge_common</code></td>
+<td>Host App partition and self-update contract</td>
+</tr>
+</tbody></table>
+<h4 id="設定、解析與介面分工">Configuration, parsing and interface responsibilities</h4>
+<p>Host App owns <code>app_image_config.h</code> and <code>app_irq_handlers.h</code>.
+Edit release information and IRQ mapping through C header files.
+Run Build / Rebuild in CS+; existing hooks generate tables and package automatically.
+MCU builds require no Python or JSON configuration files.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Responsibility</th>
+<th>Change scope</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The App's <code>app_image_config.h</code></td>
+<td>Version, build, board ID, role and allowed update interfaces</td>
+<td>App release settings<br>Identity and interfaces must match the Boot contract</td>
+</tr>
+<tr>
+<td>The App's <code>app_irq_handlers.h</code></td>
+<td><code>APP_IRQ_HANDLERS(X)</code> maps vector byte address to ISR</td>
+<td>Interrupts used by App functionality</td>
+</tr>
+<tr>
+<td><code>f24_bridge_common/image_metadata_config.h</code></td>
+<td>MCU identity, Flash partitions, Boot version, IRQ ABI and fixed UART</td>
+<td>Project configuration<br>Check Boot / App, linker and backend together when changing it</td>
+</tr>
+<tr>
+<td><code>f24_bridge_common/image_metadata_profile.c/.h</code></td>
+<td>Compose expected live descriptor values from project configuration</td>
+<td>MCU / board profile, without register operations</td>
+</tr>
+<tr>
+<td><code>common/bridge_image_metadata.c/.h</code></td>
+<td>BUR1 / BUI1 field decoding, format validation and contract comparison</td>
+<td>Portable C90 module without update commands or Flash driver</td>
+</tr>
+<tr>
+<td><code>common/bridge_update_contract.h</code>、<code>bridge_update_engine.c/.h</code></td>
+<td>Update commands, state machine and Flash callback</td>
+<td>Reception, staging, CRC and update timing</td>
+</tr>
+<tr>
+<td><code>f24_bridge_common/boot_app_handoff.h</code></td>
+<td>no-init RAM addresses for recovery cookie and IRQ owner</td>
+<td>startup / linker / handoff settings</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Pre-build generates <code>bridge_vectors.asm</code> / <code>f24_app_identity.generated.h</code>.</li>
+<li>Post-build checks actual linked App identity, vector destinations and RETI / RETB, then packages the update image.</li>
+<li>Regenerating the header alone does not change an already compiled image's identity.</li>
+<li>Rebuild on mismatch.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    CONFIG["Host App C headers and ISR sources"] --&gt; GEN["App-local pre-build validation"]
+    GEN --&gt; TABLE["Vector table and identity"]
+    TABLE --&gt; LINK["CC-RL link / map"]
+    LINK --&gt; CHECK{"linked identity / IRQ match configuration?"}
+    CHECK --&gt;|No| STOP["Stop packaging; check configuration and rebuild"]
+    CHECK --&gt;|Yes| PACK["Package App BIN / flash MOT"]
+    PACK --&gt; UPDATE["Misc updates Host App"]
+</code></pre>
+<h4 id="編輯-app-metadata">Edit App metadata</h4>
+<ul>
+<li>Open <code>app_image_config.h</code> in the App project.</li>
+<li>Each define comment includes purpose, example and change conditions.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Define</th>
+<th>Example</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>APP_IMAGE_VERSION</code></td>
+<td><code>0x00010600UL</code> = 1.6.0</td>
+<td><code>0x00MMmmpp</code>, one byte each<br>Not a date or decimal string</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_BUILD</code></td>
+<td><code>20261017UL</code></td>
+<td>Release identifier, permits 0..0xFFFFFFFE</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_TARGET_ID</code></td>
+<td><code>0x0101U</code></td>
+<td>Equals the Boot board ID<br>Changing only to <code>0xF33BU</code> stops generation</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_ROLE</code></td>
+<td><code>2U</code> = HOST BRIDGE APP</td>
+<td>This project uses 2<br>Undefined values such as <code>5U</code> stop generation</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_UPDATE_TRANSPORTS</code></td>
+<td><code>0x04U</code> = UART</td>
+<td>bitmap: CAN=0x01, I2C=0x02, UART=0x04<br>This contract requires UART</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>For example, to release 1.6.1, change version and build only, then clean build App.</p>
+</li>
+<li><p>Boot and App versions are independent release identities and need not match numerically.</p>
+</li>
+<li><p>The Host App version provides identification.</p>
+</li>
+<li><p>Updates still depend on board / partition / compatibility and CRC checks.</p>
+</li>
+<li><p>Misc update UART is fixed at 115200, defined by <code>image_metadata_config.h</code>.</p>
+</li>
+<li><p>Runtime App Host Link 115200 / 460800 / 921600, CAN bitrate and I2C speed do not change this update contract.</p>
+</li>
+<li><p>Magic, core / region lengths and policy format are defined by <code>bridge_image_metadata.h</code> / <code>image_policy.h</code>.</p>
+</li>
+<li><p>Retain the format contract when releasing App.</p>
+</li>
+</ul>
+<h4 id="編輯-app-irq-mapping">Edit App IRQ mapping</h4>
+<ul>
+<li>Add <code>X(vector, handler)</code> in App <code>app_irq_handlers.h</code>.</li>
+<li>Vector is the hardware vector byte address, sourced from project <code>iodefine.h</code> interrupt definitions and the MCU hardware manual Interrupt Functions table.</li>
+<li>For example, <code>INTST0=0x16</code> maps to the table UART send ISR.</li>
+<li>The slot address is <code>0x5000 + 0x16 × 2 = 0x502C</code>.</li>
+</ul>
+<p>To add a normal interrupt, register the ISR C file in App MTPJ, then add its X-macro entry:</p>
+<pre><code class="language-c">/* Example INTP0 mapping; initialize its flag/mask/pin separately. */
+X(0x08, app_aux_irq)
+</code></pre>
+<ul>
+<li>ISR uses a global interrupt pragma without <code>vect=</code>, and the compiler generates RETI.</li>
+<li>Pre-build checks valid vector, duplicates, actual registered sources and ISR definitions, producing a complete 64-slot table.</li>
+<li>Unlisted normal IRQ uses the default ISR.</li>
+<li>App still configures hardware initialization, flags and mask.</li>
+<li>Adding mapping within the fixed vector interface needs no Boot or linker table-length changes.</li>
+</ul>
+<h4 id="移植-metadata-c-模組">Porting metadata C modules</h4>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>Input</th>
+<th>Success means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Bu_ParseManifest(p, length, &amp;manifest)</code></td>
+<td>At least 128 bytes of BUR1 core</td>
+<td>Valid core fields and geometry format</td>
+</tr>
+<tr>
+<td><code>Bu_ParseMetadataRegion(p, length, &amp;manifest)</code></td>
+<td>Complete 256 bytes</td>
+<td>Valid core and all final 128 bytes are FF</td>
+</tr>
+<tr>
+<td><code>Bu_ParseInfo(p, length, &amp;info)</code></td>
+<td>At least 96 bytes of BUI1 descriptor</td>
+<td>Valid live descriptor format</td>
+</tr>
+<tr>
+<td><code>Bu_MatchesDevice(&amp;manifest, &amp;info)</code></td>
+<td>Two parsed records</td>
+<td>Matching board, MCU, partitions, UART, IRQ ABI and minimum Boot</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>Parse API checks null / available length and returns 1 or 0.</p>
+</li>
+<li><p>Do not use output on failure.</p>
+</li>
+<li><p>Decode little-endian fields from a byte buffer without casting a wire buffer to C struct.</p>
+</li>
+<li><p>The compiler must provide 8-bit <code>uint8_t</code>, 16-bit <code>uint16_t</code> and 32-bit <code>uint32_t</code>.</p>
+</li>
+<li><p>Existing projects obtain these from toolchain <code>stdint.h</code>.</p>
+</li>
+<li><p><code>Bu_Read16/32</code> and <code>Bu_Write16/32</code> are low-level helper functions used after validating a 2 / 4-byte range.</p>
+</li>
+<li><p>Format and contract validity do not establish full image CRC, signature or bootability.</p>
+</li>
+<li><p>The update engine and Boot check full CRC and execution conditions.</p>
+</li>
+<li><p>When porting, register metadata C files separately in Boot / App compilation and retain <code>image_policy.h</code> format definitions.</p>
+</li>
+<li><p>Provide the MCU contract through a local config / profile, then connect update-engine Flash callback, UART reception and linker / startup.</p>
+</li>
+<li><p>Only the backend uses MCU register / Flash library interfaces.</p>
+</li>
+<li><p>The metadata parser does not reference these interfaces.</p>
+</li>
+</ul>
+<h4 id="app-only-建置">App-only build</h4>
+<ol>
+<li>Create a local App project retaining MTPJ, startup, both C header files and source registration.</li>
+<li>Pre-build uses <code>prepare_f24_app_irq.ps1 -AppProject "."</code>.</li>
+<li>Post-build uses <code>package_f24_bridge.ps1 -Kind app -AppProject "."</code>.</li>
+<li>Open the selected App project's <code>.mtpj</code> in CS+ and select <code>DefaultBuild</code>.</li>
+<li>Use the project's configured CC-RL and select <strong>Build / Rebuild</strong>.</li>
+<li>Check Output for successful compilation, linking and pre/post-build checks.</li>
+</ol>
+<p>Packaging outputs <code>&lt;專案名&gt;_bridge_update.bin</code> and <code>&lt;專案名&gt;_flash.mot</code>.
+Table generation and packaging check App mapping, BR destinations and RETI / RETB.
+Update operations are maintained in <a href="https://released.github.io/slide_simple_renesas_isp_tool/#host-bridge-firmware">Misc / UART</a>.</p>
+<h4 id="smart-configurator">Smart Configurator</h4>
+<p>SC configuration is <code>firmware/f24_board/f24_board.scfg</code>.
+After moving or regenerating SC, use <code>prepare_f24_bridge_projects.ps1 -Kind app</code> to reconcile App relative paths and source registration, then build App.
+For Host Boot hardware changes, reconcile and build separately with <code>-Kind boot</code>.</p>
+<!-- F24_APP_IRQ_END -->
+
+
+<!-- REPORT_HOST_REASONS_BEGIN -->
+<p><a id="host-boot-停留原因"></a></p>
+
+<h4 id="host-boot-stay-reasons">Host Boot stay reason</h4>
+<table>
+<thead>
+<tr>
+<th>Host Boot stay reason</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No valid App</td>
+<td>No valid image marker yet</td>
+</tr>
+<tr>
+<td>Metadata invalid</td>
+<td>metadata structure / reserved mismatch</td>
+</tr>
+<tr>
+<td>Contract mismatch</td>
+<td>MCU / board / partition / update contract mismatch</td>
+</tr>
+<tr>
+<td>CRC mismatch</td>
+<td>Installed image full CRC mismatch</td>
+</tr>
+<tr>
+<td>SW1 recovery</td>
+<td>recovery button requests staying in Boot</td>
+</tr>
+<tr>
+<td>Flash failure</td>
+<td>Flash initialization / erase / write failure</td>
+</tr>
+<tr>
+<td>ENTER request</td>
+<td>App explicitly requests Boot</td>
+</tr>
+<tr>
+<td>Update complete</td>
+<td>END validated; awaiting explicit RUN</td>
+</tr>
+</tbody></table>
+<!-- REPORT_HOST_REASONS_END -->
+
+<hr>
+<p><a href="custom-transfer.html">Previous: Custom Transfer communication validation</a> · <a href="index.html">Guide home</a> · <a href="device-guides.html">Next: MCU device project entry points</a></p>

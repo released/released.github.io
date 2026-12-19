@@ -1,0 +1,461 @@
+<p><a href="index.html">Topic index</a> · <a href="https://released.github.io/">Knowledge base index</a></p>
+<h1 id="boot-向量與-startup">Boot vectors and Startup</h1>
+<!-- CHAPTER_SCOPE -->
+<p>Boot vectors and Startup: configuration locations, operation screens, and corresponding code/document links.</p>
+<ul>
+<li>The models, clock, pin, addresses, and tool interfaces shown are conditions of the respective reference projects. They do not define a fixed configuration for every model.</li>
+<li>Actual settings and results follow the selected MCU manual, project configuration, linker map, and measurements<br>Original documentation and example links are retained in each section.</li>
+</ul>
+<hr>
+
+<h2 id="project-boot-codeapp-code-modifictaion---ftableinc">Project : boot code/app code modification - ftable.inc</h2>
+<p><a id="FALSH_TABLE"></a>
+<a id="ftable_inc"></a></p>
+<ul>
+<li><p>==create and register== below file in <strong>Boot area (boot code)</strong> and <strong>Flash area (app code)</strong> project</p>
+</li>
+<li><p>ftable.inc</p>
+</li>
+</ul>
+<pre><code class="language-c">FLASH_TABLE       .EQU  0x5000&#32;
+INTERRUPT_OFFSET  .EQU  0x100&#32;
+</code></pre>
+<br>
+
+<p><a id="map_const"></a></p>
+<ul>
+<li><code>FLASH_TABLE</code> specifies this example's App start. Keep the Boot and App settings consistent.</li>
+<li>Check Mirror and near-address constant placement against each project's map and CC-RL's "How to Divide Boot and Flash Areas."</li>
+<li>The figure uses <code>0xF5000 - 0xF0000 = 0x5000</code> to illustrate address correspondence.</li>
+</ul>
+<p>The table lists the reference projects' App starts. Check <code>ftable.inc</code>, the linker map, and MCU mirror settings together.
+These are example project configurations, rather than a minimum Boot size fixed by the MCU model.</p>
+<table>
+<thead>
+<tr>
+<th align="center">MCU</th>
+<th align="center">Reference project App start</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">F24</td>
+<td align="center">0x5000</td>
+</tr>
+<tr>
+<td align="center">F23</td>
+<td align="center">0x3000</td>
+</tr>
+<tr>
+<td align="center">F13</td>
+<td align="center">0x2000</td>
+</tr>
+<tr>
+<td align="center">G15</td>
+<td align="center">0x800</td>
+</tr>
+<tr>
+<td align="center">G16</td>
+<td align="center">0x800</td>
+</tr>
+</tbody></table>
+<ul>
+<li>below is default project map file after compile</li>
+</ul>
+<p><strong>RL78 F24</strong>
+<a href="../img/map_const_F24.jpg"><img src="../img/map_const_F24.jpg" alt="Project : boot code/app code modifictaion - ftable.inc — map const F24" width="735" height="77" loading="eager" decoding="async"></a>
+<strong>RL78 F23</strong>
+<a href="../img/map_const_F23.jpg"><img src="../img/map_const_F23.jpg" alt="Project : boot code/app code modifictaion - ftable.inc — map const F23" width="736" height="79" loading="lazy" decoding="async"></a>
+<strong>RL78 F13</strong>
+<a href="../img/map_const_F13.jpg"><img src="../img/map_const_F13.jpg" alt="Project : boot code/app code modifictaion - ftable.inc — map const F13" width="743" height="74" loading="lazy" decoding="async"></a>
+<strong>RL78 G15</strong>
+<a href="../img/map_const_G15.jpg"><img src="../img/map_const_G15.jpg" alt="Project : boot code/app code modifictaion - ftable.inc — map const G15" width="736" height="77" loading="lazy" decoding="async"></a>
+<strong>RL78 G16</strong>
+<a href="../img/map_const_G16.jpg"><img src="../img/map_const_G16.jpg" alt="Project : boot code/app code modifictaion - ftable.inc — map const G16" width="737" height="74" loading="lazy" decoding="async"></a></p>
+<p><u>How to Divide Boot and Flash Areas</u></p>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---cstartasm">Project : boot code modification - cstart.asm</h2>
+<p>refer to How to Divide Boot and Flash Areas :
+<strong>3.1.1  Modifying the startup routine (cstart.asm)</strong></p>
+<ul>
+<li>use smart config generate code</li>
+<li>==copy== cstart.asm to boot code project root folder</li>
+<li>==register== to Boot area (boot code) project , then start to ==modify==</li>
+</ul>
+<p>(1)&#32;
+include <a href="#ftable_inc">ftable.inc</a></p>
+<p><a href="../img/cstart_01.jpg"><img src="../img/cstart_01.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 01" width="407" height="194" loading="lazy" decoding="async"></a></p>
+<p>(2)
+comment out conditional check</p>
+<p><a href="../img/cstart_02.jpg"><img src="../img/cstart_02.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 02" width="762" height="276" loading="lazy" decoding="async"></a></p>
+<p>(3)
+modify the section name</p>
+<p><a href="../img/cstart_03.jpg"><img src="../img/cstart_03.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 03" width="767" height="126" loading="lazy" decoding="async"></a></p>
+<p>(4)
+comment out conditional check and assembly instructions</p>
+<p><a href="../img/cstart_04.jpg"><img src="../img/cstart_04.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 04" width="546" height="194" loading="lazy" decoding="async"></a></p>
+<p>(5)
+modify main function name (<strong>boot_main</strong>) <a id="boot_main"></a>
+add branch instructions : <a href="#FALSH_TABLE">FALSH_TABLE</a></p>
+<p><a href="../img/cstart_05.jpg"><img src="../img/cstart_05.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 05" width="800" height="118" loading="lazy" decoding="async"></a></p>
+<p>(6)
+comment out .const section</p>
+<p><a href="../img/cstart_06.jpg"><img src="../img/cstart_06.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 06" width="769" height="354" loading="lazy" decoding="async"></a></p>
+<p>(7)
+modify bsp_init_system function name</p>
+<p><a href="../img/cstart_07.jpg"><img src="../img/cstart_07.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 07" width="533" height="116" loading="lazy" decoding="async"></a></p>
+<p>(8)
+modify hardware init function name (<strong>boot_hdwinit</strong>) <a id="boot_hdwinit"></a></p>
+<p><a href="../img/cstart_08.jpg"><img src="../img/cstart_08.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 08" width="547" height="122" loading="lazy" decoding="async"></a></p>
+<p>(9)
+increase bss size to 0x500</p>
+<p><a href="../img/cstart_09.jpg"><img src="../img/cstart_09.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 09" width="781" height="268" loading="lazy" decoding="async"></a>
+<a href="../img/cstart_10.jpg"><img src="../img/cstart_10.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 10" width="1417" height="699" loading="lazy" decoding="async"></a></p>
+<p>(10)
+add ram flag section</p>
+<pre><code class="language-c">  .SECTION .boot_info, BSS
+  .L_section_boot_info:
+</code></pre>
+<p><a href="../img/cstart_11_3.jpg"><img src="../img/cstart_11_3.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 11 3" width="1786" height="484" loading="lazy" decoding="async"></a></p>
+<p>(11)
+add ==code flash library section==</p>
+<p><a href="../img/cstart_11.jpg"><img src="../img/cstart_11.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 11" width="991" height="748" loading="lazy" decoding="async"></a></p>
+<pre><code class="language-c">  .SECTION RFD_DATA_nR, DATA
+  .SECTION RFD_CMN_fR, TEXTF
+  .SECTION RFD_CF_fR, TEXTF
+  .SECTION SMP_CMN_fR, TEXTF
+  .SECTION SMP_CF_fR, TEXTF
+</code></pre>
+<p><a href="../img/cstart_11_1.jpg"><img src="../img/cstart_11_1.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 11 1" width="1787" height="190" loading="lazy" decoding="async"></a></p>
+<pre><code class="language-c">
+    ; copy RFD external variables having initial value (near)
+    MOV	ES,#HIGHW(STARTOF(RFD_DATA_n))
+    MOVW	BC,#LOWW(SIZEOF(RFD_DATA_n))
+    BR	$.L2_RFD_DATA
+.L1_RFD_DATA:
+    DECW	BC
+    MOV	A,ES:LOWW(STARTOF(RFD_DATA_n))[BC]
+    MOV	LOWW(STARTOF(RFD_DATA_nR))[BC],A
+.L2_RFD_DATA:
+    CLRW	AX
+    CMPW	AX,BC
+    BNZ	$.L1_RFD_DATA
+
+
+    ; copy code to RAM (RFD_CMN)
+    MOV	C,#HIGHW(STARTOF(RFD_CMN_f))
+    MOVW	HL,#LOWW(STARTOF(RFD_CMN_f))
+    MOVW	DE,#LOWW(STARTOF(RFD_CMN_fR))
+    BR	$.L12_TEXT
+.L11_TEXT:
+    MOV	A,C
+    MOV	ES,A
+    MOV	A,ES:[HL]
+    MOV	[DE],A
+    INCW	DE
+    INCW	HL
+    CLRW	AX
+    CMPW	AX,HL
+    SKNZ
+    INC	C
+.L12_TEXT:
+    MOVW	AX,HL
+    CMPW	AX,#LOWW(STARTOF(RFD_CMN_f) + SIZEOF(RFD_CMN_f))
+    BNZ	$.L11_TEXT
+
+    ; copy code to RAM (RFD_CF)
+    MOV	C,#HIGHW(STARTOF(RFD_CF_f))
+    MOVW	HL,#LOWW(STARTOF(RFD_CF_f))
+    MOVW	DE,#LOWW(STARTOF(RFD_CF_fR))
+    BR	$.L22_TEXT
+.L21_TEXT:
+    MOV	A,C
+    MOV	ES,A
+    MOV	A,ES:[HL]
+    MOV	[DE],A
+    INCW	DE
+    INCW	HL
+    CLRW	AX
+    CMPW	AX,HL
+    SKNZ
+    INC	C
+.L22_TEXT:
+    MOVW	AX,HL
+    CMPW	AX,#LOWW(STARTOF(RFD_CF_f) + SIZEOF(RFD_CF_f))
+    BNZ	$.L21_TEXT
+
+    ; copy code to RAM (SMP_CMN)
+    MOV	C,#HIGHW(STARTOF(SMP_CMN_f))
+    MOVW	HL,#LOWW(STARTOF(SMP_CMN_f))
+    MOVW	DE,#LOWW(STARTOF(SMP_CMN_fR))
+    BR	$.L32_TEXT
+.L31_TEXT:
+    MOV	A,C
+    MOV	ES,A
+    MOV	A,ES:[HL]
+    MOV	[DE],A
+    INCW	DE
+    INCW	HL
+    CLRW	AX
+    CMPW	AX,HL
+    SKNZ
+    INC	C
+.L32_TEXT:
+    MOVW	AX,HL
+    CMPW	AX,#LOWW(STARTOF(SMP_CMN_f) + SIZEOF(SMP_CMN_f))
+    BNZ	$.L31_TEXT
+
+    ; copy code to RAM (SMP_CF)
+    MOV	C,#HIGHW(STARTOF(SMP_CF_f))
+    MOVW	HL,#LOWW(STARTOF(SMP_CF_f))
+    MOVW	DE,#LOWW(STARTOF(SMP_CF_fR))
+    BR	$.L42_TEXT
+.L41_TEXT:
+    MOV	A,C
+    MOV	ES,A
+    MOV	A,ES:[HL]
+    MOV	[DE],A
+    INCW	DE
+    INCW	HL
+    CLRW	AX
+    CMPW	AX,HL
+    SKNZ
+    INC	C
+.L42_TEXT:
+    MOVW	AX,HL
+    CMPW	AX,#LOWW(STARTOF(SMP_CF_f) + SIZEOF(SMP_CF_f))
+    BNZ	$.L41_TEXT
+</code></pre>
+<p><a href="../img/cstart_11_2.jpg"><img src="../img/cstart_11_2.jpg" alt="Project : boot code modifictaion - cstart.asm — cstart 11 2" width="1783" height="665" loading="lazy" decoding="async"></a></p>
+<hr>
+<p>boot code : Compare below file to see the difference
+after modification :&#32;
+RL78_F24_Basic_Boot_loader_UART\cstart.asm
+<a href="https://github.com/released/RL78_F24_Basic_Boot_loader_UART/blob/main/cstart.asm">https://github.com/released/RL78_F24_Basic_Boot_loader_UART/blob/main/cstart.asm</a></p>
+<p>code flash :&#32;
+RL78_F24_Basic_Boot_loader_UART\RFDRL78T02\sample\RL78_F24\CF\CCRL\source\cstart.asm</p>
+<p>smart configurator original file :&#32;
+RL78_F24_Basic_Boot_loader_UART\src\smc_gen\r_bsp\mcu\all\cstart.asm</p>
+<p><u>How to Divide Boot and Flash Areas</u></p>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---stkinitasm">Project : boot code modification - stkinit.asm</h2>
+<p>refer to How to Divide Boot and Flash Areas :
+<strong>3.1.2  Modifying hdwinit.asm and stkinit.asm</strong></p>
+<ul>
+<li>use smart config generate code </li>
+<li>==copy== stkinit.asm to boot code project root folder</li>
+<li>==register== to Boot area (boot code) project , then start to ==modify==</li>
+</ul>
+<ul>
+<li>modify the section name</li>
+</ul>
+<p><a href="../img/stkinit_01.jpg"><img src="../img/stkinit_01.jpg" alt="Project : boot code modifictaion - stkinit.asm — stkinit 01" width="689" height="139" loading="lazy" decoding="async"></a></p>
+<p><u>How to Divide Boot and Flash Areas</u></p>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---project-tree">Project : boot code modification - project tree</h2>
+<ul>
+<li>after modification , ==Boot area (boot code) project== will increse 3 files as below</li>
+</ul>
+<p><a href="../img/boot_project_tree_01.jpg"><img src="../img/boot_project_tree_01.jpg" alt="Project : boot code modifictaion - project tree — boot project tree 01" width="421" height="322" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>make sure manual register ==cstart.asm , stkinit.asm== if file ==missing== after ==generate code==</li>
+</ul>
+<p><a href="../img/boot_project_tree_02.jpg"><img src="../img/boot_project_tree_02.jpg" alt="Project : boot code modifictaion - project tree — boot project tree 02" width="363" height="359" loading="lazy" decoding="async"></a></p>
+<p><u>How to Divide Boot and Flash Areas</u></p>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---add-code-flash-library">Project : boot code modification - add CODE FLASH library</h2>
+<ul>
+<li>base on <a href="index.html#target_MCU_flash_type">RL78 MCU</a>  , register correspond ==CODE FLASH library== into Boot area (boot code) project and exclude uncessary file (data flash , extra area)</li>
+</ul>
+<p><a href="../img/RFD_tree_file.jpg"><img src="../img/RFD_tree_file.jpg" alt="Project : boot code modifictaion - add CODE FLASH library — RFD tree file" width="963" height="701" loading="lazy" decoding="async"></a></p>
+<hr>
+<ul>
+<li><p>refer to RL78_F24_Basic_Boot_loader_UART\RFDRL78T02\sample\common\source\codeflash\sample_control_code_flash.c</p>
+</li>
+<li><p><strong>KEY POINT : SAMPLE_START_SECTION_SMP_CF</strong></p>
+</li>
+<li><p><strong>Sample_CodeFlashControl_Erase</strong></p>
+</li>
+</ul>
+<pre><code class="language-c">R_RFD_FAR_FUNC e_sample_ret_t Sample_CodeFlashControl_Erase(uint32_t i_u32_start_addr)
+{
+    /* Local variable definition */
+    e_rfd_ret_t    l_e_rfd_ret_status;
+    e_sample_ret_t l_e_sam_ret_status;
+    e_sample_ret_t l_e_sam_ret_value;
+    bool           l_e_sam_error_flag;
+    // uint16_t       l_u16_count;
+    uint16_t       l_u16_block_number;
+    // uint32_t       l_u32_check_write_data_addr;
+&#32;&#32;&#32;&#32;
+    /* Set local variables */
+    l_e_sam_ret_value           = SAMPLE_ENUM_RET_STS_OK;
+    l_e_sam_error_flag          = false;
+&#32;&#32;&#32;&#32;
+    /* This expression (actual block number) never exceeds the range of casting uint16_t */
+    l_u16_block_number          = (uint16_t)(i_u32_start_addr &gt;&gt; SAMPLE_VALUE_U08_SHIFT_ADDR_TO_BLOCK_CF);
+    // l_u32_check_write_data_addr = i_u32_start_addr;
+&#32;&#32;&#32;&#32;
+    /******************************************************************************************************************
+     * Set the code flash programming mode
+     *****************************************************************************************************************/
+    l_e_rfd_ret_status = R_RFD_SetFlashMemoryMode(R_RFD_ENUM_FLASH_MODE_CODE_PROGRAMMING);
+&#32;&#32;&#32;&#32;
+    if (R_RFD_ENUM_RET_STS_OK != l_e_rfd_ret_status)
+    {
+        l_e_sam_error_flag = true;
+        l_e_sam_ret_value  = SAMPLE_ENUM_RET_ERR_MODE_MISMATCHED;
+    }
+    else
+    {
+        /* No operation */
+    }
+&#32;&#32;&#32;&#32;
+    /******************************************************************************************************************
+     * BLANKCHECK -&gt; ERASE
+     *****************************************************************************************************************/
+    if (false == l_e_sam_error_flag)
+    {
+        /* BLANKCHECK (1 block) */
+        R_RFD_BlankCheckCodeFlashReq(l_u16_block_number);
+        l_e_sam_ret_status = Sample_CheckCFDFSeqEnd();
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        if (SAMPLE_ENUM_RET_ERR_ACT_BLANKCHECK == l_e_sam_ret_status)
+        {
+            /* ERASE (1 block) */
+            R_RFD_EraseCodeFlashReq(l_u16_block_number);
+            l_e_sam_ret_status = Sample_CheckCFDFSeqEnd();
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+            if (SAMPLE_ENUM_RET_STS_OK != l_e_sam_ret_status)
+            {
+                l_e_sam_error_flag = true;
+                l_e_sam_ret_value  = SAMPLE_ENUM_RET_ERR_CMD_ERASE;
+            }
+            else
+            {
+                /* No operation */
+            }
+        }
+        else if (SAMPLE_ENUM_RET_STS_OK != l_e_sam_ret_status)
+        {
+            l_e_sam_error_flag = true;
+            l_e_sam_ret_value  = SAMPLE_ENUM_RET_ERR_CMD_BLANKCHECK;
+        }
+        else
+        {
+            /* No operation */
+        }
+    }
+    else /* true == l_e_sam_error_flag */
+    {
+        /* No operation */
+    }
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+    /******************************************************************************************************************
+     * Set non-programmable mode
+     *****************************************************************************************************************/
+    l_e_rfd_ret_status = R_RFD_SetFlashMemoryMode(R_RFD_ENUM_FLASH_MODE_CODE_TO_NONPROGRAMMABLE);
+&#32;&#32;&#32;&#32;
+    if (R_RFD_ENUM_RET_STS_OK != l_e_rfd_ret_status)
+    {
+        l_e_sam_error_flag = true;
+        l_e_sam_ret_value  = SAMPLE_ENUM_RET_ERR_MODE_MISMATCHED;
+    }
+    else
+    {
+        /* No operation */
+    }
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+    return (l_e_sam_ret_value);
+}
+</code></pre>
+<ul>
+<li><strong>Sample_CodeFlashControl_SingleWrite</strong></li>
+</ul>
+<pre><code class="language-c">R_RFD_FAR_FUNC e_sample_ret_t Sample_CodeFlashControl_SingleWrite(uint32_t i_u32_start_addr,
+                                                      uint8_t __near * inp_u08_write_data)
+{
+    /* Local variable definition */
+    e_rfd_ret_t    l_e_rfd_ret_status;
+    e_sample_ret_t l_e_sam_ret_status;
+    e_sample_ret_t l_e_sam_ret_value;
+    bool           l_e_sam_error_flag;
+    uint16_t       l_u16_count = 0;
+    // uint16_t       l_u16_block_number;
+    // uint32_t       l_u32_check_write_data_addr;
+&#32;&#32;&#32;&#32;
+    /* Set local variables */
+    l_e_sam_ret_value           = SAMPLE_ENUM_RET_STS_OK;
+    l_e_sam_error_flag          = false;
+&#32;&#32;&#32;&#32;
+    /* This expression (actual block number) never exceeds the range of casting uint16_t */
+    // l_u16_block_number          = (uint16_t)(i_u32_start_addr &gt;&gt; SAMPLE_VALUE_U08_SHIFT_ADDR_TO_BLOCK_CF);
+    // l_u32_check_write_data_addr = i_u32_start_addr;
+&#32;&#32;&#32;&#32;
+    /******************************************************************************************************************
+     * Set the code flash programming mode
+     *****************************************************************************************************************/
+    l_e_rfd_ret_status = R_RFD_SetFlashMemoryMode(R_RFD_ENUM_FLASH_MODE_CODE_PROGRAMMING);
+&#32;&#32;&#32;&#32;
+    if (R_RFD_ENUM_RET_STS_OK != l_e_rfd_ret_status)
+    {
+        l_e_sam_error_flag = true;
+        l_e_sam_ret_value  = SAMPLE_ENUM_RET_ERR_MODE_MISMATCHED;
+    }
+    else
+    {
+        /* No operation */
+    }
+&#32;&#32;&#32;
+    /******************************************************************************************************************
+     * WRITE
+     *****************************************************************************************************************/
+    if (false == l_e_sam_error_flag)
+    {
+        // for (l_u16_count = 0u; l_u16_count &lt; i_u16_write_data_length; l_u16_count += 4u)
+        {
+            // R_RFD_WriteCodeFlashReq(i_u32_start_addr + l_u16_count, &amp;inp_u08_write_data[l_u16_count]);
+            R_RFD_WriteCodeFlashReq(i_u32_start_addr , &amp;inp_u08_write_data[l_u16_count]);
+            l_e_sam_ret_status = Sample_CheckCFDFSeqEnd();
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+            if (SAMPLE_ENUM_RET_STS_OK != l_e_sam_ret_status)
+            {
+                l_e_sam_error_flag = true;
+                l_e_sam_ret_value  = SAMPLE_ENUM_RET_ERR_CMD_WRITE;
+                // break;
+            }
+            else
+            {
+                /* No operation */
+            }
+        }
+    }
+    else /* true == l_e_sam_error_flag */
+    {
+        /* No operation */
+    }
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+    /******************************************************************************************************************
+     * Set non-programmable mode
+     *****************************************************************************************************************/
+    l_e_rfd_ret_status = R_RFD_SetFlashMemoryMode(R_RFD_ENUM_FLASH_MODE_CODE_TO_NONPROGRAMMABLE);
+&#32;&#32;&#32;&#32;
+    if (R_RFD_ENUM_RET_STS_OK != l_e_rfd_ret_status)
+    {
+        l_e_sam_error_flag = true;
+        l_e_sam_ret_value  = SAMPLE_ENUM_RET_ERR_MODE_MISMATCHED;
+    }
+    else
+    {
+        /* No operation */
+    }
+&#32;&#32;&#32;&#32;
+    return (l_e_sam_ret_value);
+}
+
+</code></pre>
+<p><u>Renesas Flash Driver RL78 Type 02 User’s  Manual</u></p>
+<p><a href="index.html">Topic index</a> · <a href="architecture.html">Previous</a> · <a href="boot-crc.html">Next</a></p>

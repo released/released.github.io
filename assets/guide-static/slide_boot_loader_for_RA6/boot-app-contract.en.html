@@ -1,0 +1,40 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RA6 Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">Boot / App project and handoff reference</h1>
+<p>Look up linker, startup, Flash, RAM and project handoff requirements.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/boot-app-contract.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/boot-app-contract.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/boot-app-contract.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="flash-ram">Flash and RAM execution</h2>
+<ul>
+<li>FSP Flash HP owns the Code Flash PE chain<br>the Boot adapter checks ranges and ordering.</li>
+<li>START validates/opens the session. Each 32-KiB App block is erased on its first WRITE.</li>
+<li>The page writer combines ordered 4-byte input into 128 bytes and pads the final partial page with FF.</li>
+<li>Flash failure latches the session without replaying a possibly executed write.</li>
+<li>The busy-time SCI/IIC/GPT code, callbacks, relevant constants and helper functions must execute from RAM.</li>
+<li>Retain at least 12 initialized bytes after SRAM-executed code and inspect the actual ELF.</li>
+<li><a href="reference.html#ra6m3-memory-map">Fixed regions and tail protection</a>.</li>
+</ul>
+
+<h2 id="startup-porting">Startup and application entry</h2>
+<ul>
+<li>Preserve FSP startup, warm-start, clock and reset-source logic.</li>
+<li>Use the BSP soft-reset clock setting without skipping required initialization through <code>BSP_CFG_SKIP_INIT</code>.</li>
+<li>Exclude the RAM cookie from stack/BSS/data initialization and validate its reset source.</li>
+<li>Retain <code>hardware_init()</code>, <code>loop()</code>, <code>tmr_1ms_IRQ()</code> and <code>SendChar()</code>.</li>
+<li>Timer ISR counts and raises flags<br>foreground handles LED, Log and ISP dispatch.</li>
+<li>After FSP generation, inspect data/Log pin assignments, IRQ binding and the linker.</li>
+<li>Normal builds preserve FSP settings.</li>
+</ul>
+<p><a href="architecture.html#boot-app-handoff">RAM cookie and Cortex-M handoff</a>.</p>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">Chapters</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

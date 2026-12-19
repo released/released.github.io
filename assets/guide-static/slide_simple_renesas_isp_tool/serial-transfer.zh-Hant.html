@@ -1,0 +1,20 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">ISP Tool</a> · <a href="serial-isp.html">串列共用接線與更新流程</a></p>
+
+<h1 id="article_top">串列 Custom Transfer 通訊測試</h1>
+<p>驗證獨立 Transfer 的收送與 CRC，不擦寫 Flash。</p>
+<!-- TASK_BODY_BEGIN -->
+
+<h3 id="serial-transfer-test">Custom Transfer 與 Xmodem</h3>
+<p>安裝所選 standalone Transfer HEX 後，選表中的 Transfer workflow，依序 <strong>Discover Test Target → Transfer Test</strong>。
+這些測試不使用 App BIN、不擦寫 Flash，也不回報 installed Boot／App metadata。</p>
+<ul>
+<li>Xmodem Transfer 先以 command0x24 宣告389 useful bytes及 CRC32，再進行128-byte block接收。</li>
+<li>最後不足128 bytes以1A padding，完成後回到 framed control，讀取 counters。</li>
+<li>CRC16驗證每個區塊，CRC32驗證 useful bytes。</li>
+<li>診斷用 RAM sink不啟動 Flash或reset。</li>
+</ul>
+<p><a href="serial-wiring.html">接線與安裝產物</a> · <a href="serial-diagnostics.html">Log 與診斷</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="serial-isp.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

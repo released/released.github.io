@@ -5,6 +5,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
+import {dynamicTestShell} from './static_rollout_checks.mjs';
 
 const english='# Guide\n\n## Inserted\n\n## Existing\n';
 const previousEnglish='# Guide\n\n## Existing\n';
@@ -63,7 +64,7 @@ export async function optimizationResponse(path,root){
   headings:fresh?['指南','新增標題','既有標題']:['指南','既有標題'],
   source_sha256:digest(fresh?chinese:previousChinese),english_sha256:digest(fresh?english:previousEnglish)};
  const metadata={schema:1,guideRoots:[],navigation:{},pages:path==='/__opt-missing.html'?{}:{'__opt-content.md':page}};
- let shell=await readFile(join(root,'slide_boot_loader_for_RA6/index.html'),'utf8');
+ let shell=dynamicTestShell(await readFile(join(root,'slide_boot_loader_for_RA6/index.html'),'utf8'));
  shell=shell.replace(/data-language-page="[^"]*"/,'data-language-page="__opt-content.md"')
   .replace(/data-markdown="[^"]*"/,'data-markdown="__opt-content.md"')
   .replace(/<script[^>]*src="[^"]*guide-routes\.js"[^>]*><\/script>/g,'')

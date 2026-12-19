@@ -1,0 +1,98 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">MCU 範例與接線索引</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/examples.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/examples.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/examples.html">RA6</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<ul>
+<li><a href="#device-upgrade-paths">依 EVM 與介面選擇</a></li>
+<li><a href="#example-roles">Transfer、Boot 與 App</a></li>
+<li><a href="#project-catalog">獨立工程名稱</a></li>
+</ul>
+
+<h2 id="device-upgrade-paths">依 EVM 與介面選擇</h2>
+<p>使用的 EVM 為 <strong>EK-RA6M3 v1／R7FA6M3AH3CFC</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>配置與機制</th>
+<th>接線</th>
+<th>實板紀錄</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I2C</td>
+<td><a href="i2c-device.html#upgrade-ra6m3-i2c">IIC2</a></td>
+<td><a href="serial-device.html#ra6m3-evm-wiring">接點表</a></td>
+<td><a href="experiments.html#ra6m3-i2c-update-measurements">I2C</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="uart-device.html#upgrade-ra6m3-uart">SCI8</a></td>
+<td><a href="serial-device.html#ra6m3-evm-wiring">接點表</a></td>
+<td><a href="experiments.html#ra6m3-uart-update-measurements">UART</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="xmodem-device.html#upgrade-ra6m3-xmodem">CRC128</a></td>
+<td><a href="serial-device.html#ra6m3-evm-wiring">接點表</a></td>
+<td><a href="experiments.html#ra6m3-xmodem-update-measurements">Xmodem</a></td>
+</tr>
+</tbody></table>
+<p>工程名稱是角色與配對識別。</p>
+<p><a href="../slide_simple_renesas_isp_tool/downloads.html#sample-repositories-ra6">GitHub 範例入口</a>集中列出已提供的 Transfer、Boot 與 App。</p>
+
+<h2 id="example-roles">Transfer、Boot 與 App</h2>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>安裝／輸入</th>
+<th>責任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Transfer</td>
+<td>自己的 ELF／HEX</td>
+<td>PING／ECHO／counter<br>不需要 App BIN，不擦寫 Flash</td>
+</tr>
+<tr>
+<td>Boot</td>
+<td>配對 Boot 的 ELF／HEX</td>
+<td>常駐更新、映像驗證、Flash backend</td>
+</tr>
+<tr>
+<td>App</td>
+<td>配對 <code>_update.bin</code></td>
+<td>App 功能、INFO／readback、ENTER</td>
+</tr>
+</tbody></table>
+<p>UART_printf 為 Log／timer／LED 起點。各 ISP 工程獨立擁有來源、FSP 設定與建置工具。</p>
+
+<h2 id="project-catalog">獨立工程名稱</h2>
+<h3 id="i2c">I2C</h3>
+<ul>
+<li>Transfer：<code>Sample_Project_RA6M3_I2C_Slave_Transfer</code></li>
+<li>Boot：<code>Sample_Project_RA6M3_ISP_Boot_loader_I2C</code></li>
+<li>App：<code>Sample_Project_RA6M3_ISP_Boot_loader_I2C_app</code></li>
+</ul>
+<h3 id="uart">UART</h3>
+<ul>
+<li>Transfer：<code>Sample_Project_RA6M3_UART_Transfer</code></li>
+<li>Boot：<code>Sample_Project_RA6M3_ISP_Boot_loader_UART</code></li>
+<li>App：<code>Sample_Project_RA6M3_ISP_Boot_loader_UART_app</code></li>
+</ul>
+<h3 id="xmodem">Xmodem</h3>
+<ul>
+<li>Transfer：<code>Sample_Project_RA6M3_Xmodem_Transfer</code></li>
+<li>Boot：<code>Sample_Project_RA6M3_ISP_Boot_loader_Xmodem</code></li>
+<li>App：<code>Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app</code></li>
+</ul>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">章節索引</a></p>

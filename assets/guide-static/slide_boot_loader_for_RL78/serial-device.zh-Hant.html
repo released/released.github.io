@@ -1,0 +1,508 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">串列 ISP 工程設定</h1>
+<p>查閱平台配置、C header、建置、Metadata 與 SC 設定。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/serial-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/serial-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/serial-device.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>封包查表：</strong> <a href="serial-protocol.html#guide-serial-device-5">Frame、命令、INFO 與 Status</a></p>
+<!-- TASK_AID_END -->
+
+<!-- SERIAL_DEVICE_GUIDE_BEGIN -->
+
+<h2 id="serial-device-engineering">MCU 串列 ISP 工程配置</h2>
+<ul>
+<li>F13、F24、G16、G22 分別提供 UART、Xmodem、I2C 的獨立 Boot／App／Transfer。</li>
+<li>每份 Device Boot 只編入所選的一種更新介面／協定。</li>
+<li>UART0保留診斷文字。</li>
+<li>Tool操作與接線見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#uart-device-operation">串列 device 操作</a>，本節集中於工程編輯與資料契約。</li>
+<li>Tool選取值、Boot／App初始化、live INFO與BIN需對應的項目集中於<a href="https://released.github.io/slide_simple_renesas_isp_tool/#serial-update-requirements">通訊設定與更新必要條件</a>。</li>
+</ul>
+
+<h3 id="guide-serial-device-1">配置與資料來源</h3>
+<p>UART／I2C／Xmodem App 與 Transfer 的 <code>custom_func.c</code> 擁有 UART0 console：</p>
+<ul>
+<li><code>isp_console.inc</code> 在主迴圈輸出有效封包的 sequence、command、length 與完整 payload<br>ISR 不解析文字或執行 reset。</li>
+<li>Xmodem 的 trace 對應 framed ISP control request／reply<br>CRC128 資料串流由獨立 receiver 處理。串流期間持續服務診斷 UART，z/Z 等待串流釋放後才允許一般重置。</li>
+<li>G16 Xmodem 在完整 framed request 解碼後，借用已閒置的 parser bytes 傳送同步 reply<br>reply 完成後才切換同一 union 為 Xmodem 接收狀態。保持原有 512-byte stack 與 no-init RAM 分區。</li>
+<li>F13／F24／G22／RH850 保存有上限的封包快照<br>G16 保留原 stack，借用既有 request／reply，最多200ms後釋放並記錄文字丟棄。</li>
+<li>UART0 <code>z</code>／<code>Z</code> 只要求一般重置<br>資料介面完成目前回覆後才允許重置，I2C 包含最後 NACK／STOP。診斷 TX 停滯不會無限阻擋已可執行的重置。</li>
+<li>I2C backend 區分完整回覆與已放棄交易。最後活動後 2 秒仍未完成的 mailbox 會清除<br>App／Transfer 同步取消該回覆的待執行動作及未完成文字，不將放棄視為成功 ACK。</li>
+<li>交易放棄後，明確輸入 UART0 <code>z/Z</code> 仍須通過 bus idle 與非更新中條件<br>不會自動重置，也不會沿用已取消的 ENTER 動作。</li>
+<li>Boot／App metadata、IRQ、Flash geometry、UART1 binary 與 I2C mailbox 格式維持各自契約。UART0 接線與操作集中於<a href="https://released.github.io/slide_simple_renesas_isp_tool/#uart-device-operation">串列 device 操作</a>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU</th>
+<th>CPU／時鐘</th>
+<th>Code Flash／RAM</th>
+<th>App最大完整BIN</th>
+<th>尾端保護區</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td>32MHz／X1 4MHz</td>
+<td>128KiB／8KiB</td>
+<td>119KiB</td>
+<td>0x1FC00..0x1FFFF</td>
+</tr>
+<tr>
+<td>F24</td>
+<td>40MHz／X1 4MHz</td>
+<td>256KiB／24KiB</td>
+<td>247KiB</td>
+<td>0x3FC00..0x3FFFF</td>
+</tr>
+<tr>
+<td>G16</td>
+<td>16MHz／HOCO</td>
+<td>32KiB／2KiB</td>
+<td>23KiB</td>
+<td>0x07C00..0x07FFF</td>
+</tr>
+<tr>
+<td>G22</td>
+<td>32MHz／HOCO</td>
+<td>64KiB／4KiB</td>
+<td>54KiB</td>
+<td>0x0F800..0x0FFFF</td>
+</tr>
+</tbody></table>
+<ul>
+<li>各工程Boot為0x0000..0x1FFF（8KiB），建置檢查至少512-byte餘裕。</li>
+<li>App表為0x2000..0x20FF，metadata為0x2100..0x21FF，程式從0x2200開始。</li>
+<li>完整BIN含上述內容、padding及末端4-byte CRC32。</li>
+<li>尾端保護與安裝方式見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-debug-monitor">Flash尾端與debug monitor</a>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU</th>
+<th>更新UART RX向量</th>
+<th>IICA0向量</th>
+<th>1-ms timer向量</th>
+<th>Flash實作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td>0x40</td>
+<td>0x28</td>
+<td>0x1E</td>
+<td>FSL Type01，Flash busy鏈位於RAM</td>
+</tr>
+<tr>
+<td>F24</td>
+<td>0x40</td>
+<td>0x28</td>
+<td>0x2E</td>
+<td>RFD Type02，Flash busy鏈位於RAM</td>
+</tr>
+<tr>
+<td>G16</td>
+<td>0x20</td>
+<td>0x2C</td>
+<td>0x1C</td>
+<td>RFSP Type01，Code Flash操作期間CPU停止執行</td>
+</tr>
+<tr>
+<td>G22</td>
+<td>0x26</td>
+<td>0x2A</td>
+<td>0x2E</td>
+<td>RFD Type01，startup複製Flash driver到RAM</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>向量值是MCU實體vector的byte address，來源為對應硬體手冊的向量表及工程iodefine.h。</p>
+</li>
+<li><p>G16／G22 UART1使用SAU0 channels2／3。</p>
+</li>
+<li><p>實際pin與PIOR值由各board adapter管理。</p>
+</li>
+<li><p>Flash函式的ROM儲存與RAM執行概念見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-ram-execution">Flash執行位置</a>。</p>
+</li>
+<li><p>UART速率由 <code>isp_transport_config.h</code> 宣告。</p>
+</li>
+<li><p>INFO、metadata及周邊分頻需一致。</p>
+</li>
+<li><p><code>isp_bus_contract.h</code> 檢查各宣告值。</p>
+</li>
+<li><p>SAU adapter依目前選定的UART source clock產生SDR， <code>isp_uart_timing.h</code> 拒絕無法表示或誤差超過2%的組合。</p>
+</li>
+<li><p>UART0 Log維持獨立分頻。</p>
+</li>
+<li><p>若速率需要不同的SPS時脈來源，先調整board adapter與其source clock，再重建配對Boot／App。</p>
+</li>
+<li><p>設定檢查通過不代替實際電氣與通訊時序驗證。</p>
+</li>
+</ul>
+
+<h3 id="guide-serial-device-2">編輯、產生與建置</h3>
+<table>
+<thead>
+<tr>
+<th>輸入／來源</th>
+<th>用途與編輯時機</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App app_image_config.h</td>
+<td>發行version、build、target、DEVICE_APP、update transport、version control<br>每個define附註解</td>
+</tr>
+<tr>
+<td>App app_irq_handlers.h</td>
+<td>實體vector與global ISR mapping<br>新增中斷時編輯</td>
+</tr>
+<tr>
+<td>App custom_func.c</td>
+<td>hardware_init／loop 入口、業務功能、APP_LOG_TAG與counter觀察<br><a href="https://released.github.io/slide_boot_loader_for_RL78/#device-project-entry">入口與產碼說明</a></td>
+</tr>
+<tr>
+<td>各工程 image_metadata_config.h</td>
+<td>MCU／Flash、App起點／容量、格式、IRQ ABI、Boot identity</td>
+</tr>
+<tr>
+<td>各工程 isp_transport_config.h</td>
+<td>UART／I2C／Xmodem的編譯契約、速率、位址、timeout</td>
+</tr>
+<tr>
+<td>各工程 boot_app_handoff.h</td>
+<td>owner與RAM保留區、ENTER／更新完成marker</td>
+</tr>
+<tr>
+<td>工程同名 .scfg</td>
+<td>SC適用工程的MCU、時脈、UART／IICA與腳位配置，見<a href="#serial-scfg-workflow">SC設定與重新產生</a></td>
+</tr>
+<tr>
+<td>image_metadata.c/.h、image_metadata_profile.c</td>
+<td>中性parser與expected profile<br>不操作UART／I2C／Flash</td>
+</tr>
+<tr>
+<td>產生的INC／identity／vectors</td>
+<td>Pre-build輸出<br>由上述C headers產生，不另行手改</td>
+</tr>
+</tbody></table>
+<p>Boot／App／Transfer 各自包含 API、設定 header 與建置工具，不依賴相鄰工程。
+目錄分工見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-project-entry">工程目錄與程式入口</a>。</p>
+<ol>
+<li>以 CS+ 開啟所選工程的 <code>.mtpj</code>，使用工程設定的 CC-RL。</li>
+<li>選擇 <code>DefaultBuild</code>，執行 <strong>Build／Rebuild</strong>。</li>
+<li>在 Output 確認編譯、連結及 pre/post-build 檢查均成功。</li>
+</ol>
+<p>CS+ 會自動執行既有的產表、驗證與封裝 hooks。
+IDE 建置流程見 <a href="https://released.github.io/slide_boot_loader_for_RL78/app-development.html#device-app-build">CS+ 建置與產物核對</a>。</p>
+<ul>
+<li><p>Pre-build產生完整表與metadata。</p>
+</li>
+<li><p>post-build核對實際linked image、ISR返回方式、CRC、ROM／RAM範圍後產生_update.bin與app_build_report.html。</p>
+</li>
+<li><p>HTML列出實際BIN的metadata bytes、IRQ、CRC與雜湊。</p>
+</li>
+<li><p>它是編譯報告，不是板上更新結果。</p>
+</li>
+<li><p>F13 UART／I2C／Xmodem App 以 <code>.boot_info</code> 保留 <code>0xFF710..0xFF71F</code> 的 no-init 交接 RAM<br>owner、HANDOFF、更新完成與返回 Boot 標記不由 startup 清除。</p>
+</li>
+<li><p>F13 App post-build 以實際 map 核對交接區、堆疊及一般 RAM 初始化範圍互不重疊，且堆疊至少保留 512 bytes<br>動態堆疊用量仍需依 App 工作負載驗證。各標記的生命週期與位址差異見 <a href="boot-app-contract.html#guide-porting-5">RAM 交接契約</a>。</p>
+</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    H["App C headers / MCU與ISP工程配置"] --&gt; P["Pre-build檢查設定與產生 identity / metadata / App IRQ表"]
+    S["SC適用工程：編輯 .scfg"] --&gt; G["Generate Code：產生周邊設定"]
+    G --&gt; P
+    P --&gt; C["CS+分開編譯連結 Boot與App"]
+    C --&gt; V["核對實際映像 / 全表 / ROM與RAM範圍"]
+    V -- 不符合 --&gt; E["停止封裝 / 保留錯誤"]
+    V -- 符合 --&gt; B["封裝_update.bin / 完整CRC32 / HTML摘要"]
+    B --&gt; T["Tool離線驗證 / 與即時Device比對"]
+</code></pre>
+<ul>
+<li>Boot持有完整實體vector。</li>
+<li>AA選Boot，55經App表轉送。</li>
+<li>App ISR為global、無vect=的interrupt pragma，並列於app_irq_handlers.h。</li>
+<li>同一專案不能重複定義同名ISR。</li>
+<li>分開連結的Boot／App可以同名。</li>
+<li>新增IRQ亦包含C來源註冊、周邊初始化與旗標清除。</li>
+<li>完整流程見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-irq-ownership">App IRQ編輯</a>。</li>
+</ul>
+
+<h3 id="guide-serial-device-3">Metadata offset與協定配置</h3>
+<ul>
+<li>總長256bytes，core128bytes、其餘128為FF。</li>
+<li>除ASCII與byte欄位外，多byte整數採little-endian。</li>
+<li>下列offset相對於metadata起點0x2100。</li>
+<li>例如version在0x2110，policy在0x2174。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Bytes</th>
+<th>內容／來源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>00</td>
+<td>4</td>
+<td>49 53 50 00，ISP加NUL<br>不是周邊名稱</td>
+</tr>
+<tr>
+<td>04</td>
+<td>4</td>
+<td>0x00038006：format6、core128、flags3</td>
+</tr>
+<tr>
+<td>08</td>
+<td>4</td>
+<td>0x01010055 UART、0x01010049 I2C、0x01010058 Xmodem</td>
+</tr>
+<tr>
+<td>0C</td>
+<td>4</td>
+<td>MCU target：F13B／F24B／016B／022B</td>
+</tr>
+<tr>
+<td>10／14</td>
+<td>各4</td>
+<td>App version／build，來自App header</td>
+</tr>
+<tr>
+<td>18</td>
+<td>4</td>
+<td>完整BIN實際長度，由post-build產生</td>
+</tr>
+<tr>
+<td>1C／20／24／28／2C</td>
+<td>各4</td>
+<td>App起點／容量／Code Flash／Boot／erase bytes</td>
+</tr>
+<tr>
+<td>30／34／38／3C</td>
+<td>各4</td>
+<td>I2C為編譯Hz／7-bit address／0／0，範例100000／20h／0／0<br>UART與Xmodem皆0</td>
+</tr>
+<tr>
+<td>40..4F／50..5B</td>
+<td>16／12</td>
+<td>MCU part／family，ASCII與NUL padding</td>
+</tr>
+<tr>
+<td>5C</td>
+<td>4</td>
+<td>最小完整BIN516bytes</td>
+</tr>
+<tr>
+<td>60</td>
+<td>4</td>
+<td>UPD1 policy magic</td>
+</tr>
+<tr>
+<td>64</td>
+<td>4</td>
+<td>UART／Xmodem=04012003h，I2C=02012003h<br>policy3、32bytes、DEVICE_APP與允許transport</td>
+</tr>
+<tr>
+<td>68／6C</td>
+<td>各4</td>
+<td>MCU IRQ ABI／最低Boot版本</td>
+</tr>
+<tr>
+<td>70</td>
+<td>4</td>
+<td>UART／Xmodem編譯baud，範例115200<br>I2C=0</td>
+</tr>
+<tr>
+<td>74</td>
+<td>4</td>
+<td>version control：0任意版本、1同版／新版</td>
+</tr>
+<tr>
+<td>78..7F／80..FF</td>
+<td>8／128</td>
+<td>零／FF</td>
+</tr>
+</tbody></table>
+<ul>
+<li>版本號採00MMmmpp，build分開回報。</li>
+<li>最低Boot不是App／Boot版號相等要求。</li>
+<li>只有完整驗證通過的installed App提供版本下限。</li>
+<li>FORCE_START只略過該交易版本排序，其他格式、identity、layout、IRQ與CRC檢查不變。</li>
+</ul>
+<p><a id="serial-scfg-workflow"></a></p>
+
+<h3 id="guide-serial-device-4">SC設定與重新產生</h3>
+<p>F24、G16、G22 的 UART／Xmodem／I2C Boot、App、Transfer各自帶有同名 <code>.scfg</code>。
+F13使用工程內的Code Generator與board設定，沿用相同的metadata與App IRQ編輯方式。</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>SC元件</th>
+<th>Runtime負責</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART／Xmodem</td>
+<td>UART0 Log、UART1更新、TAU0_1一毫秒tick、r_bsp時脈資料</td>
+<td>有界RX queue、協定處理與傳送完成判斷</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>UART0 Log、IICA0 Slave、TAU0_1一毫秒tick、r_bsp時脈資料</td>
+<td>Mailbox、STOP／NACK與回覆完成後的reset條件</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Xmodem與UART使用相同周邊配置。</li>
+<li>XMODEM-CRC128的資料處理由協定程式負責。</li>
+<li>各MCU的腳位見工程README。</li>
+<li>G16的16MHz時脈依據<a href="https://www.renesas.com/en/products/rl78-g16/part-details/r5f121bcana-40">原廠器件規格</a>。</li>
+</ul>
+<p>G16 的 UART／I2C／Xmodem Boot、App、Transfer 使用相同的 16 MHz 除錯設定：</p>
+<ul>
+<li>CC-RL 的 User option bytes 為 <code>EEF7F9</code>，OCD option byte 為 <code>85</code><br>對應 Flash <code>0xC0..0xC3</code> 的 <code>EE F7 F9 85</code>。</li>
+<li>Security option byte 維持停用、值留空<br>此欄位與獨立的 10-byte OCD Security ID 不同。</li>
+<li>CC-RL 明確設定 <code>C0=EE</code>，停用 WDT 與待機計數。SC 未配置 WDT 時產生的 IAR 專用預設 <code>EF</code> 不適用此設定<br>保留產生檔，由 linker 選項決定 CC-RL 映像。</li>
+<li>其餘 option bytes 與產生的 BSP 設定核對。BSP 中標示供 IAR 使用的巨集，不會取代 CC-RL 的專案設定。</li>
+<li>Pre-build 核對設定<br>post-build 直接核對 linked HEX 的四個位元組，再進行封裝。App 更新 BIN 從 <code>0x2000</code> 起，不包含 Boot 的 option bytes<br>App-only 建置不改寫配對 Boot。</li>
+</ul>
+<p>G16 的 option bytes 有以下限制，位元定義見 <a href="https://www.renesas.com/en/document/mah/rl78g16-users-manual-hardware">G16 硬體手冊第 21 章</a>：</p>
+<ul>
+<li><code>C0=EF</code> 的 <code>WDTON=0、WDSTBYON=1</code> 為禁止組合<br>此設定使用 <code>EE</code>。</li>
+<li><code>C2=F9</code> 選擇 16 MHz，<code>F8</code> 屬禁止設定。</li>
+<li>OCD 的低 7 位固定為 <code>0000101</code>，啟用除錯時使用 <code>C3=85</code>。G16 不支援以 <code>84</code> 選擇 ID 認證失敗清除 Flash。</li>
+</ul>
+<ol>
+<li>在CS+開啟所選工程，進入Smart Configurator節點，開啟工程同名 <code>.scfg</code>。</li>
+<li>修改通訊設定時，同步核對配對Boot的 <code>isp_transport_config.h</code>，以及Boot／App／Transfer各自的SC設定。</li>
+</ol>
+<ul>
+<li>UART1 baud與編譯契約一致。</li>
+<li>UART0保留獨立Log設定。</li>
+</ul>
+<ol start="3">
+<li>I2C契約與Tool使用7-bit位址。SC的address欄位對應SVA暫存器值：<code>SVA = 7-bit address &lt;&lt; 1</code>。</li>
+</ol>
+<ul>
+<li>例如7-bit <code>0x20</code> 對應SVA <code>0x40</code>，SC十進位輸入值為 <code>64</code>。</li>
+<li>7-bit <code>0x42</code> 對應SVA <code>0x84</code>，十進位值為 <code>132</code>。</li>
+</ul>
+<ol start="4">
+<li>在 SC 執行 <strong>Generate Code</strong>，再於 CS+ 執行 <strong>Rebuild</strong>。</li>
+<li>核對建置輸出的 <code>PASS SC MCU/pins/clocks/serial/timer and actual generated registers</code>。
+App建置完成後，再開啟 <code>DefaultBuild/app_build_report.html</code> 檢查實際BIN的metadata與IRQ內容。</li>
+</ol>
+<ul>
+<li><p>Pre-build會對照 <code>.scfg</code>、實際 <code>src/smc_gen</code> 產物與C header契約， 將核對過的時脈、UART0分頻、timer及IICA timing輸出至工程自己的 <code>sc_peripheral_config.generated.h</code>，供runtime初始化使用。</p>
+</li>
+<li><p>此header是產物，不另行編輯。</p>
+</li>
+<li><p>修改設定後，透過SC重新產生及Rebuild更新。</p>
+</li>
+<li><p>若出現 <code>SC consistency</code> 或 <code>Regenerate SC</code>，建置會在產表與封裝前停止。</p>
+</li>
+<li><p>訊息會指出MCU、腳位、時脈、速率、位址或尚未更新的產物。</p>
+</li>
+<li><p>調整對應輸入後再產生。</p>
+</li>
+<li><p>目前board adapter固定管理所列的clock與pin路由。</p>
+</li>
+<li><p>若改用其他腳位或clock來源，也需修改adapter及其檢查條件。</p>
+</li>
+<li><p>工程保留自己的startup與IRQ入口。</p>
+</li>
+<li><p>SC的周邊設定透過上述header接入。</p>
+</li>
+<li><p>UART／IICA預設callback ISR不另外加入連結，App也不產生第二套實體vector。</p>
+</li>
+<li><p>App新增中斷仍由<a href="https://released.github.io/slide_boot_loader_for_RL78/#device-irq-ownership">App IRQ編輯流程</a>處理。</p>
+</li>
+<li><p>SC重新產生與建置檢查不代表已完成板上通訊、動態stack或Flash操作驗證。</p>
+</li>
+</ul>
+
+<h3 id="guide-serial-device-9">驗證範圍</h3>
+<ul>
+<li><p>共用驅動修正須分別檢查 MCU、介面與 Boot／App／Transfer 的適用範圍。</p>
+</li>
+<li><p>來源同步、目標建置、更新 BIN 與容量測試 BIN 是不同產物。</p>
+</li>
+<li><p>同步來源後，既有 BIN 仍保有原本的執行內容。</p>
+</li>
+<li><p>F13、F24、G16、G22 的 I2C 工程各自編譯本地 driver<br>Boot 與 App 都需納入修正評估。</p>
+</li>
+<li><p>App-only 建置保留配對 Boot<br>Boot 更新另依安裝流程處理。</p>
+</li>
+<li><p>App 重建後重新產生容量測試 BIN，核對來源雜湊、CRC、長度與保護區<br>Tool 重新載入該檔案。</p>
+</li>
+<li><p>其他介面及 RH850 依實際 driver／IRQ／timer 判斷，不直接套用 RL78 暫存器對策。</p>
+</li>
+</ul>
+<p>操作與容量測試順序見<a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#i2c-test-bin-sequence">Tool I2C 流程</a>。</p>
+<ul>
+<li><p>F24 I2C 一般更新已涵蓋原始 App 與 8／24／56／120／247 KiB 映像： END 成功、App ready 與全部 installed metadata 相符，UART0 也有重啟後持續運作紀錄。</p>
+</li>
+<li><p>環境、分階段耗時及限制集中於<a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#f24-i2c-update-measurements">F24 I2C 更新量測</a>。</p>
+</li>
+<li><p>此結果不延伸為其他 MCU／介面、冷啟動、斷電恢復或原始異常根因的驗證。</p>
+</li>
+<li><p>離線檢查包含實際App BIN、production PC client、C engine、transport loop／receiver、四系列IICA register模型，以及CS+ linked metadata／vector／ROM／RAM guards。</p>
+</li>
+<li><p>App-only建置會比對Boot來源與產物雜湊，確認未被改寫。</p>
+</li>
+<li><p>這些檢查不代替實板電氣、Flash timing、中斷、動態stack、重啟與斷電測試。</p>
+</li>
+<li><p>F24 Xmodem 的 Transfer 與原始 App／8..247 KiB 更新有獨立實板紀錄。</p>
+</li>
+<li><p>完整映像 CRC、重啟後 APP_READY 與 installed metadata 均相符，UART0 trace 及 counter 可互相核對。</p>
+</li>
+<li><p>Transfer 的累積 RX errors=44 與先前連線錯誤另列限制。</p>
+</li>
+<li><p>其餘型號、z/Z 人工重置、冷啟動與斷電恢復不由本批資料推定。</p>
+</li>
+<li><p>見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#f24-xmodem-update-measurements">F24 Xmodem 量測與限制</a>。</p>
+</li>
+<li><p>F24 Xmodem 的原始 App 與 8..247 KiB 映像已有 EOT／END CRC、APP_READY、全部 installed metadata 及 UART0 重啟與持續 counter 的對照資料。</p>
+</li>
+<li><p>獨立 Transfer 有 framed trace，但累積 RX errors=44 保留。</p>
+</li>
+<li><p>實測條件與限制見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#f24-xmodem-update-measurements">F24 Xmodem 量測</a>。</p>
+</li>
+<li><p>不延伸為其他 MCU、z/Z 人工重置、冷啟動或斷電恢復的實板證據。</p>
+</li>
+<li><p>F13 的 UART ISP 與 Xmodem 各有獨立的接線、更新步驟及 Boot／App 流程。</p>
+</li>
+<li><p><a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#f13-uart-update-measurements">UART ISP 量測</a>與 <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#f13-xmodem-update-measurements">Xmodem 量測</a>包含原始 App、24／56／119 KiB 的更新結果及 UART0 輸出條件。</p>
+</li>
+<li><p>Transfer 的累積 RX 錯誤與更新後 App 快照分別呈現。</p>
+</li>
+<li><p>冷啟動、斷電恢復與人工 z/Z 操作不由這批更新資料推定。</p>
+</li>
+</ul>
+
+<h3 id="g16-boot-console-security">G16 Boot 診斷與下載認證</h3>
+<ul>
+<li><p>UART／Xmodem Boot 保留診斷程式，Board 初始化後、App 檢查前設定靜默<br>執行期間沒有 UART0 <code>0</code>／<code>1</code> log 控制入口。App／Transfer 的 UART0 console 與 Boot 分開。</p>
+</li>
+<li><p>G16 的 on-chip debug Security ID 位於 <code>0xC4..0xCD</code>，長度 10 bytes<br>範例的 linker 與 CS+ debugger ID 均為 <code>00000000000000000000</code>。建置檢查連結輸出及分割後 Boot HEX 的實際 ID，避免未設定區域被填成全 FF。</p>
+</li>
+<li><p>OCD <code>0xC3=0x85</code> 保持啟用<br>G16 的認證失敗不會自動清除 Flash。此 ID 與 Flash programmer 的 serial programming security ID 是不同設定。<a href="https://www.renesas.com/en/document/mah/rl78g16-users-manual-hardware">G16 硬體手冊</a></p>
+</li>
+<li><p>G16 的設定與量測依介面查閱：<a href="experiments.html#g16-i2c-update-measurements">I2C</a>／<a href="experiments.html#g16-uart-update-measurements">UART</a>／<a href="experiments.html#g16-xmodem-update-measurements">Xmodem</a>。</p>
+</li>
+<li><p>各表分別列出正常更新與獨立 Transfer 的證據範圍。</p>
+</li>
+<li><p>冷啟動等結果不由正常更新推定。</p>
+<!-- SERIAL_DEVICE_GUIDE_END --></li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">指南入口</a></p>

@@ -1,0 +1,78 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">ISP Tool</a></p>
+
+<h1 id="article_top">UART 操作</h1>
+<p>Device baud、UART ISP 更新與 Custom Transfer。</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g22.html#flash-only-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<p><a id="uart-operation"></a></p>
+<ol>
+<li>依下表 MCU／EVM 接線交叉連接資料 TX／RX，獨立診斷 Log 另接 terminal，再完成 <a href="operation.html#tool-operation">Open + Probe Host</a>。</li>
+<li>選 <strong>UART / Xmodem</strong> tab、實接 <strong>Bridge port</strong> 與 <strong>Device baud</strong>，Workflow 選 <strong>UART ISP</strong>。Host Baud 與 Device baud 分開設定<br>Device 使用 8-N-1，範例預設 115200。</li>
+<li>依<a href="serial-app-update.html#serial-app-update">共用更新流程</a>更新配對 App BIN<br>測試獨立 UART Transfer 時改選 <strong>Custom Transfer → Discover Test Target → Transfer Test</strong>，不擦寫 Flash。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>需要查閱的資料</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU 工程、Boot／App 機制、實驗資料</td>
+<td><a href="../slide_boot_loader_for_RL78/uart-device.html">RL78 UART</a>／<a href="../slide_boot_loader_for_RH850/uart-device.html">RH850 UART</a>／<a href="../slide_boot_loader_for_RA6/uart-device.html">RA6 UART</a></td>
+</tr>
+<tr>
+<td>MCU／EVM 資料與獨立 Log 接線</td>
+<td><a href="../slide_boot_loader_for_RL78/examples.html#example-wiring">RL78</a>／<a href="../slide_boot_loader_for_RH850/examples.html#example-wiring">RH850</a>／<a href="../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">RA6</a></td>
+</tr>
+<tr>
+<td>App 如何回到 Boot、需保留哪些程式</td>
+<td><a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></td>
+</tr>
+<tr>
+<td>導入自己的 App：逐步移植</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>可選 baud 與映像條件</td>
+<td><a href="serial-app-update.html#serial-update-requirements">通訊設定與更新必要條件</a></td>
+</tr>
+<tr>
+<td>獨立 Log、RX／TX 診斷及 z/Z</td>
+<td><a href="serial-diagnostics.html#serial-device-diagnostics">Device 串列診斷</a></td>
+</tr>
+</tbody></table>
+<hr>
+<p><a href="index.html">Tool 首頁</a> · <a href="serial-isp.html">共用接線與更新流程</a> · <a href="status-and-reports.html">結果與報告</a></p>

@@ -1,0 +1,35 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">RL78/G16 Flash library 與 IDE 實作</h1>
+<p>依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/flash-library-g16.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-library.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-library.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>共同前置步驟：</strong> <a href="flash-library.html#flash-library-workshop">記憶體契約、工程建立與驗收</a></p>
+<!-- TASK_AID_END -->
+
+
+<h3 id="flash-only-g16">G16：RFSP Type01 逐步配置</h3>
+<p><a href="flash-library.html#flash-library-workshop">共同流程與驗收</a> · <a href="flash-library.html#flash-csplus">CS+ 建立工程</a> · <a href="flash-library.html#flash-rl78-handoff">IRQ／返回安排</a></p>
+<p>器件 <code>R5F121BCAFP</code>，CPU <code>16 MHz</code>、Code Flash <code>32 KiB</code>、RAM <code>2 KiB</code>。沿用 Boot <code>8 KiB</code>，本路徑不提供擴大到 <code>32 KiB</code> 的 Boot 配置。</p>
+<ol>
+<li>依共用 CS+ 步驟建立工程。加入 <code>RFSPRL78T01/include</code> 與 common／Code Flash source，不加入 F24／G22 的 RFD driver。</li>
+<li>對照<a href="https://github.com/released/RL78_G16_ISP_Boot_loader_UART/blob/main/hal/flash/device_flash.c">完整 adapter</a>及 <a href="https://www.renesas.com/en/software-tool/code-flash-libraries-flash-self-programming-libraries">Renesas Flash library 選型入口</a>，使用 G16 的 RFSP Type01。時鐘確認後呼叫 <code>R_RFSP_Init(16U)</code>。</li>
+<li>G16 使用 CPU stall 模式，不把 F24 的整套 library RAM copy 搬入 <code>2 KiB</code> RAM。仍須讓 Host 在每次 Flash 動作完成後才送下一段。</li>
+<li>Boot 一般 ROM 從 <code>0x000D8</code> 起、App text 從 <code>0x02200</code> 起。data／BSS 從 <code>0xFF720</code>，stack 保留 <code>512</code> 位元組，起點 <code>0xFFC20</code>，saddr 從 <code>0xFFE20</code> 起。</li>
+<li>交接 RAM 位址 <code>0xFF710</code>、大小 <code>16</code>，不能與 data／BSS 清除重疊。CC-RL 的 option byte 保留已選器件設定，尤其不可直接套用 IAR 的無 WDT 值。</li>
+<li>保存 IRQ 並 DI，進入 <code>R_RFSP_ENUM_FLASH_MODE_CODE_PROGRAMMING</code>。擦除 <code>0x2000</code> 使用 block <code>8</code>，呼叫 <code>R_RFSP_EraseCodeFlashReq()</code>。</li>
+<li>等待兩階段 seq end，再讀取 seq error status。寫入使用 <code>R_RFSP_WriteCodeFlashReq()</code>，位址與 RAM buffer 對齊四 位元組。</li>
+<li>確認切回 <code>R_RFSP_ENUM_FLASH_MODE_NONPROGRAMMABLE</code> 後才恢復 IRQ 與 readback。adapter 的 critical-section Exit 不自行 EI，避免與外層 owner 的 IRQ 還原衝突。</li>
+<li>配置完整 <code>g16_boot_vectors.asm</code> 與 App IRQ 表，套用共用 RL78 交接。App 可用區結束 <code>0x07C00</code>，不能因為 Boot 可編譯就忽略剩餘容量及 stack。</li>
+</ol>
+<p><a href="https://github.com/released/RL78_G16_ISP_Boot_loader_UART">G16 Boot 工程與設定</a> · <a href="https://github.com/released/RL78_G16_ISP_Boot_loader_UART_app">G16 App startup／IRQ 參照</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

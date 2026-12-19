@@ -1,0 +1,206 @@
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="app-向量與主程式">App 向量與主程式</h1>
+<!-- CHAPTER_SCOPE -->
+<p>App 向量與主程式 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準<br>原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="project-boot-codeapp-code-modifictaion---ftableinc-2">App 專案的 ftable.inc 引用</h2>
+<p>App 與 Boot 使用相同的分區設定，欄位與 map 對照集中於 <a href="boot-startup.html#ftable_inc">ftable.inc 與 App 起點</a>。</p>
+<hr>
+
+<h2 id="project-app-code-modifictaion---cstartasm">Project : app code modification - cstart.asm</h2>
+<p>refer to How to Divide Boot and Flash Areas :
+<strong>4.1.1  Modifying the startup routine (cstart.asm)</strong></p>
+<ul>
+<li>use smart config generate code</li>
+<li>==copy== cstart.asm to app code project root folder</li>
+<li>==register== to Flash area (app code) project , then start to ==modify==</li>
+</ul>
+<p>(1)
+comment out conditional check</p>
+<p><a href="../img/app_cstart_01.jpg"><img src="../img/app_cstart_01.jpg" alt="Project : app code modifictaion - cstart.asm — app cstart 01" width="537" height="198" loading="eager" decoding="async"></a></p>
+<p>(2)
+add ram flag section</p>
+<pre><code class="language-c">  .SECTION .boot_info, BSS
+  .L_section_boot_info:
+</code></pre>
+<p><a href="../img/app_cstart_02.jpg"><img src="../img/app_cstart_02.jpg" alt="Project : app code modifictaion - cstart.asm — app cstart 02" width="1790" height="478" loading="lazy" decoding="async"></a></p>
+<p>(3)
+add ==data flash library section==</p>
+<pre><code class="language-c">  .SECTION RFD_DATA_nR, DATA
+</code></pre>
+<p><a href="../img/app_cstart_03.jpg"><img src="../img/app_cstart_03.jpg" alt="Project : app code modifictaion - cstart.asm — app cstart 03" width="1782" height="137" loading="lazy" decoding="async"></a></p>
+<pre><code class="language-c">    ; copy RFD external variables having initial value (near)
+    MOV	ES,#HIGHW(STARTOF(RFD_DATA_n))
+    MOVW	BC,#LOWW(SIZEOF(RFD_DATA_n))
+    BR	$.L2_RFD_DATA
+.L1_RFD_DATA:
+    DECW	BC
+    MOV	A,ES:LOWW(STARTOF(RFD_DATA_n))[BC]
+    MOV	LOWW(STARTOF(RFD_DATA_nR))[BC],A
+.L2_RFD_DATA:
+    CLRW	AX
+    CMPW	AX,BC
+    BNZ	$.L1_RFD_DATA
+</code></pre>
+<p><a href="../img/app_cstart_04.jpg"><img src="../img/app_cstart_04.jpg" alt="Project : app code modifictaion - cstart.asm — app cstart 04" width="1775" height="626" loading="lazy" decoding="async"></a></p>
+<hr>
+<p>app code : Compare below file to see the difference
+after modification :&#32;
+RL78_F24_Basic_Boot_loader_app\cstart.asm
+<a href="https://github.com/released/RL78_F24_Basic_Boot_loader_app/blob/main/cstart.asm">https://github.com/released/RL78_F24_Basic_Boot_loader_app/blob/main/cstart.asm</a></p>
+<p>data flash :&#32;
+RL78_F24_Basic_Boot_loader_app\RFDRL78T02\sample\RL78_F24\DF\CCRL\source\cstart.asm</p>
+<p>smart configurator original file :&#32;
+RL78_F24_Basic_Boot_loader_app\src\smc_gen\r_bsp\mcu\all\cstart.asm</p>
+<p><u>How to Divide Boot and Flash Areas</u></p>
+<hr>
+
+<h2 id="project-app-code-modifictaion---ftableasm">Project : app code modification - ftable.asm</h2>
+<p>refer to How to Divide Boot and Flash Areas :
+<strong>4.1.2  Creating a branch table program (ftable.asm)</strong></p>
+<ul>
+<li>create ftable and register interrupt (used in app code) in proper sequence<ul>
+<li><a href="boot-build.html#vector_table">vector table ?</a></li>
+</ul>
+</li>
+</ul>
+<p><a href="../img/app_ftable_01.jpg"><img src="../img/app_ftable_01.jpg" alt="Project : app code modifictaion - ftable.asm — app ftable 01" width="1068" height="855" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>==register== ftable to Flash area (app code) project</li>
+</ul>
+<p><a href="../img/app_ftable_02.jpg"><img src="../img/app_ftable_02.jpg" alt="Project : app code modifictaion - ftable.asm — app ftable 02" width="453" height="424" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>example <ul>
+<li>in app code , use UART0 TX/RX , UART1 TX/RX , TAU0_1 , IICA0 interrupt</li>
+<li>register these interrupt name with prefix !!_</li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">        .DB4    0xffffffff                      ; INTP13/INTCL	             	;0x0014
+         BR     !!_r_Config_UART0_interrupt_send	; INTST0/INTCSI00/INTIIC00  ;0x0016
+         BR     !!_r_Config_UART0_interrupt_receive	; INTSR0/INTCSI01/INTIIC01 	;0x0018
+        .DB4    0xffffffff						; INTTRD0                       ;0x001A
+    ...
+        .DB4    0xffffffff					    ; INTLIN0STA/INTLIN0	        ;0x0026
+         BR     !!_r_Config_IICA0_interrupt	    ; INTIICA0 		                ;0x0028
+        .DB4    0xffffffff                      ; INTP8/INTRTC                  ;0x002A
+        .DB4    0xffffffff      				; INTTM00                     	;0x002C
+         BR     !!_r_Config_TAU0_1_interrupt    ; INTTM01                       ;0x002E
+        .DB4    0xffffffff                	    ; INTTM02                       ;0x0030
+    ...
+        .DB4    0xffffffff                      ; INTP10/INTTM03H               ;0x003C
+         BR     !!_r_Config_UART1_interrupt_send	; INTST1/INTCSI10/INTIIC10      ;0x003E
+         BR     !!_r_Config_UART1_interrupt_receive	; INTSR1/INTCSI11/INTIIC11      ;0x0040
+        .DB4    0xffffffff					    ; INTTM04                       ;0x0042
+</code></pre>
+<p><u>How to Divide Boot and Flash Areas</u></p>
+<hr>
+
+<h2 id="project-app-code-modifictaion---fsy-file">Project : app code modification - fsy file</h2>
+<p>refer to How to Divide Boot and Flash Areas :
+<strong>4.2.1  Registering the externally defined symbol file with the project</strong></p>
+<ul>
+<li>when boot code build finish , will copy fsy file into app code project <ul>
+<li><a href="boot-build.html#fsy_file">fsy file ?</a></li>
+</ul>
+</li>
+<li>==register== fsy file to Flash area (app code) project</li>
+</ul>
+<p><a href="../img/app_fsy_file_01.jpg"><img src="../img/app_fsy_file_01.jpg" alt="Project : app code modifictaion - fsy file — app fsy file 01" width="456" height="426" loading="lazy" decoding="async"></a></p>
+<p><u>How to Divide Boot and Flash Areas</u></p>
+<hr>
+
+<h2 id="project-app-code-modifictaion---project-tree">Project : app code modification - project tree</h2>
+<ul>
+<li>after modification , ==Flash area (app code) project== will increse 4 files as below</li>
+</ul>
+<p><a href="../img/app_project_tree_01.jpg"><img src="../img/app_project_tree_01.jpg" alt="Project : app code modifictaion - project tree — app project tree 01" width="450" height="430" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="project-app-code-modifictaion---add-data-flash-library">Project : app code modification - add DATA FLASH library</h2>
+<ul>
+<li>base on <a href="index.html#target_MCU_flash_type">RL78 MCU</a>  , register correspond ==DATA FLASH library== into Flash area (app code) project and exclude uncessary file (code flash , extra area)</li>
+</ul>
+<p><a href="../img/RFD_tree_file2.jpg"><img src="../img/RFD_tree_file2.jpg" alt="Project : app code modifictaion - add DATA FLASH library — RFD tree file2" width="854" height="702" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="project-app-code-modifictaion---use-smart-config-tool-to-generate-driver">Project : app code modification - use smart config tool to generate driver</h2>
+<ul>
+<li>exclude the driver code (c code , asm code)</li>
+</ul>
+<p><a href="../img/app_smc_01.jpg"><img src="../img/app_smc_01.jpg" alt="Project : app code modifictaion - use smart config tool to generate driver — app smc 01" width="453" height="581" loading="lazy" decoding="async"></a></p>
+<hr>
+<ul>
+<li>smart configurator system setting as below</li>
+</ul>
+<p><a href="../img/smc_system.jpg"><img src="../img/smc_system.jpg" alt="Project : app code modifictaion - use smart config tool to generate driver — smc system" width="1345" height="826" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="project-app-code-modifictaion---remove-static-and-vect-define">Project : app code modification -  remove static and vect define</h2>
+<p>refer to How to Divide Boot and Flash Areas :
+<strong>Do not specify the vector address (vect) with the #pragma interrupt directive in the flash area.</strong></p>
+<ul>
+<li>==EVERY TIME== when use smart config tool to ==re-generate driver==</li>
+<li>need to ==remove static declaration== and ==comment on vect definition== in earch drvier ==Config_xxx_user.c==</li>
+</ul>
+<p><a href="../img/app_user_interrupt_01.jpg"><img src="../img/app_user_interrupt_01.jpg" alt="Project : app code modifictaion -  remove static and vect define — app user interrupt 01" width="1172" height="275" loading="lazy" decoding="async"></a>
+<a href="../img/app_user_interrupt_02.jpg"><img src="../img/app_user_interrupt_02.jpg" alt="Project : app code modifictaion -  remove static and vect define — app user interrupt 02" width="1179" height="353" loading="lazy" decoding="async"></a>
+<a href="../img/app_user_interrupt_03.jpg"><img src="../img/app_user_interrupt_03.jpg" alt="Project : app code modifictaion -  remove static and vect define — app user interrupt 03" width="1175" height="177" loading="lazy" decoding="async"></a>
+<a href="../img/app_user_interrupt_04.jpg"><img src="../img/app_user_interrupt_04.jpg" alt="Project : app code modifictaion -  remove static and vect define — app user interrupt 04" width="1167" height="157" loading="lazy" decoding="async"></a></p>
+<p><u>How to Divide Boot and Flash Areas</u></p>
+<hr>
+
+<h2 id="project-app-code-modifictaion---mainc">Project : app code modification - main.c</h2>
+<ul>
+<li>add <a href="architecture.html#ram_flag">ram flag</a> declaration</li>
+</ul>
+<pre><code class="language-c">#define RESET_TO_BOOT_SIGN 0xAA55AA55
+
+#pragma address (reset_to_bootloader = 0x000FF700)
+volatile uint32_t reset_to_bootloader;
+#pragma address (_no_init_global = 0x000FF710)
+unsigned char _no_init_global[RAM_FLAG_MAX];
+</code></pre>
+<p>below is map file result&#32;
+<a href="../img/app_map_file.jpg"><img src="../img/app_map_file.jpg" alt="Project : app code modifictaion - main.c — app map file" width="826" height="244" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><p>add change flag data ==condition check== and execute reset</p>
+<ul>
+<li>example : when receive change to boot mode command , modify the flag and reset MCU</li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">    if(g_i2c_receive_complete)
+    {
+        if(0 == memcmp(&amp;iic_buf[0], switch_device_to_boot_mode_cmd, 6))
+        {
+            R_Config_IICA0_Slave_Send((uint8_t *)response_status_ok, 7);
+            while(!g_i2c_transmit_complete);
+
+            reset_to_bootloader = RESET_TO_BOOT_SIGN;
+            _reset_by_illegal_memory_access();
+        }
+
+        g_i2c_receive_complete = false;
+    }
+</code></pre>
+<pre><code class="language-c">void uart_rcv_process(void)
+{
+    if (FLAG_PROJ_TRIG_3)
+    {
+        FLAG_PROJ_TRIG_3 = 0;
+
+        reset_to_bootloader = RESET_TO_BOOT_SIGN;
+        printf_tiny("(app)reset_to_bootloader:0x%X",reset_to_bootloader&gt;&gt;16);
+        printf_tiny("%X\r\n",reset_to_bootloader&amp;0xFFFF);
+
+        _reset_by_illegal_memory_access();&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+    }
+}
+</code></pre>
+<p><a href="index.html">主題索引</a> · <a href="boot-build.html">上一主題</a> · <a href="app-build.html">下一主題</a></p>

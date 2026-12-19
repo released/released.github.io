@@ -1,0 +1,90 @@
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="i²c-更新封包與操作">I²C 更新封包與操作</h1>
+<!-- CHAPTER_SCOPE -->
+<p>I²C 更新封包與操作 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準<br>原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---i2c-command-flow">Project : boot code modification - I2C command flow</h2>
+<ul>
+<li>No READ operation</li>
+<li>No Authentication operation</li>
+</ul>
+<p><a href="../img/boot_i2c_command_packet.jpg"><img src="../img/boot_i2c_command_packet.jpg" alt="Project : boot code modifictaion - I2C command flow — boot i2c command packet" width="1603" height="835" srcset="/assets/previews/4fc3b6303b6c16f77ee15570.webp 1280w, ../img/boot_i2c_command_packet.jpg 1603w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="eager" decoding="async"></a>
+<a href="../img/boot_i2c_data_packet.jpg"><img src="../img/boot_i2c_data_packet.jpg" alt="Project : boot code modifictaion - I2C command flow — boot i2c data packet" width="1601" height="839" srcset="/assets/previews/56ee1c967ad4460299dfe959.webp 1280w, ../img/boot_i2c_data_packet.jpg 1601w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<p><a href="../img/boot_i2c_01.jpg"><img src="../img/boot_i2c_01.jpg" alt="Project : boot code modifictaion - I2C command flow — boot i2c 01" width="1485" height="778" loading="lazy" decoding="async"></a>
+<a href="../img/boot_i2c_02.jpg"><img src="../img/boot_i2c_02.jpg" alt="Project : boot code modifictaion - I2C command flow — boot i2c 02" width="1488" height="838" loading="lazy" decoding="async"></a>
+<a href="../img/boot_i2c_03.jpg"><img src="../img/boot_i2c_03.jpg" alt="Project : boot code modifictaion - I2C command flow — boot i2c 03" width="1486" height="780" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---i2c-command-flow-check_generic_boot_standard_interface">Project : boot code modification - I2C command flow (check_generic_boot_standard_interface)</h2>
+<p>(0) send initial byte (master)
+<a href="../img/LA_m_0_init.jpg"><img src="../img/LA_m_0_init.jpg" alt="Project : boot code modifictaion - I2C command flow (check generic boot standard interface) — LA m 0 init" width="1788" height="583" loading="lazy" decoding="async"></a></p>
+<p>(1) boot mode check command byte (master)
+<a href="../img/LA_m_1_init_1.jpg"><img src="../img/LA_m_1_init_1.jpg" alt="Project : boot code modifictaion - I2C command flow (check generic boot standard interface) — LA m 1 init 1" width="1357" height="699" loading="lazy" decoding="async"></a></p>
+<p>(1-1) check read status (master)
+<a href="../img/LA_m_1_init_2.jpg"><img src="../img/LA_m_1_init_2.jpg" alt="Project : boot code modifictaion - I2C command flow (check generic boot standard interface) — LA m 1 init 2" width="900" height="644" loading="lazy" decoding="async"></a>
+<a href="../img/LA_m_1_init_3.jpg"><img src="../img/LA_m_1_init_3.jpg" alt="Project : boot code modifictaion - I2C command flow (check generic boot standard interface) — LA m 1 init 3" width="1452" height="374" loading="lazy" decoding="async"></a></p>
+<p>(2) device inquiry command packet (master)
+<a href="../img/LA_m_2_device_inquiry_cmd_packet.jpg"><img src="../img/LA_m_2_device_inquiry_cmd_packet.jpg" alt="Project : boot code modifictaion - I2C command flow (check generic boot standard interface) — LA m 2 device inquiry cmd" width="1937" height="619" loading="lazy" decoding="async"></a></p>
+<p>(2-1) report status about device inquiry command packet (slave)
+<a href="../img/LA_s_2_device_inquiry_data_status_ok_0.jpg"><img src="../img/LA_s_2_device_inquiry_data_status_ok_0.jpg" alt="Project : boot code modifictaion - I2C command flow (check generic boot standard interface) — LA s 2 device inquiry data" width="1164" height="580" loading="lazy" decoding="async"></a>
+<a href="../img/LA_s_2_device_inquiry_data_status_ok_1.jpg"><img src="../img/LA_s_2_device_inquiry_data_status_ok_1.jpg" alt="Project : boot code modifictaion - I2C command flow (check generic boot standard interface) — LA s 2 device inquiry data" width="1704" height="365" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---i2c-command-flow-read_device_signature">Project : boot code modification - I2C command flow (read_device_signature)</h2>
+<p>(3) obtain target device signature (master)
+<a href="../img/LA_m_3_signature_request_cmd_packet_0.jpg"><img src="../img/LA_m_3_signature_request_cmd_packet_0.jpg" alt="Project : boot code modifictaion - I2C command flow (read device signature) — LA m 3 signature request cmd packet 0" width="904" height="487" loading="lazy" decoding="async"></a>
+<a href="../img/LA_m_3_signature_request_cmd_packet_1.jpg"><img src="../img/LA_m_3_signature_request_cmd_packet_1.jpg" alt="Project : boot code modifictaion - I2C command flow (read device signature) — LA m 3 signature request cmd packet 1" width="1315" height="389" loading="lazy" decoding="async"></a>
+<a href="../img/LA_m_3_signature_request_cmd_packet_2.jpg"><img src="../img/LA_m_3_signature_request_cmd_packet_2.jpg" alt="Project : boot code modifictaion - I2C command flow (read device signature) — LA m 3 signature request cmd packet 2" width="1475" height="345" loading="lazy" decoding="async"></a></p>
+<p>(3-1) report status about obtain target device signature (slave)
+<a href="../img/LA_s_3_SIGNATURE_RESPOND_0.jpg"><img src="../img/LA_s_3_SIGNATURE_RESPOND_0.jpg" alt="Project : boot code modifictaion - I2C command flow (read device signature) — LA s 3 SIGNATURE RESPOND 0" width="1207" height="444" loading="lazy" decoding="async"></a>
+<a href="../img/LA_s_3_SIGNATURE_RESPOND_1.jpg"><img src="../img/LA_s_3_SIGNATURE_RESPOND_1.jpg" alt="Project : boot code modifictaion - I2C command flow (read device signature) — LA s 3 SIGNATURE RESPOND 1" width="1618" height="794" loading="lazy" decoding="async"></a>
+<a href="../img/LA_s_3_SIGNATURE_RESPOND_2.jpg"><img src="../img/LA_s_3_SIGNATURE_RESPOND_2.jpg" alt="Project : boot code modifictaion - I2C command flow (read device signature) — LA s 3 SIGNATURE RESPOND 2" width="1551" height="716" srcset="/assets/previews/5918f567ffcc485967a3c625.webp 1280w, ../img/LA_s_3_SIGNATURE_RESPOND_2.jpg 1551w" sizes="(max-width: 760px) calc(100vw - 42px), (max-width: 1274px) calc(100vw - 364px), 960px" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---i2c-command-flow-read_area_information">Project : boot code modification - I2C command flow (read_area_information)</h2>
+<p>(4) obtain target device signature  (master)
+<a href="../img/LA_m_4_memory_area_info_request_cmd_packet_0.jpg"><img src="../img/LA_m_4_memory_area_info_request_cmd_packet_0.jpg" alt="Project : boot code modifictaion - I2C command flow (read area information) — LA m 4 memory area info request cmd packet" width="1069" height="415" loading="lazy" decoding="async"></a>
+<a href="../img/LA_m_4_memory_area_info_request_cmd_packet_1.jpg"><img src="../img/LA_m_4_memory_area_info_request_cmd_packet_1.jpg" alt="Project : boot code modifictaion - I2C command flow (read area information) — LA m 4 memory area info request cmd packet" width="1163" height="293" loading="lazy" decoding="async"></a>
+<a href="../img/LA_m_4_memory_area_info_request_cmd_packet_2.jpg"><img src="../img/LA_m_4_memory_area_info_request_cmd_packet_2.jpg" alt="Project : boot code modifictaion - I2C command flow (read area information) — LA m 4 memory area info request cmd packet" width="1656" height="354" loading="lazy" decoding="async"></a></p>
+<p>(4-1) report status about obtain target device signature  (slave)
+<a href="../img/LA_s_4_AREA_INFO_RESPOND_0.jpg"><img src="../img/LA_s_4_AREA_INFO_RESPOND_0.jpg" alt="Project : boot code modifictaion - I2C command flow (read area information) — LA s 4 AREA INFO RESPOND 0" width="917" height="700" loading="lazy" decoding="async"></a>
+<a href="../img/LA_s_4_AREA_INFO_RESPOND_1.jpg"><img src="../img/LA_s_4_AREA_INFO_RESPOND_1.jpg" alt="Project : boot code modifictaion - I2C command flow (read area information) — LA s 4 AREA INFO RESPOND 1" width="1679" height="816" loading="lazy" decoding="async"></a>
+<a href="../img/LA_s_4_AREA_INFO_RESPOND_2.jpg"><img src="../img/LA_s_4_AREA_INFO_RESPOND_2.jpg" alt="Project : boot code modifictaion - I2C command flow (read area information) — LA s 4 AREA INFO RESPOND 2" width="1644" height="346" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---i2c-command-flow-start_device_image_transfer">Project : boot code modification - I2C command flow (start_device_image_transfer)</h2>
+<p>(5) erase user code flash area (master)
+<a href="../img/LA_m_5_erase_cmd_packet_header_0.jpg"><img src="../img/LA_m_5_erase_cmd_packet_header_0.jpg" alt="Project : boot code modifictaion - I2C command flow (start device image transfer) — LA m 5 erase cmd packet header 0" width="995" height="818" loading="lazy" decoding="async"></a>
+<a href="../img/LA_m_5_erase_cmd_packet_header_1.jpg"><img src="../img/LA_m_5_erase_cmd_packet_header_1.jpg" alt="Project : boot code modifictaion - I2C command flow (start device image transfer) — LA m 5 erase cmd packet header 1" width="1914" height="339" loading="lazy" decoding="async"></a></p>
+<p>(5-1) report status about erase user code flash area (slave)
+<a href="../img/LA_s_5_ERASE_MEMORY_0.jpg"><img src="../img/LA_s_5_ERASE_MEMORY_0.jpg" alt="Project : boot code modifictaion - I2C command flow (start device image transfer) — LA s 5 ERASE MEMORY 0" width="1273" height="429" loading="lazy" decoding="async"></a>
+<a href="../img/LA_s_5_ERASE_MEMORY_1.jpg"><img src="../img/LA_s_5_ERASE_MEMORY_1.jpg" alt="Project : boot code modifictaion - I2C command flow (start device image transfer) — LA s 5 ERASE MEMORY 1" width="1547" height="363" loading="lazy" decoding="async"></a></p>
+<p>(6) initiate write user code flash area (master)
+<a href="../img/LA_m_6_write_cmd_packet_header_0.jpg"><img src="../img/LA_m_6_write_cmd_packet_header_0.jpg" alt="Project : boot code modifictaion - I2C command flow (start device image transfer) — LA m 6 write cmd packet header 0" width="1001" height="798" loading="lazy" decoding="async"></a>
+<a href="../img/LA_m_6_write_cmd_packet_header_1.jpg"><img src="../img/LA_m_6_write_cmd_packet_header_1.jpg" alt="Project : boot code modifictaion - I2C command flow (start device image transfer) — LA m 6 write cmd packet header 1" width="1833" height="352" loading="lazy" decoding="async"></a></p>
+<p>(6-1) report status about initiate write user code flash area (master)
+<a href="../img/LA_s_6_WRITE_MEMORY_START_0.jpg"><img src="../img/LA_s_6_WRITE_MEMORY_START_0.jpg" alt="Project : boot code modifictaion - I2C command flow (start device image transfer) — LA s 6 WRITE MEMORY START 0" width="1305" height="552" loading="lazy" decoding="async"></a>
+<a href="../img/LA_s_6_WRITE_MEMORY_START_1.jpg"><img src="../img/LA_s_6_WRITE_MEMORY_START_1.jpg" alt="Project : boot code modifictaion - I2C command flow (start device image transfer) — LA s 6 WRITE MEMORY START 1" width="1528" height="337" loading="lazy" decoding="async"></a></p>
+<hr>
+
+<h2 id="project-boot-code-modifictaion---i2c-command-flow-terminal-operation-master-slave">Project : boot code modification - I2C command flow terminal operation (master &amp; slave)</h2>
+<p>(1) log message at master : set target image&#32;
+<a href="../img/i2c_transfer_m_1_ConfigProgramInfo.jpg"><img src="../img/i2c_transfer_m_1_ConfigProgramInfo.jpg" alt="Project : boot code modifictaion - I2C command flow terminal operation (master &amp; slave) — i2c transfer m 1 ConfigProgram" width="1352" height="730" loading="lazy" decoding="async"></a></p>
+<p>(2) log message at master : check slave status
+<a href="../img/i2c_transfer_m_2_Obtain_target_device_info.jpg"><img src="../img/i2c_transfer_m_2_Obtain_target_device_info.jpg" alt="Project : boot code modifictaion - I2C command flow terminal operation (master &amp; slave) — i2c transfer m 2 Obtain target" width="1357" height="753" loading="lazy" decoding="async"></a></p>
+<p>(3) log message at master : program binary to slave code flash
+<a href="../img/i2c_transfer_m_3_StartImageTransfer.jpg"><img src="../img/i2c_transfer_m_3_StartImageTransfer.jpg" alt="Project : boot code modifictaion - I2C command flow terminal operation (master &amp; slave) — i2c transfer m 3 StartImageTra" width="1358" height="758" loading="lazy" decoding="async"></a></p>
+<p>(4) log message at slave : erase (RL78 F24)
+<a href="../img/i2c_transfer_s_erase.jpg"><img src="../img/i2c_transfer_s_erase.jpg" alt="Project : boot code modifictaion - I2C command flow terminal operation (master &amp; slave) — i2c transfer s erase" width="1353" height="757" loading="lazy" decoding="async"></a></p>
+<p>(5) log message at slave : programming finish (RL78 F24)
+<a href="../img/i2c_transfer_s_program_finish.jpg"><img src="../img/i2c_transfer_s_program_finish.jpg" alt="Project : boot code modifictaion - I2C command flow terminal operation (master &amp; slave) — i2c transfer s program finish" width="1349" height="758" loading="lazy" decoding="async"></a></p>
+<p>(6) code flow at slave : WriteCodeFlash (RL78 F24)
+<a href="../img/i2c_transfer_s_code_1.jpg"><img src="../img/i2c_transfer_s_code_1.jpg" alt="Project : boot code modifictaion - I2C command flow terminal operation (master &amp; slave) — i2c transfer s code 1" width="1251" height="755" loading="lazy" decoding="async"></a></p>
+<p>erase per page (1K bytes) , program per 4 bytes
+<a href="../img/i2c_transfer_s_code_2.jpg"><img src="../img/i2c_transfer_s_code_2.jpg" alt="Project : boot code modifictaion - I2C command flow terminal operation (master &amp; slave) — i2c transfer s code 2" width="1051" height="604" loading="lazy" decoding="async"></a></p>
+<p><a href="index.html">主題索引</a> · <a href="boot-driver.html">上一主題</a> · <a href="xmodem.html">下一主題</a></p>

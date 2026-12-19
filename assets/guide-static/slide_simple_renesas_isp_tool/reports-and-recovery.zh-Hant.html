@@ -1,0 +1,273 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">ISP Tool</a> · <a href="status-and-reports.html">欄位、更新確認與報告</a></p>
+
+<h1 id="article_top">報告、錯誤與復原</h1>
+<p>查看報告、診斷計數、未確認結果及復原條件。</p>
+<!-- TASK_BODY_BEGIN -->
+<!-- GUIDE_TASK_REPORTS -->
+<h3 id="自動報告與-host-診斷">自動報告與 Host 診斷</h3>
+<p><a id="update-html-report"></a></p>
+<ul>
+<li>CAN、UART／Xmodem／I2C更新、Misc更新及Misc RUN結束時，Tool 在 EXE 旁的 <code>reports/</code> 自動儲存同名的 UTF-8 JSON 與 HTML。</li>
+<li>成功、失敗與取消都有紀錄。</li>
+<li>檔案以時間與唯一尾碼區分，不覆寫既有報告。</li>
+<li>目錄或寫檔失敗會顯示在 shared log，並保留手動 Export Summary。</li>
+</ul>
+<h4 id="更新完成後開啟-firmware-update-report">更新完成後開啟 Firmware update report</h4>
+<ol>
+<li>更新成功後，確認完成對話框與 <code>[COMPLETE]</code> 提示。報告會自動儲存，不需先按 Export Summary。</li>
+<li>在右下 <code>Logs &amp; Reports</code> 群組按 <code>Open Last Report</code>，以預設瀏覽器開啟 <strong>Firmware update report</strong><br>Tool 不會自行開啟瀏覽器。</li>
+<li>先核對 <code>operation</code>、<code>result</code> 與 <code>message</code>，再查看目的地、載入映像、CRC、App 確認及階段時間。</li>
+</ol>
+<ul>
+<li>CAN 更新包含 App 啟動確認。</li>
+<li>Misc 寫入完成仍需明確 RUN，RUN 的確認另存一份報告。</li>
+<li>各結果見<a href="update-results.html#update-completion">完成提示與下一步</a>。</li>
+</ul>
+<ol start="4">
+<li>需要保存或分享紀錄時，可從 EXE 旁的 <code>reports/</code> 取得同名 <code>update_*.html</code> 與 <code>update_*.json</code>。</li>
+</ol>
+<ul>
+<li>HTML 可直接離線閱讀。</li>
+<li>對外分享前可先核對其中的 COM、檔案路徑及裝置資訊。</li>
+</ul>
+<p>報告狀態與本次操作編號、路徑及儲存錯誤一起顯示，獨立於韌體更新結果。</p>
+<table>
+<thead>
+<tr>
+<th>按鈕／狀態</th>
+<th>開啟內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Open Last Report</code></td>
+<td>本次已儲存的 HTML<br>若 JSON 未儲存，另外列出錯誤</td>
+</tr>
+<tr>
+<td><code>Open Report JSON</code></td>
+<td>本次僅成功儲存 JSON<br>使用系統預設程式開啟</td>
+</tr>
+<tr>
+<td><code>Open Previous Report</code></td>
+<td>本次沒有可開啟產物，按鈕明確指向前一筆已保存的報告</td>
+</tr>
+<tr>
+<td>尚無已保存報告</td>
+<td>按鈕停用<br>完成訊息與 Log 列出儲存狀態</td>
+</tr>
+</tbody></table>
+<ul>
+<li>報告儲存失敗時，保留已確認的更新結果，依 Log 檢查目錄權限與剩餘空間。</li>
+<li>不需要為了報告重燒 App。</li>
+<li>重新開啟 Tool 後，可直接從 <code>reports/</code> 開啟歷史報告。</li>
+<li>實際畫面見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#f24-device-update-example">MCU CAN device 更新報告範例</a>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>產物</th>
+<th>閱讀與使用方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTML 更新報告</td>
+<td>瀏覽器離線開啟<br>顯示結果、Host／Device、BIN CRC／身分、階段時間、counter 範圍與檢查建議</td>
+</tr>
+<tr>
+<td>JSON 更新報告</td>
+<td>保留結構化欄位，供測試程式、紀錄比對及自動化使用</td>
+</tr>
+<tr>
+<td>App 編譯報告</td>
+<td>記錄建置產生的 BIN、Metadata 與向量表<br>見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-build-report">編譯報告</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>更新報告對應實際 Tool 作業。</p>
+</li>
+<li><p>編譯報告對應建置產物，兩者用途分開。</p>
+</li>
+<li><p>HTML 報告無外部腳本或資源需求。</p>
+</li>
+<li><p>產生、編碼與寫檔由 worker 執行。</p>
+</li>
+<li><p>檔案先寫入暫存檔並完成 flush，再以不覆寫既有檔案的方式發布。</p>
+</li>
+<li><p>若其中一種格式儲存失敗，log 分別列出已完成的檔案及錯誤。</p>
+</li>
+<li><p>報告儲存失敗不改寫裝置更新結果。</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>報告欄位</th>
+<th>內容／範圍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>operation／result／message</td>
+<td>更新目的地、PASS／PASS_WITH_WARNINGS／FAIL／CANCELED、完成範圍或失敗原因</td>
+</tr>
+<tr>
+<td>recorded_at_utc</td>
+<td>報告建立時間，UTC ISO 8601</td>
+</tr>
+<tr>
+<td>failure_guidance</td>
+<td>保留原始錯誤、作業／COM／Host Baud／階段及對應檢查建議<br>成功時為空</td>
+</tr>
+<tr>
+<td>host／port／host_baud／can</td>
+<td>本次選定的 Host 身分、COM 與速度、CAN 設定</td>
+</tr>
+<tr>
+<td>elapsed_ms／phases_ms</td>
+<td>整次作業與各階段耗時<br>不是 analyzer 測得的 bus time</td>
+</tr>
+<tr>
+<td>details</td>
+<td>映像 CRC／大小／版本／build、已 ACK 區塊、ABORT 與 App 確認結果</td>
+</tr>
+<tr>
+<td>device_program</td>
+<td>UART／I2C／Xmodem 的最後確認階段、START 與 END／EOT 結果、已接受 bytes 與 END／EOT 耗時<br>其他更新路徑為 null</td>
+</tr>
+<tr>
+<td>host_deltas</td>
+<td>本次 CAN 更新前後的 UART overflow、CAN lost／warning／error-passive／TX failure／bus-off／recovery 差值</td>
+</tr>
+<tr>
+<td>host_counter_assessment／host_counter_note</td>
+<td>本次計數比較的判定及範圍<br>與映像寫入／App 確認結果分開記錄</td>
+</tr>
+<tr>
+<td>host_peaks</td>
+<td>Host 自開機或 CLEAR_STATS 起的 queue 高水位、最長等待／交易／dispatcher 時間<br>不是本次區間峰值</td>
+</tr>
+<tr>
+<td>link_retries</td>
+<td>本次 Host Link 重試<br>已知重連重設時為 null，不當成零</td>
+</tr>
+</tbody></table>
+<p><code>device_program.start/end</code> 分為 <code>not_attempted</code>、<code>unconfirmed</code>、<code>rejected</code>、<code>acknowledged</code>。</p>
+<ul>
+<li><p><code>not_attempted</code> 表示尚未呼叫資料交換<br>進度畫面進入 END 階段本身不代表已送出。</p>
+</li>
+<li><p><code>unconfirmed</code> 表示已嘗試交換，但缺少有效確認，不能據此推定裝置未執行。</p>
+</li>
+<li><p><code>rejected</code> 表示收到符合 sequence／command／CRC 的明確拒絕回覆。</p>
+</li>
+<li><p><code>acknowledged</code> 表示有效確認<br>更新成功仍須通過後續 App 與 installed metadata 核對。</p>
+</li>
+<li><p><code>accepted_bytes</code> 是本次 session 已接受的資料量，不保證每筆資料已完成 Flash programming。</p>
+</li>
+<li><p>END／EOT 已嘗試後，不以裝置 ABORT、重送 END／EOT 或重寫映像來解除未知結果。</p>
+</li>
+<li><p>Host bus reservation 的清理仍獨立執行。</p>
+</li>
+<li><p>整體 <code>FAIL/CANCELED</code> 與已確認的寫入階段並存，報告保留兩者。</p>
+</li>
+</ul>
+
+<h3 id="tool-error-guidance">錯誤資訊與檢查指引</h3>
+<p>操作失敗視窗保留原始錯誤，附上 Layer、作業、COM、Host Baud 及可取得的階段。
+<code>Error Details</code> 可再次開啟目前作業的錯誤與檢查建議。</p>
+<table>
+<thead>
+<tr>
+<th>分類</th>
+<th>可檢查的資訊</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC／Host Link</td>
+<td>COM 選擇、其他 terminal 占用、Host 電源、Host Baud<br>Boot 更新採固定速度</td>
+</tr>
+<tr>
+<td>Host／CAN controller</td>
+<td>回傳的 command／status／CAN error detail、Host clock、transceiver 與 bus 設定</td>
+</tr>
+<tr>
+<td>Host／Device bus</td>
+<td>Bridge port、接線、終端、Device 電源、速度、request／response ID<br>搭配 analyzer trace</td>
+</tr>
+<tr>
+<td>Image／Device contract</td>
+<td>Preflight、Metadata 差異、MCU、分區、介面、IRQ ABI、CRC</td>
+</tr>
+<tr>
+<td>Device version policy</td>
+<td>已安裝版本政策與映像版本<br>維護操作見 <a href="update-results.html#force-old-version">版本維護</a></td>
+</tr>
+<tr>
+<td>Device Flash</td>
+<td>Flash 回覆、供電、Boot recovery 與重新探索</td>
+</tr>
+<tr>
+<td>App confirmation</td>
+<td>已寫入／END 與 App 啟動確認分開，保留未確認結果及證據</td>
+</tr>
+</tbody></table>
+<ul>
+<li>分類提供檢查方向，不作為實體故障原因的判定。</li>
+<li>未知錯誤保留原文。</li>
+<li>Tool 不因檢查指引而自動重送擦寫或 RUN。</li>
+</ul>
+<h3 id="host-計數器與停留原因">Host 計數器與停留原因</h3>
+<ul>
+<li>Host 計數器飽和、可辨識的重設（例如計數回退）或缺少有效快照時顯示 unavailable，不把無法比較的值當成零。</li>
+<li>計數快照不含開機序號。</li>
+<li>若 Host 重啟後計數已超過先前快照，僅靠差值無法辨識這次重啟。</li>
+<li>Misc 會跨 Boot／App reset，故不將這兩邊的 counter 相減。</li>
+<li>時間診斷單位為 1 ms，低於解析度的值可以是 0。</li>
+<li>queue 水位以 bytes 或 frames／pending transactions 表示。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>計數判定</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>NO_RECORDED_ERRORS</code></td>
+<td>可比較的上述七項錯誤計數均未增加<br>不等於分析儀波形或 device queue 壓力測試通過</td>
+</tr>
+<tr>
+<td><code>WARNING</code></td>
+<td>至少一項可比較的錯誤計數增加<br>其他欄位若無法比較，仍保留 unavailable</td>
+</tr>
+<tr>
+<td><code>UNAVAILABLE</code></td>
+<td>尚無可確認的增加，但快照缺少、倒退或飽和，無法完整比較<br>不是零錯誤結論</td>
+</tr>
+</tbody></table>
+<ul>
+<li>更新及 App 確認成功，但 Host 錯誤計數增加或 CAN STOP 未確認時，報告為 <code>PASS_WITH_WARNINGS</code>，HTML 使用黃色提示。</li>
+<li>失敗／取消仍分別記為 <code>FAIL</code>／<code>CANCELED</code>，不會被計數判定改成成功。</li>
+<li>非零累計值不單獨觸發本次警告。</li>
+<li>Tool 比較的是操作前後的增加量，不會自動清除 Host 計數或重啟板子。</li>
+<li>非同步事件的文字可能稍後才顯示。</li>
+<li>定位發生階段時可對照 detailed trace 的原始 <code>TRACE UART EVENT</code>，不只看彙整訊息的顯示時間。</li>
+</ul>
+<p><a href="host-firmware.html#host-boot-stay-reasons">Host Boot 停留原因</a> · <a href="../slide_boot_loader_for_RL78/reference.html#can-health-reference">CAN 健康與唯讀驗證格式</a></p>
+
+<h3 id="update-validation-scope">實板驗證範圍</h3>
+<p>F13 與 F24 device 的正常 CAN App 更新已完成實板驗證。
+F24 的更新報告、reset 後 App 確認與 UART counter 集中於 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#f24-device-update-example">F24 device 更新結果</a>。</p>
+<p>目前公開證據涵蓋：</p>
+<ul>
+<li>Host Link 115200 baud、Classical CAN 500 kbit/s 與配對的 Boot／App。</li>
+<li>寫入、END CRC、reset 後 APP_READY、live INFO，以及 F24 UART counter。</li>
+</ul>
+<p>下列情境不在目前實板證據範圍內，不由正常更新報告推定：</p>
+<ul>
+<li>Host Link 460800／921600 baud 的連續更新與 Misc 速度切換邊界。</li>
+<li>Metadata、Transfer、END／確認等階段的獨立取消，以及拔線／重連。</li>
+<li>CAN bus-off／復原、Device 或 Host 斷電、SW1 重置與 Flash 中斷恢復。</li>
+<li>A／B App 的實際 IRQ 行為、CAN 波形與電氣特性。</li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="status-and-reports.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

@@ -1,0 +1,668 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">Xmodem Bootloader 與協定格式</h1>
+<p>Framed control、XMODEM-CRC128、串流寫入、重送與最終 ACK。</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="architecture.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="flash-partition.html#boot-partition-g22">RL78/G22</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="flash-library-g22.html#flash-only-g22">RL78/G22</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/xmodem-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/xmodem-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/xmodem-device.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工程與接線</td>
+<td><a href="#guide-xmodem-device-1">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/xmodem-device.html#guide-xmodem-device-1">RH850</a></td>
+</tr>
+<tr>
+<td>通訊設定</td>
+<td><a href="#guide-xmodem-device-2">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/xmodem-device.html#guide-xmodem-device-2">RH850</a></td>
+</tr>
+<tr>
+<td>Boot 執行流程</td>
+<td><a href="#guide-xmodem-device-3">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/xmodem-device.html#guide-xmodem-device-3">RH850</a></td>
+</tr>
+<tr>
+<td>Protocol Format</td>
+<td><a href="#guide-xmodem-device-4">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/xmodem-device.html#guide-xmodem-device-4">RH850</a></td>
+</tr>
+<tr>
+<td>異常與完成條件</td>
+<td><a href="#guide-xmodem-device-5">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/xmodem-device.html#guide-xmodem-device-5">RH850</a></td>
+</tr>
+<tr>
+<td>程式對照與診斷</td>
+<td><a href="#guide-xmodem-device-6">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/xmodem-device.html#guide-xmodem-device-6">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU 工程與實驗索引</h2>
+<ul>
+<li>工程設定與實板紀錄分開列出。</li>
+<li>每個入口直接到達對應主題。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU／料號</th>
+<th>工程設定</th>
+<th>實驗資料</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13／R5F10BMG</td>
+<td><a href="#upgrade-f13-xmodem">配對工程與配置</a></td>
+<td><a href="experiments.html#f13-xmodem-update-measurements">實板紀錄與限制</a></td>
+</tr>
+<tr>
+<td>F24／R7F124FPJ5xFB</td>
+<td><a href="#upgrade-f24-xmodem">配對工程與配置</a></td>
+<td><a href="experiments.html#f24-xmodem-update-measurements">實板紀錄與限制</a></td>
+</tr>
+<tr>
+<td>G16／R5F121BCAFP</td>
+<td><a href="#upgrade-g16-xmodem">配對工程與配置</a></td>
+<td><a href="experiments.html#g16-xmodem-update-measurements">實板紀錄與限制</a></td>
+</tr>
+<tr>
+<td>G22／R7F102GGE2DFB</td>
+<td><a href="#upgrade-g22-xmodem">配對工程與配置</a></td>
+<td><a href="experiments.html#g22-xmodem-update-measurements">實板紀錄與限制</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- XMODEM_DEVICE_BEGIN -->
+<p><a id="xmodem-bootloader"></a></p>
+<ul>
+<li>本章使用 framed ISP control 搭配 XMODEM-CRC／128-byte block。</li>
+<li>Tool 在 <strong>UART / Xmodem → Workflow</strong> 選擇對應功能。</li>
+<li>Device 使用獨立 Xmodem 工程，另保留 Log UART。</li>
+</ul>
+
+<h3 id="guide-xmodem-device-1">工程與接線</h3>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>工程或連線</th>
+<th>詳細說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot／App／Transfer</td>
+<td>選擇名稱含 Xmodem 的對應工程，各自可獨立建置</td>
+<td><a href="serial-device.html#guide-serial-device-1">平台工程與周邊</a></td>
+</tr>
+<tr>
+<td>資料與文字</td>
+<td>資料 UART 與獨立 Log UART 分別接線</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#uart-device-operation">Tool 接線與操作</a></td>
+</tr>
+<tr>
+<td>App 更新</td>
+<td>Tool 載入封裝的 <code>_update.bin</code>，以 XMODEM-CRC Workflow 更新</td>
+<td><a href="serial-device.html#guide-serial-device-2">建置產物</a></td>
+</tr>
+<tr>
+<td>Transfer 診斷</td>
+<td>使用 STREAM_TEST 接收 RAM CRC32 sink</td>
+<td>不擦 Flash<br>不回報已安裝 App 的成功更新</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-xmodem-device-2">通訊設定</h3>
+<table>
+<thead>
+<tr>
+<th>修改來源或條件</th>
+<th>作用</th>
+<th>同步核對</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ISP_UART_BAUD</code>／<code>ISP_POLICY_UART_BAUD</code></td>
+<td>資料 UART 速率，範例 115200 bit/s、8-N-1</td>
+<td>配對 Boot／App 分頻、INFO、Metadata 與 Tool Device baud</td>
+</tr>
+<tr>
+<td><code>.scfg</code> 或 board adapter</td>
+<td>UART、pin、clock 與接收中斷</td>
+<td><a href="serial-device.html#guide-serial-device-4">SC 設定與重新產生</a></td>
+</tr>
+<tr>
+<td>XMODEM-CRC128</td>
+<td>固定 128-byte block，加 CRC16/XMODEM</td>
+<td>與 Tool 的 XMODEM-CRC Workflow 相符</td>
+</tr>
+<tr>
+<td><code>ISP_BOOT_IDLE_TIMEOUT_MS</code></td>
+<td>更新尚未開始時、有效 App 的 Boot 閒置窗口</td>
+<td>範例 30000 ms<br>raw streaming 另有接收期限</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Metadata 的 protocol 為 Xmodem。</li>
+<li>其 update transport 為 UART。</li>
+<li>資料腳位相同不代表 UART framed WRITE 可取代 Xmodem raw block。</li>
+<li>設定條件見 <a href="/slide_simple_renesas_isp_tool/serial-app-update.html#serial-update-requirements">通訊設定與更新必要條件</a>。</li>
+</ul>
+<p><a id="guide-xmodem-device-3"></a>
+<a id="xmodem-boot-flow"></a></p>
+<h3 id="boot-執行流程">Boot 執行流程</h3>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph CONTROL["啟動與控制"]
+        direction TB
+        INIT["初始化 UART / Log / tick"] --&gt; VALIDAPP{"有效 App&lt;br/&gt;且無停留 Boot 要求?"}
+        VALIDAPP --&gt;|是| APP["驗證 / 交接 App"]
+        VALIDAPP --&gt;|否| A["Framed Metadata / START"]
+        A --&gt; START{"Metadata / size&lt;br/&gt;版本通過?"}
+        START --&gt;|否| ERR["錯誤回覆 / framed 模式"]
+        START --&gt;|是| C["START 回覆完成 / 送 C"]
+    end
+    subgraph STREAM["Raw block"]
+        direction TB
+        BLOCK["SOH / block / 128 bytes / CRC16"] --&gt; VALID{"順序 / complement&lt;br/&gt;CRC16 正確?"}
+        VALID --&gt;|否| NAK["NAK 或取消 / 不提交錯誤 block"]
+        NAK --&gt;|可重試| BLOCK
+        VALID --&gt;|是| WRITE["新 block 寫入 / ACK&lt;br/&gt;精確 duplicate 只 ACK"]
+        WRITE --&gt; EOT{"收到 EOT?"}
+        EOT --&gt;|否| BLOCK
+    end
+    subgraph COMPLETE["驗證與完成"]
+        direction TB
+        END{"完整 size / CRC32&lt;br/&gt;Metadata / IRQ 通過?"} --&gt;|否| CANCEL["取消 / 不 reset"]
+        END --&gt;|是| FINAL["最終 ACK 完整傳送成功"]
+        FINAL --&gt; RESET["Reset / Boot 驗證 / App"]
+        RESET --&gt; READY["Tool 確認 App ready"]
+    end
+    CONTROL --&gt;|START 成功| STREAM
+    STREAM --&gt;|EOT| COMPLETE
+</code></pre>
+<p>Boot 更新以 staged Metadata 與完整 BIN size 綁定串流，排除末塊 padding。
+App／Transfer 的 STREAM_TEST 使用同一 block 接收方式，但資料只送入 RAM CRC32 sink。</p>
+<p><a id="guide-xmodem-device-4"></a>
+<a id="xmodem-protocol"></a>
+<a id="guide-serial-device-8"></a></p>
+<h3 id="protocol-format">Protocol Format</h3>
+<table>
+<thead>
+<tr>
+<th>Byte／控制</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>SOH01</td>
+</tr>
+<tr>
+<td>1／2</td>
+<td>8-bit block number／ones complement，可wrap</td>
+</tr>
+<tr>
+<td>3..130</td>
+<td>128-byte payload，末塊unused positions填1A</td>
+</tr>
+<tr>
+<td>131／132</td>
+<td>CRC16/XMODEM high／low byte，poly1021、init0</td>
+</tr>
+<tr>
+<td>C／ACK／NAK／CAN</td>
+<td>43／06／15／18<br>兩個CAN取消</td>
+</tr>
+<tr>
+<td>EOT04</td>
+<td>完整映像或診斷CRC32 finalization，只送一次</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>階段</th>
+<th>線上格式</th>
+<th>判斷依據</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>準備</td>
+<td>共用 ISP framed INFO／ENTER／METADATA／START</td>
+<td><a href="serial-protocol.html#guide-serial-device-5">共用 header、命令與 INFO</a></td>
+</tr>
+<tr>
+<td>Raw data</td>
+<td>SOH、block number、complement、128 bytes、CRC16，共 133 bytes</td>
+<td>CRC16 只覆蓋 128-byte payload，尾碼 high byte 先送</td>
+</tr>
+<tr>
+<td>末塊</td>
+<td>不足 128 bytes 的位置填 1A</td>
+<td>只提交 START 宣告的 useful bytes</td>
+</tr>
+<tr>
+<td>結束</td>
+<td>EOT 與最終 ACK</td>
+<td>Boot 完整 BIN CRC32／Metadata／IRQ 驗證通過後才完成</td>
+</tr>
+</tbody></table>
+<ul>
+<li>CRC16/XMODEM 使用 polynomial 1021h、initial 0000h、無反射、無 final XOR。</li>
+<li><code>123456789</code> 的結果為 31C3h。</li>
+<li>它保護單一 block。</li>
+<li>共用控制 frame 與完整映像仍各自使用 CRC32。</li>
+</ul>
+<h4 id="block-範例">Block 範例</h4>
+<pre><code class="language-text">01 01 FE [payload: 00 01 02 ... 7F，共 128 bytes] E8 0A
+</code></pre>
+<ul>
+<li>第一個 01 是 SOH，第二個 01 是 block number，FE 是其 ones complement。</li>
+<li>E8 0A 為這組 128 bytes 的 CRC16 high／low byte。</li>
+<li>block number 以 8-bit wrap，從 FF 接到 00。</li>
+</ul>
+<h4 id="成功與錯誤回覆範例">成功與錯誤回覆範例</h4>
+<table>
+<thead>
+<tr>
+<th>Request／狀態</th>
+<th>Device回覆</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>上述block通過CRC、順序與寫入</td>
+<td><code>06</code> ACK</td>
+<td>可以送下一block<br>完整映像仍待EOT驗證</td>
+</tr>
+<tr>
+<td>CRC錯誤或partial block超時</td>
+<td><code>15</code> NAK</td>
+<td>重送相同block<br>不跳到下一block</td>
+</tr>
+<tr>
+<td>完整相同duplicate</td>
+<td><code>06</code> ACK</td>
+<td>重播接受結果，不再次寫入</td>
+</tr>
+<tr>
+<td>EOT且完整映像驗證通過</td>
+<td><code>06</code>最終ACK，傳送完成後reset</td>
+<td>Tool另行確認App ready</td>
+</tr>
+<tr>
+<td>取消或完整映像驗證失敗</td>
+<td><code>18 18</code> CAN CAN</td>
+<td>不以ACK或重啟推定成功<br>保存結果後查詢狀態</td>
+</tr>
+</tbody></table>
+<ul>
+<li>ACK／NAK是raw單byte控制，不含ISP frame CRC。</li>
+<li>framed錯誤回覆只在framed控制階段使用。</li>
+</ul>
+
+<h3 id="guide-xmodem-device-5">異常與完成條件</h3>
+<table>
+<thead>
+<tr>
+<th>條件</th>
+<th>處理</th>
+<th>完成判斷</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Block CRC16／順序錯誤</td>
+<td>NAK<br>Tool 對相同 block 最多三次嘗試</td>
+<td>尚未提交錯誤 block</td>
+</tr>
+<tr>
+<td>精確 duplicate block</td>
+<td>全部 128-byte 內容相同才重播 ACK</td>
+<td>不重複寫入 Flash</td>
+</tr>
+<tr>
+<td>Partial block 閒置 200 ms</td>
+<td>NAK 並清除 partial block</td>
+<td>等待合法 block</td>
+</tr>
+<tr>
+<td>Streaming idle 10 秒或收到兩個 CAN</td>
+<td>取消串流，返回 framed parser</td>
+<td>不執行 pending reset</td>
+</tr>
+<tr>
+<td>本機 C／ACK／NAK 傳送失敗</td>
+<td>取消串流並清除 pending reset</td>
+<td>不以未完成回覆授權重啟</td>
+</tr>
+<tr>
+<td>EOT 完整驗證成功</td>
+<td>最終 ACK 完整傳送後才 reset</td>
+<td>Tool 另行確認重連與 App ready</td>
+</tr>
+</tbody></table>
+<ul>
+<li>EOT 只送一次。</li>
+<li>最終 ACK 遺失時保留映像與報告，再查詢即時狀態，不以重送 EOT 或重燒推定結果。</li>
+<li>平台與實板驗證範圍見 <a href="serial-device.html#guide-serial-device-9">驗證範圍</a>。</li>
+</ul>
+
+<h3 id="guide-xmodem-device-6">程式對照與診斷</h3>
+<table>
+<thead>
+<tr>
+<th>程式位置</th>
+<th>入口或 API</th>
+<th>責任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>custom_func.c</code></td>
+<td><code>hardware_init()</code>／<code>loop()</code>、串流 callback</td>
+<td>framed／raw 模式切換、sink 與回覆完成後動作</td>
+</tr>
+<tr>
+<td><code>hal/isp/isp_protocol.c</code>／<code>isp_device.c</code></td>
+<td><code>IspStreamFeed()</code>／<code>IspDeviceProcess()</code></td>
+<td>Metadata、START、版本與角色契約</td>
+</tr>
+<tr>
+<td><code>hal/isp/isp_xmodem.c</code></td>
+<td><code>IspXmodemInit()</code>／<code>IspXmodemFeed()</code>／<code>IspXmodemPoll()</code></td>
+<td>block、CRC16、duplicate、cancel 與接收期限</td>
+</tr>
+<tr>
+<td>同一 Xmodem 模組</td>
+<td><code>IspXmodemCrc()</code></td>
+<td>CRC16/XMODEM</td>
+</tr>
+<tr>
+<td><code>hal/image</code>／<code>hal/flash</code></td>
+<td>映像驗證與 Flash API</td>
+<td>Boot 寫入及完整 BIN 驗證<br>診斷 sink 不使用 Flash</td>
+</tr>
+</tbody></table>
+<p>Tool 的 Xmodem Transfer 使用 389 useful bytes，涵蓋末塊填充及 CRC32。
+UART queue 與硬體錯誤欄位沿用 <a href="uart-device.html#serial-uart-diagnostics">UART 診斷格式</a>。
+Tool 操作與報告集中於 <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html">串列操作</a>。</p>
+<!-- XMODEM_DEVICE_END -->
+
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-f13-xmodem">F13 × Xmodem：工程設定</h3>
+<h4 id="配對工程、接線與映像">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F10BMG／<code>0xF13B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_F13_ISP_Boot_loader_Xmodem</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>7,257</code> bytes<br>位址占用：<code>7,332</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>860</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_F13_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_F13_ISP_Boot_loader_Xmodem_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x02000</code>，容量 <code>119 KiB</code><br>8 KiB Boot、App 最大 119 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>XMODEM-CRC128 raw blocks，framed control 與 115200／8-N-1</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFF710..0xFF71F</code><br>返回 Boot request：<code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html">Tool Xmodem 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#xmodem-boot-flow">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f13-xmodem-update-measurements">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f13-xmodem">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-f13-xmodem">App 返回 Boot 實作</a></p>
+
+<h3 id="upgrade-f24-xmodem">F24 × Xmodem：工程設定</h3>
+<h4 id="配對工程、接線與映像-2">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F124FPJ5xFB／<code>0xF24B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_F24_ISP_Boot_loader_Xmodem</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>7,547</code> bytes<br>位址占用：<code>7,612</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>580</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_F24_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_F24_ISP_Boot_loader_Xmodem_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x02000</code>，容量 <code>247 KiB</code><br>8 KiB Boot、App 最大 247 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>XMODEM-CRC128 raw blocks，framed control 與 115200／8-N-1</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFF710..0xFF71F</code><br>返回 Boot request：<code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html">Tool Xmodem 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#xmodem-boot-flow">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f24-xmodem-update-measurements">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f24-xmodem">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-f24-xmodem">App 返回 Boot 實作</a></p>
+
+<h3 id="upgrade-g16-xmodem">G16 × Xmodem：工程設定</h3>
+<h4 id="配對工程、接線與映像-3">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F121BCAFP／<code>0x016B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_G16_ISP_Boot_loader_Xmodem</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>7,342</code> bytes<br>位址占用：<code>7,406</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>786</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_G16_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_G16_ISP_Boot_loader_Xmodem_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x02000</code>，容量 <code>23 KiB</code><br>8 KiB Boot、App 最大 23 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>XMODEM-CRC128 raw blocks，framed control 與 115200／8-N-1</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFF710..0xFF71F</code><br>返回 Boot request：<code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><p><a href="https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html">Tool Xmodem 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#xmodem-boot-flow">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g16-xmodem-update-measurements">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</p>
+</li>
+<li><p>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#g16-boot-console-security">G16 Boot console / Security ID</a>.</p>
+</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-g16-xmodem">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-g16-xmodem">App 返回 Boot 實作</a></p>
+
+<h3 id="upgrade-g22-xmodem">G22 × Xmodem：工程設定</h3>
+<h4 id="配對工程、接線與映像-4">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F102GGE2DFB／<code>0x022B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_G22_ISP_Boot_loader_Xmodem</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>7,602</code> bytes<br>位址占用：<code>7,667</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>525</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_G22_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_G22_ISP_Boot_loader_Xmodem_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 區 <code>0x02000–0x0F7FF</code>，完整 BIN 上限 54 KiB。Code Flash 擦除單位 2 KiB，<code>0x0F800–0x0FFFF</code> 保留。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>XMODEM-CRC128 raw blocks，framed control 與 115200／8-N-1</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFEF10..0xFEF1F</code>，返回 Boot request 位址 <code>0xFEF1C</code>，冷啟動先初始化交接簽章</td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html">Tool Xmodem 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#xmodem-boot-flow">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g22-xmodem-update-measurements">此組合的實板結果</a>集中記錄映像大小與驗證結果。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-g22-xmodem">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-g22-xmodem">App 返回 Boot 實作</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="uart-device.html">上一主題：UART Bootloader 與協定格式</a> · <a href="index.html">指南入口</a> · <a href="app-development.html">下一主題：App Metadata 與 IRQ</a></p>

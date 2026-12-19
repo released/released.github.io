@@ -1,0 +1,429 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">ISP Tool</a> · <a href="status-and-reports.html">欄位、更新確認與報告</a></p>
+
+<h1 id="article_top">更新結果與 Warning</h1>
+<p>判讀完成條件、App 確認、進度、差異及版本政策。</p>
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="update-confirmation">更新確認、差異表與報告</h2>
+<ul>
+<li>更新流程把「資料已寫入」與「App 已開始執行」分開記錄。</li>
+<li>Device ISP 更新完成後由 Tool 自動確認 App。</li>
+<li>Misc 的 RUN 仍由使用者明確執行。</li>
+<li><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/UPDATE_VALIDATION_zh-TW.md">MD 原稿</a>／ <a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/UPDATE_VALIDATION_zh-TW.pdf">PDF</a>提供離線說明與測試表。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>成功條件</th>
+<th>未確認時</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN Start Device Update</td>
+<td>metadata、START、所有區塊及 END CRC 通過<br>同一路 CAN 收到 APP_READY，再取得 live INFO，版本／build／實際大小與載入 BIN 相符</td>
+<td>顯示 END 已完成但 App 未確認<br>不自動重寫</td>
+</tr>
+<tr>
+<td>UART／Xmodem／I2C Start Device Update</td>
+<td>完整映像CRC通過<br>重啟後取得APP_READY及live INFO，核對已安裝metadata與載入映像</td>
+<td>保留已寫入結果<br>確認未完成時不自動重寫</td>
+</tr>
+<tr>
+<td>Misc Update HOST APP</td>
+<td>完整映像 CRC、有效標記與 256-byte metadata readback 通過</td>
+<td>保留 Boot，顯示階段與原因</td>
+</tr>
+<tr>
+<td>Misc Run Validated Bridge App</td>
+<td>RUN 只送一次<br>Tool 自動在同一 COM、115200 重連，核對相同 board ID、APP mode、完整 metadata、版本／build／大小</td>
+<td>顯示 RUN 未確認<br>不重送 RUN、不自動擦寫</td>
+</tr>
+<tr>
+<td>Compare Metadata</td>
+<td>開啟 Loaded image／Live device 差異表</td>
+<td>未取得 live 資訊時不以 BIN 補成 live</td>
+</tr>
+<tr>
+<td>Verify Installed</td>
+<td>CAN device 停留 Boot、無更新 session<br>重新計算已安裝映像 CRC，核對尾端 CRC</td>
+<td>回報 metadata／CRC／狀態錯誤，不擦寫</td>
+</tr>
+</tbody></table>
+<p>重連等待有時間與次數邊界，可由 Cancel 結束。
+CAN 確認沿用現有 Host Link 與 CAN 路由，不會重新掃描其他 COM。
+版本等摘要與健康回覆是目前執行的韌體回報，不是簽章或功能完整性的認證。</p>
+
+<h3 id="update-completion">完成提示與下一步</h3>
+<ul>
+<li>可計量階段的百分比表示該階段進度。</li>
+<li>等待回覆或 App 重啟時顯示動態等待條與 <code>waiting...</code>。</li>
+<li>完整更新條件通過後，Tool 顯示一次完成對話框，並在狀態列與共用映像區保留 <code>[COMPLETE]</code> 及下一步操作。</li>
+<li>開始其他作業、切換 TAB 或載入檔案後，畫面回到目前操作的條件判定。</li>
+<li>歷史結果可從 Log 與報告查看。</li>
+<li>斷線後重新執行 <code>Open + Probe Host</code> 時，進度條與階段標籤歸零。</li>
+<li>不沿用上次的 100%。</li>
+<li>同一連線內的狀態更新不會清除正在執行的進度。</li>
+<li>報告按鈕依本次儲存結果顯示可開啟的產物，見<a href="reports-and-recovery.html#update-html-report">更新報告</a>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>操作結果</th>
+<th>畫面提示</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN device 更新且 App 啟動確認通過</td>
+<td><code>Device App update complete</code><br>CRC／App 已確認，Host CAN 停止，COM 保留</td>
+<td>可檢查 App code 與板上功能<br>再次更新時重新 Discover Target</td>
+</tr>
+<tr>
+<td>App 已確認、CAN 已停止，但本次 Host 錯誤計數增加</td>
+<td><code>Device App updated / Host counter warning</code><br>黃色 <code>[COMPLETE / WARNING]</code></td>
+<td>更新成功<br>查看報告的 counter 差值與 detailed trace，不以重寫 App 清除警告</td>
+</tr>
+<tr>
+<td>App 啟動已確認，但 Host CAN STOP 未確認</td>
+<td><code>Device App updated / CAN stop not confirmed</code><br>黃色 <code>[COMPLETE / WARNING]</code></td>
+<td>更新已成功，CAN 可能仍在運作<br>查看 Shared Log，使用 Disconnect／Close COM 清理後再調整介面，不以重寫 App 處理停止警告</td>
+</tr>
+<tr>
+<td>Misc Host App 寫入與驗證通過</td>
+<td><code>Host App update complete - RUN required</code><br>Host 停留 Boot</td>
+<td>按 <code>Run Validated Bridge App</code><br>若按鈕不可用，先 Read Bridge Update Info／Probe Host</td>
+</tr>
+<tr>
+<td>Misc 明確 RUN 並重連確認通過</td>
+<td><code>Host App startup confirmed</code><br>同一 COM、board 與已安裝映像核對完成</td>
+<td>可檢查 Host App 或切換至 device 介面</td>
+</tr>
+<tr>
+<td>已 END，但 App 未確認、操作失敗或取消</td>
+<td>保留原始錯誤／取消結果<br>不顯示更新成功對話框</td>
+<td>依階段、Log 與報告檢查<br>不自動重寫或重送 RUN</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>CAN 在 APP_READY 與 live INFO 核對完成後才停止，不在 Transfer 100% 或 END ACK 當下停止。</p>
+</li>
+<li><p>這裡停止的是 Host CAN controller，不是關閉 COM、切斷 device 電源或停止 App 執行。</p>
+</li>
+<li><p>停止後清除當前 live target 快照。</p>
+</li>
+<li><p>上方卡片須經下一次 Discover 才重新取得資訊，完成結果則保留於狀態區。</p>
+</li>
+<li><p>一般操作收尾與 App 確認後的收尾都以 CAN STOP 回覆作為停止依據。</p>
+</li>
+<li><p>若顯示 <code>CAN stop is not confirmed</code>，CAN 可能仍在運作，更新、Enter Boot 與介面切換會保持停用。</p>
+</li>
+<li><p>可先 <code>Close COM</code>，再明確執行 <code>Open + Probe Host</code>。</p>
+</li>
+<li><p>Tool 核對 Host 身分後確認 CAN 已停止，再重新 Discover。</p>
+</li>
+<li><p>此操作保留 Host 電源與 Device Flash，不重送 erase、END 或 RUN。</p>
+</li>
+<li><p>UART／I2C 的 ABORT 未確認時，Tool 保留 bus cleanup 未確認狀態，停用 device 操作、介面切換與 Misc 更新。</p>
+</li>
+<li><p>下一步為 <code>Close COM</code> → <code>Open + Probe Host</code> → <code>Discover Target</code>。</p>
+</li>
+<li><p>重新開啟時須確認已支援介面的 ABORT 回覆與 CAN STOP。</p>
+</li>
+<li><p>這項狀態與 App 更新結果分開：若 App 已確認，收尾未確認不表示需要重新寫入。</p>
+</li>
+</ul>
+<p>App 啟動確認涵蓋必要初始化與映像身分，板上的應用功能仍可另行檢查。</p>
+<h4 id="discover-target-與-enter-boot">Discover Target 與 Enter Boot</h4>
+<ul>
+<li><code>Discover Target</code> 是唯讀探索，在 Boot 或支援更新協定的 App 模式都可執行，不限於尚未安裝 App 的裝置。</li>
+<li><code>Enter Boot</code> 則是已探索的 App 切入 Boot 的明確操作。</li>
+<li>探索到 Boot 時不需要再次 ENTER。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>裝置目前狀態</th>
+<th>畫面指引</th>
+<th>操作順序</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>尚未 Probe Host</td>
+<td><code>Next: Open + Probe Host, then Discover Target.</code></td>
+<td>Probe → Discover</td>
+</tr>
+<tr>
+<td>已 Probe，尚未 Discover</td>
+<td><code>Next: Discover Target (available in Boot or App mode).</code></td>
+<td>Discover → 依回報模式繼續</td>
+</tr>
+<tr>
+<td>Discover 回報 Boot</td>
+<td><code>Boot mode detected. Enter Boot is not needed</code></td>
+<td>核對 BIN／條件 → Start Device Update<br>有無已安裝 App 都依實際模式判斷</td>
+</tr>
+<tr>
+<td>Discover 回報 App</td>
+<td>粗體黑字 <code>Next: Enter Boot.</code></td>
+<td>Discover → Enter Boot → 核對 BIN／條件 → Start Device Update<br>進入 Boot 或作業執行中時，回復一般提示</td>
+</tr>
+</tbody></table>
+<ul>
+<li>App 的 INFO／ENTER 回覆由該 App 實作。</li>
+<li>若自行開發的 App 未提供更新協定，可使用專案定義的 reset／recovery 方式停留 Boot，再 Discover。</li>
+<li>Tool 不以未回覆推定裝置已進入 Boot。</li>
+<li>完整操作入口見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#mcu-can-device">MCU CAN device 更新</a>。</li>
+</ul>
+
+<h3 id="app-restart-confirmation">重啟等待與 App 確認</h3>
+
+<h4 id="uart0-local-reset">UART0 本機重置</h4>
+<ul>
+<li><p>F13 Classical、F24 Classical／CAN FD、RH850 Classical／CAN FD 的 Custom Transfer 與 App 支援 UART0 <code>z</code>／<code>Z</code> 一般 MCU 重置。</p>
+</li>
+<li><p>UART0 為115200、8-N-1<br>Terminal TX需接 Device UART0 RX，並共地。只有接 Device TX 的單向 Log 線無法送出此命令。</p>
+</li>
+<li><p>接收與重置在主迴圈處理。App 重啟依原本 Boot／App 驗證流程執行<br>Tool 的 Enter Boot 與此本機重置各自獨立。</p>
+</li>
+<li><p>Boot 更新期間沿用其原有控制流程<br>完成狀態仍依 live App 確認，不以 UART0 文字取代。</p>
+</li>
+<li><p>END CRC 通過後，Tool 依新 App BIN 大小與本次 END CRC 實測耗時，安排 1～6 秒的重啟等待，再開始 APP_READY 唯讀查詢。</p>
+</li>
+<li><p>等待期間不送出 CAN 請求，不切換 COM 或重送 END。</p>
+</li>
+<li><p>Cancel 仍可結束確認流程。</p>
+</li>
+<li><p>這段等待包含在原有 12 秒的探測期限內，後續未就緒的查詢間隔至少 100 ms。</p>
+</li>
+<li><p>單次通訊仍有自身的逾時邊界。</p>
+</li>
+<li><p>等待值不是所有 App 的最長啟動時間保證。</p>
+</li>
+<li><p>大小估算 S：將 App BIN bytes 除以 1024、向上取整，再乘以 8 ms。</p>
+</li>
+<li><p>更新後等待為 <code>max(S, END CRC ms) + 500 ms</code>，限制在 1000～6000 ms。</p>
+</li>
+<li><p>每 KiB 8 ms 是現有範例的保守排程基準。</p>
+</li>
+<li><p>較慢的實測 END CRC 可提高等待值，並非 MCU 效能規格。</p>
+</li>
+<li><p><code>Enter Boot</code> 後則以 live INFO 的「目前已安裝 App 大小」估算 <code>2 × S + 500 ms</code>，同樣限制在 1～6 秒。</p>
+</li>
+<li><p>此段預留兩輪檢查，不使用即將更新的新 BIN 大小。</p>
+</li>
+<li><p>未知已安裝大小時使用 6 秒。</p>
+</li>
+<li><p>兩種等待均以最多 20 ms 的短段檢查 Cancel。</p>
+</li>
+<li><p>例如，假設 END CRC 耗時不高於 S：120 KiB 更新後等待 1460 ms、Enter Boot 後等待 2420 ms。</p>
+</li>
+<li><p>247 KiB 分別為 2476 ms 與 4452 ms。</p>
+</li>
+<li><p>實際值以 Log 與報告為準。</p>
+</li>
+</ul>
+<p>排程定義見 <a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/core/app_confirmation_timing.h">等待時間原始碼</a>。
+這項設定不修改 CAN／UART 交易逾時、重試次數或 Device 的 CRC／啟動檢查，也不隱藏通訊計數。</p>
+<p><code>phases_ms.app_confirmation</code> 包含重啟等待及 App 確認耗時。
+<code>details</code> 的 <code>app_reset_quiet_ms</code> 與 <code>app_health_probes</code> 分別記錄等待設定及實際健康查詢次數。
+逾時、取消或 live 資訊不符時，保留 END 已通過的事實，不自動重寫映像。</p>
+<h3 id="寫入與啟動確認流程">寫入與啟動確認流程</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A["驗證 BIN／live；1 Metadata 與 2 START"] --&gt; B["3 Transfer：區塊驗證與寫入"]
+    B --&gt; E{"4 END：完整 CRC 通過？"}
+    E --&gt;|是| W["5 device reset／Boot 交接 App；Tool 重啟等待"]
+    W --&gt; H{"APP_READY 與 live INFO 相符？"}
+    H --&gt;|是| SC["App confirmed；進入完成結果判定"]
+    H --&gt;|逾時或不符| NO["END 已通過／App 未確認；保存結果，不自動重寫"]
+    W --&gt;|取消| NO
+    A --&gt;|取消或錯誤| C["停止更新／清理；保存結果"]
+    B --&gt;|取消或錯誤| C
+    E --&gt;|否| C
+</code></pre>
+<h3 id="完成結果與計數判定流程">完成結果與計數判定流程</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A["App confirmed；請求停止 Host CAN"] --&gt; CS{"CAN STOP 已確認？"}
+    CS --&gt;|是| CT{"本次 Host 錯誤計數增加？"}
+    CT --&gt;|未見增加| OK["完成提示；保留計數比較範圍"]
+    CT --&gt;|是| HW["完成／計數警告；保留差值與 trace"]
+    CS --&gt;|否| CW["完成／CAN 停止未確認；保留 CAN 狀態"]
+    OK --&gt; R["保留 Host COM；保存報告；檢查 App"]
+    HW --&gt; R
+    CW --&gt; R
+</code></pre>
+<!-- GUIDE_TASK_PROGRESS -->
+<h3 id="差異表與分階段進度">差異表與分階段進度</h3>
+
+<h4 id="force-old-version">版本政策與 force upgrade old version firmware</h4>
+<ul>
+<li>版本政策只有一個設定來源：MCU 目前有效 App 的 metadata。</li>
+<li>Tool 的 <code>Installed Policy</code> 顯示目前政策，<code>New App Rule</code> 顯示成功更新後將採用的設定。</li>
+<li>不提供另一個常駐開關。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>已安裝 App 的 version control</th>
+<th>舊版 BIN</th>
+<th>同版 BIN</th>
+<th>新版 BIN</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>0</code>，disable（預設）</td>
+<td>允許</td>
+<td>允許</td>
+<td>允許</td>
+</tr>
+<tr>
+<td><code>1</code>，enable</td>
+<td>一般更新拒絕</td>
+<td>允許</td>
+<td>允許</td>
+</tr>
+</tbody></table>
+<ul>
+<li>比較的是 App major／minor／patch，不是 build 日期，也不是 Boot 版號。</li>
+<li>較舊 BIN 即使設定 disable，仍須先通過目前政策。</li>
+<li>新政策只在成功更新後生效。</li>
+<li>欄位修改與位址見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-app-config">Device App 設定</a>。</li>
+</ul>
+<p>需要有意降版時：</p>
+<ol>
+<li>選擇與目標工程相符的 CAN Upgrade、UART ISP、XMODEM-CRC 或 I2C ISP，載入目標 App BIN<br>Probe host、Discover device 並 Enter Boot。</li>
+<li>核對目前與目標版本。一般更新被版本政策擋下時，點選 <code>force upgrade old version firmware</code>。</li>
+<li>在密碼輸入對話框輸入 <strong>3036</strong>。輸入內容遮蔽顯示，不寫入 INI 或 log<br>取消或密碼錯誤時尚未開始更新。</li>
+<li>再確認目前版本、目標版本、檔案、範圍與 CRC<br>按 Yes 後僅放行這次更新。</li>
+<li>等待 END 與 App confirmed，保存自動報告<br>報告記錄 <code>force_old_version</code>、更新前版本及政策，不記錄密碼。</li>
+</ol>
+<ul>
+<li><p>Worker 在送出前重新讀取 live device。</p>
+</li>
+<li><p>若已安裝版本與確認時不同，就停止並重新確認。</p>
+</li>
+<li><p>Boot 的 <code>FORCE_START 0E</code> 只略過該次 START 的版本比較，仍檢查 metadata、target、介面、IRQ ABI、minimum Boot、分區、size 與 CRC。</p>
+</li>
+<li><p>不在 Boot、Tool 或 INI 保存解鎖狀態。</p>
+</li>
+<li><p>下一次操作仍走一般政策，重試也只屬於同一更新交易。</p>
+</li>
+<li><p><code>3036</code> 是公開的維護確認碼，用於減少誤操作，不是安全認證。</p>
+</li>
+<li><p>CAN 請求沒有簽章或身分認證。</p>
+</li>
+<li><p>此功能不作為防止有意修改韌體的安全保護。</p>
+</li>
+<li><p>目前沒有獨立保存最低版本。</p>
+</li>
+<li><p>若 App 因更新中斷而失效，Boot recovery 不再保留先前版本限制，重新驗證映像後可更新。</p>
+</li>
+</ul>
+
+<h4 id="tool-metadata-comparison">Metadata 差異表</h4>
+<ul>
+<li>Compare Metadata 位於共用映像區，依目前 Device ISP 或 Misc workflow 核對 Loaded image 與 Live device。</li>
+<li>表格含 Field、Loaded image、Live device、Check。</li>
+<li>顏色同時搭配文字。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>顏色</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MATCH</td>
+<td>綠色</td>
+<td>值一致，或滿足最低 Boot／允許介面條件</td>
+</tr>
+<tr>
+<td>CHANGE</td>
+<td>黃色</td>
+<td>即將更新的版本、build、大小不同<br>這是資訊差異，不是相容性錯誤</td>
+</tr>
+<tr>
+<td>MISMATCH</td>
+<td>紅色</td>
+<td>身分、分區、IRQ ABI、介面或其他契約不符<br>不能更新</td>
+</tr>
+</tbody></table>
+<ul>
+<li>底部顯示目前階段。</li>
+<li>傳輸使用已確認區塊的百分比，其他等待階段使用動態進度條。</li>
+<li>CAN 分為 Metadata／START／Transfer／END CRC／Confirm App。</li>
+<li>Misc 分為 Metadata／BEGIN／Transfer／CRC-readback。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>畫面階段</th>
+<th>進度顯示</th>
+<th>目前正在等待的結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Metadata／START／END CRC</td>
+<td><code>waiting...</code> 與動態等待條</td>
+<td>對應命令的確認回覆</td>
+</tr>
+<tr>
+<td>Transfer</td>
+<td>0～100%</td>
+<td>已獲確認的資料區塊<br>100% 表示資料傳輸完成</td>
+</tr>
+<tr>
+<td>App restart</td>
+<td><code>waiting...</code> 與動態等待條</td>
+<td>依映像大小與 END 耗時安排的無 CAN 查詢重啟時間</td>
+</tr>
+<tr>
+<td>Check APP_READY</td>
+<td><code>waiting...</code> 與動態等待條</td>
+<td>App 就緒狀態回覆</td>
+</tr>
+<tr>
+<td>Verify running App</td>
+<td><code>waiting...</code> 與動態等待條</td>
+<td>執行中 App 的身分、版本、build、大小等資料</td>
+</tr>
+<tr>
+<td>完成結果</td>
+<td>100% 與完成對話框</td>
+<td>依<a href="#update-confirmation">完成條件</a>顯示結果</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>等待動畫表示 Tool 仍在處理該階段，不是 MCU 回報的驗證百分比。</p>
+</li>
+<li><p>Cancel 仍可提出取消。</p>
+</li>
+<li><p>失敗或取消會停止等待動畫，保留該次結果。</p>
+</li>
+<li><p>FLASH erase 的時間包含在對應區塊／BEGIN 交易中，不以推估值另報成精確硬體擦除時間。</p>
+</li>
+<li><p>Cancel 與 Close COM 分開。</p>
+</li>
+<li><p>Cancel 由 worker 在交易邊界停止，嘗試 ABORT 與必要的 bus cleanup，不額外要求 COM 斷線。</p>
+</li>
+<li><p>Close COM 則在清理後再斷線。</p>
+</li>
+<li><p>取消要求跨內部清理與重連持續有效。</p>
+</li>
+<li><p>必要 cleanup 可完成，但不消耗使用者的取消要求。</p>
+</li>
+<li><p>下一筆明確操作才開始新的取消狀態。</p>
+</li>
+<li><p>若作業本身正在重連，取消時可能尚未建立新的 COM 連線。</p>
+</li>
+<li><p>已送出的 Flash 操作不能以 PC 按鈕立即撤回。</p>
+</li>
+<li><p>END 後取消確認不會復原映像。</p>
+</li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="status-and-reports.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

@@ -1,0 +1,210 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">ISP Tool</a></p>
+
+<h1 id="article_top">CAN FD operation</h1>
+<p>FD+BRS, rates, App updates and communication tests.</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g22.html#flash-only-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- FD_UPDATE_BEGIN -->
+
+<h2 id="can-fd-update">CAN FD App update operation</h2>
+<p>Configuration and responsibilities:</p>
+<ul>
+<li>Bus: nominal 500 kbit/s, data 2 Mbit/s, BRS and 64-byte FD data frames.</li>
+<li>Tool / MCU CAN host: transport.</li>
+<li>MCU CAN device Boot: image validation and Flash writes.</li>
+<li>F24 evidence scope: normal App writes, END CRC, APP_READY, UART counter, initial Boot update, and App → Enter Boot → update → App confirmation<br>All seven Host error counter deltas after restart were zero.</li>
+<li>RH850: uses the same Tool operations<br>For EVM wiring, 256-byte Flash page and measured durations, see <a href="https://released.github.io/slide_boot_loader_for_RH850/can-fd-device.html#guide-can-device-5">RH850 projects</a> / <a href="https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-update-timing">Update timing</a>.</li>
+<li>Not covered: prolonged repeated updates, queue pressure and fault / power-loss recovery.</li>
+</ul>
+<h3 id="準備與設定">Preparation and settings</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC Tool</td>
+<td>Use FirmwareUpgradeTool supporting FD burst</td>
+</tr>
+<tr>
+<td>MCU CAN host</td>
+<td>F24 Bridge App advertises CAN FD bit1 and FD burst bit13<br>Host Boot remains at its existing version</td>
+</tr>
+<tr>
+<td>MCU CAN device</td>
+<td>Paired CAN FD Boot / App<br>Install Boot initially with a programmer</td>
+</tr>
+<tr>
+<td>Bus</td>
+<td>Actual transceiver, analyzer, power, common ground and termination support this FD configuration</td>
+</tr>
+<tr>
+<td>Tool CAN TAB</td>
+<td>CAN FD、Nominal 500K、Data 2M<br>Standard request0x700／response0x701</td>
+</tr>
+<tr>
+<td>Update BIN</td>
+<td><code>RL78_F24_Boot_loader_CAN_FD_app_update.bin</code>，metadata mode2、nominal mask4、data mask2</td>
+</tr>
+<tr>
+<td>PC to Host Link</td>
+<td>115200 can be used initially<br>This rate is configured separately from CAN nominal / data phase</td>
+</tr>
+</tbody></table>
+<p>If the host lacks bit13, the Tool rejects the update before writing.
+Use <a href="https://released.github.io/slide_simple_renesas_isp_tool/#host-bridge-firmware">Misc Host App update</a>
+Load <code>RL78_F24_Bridge_app_bridge_update.bin</code>, then explicitly RUN and Probe again to check capabilities.
+This updates Host App without changing Host Boot.</p>
+<h3 id="操作順序與結果">Operation order and results</h3>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Operation</th>
+<th>Expected result / mismatch handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Open + Probe Host</td>
+<td>Valid Host identity and capabilities<br>On failure, check COM / Host Link first</td>
+</tr>
+<tr>
+<td>2</td>
+<td>CAN FD / 500K / 2M; load FD update BIN</td>
+<td>Valid Metadata / CRC; interface matches live device settings</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Discover Target</td>
+<td>Show live Boot or App<br>If no reply, check FD timing / wiring at both ends</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Press Enter Boot for a live App</td>
+<td>Confirm Boot again<br>ENTER is unnecessary when already in Boot</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Start Device Update</td>
+<td>Begin block writing only after metadata / policy / version / IRQ / partition checks pass</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Wait for END and App confirmation</td>
+<td>Full image CRC, APP_READY and live identity comparison pass</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Read completion guidance and Firmware update report</td>
+<td>After CAN_STOP ACK, clear target session and retain Host COM</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Reception uses RXMB0 interrupts and an 8-entry RAM queue.</li>
+<li>For Boot / App vectors and Flash handoff, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#can-fd-device-rx">FD device reception and interrupts</a>.</li>
+<li>CAN FD IRQ owner, HANDOFF, update completion and return-to-Boot markers are saved and consumed according to the <a href="/slide_boot_loader_for_RL78/boot-app-contract.html#guide-porting-5">RAM handoff contract</a>.</li>
+<li>App confirmation is still required after Flash CRC passes.</li>
+<li>Keep Tool Log, Firmware update report and device UART Log during hardware checks, confirming separately:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Observable result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot installation / Discover</td>
+<td>Install Boot HEX with a programmer<br>The Tool shows live Boot, FD mode and matching MCU / partition</td>
+</tr>
+<tr>
+<td>App update</td>
+<td>Load FD App update BIN<br>Start only after metadata / CRC / route checks pass</td>
+</tr>
+<tr>
+<td>END and App startup</td>
+<td>The Tool confirms APP_READY and live version / build / size<br>UART shows <code>CAN update: completed</code></td>
+</tr>
+<tr>
+<td>App receive path</td>
+<td>UART shows <code>CAN RX: RXMB0 interrupt -&gt; RAM queue=8 -&gt; main; vector=0x4C</code> and keeps printing the V1 / V2 counter</td>
+</tr>
+<tr>
+<td>Subsequent update</td>
+<td>Discover App → Enter Boot → update again<br>If ENTER has timed out back to App, Discover / Enter Boot again</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>For a valid App, the ENTER session has 30 seconds of inactivity before START.</p>
+</li>
+<li><p>If it has returned to App, Discover → Enter Boot again before starting an update.</p>
+</li>
+<li><p>After writing starts, a timeout does not jump into an incomplete image.</p>
+</li>
+<li><p>START itself does not erase Flash; the Flash driver writes only after block COMMIT validation passes.</p>
+</li>
+<li><p>Reports and success / failure fields follow <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-confirmation">Update confirmation and validation records</a>.</p>
+</li>
+<li><p>For waits and queries after END, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#app-restart-confirmation">Restart waits and App confirmation</a>.</p>
+</li>
+<li><p>Completion guidance and reports retain both image validation results and Host counter warnings.</p>
+</li>
+<li><p>For individual Metadata fields, see the <a href="https://released.github.io/slide_simple_renesas_isp_tool/#tool-ui-fields">Shared field guide</a>. Offline BIN information does not replace live device identity.</p>
+</li>
+</ul>
+<h3 id="封包格式">Packet format</h3>
+<p><a href="https://released.github.io/slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format">CAN FD blocks and Host Link packet format</a> explains three-frame blocks, padding, ACK and Bridge encapsulation.</p>
+<h3 id="更新流程總覽">Update flow overview</h3>
+<pre><code class="language-mermaid">flowchart TD
+    HOST["Probe MCU CAN host / FD capabilities"] --&gt; SELECT["CAN FD / 500K / 2M / load BIN"]
+    SELECT --&gt; LIVE["Discover MCU CAN device"]
+    LIVE --&gt; MODE{"live App？"}
+    MODE --&gt;|Yes| ENTER["Enter Boot / reconfirm"]
+    MODE --&gt;|No: already in Boot| META["metadata / policy / version / IRQ / partition checks"]
+    ENTER --&gt; META
+    META --&gt;|Pass| WRITE["START / FD blocks / COMMIT"]
+    META --&gt;|Mismatch| STOP["Reject write / show reason"]
+    WRITE --&gt; END{"END CRC and App confirmation pass?"}
+    END --&gt;|Yes| DONE["CAN_STOP / completion guidance / HTML and JSON reports"]
+    END --&gt;|No| ERROR["Record failure / bounded cleanup / reconfirm state"]
+</code></pre>
+<!-- FD_UPDATE_END -->
+
+<p><a href="custom-transfer.html#can-fd-custom-transfer">CAN FD communication test</a> / <a href="../slide_boot_loader_for_RL78/can-fd-device.html">RL78 projects and experiments</a> / <a href="../slide_boot_loader_for_RH850/can-fd-device.html">RH850 projects and experiments</a>.</p>
+<hr>
+<p><a href="index.html">Tool home</a> · <a href="serial-isp.html">Shared wiring and update flow</a> · <a href="status-and-reports.html">Results and reports</a></p>

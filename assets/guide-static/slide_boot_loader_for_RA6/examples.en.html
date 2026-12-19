@@ -1,0 +1,98 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">MCU examples and wiring index</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/examples.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/examples.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/examples.html">RA6</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<ul>
+<li><a href="#device-upgrade-paths">Select EVM and interface</a></li>
+<li><a href="#example-roles">Transfer, Boot and App</a></li>
+<li><a href="#project-catalog">Independent project names</a></li>
+</ul>
+
+<h2 id="device-upgrade-paths">Select EVM and interface</h2>
+<p>EVM: <strong>EK-RA6M3 v1 / R7FA6M3AH3CFC</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Configuration and mechanism</th>
+<th>Wiring</th>
+<th>Board evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I2C</td>
+<td><a href="i2c-device.html#upgrade-ra6m3-i2c">IIC2</a></td>
+<td><a href="serial-device.html#ra6m3-evm-wiring">Connectors</a></td>
+<td><a href="experiments.html#ra6m3-i2c-update-measurements">I2C</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="uart-device.html#upgrade-ra6m3-uart">SCI8</a></td>
+<td><a href="serial-device.html#ra6m3-evm-wiring">Connectors</a></td>
+<td><a href="experiments.html#ra6m3-uart-update-measurements">UART</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="xmodem-device.html#upgrade-ra6m3-xmodem">CRC128</a></td>
+<td><a href="serial-device.html#ra6m3-evm-wiring">Connectors</a></td>
+<td><a href="experiments.html#ra6m3-xmodem-update-measurements">Xmodem</a></td>
+</tr>
+</tbody></table>
+<p>Project names identify roles and pairs.</p>
+<p>The <a href="../slide_simple_renesas_isp_tool/downloads.html#sample-repositories-ra6">GitHub sample catalog</a> lists the available Transfer, Boot and App projects.</p>
+
+<h2 id="example-roles">Transfer, Boot, and App</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Installation / input</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Transfer</td>
+<td>Its own ELF / HEX</td>
+<td>PING / ECHO / counters<br>No App BIN or Flash erase/program</td>
+</tr>
+<tr>
+<td>Boot</td>
+<td>Paired Boot ELF / HEX</td>
+<td>Resident update, image validation and Flash backend</td>
+</tr>
+<tr>
+<td>App</td>
+<td>Paired <code>_update.bin</code></td>
+<td>App behavior, INFO / readback and ENTER</td>
+</tr>
+</tbody></table>
+<p>UART_printf is the Log/timer/LED starting point. Each ISP project owns its sources, FSP configuration and build tools independently.</p>
+
+<h2 id="project-catalog">Independent project names</h2>
+<h3 id="i2c">I2C</h3>
+<ul>
+<li>Transfer：<code>Sample_Project_RA6M3_I2C_Slave_Transfer</code></li>
+<li>Boot：<code>Sample_Project_RA6M3_ISP_Boot_loader_I2C</code></li>
+<li>App：<code>Sample_Project_RA6M3_ISP_Boot_loader_I2C_app</code></li>
+</ul>
+<h3 id="uart">UART</h3>
+<ul>
+<li>Transfer：<code>Sample_Project_RA6M3_UART_Transfer</code></li>
+<li>Boot：<code>Sample_Project_RA6M3_ISP_Boot_loader_UART</code></li>
+<li>App：<code>Sample_Project_RA6M3_ISP_Boot_loader_UART_app</code></li>
+</ul>
+<h3 id="xmodem">Xmodem</h3>
+<ul>
+<li>Transfer：<code>Sample_Project_RA6M3_Xmodem_Transfer</code></li>
+<li>Boot：<code>Sample_Project_RA6M3_ISP_Boot_loader_Xmodem</code></li>
+<li>App：<code>Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app</code></li>
+</ul>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">Chapters</a></p>

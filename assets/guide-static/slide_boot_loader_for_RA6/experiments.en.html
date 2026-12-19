@@ -1,0 +1,482 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">Experiment data by interface</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/experiments.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/experiments.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/experiments.html">RA6</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<ul>
+<li><a href="#experiment-scope">Evidence and confirmation scope</a></li>
+<li><a href="#measurement-method">Measurement conditions and sources</a></li>
+<li><a href="#ra6m3-i2c-update-measurements">I2C ISP board measurements</a></li>
+<li><a href="#ra6m3-i2c-transfer-measurements">I2C Custom Transfer board record</a></li>
+<li><a href="#ra6m3-uart-update-measurements">UART ISP board measurements</a></li>
+<li><a href="#ra6m3-uart-transfer-measurements">UART Custom Transfer board record</a></li>
+<li><a href="#ra6m3-xmodem-update-measurements">Xmodem ISP board measurements</a></li>
+<li><a href="#ra6m3-xmodem-transfer-measurements">Xmodem Custom Transfer board record</a></li>
+</ul>
+
+<h2 id="experiment-scope">Experiment data and confirmed scope</h2>
+<p>EVM: <strong>EK-RA6M3 v1 / R7FA6M3AH3CFC</strong>.</p>
+<p>Project existence, compilation and board acceptance are separate. Use each interface's measurement table and source records; UART results do not establish acceptance of another interface.</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Update records</th>
+<th>Transfer records</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I2C</td>
+<td><a href="#ra6m3-i2c-update-measurements">Measurements and limits</a></td>
+<td><a href="#ra6m3-i2c-transfer-measurements">Standalone Transfer record</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="#ra6m3-uart-update-measurements">Measurements and limits</a></td>
+<td><a href="#ra6m3-uart-transfer-measurements">Standalone Transfer record</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="#ra6m3-xmodem-update-measurements">Measurements and limits</a></td>
+<td><a href="#ra6m3-xmodem-transfer-measurements">Standalone Transfer record</a></td>
+</tr>
+</tbody></table>
+<p>An em dash means unavailable data, rather than 0 ms, a failed update or an unimplemented project.</p>
+
+<h2 id="measurement-method">Measurement conditions and sources</h2>
+<ul>
+<li>Every interface uses the same fields: App BIN, Bytes, CRC32, write, App confirmation, total, measurement summary and source report.</li>
+<li>Timings use ms and the report definitions used by <a href="../slide_boot_loader_for_RL78/experiments.html">RL78</a> and <a href="../slide_boot_loader_for_RH850/experiments.html">RH850</a>.</li>
+<li>Each record identifies EVM/MCU, Tool/firmware versions, Host/Device settings, image and report provenance.</li>
+<li>List default BIN and sized test BIN separately. List Transfer and physical Flash updates separately.</li>
+<li>Preserve COMPLETE/WARNING/FAIL/CANCELED and counters semantics from the report.</li>
+<li>Without board evidence, baud, BIN size and model timing do not establish measured values.</li>
+</ul>
+
+<h2 id="ra6m3-i2c-update-measurements">I2C ISP board measurements</h2>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th>Bytes</th>
+<th>CRC32</th>
+<th>Programming (ms)</th>
+<th>App confirmation (ms)</th>
+<th>Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td>23,044</td>
+<td>0x284BD661</td>
+<td>39,533</td>
+<td>1,977</td>
+<td>42,651</td>
+<td><a href="data/ra6m3_i2c_23044b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_23044b.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td>65,536</td>
+<td>0xE7ABD0FE</td>
+<td>112,521</td>
+<td>2,005</td>
+<td>115,747</td>
+<td><a href="data/ra6m3_i2c_65536b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_65536b.json">JSON</a></td>
+</tr>
+<tr>
+<td>128 KiB</td>
+<td>131,072</td>
+<td>0x36E3855F</td>
+<td>224,891</td>
+<td>2,519</td>
+<td>228,633</td>
+<td><a href="data/ra6m3_i2c_131072b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_131072b.json">JSON</a></td>
+</tr>
+<tr>
+<td>256 KiB</td>
+<td>262,144</td>
+<td>0xA909CBC4</td>
+<td>450,022</td>
+<td>3,586</td>
+<td>454,879</td>
+<td><a href="data/ra6m3_i2c_262144b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_262144b.json">JSON</a></td>
+</tr>
+<tr>
+<td>512 KiB</td>
+<td>524,288</td>
+<td>0x7963D4E3</td>
+<td>903,792</td>
+<td>5,590</td>
+<td>910,873</td>
+<td><a href="data/ra6m3_i2c_524288b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_524288b.json">JSON</a></td>
+</tr>
+<tr>
+<td>1024 KiB</td>
+<td>1,048,576</td>
+<td>0x24872AF6</td>
+<td>1,802,289</td>
+<td>7,064</td>
+<td>1,811,183</td>
+<td><a href="data/ra6m3_i2c_1048576b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_1048576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>1952 KiB</td>
+<td>1,998,848</td>
+<td>0xF9B89CBA</td>
+<td>3,446,398</td>
+<td>6,999</td>
+<td>3,455,777</td>
+<td><a href="data/ra6m3_i2c_1998848b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_1998848b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<p><a href="i2c-device.html#upgrade-ra6m3-i2c">Projects and wiring</a>.</p>
+<ul>
+<li>Conditions: EK-RA6M3 v1, IIC2, 100 kHz and 7-bit address <code>0x20</code>.</li>
+<li>The default App and 64 / 128 / 256 / 512 / 1024 / 1952 KiB test BIN images all report PASS.</li>
+<li>Every record confirms END CRC, APP_READY and complete 256-byte installed metadata.</li>
+<li>All six App → Boot transitions were confirmed by live Boot after a single ENTER.</li>
+<li>Tool reports <code>link_retries=0</code>. Host counter assessment remains UNAVAILABLE; this does not establish an error-free bus.</li>
+<li>Diagnostic text LOG_DROP on UART is separate from binary I2C packet loss. An incomplete trace cannot establish complete receive/transmit counts.</li>
+<li>Timings use <code>elapsed_ms</code> and phase values from each update report, rather than the previous result shown before the next operation.</li>
+</ul>
+
+<h2 id="ra6m3-i2c-transfer-measurements">I2C Custom Transfer board record</h2>
+<ul>
+<li>Three PING / 96-byte ECHO / counters tests passed, each followed by a successful final live INFO refresh.</li>
+<li>Standalone Transfer loads no App BIN and writes no Flash.</li>
+<li><a href="data/ra6m3_i2c_transfer.json">Source identity and SHA256</a>.</li>
+<li>The Transfer UART diagnostic capture contains six LOG_DROP notices. This observation limit is retained.</li>
+</ul>
+
+<h2 id="ra6m3-uart-update-measurements">UART ISP board measurements</h2>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th>Bytes</th>
+<th>CRC32</th>
+<th>Programming (ms)</th>
+<th>App confirmation (ms)</th>
+<th>Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td>21,508</td>
+<td>0x63DEEB13</td>
+<td>32,247</td>
+<td>1,897</td>
+<td>35,240</td>
+<td><a href="data/ra6m3_uart_21508b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_21508b.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td>65,536</td>
+<td>0x27EE7C6D</td>
+<td>98,229</td>
+<td>1,929</td>
+<td>101,315</td>
+<td><a href="data/ra6m3_uart_65536b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_65536b.json">JSON</a></td>
+</tr>
+<tr>
+<td>128 KiB</td>
+<td>131,072</td>
+<td>0xB56C86BF</td>
+<td>196,474</td>
+<td>2,425</td>
+<td>200,091</td>
+<td><a href="data/ra6m3_uart_131072b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_131072b.json">JSON</a></td>
+</tr>
+<tr>
+<td>256 KiB</td>
+<td>262,144</td>
+<td>0xC1B93D70</td>
+<td>392,838</td>
+<td>3,498</td>
+<td>397,576</td>
+<td><a href="data/ra6m3_uart_262144b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_262144b.json">JSON</a></td>
+</tr>
+<tr>
+<td>512 KiB</td>
+<td>524,288</td>
+<td>0xDF9C25FC</td>
+<td>785,917</td>
+<td>5,547</td>
+<td>792,899</td>
+<td><a href="data/ra6m3_uart_524288b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_524288b.json">JSON</a></td>
+</tr>
+<tr>
+<td>1024 KiB</td>
+<td>1,048,576</td>
+<td>0x4B84C660</td>
+<td>1,572,192</td>
+<td>6,892</td>
+<td>1,580,821</td>
+<td><a href="data/ra6m3_uart_1048576b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_1048576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>1952 KiB</td>
+<td>1,998,848</td>
+<td>0xFC4E4E56</td>
+<td>2,999,119</td>
+<td>6,925</td>
+<td>3,008,372</td>
+<td><a href="data/ra6m3_uart_1998848b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_1998848b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<p><a href="uart-device.html#upgrade-ra6m3-uart">Projects and wiring</a>.</p>
+<ul>
+<li>Conditions: EK-RA6M3 v1, UART ISP, 115200 / 8-N-1.</li>
+<li>Every record confirms END CRC, APP_READY and complete 256-byte installed metadata.</li>
+<li>Every size in this table is PASS, with zero Bridge UART RX errors/drops and a value of 0 for both counters.</li>
+<li>Host counter assessment is UNAVAILABLE and does not establish a clean bus.</li>
+<li>Diagnostic LOG_DROP and binary UART RX drops have separate meanings.</li>
+</ul>
+<p>Previous measurement (separate from the table above): 1952 KiB / PASS_WITH_WARNINGS / Bridge RX errors +26. <a href="data/ra6m3_uart_1998848b_previous_warning_9a4b6a33.json">JSON</a> / <a href="data/ra6m3_uart_1998848b_previous_warning_9a4b6a33.html">HTML</a></p>
+
+<h2 id="ra6m3-uart-transfer-measurements">UART Custom Transfer board record</h2>
+<ul>
+<li>Three PING / 96-byte ECHO / counters tests passed.</li>
+<li>Standalone Transfer loads no App BIN and writes no Flash.</li>
+<li><a href="data/ra6m3_uart_transfer.json">Source identity and SHA256</a>.</li>
+</ul>
+
+<h2 id="ra6m3-xmodem-update-measurements">Xmodem ISP board measurements</h2>
+<p>Current measurement configuration: <code>RA6M3_BOOT_LOG_ENABLE=0</code>.</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th>Bytes</th>
+<th>CRC32</th>
+<th>Programming (ms)</th>
+<th>App confirmation (ms)</th>
+<th>Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td>22,532</td>
+<td>0x457A8D3C</td>
+<td>35,800</td>
+<td>3,217</td>
+<td>42,509</td>
+<td><a href="data/ra6m3_xmodem_22532b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_22532b_log_off.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td>65,536</td>
+<td>0xAFB8AF5F</td>
+<td>53,938</td>
+<td>1,959</td>
+<td>58,048</td>
+<td><a href="data/ra6m3_xmodem_65536b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_65536b_log_off.json">JSON</a></td>
+</tr>
+<tr>
+<td>128 KiB</td>
+<td>131,072</td>
+<td>0xEB105964</td>
+<td>104,673</td>
+<td>2,472</td>
+<td>109,344</td>
+<td><a href="data/ra6m3_xmodem_131072b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_131072b_log_off.json">JSON</a></td>
+</tr>
+<tr>
+<td>256 KiB</td>
+<td>262,144</td>
+<td>0x877B49A2</td>
+<td>210,503</td>
+<td>3,496</td>
+<td>216,262</td>
+<td><a href="data/ra6m3_xmodem_262144b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_262144b_log_off.json">JSON</a></td>
+</tr>
+<tr>
+<td>512 KiB</td>
+<td>524,288</td>
+<td>0xE3B1B79D</td>
+<td>416,448</td>
+<td>5,543</td>
+<td>424,415</td>
+<td><a href="data/ra6m3_xmodem_524288b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_524288b_log_off.json">JSON</a></td>
+</tr>
+<tr>
+<td>1024 KiB</td>
+<td>1,048,576</td>
+<td>0x9793C633</td>
+<td>836,341</td>
+<td>6,904</td>
+<td>845,956</td>
+<td><a href="data/ra6m3_xmodem_1048576b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_1048576b_log_off.json">JSON</a></td>
+</tr>
+<tr>
+<td>1952 KiB</td>
+<td>1,998,848</td>
+<td>0x83503740</td>
+<td>1,581,809</td>
+<td>6,936</td>
+<td>1,592,083</td>
+<td><a href="data/ra6m3_xmodem_1998848b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_1998848b_log_off.json">JSON</a></td>
+</tr>
+</tbody></table>
+<p><a href="xmodem-device.html#upgrade-ra6m3-xmodem">Projects and wiring</a>.</p>
+<ul>
+<li>Conditions: EK-RA6M3 v1, XMODEM-CRC128, 115200 / 8-N-1.</li>
+<li>Every record confirms END CRC, APP_READY and complete 256-byte installed metadata.</li>
+<li>Every size in this table is PASS, with zero Bridge UART RX errors/drops and a value of 0 for both counters.</li>
+<li>Host counter assessment is UNAVAILABLE and does not establish a clean bus.</li>
+<li>Diagnostic LOG_DROP and binary UART RX drops have separate meanings.</li>
+<li>This table uses <code>RA6M3_BOOT_LOG_ENABLE=0</code>, with Boot startup, START, page and error text disabled.</li>
+<li>FACI command protection and complete-reply/reset gates remain enabled.</li>
+<li>Formal App and size tests come from the individually identified sessions. Timings are observations.</li>
+</ul>
+<h3 id="boot-逐頁-log-開啟的獨立量測">Independent measurements with per-page Boot Log enabled</h3>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th>Bytes</th>
+<th>CRC32</th>
+<th>Programming (ms)</th>
+<th>App confirmation (ms)</th>
+<th>Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>64 KiB</td>
+<td>65,536</td>
+<td>0xAFB8AF5F</td>
+<td>57,463</td>
+<td>1,928</td>
+<td>61,496</td>
+<td><a href="data/ra6m3_xmodem_65536b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_65536b.json">JSON</a></td>
+</tr>
+<tr>
+<td>128 KiB</td>
+<td>131,072</td>
+<td>0xEB105964</td>
+<td>115,023</td>
+<td>2,473</td>
+<td>119,698</td>
+<td><a href="data/ra6m3_xmodem_131072b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_131072b.json">JSON</a></td>
+</tr>
+<tr>
+<td>256 KiB</td>
+<td>262,144</td>
+<td>0x877B49A2</td>
+<td>230,212</td>
+<td>3,450</td>
+<td>235,928</td>
+<td><a href="data/ra6m3_xmodem_262144b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_262144b.json">JSON</a></td>
+</tr>
+<tr>
+<td>512 KiB</td>
+<td>524,288</td>
+<td>0xE3B1B79D</td>
+<td>460,513</td>
+<td>5,435</td>
+<td>468,374</td>
+<td><a href="data/ra6m3_xmodem_524288b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_524288b.json">JSON</a></td>
+</tr>
+<tr>
+<td>1024 KiB</td>
+<td>1,048,576</td>
+<td>0x9793C633</td>
+<td>922,089</td>
+<td>6,908</td>
+<td>931,758</td>
+<td><a href="data/ra6m3_xmodem_1048576b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_1048576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>1952 KiB</td>
+<td>1,998,848</td>
+<td>0x83503740</td>
+<td>1,756,865</td>
+<td>6,940</td>
+<td>1,767,140</td>
+<td><a href="data/ra6m3_xmodem_1998848b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_1998848b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>These timings include per-page text output and remain separate from current Boot-Log-off measurements.</li>
+</ul>
+<h3 id="其他已確認更新未獨立核對-boot-log-設定">Other confirmed updates (Boot Log setting not independently observed)</h3>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th>Bytes</th>
+<th>CRC32</th>
+<th>Programming (ms)</th>
+<th>App confirmation (ms)</th>
+<th>Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1952 KiB</td>
+<td>1,998,848</td>
+<td>0x83503740</td>
+<td>3,226,331</td>
+<td>6,956</td>
+<td>3,238,491</td>
+<td><a href="data/ra6m3_xmodem_1998848b_additional_05bae1ee.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_1998848b_additional_05bae1ee.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>1952 KiB / 3,238,491 ms / Tool <code>link_retries=1</code>.</li>
+<li><code>link_retries</code> is not a Device XMODEM retransmission count and does not establish the cause of timing differences.</li>
+</ul>
+<p>Earlier formal App measurement: 22,532 bytes, 21,470 ms, PASS. It used the earlier Boot without per-page Log and is separate from the current table. <a href="data/ra6m3_xmodem_22532b_previous_default_3e851280.json">JSON</a> / <a href="data/ra6m3_xmodem_22532b_previous_default_3e851280.html">HTML</a></p>
+
+<h2 id="ra6m3-xmodem-transfer-measurements">Xmodem Custom Transfer board record</h2>
+<ul>
+<li>Three PING / 96-byte ECHO / counters tests passed.</li>
+<li>Standalone Transfer loads no App BIN and writes no Flash.</li>
+<li><a href="data/ra6m3_xmodem_transfer.json">Source identity and SHA256</a>.</li>
+<li>All three XMODEM-CRC128 RAM-sink streams passed.</li>
+</ul>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">Chapters</a></p>

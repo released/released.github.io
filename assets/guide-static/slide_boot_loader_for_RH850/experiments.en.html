@@ -1,0 +1,598 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">Experiment data by interface</h1>
+<p>Find board records, measurement conditions, reports, and confirmed scope by interface and MCU.</p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/experiments.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/experiments.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/experiments.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Experiment data and confirmed scope</td>
+<td><a href="#experiment-scope">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/experiments.html#experiment-scope">RL78</a></td>
+</tr>
+<tr>
+<td>App BIN update duration reference</td>
+<td><a href="#guide-app-development-8">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/experiments.html#guide-app-development-8">RL78</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+
+<h2 id="experiment-scope">Experiment data and confirmed scope</h2>
+<ul>
+<li>Each table preserves the selected image, transport conditions, result, and limits.</li>
+<li>Project availability and board confirmation are separate facts.</li>
+<li>An unlisted record does not imply either an unimplemented combination or a validated one.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>MCU/data</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td>RH850<br>Grouped by report conditions</td>
+<td><a href="#rh850-can-update-measurements">Image sizes and reports</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td>RH850<br>FD+BRS</td>
+<td><a href="#rh850-can-fd-update-measurements">Image sizes and reports</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>RH850<br>Transfer and App updates</td>
+<td><a href="#rh850-i2c-update-measurements">Board measurements</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td>RH850<br>Transfer and App updates</td>
+<td><a href="#rh850-uart-update-measurements">Board measurements</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td>RH850<br>App updates</td>
+<td><a href="#rh850-xmodem-update-measurements">Board measurements</a></td>
+</tr>
+</tbody></table>
+<p>Tables show the Tool programming phase, App confirmation, and total time in milliseconds. An em dash indicates a value missing from the original record. Summaries list supported phase data; source reports link to publishable JSON field extracts.</p>
+<!-- RH850_TIMING_BEGIN -->
+<p><a id="rh850-update-timing"></a></p>
+
+<h3 id="guide-app-development-8">App BIN update duration reference</h3>
+<ul>
+<li><p>The table below uses actual Firmware update report records as update-duration references.</p>
+</li>
+<li><p>Image size uses <code>input_bytes</code>.</p>
+</li>
+<li><p>Total duration uses <code>elapsed_ms</code>, including Metadata, START, transfer, END CRC, App startup confirmation and Tool overhead.</p>
+</li>
+<li><p>For equal size and matching image / communication conditions, use the first record completing CRC / App confirmation.</p>
+</li>
+<li><p>Other runs are retained in the source summary.</p>
+</li>
+<li><p>App BIN includes entry, Metadata, IRQ table, code, padding and CRC.</p>
+</li>
+<li><p>The 64 KiB Boot is excluded from the update BIN; this EVM App capacity is 960 KiB.</p>
+</li>
+<li><p>Classical CAN and CAN FD are grouped by Host Baud / bus conditions, retaining measurement date, Tool and source reports separately.</p>
+</li>
+<li><p>Each measurement provides an HTML summary and public JSON excerpt containing source filenames, SHA-256 and per-phase values.</p>
+</li>
+<li><p>Classical CAN conditions: R7F701684 EVM, X1 16 MHz / CPU 120 MHz / CAN 40 MHz, 500 kbit/s and Host Link 115200 baud.</p>
+</li>
+<li><p>Host firmware 1.8.1／build 20261023。</p>
+</li>
+<li><p>Device Boot 1.0.0／build 20261022、App 1.0.0／build 20261021。</p>
+</li>
+<li><p>The original App is 35,768 bytes.</p>
+</li>
+<li><p>Padded test BIN sizes are 64 / 192 / 448 / 960 KiB.</p>
+</li>
+<li><p>All five runs passed END CRC, App startup / image comparison and CAN_STOP.</p>
+</li>
+<li><p>The UART timer kept incrementing; retries and recorded Host error deltas were all 0.</p>
+</li>
+<li><p>CAN FD completion records also include the 35,768 bytes original App and padded images of 64 / 192 / 448 KiB and 944 / 956 / 959 / 960 KiB.</p>
+</li>
+<li><p>Reports for 944 / 956 / 959 / 960 KiB confirm the previously installed image and post-update live INFO in sequence.</p>
+</li>
+<li><p>All four runs completed END CRC, App startup confirmation and CAN_STOP, with recorded Host error deltas and retries of 0.</p>
+</li>
+<li><p>These results cover the last 32 KiB Flash block; 960 KiB includes the full tail.</p>
+</li>
+<li><p>They do not establish validation under every power, debugger or fault condition.</p>
+</li>
+<li><p>The same 960 KiB image also had a result where END CRC passed but App was not confirmed.</p>
+</li>
+<li><p>Failed and successful runs are retained separately; the cause remains undetermined.</p>
+</li>
+<li><p>The user separately confirmed normal cold startup of the 960 KiB image on hardware.</p>
+</li>
+<li><p>This manual observation is recorded separately from post-update App confirmation in the table below; no separate cold-start UART capture is attached.</p>
+</li>
+<li><p>For Flash / Work RAM ranges, see <a href="boot-app-contract.html#guide-porting-4">Boot installation and tail layout</a>.</p>
+</li>
+</ul>
+<!-- RH850_TIMING_DATA_BEGIN -->
+
+<h4 id="rh850-can-update-measurements">Classical CAN／Host 115200 baud</h4>
+<ul>
+<li>Measurement date: 2026-11-02.</li>
+<li>Tool：0.1.0.0114。</li>
+<li>Host Baud：115200 bit/s。</li>
+<li>Reported bus conditions: Classical CAN 500K, standard data RX filter 0x00000701 / 0x000007FF.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>34.93 KiB</td>
+<td align="right">35,768</td>
+<td>0xAD7DD399</td>
+<td align="right">18,168</td>
+<td align="right">1,489</td>
+<td align="right">21,291</td>
+<td><a href="data/update_20261102_104340_302_63508_432104234_17.html">Summary</a></td>
+<td><a href="data/update_20261102_104340_302_63508_432104234_17.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td align="right">65,536</td>
+<td>0x2D01230A</td>
+<td align="right">33,046</td>
+<td align="right">1,506</td>
+<td align="right">36,234</td>
+<td><a href="data/update_20261102_104440_865_63508_432164796_18.html">Summary</a></td>
+<td><a href="data/update_20261102_104440_865_63508_432164796_18.json">JSON</a></td>
+</tr>
+<tr>
+<td>192 KiB</td>
+<td align="right">196,608</td>
+<td>0x434C2F85</td>
+<td align="right">99,187</td>
+<td align="right">2,515</td>
+<td align="right">103,513</td>
+<td><a href="data/update_20261102_104640_859_63508_432284781_19.html">Summary</a></td>
+<td><a href="data/update_20261102_104640_859_63508_432284781_19.json">JSON</a></td>
+</tr>
+<tr>
+<td>448 KiB</td>
+<td align="right">458,752</td>
+<td>0x7ADB00FA</td>
+<td align="right">231,390</td>
+<td align="right">4,565</td>
+<td align="right">238,036</td>
+<td><a href="data/update_20261102_105059_529_63508_432543421_20.html">Summary</a></td>
+<td><a href="data/update_20261102_105059_529_63508_432543421_20.json">JSON</a></td>
+</tr>
+<tr>
+<td>960 KiB</td>
+<td align="right">983,040</td>
+<td>0x54AE5981</td>
+<td align="right">496,944</td>
+<td align="right">6,488</td>
+<td align="right">506,058</td>
+<td><a href="data/update_20261102_105946_691_63508_433070515_21.html">Summary</a></td>
+<td><a href="data/update_20261102_105946_691_63508_433070515_21.json">JSON</a></td>
+</tr>
+</tbody></table>
+
+<h4 id="rh850-can-fd-update-measurements">CAN FD／Host 115200 baud</h4>
+<ul>
+<li>Measurement dates: 2026-10-27 and 2026-11-05.</li>
+<li>Tool：0.1.0.0109、0.1.0.0115。</li>
+<li>Host Baud：115200 bit/s。</li>
+<li>Reported bus conditions: CAN FD 500K/2M, standard data RX filter 0x00000701 / 0x000007FF.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>29.18 KiB</td>
+<td align="right">29,876</td>
+<td>0x124A14E6</td>
+<td align="right">15,077</td>
+<td align="right">10,099</td>
+<td align="right">26,795</td>
+<td><a href="data/update_20261027_070530_320_31112_4626953_1.html">Summary</a></td>
+<td><a href="data/update_20261027_070530_320_31112_4626953_1.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td align="right">65,536</td>
+<td>0x3949BA50</td>
+<td align="right">33,151</td>
+<td align="right">9,761</td>
+<td align="right">44,578</td>
+<td><a href="data/update_20261027_070726_000_31112_4742640_2.html">Summary</a></td>
+<td><a href="data/update_20261027_070726_000_31112_4742640_2.json">JSON</a></td>
+</tr>
+<tr>
+<td>192 KiB</td>
+<td align="right">196,608</td>
+<td>0xAB3FB559</td>
+<td align="right">99,113</td>
+<td align="right">10,441</td>
+<td align="right">111,366</td>
+<td><a href="data/update_20261027_070952_777_31112_4889406_3.html">Summary</a></td>
+<td><a href="data/update_20261027_070952_777_31112_4889406_3.json">JSON</a></td>
+</tr>
+<tr>
+<td>448 KiB</td>
+<td align="right">458,752</td>
+<td>0xAD67DD2E</td>
+<td align="right">232,331</td>
+<td align="right">10,305</td>
+<td align="right">244,718</td>
+<td><a href="data/update_20261027_071505_750_31112_5202390_4.html">Summary</a></td>
+<td><a href="data/update_20261027_071505_750_31112_5202390_4.json">JSON</a></td>
+</tr>
+<tr>
+<td>960 KiB</td>
+<td align="right">983,040</td>
+<td>0x49986C9A</td>
+<td align="right">497,394</td>
+<td align="right">11,751</td>
+<td align="right">511,840</td>
+<td><a href="data/update_20261027_072426_940_31112_5763562_5.html">Summary</a></td>
+<td><a href="data/update_20261027_072426_940_31112_5763562_5.json">JSON</a></td>
+</tr>
+<tr>
+<td>34.93 KiB</td>
+<td align="right">35,768</td>
+<td>0x47BDE4F7</td>
+<td align="right">18,118</td>
+<td align="right">1,473</td>
+<td align="right">21,226</td>
+<td><a href="data/update_20261105_023439_091_16348_73046265_1.html">Summary</a></td>
+<td><a href="data/update_20261105_023439_091_16348_73046265_1.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td align="right">65,536</td>
+<td>0x73BA9049</td>
+<td align="right">32,998</td>
+<td align="right">1,489</td>
+<td align="right">36,169</td>
+<td><a href="data/update_20261105_023543_273_16348_73110453_2.html">Summary</a></td>
+<td><a href="data/update_20261105_023543_273_16348_73110453_2.json">JSON</a></td>
+</tr>
+<tr>
+<td>192 KiB</td>
+<td align="right">196,608</td>
+<td>0x79DEACDA</td>
+<td align="right">100,053</td>
+<td align="right">2,643</td>
+<td align="right">104,513</td>
+<td><a href="data/update_20261105_023742_825_16348_73230000_3.html">Summary</a></td>
+<td><a href="data/update_20261105_023742_825_16348_73230000_3.json">JSON</a></td>
+</tr>
+<tr>
+<td>448 KiB</td>
+<td align="right">458,752</td>
+<td>0x6B88CB4D</td>
+<td align="right">232,770</td>
+<td align="right">4,565</td>
+<td align="right">239,435</td>
+<td><a href="data/update_20261105_024204_512_16348_73491671_4.html">Summary</a></td>
+<td><a href="data/update_20261105_024204_512_16348_73491671_4.json">JSON</a></td>
+</tr>
+<tr>
+<td>944 KiB</td>
+<td align="right">966,656</td>
+<td>0x52277288</td>
+<td align="right">487,526</td>
+<td align="right">6,472</td>
+<td align="right">496,995</td>
+<td><a href="data/update_20261105_110744_756_15320_103831187_1.html">Summary</a></td>
+<td><a href="data/update_20261105_110744_756_15320_103831187_1.json">JSON</a></td>
+</tr>
+<tr>
+<td>956 KiB</td>
+<td align="right">978,944</td>
+<td>0x75C04946</td>
+<td align="right">493,488</td>
+<td align="right">6,472</td>
+<td align="right">502,954</td>
+<td><a href="data/update_20261105_112021_170_15320_104587578_2.html">Summary</a></td>
+<td><a href="data/update_20261105_112021_170_15320_104587578_2.json">JSON</a></td>
+</tr>
+<tr>
+<td>959 KiB</td>
+<td align="right">982,016</td>
+<td>0x7632E406</td>
+<td align="right">495,009</td>
+<td align="right">6,488</td>
+<td align="right">504,505</td>
+<td><a href="data/update_20261105_112941_593_15320_105148000_3.html">Summary</a></td>
+<td><a href="data/update_20261105_112941_593_15320_105148000_3.json">JSON</a></td>
+</tr>
+<tr>
+<td>960 KiB</td>
+<td align="right">983,040</td>
+<td>0xF54CD5D8</td>
+<td align="right">496,234</td>
+<td align="right">6,471</td>
+<td align="right">505,715</td>
+<td><a href="data/update_20261105_114227_919_15320_105914296_4.html">Summary</a></td>
+<td><a href="data/update_20261105_114227_919_15320_105914296_4.json">JSON</a></td>
+</tr>
+</tbody></table>
+<!-- RH850_TIMING_DATA_END -->
+
+<ul>
+<li>The write column represents the Tool transfer phase.</li>
+<li>Total duration includes Metadata, START, writing, END CRC, App confirmation and workflow overhead.</li>
+<li>Classical CAN uses 500 kbit/s.</li>
+<li>CAN FD uses nominal 500 kbit/s / data 2 Mbit/s, with BRS on the example data frames.</li>
+<li>PC-to-MCU-host Host Baud and CAN bus rates are recorded separately; data rate is not treated as effective write throughput.</li>
+<li>Durations provide an order-of-magnitude reference under matching Host Baud / CAN settings.</li>
+</ul>
+<p>For capacity and Boot partitioning, see <a href="boot-app-contract.html#rh850-flash-layout">Flash mapping</a>; for packet and page accumulation, <a href="reference.html#rh850-can-frames">Format reference</a>; for App IRQ / handoff, <a href="app-development.html#rh850-app-editing">App development</a>.
+Actual operation results are determined by the <a href="/slide_simple_renesas_isp_tool/update-results.html#update-confirmation">Firmware update report</a>.</p>
+<!-- RH850_TIMING_END -->
+
+<!-- RH850_I2C_MEASURED_BEGIN -->
+
+<h3 id="rh850-i2c-update-measurements">I2C ISP board measurements</h3>
+<p>R7F701684, F24 Bridge, I2C 100 kHz, 7-bit address <code>0x20</code>, Host Link 115200. See <a href="i2c-device.html#upgrade-rh850-i2c">RH850 × I2C project configuration</a> for wiring, paired images and flow.</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td align="right">26,380</td>
+<td>0x1E2D1D94</td>
+<td align="right">45,242</td>
+<td align="right">1,996</td>
+<td align="right">48,401</td>
+<td><a href="data/rh850_i2c_26380b.html">Summary</a></td>
+<td><a href="data/rh850_i2c_26380b.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td align="right">65,536</td>
+<td>0x052022B6</td>
+<td align="right">112,564</td>
+<td align="right">2,007</td>
+<td align="right">115,796</td>
+<td><a href="data/rh850_i2c_65536b.html">Summary</a></td>
+<td><a href="data/rh850_i2c_65536b.json">JSON</a></td>
+</tr>
+<tr>
+<td>192 KiB</td>
+<td align="right">196,608</td>
+<td>0xD7C171E5</td>
+<td align="right">337,683</td>
+<td align="right">3,033</td>
+<td align="right">342,004</td>
+<td><a href="data/rh850_i2c_196608b.html">Summary</a></td>
+<td><a href="data/rh850_i2c_196608b.json">JSON</a></td>
+</tr>
+<tr>
+<td>448 KiB</td>
+<td align="right">458,752</td>
+<td>0xD14E042C</td>
+<td align="right">790,122</td>
+<td align="right">5,069</td>
+<td align="right">796,665</td>
+<td><a href="data/rh850_i2c_458752b.html">Summary</a></td>
+<td><a href="data/rh850_i2c_458752b.json">JSON</a></td>
+</tr>
+<tr>
+<td>960 KiB</td>
+<td align="right">983,040</td>
+<td>0x153845EB</td>
+<td align="right">1,695,078</td>
+<td align="right">6,993</td>
+<td align="right">1,703,928</td>
+<td><a href="data/rh850_i2c_983040b.html">Summary</a></td>
+<td><a href="data/rh850_i2c_983040b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>All five updates confirmed START, END, APP_READY and all 256 bytes of installed Metadata. Each run observed App entering Boot and UART0 printed App startup and completion markers after update.</li>
+<li>Standalone Transfer completed three rounds of PING, ECHO, counters and final INFO. The three 96-byte ECHO pairs in the UART0 capture matched, with no Flash commands throughout.</li>
+<li>Host Link retry was 0; Host error counter deltas could not be compared. Coverage is normal updates and warm ENTER. Independent cold startup, UART0 z/Z and interrupted-update recovery require separate validation.<!-- RH850_I2C_MEASURED_END --></li>
+</ul>
+<!-- RH850_UART_MEASURED_BEGIN -->
+
+<h3 id="rh850-uart-update-measurements">UART ISP board measurements</h3>
+<p>R7F701684, F24 Bridge, Host Link and Device UART both 115200 / 8-N-1, framed UART ISP. See <a href="uart-device.html#upgrade-rh850-uart">RH850 × UART project configuration</a> for projects and wiring.</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td align="right">24,936</td>
+<td>0x0381E090</td>
+<td align="right">37,438</td>
+<td align="right">1,962</td>
+<td align="right">40,529</td>
+<td><a href="data/rh850_uart_24936b.html">Summary</a></td>
+<td><a href="data/rh850_uart_24936b.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td align="right">65,536</td>
+<td>0xA2917A98</td>
+<td align="right">98,779</td>
+<td align="right">1,962</td>
+<td align="right">101,902</td>
+<td><a href="data/rh850_uart_65536b.html">Summary</a></td>
+<td><a href="data/rh850_uart_65536b.json">JSON</a></td>
+</tr>
+<tr>
+<td>192 KiB</td>
+<td align="right">196,608</td>
+<td>0xDD67D0B1</td>
+<td align="right">295,662</td>
+<td align="right">2,987</td>
+<td align="right">299,908</td>
+<td><a href="data/rh850_uart_196608b.html">Summary</a></td>
+<td><a href="data/rh850_uart_196608b.json">JSON</a></td>
+</tr>
+<tr>
+<td>448 KiB</td>
+<td align="right">458,752</td>
+<td>0x6CB00CE7</td>
+<td align="right">690,280</td>
+<td align="right">5,038</td>
+<td align="right">696,749</td>
+<td><a href="data/rh850_uart_458752b.html">Summary</a></td>
+<td><a href="data/rh850_uart_458752b.json">JSON</a></td>
+</tr>
+<tr>
+<td>960 KiB</td>
+<td align="right">983,040</td>
+<td>0xC49C53D4</td>
+<td align="right">1,479,786</td>
+<td align="right">6,960</td>
+<td align="right">1,488,516</td>
+<td><a href="data/rh850_uart_983040b.html">Summary</a></td>
+<td><a href="data/rh850_uart_983040b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>All five updates confirmed START, END, APP_READY and all 256 bytes of installed Metadata<br>UART0 recorded five update completions and App startups. The first run began in Boot; the following four warm ENTER operations confirmed Boot normally.</li>
+<li>Wiring follows the independent RLIN31 data and RLIN30 Log paths in <a href="serial-device.html#rh850-uart-wiring">RH850 wiring quick reference</a>, with J21 3–4 and 5–6 removed.</li>
+<li>Bridge RX error / drop were 0 before END, after END ACK and at update completion<br>Device UART error / drop / TX timeout and Host Link retry were also 0. backend abort was 1 and the generic Host comparison was UNAVAILABLE; each scope is retained separately.</li>
+<li>Standalone UART Transfer completed six rounds of PING / ECHO / counter and final INFO, without Flash commands. The UART0 capture covers the last five 96-byte ECHO groups, with matching RX / TX and eight bytes per row<br>The first round preceded UART0 recording. <a href="data/rh850_uart_transfer.html">Measurement summary</a> / <a href="data/rh850_uart_transfer.json">Source JSON excerpt</a>.</li>
+<li>The Transfer record also begins with a Host Link open timeout<br>The following six Device communication rounds are recorded separately. Independent cold startup, UART0 z/Z, update interruption and full fault recovery are outside these normal-update confirmations.<!-- RH850_UART_MEASURED_END --></li>
+</ul>
+<!-- RH850_XMODEM_MEASURED_BEGIN -->
+
+<h3 id="rh850-xmodem-update-measurements">Xmodem ISP board measurements</h3>
+<p>R7F701684, F24 Bridge, Host Link and Device UART both 115200 / 8-N-1, XMODEM-CRC128. See <a href="xmodem-device.html#upgrade-rh850-xmodem">RH850 × Xmodem project configuration</a> for projects and wiring.</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td align="right">26,108</td>
+<td>0x9B31BF9D</td>
+<td align="right">21,221</td>
+<td align="right">1,946</td>
+<td align="right">25,304</td>
+<td><a href="data/rh850_xmodem_26108b.html">Summary</a></td>
+<td><a href="data/rh850_xmodem_26108b.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td align="right">65,536</td>
+<td>0x4B316275</td>
+<td align="right">53,591</td>
+<td align="right">1,964</td>
+<td align="right">57,725</td>
+<td><a href="data/rh850_xmodem_65536b.html">Summary</a></td>
+<td><a href="data/rh850_xmodem_65536b.json">JSON</a></td>
+</tr>
+<tr>
+<td>192 KiB</td>
+<td align="right">196,608</td>
+<td>0x7A06BCF1</td>
+<td align="right">160,987</td>
+<td align="right">2,989</td>
+<td align="right">166,241</td>
+<td><a href="data/rh850_xmodem_196608b.html">Summary</a></td>
+<td><a href="data/rh850_xmodem_196608b.json">JSON</a></td>
+</tr>
+<tr>
+<td>448 KiB</td>
+<td align="right">458,752</td>
+<td>0xCBC3A972</td>
+<td align="right">377,163</td>
+<td align="right">5,038</td>
+<td align="right">384,626</td>
+<td><a href="data/rh850_xmodem_458752b.html">Summary</a></td>
+<td><a href="data/rh850_xmodem_458752b.json">JSON</a></td>
+</tr>
+<tr>
+<td>960 KiB</td>
+<td align="right">983,040</td>
+<td>0xF72A285D</td>
+<td align="right">808,758</td>
+<td align="right">6,927</td>
+<td align="right">818,449</td>
+<td><a href="data/rh850_xmodem_983040b.html">Summary</a></td>
+<td><a href="data/rh850_xmodem_983040b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>All five updates confirmed START, EOT, APP_READY and all 256 bytes of installed Metadata. UART0 recorded five update completions and App startups<br>All five warm ENTER operations confirmed Boot normally.</li>
+<li>J21 3–4 and 5–6 jumpers were removed during testing<br>The complete switching and wiring conditions are maintained in <a href="serial-device.html#rh850-uart-wiring">RH850 wiring quick reference</a>.</li>
+<li>Bridge UART RX error / drop were 0 before EOT, after EOT ACK and at update completion<br>Device UART error / drop / TX timeout were also 0. Host Link retry was 0<br>The backend abort count was 1, recorded separately from RX error.</li>
+<li>Generic Host error counter comparison remains UNAVAILABLE, which does not establish a clean comparison of all bus counters. Independent cold startup, UART0 z/Z, update interruption and full fault recovery are outside these five updates.</li>
+<li>Standalone Xmodem Transfer completed three rounds of PING/96-byte ECHO/counter, CRC128 RAM streaming, and final INFO on 2026-11-27, with no Flash commands.</li>
+<li>The 23 RX/TX packet pairs in UART0 match by sequence and command, with three matching ECHO payloads. Each stream is 389 bytes with CRC32 <code>0x815B903C</code>; cumulative received bytes are 389/778/1,167 bytes.</li>
+<li>All four Device UART diagnostic snapshots have RX errors/drops/TX timeouts of 0. Summaries and source hashes are in the <a href="data/rh850_xmodem_transfer.html">Transfer communication summary</a>/<a href="data/rh850_xmodem_transfer.json">JSON extract</a>.</li>
+<li>The current delivery HEX has separately passed a physical Transfer Test. The 11/27 per-packet capture and current HEX board confirmation are recorded separately; the three-round counts and packet statistics above describe only the 11/27 records.<!-- RH850_XMODEM_MEASURED_END --></li>
+</ul>
+<hr>
+<p><a href="reference.html">Previous: Flash, Metadata, and CAN packet references</a> · <a href="index.html">Guide home</a> · <a href="tool-guides.html">Next: Tool operation and communication-test entries</a></p>

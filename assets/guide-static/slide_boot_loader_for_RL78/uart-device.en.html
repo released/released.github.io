@@ -1,0 +1,691 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">UART Bootloader and protocol format</h1>
+<p>Data UART, receive interrupts, framed ISP updates, packet examples and diagnostics.</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="architecture.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="flash-partition.html#boot-partition-g22">RL78/G22</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="flash-library-g22.html#flash-only-g22">RL78/G22</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/uart-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/uart-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/uart-device.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Projects and wiring</td>
+<td><a href="#guide-uart-device-1">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/uart-device.html#guide-uart-device-1">RH850</a></td>
+</tr>
+<tr>
+<td>Communication settings</td>
+<td><a href="#guide-uart-device-2">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/uart-device.html#guide-uart-device-2">RH850</a></td>
+</tr>
+<tr>
+<td>Boot execution workflow</td>
+<td><a href="#guide-uart-device-3">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/uart-device.html#guide-uart-device-3">RH850</a></td>
+</tr>
+<tr>
+<td>Protocol Format</td>
+<td><a href="#guide-uart-device-4">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/uart-device.html#guide-uart-device-4">RH850</a></td>
+</tr>
+<tr>
+<td>Faults and completion conditions</td>
+<td><a href="#guide-uart-device-5">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/uart-device.html#guide-uart-device-5">RH850</a></td>
+</tr>
+<tr>
+<td>Code references and diagnostics</td>
+<td><a href="#guide-uart-device-6">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/uart-device.html#guide-uart-device-6">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU project and experiment index</h2>
+<ul>
+<li>Project settings and board records are listed separately.</li>
+<li>Each entry links directly to its subject.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU/part number</th>
+<th>Project settings</th>
+<th>Experiment data</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13／R5F10BMG</td>
+<td><a href="#upgrade-f13-uart">Matching projects and configuration</a></td>
+<td><a href="experiments.html#f13-uart-update-measurements">Board records and limits</a></td>
+</tr>
+<tr>
+<td>F24／R7F124FPJ5xFB</td>
+<td><a href="#upgrade-f24-uart">Matching projects and configuration</a></td>
+<td><a href="experiments.html#f24-uart-update-measurements">Board records and limits</a></td>
+</tr>
+<tr>
+<td>G16／R5F121BCAFP</td>
+<td><a href="#upgrade-g16-uart">Matching projects and configuration</a></td>
+<td><a href="experiments.html#g16-uart-update-measurements">Board records and limits</a></td>
+</tr>
+<tr>
+<td>G22／R7F102GGE2DFB</td>
+<td><a href="#upgrade-g22-uart">Matching projects and configuration</a></td>
+<td><a href="experiments.html#g22-uart-update-measurements">Board records and limits</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- UART_DEVICE_BEGIN -->
+<p><a id="uart-bootloader"></a></p>
+<ul>
+<li>This chapter uses framed UART ISP.</li>
+<li>Each Boot, App and Transfer is an independent project.</li>
+<li>UART data and diagnostic Log use separate wiring.</li>
+<li>The Tool also configures Host Baud and Device baud separately.</li>
+</ul>
+
+<h3 id="guide-uart-device-1">Projects and wiring</h3>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Project or connection</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot／App／Transfer</td>
+<td>Select the corresponding project with UART in its name<br>Each contains its own sources and build tools</td>
+<td><a href="serial-device.html#guide-serial-device-1">Platform projects and peripherals</a></td>
+</tr>
+<tr>
+<td>ISP data</td>
+<td>Connect Bridge data UART TX to device RX, and RX to TX<br>Share ground and check voltage</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#uart-device-operation">Tool wiring and operation</a></td>
+</tr>
+<tr>
+<td>Diagnostic text</td>
+<td>Connect the Device's separate Log UART to a terminal</td>
+<td><a href="serial-device.html#guide-serial-device-1">Platform projects and peripherals</a></td>
+</tr>
+<tr>
+<td>Build and programming files</td>
+<td>Open <code>.mtpj</code> in CS+ and run Build / Rebuild<br>Use the Boot installation file and App update BIN for their respective purposes</td>
+<td><a href="serial-device.html#guide-serial-device-2">Editing, generation, and builds</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>An App-only build uses the App's own contract and tools.</li>
+<li>The Boot installed on the board must remain compatible with the App.</li>
+<li>Custom Transfer is a standalone communication diagnostic image and does not erase or write App Flash.</li>
+</ul>
+
+<h3 id="guide-uart-device-2">Communication settings</h3>
+<table>
+<thead>
+<tr>
+<th>Source to edit</th>
+<th>Purpose</th>
+<th>Also check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The <code>isp_transport_config.h</code>'s <code>ISP_UART_BAUD</code></td>
+<td>Device data UART rate; the example uses 115200 bit/s and 8-N-1</td>
+<td>Peripheral divisors, INFO, BIN Metadata and Tool Device baud of the paired Boot / App</td>
+</tr>
+<tr>
+<td><code>ISP_POLICY_UART_BAUD</code></td>
+<td>UART baud declared by the image contract</td>
+<td>Must match actual initialization and the rate above</td>
+</tr>
+<tr>
+<td><code>.scfg</code> or each project's board adapter</td>
+<td>Peripheral, pins, source clock and divisors</td>
+<td><a href="serial-device.html#guide-serial-device-4">SC configuration and regeneration</a></td>
+</tr>
+<tr>
+<td><code>ISP_INTERBYTE_TIMEOUT_MS</code></td>
+<td>Receive idle deadline for an incomplete packet; the example uses 200 ms</td>
+<td>Must match actual transmission and receive handling</td>
+</tr>
+<tr>
+<td><code>ISP_BOOT_IDLE_TIMEOUT_MS</code></td>
+<td>Idle return deadline after a valid App enters Boot and before an update starts; the example uses 30000 ms</td>
+<td>This idle return does not apply to an update already in progress</td>
+</tr>
+</tbody></table>
+<p>When changing baud, rebuild the paired Boot / App and install the updated Boot.
+Available rates and requirements are maintained in <a href="/slide_simple_renesas_isp_tool/serial-app-update.html#serial-update-requirements">Communication settings and update requirements</a>.
+For Metadata field locations, see <a href="serial-device.html#guide-serial-device-3">Metadata offset and protocol configuration</a>.</p>
+<p><a id="guide-uart-device-3"></a>
+<a id="uart-boot-flow"></a></p>
+<h3 id="boot-執行流程">Boot execution workflow</h3>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph RECEIVE["Startup and reception"]
+        direction TB
+        A["Initialize clock / UART / tick"] --&gt; B{"Valid App&lt;br/&gt;and no request to stay in the Boot?"}
+        B --&gt;|Yes| APP["Validate / hand off to the App"]
+        B --&gt;|No| RX["RX IRQ / bounded queue"]
+        RX --&gt; PARSE["Parse frame in the main loop&lt;br/&gt;CRC / sequence / role"]
+    end
+    subgraph UPDATE["Commands and writes"]
+        direction TB
+        CMD{"Query or update?"} --&gt;|Query| INFO["INFO / read-only reply"]
+        CMD --&gt;|Update| META{"Metadata / START&lt;br/&gt;Contract and version accepted?"}
+        META --&gt;|No| ERR["Reply with error / remain in Boot"]
+        META --&gt;|Yes| WRITE["Sequential WRITE&lt;br/&gt;erase at an erase boundary"]
+    end
+    subgraph COMPLETE["Validation and startup"]
+        direction TB
+        END{"END: full image&lt;br/&gt;CRC / IRQ valid?"} --&gt;|No| FAIL["Reply with error / no reset"]
+        END --&gt;|Yes| REPLY["Complete reply transmitted"]
+        REPLY --&gt; CHECK["Reset / Boot validation / App"]
+        CHECK --&gt; READY["Tool confirms App ready"]
+    end
+    RECEIVE --&gt;|Valid command| UPDATE
+    UPDATE --&gt;|Write complete / END| COMPLETE
+</code></pre>
+<ul>
+<li>The main loop also replies to read-only commands such as INFO.</li>
+<li>The ISR only handles received data and error status.</li>
+<li>Metadata staging and START do not erase Flash.</li>
+<li>Only the first valid WRITE starts Flash operations according to erase boundaries.</li>
+</ul>
+<p><a id="guide-uart-device-4"></a>
+<a id="uart-protocol"></a></p>
+<h3 id="protocol-format">Protocol Format</h3>
+<p>UART sends the shared ISP frame as a byte stream. The receiver locates the CRC32 trailer using the header's payload length,
+without treating UART idle, a newline or terminal text as a command terminator.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Content and length</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Frame</td>
+<td>10-byte header + 0..96-byte payload + 4-byte CRC32, up to 110 bytes</td>
+<td><a href="serial-protocol.html#guide-serial-device-5">Packets by byte and command table</a></td>
+</tr>
+<tr>
+<td>METADATA <code>03</code></td>
+<td>LE16 Metadata offset + 4..64 bytes<br>Stage all 256 bytes in order</td>
+<td>Offset is relative to the start of Metadata</td>
+</tr>
+<tr>
+<td>START <code>04</code></td>
+<td>LE32 full BIN bytes + LE32 image trailer CRC32</td>
+<td>Validate staged Metadata, layout and version policy</td>
+</tr>
+<tr>
+<td>WRITE <code>05</code></td>
+<td>LE32 BIN offset + up to 64 bytes<br>Non-final blocks contain 64 bytes</td>
+<td>Offset is relative to the BIN start; physical address = App start + offset</td>
+</tr>
+<tr>
+<td>END <code>06</code></td>
+<td>Empty payload</td>
+<td>Revalidate the complete written image, then reply with the result</td>
+</tr>
+</tbody></table>
+<ul>
+<li>CRC32 has two uses: the frame trailer protects that header / payload.</li>
+<li>The final 4 bytes of the BIN protect the image content preceding the trailer.</li>
+<li>They are calculated separately. A valid packet CRC does not establish a valid Flash image.</li>
+</ul>
+<h4 id="完整封包範例">Complete packet examples</h4>
+<ul>
+<li>The following INFO request has sequence = 1, command = 01 and an empty payload.</li>
+<li>It can be sent to Boot, App or Transfer.</li>
+<li>The final four bytes contain the CRC32 of the preceding ten bytes in little-endian order.</li>
+</ul>
+<pre><code class="language-text">49 53 01 00 01 00 01 00 00 00 F1 8D B0 75
+</code></pre>
+<ul>
+<li>The actual 88-byte INFO payload depends on the board's role, MCU, partitions and installed App.</li>
+<li>See the shared contract for field definitions.</li>
+</ul>
+<h4 id="成功與錯誤回覆範例">Successful and error reply examples</h4>
+<ul>
+<li>The following packet examples are calculated from the format, rather than captured from a board.</li>
+<li>For the Transfer role, PING echoes the payload unchanged.</li>
+<li>An unknown command returns <code>BAD_COMMAND=1</code>; both replies carry the request's sequence / command.</li>
+</ul>
+<pre><code class="language-text">PING request: 49 53 01 00 02 00 20 00 03 00 12 34 56 1F 91 6C 3F
+PING reply:   49 53 01 01 02 00 20 00 03 00 12 34 56 21 FA AE D0
+Unknown request: 49 53 01 00 03 00 7F 00 00 00 55 FB 98 B3
+Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
+</code></pre>
+<ul>
+<li><p>The Header response byte changes from 00 to 01.</p>
+</li>
+<li><p>status 00 indicates success, and 01 indicates an unknown command.</p>
+</li>
+<li><p>The final 4bytes of each row are the CRC32 calculated from that row's header and payload.</p>
+</li>
+<li><p>An error reply also has its own valid CRC.</p>
+</li>
+</ul>
+
+<h3 id="guide-uart-device-5">Faults and completion conditions</h3>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Device/Tool behavior</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Incomplete Frame or CRC error</td>
+<td>Do not execute the command<br>Clear the partial frame after its configured deadline</td>
+<td>baud, wiring, queue / hardware errors and packet length</td>
+</tr>
+<tr>
+<td>Retransmission with the same sequence</td>
+<td>Accept only an exactly identical request and replay the cached reply</td>
+<td>Do not treat a replay as a second write</td>
+</tr>
+<tr>
+<td>START / WRITE rejected</td>
+<td>Reply with the corresponding status; an erroneous request does not authorize Flash operations</td>
+<td><a href="serial-protocol.html#serial-status-codes">Status codes and command conditions</a></td>
+</tr>
+<tr>
+<td>END validation succeeds</td>
+<td>reset only after the complete reply has been transmitted</td>
+<td>Device transmission completion and Tool reply reception are assessed separately</td>
+</tr>
+<tr>
+<td>App confirmation has not succeeded</td>
+<td>Keep the report and read live state</td>
+<td>Do not automatically repeat erase / END / RUN to infer the result</td>
+</tr>
+</tbody></table>
+<p>For operations and report interpretation, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html">Tool serial operations</a>.
+Platform and board-validation coverage is described in <a href="serial-device.html#guide-serial-device-9">validation scope</a>.</p>
+
+<h3 id="guide-uart-device-6">Code references and diagnostics</h3>
+<table>
+<thead>
+<tr>
+<th>Code location</th>
+<th>Entry point or API</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>custom_func.c</code></td>
+<td><code>hardware_init()</code>／<code>loop()</code></td>
+<td>Platform initialization, packet processing and handoff order after reply completion</td>
+</tr>
+<tr>
+<td><code>hal/isp/isp_protocol.c</code></td>
+<td><code>IspStreamFeed()</code>／<code>IspEncode()</code></td>
+<td>Stream framing, length and frame CRC32</td>
+</tr>
+<tr>
+<td><code>hal/isp/isp_device.c</code></td>
+<td><code>IspDeviceProcess()</code>／<code>IspDeviceWrite()</code>／<code>IspDeviceFinish()</code></td>
+<td>Command, role, version, range and update state</td>
+</tr>
+<tr>
+<td><code>hal/device</code></td>
+<td>Platform UART RX / Error ISR and board API</td>
+<td>Bounded queue, peripheral initialization and transmission completion</td>
+</tr>
+<tr>
+<td><code>hal/image</code>／<code>hal/flash</code></td>
+<td>Image validation and Flash API</td>
+<td>Metadata, full CRC, IRQ and actual erase / write</td>
+</tr>
+</tbody></table>
+<p><a id="serial-uart-diagnostics"></a></p>
+
+<h4 id="guide-serial-device-6">UART diagnostic format</h4>
+<ul>
+<li>Command0x25 has no payload.</li>
+<li>Query it only when INFO advertises bit6.</li>
+<li>The reply contains 24bytes as shown below; integers spanning more than one byte use little-endian.</li>
+<li>The reply uses the same sequence caching rules.</li>
+<li>Replaying the same request does not reread hardware.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Bytes</th>
+<th>Content and examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>00</td>
+<td>1</td>
+<td>Format 1</td>
+</tr>
+<tr>
+<td>01</td>
+<td>1</td>
+<td>Diagnostic kind 1: Device UART</td>
+</tr>
+<tr>
+<td>02..03</td>
+<td>2</td>
+<td>Field mask0x000F indicates all four counter / queue groups in this table are available</td>
+</tr>
+<tr>
+<td>04..07</td>
+<td>4</td>
+<td>RX hardware error count</td>
+</tr>
+<tr>
+<td>08..0B</td>
+<td>4</td>
+<td>Count of new data dropped by the RX queue</td>
+</tr>
+<tr>
+<td>0C..0F</td>
+<td>4</td>
+<td>Local TX timeout count</td>
+</tr>
+<tr>
+<td>10..13</td>
+<td>4</td>
+<td>Peak RX queue usage in bytes</td>
+</tr>
+<tr>
+<td>14..17</td>
+<td>4</td>
+<td>Pending RX queue bytes at the snapshot</td>
+</tr>
+</tbody></table>
+<ul>
+<li>RL78 hardware error / drop / TX counters saturate at 65535.</li>
+<li>Fields are still serialized uniformly as 32bits.</li>
+<li>Peak and pending values are bytes, rather than CAN frame counts.</li>
+<li>Counts restart after reset and do not claim accumulation across restarts.</li>
+<li>The snapshot briefly saves and restores the corresponding IRQ mask without draining the receive queue or resetting peripherals.</li>
+<li><code>CLEAR_STATS</code> clears protocol counters only, leaving this hardware diagnostic snapshot's cumulative counts intact.</li>
+<li>The Tool distinguishes supported, unavailable and read-failed results.</li>
+<li>For UI and report usage, see <a href="/slide_simple_renesas_isp_tool/serial-diagnostics.html#serial-device-diagnostics">Device serial diagnostics</a>.<!-- UART_DEVICE_END --></li>
+</ul>
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-f13-uart">F13 × UART: project settings</h3>
+<h4 id="配對工程、接線與映像">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F10BMG／<code>0xF13B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_F13_ISP_Boot_loader_UART</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>6,761</code> bytes<br>Address span: <code>6,836</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>1,356</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_F13_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_F13_ISP_Boot_loader_UART_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App starts at <code>0x02000</code> with capacity <code>119 KiB</code><br>8 KiB Boot; maximum App is 119 KiB<br>The last 1 KiB is reserved. The App capacity includes vectors, Metadata, padding, and CRC.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>UART framed ISP; 115200 / 8-N-1 are example values</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFF710..0xFF71F</code><br>Return-to-Boot request: <code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/uart.html">Tool UART operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#uart-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f13-uart-update-measurements">Experiment data and limits for this combination</a> are presented separately from project settings. Combinations without board records are not inferred to be validated.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f13-uart">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-f13-uart">App return to Boot implementation</a></p>
+
+<h3 id="upgrade-f24-uart">F24 × UART: project settings</h3>
+<h4 id="配對工程、接線與映像-2">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F124FPJ5xFB／<code>0xF24B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_F24_ISP_Boot_loader_UART</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>7,051</code> bytes<br>Address span: <code>7,116</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>1,076</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_F24_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_F24_ISP_Boot_loader_UART_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App starts at <code>0x02000</code> with capacity <code>247 KiB</code><br>8 KiB Boot; maximum App is 247 KiB<br>The last 1 KiB is reserved. The App capacity includes vectors, Metadata, padding, and CRC.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>UART framed ISP; 115200 / 8-N-1 are example values</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFF710..0xFF71F</code><br>Return-to-Boot request: <code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/uart.html">Tool UART operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#uart-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f24-uart-update-measurements">Experiment data and limits for this combination</a> are presented separately from project settings. Combinations without board records are not inferred to be validated.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f24-uart">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-f24-uart">App return to Boot implementation</a></p>
+
+<h3 id="upgrade-g16-uart">G16 × UART: project settings</h3>
+<h4 id="配對工程、接線與映像-3">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F121BCAFP／<code>0x016B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_G16_ISP_Boot_loader_UART</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>6,854</code> bytes<br>Address span: <code>6,918</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>1,274</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_G16_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_G16_ISP_Boot_loader_UART_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App starts at <code>0x02000</code> with capacity <code>23 KiB</code><br>8 KiB Boot; maximum App is 23 KiB<br>The last 1 KiB is reserved. The App capacity includes vectors, Metadata, padding, and CRC.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>UART framed ISP; 115200 / 8-N-1 are example values</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFF710..0xFF71F</code><br>Return-to-Boot request: <code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><p><a href="https://released.github.io/slide_simple_renesas_isp_tool/uart.html">Tool UART operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</p>
+</li>
+<li><p>The <a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#uart-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g16-uart-update-measurements">Experiment data and limits for this combination</a> are presented separately from project settings. Combinations without board records are not inferred to be validated.</p>
+</li>
+<li><p>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#g16-boot-console-security">G16 Boot console / Security ID</a>.</p>
+</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-g16-uart">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-g16-uart">App return to Boot implementation</a></p>
+
+<h3 id="upgrade-g22-uart">G22 × UART: project settings</h3>
+<h4 id="配對工程、接線與映像-4">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F102GGE2DFB／<code>0x022B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_G22_ISP_Boot_loader_UART</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>7,203</code> bytes<br>Address span: <code>7,267</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>925</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_G22_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_G22_ISP_Boot_loader_UART_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App region <code>0x02000–0x0F7FF</code>, with a full BIN limit of 54 KiB. Code Flash erase units are 2 KiB; <code>0x0F800–0x0FFFF</code> is reserved.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>UART framed ISP; 115200 / 8-N-1 are example values</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFEF10..0xFEF1F</code>, with return-to-Boot request at <code>0xFEF1C</code>; cold startup first initializes the handoff signature</td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/uart.html">Tool UART operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#uart-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g22-uart-update-measurements">Board results for this combination</a> own the image sizes and validation outcomes.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-g22-uart">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-g22-uart">App return to Boot implementation</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="i2c-device.html">Previous: I2C Bootloader and protocol format</a> · <a href="index.html">Guide home</a> · <a href="xmodem-device.html">Next: Xmodem Bootloader and protocol format</a></p>

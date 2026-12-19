@@ -1,0 +1,52 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">Tool operation and communication-test entries</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/tool-guides.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/tool-guides.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/tool-guides.html">RA6</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<ul>
+<li><a href="#tool-links">Canonical Tool operation</a></li>
+</ul>
+
+<h2 id="tool-links">Canonical Tool operation</h2>
+<p>The <a href="../slide_simple_renesas_isp_tool/">Simple Renesas ISP Tool guide</a> owns Tool operation. RA6M3 uses Tool support for A3V1 images. PC to MCU Host Bridge still uses Host Link v2.</p>
+<table>
+<thead>
+<tr>
+<th>Operation goal</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Connect, probe Host and update</td>
+<td><a href="../slide_simple_renesas_isp_tool/operation.html">Shared operation</a></td>
+</tr>
+<tr>
+<td>I2C ISP／Custom Transfer</td>
+<td><a href="../slide_simple_renesas_isp_tool/i2c.html">I2C operation</a></td>
+</tr>
+<tr>
+<td>UART ISP／Custom Transfer</td>
+<td><a href="../slide_simple_renesas_isp_tool/uart.html">UART operation</a></td>
+</tr>
+<tr>
+<td>XMODEM-CRC／Xmodem Transfer</td>
+<td><a href="../slide_simple_renesas_isp_tool/xmodem.html">Xmodem operation</a></td>
+</tr>
+<tr>
+<td>Completion, cancellation, unknown result and reports</td>
+<td><a href="../slide_simple_renesas_isp_tool/status-and-reports.html">Result interpretation</a></td>
+</tr>
+<tr>
+<td>EVM wiring</td>
+<td><a href="serial-device.html#ra6m3-evm-wiring">EK-RA6M3 connectors</a></td>
+</tr>
+</tbody></table>
+<p>For an installed App, send ENTER once and confirm live Boot. App confirmation requires successful END CRC, APP_READY and all 256 matching installed metadata bytes. Preserve reports for an unknown result, then reconcile through read-only information.</p>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">Chapters</a></p>

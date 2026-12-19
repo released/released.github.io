@@ -1,0 +1,140 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">Tool operation and communication-test entries</h1>
+<p>Topic links for downloads, updates, reports, MCU host, and Custom Transfer.</p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/tool-guides.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/tool-guides.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/tool-guides.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tool and other operation entries</td>
+<td><a href="#tool-links">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/tool-guides.html#tool-links">RH850</a></td>
+</tr>
+<tr>
+<td>Download and operation entries</td>
+<td><a href="#downloads">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/tool-guides.html#downloads">RH850</a></td>
+</tr>
+<tr>
+<td>F24 (MCU CAN host): App project and vector settings</td>
+<td><a href="#host-app-engineering">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/tool-guides.html#host-app-engineering">RH850</a></td>
+</tr>
+<tr>
+<td>Update policy and communication rates</td>
+<td><a href="#image-update-policy">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/tool-guides.html#image-update-policy">RH850</a></td>
+</tr>
+<tr>
+<td>Update confirmation and validation records</td>
+<td><a href="#status-and-report-tasks">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/tool-guides.html#status-and-report-tasks">RH850</a></td>
+</tr>
+<tr>
+<td>CAN FD App update operation</td>
+<td><a href="#can-fd-update">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/tool-guides.html#can-fd-update">RH850</a></td>
+</tr>
+<tr>
+<td>CAN FD Custom Transfer communication tests</td>
+<td><a href="#can-fd-custom-transfer">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/tool-guides.html#can-fd-custom-transfer">RH850</a></td>
+</tr>
+<tr>
+<td>Shared serial-interface operation</td>
+<td><a href="#uart-device-operation">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/tool-guides.html#uart-device-operation">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+
+<h2 id="tool-links">Tool and other operation entries</h2>
+<p><a id="共用-tool-操作"></a></p>
+<table>
+<thead>
+<tr>
+<th>Operation goal</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Connect the Host and inspect the BIN</td>
+<td><a href="../slide_simple_renesas_isp_tool/operation.html#tool-operation">COM / Host</a> / <a href="/slide_simple_renesas_isp_tool/field-reference.html#tool-ui-fields">BIN fields</a></td>
+</tr>
+<tr>
+<td>Update the Device App</td>
+<td><a href="../slide_simple_renesas_isp_tool/can-update.html">CAN／CAN FD</a>／<a href="../slide_simple_renesas_isp_tool/serial-isp.html#serial-device-operation">UART／Xmodem／I2C</a></td>
+</tr>
+<tr>
+<td>View update results</td>
+<td><a href="/slide_simple_renesas_isp_tool/update-results.html#update-completion">Completion guidance</a> / <a href="/slide_simple_renesas_isp_tool/reports-and-recovery.html#update-html-report">HTML report</a></td>
+</tr>
+<tr>
+<td>Verify communication</td>
+<td><a href="../slide_simple_renesas_isp_tool/custom-transfer.html#custom-transfer">Custom Transfer</a></td>
+</tr>
+<tr>
+<td>Compare data flow and Flash writes</td>
+<td><a href="../slide_simple_renesas_isp_tool/can-protocol.html#can-update-walkthrough">Layer-by-layer CAN update walkthrough</a></td>
+</tr>
+<tr>
+<td>Update the Host App</td>
+<td><a href="../slide_simple_renesas_isp_tool/host-firmware.html#host-bridge-firmware">Misc operations</a></td>
+</tr>
+</tbody></table>
+<!-- PUBLIC_RESOURCES_BEGIN -->
+
+<h2 id="downloads">Download and operation entries</h2>
+<p><a href="https://released.github.io/slide_simple_renesas_isp_tool/downloads.html#downloads">Downloads and operation entry points</a></p>
+<!-- PUBLIC_RESOURCES_END -->
+
+<!-- F24_APP_IRQ_BEGIN -->
+
+<h2 id="host-app-engineering">F24 (MCU CAN host): App project and vector settings</h2>
+<p><a href="https://released.github.io/slide_simple_renesas_isp_tool/host-firmware.html#host-app-engineering">F24 (MCU CAN host): App project and vector configuration</a></p>
+<!-- F24_APP_IRQ_END -->
+
+<!-- COMMON_IMAGE_POLICY_BEGIN -->
+
+<h2 id="image-update-policy">Update policy and communication rates</h2>
+<p><a href="https://released.github.io/slide_simple_renesas_isp_tool/operation.html#image-update-policy">Update policy and communication rates</a></p>
+<!-- COMMON_IMAGE_POLICY_END -->
+
+<!-- UPDATE_EVIDENCE_BEGIN -->
+
+<h2 id="status-and-report-tasks">Update confirmation and validation records</h2>
+<p><a href="https://released.github.io/slide_simple_renesas_isp_tool/status-and-reports.html#status-and-report-tasks">Update confirmation and validation records</a></p>
+<!-- UPDATE_EVIDENCE_END -->
+
+<!-- FD_UPDATE_BEGIN -->
+
+<h2 id="can-fd-update">CAN FD App update operation</h2>
+<p><a href="https://released.github.io/slide_simple_renesas_isp_tool/can-fd.html#can-fd-update">CAN FD App update operations</a></p>
+<!-- FD_UPDATE_END -->
+
+<!-- FD_TRANSFER_BEGIN -->
+
+<h2 id="can-fd-custom-transfer">CAN FD Custom Transfer communication tests</h2>
+<p><a href="https://released.github.io/slide_simple_renesas_isp_tool/custom-transfer.html#can-fd-custom-transfer">CAN FD Custom Transfer communication test</a></p>
+<!-- FD_TRANSFER_END -->
+
+<!-- UART_TOOL_GUIDE_BEGIN -->
+
+<h2 id="uart-device-operation">Shared serial-interface operation</h2>
+<p><a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#uart-device-operation">Shared serial interface operations</a></p>
+<!-- UART_TOOL_GUIDE_END -->
+
+<hr>
+<p><a href="experiments.html">Previous: Interface experiments</a> · <a href="index.html">Guide home</a></p>

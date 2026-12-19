@@ -1,0 +1,200 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">App Metadata 與 IRQ</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="app-development.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/app-development.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/app-development.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/app-development.html">RA6</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<ul>
+<li><a href="#app-settings">App 設定與產物</a></li>
+<li><a href="#app-vectors">新增 IRQ 與向量驗證</a></li>
+<li><a href="#app-enter-boot">App 命令與返回 Boot</a></li>
+</ul>
+
+<h2 id="app-settings">App 設定與產物</h2>
+<ul>
+<li>在所選 App 的 <code>app_image_config.h</code> 編輯版本與更新政策。</li>
+<li><code>isp_project_config.h</code> 與 FSP 設定共同決定資料介面，須與配對 Boot 一致。</li>
+<li><code>package_image.ps1</code> 為 IDE 建置 hook，從真實 ELF 產生 Metadata、完整 CRC 與更新 BIN。</li>
+<li>App HEX／BIN 僅涵蓋 App 區域。App-only 建置不修改配對 Boot。</li>
+<li><a href="reference.html#ra6m3-metadata">逐 byte 欄位與位址換算</a>。</li>
+</ul>
+
+<h2 id="app-vectors">新增 IRQ 與向量驗證</h2>
+<ol>
+<li>在 App <code>configuration.xml</code> 設定 FSP 周邊與 IRQ callback。</li>
+<li>Generate Project Content 後檢查 <code>ra_gen/vector_data.*</code> 與 <code>hal_data.*</code>。</li>
+<li>保留 112-entry A3V1 table 與 512-byte alignment。</li>
+<li>建置後檢查 entry prefix、descriptor 與全部 vectors。</li>
+</ol>
+<p>有效 handler 必須為 App 程式區內的 Thumb address，不能指向 Metadata、RAM、FF gap 或 CRC trailer。未使用的 ICU entries 為零。Boot 執行 Code Flash PE 時使用自己的 RAM IRQ closure。</p>
+<p><a id="app-enter-boot"></a></p>
+<p><a href="#profile-enter-paths">依型號與介面查看實際 App 返回程式</a></p>
+<h2 id="app-命令與返回-boot">App 命令與返回 Boot</h2>
+<p>INFO／metadata readback 回傳目前安裝映像。ENTER 的重置動作只在完整實體回覆成功後執行。回覆失敗、逾時或被放棄時，取消 pending reset。</p>
+<ol>
+<li><code>src/custom_func.c</code> 的 <code>loop()</code> 持續呼叫 <code>IspProjectPoll()</code>，處理資料介面的命令。</li>
+<li>App 收到有效 ENTER 後先回覆。UART／Xmodem 確認完整傳送，I2C 確認完整 READY 回覆及最後 NACK／STOP。</li>
+<li>回覆完成後，<code>PerformAction()</code> 才呼叫 <code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code>，寫入一次性 cookie 並執行軟體重置。</li>
+<li>Boot 的 <code>Ra6m3TakeBootRequest()</code> 核對 cookie、反向值與軟體重置來源，消費返回要求並停留於更新服務。</li>
+</ol>
+<ul>
+<li><code>src/hal/isp/ra6m3_isp_runtime.c</code> 擁有命令與回覆完成的動作閘門。</li>
+<li><code>src/hal/device/ra6m3_handoff.c</code> 擁有 cookie、重置與 App 交接。</li>
+<li>保留 RAM 為 <code>0x2007FFE0..0x2007FFFF</code>，不納入 stack／data 配置。</li>
+<li>ENTER 不擦寫 App Flash。UART Log 的 z/Z／x/X 是正常重置，與 ENTER 的停留要求分開。</li>
+<li>Tool 確認同一目標已進入 Boot 後才開放更新。回覆不明時的唯讀確認見<a href="/slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">共用操作流程</a>。</li>
+</ul>
+<p>App 也保留 PING／ECHO／counters。Xmodem App 的診斷串流使用 RAM sink，不寫入 Flash。下圖集中於 INFO 與 ENTER 交接路徑。</p>
+<p>完整命令與 Status 見 <a href="protocols.html">共用協定來源</a>。</p>
+<div class="flow-start"></div>
+
+<h3 id="ra6m3-app-enter-and-one-shot-boot-request">RA6M3 App ENTER and one-shot Boot request</h3>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: RA6M3 App ENTER and one-shot Boot request
+    accDescr: The App verifies its Boot-supplied entry marker and image, serves read-only commands, and resets into resident Boot only after completing the ENTER acknowledgement. Abandoned replies cancel the pending reset.
+A[Boot-supplied marker and App reset entry] --&gt; B[Check marker and installed image]
+    B --&gt; C[Initialize data link and foreground loop]
+    C --&gt; D{CRC-valid command}
+    D --&gt;|INFO or readback| E[Return live state and metadata]
+    D --&gt;|ENTER| F[Prepare acknowledgement]
+    F --&gt; G{Complete physical reply confirmed?}
+    G --&gt;|No| H[Cancel pending reset]
+    G --&gt;|Yes| I[Write one-shot ENTER cookie]
+    I --&gt; J[Software reset, Boot waits for update]
+</code></pre>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">章節索引</a></p>
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+
+<h3 id="profile-enter-paths">各型號與介面的 App 返回程式</h3>
+<p>以下列出實際 App 前景服務、回覆條件與配對 Boot 的消費位置。這些程式需連同原有 parser、driver、timer、metadata、IRQ 與保留 RAM 契約留下。</p>
+
+<h4 id="enter-profile-ra6m3-i2c">RA6M3 / I2C</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>Sample_Project_RA6M3_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>src/custom_func.c</code>：<code>Ra6m3BoardInit()</code>、<code>IspProjectInit()</code><br><code>loop()</code>：<code>IspProjectPoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>src/hal/isp/ra6m3_isp_runtime.c</code>：<code>Ra6m3BusReplyComplete()</code> 才執行 <code>PerformAction()</code><br><code>Ra6m3BusReplyAbandoned()</code> 或期限到達時清除 pending</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code> → reset<br><code>src/hal/device/ra6m3_handoff.c</code> 的 <code>Ra6m3TakeBootRequest()</code> 消費一次性 cookie</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-ra6m3-i2c">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-ra6m3-uart">RA6M3 / UART</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>Sample_Project_RA6M3_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>src/custom_func.c</code>：<code>Ra6m3BoardInit()</code>、<code>IspProjectInit()</code><br><code>loop()</code>：<code>IspProjectPoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>src/hal/isp/ra6m3_isp_runtime.c</code>：<code>Ra6m3BusReplyComplete()</code> 才執行 <code>PerformAction()</code><br><code>Ra6m3BusReplyAbandoned()</code> 或期限到達時清除 pending</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code> → reset<br><code>src/hal/device/ra6m3_handoff.c</code> 的 <code>Ra6m3TakeBootRequest()</code> 消費一次性 cookie</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-ra6m3-uart">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-ra6m3-xmodem">RA6M3 / Xmodem</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>src/custom_func.c</code>：<code>Ra6m3BoardInit()</code>、<code>IspProjectInit()</code><br><code>loop()</code>：<code>IspProjectPoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>src/hal/isp/ra6m3_isp_runtime.c</code>：<code>Ra6m3BusReplyComplete()</code> 才執行 <code>PerformAction()</code><br><code>Ra6m3BusReplyAbandoned()</code> 或期限到達時清除 pending</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code> → reset<br><code>src/hal/device/ra6m3_handoff.c</code> 的 <code>Ra6m3TakeBootRequest()</code> 消費一次性 cookie</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-ra6m3-xmodem">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+<!-- PROFILE_ENTER_PATHS_END -->

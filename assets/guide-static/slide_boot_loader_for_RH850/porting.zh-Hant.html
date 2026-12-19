@@ -1,0 +1,80 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">Boot／App 移植與 Flash</h1>
+<p>位址、HAL 入口、FCL RAM 執行、startup 與映像交接。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/porting.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/porting.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/porting.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<p><a id="porting-start"></a></p>
+<!-- RH850_PORTING_CHAPTER_BEGIN -->
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>操作路徑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>沿用完整範例及 ISP Tool</td>
+<td><a href="project-integration.html">配對工程與逐步整合</a></td>
+</tr>
+<tr>
+<td>調整 Boot 保留容量</td>
+<td><a href="flash-partition.html">分區修改範例</a></td>
+</tr>
+<tr>
+<td>已有自訂 Host／協定</td>
+<td><a href="flash-library.html">Flash library 與 IDE 教學</a></td>
+</tr>
+<tr>
+<td>查閱 linker、IRQ 與交接條件</td>
+<td><a href="boot-app-contract.html">工程與交接參考</a></td>
+</tr>
+</tbody></table>
+<h2 id="移植起步路徑">移植起步路徑</h2>
+<p><a href="project-integration.html#project-integration-walkthrough">從配對範例導入自己的應用</a></p>
+<p><a href="flash-partition.html#boot-partition-resize">Boot Flash 分區調整範例</a></p>
+<ol>
+<li>從 <a href="examples.html#device-upgrade-paths">RH850 MCU／介面範例</a>選定自己的 Boot／App／Transfer，先核對<a href="examples.html#example-wiring">板卡接線</a>。</li>
+<li>依<a href="../slide_boot_loader_for_RL78/porting.html#porting-start">共用變更範圍與最小導入順序</a>選擇 App 功能、通訊設定或新板卡的工作範圍<br>該順序由 RL78 章節維護。</li>
+<li>以以下 RH850 契約替換平台部分，再依本章細節建置及驗證。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>RH850 平台項目</th>
+<th>必須核對的實作</th>
+<th>本章入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Clock／pin</td>
+<td>R7F701684、X1 16 MHz／CPU 120 MHz，各介面與獨立 Log 的實際路由</td>
+<td><a href="examples.html#example-wiring">工程與接線</a></td>
+</tr>
+<tr>
+<td>Flash／RAM</td>
+<td>本系列 64 KiB Boot<br>FCL copy／prepare 與所需 RAM 區域，依目標器件重新核對</td>
+<td><a href="boot-app-contract.html#guide-porting-3">Flash／RAM 配置</a></td>
+</tr>
+<tr>
+<td>Startup／IRQ</td>
+<td>R8V1、EBASE／INTBP、512-entry IRQ table<br>ECC 初始化避開 16-byte retention RAM</td>
+<td><a href="boot-app-contract.html#guide-porting-5">Startup 與 IRQ</a></td>
+</tr>
+<tr>
+<td>配對與輸出</td>
+<td>實際 metadata、entry／IRQ／CRC 與 App 更新 BIN<br>App-only build 保留 paired Boot</td>
+<td><a href="boot-app-contract.html#guide-porting-10">設定與建置</a></td>
+</tr>
+</tbody></table>
+<!-- RH850_PORTING_CHAPTER_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">指南入口</a></p>

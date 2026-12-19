@@ -1,0 +1,216 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">Bootloader architecture</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/architecture.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/architecture.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/architecture.html">RA6</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<ul>
+<li><a href="#boot-architecture">Boot, App and Host responsibilities</a></li>
+<li><a href="#boot-app-handoff">Startup, update and handoff</a></li>
+<li><a href="#platform-differences">Platform differences</a></li>
+<li><a href="#ra6m3-update-flow">Receive raw data, validate and program</a></li>
+<li><a href="#ra6m3-xmodem-faci">Xmodem Boot FACI commands and Log</a></li>
+<li><a href="#model-boot-flows">Model-specific Boot flows</a></li>
+</ul>
+
+<h2 id="boot-architecture">Boot, App, and Host responsibilities</h2>
+<p>The RL78 guide owns the <a href="../slide_boot_loader_for_RL78/architecture.html#boot-architecture">shared responsibilities and lifecycle</a>. PC Tool, MCU Host Bridge, Device Boot and App retain the same layers.</p>
+<ul>
+<li>Boot validates images and owns the protected update entry and Flash backend.</li>
+<li>App serves INFO and metadata readback, then uses ENTER to return to Boot.</li>
+<li>Transfer is a standalone programmer image with no Flash erase/program callbacks.</li>
+<li>RA6M3 uses Cortex-M VTOR, MSP and a Thumb entry. See the <a href="reference.html">A3V1 reference</a>.</li>
+</ul>
+
+<h2 id="boot-app-handoff">Startup, update, and handoff</h2>
+<p>The RAM handoff area is <code>0x2007FFE0–0x2007FFFF</code>, excluded from stack/data allocation.</p>
+<ul>
+<li>ENTER cookies validate signature, inverse words and software-reset source, and are consumed once.</li>
+<li>Cold or external reset does not trust a stale RAM request.</li>
+<li>Boot validates Metadata, all vectors and whole-image CRC, then stops peripherals and IRQs before entering App.</li>
+<li>Boot first loads executable RAM using Flash-resident <code>Ra6m3BootCopyWords()</code>, then calls FSP <code>SystemInit()</code>. Flash-busy libc/IRQ functions must be initialized before first use.</li>
+<li>Handoff releases the Boot MSP/PSP Stack Pointer Monitor before selecting the App VTOR/MSP and Thumb Reset Handler.</li>
+<li>The App's FSP <code>SystemInit()</code> installs and enables its own stack monitor. Boot and App own independent stack ranges; masking ordinary IRQs does not replace this handoff.</li>
+<li>App checks the Boot-supplied entry marker. Jumping directly to App <code>main()</code> does not implement this contract.</li>
+<li>After ENTER, an intact idle App can resume after 30 seconds. Once writing starts, Boot retains update/recovery state.</li>
+</ul>
+<div class="flow-start"></div>
+
+<h3 id="ra6m3-boot-startup-and-app-handoff">RA6M3 Boot startup and App handoff</h3>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: RA6M3 Boot startup and App handoff
+    accDescr: Boot consumes a software-reset request once, checks the installed image, stays in Boot for ENTER or invalid images, and otherwise starts the App through its Cortex-M vector table.
+PRE[Boot Flash copies executable RAM without libc] --&gt; A[FSP SystemInit and hardware_init]
+    A --&gt; B[Consume reset source and one-shot cookie]
+    B --&gt; C{Metadata, vectors and whole-image CRC valid?}
+    C --&gt;|No| E[Initialize resident Boot and data link]
+    C --&gt;|Yes| D{ENTER request?}
+    D --&gt;|Yes| E
+    D --&gt;|No| F[Stop peripherals, NVIC and SysTick]
+    F --&gt; MON[Unlock and disable Boot MSP and PSP monitors]
+    MON --&gt; G[Set App marker, VTOR and MSP]
+    G --&gt; H[Branch to Thumb reset entry]
+    H --&gt; APPINIT[App FSP installs its own stack monitor and initializes C data]
+    APPINIT --&gt; APPLOOP[Validate App marker and image, then foreground service]
+    E --&gt; I[Foreground IspProjectPoll]
+    I --&gt; IDLE{Valid intact App and 30 seconds idle?}
+    IDLE --&gt;|Yes| F
+    IDLE --&gt;|No| I
+</code></pre>
+
+<h2 id="platform-differences">Platform differences</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>RL78 / RH850 reference</th>
+<th>RA6M3</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Packets</td>
+<td><a href="protocols.html">Shared format owner</a></td>
+<td>Same commands and CRC contracts</td>
+</tr>
+<tr>
+<td>Flash driver</td>
+<td>Device-specific FSL / RFD / RFSP / FCL</td>
+<td>FSP Flash HP<br>128-byte program／32-KiB App erase</td>
+</tr>
+<tr>
+<td>IRQ</td>
+<td>RL78 dispatcher／RH850 R8V1</td>
+<td>A3V1、112 vectors、VTOR／MSP</td>
+</tr>
+<tr>
+<td>App boundary</td>
+<td>Platform-specific</td>
+<td>64-KiB Boot<br>Final 32 KiB reserved</td>
+</tr>
+<tr>
+<td>IDE and peripherals</td>
+<td>CS+ / family-specific peripherals</td>
+<td>e² studio／FSP<br>SCI8 data、SCI7 Log、IIC2</td>
+</tr>
+</tbody></table>
+
+<h2 id="ra6m3-update-flow">Receive raw data, validate and program</h2>
+<p>The same wire commands reach the Device engine through each interface's foreground parser. Metadata is fully validated before writes, and the whole image is checked at completion. RA6M3 adapters retain platform-specific Flash and cookie protection.</p>
+<div class="flow-start"></div>
+
+<h3 id="ra6m3-receive-validate-and-program">RA6M3 receive, validate and program</h3>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: RA6M3 receive, validate and program
+    accDescr: Complete requests pass frame CRC and metadata policy before programming. The first write in each block erases it, four-byte input is accumulated into 128-byte pages, and reset requires full-image validation and a complete physical reply.
+A[Complete UART frame or I2C STOP candidate] --&gt; B{Frame CRC and command valid?}
+    B --&gt;|No| X[Reject request, preserve confirmed state]
+    B --&gt;|Yes| C[Stage and validate all metadata]
+    C --&gt; D{START policy and geometry match?}
+    D --&gt;|No| X
+    D --&gt;|Yes| E[First WRITE in block erases 32 KiB]
+    E --&gt; F[Accumulate ordered input into 128-byte pages]
+    F --&gt; G{END or EOT, full image valid?}
+    G --&gt;|No| X
+    G --&gt;|Yes| H[Send complete reply]
+    H --&gt; I{Physical completion confirmed?}
+    I --&gt;|No| Y[Cancel pending reset, retain unknown result]
+    I --&gt;|Yes| J[Software reset, Boot validates and starts App]
+</code></pre>
+
+<h2 id="ra6m3-xmodem-faci">Xmodem Boot FACI commands and Log</h2>
+<ul>
+<li>Code Flash program units contain 128 bytes.</li>
+<li><code>RA6M3_BOOT_LOG_ENABLE</code> in <code>src/isp_project_config.h</code> defaults to <code>0</code>, disabling Boot startup, START, page and error text. Set it to <code>1</code> and rebuild the same e² studio project to enable diagnostics.</li>
+<li>Save and mask maskable interrupts while issuing <code>E8</code>, the word count, 64 halfword values and <code>D0</code>.</li>
+<li>The original interrupt state is restored after D0 and the barrier, before waiting for FRDY. Erase and full program-completion waits retain existing IRQ service.</li>
+<li>The Busy chain, IRQ/callback/configuration closure and first-fault snapshot reside in RAM. With Log enabled, SCI7 text is emitted after leaving PE mode.</li>
+<li>With Log enabled, startup includes <code>faci=atomic1</code> and each successful page logs its address, duration and Device UART counters before the corresponding Xmodem block ACK.</li>
+<li><code>FLASH_CMD</code>/<code>FLASH_CURSOR</code> retain the first observed stage, FCMDR, FSADDR and driver cursors. Stage 255 means no earlier command stage was observed.</li>
+<li>Log failure does not retry Flash or change the update result. Boot has no terminal reset command handler.</li>
+<li><a href="experiments.html#ra6m3-xmodem-update-measurements">Update timings and source reports</a> separate Boot-Log-off measurements from runs with per-page Log enabled.</li>
+</ul>
+
+<h2 id="model-boot-flows">Model-specific Boot flows</h2>
+<ul>
+<li>The lifecycle is shared.</li>
+<li>Startup order, stay conditions and the CPU handoff remain project-specific.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Model / interface</th>
+<th>Startup</th>
+<th>Stay / return</th>
+<th>App handoff</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a id="boot-flow-ra6m3-i2c"></a>RA6M3 / I2C</td>
+<td>Load executable RAM before FSP initialization and image validation.</td>
+<td>Start a valid App when no ENTER request is present.<br>An intact idle App can resume after 30 seconds before writing starts.</td>
+<td>Stop peripherals and IRQs, release MSP/PSP monitors, then hand off VTOR/MSP.<br>App FSP reenables its own stack monitor.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-ra6m3-uart"></a>RA6M3 / UART</td>
+<td>Load executable RAM before FSP initialization and image validation.</td>
+<td>Start a valid App when no ENTER request is present.<br>An intact idle App can resume after 30 seconds before writing starts.</td>
+<td>Stop peripherals and IRQs, release MSP/PSP monitors, then hand off VTOR/MSP.<br>App FSP reenables its own stack monitor.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-ra6m3-xmodem"></a>RA6M3 / Xmodem</td>
+<td>Load executable RAM before FSP initialization and image validation.</td>
+<td>Start a valid App when no ENTER request is present.<br>An intact idle App can resume after 30 seconds before writing starts.</td>
+<td>Stop peripherals and IRQs, release MSP/PSP monitors, then hand off VTOR/MSP.<br>App FSP reenables its own stack monitor.</td>
+</tr>
+</tbody></table>
+<p>Source entry: each project's <code>custom_func.c</code> (<code>src/custom_func.c</code> on RA6M3), startup adapter and local handoff/Flash modules. Transfer never enters this Boot/App path.</p>
+
+<h2 id="boot-flash-usage">Boot Flash usage</h2>
+<ul>
+<li>Figures come from each project's DefaultBuild linker map or Debug ELF load sections.</li>
+<li>Address span includes gaps and alignment from Boot start to its final used address.</li>
+<li>Contiguous tail is reserved space minus address span.</li>
+<li>Flash initializers for RAM execution are included. BSS and monitor / option regions outside Boot are excluded.</li>
+<li>HEX text length and partition-filling bytes do not represent code usage.</li>
+<li>Compiler and build options can change these figures. Existing project budget guards still apply.</li>
+</ul>
+<p>Unit: bytes. <a href="data/boot_flash_usage.json">Build-source identities</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Model / interface</th>
+<th align="right">Boot reserve</th>
+<th align="right">Allocated sections</th>
+<th align="right">Address span</th>
+<th align="right">Contiguous tail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RA6M3 / I2C</td>
+<td align="right"><code>65,536</code></td>
+<td align="right"><code>17,726</code></td>
+<td align="right"><code>18,542</code></td>
+<td align="right"><code>46,994</code></td>
+</tr>
+<tr>
+<td>RA6M3 / UART</td>
+<td align="right"><code>65,536</code></td>
+<td align="right"><code>15,886</code></td>
+<td align="right"><code>16,702</code></td>
+<td align="right"><code>48,834</code></td>
+</tr>
+<tr>
+<td>RA6M3 / Xmodem</td>
+<td align="right"><code>65,536</code></td>
+<td align="right"><code>17,586</code></td>
+<td align="right"><code>18,402</code></td>
+<td align="right"><code>47,134</code></td>
+</tr>
+</tbody></table>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">Chapters</a></p>

@@ -1,0 +1,1216 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">Experiment data by interface</h1>
+<p>Find board records, measurement conditions, reports, and confirmed scope by interface and MCU.</p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/experiments.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/experiments.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/experiments.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Experiment data and confirmed scope</td>
+<td><a href="#experiment-scope">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/experiments.html#experiment-scope">RH850</a></td>
+</tr>
+<tr>
+<td>App BIN update duration reference</td>
+<td><a href="#guide-app-development-8">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/experiments.html#guide-app-development-8">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+
+<h2 id="experiment-scope">Experiment data and confirmed scope</h2>
+<ul>
+<li>Each table preserves the selected image, transport conditions, result, and limits.</li>
+<li>Project availability and board confirmation are separate facts.</li>
+<li>An unlisted record does not imply either an unimplemented combination or a validated one.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>MCU/data</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="#rl78-f13-can-update-measurements">F13</a>、<a href="#rl78-f24-can-update-measurements">F24</a></td>
+<td><a href="#device-update-timing">Measurement conditions</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="#rl78-f24-can-fd-update-measurements">F24</a></td>
+<td><a href="can-fd-device.html">Projects and conditions</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="#f13-i2c-update-measurements">F13</a>／<a href="#f24-i2c-update-measurements">F24</a>／<a href="#g16-i2c-update-measurements">G16</a>／<a href="#g22-i2c-update-measurements">G22</a></td>
+<td><a href="i2c-device.html">Projects and mechanisms</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="#f13-uart-update-measurements">F13</a>／<a href="#f24-uart-update-measurements">F24</a>／<a href="#g16-uart-update-measurements">G16</a>／<a href="#g22-uart-update-measurements">G22</a></td>
+<td><a href="uart-device.html">Projects and mechanisms</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="#f13-xmodem-update-measurements">F13</a>／<a href="#f24-xmodem-update-measurements">F24</a>／<a href="#g16-xmodem-update-measurements">G16</a>／<a href="#g22-xmodem-update-measurements">G22</a></td>
+<td><a href="xmodem-device.html">Projects and mechanisms</a></td>
+</tr>
+<tr>
+<td>Other project combinations</td>
+<td>No board update record listed in this guide</td>
+<td><a href="index.html#boot-interfaces">Select a project by interface</a></td>
+</tr>
+</tbody></table>
+<p>Tables show the Tool programming phase, App confirmation, and total time in milliseconds. An em dash indicates a value missing from the original record. Summaries list supported phase data; source reports link to publishable JSON field extracts.</p>
+<p><a id="device-update-timing"></a></p>
+
+<h3 id="guide-app-development-8">App BIN update duration reference</h3>
+<p>Each measurement uses the Tool report's <code>elapsed_ms</code> as total duration, in milliseconds.
+Total time includes workflow checks, transfer and Flash erase/programming, END CRC, App startup confirmation, and cleanup. It is not pure Flash programming speed.
+Actual duration also depends on the Host Link UART, computer, and communication conditions.</p>
+<p>Classical CAN uses <strong>500 kbit/s</strong>.
+CAN FD entries use <strong>nominal 500 kbit/s / data 2 Mbit/s / BRS enabled</strong>. The entire transfer does not run at 500 kbit/s.</p>
+<ul>
+<li>Each row is the actual App BIN length, including vectors, metadata, code/padding, and CRC.</li>
+<li>1 KiB＝1024 bytes。</li>
+</ul>
+<h5>F13 measurement conditions and sources</h5>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Measured conditions used in this table</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Date/MCU</td>
+<td>2026-11-02／RL78/F13 R5F10BMG</td>
+</tr>
+<tr>
+<td>Host Link UART／CAN</td>
+<td>115200 baud／Classical CAN 500 kbit/s</td>
+</tr>
+<tr>
+<td>Detailed trace</td>
+<td>None of the four corresponding Log files contains per-frame <code>TRACE UART</code>/<code>TRACE CAN</code> records</td>
+</tr>
+<tr>
+<td>Tool／Host firmware</td>
+<td>0.1.0.0114／Host 1.8.1、build 20261023</td>
+</tr>
+<tr>
+<td>Device Boot／App</td>
+<td>Boot 1.7.2、build 20261022／App 1.6.1、build 20261017</td>
+</tr>
+<tr>
+<td>Test image contents</td>
+<td>Original App and derived test BIN files padded with <code>0xFF</code>, with length and CRC32 updated</td>
+</tr>
+<tr>
+<td>Update completion criteria</td>
+<td>All four are PASS: END CRC, APP_READY/live image comparison, and CAN_STOP confirmation pass<br>Each Device UART capture shows App startup and a continually incrementing timer</td>
+</tr>
+<tr>
+<td>Retries/recorded Host errors</td>
+<td>All four have <code>link_retries=0</code><br>UART overflow and CAN lost/warning/passive/bus-off/recovery/TX failure deltas are 0</td>
+</tr>
+</tbody></table>
+<p>Original update-report filenames are retained in individual summaries and JSON extracts.</p>
+<ul>
+<li>The Tool Log is <code>firmware_upgrade_tool_20261102_165702_065_63508_2.log</code>.</li>
+<li>The Device UART is <code>20261102_165055_1.log</code>.</li>
+</ul>
+<p><a id="rl78-f13-can-update-measurements"></a></p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td align="right">20,320</td>
+<td>0xCD08B2B9</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">13,458</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_20320b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_20320b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0x51F4F5C7</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">15,586</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_24576b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0xED614B1F</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">32,332</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_57344b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>119 KiB</td>
+<td align="right">121,856</td>
+<td>0xAC872843</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">65,778</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_121856b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f13_can_121856b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<h5>F24 Classical CAN measurement conditions and sources</h5>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Measured conditions used in this table</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Date/MCU</td>
+<td>2026-11-02／RL78/F24 R7F124FPJ5xFB</td>
+</tr>
+<tr>
+<td>Host Link UART／CAN</td>
+<td>115200 baud／Classical CAN 500 kbit/s</td>
+</tr>
+<tr>
+<td>Per-frame recording</td>
+<td>The corresponding Log has no <code>TRACE UART</code>/<code>TRACE CAN</code> records</td>
+</tr>
+<tr>
+<td>Tool／Host firmware</td>
+<td>0.1.0.0114／Host 1.8.1、build 20261023</td>
+</tr>
+<tr>
+<td>Device Boot／App</td>
+<td>Boot 1.1.1、build 20261022／App 1.0.3、build 20261019</td>
+</tr>
+<tr>
+<td>Test image contents</td>
+<td>Original App and derived test BIN files padded with <code>0xFF</code>, with length and CRC32 updated</td>
+</tr>
+<tr>
+<td>Update completion criteria</td>
+<td>All six are PASS: END CRC, APP_READY/live image comparison, and CAN_STOP confirmation pass<br>Each Device UART capture shows App startup and a continually incrementing timer</td>
+</tr>
+<tr>
+<td>Retries/recorded Host errors</td>
+<td>All six have <code>link_retries=0</code><br>UART overflow and CAN lost/warning/passive/bus-off/recovery/TX failure deltas are 0</td>
+</tr>
+</tbody></table>
+<p>Original update-report filenames are retained in individual summaries and JSON extracts.</p>
+<ul>
+<li>The Tool Log is <code>firmware_upgrade_tool_20261102_175402_275_63508_5.log</code>.</li>
+<li>The Device UART is <code>20261102_175038_1.log</code>.</li>
+<li>Tables show actual duration for the entire operation. Diagnostic details remain in the original reports.</li>
+</ul>
+<p><a id="rl78-f24-can-update-measurements"></a></p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td align="right">4,252</td>
+<td>0xCB558EB5</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">5,253</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_4252b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_4252b.json">JSON</a></td>
+</tr>
+<tr>
+<td>8 KiB</td>
+<td align="right">8,192</td>
+<td>0x1C3D3D65</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">7,240</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_8192b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_8192b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0x53023D7D</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">15,551</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_24576b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0xAC393491</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">32,211</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_57344b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>120 KiB</td>
+<td align="right">122,880</td>
+<td>0xBD9980C1</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">65,912</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_122880b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_122880b.json">JSON</a></td>
+</tr>
+<tr>
+<td>247 KiB</td>
+<td align="right">252,928</td>
+<td>0x2E5DCE5B</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">132,962</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_252928b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_252928b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<h5>F24 CAN FD measurement conditions and sources</h5>
+<ul>
+<li><p>2026-11-02，RL78/F24 R7F124FPJ5xFB。</p>
+</li>
+<li><p>Host Link UART 115200 baud; CAN FD nominal 500 kbit/s, data 2 Mbit/s, BRS enabled.</p>
+</li>
+<li><p>Tool 0.1.0.0114，Host firmware 1.8.1／build 20261023，Device Boot 1.2.1／build 20261022、App 1.0.4／build 20261020。</p>
+</li>
+<li><p>Test images are the original App and derived BIN files padded with <code>0xFF</code>, with length and CRC32 updated.</p>
+</li>
+<li><p>All six are PASS: END CRC, APP_READY/live image comparison, and CAN_STOP confirmation pass.</p>
+</li>
+<li><p>Each Device UART capture shows App startup and a continually incrementing timer.</p>
+</li>
+<li><p>All six have <code>link_retries=0</code>.</p>
+</li>
+<li><p>UART overflow and CAN lost/warning/passive/bus-off/recovery/TX failure deltas are all 0.</p>
+</li>
+<li><p>The corresponding Tool Log has no per-frame <code>TRACE UART</code>/<code>TRACE CAN</code> records.</p>
+</li>
+</ul>
+<p>Original update-report filenames are retained in individual summaries and JSON extracts.</p>
+<ul>
+<li>The Tool Log is <code>firmware_upgrade_tool_20261102_180627_598_63508_7.log</code>.</li>
+<li>The Device UART is <code>20261102_180636_1.log</code>.</li>
+<li>Tables show actual duration for the entire operation. Diagnostic details remain in the original reports.</li>
+<li>Measurement conditions are defined by the Tool and firmware above.</li>
+<li>Different configurations require separate measurements.</li>
+</ul>
+<p><a id="rl78-f24-can-fd-update-measurements"></a></p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td align="right">4,780</td>
+<td>0x2089154D</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">5,527</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_4780b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_4780b.json">JSON</a></td>
+</tr>
+<tr>
+<td>8 KiB</td>
+<td align="right">8,192</td>
+<td>0xD9EE0401</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">7,266</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_8192b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_8192b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0x5DF8A8EB</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">15,590</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_24576b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0xB96554B0</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">32,232</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_57344b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>120 KiB</td>
+<td align="right">122,880</td>
+<td>0x8E554348</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">65,894</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_122880b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_122880b.json">JSON</a></td>
+</tr>
+<tr>
+<td>247 KiB</td>
+<td align="right">252,928</td>
+<td>0x8AAD47CE</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">133,070</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_252928b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/rl78_f24_can_fd_252928b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<h5>Related references</h5>
+<ul>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference">CAN update protocol and per-byte packet format</a></li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/#device-irq-ownership">Complete Boot IRQ table and App software dispatch</a></li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/#device-irq-dispatch-cost">Software dispatch timing and stack cost</a></li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/#device-debug-monitor">Boot installation and Flash trailing protection</a>: when CS+ installs the Boot, the App limit is 119/247 KiB. The final 1 KiB is reserved for the erase block containing the debug monitor. The full 120/248 KiB requires adjusting the matching projects, and the <strong>Boot must be installed with RFP</strong>.</li>
+</ul>
+
+<h2 id="experiment-i2c">I2C</h2>
+<!-- F13_I2C_MEASURED_BEGIN -->
+
+<h3 id="f13-i2c-update-measurements">F13 I2C update measurements and scope</h3>
+<ul>
+<li>Conditions: R5F10BMG, F24 bridge, I2C 100 kHz / 7-bit 0x20, and Host Link 115200.</li>
+<li>Tool 0.1.0.138、Host FW 1.8.1／build 20261023。</li>
+<li>Time is in milliseconds.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original App</td>
+<td align="right">12,316</td>
+<td>0x242F24AE</td>
+<td align="right">21,071</td>
+<td align="right">1,990</td>
+<td align="right">24,127</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_12316b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_12316b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0xBC9F37C2</td>
+<td align="right">42,026</td>
+<td align="right">2,007</td>
+<td align="right">45,238</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_24576b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0x20681ABC</td>
+<td align="right">98,240</td>
+<td align="right">2,150</td>
+<td align="right">101,918</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_57344b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>119 KiB</td>
+<td align="right">121,856</td>
+<td>0x5CA665EA</td>
+<td align="right">208,912</td>
+<td align="right">3,385</td>
+<td align="right">214,357</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_121856b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/f13_i2c_121856b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>All four images receive successful START/END replies and APP_READY, with all 256-byte installed metadata matched<br>UART0 captures show corresponding boot-validated startup and subsequent counter output.</li>
+<li>The 119 KiB App has four I2C_NACK results during post-restart read-only confirmation, then confirms successfully<br>Host Link retries=0 does not imply that every I2C query succeeds on its first attempt.</li>
+<li>Host counter assessment is UNAVAILABLE, assessed separately from update PASS<br>Total duration uses this report's elapsed_ms rather than the previous Result/Elapsed still displayed when loading the next BIN.</li>
+<li>Results cover normal updates and post-restart confirmation for those four images<br>Cold startup, power-loss/fault recovery, other rates, and other MCU models require separate confirmation.<!-- F13_I2C_MEASURED_END --></li>
+</ul>
+<!-- F24_I2C_MEASURED_BEGIN -->
+
+<h3 id="f24-i2c-update-measurements">F24 I2C App update measurements</h3>
+<ul>
+<li>Conditions: F24 device R7F124FPJ5xFB, F24 bridge, I2C 100 kHz / 7-bit 0x20, and Host Link 115200.</li>
+<li>Tool 0.1.0.138。</li>
+<li>Host FW 1.8.1／build 20261023。</li>
+<li>The table uses actual fields from six selected update reports. Time is in milliseconds.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original App</td>
+<td align="right">6,960</td>
+<td>0xF371CA90</td>
+<td align="right">12,566</td>
+<td align="right">1,990</td>
+<td align="right">15,666</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_6960b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_6960b.json">JSON</a></td>
+</tr>
+<tr>
+<td>8 KiB</td>
+<td align="right">8,192</td>
+<td>0xB4659C80</td>
+<td align="right">14,711</td>
+<td align="right">2,074</td>
+<td align="right">17,890</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_8192b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_8192b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0xC53DC866</td>
+<td align="right">44,282</td>
+<td align="right">1,994</td>
+<td align="right">47,493</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_24576b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0xAD51426F</td>
+<td align="right">99,547</td>
+<td align="right">2,039</td>
+<td align="right">103,055</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_57344b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>120 KiB</td>
+<td align="right">122,880</td>
+<td>0x430CAE5A</td>
+<td align="right">215,953</td>
+<td align="right">2,806</td>
+<td align="right">220,635</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_122880b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_122880b.json">JSON</a></td>
+</tr>
+<tr>
+<td>247 KiB</td>
+<td align="right">252,928</td>
+<td>0x28C0D304</td>
+<td align="right">439,099</td>
+<td align="right">4,536</td>
+<td align="right">446,359</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_252928b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_i2c_252928b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>All six images receive successful START/END replies and APP_READY, with all 256-byte installed metadata matched<br>The independent UART0 Log shows corresponding boot-validated startup text and subsequent counter output.</li>
+<li>Total duration uses the report's elapsed_ms, including Metadata, START, WRITE, END CRC, App confirmation, and workflow overhead<br>It does not use the previous Result/Elapsed retained on the BIN loading screen.</li>
+<li>During post-restart read-only confirmation, the 120/247 KiB images have 2/7 I2C_NACK observations respectively, then both confirm the App. A report link_retries of 0 does not mean all I2C queries succeeded on the first attempt.</li>
+<li>Host counter assessment is UNAVAILABLE and cannot establish an error-free bus<br>This is assessed separately from image/App confirmation.</li>
+<li>The largest tested App is 247 KiB and does not enter the final 1 KiB reservation. Results apply to these images and wiring conditions<br>Cold startup, power-loss recovery, fault injection, other MCU models, and other rates need separate validation.<!-- F24_I2C_MEASURED_END --></li>
+</ul>
+<!-- G16_I2C_MEASURED_BEGIN -->
+
+<h3 id="g16-i2c-update-measurements">G16 I2C App update measurements</h3>
+<p>Matching wiring, operation steps, and Boot/App workflows are in <a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-g16-i2c">G16 × I2C</a>.</p>
+<ul>
+<li>Device：R5F121BCAFP，HOCO／CPU 16 MHz<br>F24 bridge<br>I2C 100 kHz／7-bit 0x20<br>Host Link 115200。Tool 0.1.0.139，Host FW 1.8.1 build 20261023。</li>
+<li>Both reports match the corresponding BIN length and CRC32; SHA256 identifies the images and source reports. START/END, complete accepted bytes, APP_READY, and all 256-byte installed metadata are confirmed.</li>
+<li>The independent UART0 capture contains two boot-validated/update completed sequences and subsequent counter output<br>Read-only metadata replies match the 256 bytes in each of the two BIN files.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original App</td>
+<td align="right">12,116</td>
+<td>0x275F9435</td>
+<td align="right">20,736</td>
+<td align="right">1,992</td>
+<td align="right">23,959</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_12116b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_12116b.json">JSON</a></td>
+</tr>
+<tr>
+<td>23 KiB</td>
+<td align="right">23,552</td>
+<td>0xA8948137</td>
+<td align="right">40,147</td>
+<td align="right">2,039</td>
+<td align="right">43,606</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_23552b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_23552b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>The maximum complete App BIN is 23 KiB, extending through <code>0x07BFF</code><br>The Boot 8 KiB and trailing <code>0x07C00..0x07FFF</code> reservation are outside the App update range.</li>
+<li>The second update returns from the running App to the Boot through ENTER. Its UART0 capture shows ENTER RX without a corresponding TX trace<br>The Tool's Boot confirmation and later successful update are recorded separately; no cause of the missing reply is inferred.</li>
+<li>Host counter assessment is <strong>UNAVAILABLE</strong> and Host Link retry is 0<br>No App-confirmation I2C_NACK is observed in this section, but that does not establish zero errors across all bus counters throughout the operation.</li>
+<li>This standalone Transfer capture covers Discover/INFO and one RX/TX pair, 8 bytes per row, with no Flash commands<br>The capture does not establish PING/ECHO/counters. <a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_i2c_transfer.html">Discover summary</a></li>
+<li>Results cover normal post-update App confirmation. Manual UART0 z/Z reset, cold startup, power-loss recovery, other interfaces/models, and fault injection require separate validation.<!-- G16_I2C_MEASURED_END --></li>
+</ul>
+
+<h3 id="g22-i2c-update-measurements">G22 I2C ISP App update measurements</h3>
+<p>R7F102GGE2DFB (<code>0x022B</code>), I2C 100 kHz / 7-bit <code>0x20</code>, Host Link 115200. Matching projects: <a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-g22-i2c">G22 I2C ISP engineering</a>.</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td align="right">11,848</td>
+<td>0x0A733A2D</td>
+<td align="right">20,218</td>
+<td align="right">1,990</td>
+<td align="right">23,314</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_i2c_11848b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_i2c_11848b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0x9AB171EA</td>
+<td align="right">43,562</td>
+<td align="right">1,992</td>
+<td align="right">46,786</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_i2c_24576b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_i2c_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>54 KiB</td>
+<td align="right">55,296</td>
+<td>0xD1D2F9F3</td>
+<td align="right">94,673</td>
+<td align="right">2,086</td>
+<td align="right">98,235</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_i2c_55296b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_i2c_55296b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>All three updates confirm START/END, obtain APP_READY, and match all 256 bytes of installed metadata. UART0 records three App startups after Boot handoff. The last two return from the running App to the Boot through ENTER.</li>
+<li>Standalone I2C Transfer passes PING/ECHO/counters and final INFO queries three times. UART0-paired 96-byte ECHO transmit/receive data matches. No Flash commands are executed.</li>
+<li>The three update reports have Host Link retries of 0 and Host comparison counters of UNAVAILABLE. Cold power-on and power-loss recovery need separate validation.</li>
+</ul>
+
+<h2 id="experiment-uart">UART</h2>
+<!-- F13_UART_MEASURED_BEGIN -->
+
+<h3 id="f13-uart-update-measurements">F13 UART ISP App update measurements</h3>
+<ul>
+<li>Device: R5F10BMG<br>F24 bridge<br>Device UART1 and Host Link each use 115200/8-N-1. Tool 0.1.0.139; Host FW 1.8.1 build 20261023.</li>
+<li>All four reports match actual BIN size, CRC32, and SHA256. START, END/EOT, complete accepted bytes, APP_READY, and all 256-byte installed metadata are confirmed.</li>
+<li>UART0 contains four boot-validated/update completed sequences, subsequent counter output, and complete framed RX/TX<br>payload uses 8 bytes per row.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original App</td>
+<td align="right">10,556</td>
+<td>0x3B0DE7F8</td>
+<td align="right">15,750</td>
+<td align="right">1,944</td>
+<td align="right">18,761</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_10556b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_10556b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0xB83A5B58</td>
+<td align="right">36,784</td>
+<td align="right">1,960</td>
+<td align="right">39,940</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_24576b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0xECDEFE67</td>
+<td align="right">85,957</td>
+<td align="right">2,024</td>
+<td align="right">89,445</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_57344b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>119 KiB</td>
+<td align="right">121,856</td>
+<td>0xF6C3BBE1</td>
+<td align="right">182,768</td>
+<td align="right">3,209</td>
+<td align="right">188,001</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_121856b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_121856b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Post-update Device UART snapshots have RX errors/drops/TX timeouts of 0<br>Bridge UART1 deltas RX errors/drops are 0; each records backend aborts=1. abort counts and Device UART errors are separate observations.</li>
+<li>Host counter assessment is <strong>UNAVAILABLE</strong> and Host Link retry is 0<br>This does not establish zero errors across all Host counters throughout the operation.</li>
+<li>Standalone Transfer passes PING/ECHO/counters with no Flash commands. The 8 UART0 RX/TX pairs match in sequence, command, payload, and eight-byte row formatting. <a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_uart_transfer.html">Transfer summary</a></li>
+<li>Cumulative Device RX errors is <strong>1159</strong> both before and after the successful Transfer segment; drops/TX timeouts are 0<br>Do not subtract across runs from the post-update App's 0. An earlier Host command 0x61 INTERNAL_ERROR is also recorded<br>Its cause is not established by this evidence.</li>
+<li>This batch covers normal post-update App confirmation<br>Manual z/Z reset, cold startup, power loss, and other models require separate validation.<!-- F13_UART_MEASURED_END --></li>
+</ul>
+<!-- F24_UART_MEASURED_BEGIN -->
+
+<h3 id="f24-uart-update-measurements">F24 UART App update measurements</h3>
+<ul>
+<li>Device：R7F124FPJ5xFB<br>F24 bridge<br>UART1 115200／8-N-1，Host Link 115200。</li>
+<li>Tool 0.1.0.139<br>Host FW 1.8.1 build 20261023. Six independent reports match the actual BIN size/CRC32.</li>
+<li>All six START/END outcomes are confirmed; accepted bytes equals image size<br>APP_READY and all 256-byte installed metadata match. UART0 contains boot-validated, update completed, and subsequent counter output.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original App</td>
+<td align="right">6,724</td>
+<td>0x4ACC44A0</td>
+<td align="right">10,573</td>
+<td align="right">1,930</td>
+<td align="right">13,615</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_6724b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_6724b.json">JSON</a></td>
+</tr>
+<tr>
+<td>8 KiB</td>
+<td align="right">8,192</td>
+<td>0xD010D86C</td>
+<td align="right">12,208</td>
+<td align="right">1,946</td>
+<td align="right">15,187</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_8192b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_8192b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0xC314EE41</td>
+<td align="right">36,835</td>
+<td align="right">1,961</td>
+<td align="right">39,942</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_24576b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0x0E39C491</td>
+<td align="right">86,038</td>
+<td align="right">1,962</td>
+<td align="right">89,369</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_57344b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>120 KiB</td>
+<td align="right">122,880</td>
+<td>0x380AF100</td>
+<td align="right">184,479</td>
+<td align="right">2,635</td>
+<td align="right">188,949</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_122880b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_122880b.json">JSON</a></td>
+</tr>
+<tr>
+<td>247 KiB</td>
+<td align="right">252,928</td>
+<td>0x7FBF91B0</td>
+<td align="right">380,445</td>
+<td align="right">9,557</td>
+<td align="right">392,734</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_252928b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_uart_252928b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Device UART RX errors, RX drops, and TX timeouts are all 0<br>These fields are snapshots from that Device run.</li>
+<li>Host counter assessment is <strong>UNAVAILABLE</strong>, which does not establish an error-free Host throughout the operation<br>Host Link retry is 0.</li>
+<li>Read-only App confirmation for the 247 KiB image has 37 Host BUSY observations and eventually succeeds<br>No Flash START/END is resent.</li>
+<li>Both UART Custom Transfer and standalone Xmodem Transfer have successful records<br>Xmodem Boot/App updates and UART0 trace evidence are owned by <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#f24-xmodem-update-measurements">F24 Xmodem update measurements</a>.</li>
+<li>This table covers normal updates and App confirmation after software restart<br>Cold startup, power loss, and other fault recovery are not inferred from these records.<!-- F24_UART_MEASURED_END --></li>
+</ul>
+<!-- G16_UART_MEASURED_BEGIN -->
+
+<h3 id="g16-uart-update-measurements">G16 UART ISP App update measurements</h3>
+<p>Matching projects, wiring, and Boot/App mechanisms are in <a href="uart-device.html#upgrade-g16-uart">G16 × UART ISP</a>.</p>
+<ul>
+<li>Device: R5F121BCAFP; HOCO/CPU 16 MHz<br>F24 bridge<br>Device UART1 and Host Link each use 115200/8-N-1. Tool 0.1.0.146; Host FW 1.8.1 build 20261023.</li>
+<li>Both reports match actual BIN length and CRC32; SHA256 identifies source reports and images. START, END/EOT, complete accepted bytes, APP_READY, and all 256-byte installed metadata are confirmed.</li>
+<li>Each UART0 capture contains two boot-validated/update completed sequences, subsequent counter output, and complete RX/TX. payload uses at most 8 bytes per row<br>The four-page metadata combinations match the 256 bytes of their two BIN files.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original App</td>
+<td align="right">10,240</td>
+<td>0x2DCD9F43</td>
+<td align="right">15,271</td>
+<td align="right">1,944</td>
+<td align="right">18,359</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_10240b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_10240b.json">JSON</a></td>
+</tr>
+<tr>
+<td>23 KiB</td>
+<td align="right">23,552</td>
+<td>0x690C64C4</td>
+<td align="right">35,247</td>
+<td align="right">1,945</td>
+<td align="right">38,577</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_23552b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_23552b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>The maximum complete App BIN is 23 KiB, extending through <code>0x07BFF</code><br>The Boot 8 KiB and <code>0x07C00..0x07FFF</code> reservation are outside the App update range. The second image updates by returning from the running App to the Boot through ENTER.</li>
+<li>Post-update Device UART snapshots have RX errors/drops/TX timeouts of 0<br>Bridge RX errors/drops are 0, while backend aborts=1 is retained. Host counter assessment is <strong>UNAVAILABLE</strong> and Host Link retry is 0; no all-operation zero-error claim is inferred.</li>
+<li>Standalone UART Transfer passes PING/ECHO/counters and final INFO three times, with no Flash commands. <a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_uart_transfer.html">Transfer summary</a></li>
+<li>Cumulative Device RX errors stays at <strong>119</strong> during the successful Transfer segment; drops/TX timeouts are 0<br>This batch has no Transfer UART0 capture, and values cannot be subtracted across runs from the App's 0.</li>
+<li>Results cover normal post-update App confirmation<br>Manual z/Z reset, cold startup, power-loss recovery, and other interfaces/models need separate validation.<!-- G16_UART_MEASURED_END --></li>
+</ul>
+<!-- G22_UART_MEASURED_BEGIN -->
+
+<h3 id="g22-uart-update-measurements">G22 UART ISP App update measurements</h3>
+<p>R7F102GGE2DFB (<code>0x022B</code>); Device UART and Host Link both use 115200, 8-N-1. Matching projects: <a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#upgrade-g22-uart">G22 UART ISP engineering</a>.</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td align="right">9,956</td>
+<td>0xD66CF93F</td>
+<td align="right">14,886</td>
+<td align="right">1,944</td>
+<td align="right">17,897</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_uart_9956b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_uart_9956b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0x5174BBF4</td>
+<td align="right">36,784</td>
+<td align="right">1,944</td>
+<td align="right">39,939</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_uart_24576b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_uart_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>54 KiB</td>
+<td align="right">55,296</td>
+<td>0xAF4A3CD9</td>
+<td align="right">82,950</td>
+<td align="right">1,993</td>
+<td align="right">86,435</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_uart_55296b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_uart_55296b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>All three updates confirm START and END; <code>APP_READY</code> and 256 bytes of installed metadata match. The last two use ENTER from the App to return to the Boot. Host Link retries are 0; Host comparison counters are UNAVAILABLE.</li>
+<li>All three Discover operations for Custom Transfer return INFO and UART diagnostics. Cumulative Device RX errors snapshots are 182; drops and TX timeouts are 0.<!-- G22_UART_MEASURED_END --></li>
+</ul>
+
+<h2 id="experiment-xmodem">Xmodem</h2>
+<!-- F13_XMODEM_MEASURED_BEGIN -->
+
+<h3 id="f13-xmodem-update-measurements">F13 Xmodem App update measurements</h3>
+<ul>
+<li>Device: R5F10BMG<br>F24 bridge<br>Device UART1 and Host Link each use 115200/8-N-1. Tool 0.1.0.139; Host FW 1.8.1 build 20261023.</li>
+<li>All four reports match actual BIN size, CRC32, and SHA256. START, END/EOT, complete accepted bytes, APP_READY, and all 256-byte installed metadata are confirmed.</li>
+<li>UART0 contains four boot-validated/update completed sequences, subsequent counter output, and complete framed RX/TX<br>payload uses 8 bytes per row.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original App</td>
+<td align="right">12,636</td>
+<td>0xAA86D072</td>
+<td align="right">11,108</td>
+<td align="right">1,944</td>
+<td align="right">15,143</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_12636b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_12636b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0xE9D0D471</td>
+<td align="right">21,721</td>
+<td align="right">1,958</td>
+<td align="right">25,862</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_24576b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0x7CE73F18</td>
+<td align="right">51,094</td>
+<td align="right">2,022</td>
+<td align="right">55,588</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_57344b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>119 KiB</td>
+<td align="right">121,856</td>
+<td>0x99707C5E</td>
+<td align="right">108,767</td>
+<td align="right">3,208</td>
+<td align="right">115,010</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_121856b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_121856b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Post-update Device UART snapshots have RX errors/drops/TX timeouts of 0<br>Bridge UART1 deltas RX errors/drops are 0; each records backend aborts=1. abort counts and Device UART errors are separate observations.</li>
+<li>Host counter assessment is <strong>UNAVAILABLE</strong> and Host Link retry is 0<br>This does not establish zero errors across all Host counters throughout the operation.</li>
+<li>Standalone Transfer passes PING/ECHO/counters and CRC128 streaming, with no Flash commands. The 11 UART0 RX/TX pairs match in sequence, command, payload, and eight-byte row formatting. <a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f13_xmodem_transfer.html">Transfer summary</a></li>
+<li>Cumulative Device RX errors is <strong>658</strong> both before and after the successful Transfer segment; drops/TX timeouts are 0<br>Do not subtract across runs from the post-update App's 0.</li>
+<li>This batch covers normal post-update App confirmation<br>Manual z/Z reset, cold startup, power loss, and other models require separate validation.<!-- F13_XMODEM_MEASURED_END --></li>
+</ul>
+<!-- F24_XMODEM_MEASURED_BEGIN -->
+
+<h3 id="f24-xmodem-update-measurements">F24 Xmodem App update measurements</h3>
+<ul>
+<li>Device：R7F124FPJ5xFB<br>F24 bridge<br>UART1 115200／8-N-1，Host Link 115200。</li>
+<li>Tool 0.1.0.139<br>Host FW 1.8.1 build 20261023. Six independent reports match the actual BIN size/CRC32.</li>
+<li>All six START/END outcomes are confirmed; accepted bytes equals image size<br>APP_READY and all 256-byte installed metadata match. UART0 contains boot-validated, update completed, and subsequent counter output.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original App</td>
+<td align="right">7,856</td>
+<td>0xEF1D2B2A</td>
+<td align="right">6,883</td>
+<td align="right">1,944</td>
+<td align="right">10,851</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_7856b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_7856b.json">JSON</a></td>
+</tr>
+<tr>
+<td>8 KiB</td>
+<td align="right">8,192</td>
+<td>0x95861932</td>
+<td align="right">7,155</td>
+<td align="right">1,956</td>
+<td align="right">11,138</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_8192b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_8192b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0x69911C74</td>
+<td align="right">21,464</td>
+<td align="right">1,943</td>
+<td align="right">25,544</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_24576b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>56 KiB</td>
+<td align="right">57,344</td>
+<td>0x58E90533</td>
+<td align="right">50,549</td>
+<td align="right">1,958</td>
+<td align="right">54,884</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_57344b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_57344b.json">JSON</a></td>
+</tr>
+<tr>
+<td>120 KiB</td>
+<td align="right">122,880</td>
+<td>0x5C936D4C</td>
+<td align="right">108,125</td>
+<td align="right">2,648</td>
+<td align="right">113,598</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_122880b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_122880b.json">JSON</a></td>
+</tr>
+<tr>
+<td>247 KiB</td>
+<td align="right">252,928</td>
+<td>0x819F52E5</td>
+<td align="right">222,702</td>
+<td align="right">9,531</td>
+<td align="right">235,969</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_252928b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_252928b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Device UART RX errors, RX drops, and TX timeouts are all 0<br>These fields are snapshots from that Device run.</li>
+<li>Host counter assessment is <strong>UNAVAILABLE</strong>, which does not establish an error-free Host throughout the operation<br>Host Link retry is 0.</li>
+<li>Read-only App confirmation for the 247 KiB image has 37 Host BUSY observations and eventually succeeds<br>No Flash START/END is resent.</li>
+<li>Standalone Xmodem Transfer passes PING, 96-byte ECHO, 389-byte CRC32 sink/CRC128 streaming, and counters<br>The 9 framed RX/TX pairs in UART0 can be cross-checked for sequence/command, complete payload, and 8 bytes per row. <a href="https://released.github.io/slide_simple_renesas_isp_tool/data/f24_xmodem_transfer.html">Transfer summary</a></li>
+<li>Device UART RX errors is <strong>44</strong> both before and after the successful Transfer segment; RX drops/TX timeouts are 0<br>These are cumulative snapshots from the same run. They do not establish an entirely error-free run and cannot be subtracted across runs from the post-update App's 0.</li>
+<li>The original connection phase has a Host command 0x61 TIMEOUT and read interruption 995<br>The above Transfer passes occur only after another Open + Probe. These records do not establish the error causes.</li>
+<li>All six App restarts have boot-validated, update completed, UART0 console, and subsequent counter output<br>The supplied log contains no manual z/Z reset messages; feature advertisement is not treated as board evidence of that operation.</li>
+<li>This table covers normal updates and App confirmation after software restart<br>Cold startup, power loss, and other fault recovery are not inferred from these records.<!-- F24_XMODEM_MEASURED_END --></li>
+</ul>
+<!-- G16_XMODEM_MEASURED_BEGIN -->
+
+<h3 id="g16-xmodem-update-measurements">G16 Xmodem App update measurements</h3>
+<p>Matching projects, wiring, and Boot/App mechanisms are in <a href="xmodem-device.html#upgrade-g16-xmodem">G16 × Xmodem</a>.</p>
+<ul>
+<li>Device: R5F121BCAFP; HOCO/CPU 16 MHz<br>F24 bridge<br>Device UART1 and Host Link each use 115200/8-N-1. Tool 0.1.0.146; Host FW 1.8.1 build 20261023.</li>
+<li>All three reports match actual BIN length and CRC32; SHA256 identifies source reports and images. START, END/EOT, complete accepted bytes, APP_READY, and all 256-byte installed metadata are confirmed.</li>
+<li>Each UART0 capture contains two boot-validated/update completed sequences, subsequent counter output, and complete RX/TX. payload uses at most 8 bytes per row<br>The four-page metadata combinations match the 256 bytes of their two BIN files.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original App</td>
+<td align="right">12,304</td>
+<td>0x07C9213C</td>
+<td align="right">10,773</td>
+<td align="right">1,945</td>
+<td align="right">14,917</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_12304b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_12304b.json">JSON</a></td>
+</tr>
+<tr>
+<td>23 KiB</td>
+<td align="right">23,552</td>
+<td>0x1BD99DE5</td>
+<td align="right">20,616</td>
+<td align="right">1,944</td>
+<td align="right">24,952</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_23552b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_23552b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>The original App also has a PASS report of 14.949 seconds<br>The table lists a separate 14.917-second run of the same image. Both confirm APP_READY/installed metadata.</li>
+<li>The maximum complete App BIN is 23 KiB, extending through <code>0x07BFF</code><br>The Boot 8 KiB and <code>0x07C00..0x07FFF</code> reservation are outside the App update range. The second image updates by returning from the running App to the Boot through ENTER.</li>
+<li>Post-update Device UART snapshots have RX errors/drops/TX timeouts of 0<br>Bridge RX errors/drops are 0, while backend aborts=1 is retained. Host counter assessment is <strong>UNAVAILABLE</strong> and Host Link retry is 0; no all-operation zero-error claim is inferred.</li>
+<li>Standalone Xmodem Transfer has board validation<br>Discover/INFO succeeds three times, with no Flash commands. <a href="https://released.github.io/slide_simple_renesas_isp_tool/data/g16_xmodem_transfer.html">Transfer summary</a></li>
+<li>Cumulative Device RX errors stays at <strong>104</strong> during the successful Transfer segment; drops/TX timeouts are 0<br>This batch has no Transfer UART0 capture, and values cannot be subtracted across runs from the App's 0.</li>
+<li>Results cover normal post-update App confirmation<br>Manual z/Z reset, cold startup, power-loss recovery, and other interfaces/models need separate validation.<!-- G16_XMODEM_MEASURED_END --></li>
+</ul>
+<!-- G22_XMODEM_MEASURED_BEGIN -->
+
+<h3 id="g22-xmodem-update-measurements">G22 XMODEM-CRC128 App update measurements</h3>
+<p>R7F102GGE2DFB (<code>0x022B</code>); Device UART and Host Link both use 115200, 8-N-1. Matching projects: <a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#upgrade-g22-xmodem">G22 XMODEM-CRC128 engineering</a>.</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th align="right">Bytes</th>
+<th>CRC32</th>
+<th align="right">Programming (ms)</th>
+<th align="right">App confirmation (ms)</th>
+<th align="right">Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td align="right">12,036</td>
+<td>0x87B7136E</td>
+<td align="right">10,644</td>
+<td align="right">1,944</td>
+<td align="right">14,660</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_xmodem_12036b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_xmodem_12036b.json">JSON</a></td>
+</tr>
+<tr>
+<td>24 KiB</td>
+<td align="right">24,576</td>
+<td>0xA7AEA7F8</td>
+<td align="right">21,417</td>
+<td align="right">1,945</td>
+<td align="right">25,545</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_xmodem_24576b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_xmodem_24576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>54 KiB</td>
+<td align="right">55,296</td>
+<td>0xBEBCE5E4</td>
+<td align="right">48,325</td>
+<td align="right">2,008</td>
+<td align="right">52,789</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_xmodem_55296b.html">Summary</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/data/g22_xmodem_55296b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>All three updates confirm START and END; <code>APP_READY</code> and 256 bytes of installed metadata match. The last two use ENTER from the App to return to the Boot. Host Link retries are 0; Host comparison counters are UNAVAILABLE.</li>
+<li>All three Xmodem Transfer tests complete PING, ECHO, counter queries, CRC128 streaming, and the final INFO query.<!-- G22_XMODEM_MEASURED_END --></li>
+</ul>
+<hr>
+<p><a href="reference.html">Previous: Flash, Metadata, and CAN packet references</a> · <a href="index.html">Guide home</a> · <a href="tool-guides.html">Next: Tool operation and communication-test entries</a></p>

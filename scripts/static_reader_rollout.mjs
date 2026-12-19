@@ -12,7 +12,7 @@ const metadata=(shell,key)=>JSON.parse(new RegExp('<script id="guide-image-'+key
 
 // This runs inside a fresh, owned Chromium document. Templates are inert:
 // authoring never executes the content or its scripts and does not fetch images.
-function projectBody(shell,rendered,sizes,previews){
+export function projectBody(shell,rendered,sizes,previews,originalHeadings=[]){
   const outer=document.createElement('template');outer.innerHTML=shell;
   const tree=outer.content,content=tree.querySelector('main#content');
   if(!content)throw Error('Missing reading area');
@@ -31,7 +31,9 @@ function projectBody(shell,rendered,sizes,previews){
       manual=previous.firstElementChild.tagName==='A'&&previous.firstElementChild.id?previous.firstElementChild:null;
       container=manual?previous:null;
     }
-    const slug=heading.textContent.trim().toLowerCase().replace(/[`~!@#$%^&*()+=\[\]{}\\|;:'",.<>/?，。；：「」『』（）]/g,'').replace(/\s+/g,'-')||'section-'+index;
+    let originalText=heading.textContent;
+    if(originalHeadings[index]!==undefined){const original=document.createElement('span');original.innerHTML=originalHeadings[index];originalText=original.textContent;}
+    const slug=originalText.trim().toLowerCase().replace(/[`~!@#$%^&*()+=\[\]{}\\|;:'",.<>/?，。；：「」『』（）]/g,'').replace(/\s+/g,'-')||'section-'+index;
     const preferred=manual?manual.id:slug;
     if(manual)manual.removeAttribute('id');if(container)container.remove();
     let id=preferred,suffix=2;while(used[id]||tree.getElementById(id))id=preferred+'-'+suffix++;

@@ -1,0 +1,136 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">RA6 Bootloader</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="app-development.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<ul>
+<li><a href="#ra6-evm">EVM and scope</a></li>
+<li><a href="#reader-tasks">Choose a reading task</a></li>
+<li><a href="#boot-interfaces">Choose an interface</a></li>
+</ul>
+<p>This guide covers Boot/App architecture and update flow, Metadata/IRQ, packet formats, MCU configuration, Flash porting and experiments.</p>
+
+<h2 id="ra6-evm">EVM and scope</h2>
+<p>EVM: <strong>Renesas EK-RA6M3 v1</strong>. MCU: <strong>R7FA6M3AH3CFC, LQFP176</strong>.</p>
+<ul>
+<li>RA6M3 Device examples use e² studio and FSP 6.7.0.</li>
+<li>UART, I2C and Xmodem each have independent Transfer, Boot and App projects.</li>
+<li><a href="serial-device.html#ra6m3-evm-wiring">EVM wiring, voltage and jumpers</a>.</li>
+<li><a href="experiments.html#experiment-scope">Project, board-evidence and measurement scope</a>.</li>
+</ul>
+
+<h2 id="reader-tasks">Choose a reading task</h2>
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISP architecture and update flow</td>
+<td><a href="architecture.html">Boot/App lifecycle</a></td>
+</tr>
+<tr>
+<td>App-to-Boot return mechanism</td>
+<td><a href="app-development.html#app-enter-boot">ENTER, reply completion and reset</a></td>
+</tr>
+<tr>
+<td>App Metadata and IRQ</td>
+<td><a href="app-development.html">Image and interrupt configuration</a></td>
+</tr>
+<tr>
+<td>ISP packet formats by interface</td>
+<td><a href="protocols.html">Communication layers and packet formats</a></td>
+</tr>
+<tr>
+<td>ISP Tool operation</td>
+<td><a href="../slide_simple_renesas_isp_tool/index.html#tool-interfaces">Settings, updates, transfer tests and results</a></td>
+</tr>
+<tr>
+<td>Project integration and Flash porting</td>
+<td><a href="porting.html#porting-start">Porting starting point</a></td>
+</tr>
+<tr>
+<td>MCU, interface and role examples</td>
+<td><a href="examples.html#device-upgrade-paths">Project and example index</a></td>
+</tr>
+<tr>
+<td>MCU/EVM configuration and wiring</td>
+<td><a href="serial-device.html#ra6m3-evm-wiring">Data, Log and board settings</a></td>
+</tr>
+<tr>
+<td>Update timings, measurements and source reports</td>
+<td><a href="experiments.html#experiment-scope">Experiments by interface</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="boot-interfaces">Choose an interface</h2>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Example scope</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td>Not provided by this RA6M3 project set</td>
+<td><a href="can-device.html">Scope and shared protocol</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td>Not provided by this RA6M3 project set</td>
+<td><a href="can-fd-device.html">Scope and shared protocol</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>Transfer／Boot／App</td>
+<td><a href="i2c-device.html">Projects, flow and format</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td>Transfer／Boot／App</td>
+<td><a href="uart-device.html">Projects, flow and format</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td>Transfer／Boot／App</td>
+<td><a href="xmodem-device.html">Projects, flow and format</a></td>
+</tr>
+</tbody></table>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">Chapters</a></p>

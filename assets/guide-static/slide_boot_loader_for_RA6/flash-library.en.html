@@ -1,0 +1,188 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RA6 Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">Flash and IDE tutorial for a custom protocol</h1>
+<p>Keep a custom Host and protocol while creating independent Boot / App projects.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/flash-library.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-library.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-library.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- FLASH_WORKSHOP_DOWNLOADS_BEGIN -->
+<p><a href="FLASH_LIBRARY_WORKSHOP_RA6_zh-Hant.pdf">PDF (Traditional Chinese)</a> · <a href="FLASH_LIBRARY_WORKSHOP_RA6_en.pdf">PDF (English)</a></p>
+<!-- FLASH_WORKSHOP_DOWNLOADS_END -->
+
+<!-- FLASH_LIBRARY_WORKSHOP_BEGIN -->
+
+<h2 id="flash-library-workshop">Custom protocol: Flash library and IDE walkthrough</h2>
+<p>This path covers Renesas Boot/App projects, Flash library integration and handoff for a design with an existing custom Host and production protocol.</p>
+<ul>
+<li>The example Metadata, ISP Tool, INFO, ENTER and update packets are not prerequisites.</li>
+<li>The retained platform mechanisms are CPU startup, Flash drivers, RAM execution, interrupts and handoff.</li>
+<li>Addresses below retain the current serial examples' conservative partitions. Unused Metadata/descriptor areas can contain <code>0xFF</code><br>those fields do not authorize startup.</li>
+<li>These are project-creation and design examples. Existing board results do not establish acceptance of a new project, custom protocol or partition.</li>
+</ul>
+<h3 id="閱讀順序與交付物">Reading order and deliverables</h3>
+<ol>
+<li>Complete the common workflow, then follow the selected model's IDE, library and handoff steps in the model detail pages.</li>
+<li>Create independent <code>Boot</code> and <code>App</code> projects and a shared <code>boot_layout.h</code> contract.</li>
+<li>Complete Flash and handoff before connecting the custom protocol adapter.</li>
+<li>Produce the Boot installation HEX/MOT/ELF, the App installation image and a raw BIN for a fixed range.</li>
+<li>Validate on the selected board and Host in the acceptance order in the common acceptance steps.</li>
+</ol>
+<h3 id="共同步驟-1固定記憶體契約">Common step 1: fix the memory contract</h3>
+<p>Ranges below are half-open: the start is included and the end is excluded. Updates must not erase or program at/after <code>APP_LIMIT</code> or before <code>APP_BASE</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th><code>APP_BASE</code></th>
+<th><code>APP_LIMIT</code></th>
+<th>erase/program units</th>
+<th>App entry/vectors in this walkthrough</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td><code>0x02000</code></td>
+<td><code>0x1FC00</code></td>
+<td><code>1024</code>／<code>4</code> bytes</td>
+<td>entry <code>0x02000</code><br>software IRQ slots <code>APP_BASE + 2 * vector</code></td>
+</tr>
+<tr>
+<td>F24</td>
+<td><code>0x02000</code></td>
+<td><code>0x3FC00</code></td>
+<td><code>1024</code>／<code>4</code> bytes</td>
+<td>entry <code>0x02000</code><br>software IRQ slots <code>APP_BASE + 2 * vector</code></td>
+</tr>
+<tr>
+<td>G16</td>
+<td><code>0x02000</code></td>
+<td><code>0x07C00</code></td>
+<td><code>1024</code>／<code>4</code> bytes</td>
+<td>entry <code>0x02000</code><br>software IRQ slots <code>APP_BASE + 2 * vector</code></td>
+</tr>
+<tr>
+<td>G22</td>
+<td><code>0x02000</code></td>
+<td><code>0x0F800</code></td>
+<td><code>2048</code>／<code>4</code> bytes</td>
+<td>entry <code>0x02000</code><br>software IRQ slots <code>APP_BASE + 2 * vector</code></td>
+</tr>
+<tr>
+<td>RH850/F1KM-S1</td>
+<td><code>0x10000</code></td>
+<td><code>0x100000</code></td>
+<td>App <code>32768</code>／<code>256</code> bytes</td>
+<td>entry <code>0x10000</code><br>EBASE <code>0x10200</code><br>INTBP <code>0x10400</code></td>
+</tr>
+<tr>
+<td>RA6M3</td>
+<td><code>0x10000</code></td>
+<td><code>0x1F8000</code></td>
+<td>App <code>32768</code>／<code>128</code> bytes</td>
+<td>vectors <code>0x10400</code><br>code <code>0x10600</code></td>
+</tr>
+</tbody></table>
+<ol>
+<li>Put the selected row's <code>APP_BASE</code>, <code>APP_LIMIT</code> and erase/program units in <code>boot_layout.h</code>. Include this contract in both Boot and App.</li>
+<li>Set the same addresses and lengths in the linker. Source constants do not relocate linker sections automatically.</li>
+<li>Reserve the IRQ, library and handoff RAM specified by the model steps. Neither startup may clear the handoff area.</li>
+<li>Check the map: the highest Boot load address is below <code>APP_BASE</code>, and all App load addresses lie inside its range.</li>
+<li>For a partition change, complete the <a href="flash-partition.html#boot-partition-resize">partition changes and limits</a> before continuing.</li>
+</ol>
+<h3 id="共同步驟-2建立不依賴範例協定的工程">Common step 2: create projects independent of the example protocol</h3>
+<ol>
+<li>Create two IDE projects using the model steps, with the same MCU, compiler, clock and board.</li>
+<li>First verify GPIO, timer and independent Log in each ordinary project. ISR code counts or raises flags<br>foreground code performs the work.</li>
+<li>Relocate App to the listed addresses and add the model's startup/IRQ/handoff mechanisms. First install Boot and App with a programmer to establish handoff.</li>
+<li>Add the Flash library and adapter to Boot. An ordinary App needs only the return request and reset, rather than the complete Flash library.</li>
+<li>Exclude the example <code>hal/isp</code> parser, <code>image_metadata.c</code>, <code>image_metadata_profile.c</code> and pre/post-build steps that generate update BINs.</li>
+<li>If the Flash adapter includes <code>user_def.h</code> or an image header, bind its geometry dependencies to equal constants in <code>boot_layout.h</code>. Preserve range checks and vendor types.</li>
+<li>Retain vendor startup, section copy, option bytes, BSP and Flash library source required by the IDE. After peripheral generation, check each vector/callback has one implementation.</li>
+</ol>
+<h3 id="共同步驟-3固定長度-raw-bin-與啟動判斷">Common step 3: fixed-length raw BIN and startup validation</h3>
+<p>This walkthrough gives a concrete configuration without the example Metadata: fill the App range and store a little-endian CRC32 in its final four bytes. An existing product may substitute its own integrity format.</p>
+<ol>
+<li>Set the App linker's usable end to <code>APP_LIMIT - 4</code>, reserving the checksum footer.</li>
+<li>Extract addressed data for <code>[APP_BASE, APP_LIMIT - 4)</code> from the App HEX/MOT/ELF. Fill holes with <code>0xFF</code><br>do not treat the whole programmer file as raw bytes.</li>
+<li>Use CRC32 with reflected polynomial <code>0xEDB88320</code>, initial <code>0xFFFFFFFF</code> and final XOR <code>0xFFFFFFFF</code>, excluding the final four bytes.</li>
+<li>Append that checksum to the BIN. Its total length must equal <code>APP_LIMIT - APP_BASE</code>. Host and Boot validate the same range.</li>
+<li>For first installation with a programmer, App HEX/MOT must also contain the same checksum at <code>APP_LIMIT - 4</code>. This walkthrough's Boot startup rejects an ordinary App output without that footer.</li>
+<li>At startup, Boot checks the entry/vectors and recomputes the checksum from Flash. A blank image, invalid entry or checksum mismatch keeps Boot active.</li>
+<li>Start an update by erasing the first App block to invalidate the old entry, then complete the remaining erase/program sequence. Launch only after page checks and the whole-image checksum succeed.</li>
+</ol>
+<ul>
+<li>A single App area permits recovery through Boot after an update failure</li>
+<li>it does not provide old-App rollback or cryptographic validation. CRC is not firmware-origin authentication.</li>
+</ul>
+<h3 id="共同步驟-4接入自訂協定的唯一邊界">Common step 4: the custom protocol boundary</h3>
+<p>The custom protocol adapter supplies four events below. These names describe software boundaries in the walkthrough, not required changes to existing wire commands.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Complete Boot platform operation</th>
+<th>Reply timing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>begin</td>
+<td>Check update length and target range<br>Initialize library<br>Reject busy or mismatched state</td>
+<td>May reject before erase/program<br>Accept data only on success</td>
+</tr>
+<tr>
+<td>data</td>
+<td>Stage data in RAM buffer<br>Erase the block before complete program units<br>Compare readback</td>
+<td>After program and readback complete</td>
+</tr>
+<tr>
+<td>finish</td>
+<td>Pad the final program unit<br>Check total length and Flash checksum<br>Restore read mode</td>
+<td>After all checks complete</td>
+</tr>
+<tr>
+<td>return</td>
+<td>App finishes data/reply transmission<br>Record the one-shot Boot request and reset</td>
+<td>Only reset after the complete reply leaves the peripheral</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Before each call, check <code>address &gt;= APP_BASE</code>, <code>length &lt;= APP_LIMIT - address</code> and alignment. Check the address upper bound before subtraction to prevent integer overflow.</li>
+<li>Keep the buffer valid for the complete library call. Fill the last page with <code>0xFF</code> first and program each physical unit only once.</li>
+<li>Apply the model-specific receive/reply strategy during Flash busy time. Continuous streaming that worked on another platform may lose data on this platform.</li>
+<li>Do not automatically repeat erase/write after a library error, cancellation or timeout. Preserve the original status, establish read mode and actual affected range, then let the existing protocol control recovery.</li>
+</ul>
+<h3 id="共同步驟-5app-自己使用-flash-時">Common step 5: Flash operations owned by App</h3>
+<p>Boot normally programs App during firmware update. For App-owned parameter storage, do not use Boot's App-erase API on the currently executing program area.</p>
+<ol>
+<li>Reserve a complete erase block in the linker contract and subtract it from App capacity.</li>
+<li>Prefer Data Flash when supported by the device. Code Flash and Data Flash differ in APIs, units, BGO and read restrictions.</li>
+<li>For Code Flash, build a separately bounded adapter with the same model-specific RAM/IRQ/busy rules. Exclude executing App code and Boot from erase ranges.</li>
+<li>Allow one Flash owner at a time. Finish parameter writes or updates before transferring library ownership<br>do not call concurrently from an ISR or two tasks.</li>
+</ol>
+<h3 id="驗收與失敗時的檢查順序">Acceptance and failure-check order</h3>
+<ol>
+<li>Inspect partitions, startup, RAM copy ranges, stack, handoff RAM and IRQ in the IDE map before executing Flash operations.</li>
+<li>Install Boot and App with a programmer, close the debug session and power-cycle. Confirm Boot launches App and timer/data/Log interrupts work.</li>
+<li>Use the custom Host for discovery/status and return only. Confirm App returns to Boot after a complete reply. Without return support, use a hardware recovery condition to enter Boot.</li>
+<li>First test erase, blank check, one-page program and readback in the final allowed App block. Do not test on Boot or option areas.</li>
+<li>Update a small image, then a maximum-size image. Compare original Host bytes, Flash readback and whole-image checksum rather than relying on an ACK alone.</li>
+<li>After power interruption/cancellation during update, startup must remain in Boot. Test first/last pages, wrong addresses, overflow, duplicate/missing pages and incorrect checksum.</li>
+<li>For library initialization failure, inspect MCU, clock, voltage, library Type and work RAM. For post-write execution failure, inspect read mode, vectors, stack, entry and the actual downloaded image.</li>
+</ol>
+<ul>
+<li>When installing RL78 with CS+ Debug, retain the listed tail area for the debug monitor. To use that capacity, follow the partition chapter's RFP installation path</li>
+<li>merely unplugging the debugger is insufficient.</li>
+</ul>
+<!-- TASK_AID_BEGIN -->
+<h3 id="依型號進入實作">Choose a model implementation</h3>
+<ul>
+<li><a href="flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a><!-- TASK_AID_END --></li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

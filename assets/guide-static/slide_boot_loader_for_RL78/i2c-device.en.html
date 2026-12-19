@@ -1,0 +1,649 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">I2C Bootloader and protocol format</h1>
+<p>I2C Slave, STOP mailbox, the 111-byte reply window, and update completion conditions.</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="architecture.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="flash-partition.html#boot-partition-g22">RL78/G22</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="flash-library-g22.html#flash-only-g22">RL78/G22</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/i2c-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/i2c-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/i2c-device.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Projects and wiring</td>
+<td><a href="#guide-i2c-device-1">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/i2c-device.html#guide-i2c-device-1">RH850</a></td>
+</tr>
+<tr>
+<td>Communication settings</td>
+<td><a href="#guide-i2c-device-2">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/i2c-device.html#guide-i2c-device-2">RH850</a></td>
+</tr>
+<tr>
+<td>Boot execution workflow</td>
+<td><a href="#guide-i2c-device-3">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/i2c-device.html#guide-i2c-device-3">RH850</a></td>
+</tr>
+<tr>
+<td>Protocol Format</td>
+<td><a href="#guide-i2c-device-4">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/i2c-device.html#guide-i2c-device-4">RH850</a></td>
+</tr>
+<tr>
+<td>Faults and completion conditions</td>
+<td><a href="#guide-i2c-device-5">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/i2c-device.html#guide-i2c-device-5">RH850</a></td>
+</tr>
+<tr>
+<td>Code references and diagnostics</td>
+<td><a href="#guide-i2c-device-6">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/i2c-device.html#guide-i2c-device-6">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU project and experiment index</h2>
+<ul>
+<li>Project settings and board records are listed separately.</li>
+<li>Each entry links directly to its subject.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU/part number</th>
+<th>Project settings</th>
+<th>Experiment data</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13／R5F10BMG</td>
+<td><a href="#upgrade-f13-i2c">Matching projects and configuration</a></td>
+<td><a href="experiments.html#f13-i2c-update-measurements">Board records and limits</a></td>
+</tr>
+<tr>
+<td>F24／R7F124FPJ5xFB</td>
+<td><a href="#upgrade-f24-i2c">Matching projects and configuration</a></td>
+<td><a href="experiments.html#f24-i2c-update-measurements">Board records and limits</a></td>
+</tr>
+<tr>
+<td>G16／R5F121BCAFP</td>
+<td><a href="#upgrade-g16-i2c">Matching projects and configuration</a></td>
+<td><a href="experiments.html#g16-i2c-update-measurements">Board records and limits</a></td>
+</tr>
+<tr>
+<td>G22／R7F102GGE2DFB</td>
+<td><a href="#upgrade-g22-i2c">Matching projects and configuration</a></td>
+<td><a href="experiments.html#g22-i2c-update-measurements">Board records and limits</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- I2C_DEVICE_BEGIN -->
+<p><a id="i2c-bootloader"></a></p>
+<p>The Device uses an I2C Slave; the bridge uses an I2C Master. Each Boot, App, and Transfer is an independent project.
+An independent UART also provides diagnostic text.</p>
+
+<h3 id="guide-i2c-device-1">Projects and wiring</h3>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Project or connection</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot／App</td>
+<td>Select matching projects whose names contain ISP_Boot_loader_I2C</td>
+<td><a href="serial-device.html#guide-serial-device-1">Platform projects and peripherals</a></td>
+</tr>
+<tr>
+<td>Custom Transfer</td>
+<td>Standalone diagnostic project whose name contains I2C_Slave_Transfer</td>
+<td>Validate PING/ECHO/counters through the same mailbox without erasing Flash</td>
+</tr>
+<tr>
+<td>I2C data</td>
+<td>SCL, SDA, and common ground<br>Check pull-up voltage, resistance, and load</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#uart-device-operation">Tool wiring and operation</a></td>
+</tr>
+<tr>
+<td>Diagnostic text and outputs</td>
+<td>Independent Log UART<br>Use the Boot installation file separately from the App update BIN</td>
+<td><a href="serial-device.html#guide-serial-device-2">Editing, generation, and builds</a></td>
+</tr>
+</tbody></table>
+<p>Each project includes its own build sources and requires no other project checkout to compile.
+The installed Boot/App pair retains the same interface and image contract.</p>
+
+<h3 id="guide-i2c-device-2">Communication settings</h3>
+<table>
+<thead>
+<tr>
+<th>Source to edit</th>
+<th>Purpose</th>
+<th>Also check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ISP_I2C_ADDRESS</code>／<code>ISP_LINK_PARAMETER_1</code></td>
+<td>7-bit Slave address, example 0x20</td>
+<td>Boot/App slave initialization, BIN Metadata + 0x34, and the address selected in the Tool</td>
+</tr>
+<tr>
+<td><code>ISP_BUS_RATE</code>／<code>ISP_LINK_PARAMETER_0</code></td>
+<td>Compiled bus rate, example 100000 Hz</td>
+<td>Slave timing, INFO, BIN Metadata + 0x30, and Tool 100/400 kHz capabilities</td>
+</tr>
+<tr>
+<td><code>.scfg</code> or each project's board adapter</td>
+<td>IICA, pins, clock, and interrupts</td>
+<td><a href="serial-device.html#guide-serial-device-1">Platform configuration</a>, <a href="serial-device.html#guide-serial-device-4">SC settings</a></td>
+</tr>
+<tr>
+<td><code>ISP_BOOT_IDLE_TIMEOUT_MS</code></td>
+<td>Idle return deadline after a valid App enters the Boot but before updating starts</td>
+<td>Example 30000 ms<br>This condition does not apply to an active update</td>
+</tr>
+</tbody></table>
+<ul>
+<li>The Tool takes the 7-bit address 0x20, rather than the address byte 0x40.</li>
+<li>Complete configuration requirements are owned by <a href="/slide_simple_renesas_isp_tool/serial-app-update.html#serial-update-requirements">communication settings and update prerequisites</a>.</li>
+<li>INFO contains no Slave address.</li>
+<li>The Tool uses the actual transaction address and checks the read-back Metadata.</li>
+</ul>
+<p><a id="guide-i2c-device-3"></a>
+<a id="i2c-boot-flow"></a></p>
+<h3 id="boot-執行流程">Boot execution workflow</h3>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph REQUEST["Startup and request"]
+        direction TB
+        A["Initialize Slave / Log / tick"] --&gt; VALID{"Valid App&lt;br/&gt;and no request to stay in the Boot?"}
+        VALID --&gt;|Yes| APP["Validate / hand off to the App"]
+        VALID --&gt;|No| B["Master writes request / STOP"]
+        B --&gt; RX["ISR receives bytes into the mailbox"]
+        RX --&gt; MAIN["The main loop parses the frame"]
+    end
+    subgraph EXECUTE["Validation and execution"]
+        direction TB
+        GATE{"Command / role / range&lt;br/&gt;Metadata / version match?"} --&gt;|No| ERROR["Publish an error reply"]
+        GATE --&gt;|Yes| WORK["Read-only query or controlled Flash programming"]
+        WORK --&gt; REPLY["Publish an immutable reply"]
+    end
+    subgraph COMPLETE["Readback and completion"]
+        direction TB
+        READ["Master reads a fixed 111 bytes"] --&gt; READY{"Byte 0 equals A5?"}
+        READY --&gt;|No / busy| READ
+        READY --&gt;|Yes| DONE{"Complete read&lt;br/&gt;and final NACK / STOP?"}
+        DONE --&gt;|No| KEEP["Retain the reply / no reset"]
+        DONE --&gt;|Yes| ACTION["When the command requests reset&lt;br/&gt;Restart / validate / App"]
+    end
+    REQUEST --&gt;|Complete request| EXECUTE
+    EXECUTE --&gt;|Read the published reply| COMPLETE
+</code></pre>
+<ul>
+<li>START checks the complete staged Metadata.</li>
+<li>WRITE programs in order; END validates the complete image.</li>
+<li>An I2C ACK only indicates reception of a bus byte/transaction. Update results still depend on the framed reply status and App confirmation.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Completion condition</th>
+<th>Handling while waiting or after failure</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ENTER</td>
+<td>Request reset only after a complete successful reply and final NACK/STOP</td>
+<td>An unconfirmed reply does not establish entry into the Boot<br>The new BIN has not been sent</td>
+</tr>
+<tr>
+<td>WRITE</td>
+<td>Successful reply matching the sequence/command</td>
+<td>Retain the last confirmed offset<br>A bus ACK does not establish successful Flash programming</td>
+</tr>
+<tr>
+<td>END</td>
+<td>Complete-image validation and a successful reply</td>
+<td>Preserve the status and validation duration<br>Do not resend END</td>
+</tr>
+<tr>
+<td>After restart</td>
+<td>App ready and all installed metadata match</td>
+<td>Assess separately from successful END<br>Schedule waits according to the installed/new image stage</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Size estimates and quiet-query scheduling are in <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#i2c-image-waits">Tool I2C updates and waits</a>.</li>
+<li>Mailbox last-activity and timeout samples require consistent IRQ protection. This prevents the main loop from declaring a timeout using an older time after an ISR activity update.</li>
+<li>A transaction that truly remains incomplete for more than 2 seconds is still abandoned.</li>
+<li>The App/Transfer cancels that reply's pending action and diagnostic ownership without automatically performing a reset.</li>
+</ul>
+<p><a id="guide-i2c-device-4"></a>
+<a id="i2c-protocol"></a>
+<a id="guide-serial-device-7"></a></p>
+<h3 id="protocol-format">Protocol Format</h3>
+<ul>
+<li>I2C first writes one complete request delimited by STOP, then reads the fixed 111-byte reply window.</li>
+<li>The ISR handles only bytes and START/NACK/STOP.</li>
+<li>The main loop parses, performs Flash operations, and publishes an immutable reply.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Transaction/byte</th>
+<th>Length and contents</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Write</td>
+<td>START + address/W + complete ISP frame + STOP</td>
+<td>The Frame is a 10-byte header + 0..96 payload + CRC32, at most 110 bytes</td>
+</tr>
+<tr>
+<td>Read byte 0</td>
+<td>00 busy or A5 ready</td>
+<td>Parse the framed reply only after A5</td>
+</tr>
+<tr>
+<td>Read byte 1..N</td>
+<td>Complete framed reply, 14..110 bytes</td>
+<td>sequence/command matches the request; status reports the command result</td>
+</tr>
+<tr>
+<td>Remaining Read bytes</td>
+<td>FF padding until a total of 111 bytes</td>
+<td>The inner frame length determines valid data; exclude padding from the frame CRC</td>
+</tr>
+<tr>
+<td>Read ending</td>
+<td>Master final NACK, followed by STOP</td>
+<td>Part of reply completion together with the complete read</td>
+</tr>
+</tbody></table>
+<p>The complete header, each command's payload, INFO, and status are defined in <a href="serial-protocol.html#guide-serial-device-5">shared packets and commands</a>.
+UART/I2C use the same command format. The outer I2C mailbox byte is outside the inner CRC range.</p>
+<h4 id="位址與交易範例">Address and transaction example</h4>
+<ul>
+<li>For 7-bit address = 0x20, the on-wire address byte is 0x40 for writing and 0x41 for reading.</li>
+<li>The following uses an INFO request as an example.</li>
+<li><code>[]</code> denotes explanatory placeholders, rather than on-wire bytes.</li>
+</ul>
+<pre><code class="language-text">S 40 49 53 01 00 01 00 01 00 00 00 F1 8D B0 75 P
+S 41 00 [busy read window] NACK P
+S 41 A5 [完整 INFO framed reply] [FF padding] NACK P
+</code></pre>
+<ul>
+<li><code>S</code>: START; <code>P</code>: STOP.</li>
+<li>Every read window reads 111 bytes.</li>
+<li>After busy, reread only the mailbox. Do not resend the previous Flash request.</li>
+</ul>
+<h4 id="成功與錯誤回覆範例">Successful and error reply examples</h4>
+<ul>
+<li>The inner I2C format follows the <a href="uart-device.html#uart-protocol">complete UART request/reply examples</a>.</li>
+<li>For PING, the ready window is <code>A5</code> + the PING reply above + <code>FF</code> padding to 111bytes.</li>
+<li>An unknown command uses <code>A5</code> + error reply + padding.</li>
+<li><code>A5</code> only indicates that a complete reply is available.</li>
+<li>Whether an update was accepted still depends on the inner status.</li>
+<li>The first byte of a busy window is <code>00</code>, rather than a <code>BAD_STATE</code> or CRC error reply.</li>
+</ul>
+
+<h3 id="guide-i2c-device-5">Faults and completion conditions</h3>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Device/Tool behavior</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No address ACK</td>
+<td>No valid ISP reply yet</td>
+<td>7-bit address, wiring, voltage, pull-ups, and Slave initialization</td>
+</tr>
+<tr>
+<td>Byte 0＝00</td>
+<td>Read-only poll waits for ready</td>
+<td>Do not resend a Flash request because of busy</td>
+</tr>
+<tr>
+<td>Short read</td>
+<td>Retain the reply<br>Do not perform the pending reset</td>
+<td>Fixed 111-byte read, final NACK, and STOP</td>
+</tr>
+<tr>
+<td>CRC/sequence/command error</td>
+<td>An invalid transaction does not authorize Flash<br>A decodable command reports its corresponding status</td>
+<td><a href="serial-protocol.html#serial-status-codes">Shared status codes</a></td>
+</tr>
+<tr>
+<td>Reply completely read</td>
+<td>Only the accepted command's pending action can execute</td>
+<td>ENTER/END restart conditions and Tool App confirmation</td>
+</tr>
+</tbody></table>
+<ul>
+<li>The mailbox transaction lease is 2 seconds.</li>
+<li>Clearing mailbox state after a timeout does not restore an already erased/programmed App.</li>
+<li>Updating, cancellation, and reports are described in <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html">Tool serial operation</a>.</li>
+<li>Platform and board-validation coverage is described in <a href="serial-device.html#guide-serial-device-9">validation scope</a>.</li>
+</ul>
+
+<h3 id="guide-i2c-device-6">Code references and diagnostics</h3>
+<table>
+<thead>
+<tr>
+<th>Code location</th>
+<th>Entry point or API</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>custom_func.c</code></td>
+<td><code>hardware_init()</code>／<code>loop()</code></td>
+<td>Initialization, main-loop command handling, and pending action</td>
+</tr>
+<tr>
+<td><code>hal/isp/isp_i2c_mailbox.c</code></td>
+<td><code>IspMailboxStart()</code>／<code>IspMailboxReceive()</code>／<code>IspMailboxNext()</code>／<code>IspMailboxNack()</code>／<code>IspMailboxStop()</code></td>
+<td>Bounded transaction data/state; no ISP command parsing</td>
+</tr>
+<tr>
+<td>The same mailbox module</td>
+<td><code>IspMailboxGet()</code>／<code>Publish()</code>／<code>Release()</code></td>
+<td>The main loop takes a request, then publishes/releases the reply</td>
+</tr>
+<tr>
+<td><code>hal/isp/isp_protocol.c</code>／<code>isp_device.c</code></td>
+<td><code>IspStreamFeed()</code>／<code>IspDeviceProcess()</code></td>
+<td>Inner frame and update commands</td>
+</tr>
+<tr>
+<td><code>hal/device</code> and each platform's I2C adapter</td>
+<td>IICA ISR and reply-complete decisions</td>
+<td>Registers and STOP/NACK/final-data completion boundaries</td>
+</tr>
+</tbody></table>
+<p>Each platform's peripheral, physical vectors/EIINT, and Flash API are owned by <a href="serial-device.html#guide-serial-device-1">platform configuration</a>.
+Metadata, IRQ, and Flash validation retain each platform project's contract.</p>
+<!-- I2C_DEVICE_END -->
+
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-f13-i2c">F13 × I2C: project settings</h3>
+<h4 id="配對工程、接線與映像">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F10BMG／<code>0xF13B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_F13_ISP_Boot_loader_I2C</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>7,146</code> bytes<br>Address span: <code>7,222</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>970</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_F13_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_F13_ISP_Boot_loader_I2C_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App starts at <code>0x02000</code> with capacity <code>119 KiB</code><br>8 KiB Boot; maximum App is 119 KiB<br>The last 1 KiB is reserved. The App capacity includes vectors, Metadata, padding, and CRC.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>I2C framed ISP<br>0x20/100 kHz are example values; Boot/App/BIN/Tool must agree</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFF710..0xFF71F</code><br>Return-to-Boot request: <code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/i2c.html">Tool I2C operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f13-i2c-update-measurements">Experiment data and limits for this combination</a> are presented separately from project settings. Combinations without board records are not inferred to be validated.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f13-i2c">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-f13-i2c">App return to Boot implementation</a></p>
+
+<h3 id="upgrade-f24-i2c">F24 × I2C: project settings</h3>
+<h4 id="配對工程、接線與映像-2">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F124FPJ5xFB／<code>0xF24B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_F24_ISP_Boot_loader_I2C</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>7,459</code> bytes<br>Address span: <code>7,524</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>668</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_F24_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_F24_ISP_Boot_loader_I2C_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App starts at <code>0x02000</code> with capacity <code>247 KiB</code><br>8 KiB Boot; maximum App is 247 KiB<br>The last 1 KiB is reserved. The App capacity includes vectors, Metadata, padding, and CRC.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>I2C framed ISP<br>0x20/100 kHz are example values; Boot/App/BIN/Tool must agree</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFF710..0xFF71F</code><br>Return-to-Boot request: <code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/i2c.html">Tool I2C operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f24-i2c-update-measurements">Experiment data and limits for this combination</a> are presented separately from project settings. Combinations without board records are not inferred to be validated.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f24-i2c">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-f24-i2c">App return to Boot implementation</a></p>
+
+<h3 id="upgrade-g16-i2c">G16 × I2C: project settings</h3>
+<h4 id="配對工程、接線與映像-3">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F121BCAFP／<code>0x016B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>RL78_G16_ISP_Boot_loader_I2C</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>6,530</code> bytes<br>Address span: <code>6,594</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>1,598</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>RL78_G16_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>CC-RL option bytes</td>
+<td>User <code>EEF7F9</code> / OCD <code>85</code><br>WDT disabled; the low 7 bits of G16 OCD are fixed at <code>0000101</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_G16_ISP_Boot_loader_I2C_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App starts at <code>0x02000</code> with capacity <code>23 KiB</code><br>8 KiB Boot; maximum App is 23 KiB<br>The last 1 KiB is reserved. The App capacity includes vectors, Metadata, padding, and CRC.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>I2C framed ISP<br>0x20/100 kHz are example values; Boot/App/BIN/Tool must agree</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFF710..0xFF71F</code><br>Return-to-Boot request: <code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/i2c.html">Tool I2C operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g16-i2c-update-measurements">Experiment data and limits for this combination</a> are presented separately from project settings. Combinations without board records are not inferred to be validated.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-g16-i2c">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-g16-i2c">App return to Boot implementation</a></p>
+
+<h3 id="upgrade-g22-i2c">G22 × I2C: project settings</h3>
+<h4 id="配對工程、接線與映像-4">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F102GGE2DFB／<code>0x022B</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><a href="https://github.com/released/RL78_G22_ISP_Boot_loader_I2C"><code>RL78_G22_ISP_Boot_loader_I2C</code></a></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>6,885</code> bytes<br>Address span: <code>6,949</code> / <code>8,192</code> bytes<br>Contiguous tail: <code>1,243</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><a href="https://github.com/released/RL78_G22_ISP_Boot_loader_I2C_app"><code>RL78_G22_ISP_Boot_loader_I2C_app</code></a></td>
+</tr>
+<tr>
+<td>Transfer project</td>
+<td><a href="https://github.com/released/RL78_G22_I2C_Slave_Transfer"><code>RL78_G22_I2C_Slave_Transfer</code></a> for PING/ECHO/counter tests</td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_1FFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/RL78_G22_ISP_Boot_loader_I2C_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>8 KiB Boot<br>App region <code>0x02000–0x0F7FF</code>; complete BIN limit 54 KiB, including vectors, Metadata, padding, and CRC. Erase unit 2 KiB; <code>0x0F800–0x0FFFF</code> reserved.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>IICA0 SCL/SDA are P60/P61 respectively; IRQ vector <code>0x2A</code>. The example uses 7-bit <code>0x20</code>/100 kHz; Boot/App/BIN/Tool settings must agree.</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFEF10..0xFEF1F</code><br>Return-to-Boot request: <code>0xFEF1C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/i2c.html">Tool I2C operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g22-i2c-update-measurements">Board results for this combination</a> own the image sizes and validation outcomes.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-g22-i2c">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-g22-i2c">App return to Boot implementation</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="can-fd-device.html">Previous: CAN FD Bootloader and engineering</a> · <a href="index.html">Guide home</a> · <a href="uart-device.html">Next: UART Bootloader and protocol format</a></p>

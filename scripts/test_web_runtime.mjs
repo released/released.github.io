@@ -15,6 +15,8 @@ import {verifyFlashWorkshop} from './flash_workshop_checks.mjs';
 import {verifySiteUX} from './site_ux_checks.mjs';
 import {createAdcFixtures,serveAdcResponse,verifyAdcPilot} from './adc_static_checks.mjs';
 import {buildStaticReaders} from './static_reader_rollout.mjs';
+import {buildLocalizedStatic} from './localized_static_projection.mjs';
+import {createLocalizedFixtures,localizedFaultResponse,verifyLocalizedRollout} from './localized_static_checks.mjs';
 import {createStaticFixtures,dynamicTestShell,verifyStaticRollout} from './static_rollout_checks.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const out=process.env.WEB_TEST_OUTPUT;
@@ -46,6 +48,10 @@ const staticAuthor=uxMode&&['static-author','static-migrate'].includes(process.e
 const staticCheck=uxMode&&['static-corpus','static-benchmark'].includes(process.env.WEB_UX_PHASE);
 const staticBenchmark=staticCheck&&process.env.WEB_UX_PHASE==='static-benchmark';
 const staticFixtures=staticCheck?await createStaticFixtures(root,baselineCommit):null;
+const localizedCheck=uxMode&&['localized-corpus','localized-benchmark'].includes(process.env.WEB_UX_PHASE);
+const localizedBenchmark=localizedCheck&&process.env.WEB_UX_PHASE==='localized-benchmark';
+const localizedFixtures=localizedCheck?await createLocalizedFixtures(root,baselineCommit):null;
+let localizedFault='';
 const adcFixtures=adcMode?await createAdcFixtures(root,baselineCommit):null;
 if(uxMode && baselineCommit) {
  assert.match(baselineCommit,/^[a-f0-9]{40}$/,'Exact review baseline required');
@@ -56,6 +62,10 @@ if(uxMode && baselineCommit) {
 const server=createServer(async(req,res)=>{try {
  let path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(path==='/favicon.ico'){res.writeHead(204).end();return;}
+ if(localizedCheck&&new URL(req.url,'http://localhost').searchParams.get('locale-test')==='baseline'){
+   const fixture=localizedFixtures.get(path);
+   if(fixture!==undefined){if(localizedBenchmark)serveAdcResponse(req,res,'text/html',fixture);else res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(fixture);return;}
+ }
  if(staticCheck){
    const variant=new URL(req.url,'http://localhost').searchParams.get('static-test'),fixture=staticFixtures.get(path+'?static-test='+variant);
    if(fixture!==undefined){if(staticBenchmark)serveAdcResponse(req,res,'text/html',fixture);else res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(fixture);return;}
@@ -77,8 +87,9 @@ const server=createServer(async(req,res)=>{try {
  if(path.endsWith('/'))path+='index.html';
  const target=resolve(root,'.'+path);assert.ok(target.startsWith(root+sep));
  const original=useBaseline&&baselineFiles.has(path)?baselineFiles.get(path):await readFile(target);
- const bytes=maintenance&&extname(target)==='.html'?missingRuntimeResponse(new URL(req.url,base),original):original;
- if(adcMode||staticBenchmark){serveAdcResponse(req,res,types[extname(target)]||'application/octet-stream',bytes);return;}
+ let bytes=maintenance&&extname(target)==='.html'?missingRuntimeResponse(new URL(req.url,base),original):original;
+ if(localizedCheck&&localizedFault)bytes=localizedFaultResponse(path,bytes,localizedFault);
+ if(adcMode||staticBenchmark||localizedBenchmark){serveAdcResponse(req,res,types[extname(target)]||'application/octet-stream',bytes);return;}
  res.writeHead(200,{'Content-Type':(types[extname(target)]||'application/octet-stream')+'; charset=utf-8'}).end(bytes);
  }catch{if(!res.headersSent)res.writeHead(404).end('Not found');else res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -212,8 +223,13 @@ try {
  socket.addEventListener('message',({data})=>{const m=JSON.parse(data);if(pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);}});
  await call('Page.enable');await call('Runtime.enable');
  await call('Page.addScriptToEvaluateOnNewDocument',{source:'window.__webTestReady=false;addEventListener("guide:content-ready",()=>performance.mark("guide-content"));addEventListener("guide:ready",()=>{window.__webTestReady=true;performance.mark("guide-complete");});'});
- if(staticAuthor){
+ if(uxMode&&process.env.WEB_UX_PHASE==='localized-author'){
+  await buildLocalizedStatic({root,evaluate});
+ }else if(localizedCheck){
+  await verifyLocalizedRollout({root,call,evaluate,wait,navigate,pause,base,out,baselineCommit,benchmark:localizedBenchmark,setFault:value=>{localizedFault=value;}});
+ }else if(staticAuthor){
   await buildStaticReaders({root,evaluate,migrate:process.env.WEB_UX_PHASE==='static-migrate'});
+  if(existsSync(join(root,'assets/guide-static-index.js')))await buildLocalizedStatic({root,evaluate});
  }else if(staticCheck){
   await verifyStaticRollout({root,call,evaluate,wait,navigate,pause,base,out,baselineCommit,benchmark:staticBenchmark});
  }else if(adcMode){

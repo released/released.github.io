@@ -1,0 +1,861 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">Bootloader 整體架構</h1>
+<p>Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。</p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/architecture.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/architecture.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/architecture.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot、App 與 Host 的責任</td>
+<td><a href="#boot-architecture">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/architecture.html#boot-architecture">RH850</a></td>
+</tr>
+<tr>
+<td>啟動、更新與交接</td>
+<td><a href="#boot-app-handoff">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/architecture.html#boot-app-handoff">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+
+<h2 id="boot-architecture">Boot、App 與 Host 的責任</h2>
+<table>
+<thead>
+<tr>
+<th>元件</th>
+<th>責任</th>
+<th>設定與機制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC Tool</td>
+<td>讀取 BIN、核對 live 裝置、排程更新、確認結果與產生報告</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/">Tool 操作</a></td>
+</tr>
+<tr>
+<td>MCU Host／bridge</td>
+<td>承載 Host Link，依所選介面轉送資料與回報 bus 結果</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/host-firmware.html">Host 工程</a></td>
+</tr>
+<tr>
+<td>Device Boot</td>
+<td>驗證映像、管理 App 分區與更新狀態，通過入口／IRQ／CRC 檢查後交接</td>
+<td><a href="index.html#boot-interfaces">介面機制</a>／<a href="porting.html">Flash 與移植</a></td>
+</tr>
+<tr>
+<td>Device App</td>
+<td>執行前景工作、回覆身分與支援的查詢，接受返回 Boot 要求</td>
+<td><a href="app-development.html">Metadata／IRQ</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Host 的傳輸成功不等於 Device Flash 驗證成功。</li>
+<li>完整映像 CRC 通過也不等於 App 已完成初始化。</li>
+<li>Tool 的完成判定集中於<a href="/slide_simple_renesas_isp_tool/update-results.html#app-restart-confirmation">更新確認與報告</a>。</li>
+</ul>
+
+<h2 id="boot-app-handoff">啟動、更新與交接</h2>
+<p>下圖整理共用更新原則。F13 CAN 的實際回覆與 reset 條件另見<a href="#enter-profile-f13-can">所選介面程式</a>。</p>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: Boot、App 與 Host 的更新生命週期
+    accDescr: Boot 在重置後驗證 App；需要更新時接收並驗證映像，完整回覆後重啟。App 的 ENTER 要求經保留 RAM 返回 Boot，UART0 z 是獨立的正常重置。
+    RESET[重置] --&gt; BOOT[Boot 初始化及讀取交接資料]
+    BOOT --&gt; CHECK{App 映像有效且沒有停留要求?}
+    CHECK --&gt;|是| APP[交接 App／初始化及前景工作]
+    CHECK --&gt;|否| WAIT[Boot 等待更新]
+    WAIT --&gt; META[驗證 Metadata／START 契約]
+    META --&gt; WRITE[依序接收／核對區塊／寫 App 範圍]
+    WRITE --&gt; END{完整映像、CRC、入口及 IRQ 通過?}
+    END --&gt;|否| WAIT
+    END --&gt;|是| REPLY[完成回覆後才允許重啟]
+    REPLY --&gt; RESET
+    APP --&gt; ENTER{有效 ENTER 且回覆完成?}
+    ENTER --&gt;|是| MARK[寫入返回 Boot request]
+    MARK --&gt; RESET
+    APP --&gt; Z[UART0 z/Z：bus idle 時正常重置]
+    Z --&gt; RESET
+</code></pre>
+<ul>
+<li><p><strong>RAM 交接是啟動契約的一部分。</strong> Linker 保留區、stack、BSS／data 與 ECC 初始化須一致<br>保留位址及 request 欄位由各 MCU 工程表說明。</p>
+</li>
+<li><p>ENTER 與 UART0 z/Z 分別代表「要求停留 Boot」及「正常 MCU reset」<br>協定命令值與完整回覆條件由各介面章節定義。</p>
+</li>
+<li><p>冷上電不能假設 RAM marker 有效<br>Boot 仍需驗證 Flash 映像。正常更新紀錄不自動涵蓋冷啟動、斷電或故障恢復。</p>
+</li>
+<li><p>中斷入口、Metadata 與 Flash backend 的具體修改位置分別見 <a href="app-development.html">App 設定</a>、<a href="reference.html">逐 byte decode</a>及<a href="porting.html">移植</a>。</p>
+</li>
+<li><p><a href="../slide_boot_loader_for_RH850/architecture.html#platform-differences">RL78 與 RH850 的平台差異</a>集中對照 Flash、IRQ、RAM／ECC 與周邊。</p>
+</li>
+<li><p><a href="protocols.html">封包入口</a>依通訊層與介面分類。</p>
+</li>
+</ul>
+<!-- APP_ENTER_MECHANISM_BEGIN -->
+<p><a id="app-enter-boot"></a></p>
+<p><a href="#profile-enter-paths">依型號與介面查看實際 App 返回程式</a></p>
+<h2 id="app-返回-boot-的機制">App 返回 Boot 的機制</h2>
+<p>已安裝的 App 需要保留 ISP 命令服務，才能回應 Tool 的 <strong>Enter Boot</strong>。這項功能由 App 與配對 Boot 共同實作。</p>
+<ol>
+<li>App 的前景迴圈持續處理資料介面的封包，回覆 INFO 與目前安裝映像的資料。</li>
+<li>Tool 發送 ENTER。App 驗證請求後回覆，將返回 Boot 動作保留為待執行狀態。</li>
+<li>回覆與返回的實際條件見<a href="#profile-enter-paths">各介面程式</a>。UART 使用完整傳送閘門，I2C 使用完整 READY 回覆及最後 NACK／STOP。F13 CAN 的傳送回傳值未形成 reset 閘門，另列於該介面說明。</li>
+<li>App 寫入保留 RAM 的返回要求，再執行 MCU reset。這一步沒有擦寫 App Flash。</li>
+<li>Boot 的啟動程式讀取並消費返回要求，驗證安裝映像，再依要求停留於更新服務。</li>
+<li>Tool 確認同一目標已在 Boot，並核對通訊與映像契約，才開放後續更新。</li>
+</ol>
+<h3 id="導入位置與平台條件">導入位置與平台條件</h3>
+<ul>
+<li><code>custom_func.c</code> 的 <code>hardware_init()</code> 與 <code>loop()</code> 保留所選介面的初始化及前景服務。</li>
+<li>各工程的 <code>boot_app_handoff.h</code> 定義保留 RAM 與返回要求。Linker、startup、stack 與資料清除範圍須使用同一份契約。</li>
+<li>F13、F24、G16、G22 的保留位址及啟動 adapter 依工程而異，見<a href="#model-boot-flows">型號與介面流程</a>。</li>
+<li>CAN／CAN FD 的控制命令與串列封包分別定義於<a href="protocols.html">封包入口</a>。回覆完成的判斷使用所選介面的實作。</li>
+<li>UART／I2C／Xmodem 的回覆失敗、逾時或放棄會取消待執行的返回動作。</li>
+<li>UART0 的 z/Z 是正常重置，未建立 ENTER 的停留要求。Standalone Transfer 也不屬於配對 App 的返回流程。</li>
+<li>ENTER 回覆不明時，Tool 保留原始錯誤並使用有時間上限的唯讀查詢確認狀態，不自動重送 ENTER 或擦寫命令。詳<a href="/slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">操作與確認條件</a>。</li>
+</ul>
+<p><a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850 實作</a> · <a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6M3 實作</a></p>
+<!-- APP_ENTER_SOURCE_BINDINGS_BEGIN -->
+<h3 id="uart-app-的實際保留點">UART App 的實際保留點</h3>
+<p>下表對應各型號的 UART App。每組本機 <code>custom_func.c</code> 都保留服務實作與狀態，不只保留呼叫名稱。其他介面依自己的完整回覆條件處理，不能把 UART 的完成判斷套到 I2C 或 CAN。</p>
+<table>
+<thead>
+<tr>
+<th>型號</th>
+<th>App 初始化／前景服務</th>
+<th>回覆完成後的返回程式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td><code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code> 呼叫 <code>IspRuntimePoll()</code></td>
+<td><code>IspUartSend</code> 成功後，ENTER 動作寫入 <code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code><br>接著呼叫 <code>IspBoardReset()</code></td>
+</tr>
+<tr>
+<td>F24</td>
+<td><code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code> 呼叫 <code>IspRuntimePoll()</code></td>
+<td><code>IspUartSend</code> 成功後，ENTER 動作寫入 <code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code><br>接著呼叫 <code>IspBoardReset()</code></td>
+</tr>
+<tr>
+<td>G16</td>
+<td><code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code> 呼叫 <code>IspRuntimePoll()</code></td>
+<td><code>IspUartSend</code> 成功後，ENTER 動作寫入 <code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code><br>接著呼叫 <code>IspBoardReset()</code></td>
+</tr>
+<tr>
+<td>G22</td>
+<td><code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code> 呼叫 <code>IspRuntimePoll()</code></td>
+<td><code>IspUartSend</code> 成功後，ENTER 動作寫入 <code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code><br>接著呼叫 <code>IspBoardReset()</code></td>
+</tr>
+</tbody></table>
+<p>Boot 的 <code>hardware_init()</code> 讀取 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker，清除一次性要求，再依映像與返回要求判斷停留。保留 RAM 地址使用所選工程的 header，不跨型號複製地址。</p>
+<p>刪掉前景服務、阻塞 <code>loop()</code>、改寫保留 RAM 或省略回覆完成閘門，都會改變返回行為。<a href="project-integration.html#project-integration-walkthrough">逐步導入與檢查點</a>列出加入自有功能時的保留項目。</p>
+<!-- APP_ENTER_SOURCE_BINDINGS_END -->
+<!-- APP_ENTER_MECHANISM_END -->
+
+<!-- MODEL_BOOT_FLOWS_BEGIN -->
+
+<h2 id="model-boot-flows">依型號與介面確認 Boot 流程</h2>
+<ul>
+<li>更新生命週期相同。</li>
+<li>初始化順序、停留條件與 CPU 交接仍以所選工程為準。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>型號／介面</th>
+<th>啟動順序</th>
+<th>停留／退出條件</th>
+<th>App 交接</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a id="boot-flow-f13-can"></a>F13 / CAN</td>
+<td>初始化時脈與 CAN 周邊，讀取並消費返回要求。<br>啟動判斷使用 Metadata 與映像 CRC。</td>
+<td>返回要求或無效 App 會停留 Boot。<br>有效舊 App 的更新等待才啟用 timeout。</td>
+<td>必要時關閉 FSL，經既有 Boot adapter 交接 App table。<br>IRQ owner 與 no-init RAM 契約保持配對。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f13-uart"></a>F13 / UART</td>
+<td>先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。</td>
+<td>先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f13-i2c"></a>F13 / I2C</td>
+<td>先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。</td>
+<td>先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f13-xmodem"></a>F13 / Xmodem</td>
+<td>先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。</td>
+<td>先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f24-can"></a>F24 / CAN</td>
+<td>初始化 Device board，再檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App、沒有返回要求，且 P137 為高時才直接啟動。<br>更新要求與硬體停留條件分開判讀。</td>
+<td>由 Device_Jump 交接。<br>END 成功後先 reset 再重新驗證。<br>失敗或無效映像保持復原狀態。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f24-can-fd"></a>F24 / CAN FD</td>
+<td>初始化 Device board，再檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App、沒有返回要求，且 P137 為高時才直接啟動。<br>更新要求與硬體停留條件分開判讀。</td>
+<td>由 Device_Jump 交接。<br>END 成功後先 reset 再重新驗證。<br>失敗或無效映像保持復原狀態。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f24-uart"></a>F24 / UART</td>
+<td>先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。</td>
+<td>先停止資料介面與 timer，再切換 IRQ owner。<br>F24 直接使用 Device_Jump。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f24-i2c"></a>F24 / I2C</td>
+<td>先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。</td>
+<td>先停止資料介面與 timer，再切換 IRQ owner。<br>F24 直接使用 Device_Jump。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f24-xmodem"></a>F24 / Xmodem</td>
+<td>先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。</td>
+<td>先停止資料介面與 timer，再切換 IRQ owner。<br>F24 直接使用 Device_Jump。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-g16-uart"></a>G16 / UART</td>
+<td>先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。</td>
+<td>先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-g16-i2c"></a>G16 / I2C</td>
+<td>先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。</td>
+<td>先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-g16-xmodem"></a>G16 / Xmodem</td>
+<td>先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。</td>
+<td>先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-g22-uart"></a>G22 / UART</td>
+<td>先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。</td>
+<td>先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-g22-i2c"></a>G22 / I2C</td>
+<td>先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。</td>
+<td>先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。</td>
+</tr>
+<tr>
+<td><a id="boot-flow-g22-xmodem"></a>G22 / Xmodem</td>
+<td>先消費返回 marker，再初始化 board，檢查 Metadata、CRC 與 App table。</td>
+<td>有效 App 且沒有返回要求時啟動。<br>ENTER 後僅在未 active、閒置達 timeout 且 App 有效時退出。</td>
+<td>先停止資料介面與 timer，再切換 IRQ owner。<br>清除 boot-running 狀態，返回啟動 adapter 的 App branch。</td>
+</tr>
+</tbody></table>
+<p>原始碼入口為各工程的 <code>custom_func.c</code>（RA6M3 為 <code>src/custom_func.c</code>）、啟動 adapter 與本機 handoff／Flash 模組。Transfer 不進入這條 Boot／App 交接路徑。</p>
+
+<h2 id="boot-flash-usage">Boot Flash 保留與實際用量</h2>
+<ul>
+<li>數值取自各工程的 DefaultBuild linker map 或 Debug ELF 載入區段。</li>
+<li>位址占用從 Boot 起點計至最後使用位址，包含間隙與對齊。</li>
+<li>尾端連續餘裕為保留空間減去位址占用。</li>
+<li>RAM 執行程式的 Flash 初始化資料計入用量，BSS 與 Boot 外的 monitor／option 區域不計入。</li>
+<li>HEX 文字檔長度與補滿分區的填充 bytes 不代表程式用量。</li>
+<li>編譯器與建置選項會影響數值，原有工程的容量保護條件仍適用。</li>
+</ul>
+<p>單位：bytes。<a href="data/boot_flash_usage.json">建置來源識別</a>。</p>
+<table>
+<thead>
+<tr>
+<th>型號／介面</th>
+<th align="right">Boot 保留</th>
+<th align="right">區段合計</th>
+<th align="right">位址占用</th>
+<th align="right">尾端連續餘裕</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13 / CAN</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,310</code></td>
+<td align="right"><code>7,386</code></td>
+<td align="right"><code>806</code></td>
+</tr>
+<tr>
+<td>F13 / UART</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>6,761</code></td>
+<td align="right"><code>6,836</code></td>
+<td align="right"><code>1,356</code></td>
+</tr>
+<tr>
+<td>F13 / I2C</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,146</code></td>
+<td align="right"><code>7,222</code></td>
+<td align="right"><code>970</code></td>
+</tr>
+<tr>
+<td>F13 / Xmodem</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,257</code></td>
+<td align="right"><code>7,332</code></td>
+<td align="right"><code>860</code></td>
+</tr>
+<tr>
+<td>F24 / CAN</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,609</code></td>
+<td align="right"><code>7,674</code></td>
+<td align="right"><code>518</code></td>
+</tr>
+<tr>
+<td>F24 / CAN FD</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,570</code></td>
+<td align="right"><code>7,636</code></td>
+<td align="right"><code>556</code></td>
+</tr>
+<tr>
+<td>F24 / UART</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,051</code></td>
+<td align="right"><code>7,116</code></td>
+<td align="right"><code>1,076</code></td>
+</tr>
+<tr>
+<td>F24 / I2C</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,459</code></td>
+<td align="right"><code>7,524</code></td>
+<td align="right"><code>668</code></td>
+</tr>
+<tr>
+<td>F24 / Xmodem</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,547</code></td>
+<td align="right"><code>7,612</code></td>
+<td align="right"><code>580</code></td>
+</tr>
+<tr>
+<td>G16 / UART</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>6,854</code></td>
+<td align="right"><code>6,918</code></td>
+<td align="right"><code>1,274</code></td>
+</tr>
+<tr>
+<td>G16 / I2C</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>6,530</code></td>
+<td align="right"><code>6,594</code></td>
+<td align="right"><code>1,598</code></td>
+</tr>
+<tr>
+<td>G16 / Xmodem</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,342</code></td>
+<td align="right"><code>7,406</code></td>
+<td align="right"><code>786</code></td>
+</tr>
+<tr>
+<td>G22 / UART</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,203</code></td>
+<td align="right"><code>7,267</code></td>
+<td align="right"><code>925</code></td>
+</tr>
+<tr>
+<td>G22 / I2C</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>6,885</code></td>
+<td align="right"><code>6,949</code></td>
+<td align="right"><code>1,243</code></td>
+</tr>
+<tr>
+<td>G22 / Xmodem</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,602</code></td>
+<td align="right"><code>7,667</code></td>
+<td align="right"><code>525</code></td>
+</tr>
+</tbody></table>
+<!-- MODEL_BOOT_FLOWS_END -->
+
+
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+
+<h3 id="profile-enter-paths">各型號與介面的 App 返回程式</h3>
+<p>以下列出實際 App 前景服務、回覆條件與配對 Boot 的消費位置。這些程式需連同原有 parser、driver、timer、metadata、IRQ 與保留 RAM 契約留下。</p>
+<p>F13 CAN 的現行 ENTER 路徑會嘗試傳送回覆，但未使用 <code>CAN_AppTransmit()</code> 的回傳值決定是否 reset。此路徑的傳送失敗情況不能套用其他工程的成功回覆閘門保證。Tool 仍須讀取實際 Boot 狀態。</p>
+
+<h4 id="enter-profile-f13-can">RL78/F13 / CAN</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_F13_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>CAN_AppInit()</code><br><code>loop()</code>：<code>CAN_BootRequestProcess()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>CAN_BootRequestProcess()</code> 嘗試 <code>CAN_AppTransmit()</code>，接著呼叫 <code>request_bootloader_update()</code><br>現行程式忽略傳送回傳值，不以成功傳送作為 reset 閘門</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>request_bootloader_update()</code> → <code>reset_to_bootloader</code> → <code>RL78_soft_reset(1)</code><br>Boot <code>condition_check()</code> 讀取並清除 <code>0xFF700</code> 的要求</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-f13-can">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f13-uart">RL78/F13 / UART</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_F13_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>IspUartSend()</code> 成功後才執行 ENTER 動作</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> 消費 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-f13-uart">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f13-i2c">RL78/F13 / I2C</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_F13_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>IspI2cReplyComplete()</code> 才允許 <code>perform_action()</code><br><code>IspI2cReplyIdle()</code> 表示回覆放棄時清除 pending action</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> 消費 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-f13-i2c">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f13-xmodem">RL78/F13 / Xmodem</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_F13_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td>framed ENTER 以 <code>IspUartSend()</code> 完成為條件<br>保留 <code>IspXmodemPoll()</code>／<code>IspXmodemFeed()</code> 及控制傳送失敗時的 <code>IspXmodemAbort()</code></td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> 消費 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-f13-xmodem">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f24-can">RL78/F24 / CAN</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_F24_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>Device_BoardInit()</code>、<code>Device_CanInit()</code><br><code>loop()</code>：<code>process_control()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>process_control()</code> 只在 <code>Device_CanSend()</code> 成功且回覆 status 為零時返回</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>Device_RequestBoot()</code> 寫入 <code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> 並 reset<br>Boot <code>hardware_init()</code> 讀取並清除 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-f24-can">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f24-can-fd">RL78/F24 / CAN FD</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_F24_Boot_loader_CAN_FD_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>Device_BoardInit()</code>、<code>Device_CanInit()</code><br><code>loop()</code>：<code>process_control()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>process_control()</code> 只在 <code>Device_CanSend()</code> 成功且回覆 status 為零時返回</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>Device_RequestBoot()</code> 寫入 <code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> 並 reset<br>Boot <code>hardware_init()</code> 讀取並清除 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-f24-can-fd">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f24-uart">RL78/F24 / UART</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_F24_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>IspUartSend()</code> 成功後才執行 ENTER 動作</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> 消費 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-f24-uart">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f24-i2c">RL78/F24 / I2C</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_F24_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>IspI2cReplyComplete()</code> 才允許 <code>perform_action()</code><br><code>IspI2cReplyIdle()</code> 表示回覆放棄時清除 pending action</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> 消費 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-f24-i2c">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f24-xmodem">RL78/F24 / Xmodem</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_F24_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td>framed ENTER 以 <code>IspUartSend()</code> 完成為條件<br>保留 <code>IspXmodemPoll()</code>／<code>IspXmodemFeed()</code> 及控制傳送失敗時的 <code>IspXmodemAbort()</code></td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> 消費 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-f24-xmodem">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-g16-uart">RL78/G16 / UART</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_G16_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>IspUartSend()</code> 成功後才執行 ENTER 動作</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> 消費 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-g16-uart">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-g16-i2c">RL78/G16 / I2C</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_G16_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>IspI2cReplyComplete()</code> 才允許 <code>perform_action()</code><br><code>IspI2cReplyIdle()</code> 表示回覆放棄時清除 pending action</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> 消費 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-g16-i2c">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-g16-xmodem">RL78/G16 / Xmodem</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_G16_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td>framed ENTER 以 <code>IspUartSend()</code> 完成為條件<br>保留 <code>IspXmodemPoll()</code>／<code>IspXmodemFeed()</code> 及控制傳送失敗時的 <code>IspXmodemAbort()</code></td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> 消費 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-g16-xmodem">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-g22-uart">RL78/G22 / UART</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_G22_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>IspUartSend()</code> 成功後才執行 ENTER 動作</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> 消費 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-g22-uart">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-g22-i2c">RL78/G22 / I2C</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_G22_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td><code>IspI2cReplyComplete()</code> 才允許 <code>perform_action()</code><br><code>IspI2cReplyIdle()</code> 表示回覆放棄時清除 pending action</td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> 消費 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-g22-i2c">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-g22-xmodem">RL78/G22 / Xmodem</h4>
+<table>
+<thead>
+<tr>
+<th>保留點</th>
+<th>實際程式與條件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 工程</td>
+<td><code>RL78_G22_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>初始化與前景服務</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>回覆與動作條件</td>
+<td>framed ENTER 以 <code>IspUartSend()</code> 完成為條件<br>保留 <code>IspXmodemPoll()</code>／<code>IspXmodemFeed()</code> 及控制傳送失敗時的 <code>IspXmodemAbort()</code></td>
+</tr>
+<tr>
+<td>要求、reset 與 Boot 消費</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> 消費 <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code> 的 marker</td>
+</tr>
+<tr>
+<td>導入與核對</td>
+<td><a href="project-integration.html#porting-profile-g22-xmodem">本介面工程、分區與操作</a><br>先驗證 INFO → ENTER → Boot INFO，再開放更新</td>
+</tr>
+</tbody></table>
+<!-- PROFILE_ENTER_PATHS_END -->
+
+<hr>
+<p><a href="index.html">指南入口</a> · <a href="protocols.html">下一主題：ISP 封包格式入口</a></p>

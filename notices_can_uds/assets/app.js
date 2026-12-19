@@ -21,6 +21,7 @@
   var navigationHash = location.hash;
   var language = window.webGuideLanguage;
   var requiresLanguage = document.body.hasAttribute("data-language-page");
+  var localizedStaticReader = requiresLanguage && !!document.querySelector("script[data-localized-static]");
   var fallbackEnglish = requiresLanguage && !language && new URL(location.href).searchParams.get("lang") === "en";
   var fallbackWords = { "。原稿：": ". Source: ", "重新載入": "Reload", "知識庫總索引": "Knowledge base", "指南章節": "Guide chapters", "跳至正文": "Skip to content" };
   var text = language ? language.text : function (value) { return fallbackEnglish && fallbackWords[value] ? fallbackWords[value] : value; };
@@ -116,7 +117,7 @@
     content.querySelectorAll("img").forEach(function (img) {
       img.decoding = "async";
       // Static reader images can start loading before the deferred runtime runs.
-      if (staticReader && img.hasAttribute("srcset")) {
+      if ((staticReader || localizedStaticReader) && img.hasAttribute("srcset")) {
         var useOriginal = function () { img.removeAttribute("srcset"); img.removeAttribute("sizes"); };
         if (img.complete && !img.naturalWidth) { useOriginal(); }
         else { img.addEventListener("error", useOriginal, { once: true }); }
@@ -619,7 +620,7 @@
   }
 
   function finishContent() {
-    if (!staticReader) { prepareHeadings(); }
+    if (!staticReader && !localizedStaticReader) { prepareHeadings(); }
     backToTop.href = "#" + content.querySelector("h1").id;
     buildToc();
     prepareImages();
@@ -636,6 +637,47 @@
   }
 
   if (staticReader) { finishContent(); return; }
+  if (localizedStaticReader) {
+    // The selected HTML body is pre-rendered from the canonical language source.
+    // Check the existing source binding independently of the generated body hash.
+    var site = location.pathname.split("/")[1];
+    var key = document.body.getAttribute("data-language-page");
+    var staticCatalog = window.webGuideStaticCatalog;
+    var entry = staticCatalog && staticCatalog.schema === 1 && staticCatalog.pages && staticCatalog.pages[site + "/" + key];
+    var locale = language && language.language;
+    var chosen = entry && entry.languages && entry.languages[locale];
+    var expectedSource = site + "/" + (locale === "en" ? key.replace(/\.md$/, ".en.md") : key);
+    var expectedBody = "assets/guide-static/" + site + "/" + key.replace(/\.md$/, "") + "." + locale + ".html";
+    var mismatch = text("指南內容與語言資料版本不一致，請重新載入");
+    if (!language || !chosen || chosen.source !== expectedSource || chosen.body !== expectedBody ||
+        !/^[a-f0-9]{64}$/.test(language.contentHash || "") || chosen.source_sha256 !== language.contentHash ||
+        !/^[a-f0-9]{64}$/.test(chosen.body_sha256 || "")) {
+      showError(mismatch); return;
+    }
+    if (!window.crypto || !window.crypto.subtle) { showError(text("無法核對指南內容版本")); return; }
+    var staticController = new AbortController();
+    var staticTimeout = setTimeout(function () { staticController.abort(); }, 15000);
+    fetch("/" + expectedBody + "?v=" + chosen.body_sha256.slice(0, 16), { cache: "default", signal: staticController.signal })
+      .then(function (response) { if (!response.ok) { throw new Error("HTTP " + response.status); } return response.text(); })
+      .then(function (html) {
+        var normalized = html.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+        return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalized)).then(function (bytes) {
+          var actual = Array.from(new Uint8Array(bytes), function (value) { return value.toString(16).padStart(2, "0"); }).join("");
+          if (actual !== chosen.body_sha256) { throw new Error(mismatch); }
+          var template = document.createElement("template");
+          template.innerHTML = normalized;
+          if (!template.content.querySelector("h1[id]") || template.content.querySelector("script,base,meta[http-equiv]")) { throw new Error(mismatch); }
+          content.replaceChildren(template.content);
+          clearTimeout(staticTimeout);
+          return finishContent();
+        });
+      })
+      .catch(function (error) {
+        clearTimeout(staticTimeout);
+        showError(text("無法載入知識庫") + (locale === "en" ? " (" : "（") + error.message + (locale === "en" ? ")" : "）"));
+      });
+    return;
+  }
   if (!window.marked) {
     showError(text("Markdown renderer 載入失敗"));
     return;

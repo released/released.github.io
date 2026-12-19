@@ -1,0 +1,1745 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">App Metadata 與 IRQ</h1>
+<p>映像設定、Metadata 產生、IRQ mapping 與建置驗證。</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="architecture.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="flash-partition.html#boot-partition-g22">RL78/G22</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="flash-library-g22.html#flash-only-g22">RL78/G22</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/app-development.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/app-development.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/app-development.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A. 專案配置與共用介面</td>
+<td><a href="#guide-app-development-1">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-1">RH850</a></td>
+</tr>
+<tr>
+<td>B. Metadata 設定與產生來源</td>
+<td><a href="#guide-app-development-2">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-2">RH850</a></td>
+</tr>
+<tr>
+<td>C. App Vector Table：新增 IRQ 範例</td>
+<td><a href="#guide-app-development-3">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-3">RH850</a></td>
+</tr>
+<tr>
+<td>D. 產生與建置</td>
+<td><a href="#guide-app-development-4">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-4">RH850</a></td>
+</tr>
+<tr>
+<td>E. BIN 與向量驗證</td>
+<td><a href="#guide-app-development-5">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-5">RH850</a></td>
+</tr>
+<tr>
+<td>F. 常見錯誤與只換 App 的邊界</td>
+<td><a href="#guide-app-development-6">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-6">RH850</a></td>
+</tr>
+<tr>
+<td>G. Device CAN 速率：250K／500K／1M</td>
+<td><a href="#guide-app-development-7">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/app-development.html#guide-app-development-7">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_WORKSHOP_BEGIN -->
+
+<h2 id="device-metadata-vector-workshop">Device 開發實作：編輯 Metadata、增加 IRQ、產生並驗證 App</h2>
+<ul>
+<li>本章整理 <strong>F13 (MCU CAN device)</strong> 與 <strong>F24 (MCU CAN device)</strong> 的 App 設定與建置流程。</li>
+<li>兩者皆透過 CAN 更新 App，由 pre-build／post-build 將專案設定轉成映像。</li>
+<li>兩份工程共同作為後續 MCU 的 <a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/DEVICE_GOLDEN_SAMPLE_zh-TW.md">golden sample</a>。</li>
+<li>以 C header 編輯設定，直接在 CS+ 執行 Build／Rebuild。</li>
+<li>工程既有 hooks 自動產生、檢查與封裝映像。</li>
+</ul>
+
+<h3 id="guide-app-development-1">A. 專案配置與共用介面</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>F13 (MCU CAN device)</th>
+<th>F24 (MCU CAN device)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot／App</td>
+<td><code>RL78_F13_Boot_loader_CAN</code>／<code>RL78_F13_Boot_loader_CAN_app</code></td>
+<td><code>RL78_F24_Boot_loader_CAN</code>／<code>RL78_F24_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>MCU／Flash driver</td>
+<td>R5F10BMG／FSL</td>
+<td>R7F124FPJ5xFB／RFD，忙碌期間必要程式在 RAM</td>
+</tr>
+<tr>
+<td>Target／IRQ ABI</td>
+<td><code>0xF13B</code>／F1V1</td>
+<td><code>0xF24B</code>／F2V1</td>
+</tr>
+<tr>
+<td>Boot／App 起點</td>
+<td>8 KiB／<code>0x2000</code></td>
+<td>8 KiB／<code>0x2000</code></td>
+</tr>
+<tr>
+<td>App capacity</td>
+<td><code>0x1DC00</code>，119 KiB<br>最後 1 KiB 保護</td>
+<td><code>0x3DC00</code>，247 KiB<br>最後 1 KiB 保護</td>
+</tr>
+<tr>
+<td>更新契約</td>
+<td>App image format 6、CAN protocol 5、Classical 500K</td>
+<td>同樣格式／協定，但身分與 geometry 不同</td>
+</tr>
+<tr>
+<td>版本／build 編輯來源</td>
+<td>App <code>app_image_config.h</code></td>
+<td>App <code>app_image_config.h</code></td>
+</tr>
+<tr>
+<td>IRQ 編輯來源</td>
+<td>各 App 的 <code>app_irq_handlers.h</code>＋已註冊 ISR C 檔</td>
+<td>同左</td>
+</tr>
+</tbody></table>
+<ul>
+<li>App 工程自備設定、來源碼與建置腳本，可單獨編譯。</li>
+<li>搭配安裝的 Boot／App 契約保持相容。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/#device-project-entry">目錄與程式入口</a>說明來源分工。</li>
+<li>F13 可由 <a href="https://github.com/released/RL78_F13_Boot_loader_CAN">Boot</a>／<a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app">App</a> 取得。</li>
+<li>F24 device 的板端設定與建置方式見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#f24-can-device">F24 CAN device 工程配置</a>。</li>
+<li>獨立 Transfer 專案是通訊測試整機映像，不是可載入的 App 更新 BIN。</li>
+</ul>
+<h4 id="a1-設定檔與產物分工">A1. 設定檔與產物分工</h4>
+<table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>內容</th>
+<th>編輯方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app_image_config.h</code></td>
+<td>App 版本、build 與映像身分核對值</td>
+<td>使用者設定</td>
+</tr>
+<tr>
+<td>各工程 <code>image_metadata_config.h</code></td>
+<td>格式、MCU／Flash、IRQ ABI、更新政策與 Boot 版本</td>
+<td>共用映像契約<br>變動時核對 Boot／App、linker、封裝及 Tool</td>
+</tr>
+<tr>
+<td>各工程 <code>can_boot_config.h</code></td>
+<td>CAN ID、速率宣告、命令與接收規則</td>
+<td>CAN 通訊設定<br>搭配實際 clock／timing 修改</td>
+</tr>
+<tr>
+<td>各工程 <code>boot_app_handoff.h</code></td>
+<td>共用 RAM、IRQ owner 與一次性交接標記</td>
+<td>啟動交接契約<br>與 linker／startup／向量產生器對應</td>
+</tr>
+<tr>
+<td><code>hal/image/image_metadata.c/.h</code></td>
+<td>執行時欄位解碼與完整 metadata 驗證</td>
+<td>共用 C90 模組<br>Boot／App 分別編譯引用</td>
+</tr>
+<tr>
+<td><code>image_metadata_profile.c</code></td>
+<td>工程接受的 32-word metadata core</td>
+<td>結合映像契約與 ISP 設定<br>不操作 driver register</td>
+</tr>
+<tr>
+<td><code>app_irq_handlers.h</code></td>
+<td>實體 vector → ISR 函式名稱</td>
+<td>使用者設定，搭配 App 的 ISR C 檔</td>
+</tr>
+<tr>
+<td><code>.inc</code>、identity header、向量表</td>
+<td>編譯與封裝所需資料</td>
+<td>產生器輸出<br>檔名見 <a href="#device-app-build">建置產物</a></td>
+</tr>
+<tr>
+<td><code>DefaultBuild/app_build_report.html</code></td>
+<td>實際 BIN 的 metadata、位址、CRC、向量表</td>
+<td>post-build 輸出<br>以瀏覽器開啟，見 <a href="#device-app-build-report">編譯摘要</a></td>
+</tr>
+</tbody></table>
+<p>兩個 device 使用相同的 C header 欄位，產生器依各自的 Boot 契約輸出對應檔案。</p>
+<ul>
+<li><p>Metadata 的共用宣告採 <code>IMAGE_*</code> 名稱，放在獨立 header。</p>
+</li>
+<li><p>不引用 CAN driver。</p>
+</li>
+<li><p>CAN 參數仍會被記錄到 BIN，產生器及驗證端在組合欄位時讀取 <code>can_boot_config.h</code>， 因此不需要在 metadata header 再維護一份 CAN ID／速率。</p>
+</li>
+<li><p>日常 App 發行編輯 <code>app_image_config.h</code>。</p>
+</li>
+<li><p>改 MCU／分區／格式時核對 <code>image_metadata_config.h</code>。</p>
+</li>
+<li><p>改 CAN 通訊參數時核對 <code>can_boot_config.h</code> 與驅動。</p>
+</li>
+<li><p>CS+ 專案樹已列入本工程的設定 header。</p>
+</li>
+<li><p>Boot／App 各自保存契約。</p>
+</li>
+<li><p>調整 MCU、分區或通訊配置時，分別更新搭配安裝的兩個工程。</p>
+</li>
+</ul>
+<p><a id="device-app-json"></a>
+<a id="device-app-config"></a></p>
+
+<h3 id="guide-app-development-2">B. Metadata 設定與產生來源</h3>
+<table>
+<thead>
+<tr>
+<th>分類／欄位</th>
+<th>編輯或產生位置</th>
+<th>只更新 App？</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App version／build</td>
+<td>兩者都編輯 <code>app_image_config.h</code> 的 <code>APP_IMAGE_VERSION</code>／<code>APP_IMAGE_BUILD</code></td>
+<td>是，仍須符合既有契約</td>
+</tr>
+<tr>
+<td>版本管制</td>
+<td><code>APP_IMAGE_VERSION_CONTROL</code><br><code>0U</code> 預設允許任意版本，<code>1U</code> 僅允許同版／新版</td>
+<td>是<br>成功更新後採用映像設定</td>
+</tr>
+<tr>
+<td>image_size／CRC 地址／CRC32</td>
+<td>由 linker map 與 post-build 封裝決定</td>
+<td>自動產生，不填預估大小、不用 hex editor 改</td>
+</tr>
+<tr>
+<td>Target、MCU part／family、Flash geometry、CAN IDs／rate</td>
+<td>Boot 契約、App producer、linker／backend、封裝與 live INFO 必須一致</td>
+<td>Boot／App 共同契約</td>
+</tr>
+<tr>
+<td>Role／transport／IRQ ABI／minimum Boot</td>
+<td>matching Boot config／producer 產生<br>Boot／Tool 均驗證</td>
+<td>由 Boot／Tool 核對</td>
+</tr>
+<tr>
+<td>Metadata reserved <code>0x80..0xFF</code></td>
+<td>Producer 固定填 <code>FF</code></td>
+<td>新增欄位時同步 producer 與 validator</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_TARGET_ID</code>／<code>APP_IMAGE_ROLE</code>／<code>APP_IMAGE_UPDATE_TRANSPORTS</code></td>
+<td>App 與 Boot 的契約核對值</td>
+<td>Target：F13 <code>0xF13B</code>、F24 <code>0xF24B</code><br>role <code>1U</code>＝DEVICE_APP、transport <code>0x01U</code>＝CAN</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Packed version 採 <code>(major &lt;&lt; 16) | (minor &lt;&lt; 8) | patch</code>。</li>
+<li>每部分一個 byte。</li>
+<li>以下版本／日期用於展示設定差異。</li>
+<li>build 使用十進位整數。</li>
+<li>App 版本、Boot 版本與 minimum Boot 為不同欄位。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Define</th>
+<th>功能與用途</th>
+<th>範例／其他值的處理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>APP_IMAGE_VERSION</code></td>
+<td>App 自己的 major／minor／patch<br>作版本比較</td>
+<td><code>0x00020103UL</code>＝2.1.3<br>不要求等於 Boot 版本</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_BUILD</code></td>
+<td>App 建置識別<br>不參與版本排序</td>
+<td><code>20261018UL</code><br>與 Boot build 不必一致<br>相同版本換 build 仍視為同版</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_TARGET_ID</code></td>
+<td>與 paired Boot 核對映像身分，不是 MCU 選擇器</td>
+<td>F13 <code>0xF13BU</code>／F24 <code>0xF24BU</code><br>只改成 <code>0xF33BU</code> 會在 pre-build 被拒絕</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_ROLE</code></td>
+<td>更新目的地角色</td>
+<td>協定 <code>1U</code>＝DEVICE_APP、<code>2U</code>＝HOST_BRIDGE_APP<br>本工程要求 <code>1U</code>，改 <code>2U</code> 或未定義的 <code>5U</code> 都拒絕產生</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_UPDATE_TRANSPORTS</code></td>
+<td>允許的更新介面 bitmask，不是 App 執行時使用的周邊</td>
+<td>協定 <code>0x01U</code>＝CAN、<code>0x02U</code>＝I2C、<code>0x04U</code>＝UART，<code>0x03U</code>＝CAN＋I2C<br>本 CAN 工程僅接受 <code>0x01U</code>，其他值不會啟用另一種更新流程</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_VERSION_CONTROL</code></td>
+<td>已安裝有效 App 的版本政策</td>
+<td><code>0U</code>＝任意版本、<code>1U</code>＝同版／新版<br>其他值拒絕產生<br>維護操作見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#force-old-version">force 降版</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Boot 自身的版本／build 位於 <code>image_metadata_config.h</code> 的 <code>IMAGE_BOOT_VERSION</code>／<code>IMAGE_BOOT_BUILD</code>。</li>
+<li>App producer 將該 Boot 版本寫成 metadata 的 minimum Boot。</li>
+<li>板上 Boot 版本須不低於此值。</li>
+<li>例如 Boot 1.7.0 與 App 2.1.3 可以搭配。</li>
+<li>App 版本與 Boot 版本不做相等比較。</li>
+<li>只更新相容的 App 時，保留 Boot 設定即可。</li>
+</ul>
+<h4 id="b1-f13編輯-app_image_configh">B1. F13：編輯 app_image_config.h</h4>
+<ul>
+<li>以下為 App 發行設定範例。</li>
+<li>六個 define 的用途與可接受值見上表。</li>
+<li>例如將版本改為 1.5.1、build 改為 20261016：</li>
+</ul>
+<pre><code class="language-c">#ifndef APP_IMAGE_CONFIG_H
+#define APP_IMAGE_CONFIG_H
+
+/* App release: packed major/minor/patch, independent of Boot version. */
+#define APP_IMAGE_VERSION           (0x00010501UL)
+#define APP_IMAGE_BUILD             (20261016UL)
+/* Contract checks: these values must match this project's Boot profile. */
+#define APP_IMAGE_TARGET_ID         (0xF13BU)
+#define APP_IMAGE_ROLE              (1U)    /* DEVICE_APP */
+#define APP_IMAGE_UPDATE_TRANSPORTS (0x01U) /* CAN */
+#define APP_IMAGE_VERSION_CONTROL   (0U)    /* 0=any; 1=same/newer */
+
+#endif
+</code></pre>
+<ul>
+<li>App pre-build 讀取本工程的 C header，產生 <code>ftable.inc</code>／<code>app_identity.h</code>。</li>
+<li><code>ftable_RL78_F13.asm</code> 排列 metadata。</li>
+<li>封裝時填入實際長度與 CRC。</li>
+<li><code>IMAGE_SIZE_POST_BUILD = 0xFFFFFFFF</code> 是封裝前的長度預留值。</li>
+</ul>
+<h4 id="b2-f24-device編輯-app_image_configh">B2. F24 device：編輯 app_image_config.h</h4>
+<ul>
+<li>使用相同的六個 define。</li>
+<li>發行時修改 version／build，工程身分依下表保留。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>F13 範例</th>
+<th>F24 範例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>APP_IMAGE_VERSION</code></td>
+<td><code>0x00010501UL</code>，1.5.1</td>
+<td><code>0x00010001UL</code>，1.0.1</td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_BUILD</code></td>
+<td><code>20261016UL</code></td>
+<td><code>20261016UL</code></td>
+</tr>
+<tr>
+<td><code>APP_IMAGE_TARGET_ID</code></td>
+<td><code>0xF13BU</code></td>
+<td><code>0xF24BU</code></td>
+</tr>
+<tr>
+<td>Role／transport／version control</td>
+<td><code>1U</code>／<code>0x01U</code>／<code>0U</code></td>
+<td><code>1U</code>／<code>0x01U</code>／<code>0U</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><p><code>tools/prepare_projects.ps1</code> 讀取本工程 header，產生 identity、metadata 與 IRQ table。</p>
+</li>
+<li><p><code>tools/package_images.ps1</code> 核對已編譯內容及工程契約，再填入實際長度與尾端 CRC。</p>
+</li>
+<li><p>兩者都使用 App 本地設定與工具。</p>
+</li>
+<li><p>App-only 建置不讀取或修改另一份 Boot 專案。</p>
+</li>
+<li><p>安裝到板上的 Boot 仍須符合 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#image-update-policy">更新政策</a>。</p>
+</li>
+<li><p><code>app_image_config.h</code> 使用上述六個 <code>APP_IMAGE_*</code> define 與固定 include guard。</p>
+</li>
+<li><p>數值採 C 的十六進位或十進位整數，可加 <code>U</code>／<code>UL</code> 及一層括號。</p>
+</li>
+<li><p>version 為 <code>0x00000000..0x00FFFFFF</code>，build 為 <code>0..4294967294</code>。</p>
+</li>
+<li><p>設定以 literal 表示，不使用條件編譯、其他 include 或運算式。</p>
+</li>
+<li><p>C90 <code>/* ... */</code> 註解可保留。</p>
+</li>
+<li><p>產生器會拒絕缺少／重複／未知 define、契約不符或非整數設定。</p>
+</li>
+</ul>
+<h4 id="b3-用-address-與-byte-核對結果">B3. 用 address 與 byte 核對結果</h4>
+<ul>
+<li>兩個 device 的 App 起點相同，以下 address 相同。</li>
+<li><strong>欄位值與 image capacity 仍不同</strong>。</li>
+<li>完整欄位見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference">Flash／Metadata byte 對照</a>。</li>
+<li>兩個工程的欄位值由各自的 App 設定及 Boot 契約產生。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>Metadata offset</th>
+<th>BIN offset</th>
+<th>絕對 Flash address</th>
+<th>INTP1 範例值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App version</td>
+<td><code>0x10..0x13</code></td>
+<td><code>0x110..0x113</code></td>
+<td><code>0x2110..0x2113</code></td>
+<td>F13：<code>01 05 01 00</code><br>F24：<code>01 00 01 00</code></td>
+</tr>
+<tr>
+<td>App build</td>
+<td><code>0x14..0x17</code></td>
+<td><code>0x114..0x117</code></td>
+<td><code>0x2114..0x2117</code></td>
+<td>20261016，LE32</td>
+</tr>
+<tr>
+<td>Actual image size</td>
+<td><code>0x18..0x1B</code></td>
+<td><code>0x118..0x11B</code></td>
+<td><code>0x2118..0x211B</code></td>
+<td>必須等於 BIN 檔案長度，不是 capacity</td>
+</tr>
+<tr>
+<td>Policy／IRQ ABI</td>
+<td><code>0x60..0x6F</code></td>
+<td><code>0x160..0x16F</code></td>
+<td><code>0x2160..0x216F</code></td>
+<td>DEVICE_APP、允許 CAN、各自 ABI 與 minimum Boot</td>
+</tr>
+<tr>
+<td>Version control</td>
+<td><code>0x74..0x77</code></td>
+<td><code>0x174..0x177</code></td>
+<td><code>0x2174..0x2177</code></td>
+<td><code>0U</code>／<code>1U</code>，LE32<br>Boot 在一般 START 比較已安裝版本</td>
+</tr>
+<tr>
+<td>Reserved FF</td>
+<td><code>0x80..0xFF</code></td>
+<td><code>0x180..0x1FF</code></td>
+<td><code>0x2180..0x21FF</code></td>
+<td>128 bytes 全 <code>FF</code></td>
+</tr>
+<tr>
+<td>Tail CRC32</td>
+<td>不在 metadata 裡</td>
+<td><code>actual size - 4</code></td>
+<td><code>0x2000 + actual size - 4</code></td>
+<td>前面全部 BIN bytes 的 CRC32，LE32</td>
+</tr>
+</tbody></table>
+<h4 id="b4-metadata-產生路徑">B4. Metadata 產生路徑</h4>
+<pre><code class="language-mermaid">flowchart TD
+    CONFIG["MCU CAN device App&lt;br/&gt;app_image_config.h"] --&gt; PRE["App pre-build&lt;br/&gt;metadata INC／identity header"]
+    IMAGE["image_metadata_config.h&lt;br/&gt;映像格式與工程配置"] --&gt; PRE
+    CANCFG["can_boot_config.h&lt;br/&gt;CAN 通訊參數"] --&gt; PRE
+    PRE --&gt; LINK["Linker map：實際 code / data 範圍"]
+    LINK --&gt; PACK["各自 post-build&lt;br/&gt;產生或填入 metadata、actual size、tail CRC"]
+    PACK --&gt; BIN["封裝 update.bin&lt;br/&gt;不是 raw MOT / ABS"]
+</code></pre>
+
+<h4 id="device-metadata-parser">B5. Metadata C 模組與移植入口</h4>
+<ul>
+<li>兩個 device 的 Boot／App 分別編譯 <code>image_metadata.c</code>，介面由 <code>image_metadata.h</code> 宣告。</li>
+<li>模組不包含 CAN driver、Flash 擦寫或 reset 操作。</li>
+<li>App 的 INFO 欄位讀取與 Boot 的 metadata 驗證使用同一組介面。</li>
+<li><code>image_metadata_profile.c</code> 定義工程的 <code>g_image_metadata_contract[32]</code>， 由映像契約及 ISP 設定組合預期 core。</li>
+<li>CAN 分包暫存、順序／重送與 SEAL 留在 adapter。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>輸入與結果</th>
+<th>驗證範圍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ImageMetadataRead32(data, length, offset, &amp;value)</code></td>
+<td>data 指向 metadata byte0<br>可用長度至少 256 bytes，offset 為 0..252<br>成功回傳 1，失敗回傳 0 並清除輸出值</td>
+<td>讀取任意 LE32 window，支援未對齊 byte buffer<br>不代表身分或 CRC 已通過</td>
+</tr>
+<tr>
+<td><code>ImageMetadataValidate(words)</code></td>
+<td>完整 64 個對齊的 native 32-bit words<br>成功為 <code>IMAGE_METADATA_OK</code></td>
+<td>128-byte core、128-byte reserved FF、大小、版本編碼、build、版控值、minimum Boot、分區、身分、ISP 參數與 IRQ ABI</td>
+</tr>
+</tbody></table>
+<ul>
+<li>C90 模組要求 <code>unsigned long</code> 為 32 bits，header 會檢查寬度。</li>
+<li>直接映射 Flash 為 word pointer 適用於對齊的 little-endian CPU。</li>
+<li>Byte-oriented 或 big-endian backend 先用 <code>ImageMetadataRead32</code> 將 64 words 解碼至對齊的 native word array，再執行完整 metadata 驗證。</li>
+<li>長度、來源範圍及對齊由呼叫端確認。</li>
+<li>範例的 Flash metadata 與 RAM staging buffer 已依此配置。</li>
+</ul>
+<p>完整 metadata 驗證不包含全映像 CRC，也不取代 START 的已安裝 App 版控判斷。
+「欄位可讀」「映像契約相符」與「完整映像可啟動」分別核對。</p>
+<pre><code class="language-mermaid">flowchart TD
+    RX["ISP adapter&lt;br/&gt;收齊 256-byte metadata"] --&gt; CHECK["ImageMetadataValidate"]
+    PROFILE["工程 config／profile"] --&gt; CHECK
+    CHECK --&gt; OK{"Metadata 契約相符？"}
+    OK --&gt;|否| STOP["回報錯誤；拒絕更新"]
+    OK --&gt;|是| NEXT["Boot 續行 CRC／更新狀態機&lt;br/&gt;與完整啟動檢查"]
+    APP["App 讀取欄位"] --&gt; READ["ImageMetadataRead32&lt;br/&gt;解碼不代表映像有效"]
+</code></pre>
+<ul>
+<li><code>IMAGE_METADATA_DETAILED_STATUS</code> 是編譯時診斷選項，不寫入 BIN metadata。</li>
+<li><code>1U</code> 回報 field／policy／IRQ ABI／layout 等原因。</li>
+<li><code>0U</code> 統一回報 BAD_IMAGE。</li>
+<li>兩種設定執行相同的接受／拒絕條件，並由工程的 ROM 餘裕檢查核對容量。</li>
+</ul>
+<h4 id="模組移植步驟">模組移植步驟</h4>
+<ol>
+<li>保留 <code>hal/image/image_metadata.c/.h</code>，依實際 MCU／分區修改 <code>image_metadata_config.h</code>。</li>
+<li>在 <code>image_metadata_profile.c</code> 組合工程接受的身分、格式與 ISP 參數。</li>
+</ol>
+<ul>
+<li>換介面時對應其設定與 adapter。</li>
+<li>共用解析模組不處理通訊命令或 register。</li>
+</ul>
+<ol start="3">
+<li>在 Boot／App 的 CS+ 專案樹註冊 C 來源與 header<br>C 來源各編譯一次，不以 include 合併 C 檔。
+範例已完成註冊，Boot／App 分別編譯本工程的 <code>hal/image</code> 來源。</li>
+<li>Boot 在 metadata staging、已安裝映像判斷與 END 使用共用驗證<br>
+CRC、向量檢查及 Flash 保護維持在 Boot 流程。
+App 讀欄位時呼叫 <code>ImageMetadataRead32</code>，不另行複製 byte shift 或直接套用未對齊 struct。</li>
+<li>Clean rebuild 後核對 Boot map／餘裕、App metadata／CRC／向量及 HTML 編譯摘要。
+檢查正常映像、錯誤身分／分區／IRQ、保留 bytes、短資料與更新中斷等情況。</li>
+</ol>
+<ul>
+<li>共用原稿位於 Tool repository 的 <code>firmware/common/device_metadata</code>。</li>
+<li>兩份 Boot repository 各自攜帶相同 C／header，日常 MCU 建置不依賴 Tool checkout。</li>
+<li>維護共用模組時，在 Tool repository 使用 <code>scripts/sync_device_metadata.ps1 -F13Boot &lt;Boot checkout&gt; -F24Boot &lt;Boot checkout&gt;</code> 同步， 加上 <code>-CheckOnly</code> 可唯讀核對。</li>
+<li>各工程 config／profile 不由此腳本覆寫。</li>
+</ul>
+<p><a id="device-app-irq"></a></p>
+
+<h3 id="guide-app-development-3">C. App Vector Table：新增 IRQ 範例</h3>
+<ul>
+<li>INTP1 範例使用兩個 device header 都定義的 <code>INTP1 = 0x0A</code>。</li>
+<li>其他 IRQ 的 vector 位址依各 MCU 的 device header 決定。</li>
+<li>Vector 位址是<strong>實體 vector byte address</strong>，不是 IRQ 序號、App slot 或周邊 pin。</li>
+<li>INTP1 對應 App slot <code>0x2014</code>，即 BIN offset <code>0x14</code>。</li>
+<li>換算方式見 <a href="#device-irq-slot">槽位位址</a>。</li>
+</ul>
+
+<h4 id="device-irq-ownership">C0. Boot／App 中斷入口與交接</h4>
+<ul>
+<li><p>本節的 RL78 工程由固定 Boot 持有實體 vector，再由軟體 dispatcher 轉送到 App。</p>
+</li>
+<li><p>App 不寫入實體 vector，而是在固定位置提供跳轉表。</p>
+</li>
+<li><p>表內的 <code>BR</code> 指向該 App 的實際 ISR。</p>
+</li>
+<li><p>Boot 與 App 是分開編譯、連結的映像。</p>
+</li>
+<li><p>兩份映像可以使用相同 C ISR 名稱， 也可以各自命名。</p>
+</li>
+<li><p>函式名稱不決定硬體 vector 的所有權。</p>
+</li>
+<li><p>同一個映像內，每個函式只能有一份定義，每個已使用 vector 對應一個 handler。</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>Boot</th>
+<th>App</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>實體 vector</td>
+<td>固定完整普通向量轉送介面，管理 <code>.VECTOR</code></td>
+<td>使用 <code>app_irq_handlers.h</code> 產生的 App BR table，不宣告實體 <code>vect=</code></td>
+</tr>
+<tr>
+<td>IRQ owner</td>
+<td><code>0xAA</code>：執行 Boot handler<br>未配置來源走 default RETI</td>
+<td><code>0x55</code>：由 Boot 轉送至 App slot，再進入該 App ISR</td>
+</tr>
+<tr>
+<td>ISR 名稱</td>
+<td>在 Boot 映像內解析為 Boot 程式位址</td>
+<td>在 App 映像內解析為 App 程式位址<br>可與 Boot 同名</td>
+</tr>
+<tr>
+<td>中斷啟用</td>
+<td>Boot 初始化及啟用自己需要的來源</td>
+<td>交接後由 App 初始化、清 pending flag、設定 priority／mask，再啟用</td>
+</tr>
+</tbody></table>
+<p>Classical CAN 範例的兩份 Boot 都使用 1 ms timer，CAN 收發與診斷 UART 採 polling。
+CAN FD 的接收中斷配置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#can-fd-device-rx">接收與中斷</a>。</p>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>實體 vector／來源</th>
+<th>Boot ISR</th>
+<th>App ISR</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td><code>0x1E</code>／INTTRJ0</td>
+<td><code>f13_boot_timer_isr</code></td>
+<td><code>r_tmr_rj0_interrupt</code></td>
+</tr>
+<tr>
+<td>F24</td>
+<td><code>0x2E</code>／INTTM01</td>
+<td><code>Device_TimerIsr</code></td>
+<td><code>Device_TimerIsr</code>，兩個專案各自編譯</td>
+</tr>
+</tbody></table>
+<ul>
+<li>App handler 使用 global、非 static、無 <code>vect=</code> 的 interrupt pragma，並由編譯器產生 RETI。</li>
+<li>新增一般 IRQ 時，修改 App ISR、MTPJ 來源登錄及 <code>app_irq_handlers.h</code>，重新產表並建置 App。</li>
+<li>App 同時完成周邊初始化、priority／mask 設定與中斷旗標處理。</li>
+<li>在 MCU、分區與 IRQ ABI 不變時，App 使用不同 IRQ 或與 Boot 同名的 ISR，不需修改或重燒 Boot。</li>
+<li>新增來源的操作接續 <a href="#device-app-irq-source">C1</a>。</li>
+<li>實體地址來源與產表結果見下方 C2～C4。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    IRQ["MCU CAN device / CPU 接受一般 IRQ"] --&gt; VECTOR["Boot 實體 vector"]
+    VECTOR --&gt; DISPATCH["Boot 固定 stub / dispatcher"]
+    DISPATCH --&gt; OWNER{"IRQ owner"}
+    OWNER --&gt;|"AA"| BOOT["Boot handler／default RETI"]
+    OWNER --&gt;|"55"| SLOT["App 固定跳轉槽位 / BR"]
+    SLOT --&gt; APP["App ISR → RETI"]
+    BOOT --&gt; RETURN["回到被中斷的執行點"]
+    APP --&gt; RETURN
+</code></pre>
+<ul>
+<li>一般 IRQ 的轉送槽位涵蓋 <code>0x04..0x7C</code>，未使用來源保持 mask。</li>
+<li>Reset 由 Boot startup 接手，再經驗證及交接進入 App startup。</li>
+<li>保留的 <code>0x02</code> 與實體 BRK <code>0x7E</code> 不走一般 IRQ 轉送。</li>
+<li>App table 的 BRK 保留槽使用 RETB，與一般 ISR 的 RETI 區分。</li>
+</ul>
+<p><a id="device-irq-slot"></a></p>
+<h5>槽位位址與實際 ISR</h5>
+<p>RL78 的實體 vector 每項為 16-bit 入口位址，直接目的地位於低 64 KiB。
+本架構將入口指向 Boot stub，再以 App table 的 far <code>BR</code> 連到實際 ISR，將硬體入口與 ISR 位置解耦。
+硬體入口的位址寬度與跳轉表用途可對照 <a href="https://www.renesas.com/en/document/apn/rl78-dual-image-bootloader-example">Renesas RL78 ISR 說明</a>。</p>
+<p>實體 vector 每格 2 bytes，App table 為 64 格、每格 4-byte <code>BR</code>，共 256 bytes。
+以實體 vector 的 byte address 換算：</p>
+<pre><code class="language-text">App slot = App start + (physical vector byte address / 2) * 4
+         = App start + physical vector byte address * 2
+
+0x2000 + (0x002E / 2) * 4 = 0x205C
+</code></pre>
+<ul>
+<li>以下是 F24 device timer 的具體例子。</li>
+<li>共通 IRQ 路徑使用上方流程。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>位址／動作</th>
+<th>對應位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU 讀取實體 vector</td>
+<td><code>0x002E</code>，進入 Boot 固定 stub／dispatcher</td>
+<td>App <code>iodefine.h</code> 的 <code>INTTM01</code><br>Boot <code>f24_boot_vectors.asm</code></td>
+</tr>
+<tr>
+<td>owner 選擇 App</td>
+<td><code>0x55</code>，轉送至 App slot <code>0x205C</code></td>
+<td>Boot dispatcher<br>槽位為 BIN offset <code>0x5C</code></td>
+</tr>
+<tr>
+<td>跳轉至 ISR</td>
+<td>該 slot 的 <code>BR !!_Device_TimerIsr</code></td>
+<td>App <code>app_irq_table.inc</code><br>由 <code>X(0x2E, Device_TimerIsr)</code> 產生</td>
+</tr>
+<tr>
+<td>ISR 返回</td>
+<td><code>Device_TimerIsr</code> 執行後以 RETI 返回</td>
+<td>App 的 <code>hal/device/device_board.c</code></td>
+</tr>
+</tbody></table>
+<p><code>0x205C</code> 是跳轉槽位，不是 ISR 本體的固定程式位址。
+產生器與 linker 依 App 的 mapping 及實際連結結果填入 <code>BR</code> 目的地，無需手動指定 ISR 位址。</p>
+<p><a id="device-irq-dispatch-cost"></a></p>
+<h5>轉送延遲、CPU 負載與 stack</h5>
+<ul>
+<li><p>RL78 每次<strong>實際接受、並進入這套一般 IRQ 入口</strong>時，都會執行 stub／dispatcher。</p>
+</li>
+<li><p>這項成本會出現在 timer、外部中斷或 CAN RX 等已啟用的來源，不只發生在 Boot→App 交接。</p>
+</li>
+<li><p>未啟用的 IRQ 不執行 dispatcher。</p>
+</li>
+<li><p>同一來源的多個事件若合併為一次 pending，也不是逐事件各執行一次。</p>
+</li>
+<li><p>相較實體 vector 直達相同 ISR，額外工作包含 CALL、PUSH／POP、owner／slot 計算及 App BR。</p>
+</li>
+<li><p>時間以 <strong>CPU clock</strong> 換算，不是 CAN bitrate 或 UART baud rate。</p>
+</li>
+<li><p>32 MHz 的一個 clock 為31.25 ns，40 MHz 為25 ns。</p>
+</li>
+<li><p>一條指令可能需要多個 clocks。</p>
+</li>
+<li><p>完整轉送路徑累計後，本工程的 RL78 額外延遲約為 <strong>1 µs 等級</strong>。</p>
+</li>
+<li><p>以下是來源組語與原廠指令表的<strong>名義時脈估算，尚非實板量測或最差延遲保證</strong>。</p>
+</li>
+<li><p>條件為 RL78-S3、指令在 Code Flash 執行、stack／owner 在 RAM，採用 <a href="https://www.renesas.com/en/document/mah/rl78-family-users-manual-software-rev230">RL78 Software Manual</a> §5.5.3 Table5-7 的對應 clocks。</p>
+</li>
+<li><p>ROM 資料讀取使用該表的 Code Flash 欄。</p>
+</li>
+<li><p>來源為各 Boot 的 <code>f13_boot_vectors.asm</code>／<code>f24_boot_vectors.asm</code> 與 App 的 <code>app_irq_table.inc</code>。</p>
+</li>
+</ul>
+<p>owner=<code>0x55</code> 的 App 路徑在三個 RL78 工程相同，執行22條指令：</p>
+<table>
+<thead>
+<tr>
+<th>階段</th>
+<th>計算內容</th>
+<th>CPU clocks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot stub</td>
+<td><code>CALL !dispatcher</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>暫存器保存</td>
+<td>三次 PUSH，加上 <code>MOV A,ES</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>讀取 vector、換算 slot</td>
+<td>設定 ES、讀取 return address、讀取 ROM literal、換算 App slot</td>
+<td>12</td>
+</tr>
+<tr>
+<td>owner 分流</td>
+<td>RAM owner 的 CMP，加上成立的 BZ</td>
+<td>5</td>
+</tr>
+<tr>
+<td>還原並進入 slot</td>
+<td>寫回 return address、POP／還原 ES、RET</td>
+<td>11</td>
+</tr>
+<tr>
+<td>App slot</td>
+<td><code>BR !!App_ISR</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>合計</td>
+<td><code>3 + 4 + 12 + 5 + 11 + 3</code></td>
+<td><strong>38</strong></td>
+</tr>
+</tbody></table>
+<ul>
+<li>其中 <code>MOV A,ES:[HL]</code> 讀取 Code Flash 中的 vector literal，計為5 clocks。</li>
+<li>成立的 BZ 為4 clocks。</li>
+<li><code>.DB</code> 是供讀取的資料，不是執行指令。</li>
+<li>以上不包含 CPU 原本的硬體 IRQ 進入、編譯器 ISR 前言／結尾、ISR 本體及最後的 RETI。</li>
+<li>App ISR 直接以 RETI 回到被中斷的位置，不會再回 Boot dispatcher 執行第二次轉送。</li>
+</ul>
+<pre><code class="language-text">Extra dispatch time (us) = dispatch CPU clocks / CPU frequency (MHz)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Device／執行狀態</th>
+<th>採用的路徑</th>
+<th>名義 clocks</th>
+<th>額外轉送時間估算</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13，CPU32 MHz</td>
+<td>App owner</td>
+<td>38</td>
+<td>1.1875 µs（1187.5 ns）</td>
+</tr>
+<tr>
+<td>F24 Classical／FD，CPU40 MHz</td>
+<td>App owner</td>
+<td>38</td>
+<td>0.950 µs（950 ns）</td>
+</tr>
+<tr>
+<td>F13，CPU32 MHz</td>
+<td>Boot owner，timer</td>
+<td>43</td>
+<td>1.34375 µs</td>
+</tr>
+<tr>
+<td>F24 Classical／FD，CPU40 MHz</td>
+<td>Boot owner，timer</td>
+<td>40</td>
+<td>1.000 µs</td>
+</tr>
+<tr>
+<td>F24 FD，CPU40 MHz</td>
+<td>Boot owner，CAN RX</td>
+<td>45</td>
+<td>1.125 µs</td>
+</tr>
+</tbody></table>
+<p>這些路徑由 owner 與來源決定，不是逐一搜尋全部 IRQ。
+單純增加 App IRQ mapping 數量、App BIN 長度或 metadata 內容，不會讓每次轉送多跑一輪 table 搜尋。
+更改 dispatcher、MCU、時脈、記憶體配置或等待條件時，重新依組譯結果與量測核對。</p>
+<ul>
+<li>**範例：F24 App 的 <code>Device_TimerIsr</code>。</li>
+<li>** timer 的實體 vector <code>0x2E</code> 經 App slot <code>0x205C</code> 進入 ISR，路徑見 <a href="#device-irq-slot">槽位例子</a>。</li>
+<li>目前1 ms tick 為每秒1000次 IRQ，僅轉送部分約使用每秒0.95 ms CPU，即0.095%。</li>
+<li>若同一類 IRQ 改成較高頻率，估算如下。</li>
+<li>這些頻率是負載試算，不代表已設定或測過。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>實際 IRQ 進入頻率</th>
+<th>平均間隔</th>
+<th>每秒額外轉送時間</th>
+<th>僅 dispatch 的 CPU 比例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1000次／秒</td>
+<td>1 ms</td>
+<td>0.95 ms</td>
+<td>0.095%</td>
+</tr>
+<tr>
+<td>10000次／秒</td>
+<td>100 µs</td>
+<td>9.5 ms</td>
+<td>0.95%</td>
+</tr>
+<tr>
+<td>100000次／秒</td>
+<td>10 µs</td>
+<td>95 ms</td>
+<td>9.5%</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>CPU 比例為 <code>IRQ entries/second × extra dispatch seconds × 100%</code>。</p>
+</li>
+<li><p>例如 ISR 的前言／本體／結尾（含 RETI）合計另需2 µs，1 ms tick 的合計軟體時間約為2.95 µs。</p>
+</li>
+<li><p>硬體 IRQ 接受時間與其他阻塞仍另外計算。</p>
+</li>
+<li><p>CAN FIFO 一次 IRQ 可處理多幀，估算時採用實際 IRQ 次數，不直接以 CAN frame 數代入。</p>
+</li>
+<li><p>**反應延遲與量測。</p>
+</li>
+<li><p>** 外部事件到 App ISR 動作的時間，包含 IRQ mask／高優先來源等待、當前指令完成、硬體 IRQ 接受、dispatcher、 編譯器保存與 ISR 在該動作之前的指令。</p>
+</li>
+<li><p>dispatcher 期間沒有開啟 IE，因此這段時間也納入中斷可接受時機的預算。</p>
+</li>
+<li><p>固定路徑的名義成本與系統阻塞造成的 jitter 分別記錄。</p>
+</li>
+<li><p>可在獨立量測工程使用同一個外部週期訊號，於 ISR 第一個可觀察位置切換 GPIO， 比較「實體 vector 直達相同 ISR」與「Boot dispatcher→App slot→相同 ISR」兩組波形。</p>
+</li>
+<li><p>兩組使用相同 CPU clock、priority、GPIO 動作及負載，記錄多次樣本的最小／最大值。</p>
+</li>
+<li><p>事件到 GPIO 是整體反應延遲。</p>
+</li>
+<li><p>兩組差值近似額外轉送成本，另核對 GPIO、前言與取指配置的差異。</p>
+</li>
+<li><p>只量 ISR 內 GPIO pulse 的寬度，涵蓋的是 pulse 之間的程式，不包含進入 ISR 前的 dispatcher。</p>
+</li>
+<li><p>**Stack。</p>
+</li>
+<li><p>** 轉送階段額外暫用10 bytes：CALL return address 4 bytes，加三次 PUSH 共6 bytes。</p>
+</li>
+<li><p>這10 bytes 在進入 App ISR 前已釋放。</p>
+</li>
+<li><p>硬體 IRQ frame、ISR 自身保存／區域變數與巢狀 IRQ 另計， 整體 stack 依各執行階段的最大使用量核對。</p>
+</li>
+</ul>
+<h5>移植範圍</h5>
+<ul>
+<li>此轉送架構不依賴硬體 boot swap，可作為其他 RL78 工程的移植基準。</li>
+<li>共用的是設計與產表流程。</li>
+<li>各 MCU 的向量、Flash、startup 與 RAM 配置仍需建立對應的 Boot／App。</li>
+<li>跨 MCU 與 Flash 擦寫期間的中斷條件集中於 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-irq-porting">移植核對表</a>。</li>
+</ul>
+
+<h4 id="device-app-irq-source">C1. 加入一般 ISR，並在 App MTPJ 註冊來源</h4>
+<ul>
+<li>在自己的 App 新增 <code>app_extra_irq.c</code>，透過 CS+ 將它加入該 App 的編譯來源。</li>
+<li>以下函式只清旗標並記錄事件。</li>
+<li><strong>不會初始化或啟用 INTP1</strong>。</li>
+</ul>
+<pre><code class="language-c">#include "r_cg_macrodriver.h"
+
+volatile unsigned char g_app_aux_irq_count;
+
+#pragma interrupt app_aux_irq
+void __near app_aux_irq(void)
+{
+    /* Clear the source flag and capture bounded state only. */
+    PIF1 = 0U;
+    g_app_aux_irq_count++;
+}
+</code></pre>
+<ul>
+<li>ISR 宣告與返回規則沿用 <a href="#device-irq-ownership">中斷所有權</a>。</li>
+<li>啟用中斷之前，另依實際板子完成 pin／edge／priority／pending flag／mask 初始化。</li>
+<li>範例未提供可直接接線使用的 INTP1 pin 設定。</li>
+<li>未用 IRQ 應保持 mask。</li>
+<li>SC／Code Generator 重產後，核對 ISR pragma 並移除 App 的 <code>vect=</code>，保留 Boot 的實體向量所有權。</li>
+</ul>
+<h4 id="c2-f13-mapping保留原有項目新增-0x0a">C2. F13 mapping：保留原有項目，新增 0x0A</h4>
+<p>Vector 位址的來源是此 App 的 <a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/iodefine.h">iodefine.h</a> 中的中斷定義。
+硬體規格可對照 RL78/F13 硬體手冊「Interrupt functions」章節的中斷來源／向量表。</p>
+<table>
+<thead>
+<tr>
+<th>Vector 位址</th>
+<th>header 定義</th>
+<th>ISR 名稱</th>
+<th>函式來源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>0x08</code></td>
+<td><code>INTP0 = 0x0008</code></td>
+<td><code>r_intc0_interrupt</code></td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/src/code_gen/r_cg_intc_user.c">r_cg_intc_user.c</a></td>
+</tr>
+<tr>
+<td><code>0x0A</code></td>
+<td><code>INTP1 = 0x000A</code></td>
+<td><code>app_aux_irq</code></td>
+<td>本章 C1 的 <code>app_extra_irq.c</code></td>
+</tr>
+<tr>
+<td><code>0x16</code></td>
+<td><code>INTST0 = 0x0016</code></td>
+<td><code>r_uart0_interrupt_send</code></td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/src/code_gen/r_cg_serial_user.c">r_cg_serial_user.c</a></td>
+</tr>
+<tr>
+<td><code>0x18</code></td>
+<td><code>INTSR0 = 0x0018</code></td>
+<td><code>r_uart0_interrupt_receive</code></td>
+<td>同一份 <code>r_cg_serial_user.c</code></td>
+</tr>
+<tr>
+<td><code>0x1E</code></td>
+<td><code>INTTRJ0 = 0x001E</code></td>
+<td><code>r_tmr_rj0_interrupt</code></td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/src/code_gen/r_cg_timer_user.c">r_cg_timer_user.c</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>查找時可先在 header 搜尋周邊中斷名稱，再於 ISR C 檔確認 <code>#pragma interrupt</code> 與函式定義。</li>
+<li>同一向量可能列有 CSI／IIC／UART 別名，實際來源由本專案啟用的周邊模式決定。</li>
+<li><code>APP_IRQ_HANDLERS(X)</code> 的每一筆採 <code>X(vector, handler)</code>：第一個參數為實體向量位址，第二個為 App 的 C ISR 名稱。</li>
+<li>清單使用 C 巨集續行，除最後一筆外，每行尾端保留 <code>\</code>。</li>
+<li>無使用項目時可保留空的巨集定義。</li>
+</ul>
+<p>修改前：</p>
+<pre><code class="language-c">#ifndef APP_IRQ_HANDLERS_H
+#define APP_IRQ_HANDLERS_H
+
+#define APP_IRQ_HANDLERS(X) \
+    X(0x08, r_intc0_interrupt) \
+    X(0x16, r_uart0_interrupt_send) \
+    X(0x18, r_uart0_interrupt_receive) \
+    X(0x1E, r_tmr_rj0_interrupt)
+
+#endif
+</code></pre>
+<p>修改後：</p>
+<pre><code class="language-c">#ifndef APP_IRQ_HANDLERS_H
+#define APP_IRQ_HANDLERS_H
+
+#define APP_IRQ_HANDLERS(X) \
+    X(0x08, r_intc0_interrupt) \
+    X(0x0A, app_aux_irq) \
+    X(0x16, r_uart0_interrupt_send) \
+    X(0x18, r_uart0_interrupt_receive) \
+    X(0x1E, r_tmr_rj0_interrupt)
+
+#endif
+</code></pre>
+<h4 id="c3-f24-device-mapping保留自己的-timer">C3. F24 device mapping：保留自己的 timer</h4>
+<p>F24 App 的 <code>iodefine.h</code> 定義 <code>INTTM01 = 0x002E</code>。
+本工程的 timer ISR 為 <code>hal/device/device_board.c</code> 中的 <code>Device_TimerIsr</code>，因此使用 <code>X(0x2E, Device_TimerIsr)</code>。
+<code>0x0A</code> 對應此 App header 中的 <code>INTP1 = 0x000A</code>，搭配 C1 的 <code>app_aux_irq</code> 範例。</p>
+<p>修改前：</p>
+<pre><code class="language-c">#ifndef APP_IRQ_HANDLERS_H
+#define APP_IRQ_HANDLERS_H
+
+#define APP_IRQ_HANDLERS(X) \
+    X(0x2E, Device_TimerIsr)
+
+#endif
+</code></pre>
+<p>修改後：</p>
+<pre><code class="language-c">#ifndef APP_IRQ_HANDLERS_H
+#define APP_IRQ_HANDLERS_H
+
+#define APP_IRQ_HANDLERS(X) \
+    X(0x0A, app_aux_irq) \
+    X(0x2E, Device_TimerIsr)
+
+#endif
+</code></pre>
+<p>各 App 的 C header 保存該專案使用的 IRQ 清單，新增項目時保留既有 mapping。
+函式改名會同步反映於 C pragma、函式定義與 C header。
+移除 mapping 時，對應周邊的 IRQ 也一併停用。</p>
+<h4 id="c4-產生結果與核對欄位">C4. 產生結果與核對欄位</h4>
+<table>
+<thead>
+<tr>
+<th>檢查位置</th>
+<th>修改前</th>
+<th>修改後</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13 <code>app_irq_table.inc</code> 的 vector <code>0x0A</code></td>
+<td><code>BR !!f13_app_default_isr</code></td>
+<td><code>BR !!_app_aux_irq</code>，slot <code>0x2014</code></td>
+</tr>
+<tr>
+<td>F24 device <code>app_irq_table.inc</code> 的 vector <code>0x0A</code></td>
+<td><code>BR !!device_default_isr</code></td>
+<td><code>BR !!_app_aux_irq</code><br>table start <code>0x2000</code></td>
+</tr>
+<tr>
+<td>App map</td>
+<td>沒有新 ISR symbol</td>
+<td><code>_app_aux_irq</code> 有有效 code address<br>應為 interrupt ISR</td>
+</tr>
+<tr>
+<td>最終 BIN 的 offset <code>0x14..0x17</code></td>
+<td>指向原 default ISR</td>
+<td><code>EC</code>＋新 ISR 的 3-byte little-endian 絕對 address</td>
+</tr>
+<tr>
+<td>Boot 的實體 vector／來源</td>
+<td>固定轉送介面</td>
+<td>不因 App 函式名或使用清單改變</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Assembler symbol 前綴 <code>_</code> 由 generator 加入，C header 使用 C 函式原名 <code>app_aux_irq</code>。</li>
+<li>表有固定 64 個 4-byte slot，不是每增加一個 IRQ 就把後面的 entry 往後推。</li>
+<li>App reset slot 進 <code>_start</code>，不是直接進 <code>main</code>。</li>
+<li><code>0x02</code> 仍是保留位置，不能加入 C header。</li>
+<li>F13 此 slot 填 <code>FF</code>，F24 device 產生 default branch。</li>
+<li>兩者都不代表可啟用 reserved IRQ。</li>
+<li>physical BRK <code>0x7E</code> 不由 Boot 轉送。</li>
+<li>App 的保留 BRK slot 使用 RETB，不是一般 IRQ 的 RETI。</li>
+</ul>
+<h4 id="c5-irq-的產生與執行路徑">C5. IRQ 的產生與執行路徑</h4>
+<pre><code class="language-mermaid">flowchart TD
+    C["App C 檔&lt;br/&gt;global ISR / no vect"] --&gt; M["加入這個 App 的 MTPJ"]
+    J["這個 App 的 app_irq_handlers.h"] --&gt; GEN["App pre-build 驗證與產表"]
+    M --&gt; GEN
+    GEN --&gt; TABLE["固定 App table&lt;br/&gt;vector 0A 對應 slot2014"]
+    TABLE --&gt; LINK["Linker 解決 ISR address&lt;br/&gt;post-build 核對 / CRC"]
+    IRQ["硬體 INTP1 IRQ"] --&gt; BOOT["Boot 實體 vector / owner 分流"]
+    BOOT --&gt;|"App owner"| SLOT["App slot2014 的 BR"]
+    LINK --&gt; SLOT
+    SLOT --&gt; ISR["app_aux_irq → RETI&lt;br/&gt;返回原被中斷的 App"]
+</code></pre>
+<p><a id="device-app-build"></a></p>
+
+<h3 id="guide-app-development-4">D. 產生與建置</h3>
+<ul>
+<li>以 CS+ 開啟所選 App 的 <code>.mtpj</code>，選擇 <code>DefaultBuild</code>，執行 <strong>Build／Rebuild</strong>。</li>
+<li>CS+ 自動執行既有 pre/post-build hooks，無需另行輸入命令。</li>
+<li>兩個工程都自備產表、封裝與驗證工具。</li>
+<li>不需要相鄰 Boot checkout。</li>
+<li>一般 App 功能或 IRQ 變更只建置 App。</li>
+<li>改分區、通訊或映像契約時，另依 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">移植核對</a> 更新搭配安裝的 Boot。</li>
+</ul>
+<h4 id="d0-第一次操作逐步完成一次-app-變更">D0. 第一次操作：逐步完成一次 App 變更</h4>
+<ol>
+<li>下載所選 App 工程，確認 <code>app_image_config.h</code>、<code>app_irq_handlers.h</code> 與本地建置工具齊全。</li>
+<li>修改 App version／build<br>各欄位的意義見 <a href="#device-app-config">Metadata 設定</a>。</li>
+<li>若新增 IRQ，依 <a href="#guide-app-development-3">IRQ 範例</a> 完成 ISR、MTPJ source registration、mapping 及周邊初始化<br>只改版本可略過此步。</li>
+<li>在 App 工程的 CS+ 執行 <strong>Rebuild</strong>。</li>
+<li>確認 pre-build、linker 及 post-build 全部成功<br>在 <code>DefaultBuild/app_build_report.html</code> 核對實際 BIN、metadata、CRC 與 IRQ table。</li>
+<li>使用此次的 <code>*_update.bin</code>，依 <a href="https://released.github.io/slide_simple_renesas_isp_tool/can-update.html">Tool CAN 更新操作</a> 更新並確認 App<br>驗證新增 IRQ 的實際動作。</li>
+</ol>
+<ul>
+<li>產生器負責輸出 <code>.inc</code>、identity 與 table。</li>
+<li>這些檔案不作為手動編輯入口。</li>
+<li>只增加一般 App IRQ 時，固定表大小與 Boot 映像不需變動。</li>
+<li>ISR、周邊初始化與中斷旗標處理仍由 App 完成。</li>
+</ul>
+<p><a id="d1-f13-device"></a>
+<a id="d2-f24-device"></a></p>
+<h4 id="工程自動產生與封裝">工程自動產生與封裝</h4>
+<p>CS+ 依 App <code>.mtpj</code> 自動執行下列 hooks，日常建置不需逐一手動執行。</p>
+<table>
+<thead>
+<tr>
+<th>工程</th>
+<th>pre-build</th>
+<th>post-build</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13 App</td>
+<td><code>generate_irq_contract.ps1 -Mode App -AppProject .</code></td>
+<td><code>generate_update_image.ps1</code></td>
+</tr>
+<tr>
+<td>F24 App</td>
+<td><code>tools/prepare_projects.ps1 -Kind app -Project . -ArtifactsOnly</code></td>
+<td><code>tools/package_images.ps1 -Kind app -Project .</code></td>
+</tr>
+</tbody></table>
+<p>產表成功不等於已完成新 BIN。封裝還會核對 map、已連結向量與實際程式。
+SC 重新產生後，核對 source／include、MTPJ hooks、map 與產物命名，再於 CS+ 執行 Rebuild。
+App 的來源不指向另一份 Boot 工程。</p>
+
+<h4 id="rl78-command-build">CS+ 建置與產物核對</h4>
+<ol>
+<li>在 CS+ 開啟所選工程的 <code>.mtpj</code>，選擇 <code>DefaultBuild</code>。</li>
+<li>使用工程設定的 CC-RL，執行 <strong>Build／Rebuild</strong>。</li>
+<li>在 Output 確認編譯、連結及工程既有的 pre/post-build 檢查成功。</li>
+<li>依下表核對所選 App 工程的輸出。</li>
+</ol>
+<p>工程既有的 hooks 由 CS+ 自動執行，須保留其設定。</p>
+<table>
+<thead>
+<tr>
+<th>產物</th>
+<th>F13 device</th>
+<th>F24 device</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Metadata <code>.inc</code>（不可手改）</td>
+<td><code>ftable.inc</code></td>
+<td><code>ftable.inc</code></td>
+</tr>
+<tr>
+<td>App pre-build identity</td>
+<td><code>app_identity.h</code></td>
+<td><code>app_identity.h</code></td>
+</tr>
+<tr>
+<td>App vector table</td>
+<td><code>app_irq_table.inc</code></td>
+<td><code>app_irq_table.inc</code></td>
+</tr>
+<tr>
+<td>瀏覽器編譯摘要</td>
+<td><code>DefaultBuild/app_build_report.html</code></td>
+<td><code>DefaultBuild/app_build_report.html</code></td>
+</tr>
+<tr>
+<td>後續 CAN 更新</td>
+<td><code>DefaultBuild/RL78_F13_Boot_loader_CAN_app_update.bin</code></td>
+<td><code>DefaultBuild/&lt;MTPJ stem&gt;_update.bin</code></td>
+</tr>
+<tr>
+<td>燒錄器初裝 App</td>
+<td><code>DefaultBuild/flash_app_variable_CRC.hex</code></td>
+<td><code>DefaultBuild/flash_app_variable_CRC.hex</code></td>
+</tr>
+<tr>
+<td>matching Boot 初裝</td>
+<td>matching <code>boot0000_1FFF.hex</code>＋封裝 App HEX，核對各自地址範圍</td>
+<td>matching <code>boot0000_1FFF.hex</code>＋封裝 App HEX，依燒錄器設定核對擦除範圍</td>
+</tr>
+</tbody></table>
+<ul>
+<li>燒錄器初裝時分別選擇 Boot HEX 與封裝 App HEX，核對兩者的地址範圍。</li>
+<li>任何 build／guard 失敗，先前 BIN 仍可能保留，使用前核對此次建置結果。</li>
+<li>raw App MOT／ABS 可能包含低位實體記錄，不應代替已封裝的 App HEX 或 update BIN。</li>
+<li>post-build 會拒絕 C header 與已編譯 metadata／IRQ 表不同的編譯輸出。</li>
+<li>C header 修改後進行 clean rebuild。</li>
+<li>F13 也直接比對 App map、實際 BR 目的地與 mapped ISR 的 RETI，不依賴 Boot map 才能執行這項 App 檢查。</li>
+<li>CheckOnly 發現手改／過期生成檔時只報錯、不修復。</li>
+<li>先重產，再 clean rebuild。</li>
+</ul>
+
+<h4 id="device-app-build-report">D3. 以瀏覽器核對編譯摘要</h4>
+<ul>
+<li>App post-build 通過 C header、已編譯 metadata、linker map 與 BR／ISR 檢查，完成 BIN 封裝後， 會在相同的 <code>DefaultBuild</code> 目錄產生 <code>app_build_report.html</code>。</li>
+<li>兩個 device 使用相同的 PowerShell／.NET 報告程式，不需安裝額外軟體。</li>
+<li>HTML 可離線開啟。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>區塊</th>
+<th>可以對照的內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Packaged image</td>
+<td>MCU part、App version／build、BIN 檔名與實際長度</td>
+</tr>
+<tr>
+<td>CRC32／SHA-256</td>
+<td>重新計算的 CRC32 與尾端儲存值、整份 BIN 的 SHA-256</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>Boot、App 向量表、metadata、code 起點、實際尾端 CRC 位址</td>
+</tr>
+<tr>
+<td>Metadata field summary</td>
+<td>欄位 offset、解碼值與 C header／Boot contract／post-build 來源</td>
+</tr>
+<tr>
+<td>App vector table</td>
+<td>全部 64 個 slot、<code>iodefine.h</code> 中斷名稱、App slot 位址、實際 BR bytes／目的地、設定 handler</td>
+</tr>
+<tr>
+<td>Metadata byte addresses</td>
+<td>展開後列出全部 256 bytes 的 metadata offset、BIN offset、Flash address、值與欄位索引</td>
+</tr>
+</tbody></table>
+<p>在 App 根目錄可執行：</p>
+<pre><code class="language-powershell">Start-Process '.\DefaultBuild\app_build_report.html'
+Get-FileHash '.\DefaultBuild\RL78_F13_Boot_loader_CAN_app_update.bin' -Algorithm SHA256
+</code></pre>
+<ul>
+<li>F24 device 的 hash 命令使用 <code>RL78_F24_Boot_loader_CAN_app_update.bin</code>。</li>
+<li>以此次 CS+ 建置成功結果為前提，再比對報告日期與 BIN SHA-256。</li>
+<li>建置失敗時，先前的報告與 BIN 可能仍在目錄內。</li>
+<li>報告只描述其對應產物，不表示目前原始碼已成功建置。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>報告種類</th>
+<th>產生時機與用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app_build_report.html</code></td>
+<td>MCU App 編譯／封裝完成<br>核對映像、metadata、vector 與程式設定</td>
+</tr>
+<tr>
+<td>Tool <code>reports/update_*.json</code></td>
+<td>一次實際更新操作結束<br>記錄結果、分階段耗時、重試、counter 差值與錯誤，見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-confirmation">更新報告</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>編譯摘要不連接 MCU，不代表 Flash 已寫入或 App 已啟動。</li>
+<li>Tool 的更新報告也不取代編譯產物檢查。</li>
+<li>板上啟動與 IRQ 行為另外依 <a href="#device-app-validation">驗證步驟</a> 核對。</li>
+</ul>
+
+<h4 id="device-test-images">由現有 App BIN 產生 FF 填充測試映像</h4>
+<ul>
+<li><p>App 在正常建置、封裝及映像檢查成功後，自動於 <code>test_bins/auto/</code> 產生大容量測試 BIN。</p>
+</li>
+<li><p>在 CS+ 使用 Build／Rebuild，自動執行工程既有的 post-build 流程。</p>
+</li>
+<li><p>開啟 <code>test_bins/auto/index.html</code>，可依實際 BIN 大小、CRC 與 SHA-256 選擇測試檔。</p>
+</li>
+<li><p>產生器不重新編譯 Boot，也不改動 <code>DefaultBuild/*_update.bin</code>。</p>
+</li>
+<li><p>各獨立 App 使用自己的 metadata、Flash 容量與 IRQ 契約。</p>
+</li>
+<li><p>CAN、CAN FD、UART、I2C 與 Xmodem 的更新介面沿用來源 BIN，不因填充而改變。</p>
+</li>
+<li><p>以下為 RL78 工程的預設容量。</p>
+</li>
+<li><p>其他 MCU 以其配對工程的配置為準：</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU</th>
+<th>Boot reserve</th>
+<th>最大完整 App BIN</th>
+<th>尾端保護</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td>8 KiB</td>
+<td>119 KiB</td>
+<td>最後 1 KiB</td>
+</tr>
+<tr>
+<td>F24</td>
+<td>8 KiB</td>
+<td>247 KiB</td>
+<td>最後 1 KiB</td>
+</tr>
+<tr>
+<td>G16</td>
+<td>8 KiB</td>
+<td>23 KiB</td>
+<td>最後 1 KiB</td>
+</tr>
+<tr>
+<td>G22</td>
+<td>8 KiB</td>
+<td>54 KiB</td>
+<td>最後 2 KiB</td>
+</tr>
+</tbody></table>
+<p>若需要另外保留一組手動測試批次，可在 App 根目錄雙擊 <code>generate_test_bins.bat</code>，或執行：</p>
+<pre><code class="language-powershell">powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\generate_test_bins.ps1
+</code></pre>
+<p>腳本使用 Windows PowerShell／.NET 及該 App 內的 <code>app_config.ps1</code>，
+讀取 <code>DefaultBuild/*_update.bin</code>，不重新編譯或修改 Boot／App 原始碼。
+來源的 metadata、CRC、向量範圍與 App C header 身分先通過檢查，才建立測試檔。</p>
+<table>
+<thead>
+<tr>
+<th>產物／處理</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>test_bins/auto/*.bin</code></td>
+<td>自動建置維護的一組測試檔<br>檔名同時標示 Flash 級距與實際 App BIN 大小</td>
+</tr>
+<tr>
+<td><code>test_bins/&lt;batch&gt;/*.bin</code></td>
+<td>手動入口每次建立獨立批次，不覆寫先前批次</td>
+</tr>
+<tr>
+<td>預設 Flash 級距</td>
+<td>16／32／64／128／256／512／1024 KiB<br>扣除實際 App 起點，限制於 App capacity<br>自動產物另確保包含該工程的最大 App 容量</td>
+</tr>
+<tr>
+<td><code>0xFF</code> 填充</td>
+<td>保留原本可執行 App 與向量表<br>從原 CRC 位置填到新 CRC 前，不截短程式</td>
+</tr>
+<tr>
+<td>長度與 CRC</td>
+<td>更新 BIN <code>0x118..0x11B</code> 的 image_size<br>最後 4 bytes 為重新計算的 little-endian CRC32</td>
+</tr>
+<tr>
+<td><code>index.html</code>／<code>manifest.csv</code></td>
+<td>實際 bytes、CRC、SHA-256、來源雜湊、版本、build、更新介面與填充值<br>HTML 提供各 BIN 的連結</td>
+</tr>
+<tr>
+<td><code>skipped.csv</code></td>
+<td>說明超出實體 Flash 或現有 App 放不下的級距</td>
+</tr>
+<tr>
+<td><code>.owned.csv</code></td>
+<td>產生器的檔案歸屬與雜湊紀錄<br>不作為使用者設定輸入</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>1 KiB 為 1024 bytes。</p>
+</li>
+<li><p>F13 App 上限 119 KiB。</p>
+</li>
+<li><p>F24 兩種 CAN 模式均為 247 KiB，保留末端 1 KiB。</p>
+</li>
+<li><p>需要完整 120／248 KiB 時，工程設定與 RFP 安裝限制見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-debug-monitor">Flash 尾端保護的重要事項</a>。</p>
+</li>
+<li><p>既有 App 若變大，放不下的級距會略過。</p>
+</li>
+<li><p>其他有效檔案仍可產生，同一長度不重複輸出。</p>
+</li>
+<li><p>來源及產物相同時，自動建置沿用該組產物。</p>
+</li>
+<li><p>來源更新時，只替換歸屬與雜湊均符合的自動產物。</p>
+</li>
+<li><p>若 <code>auto</code> 內有手動修改或額外檔案，會停止替換並指出原因，原檔保留。</p>
+</li>
+<li><p>需要保留這組內容時，可將整個 <code>auto</code> 資料夾改名（例如 <code>manual_saved</code>），再重建以產生新的 <code>auto</code>。</p>
+</li>
+<li><p>既有 <code>test_bins/&lt;batch&gt;</code> 不受自動替換影響。</p>
+</li>
+<li><p>整個 <code>test_bins/</code> 由 Git 排除。</p>
+</li>
+<li><p>版本、build、minimum Boot 與更新政策沿用來源，Tool 仍依板上資訊執行原有檢查。</p>
+</li>
+<li><p>測試檔依其介面使用既有 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#mcu-can-device">CAN Device 更新操作</a> 或 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#uart-device-operation">UART／Xmodem／I2C 更新操作</a>， 實際結果保留在 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-confirmation">Tool JSON 更新報告</a>。</p>
+</li>
+<li><p><code>0xFF</code> 填充描述這一種資料內容。</p>
+</li>
+<li><p>離線檢查不代表實板更新或任意資料的寫入效能已驗證。</p>
+</li>
+</ul>
+
+<h4 id="device-app-runtime-log">D4. App 執行標籤與每秒 counter</h4>
+<ul>
+<li>診斷 UART 使用 115200。</li>
+<li>兩個 App 都在主迴圈輸出每秒遞增 counter， timer ISR 僅提供時基／事件。</li>
+<li>不在 ISR 內格式化或傳送文字。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>可編輯位置</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td>App <code>custom_func.h</code> 的 <code>APP_RUNTIME_LOG_TAG</code></td>
+<td>選擇 <code>"V1"</code>／<code>"V2"</code> 等觀察標籤<br><code>custom_func.c</code> 的主迴圈輸出 counter</td>
+</tr>
+<tr>
+<td>F24</td>
+<td>App <code>app_runtime_log.h</code> 的 <code>APP_RUNTIME_LOG_TAG</code></td>
+<td>同樣選擇觀察標籤<br><code>custom_func.c</code> 每秒呼叫 App 專用 counter formatter，再經 UART 輸出</td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">app image tag: V1
+log(timer)-V1: 0
+log(timer)-V1: 1
+log(timer)-V1: 2
+</code></pre>
+<ul>
+<li>counter 從 App 啟動後的零開始，以十進位遞增。</li>
+<li>空白對齊不影響其數值。</li>
+<li>標籤獨立於 metadata 的 <code>APP_IMAGE_VERSION</code>。</li>
+<li>只改標籤不會改變 Tool 的版本比較。</li>
+<li>編輯後依 <a href="#device-app-build">App-only 建置</a> 重新封裝、載入更新 BIN， 更新後同時核對 Tool 的 App 啟動確認與 UART 輸出。</li>
+</ul>
+<p><a id="device-app-validation"></a></p>
+
+<h3 id="guide-app-development-5">E. BIN 與向量驗證</h3>
+<table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>要檢查的結果</th>
+<th>未通過時</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>產表</td>
+<td>新 C header entry 對應到正確 slot<br>source 有且僅有對應的正常 ISR</td>
+<td>不手改生成檔，修 source／MTPJ／C header</td>
+</tr>
+<tr>
+<td>map／向量 bytes</td>
+<td>table 在 <code>0x2000</code>，metadata 不佔 code<br>BR 指向 App code，ISR 應有 RETI</td>
+<td>不更新 MCU<br>先查 linker／pragma／註冊</td>
+</tr>
+<tr>
+<td>BIN offline</td>
+<td>size 等於檔長、metadata reserved FF、CRC match、role／CAN／ABI 正確</td>
+<td>不用修改 Tool 欄位繞過</td>
+</tr>
+<tr>
+<td>Tool Load Update Image</td>
+<td>Metadata VALID、CRC MATCH、新 version／build<br>這仍只是 offline 資訊</td>
+<td>重查 producer／封裝及實際載入檔案</td>
+</tr>
+<tr>
+<td>Discover live device</td>
+<td>MCU／target／geometry／CAN／IRQ ABI／minimum Boot 相容</td>
+<td>不送 START<br>不能把載入 BIN 身分當 live 身分</td>
+</tr>
+<tr>
+<td>更新與 reset</td>
+<td>END 成功後，確認 App INFO／UART 與載入映像一致、正常與新增 IRQ，Boot 區未變</td>
+<td>保留 log／trace，分別記錄 END ACK 與 App 執行證據</td>
+</tr>
+</tbody></table>
+<h4 id="e1-tool-驗證與更新後-app-證據">E1. Tool 驗證與更新後 App 證據</h4>
+<pre><code class="language-mermaid">flowchart TD
+    BUILD["App clean rebuild / packaging guards"] --&gt; OFF["檢查新 BIN&lt;br/&gt;metadata / version / size / CRC"]
+    OFF --&gt; LIVE["Tool：Probe host + Discover device&lt;br/&gt;比對 live contract"]
+    LIVE --&gt; OK{"全部相容？"}
+    OK --&gt;|"否"| STOP["停止；不送 START / 不擦 Flash"]
+    OK --&gt;|"是"| CAN["Enter Boot → metadata SEAL&lt;br/&gt;START → blocks → END"]
+    CAN --&gt; RESET["Reset 後 Boot 再驗證"]
+    RESET --&gt; APP["確認 App 版本 / IRQ 功能&lt;br/&gt;另留 Boot 未變的證據"]
+</code></pre>
+<ul>
+<li>INTP1 範例涵蓋來源登錄與產表。</li>
+<li>實際 IRQ 功能仍需搭配板端初始化與量測。</li>
+<li>F13 與 F24 device 的正常 CAN App 更新及啟動皆已完成實板驗證。</li>
+<li>F24 的報告與 UART counter 見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#f24-device-update-example">更新結果</a>。</li>
+<li>不同速率、其他 IRQ、取消與斷電等條件分別驗證。</li>
+<li>CRC 用於完整性檢查。</li>
+<li>更新中斷後，Boot 於下次啟動重新驗證現有映像，驗證有效才進入 App。</li>
+</ul>
+
+<h3 id="guide-app-development-6">F. 常見錯誤與只換 App 的邊界</h3>
+<table>
+<thead>
+<tr>
+<th>變更／錯誤</th>
+<th>處理原則</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只改 App version／build 或相容的一般 IRQ</td>
+<td>產表、重建與封裝 App<br>不因 ISR 名稱改動重燒 Boot</td>
+</tr>
+<tr>
+<td>改 MCU／App start／geometry／IRQ ABI／更新協定</td>
+<td>屬於共同契約變更<br>同步 Boot、App、producer、Tool／validator 並重新驗證</td>
+</tr>
+<tr>
+<td>Vector 位址填入 <code>0x2014</code>、IRQ index 或保留／奇數 vector</td>
+<td>填寫合法實體 byte address<br>INTP1 範例為 <code>0x0A</code>，並以工程 header 核對</td>
+</tr>
+<tr>
+<td>C 檔只複製進資料夾，沒有加入 MTPJ</td>
+<td>generator 或 linker 應拒絕<br>先修正專案登錄</td>
+</tr>
+<tr>
+<td>ISR 帶 <code>vect=</code>／static／普通函式，或 symbol 拼錯</td>
+<td>改成正常 global interrupt ISR，再核對 C header 與 generated table</td>
+</tr>
+<tr>
+<td>覆蓋原有 UART／timer mappings</td>
+<td>先恢復仍在用的清單<br>新增不是替換整份 C header</td>
+</tr>
+<tr>
+<td>手改 <code>.inc</code>、generated table、identity、BIN bytes／CRC</td>
+<td>由兩份 C header／ISR 來源修改並重建<br>CheckOnly 僅檢查，不更新產生檔</td>
+</tr>
+</tbody></table>
+<p>同一份 Boot 可搭配 App A／B 的不同 ISR 清單，前提是完整共同契約不變。
+新增 IRQ 後，仍核對硬體初始化、stack、pending flag 與實際 IRQ 行為。</p>
+<p><a id="device-can-bitrate"></a></p>
+
+<h3 id="guide-app-development-7">G. Device CAN 速率：250K／500K／1M</h3>
+<ul>
+<li>本節設定 MCU CAN device 的 Classical CAN 更新速率，單位為 kbit/s 或 Mbit/s。</li>
+<li>Boot 與 App 的 INFO／ENTER／更新通訊使用相同速率。</li>
+<li>範例預設 500 kbit/s。</li>
+<li>Tool 的 CAN Nominal 下拉選單設定 MCU CAN host 的 bus timing，不改寫 device register 或 metadata。</li>
+<li>PC 與 host 之間的 Host Baud 仍是獨立的 UART 設定。</li>
+</ul>
+<h4 id="g1-修改位置與計算來源">G1. 修改位置與計算來源</h4>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>實際 CAN timing 輸入</th>
+<th>Boot／App 的引用方式</th>
+<th>目前時鐘／時序</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td><strong>Boot 與 App 各自</strong>的 <code>hal/can/RSCANlite.h</code>：<code>CAN_CFG_C0_BAUDRATE_L</code></td>
+<td>分別修改兩份 driver 設定，並核對各工程的 <code>can_boot_config.h</code> metadata 契約</td>
+<td>fCAN 16 MHz<br>SS／TSEG1／TSEG2＝1／11／4 TQ<br>sample point 75%</td>
+</tr>
+<tr>
+<td>F24</td>
+<td>Boot <code>hal/device/f24_device_config.h</code>：<code>CAN_CFG_NBRP</code></td>
+<td>Boot／App 的 CS+ preinclude 各自引用本工程 header<br>保留此設定，不直接修改生成的 <code>smc_gen</code></td>
+<td>fCAN 40 MHz<br>SS／TSEG1／TSEG2＝1／15／4 TQ<br>sample point 80%</td>
+</tr>
+</tbody></table>
+<p>兩者使用相同計算式：</p>
+<p><code>bitrate = fCAN / ((BRP register + 1) × (1 + TSEG1 + TSEG2))</code></p>
+<ul>
+<li><p>F13：寫入 <code>r_rl78_can_drv.c</code> 的 <code>C0CFGL/C0CFGH</code>。</p>
+</li>
+<li><p>F24：寫入生成 driver <code>r_rscanfd_rl78.c</code> 的 <code>C0NCFGL/C0NCFGH</code><br><code>CAN_CFG_NMNL_TSEG1/2</code> 由設定 header 轉成 register encoding。</p>
+</li>
+<li><p>核對依據：各工程原始碼與 MCU 硬體手冊的 CAN bit timing／configuration register。
+F13 原始設定可直接開啟 <a href="https://github.com/released/RL78_F13_Boot_loader_CAN/blob/main/hal/can/RSCANlite.h">Boot RSCANlite.h</a>
+及 <a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/hal/can/RSCANlite.h">App RSCANlite.h</a>。</p>
+</li>
+<li><p>以下只調整 BRP，保留上述 clock、TSEG1／2 與現有 SJW。</p>
+</li>
+<li><p>改 clock 或 TSEG 時需重新計算。</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>選定速率</th>
+<th>F13 <code>CAN_CFG_BAUDRATEL(...)</code> 參數</th>
+<th>F24 <code>CAN_CFG_NBRP</code></th>
+<th>nominal mask／單一 bit</th>
+<th>Metadata LE32 bytes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>250 kbit/s</td>
+<td><code>3U</code>，除 4</td>
+<td><code>(7)</code>，除 8</td>
+<td><code>0x00000002UL</code>／bit1</td>
+<td><code>02 00 00 00</code></td>
+</tr>
+<tr>
+<td>500 kbit/s</td>
+<td><code>1U</code>，除 2</td>
+<td><code>(3)</code>，除 4</td>
+<td><code>0x00000004UL</code>／bit2</td>
+<td><code>04 00 00 00</code></td>
+</tr>
+<tr>
+<td>1 Mbit/s</td>
+<td><code>0U</code>，除 1</td>
+<td><code>(1)</code>，除 2</td>
+<td><code>0x00000010UL</code>／bit4</td>
+<td><code>10 00 00 00</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>速率宣告位於 Boot 與 App 各自 <code>can_boot_config.h</code> 的 <code>CAN_BOOT_NOMINAL_500K_MASK</code>， 數值使用表中的選定速率單一 bit。</li>
+<li>它提供 metadata 與 live INFO 比對值，不設定 CAN register。</li>
+<li>固定單一速率的 device 不宣告多個速率 bit。</li>
+<li>例如 <code>0x16</code> 不會讓 Boot 自動辨識三種速率。</li>
+<li>Classical 的 <code>CAN_BOOT_DATA_BITRATE_MASK</code> 保持零。</li>
+<li>nominal mask 位於 metadata <code>0x30..0x33</code>，即 BIN offset <code>0x130..0x133</code>、本配置 Flash <code>0x2130..0x2133</code>。</li>
+</ul>
+<h4 id="g2-以-250-kbits-完成一次配置">G2. 以 250 kbit/s 完成一次配置</h4>
+<ol>
+<li>保存目前 Boot HEX、App BIN 與設定檔<br>選定配對的 MCU CAN device Boot／App。</li>
+<li>修改實際 timing：F13 在 <strong>兩份</strong> <code>RSCANlite.h</code> 將 <code>CAN_CFG_BAUDRATEL(1U)</code> 改成 <code>CAN_CFG_BAUDRATEL(3U)</code><br>
+F24 在 Boot 與 App 各自的 <code>hal/device/f24_device_config.h</code> 將 <code>CAN_CFG_NBRP (3)</code> 改成 <code>(7)</code>。</li>
+<li>在該 device 各工程的 <code>can_boot_config.h</code>，將 <code>CAN_BOOT_NOMINAL_500K_MASK</code> 設為 <code>(0x00000002UL)</code>。
+App 的 metadata／INFO 由該工程的本機契約產生，不手改生成的 INC／BIN。</li>
+<li>核對 App 發行版本／build，clean rebuild <strong>Boot 與 App</strong>，執行原有 pre-build／post-build。
+F13／F24 均可分別在 CS+ 對兩個 <code>.mtpj</code> 執行 Rebuild，或在 Boot 與 App 各自的根目錄執行：</li>
+</ol>
+<p>在此 App 的 CS+ 工程執行 <strong>Build／Rebuild</strong>，核對 Output 中的產表、連結與封裝結果。</p>
+<ol start="5">
+<li>核對成功建置結果、Boot 分區／512-byte 餘裕、App metadata、BR table 與 CRC。</li>
+</ol>
+<ul>
+<li>在 <code>app_build_report.html</code> 確認 nominal mask 為 <code>0x02</code>，並核對來源 timing。</li>
+<li>報告不是 bus 波形量測。</li>
+<li>本節範例改為 1 Mbit/s 時，使用表中的 BRP 與 mask <code>0x10</code>，其餘流程相同。</li>
+</ul>
+<ol start="6">
+<li>使用燒錄器分別安裝新速率的 Boot HEX 與封裝 App HEX。</li>
+</ol>
+<ul>
+<li>保留分區／option bytes／保護範圍。</li>
+<li>檔案選擇見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#downloads">韌體下載與安裝</a>。</li>
+<li>CAN 更新只改 App，不能將已安裝的 500K Boot 一併換成 250K Boot。</li>
+</ul>
+<ol start="7">
+<li>Tool Open + Probe Host，在 CAN 頁選 Classical CAN／250K<br>analyzer 也設為 250K。
+載入此次 <code>*_update.bin</code>，確認 Interface / Rate、Metadata VALID、CRC MATCH。</li>
+<li>Discover device，核對 live INFO 的 nominal mask 與 BIN／Tool 相符。</li>
+</ol>
+<ul>
+<li>若 App 正在執行，Enter Boot 後接續 Start Device Update。</li>
+<li>完成後核對 App 確認、UART counter 與下一次 Discover。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    RATE["選定 MCU CAN device 速率"] --&gt; DRIVER["Boot／App 實際 CAN timing"]
+    RATE --&gt; META["CAN 契約的 nominal mask"]
+    DRIVER --&gt; BUILD["Clean rebuild Boot 與 App"]
+    META --&gt; BUILD
+    BUILD --&gt; CHECK["檢查封裝／metadata／CRC／分區"]
+    CHECK --&gt; INSTALL["燒錄器安裝配對 Boot／App"]
+    INSTALL --&gt; TOOL["Tool 與 analyzer 選相同 CAN 速率"]
+    TOOL --&gt; LIVE{"Discover／BIN／live 設定相符？"}
+    LIVE --&gt;|"是"| UPDATE["Enter Boot／更新／確認 App"]
+    LIVE --&gt;|"否"| STOP["停止更新；核對 timing 與契約"]
+</code></pre>
+<h4 id="g3-驗證與錯誤定位">G3. 驗證與錯誤定位</h4>
+<table>
+<thead>
+<tr>
+<th>現象／檢查</th>
+<th>核對位置與結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Discover timeout</td>
+<td>先核對 device 真正的 Boot／App timing、Tool／analyzer 速率、clock、ACK、接線與終端<br>尚未收到 INFO 不能以 BIN 宣告證明板上設定</td>
+</tr>
+<tr>
+<td>BIN 或 live rate mismatch</td>
+<td>核對 nominal mask、App producer 與已安裝 Boot／App 是否來自同一次配對建置<br>只改 driver 或只改 mask 都不完整</td>
+</tr>
+<tr>
+<td>App 可探索，Enter Boot 後失聯</td>
+<td>核對 Boot 與 App 的實際 timing 是否一致<br>F13 特別核對兩份 <code>RSCANlite.h</code></td>
+</tr>
+<tr>
+<td>完成更新後的 App 驗證</td>
+<td>CRC／App INFO／UART counter 分別確認<br>以 analyzer 核對實際速率與 error frame</td>
+</tr>
+<tr>
+<td>速率驗證範圍</td>
+<td>本節列出依現有 clock 計算的 presets<br>500K 有正常更新紀錄，250K／1M 的連續更新、重啟與故障復原需分別保留實板證據</td>
+</tr>
+<tr>
+<td><a href="experiments.html#device-update-timing">App update measurements</a>.</td>
+<td></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_WORKSHOP_END -->
+
+<hr>
+<p><a href="xmodem-device.html">上一主題：Xmodem Bootloader 與協定格式</a> · <a href="index.html">指南入口</a> · <a href="serial-device.html">下一主題：串列 ISP 工程設定</a></p>

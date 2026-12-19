@@ -1,0 +1,58 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">CAN FD 範圍與共用協定</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="app-development.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/can-fd-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/can-fd-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/can-fd-device.html">RA6（範圍與共用協定）</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<ul>
+<li><a href="#interface-scope">RA6M3 範例範圍</a></li>
+</ul>
+
+<h2 id="interface-scope">RA6M3 範例範圍</h2>
+<p>此套 RA6M3 工程目前提供 I2C、UART、Xmodem 的 Transfer／Boot／App，未提供 CAN FD 範例。此狀態描述工程範圍，不推定其他 RA MCU 或 EVM 的硬體能力。</p>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/can-fd-device.html">共用 CAN FD 工程與格式</a>。</li>
+<li><a href="../slide_boot_loader_for_RH850/can-fd-device.html">RH850 CAN FD 對照</a>。</li>
+<li><a href="examples.html">RA6M3 可用工程索引</a>。</li>
+</ul>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">章節索引</a></p>

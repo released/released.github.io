@@ -1,0 +1,144 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RA6 Bootloader</a></p>
+
+<h1 id="article_top">串列工程、EVM 與接線</h1>
+<p>串列工程、EVM 與接線</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/serial-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/serial-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/serial-device.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>封包查表：</strong> <a href="serial-protocol.html#guide-serial-device-5">Frame、命令、INFO 與 Status</a></p>
+<!-- TASK_AID_END -->
+
+
+<ul>
+<li><a href="#ra6m3-evm-wiring">EK-RA6M3 接線速查</a></li>
+<li><a href="#ra6m3-debug-boot">J-Link、J15 與 J16</a></li>
+<li><a href="#guide-serial-device-1">配置與資料來源</a></li>
+<li><a href="#guide-serial-device-2">e² studio 建置與產物</a></li>
+</ul>
+
+<h2 id="ra6m3-evm-wiring">EK-RA6M3 接線速查</h2>
+<p>EVM：<strong>EK-RA6M3 v1</strong>。MCU：<strong>R7FA6M3AH3CFC，LQFP176</strong>。資料線接 MCU Host Bridge，SCI7 Log 另接 USB-UART。</p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>MCU 訊號</th>
+<th>EVM 接點</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART／Xmodem TX</td>
+<td>SCI8／P105</td>
+<td>PMOD2 J25-2</td>
+</tr>
+<tr>
+<td>UART／Xmodem RX</td>
+<td>SCI8／P104</td>
+<td>PMOD2 J25-3</td>
+</tr>
+<tr>
+<td>I2C SCL</td>
+<td>IIC2／P512</td>
+<td>J24-10</td>
+</tr>
+<tr>
+<td>I2C SDA</td>
+<td>IIC2／P511</td>
+<td>J24-9</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td>SCI7／P613</td>
+<td>J23-2</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td>SCI7／P614</td>
+<td>J23-1</td>
+</tr>
+<tr>
+<td>共地</td>
+<td>GND</td>
+<td>例如 J25-5／J25-11</td>
+</tr>
+<tr>
+<td>LED1</td>
+<td>P403，active-high</td>
+<td>藍色 LED，E27 保持連通</td>
+</tr>
+</tbody></table>
+<ul>
+<li>UART TX 接對端 RX，RX 接對端 TX。</li>
+<li>I/O 使用相容的 3.3 V 訊號，各裝置共地。</li>
+<li>I2C 的 R11／R41 為 1.5 kΩ 上拉至 3.3 V。其他模組的上拉須一併評估。</li>
+<li>PMOD／mikroBUS／shield 的共享腳位須避免其他輸出占用。</li>
+<li>Tool 文件中的 Device UART0 Log，在此對應 SCI7。SCI8 通道號不等於 Bridge port 編號。</li>
+</ul>
+<p>來源：<a href="https://www.renesas.com/en/document/mat/ek-ra6m3-v1-users-manual">EK-RA6M3 v1 手冊</a>，connector tables 與 schematics。</p>
+
+<h2 id="ra6m3-debug-boot">J-Link、J15 與 J16</h2>
+<ul>
+<li>J10 DEBUG USB 提供版載 SEGGER J-Link。下載／除錯介面選 SWD。</li>
+<li>J8 使用 1–2，J9 開路，J29 四組保持接上。</li>
+<li>J16 開路時從使用者 Flash 啟動，適用此套 Boot／App。</li>
+<li>J16 短路後重置會進入 MCU ROM SCI／USB loader。</li>
+<li>P201／MD 保留為硬體 boot-mode strap，不設為 GPIO 輸出。</li>
+<li>J15 預設 1–2，負責 USB FS 電源路徑。</li>
+<li>SCI7 Log 從 J23 引出，與 J-Link debug USB 分開。</li>
+</ul>
+
+<h2 id="guide-serial-device-1">配置與資料來源</h2>
+<table>
+<thead>
+<tr>
+<th>可編輯輸入</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>configuration.xml</code></td>
+<td>FSP Stack／Pins／Clock</td>
+</tr>
+<tr>
+<td><code>src/isp_project_config.h</code></td>
+<td>bus rate、I2C address、Log enable</td>
+</tr>
+<tr>
+<td><code>src/app_image_config.h</code></td>
+<td>App version、build、version policy</td>
+</tr>
+<tr>
+<td><code>src/custom_func.c/.h</code></td>
+<td>hardware_init／loop、timer flags、LED／Log</td>
+</tr>
+<tr>
+<td><code>src/hal/</code></td>
+<td>ISP、bus、image、Flash adapters</td>
+</tr>
+</tbody></table>
+<p>預設 24-MHz crystal、PLL 240 MHz、CPU／PCLKA／PCLKD 120 MHz、PCLKB／FCLK 60 MHz。GPT0 每 1 ms 計數並舉旗標，前景執行 LED／Log。</p>
+
+<h2 id="guide-serial-device-2">e² studio 建置與產物</h2>
+<ol>
+<li>以 Existing Projects into Workspace 匯入所選工程。</li>
+<li>確認 R7FA6M3AH3CFC、FSP 6.7.0 與 LLVM22.1.0。</li>
+<li>在 <code>configuration.xml</code> 檢視 Stack、Pins 與 Clock。</li>
+<li>修改 FSP 設定後執行 Generate Project Content。</li>
+<li>執行 Project → Build Project。</li>
+</ol>
+<ul>
+<li><code>Debug/*.elf</code>：J-Link 下載與除錯。</li>
+<li><code>Debug/*.hex</code>：該角色的 programmer 映像。</li>
+<li>App <code>Debug/*_update.bin</code>：ISP 更新映像。</li>
+<li>App <code>test_bins/auto/</code>：保留真實程式的 64／128／256／512／1024／1952-KiB 測試映像。</li>
+<li>一般建置檢查既有 FSP 產物，不自動重設使用者設定。</li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">指南入口</a></p>

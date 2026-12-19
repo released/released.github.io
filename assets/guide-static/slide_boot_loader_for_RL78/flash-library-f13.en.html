@@ -1,0 +1,43 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">RL78/F13 Flash library and IDE implementation</h1>
+<p>Create model-specific Boot / App projects and configure Flash, RAM, IRQ and handoff.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/flash-library-f13.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-library.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-library.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>Common prerequisites:</strong> <a href="flash-library.html#flash-library-workshop">Memory contract, project setup and acceptance</a></p>
+<!-- TASK_AID_END -->
+
+
+<h3 id="flash-only-f13">F13: FSL Type01 setup steps</h3>
+<p><a href="flash-library.html#flash-library-workshop">Common workflow and acceptance</a> · <a href="flash-library.html#flash-csplus">CS+ project creation</a> · <a href="flash-library.html#flash-rl78-handoff">IRQ/return arrangement</a></p>
+<ul>
+<li>Device <code>R5F10BMG</code></li>
+<li>this walkthrough retains the serial example's CPU <code>32 MHz</code> and Boot <code>8 KiB</code>.</li>
+</ul>
+<ol>
+<li>Create the projects with the CS+ steps in the shared section. Add vendor <code>FSL/lib/fsl.lib</code>, <code>fsl.h</code> and <code>fsl_types.h</code><br>use this project's <code>FSL/lib</code> for include/library search paths.</li>
+<li>Use the <a href="https://github.com/released/RL78_F13_ISP_Boot_loader_UART/blob/main/hal/flash/fsl_flash_interface.c">complete Flash adapter</a> as the adapter reference. <code>init_fcl()</code> is its historical function name<br>the implementation uses FSL.</li>
+<li>After confirming clock/PLL operation, set descriptor values <code>FULL_SPEED_MODE</code>, <code>FREQUENCY_32M</code> and <code>INTERNAL_MODE</code>. Call <code>FSL_Init()</code> and require <code>FSL_OK</code>.</li>
+<li>Call <code>FSL_Open()</code>, <code>FSL_PrepareFunctions()</code> and, when extension functions are needed, <code>FSL_PrepareExtFunctions()</code>. Do not erase/program before preparation completes.</li>
+<li>Retain Boot linker sections <code>FSL_FCD</code>, <code>FSL_RCD</code>, <code>FSL_BCD</code> and <code>FSL_BECD</code>, with ROM starting at <code>0x000D8</code>. Ordinary data/BSS starts at <code>0xFE500</code><br>reserve <code>.boot_info</code> at <code>0xFF700</code>.</li>
+<li>Check the selected part's self-RAM in the <a href="https://www.renesas.com/en/document/mat/rl78-family-flash-self-programming-library-type01-users-manual">FSL manual</a><br>do not allocate ordinary variables in the library work area. This configuration uses internal status checking and masks ordinary interrupts during Flash operations.</li>
+<li>For erase at <code>0x2000</code>, the block number is <code>0x2000 &gt;&gt; 10 = 8</code>. Call <code>FSL_Erase(8)</code> only when <code>FSL_BlankCheck(8)</code> reports a blank-check error<br>stop on other errors.</li>
+<li>Use <code>__near fsl_write_t</code> and a RAM source for programming. destination <code>0x2000</code> and word count <code>1</code> specify four bytes. Check <code>FSL_Write()</code> and perform readback of those four bytes.</li>
+<li>End the library lifecycle with <code>FSL_Close()</code>, establish readable Flash and restore IRQ state. The custom Host sends a segment and waits for its completion reply during this interval.</li>
+<li>Retain ordinary App text at <code>0x02200</code>, with complete IRQ slots from <code>0x02000</code>. Handoff RAM is <code>16</code> bytes at <code>0xFF710</code><br>apply the RL78 handoff steps in the shared section.</li>
+</ol>
+<ul>
+<li>The FSL self-RAM for this F13 part is <code>0xFDF00..0xFE2FF</code><br>do not allocate ordinary data there.</li>
+<li>The <a href="https://www.renesas.com/en/document/mat/rl78-family-self-ram-list-flash-self-programming-library-rev305">vendor self-RAM list</a> also excludes stack, library buffer / arguments, ISR branch destination and DMA source / destination from <code>0xFFE20..0xFFEDF</code> during programming.</li>
+</ul>
+<p><a href="https://github.com/released/RL78_F13_ISP_Boot_loader_UART">F13 Boot project and settings</a> · <a href="https://github.com/released/RL78_F13_ISP_Boot_loader_UART_app">F13 App startup/IRQ reference</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

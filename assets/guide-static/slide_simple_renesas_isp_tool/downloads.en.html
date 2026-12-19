@@ -1,0 +1,430 @@
+<p><a href="https://released.github.io/">Knowledge base home</a> · <a href="index.html">Simple Renesas ISP Tool and MCU bridge operations</a></p>
+
+<h1 id="article_top">Downloads and firmware outputs</h1>
+<p>Tool, Host and Device sources, installation files and update BIN.</p>
+<!-- PUBLIC_RESOURCES_BEGIN -->
+
+<h2 id="downloads">Download and operation overview</h2>
+<p><a href="#sample-repositories">MCU samples on GitHub: select Transfer / Boot / App by model and interface</a></p>
+<ul>
+<li><p>Host connects to PC through Host Link and to the device through the selected CAN, UART or I2C interface.</p>
+</li>
+<li><p>F13 / F24 (MCU CAN device) and RH850 each have independent Transfer / Boot / App projects.</p>
+</li>
+<li><p>F24 (MCU CAN host) uses independent Bridge Boot / App and updates its own App through Misc / UART.</p>
+</li>
+<li><p>The links below provide Tool, MCU host and MCU device downloads and project documentation.</p>
+</li>
+<li><p>Install Boot initially with a programmer; use the corresponding Tool flow for subsequent App updates.</p>
+</li>
+<li><p>Host and Device images are not interchangeable.</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Download / sources / documentation</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC Tool</td>
+<td><a href="https://raw.githubusercontent.com/released/simple_renesas_isp_tool/main/build/FirmwareUpgradeTool.exe">Windows EXE</a> / <a href="https://github.com/released/simple_renesas_isp_tool">Full sources</a></td>
+<td>Windows x64<br>Install the actual VCOM driver, then select COM and Probe Host</td>
+</tr>
+<tr>
+<td>F24 (MCU CAN host) Boot</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/tree/main/firmware/RL78_F24_Bridge_boot">Boot project</a> / <a href="https://raw.githubusercontent.com/released/simple_renesas_isp_tool/main/firmware/RL78_F24_Bridge_boot/DefaultBuild/RL78_F24_Bridge_boot.mot">Boot MOT</a></td>
+<td>First installation with a programmer<br>Misc does not update Boot</td>
+</tr>
+<tr>
+<td>F24 (MCU CAN host) App</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/tree/main/firmware/RL78_F24_Bridge_app">App project</a> / <a href="https://raw.githubusercontent.com/released/simple_renesas_isp_tool/main/firmware/RL78_F24_Bridge_app/DefaultBuild/RL78_F24_Bridge_app_bridge_update.bin">Misc update BIN</a> / <a href="https://raw.githubusercontent.com/released/simple_renesas_isp_tool/main/firmware/RL78_F24_Bridge_app/DefaultBuild/RL78_F24_Bridge_app_flash.mot">Initial programmer App MOT</a></td>
+<td>Misc loads <code>_bridge_update.bin</code> over UART115200<br>Use <code>_flash.mot</code> with Boot MOT for initial programmer installation</td>
+</tr>
+</tbody></table>
+<!-- SAMPLE_REPOSITORIES_BEGIN -->
+
+<h3 id="sample-repositories">MCU samples on GitHub</h3>
+<p>Select an independent Custom Transfer, Boot or App repository by MCU and interface.</p>
+<ul>
+<li><p><a href="#sample-repositories-rl78">RL78</a>：<a href="#sample-repositories-f13">F13</a>／<a href="#sample-repositories-f24">F24</a>／<a href="#sample-repositories-g16">G16</a>／<a href="#sample-repositories-g22">G22</a></p>
+</li>
+<li><p><a href="#sample-repositories-rh850">RH850</a></p>
+</li>
+<li><p><a href="#sample-repositories-ra6">RA6M3</a></p>
+</li>
+<li><p>Custom Transfer uses its own programmer image for communication tests.</p>
+</li>
+<li><p>Install Boot initially with a programmer.</p>
+</li>
+<li><p>The App repository provides source code and its paired update BIN.</p>
+</li>
+<li><p>The configuration and wiring links include MCU settings, image contracts and board records.</p>
+</li>
+</ul>
+<p><a id="sample-repositories-rl78"></a></p>
+
+<h4 id="sample-repositories-f13">RL78/F13</h4>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Custom Transfer</th>
+<th>Boot</th>
+<th>App</th>
+<th>Projects and wiring</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="https://github.com/released/RL78_F13_CAN_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN">Boot</a></td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/can-device.html#upgrade-f13-can">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="https://github.com/released/RL78_F13_UART_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_F13_ISP_Boot_loader_UART">Boot</a></td>
+<td><a href="https://github.com/released/RL78_F13_ISP_Boot_loader_UART_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#upgrade-f13-uart">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="https://github.com/released/RL78_F13_I2C_Slave_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_F13_ISP_Boot_loader_I2C">Boot</a></td>
+<td><a href="https://github.com/released/RL78_F13_ISP_Boot_loader_I2C_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-f13-i2c">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="https://github.com/released/RL78_F13_Xmodem_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_F13_ISP_Boot_loader_Xmodem">Boot</a></td>
+<td><a href="https://github.com/released/RL78_F13_ISP_Boot_loader_Xmodem_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#upgrade-f13-xmodem">Configuration and wiring</a></td>
+</tr>
+</tbody></table>
+
+<h4 id="sample-repositories-f24">RL78/F24</h4>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Custom Transfer</th>
+<th>Boot</th>
+<th>App</th>
+<th>Projects and wiring</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="https://github.com/released/RL78_F24_CAN_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_F24_Boot_loader_CAN">Boot</a></td>
+<td><a href="https://github.com/released/RL78_F24_Boot_loader_CAN_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/can-device.html#upgrade-f24-can">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="https://github.com/released/RL78_F24_CAN_FD_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_F24_Boot_loader_CAN_FD">Boot</a></td>
+<td><a href="https://github.com/released/RL78_F24_Boot_loader_CAN_FD_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/can-fd-device.html#upgrade-f24-can-fd">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="https://github.com/released/RL78_F24_UART_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_F24_ISP_Boot_loader_UART">Boot</a></td>
+<td><a href="https://github.com/released/RL78_F24_ISP_Boot_loader_UART_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#upgrade-f24-uart">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="https://github.com/released/RL78_F24_I2C_Slave_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_F24_ISP_Boot_loader_I2C">Boot</a></td>
+<td><a href="https://github.com/released/RL78_F24_ISP_Boot_loader_I2C_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-f24-i2c">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="https://github.com/released/RL78_F24_Xmodem_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_F24_ISP_Boot_loader_Xmodem">Boot</a></td>
+<td><a href="https://github.com/released/RL78_F24_ISP_Boot_loader_Xmodem_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#upgrade-f24-xmodem">Configuration and wiring</a></td>
+</tr>
+</tbody></table>
+
+<h4 id="sample-repositories-g16">RL78/G16</h4>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Custom Transfer</th>
+<th>Boot</th>
+<th>App</th>
+<th>Projects and wiring</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART</td>
+<td><a href="https://github.com/released/RL78_G16_UART_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_G16_ISP_Boot_loader_UART">Boot</a></td>
+<td><a href="https://github.com/released/RL78_G16_ISP_Boot_loader_UART_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#upgrade-g16-uart">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="https://github.com/released/RL78_G16_I2C_Slave_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_G16_ISP_Boot_loader_I2C">Boot</a></td>
+<td><a href="https://github.com/released/RL78_G16_ISP_Boot_loader_I2C_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-g16-i2c">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="https://github.com/released/RL78_G16_Xmodem_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_G16_ISP_Boot_loader_Xmodem">Boot</a></td>
+<td><a href="https://github.com/released/RL78_G16_ISP_Boot_loader_Xmodem_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#upgrade-g16-xmodem">Configuration and wiring</a></td>
+</tr>
+</tbody></table>
+
+<h4 id="sample-repositories-g22">RL78/G22</h4>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Custom Transfer</th>
+<th>Boot</th>
+<th>App</th>
+<th>Projects and wiring</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART</td>
+<td><a href="https://github.com/released/RL78_G22_UART_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_G22_ISP_Boot_loader_UART">Boot</a></td>
+<td><a href="https://github.com/released/RL78_G22_ISP_Boot_loader_UART_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#upgrade-g22-uart">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="https://github.com/released/RL78_G22_I2C_Slave_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_G22_ISP_Boot_loader_I2C">Boot</a></td>
+<td><a href="https://github.com/released/RL78_G22_ISP_Boot_loader_I2C_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#upgrade-g22-i2c">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="https://github.com/released/RL78_G22_Xmodem_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/RL78_G22_ISP_Boot_loader_Xmodem">Boot</a></td>
+<td><a href="https://github.com/released/RL78_G22_ISP_Boot_loader_Xmodem_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html#upgrade-g22-xmodem">Configuration and wiring</a></td>
+</tr>
+</tbody></table>
+
+<h4 id="sample-repositories-rh850">RH850/F1KM</h4>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Custom Transfer</th>
+<th>Boot</th>
+<th>App</th>
+<th>Projects and wiring</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_CAN_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_Boot_loader_CAN">Boot</a></td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_Boot_loader_CAN_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/can-device.html#upgrade-rh850-can">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_CAN_FD_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_Boot_loader_CAN_FD">Boot</a></td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_Boot_loader_CAN_FD_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/can-fd-device.html#upgrade-rh850-can-fd">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_UART_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART">Boot</a></td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/uart-device.html#upgrade-rh850-uart">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_I2C_Slave_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_I2C">Boot</a></td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_I2C_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html#upgrade-rh850-i2c">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_Xmodem_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem">Boot</a></td>
+<td><a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_Xmodem_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RH850/xmodem-device.html#upgrade-rh850-xmodem">Configuration and wiring</a></td>
+</tr>
+</tbody></table>
+
+<h4 id="sample-repositories-ra6">RA6M3</h4>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Custom Transfer</th>
+<th>Boot</th>
+<th>App</th>
+<th>Projects and wiring</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I2C</td>
+<td><a href="https://github.com/released/Sample_Project_RA6M3_I2C_Slave_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_I2C">Boot</a></td>
+<td><a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_I2C_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RA6/i2c-device.html#upgrade-ra6m3-i2c">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="https://github.com/released/Sample_Project_RA6M3_UART_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART">Boot</a></td>
+<td><a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RA6/uart-device.html#upgrade-ra6m3-uart">Configuration and wiring</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="https://github.com/released/Sample_Project_RA6M3_Xmodem_Transfer">Transfer</a></td>
+<td><a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_Xmodem">Boot</a></td>
+<td><a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app">App</a></td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RA6/xmodem-device.html#upgrade-ra6m3-xmodem">Configuration and wiring</a></td>
+</tr>
+</tbody></table>
+<!-- SAMPLE_REPOSITORIES_END -->
+
+<ul>
+<li>F24 host firmware uses the full Tool repository, including shared firmware sources and scripts.</li>
+<li>Device Boot, App and Transfer each own sources, configuration and tools and build independently.</li>
+<li>An App-only build does not require a Boot checkout.</li>
+<li>The actual installed Boot / App pair must still satisfy metadata, IRQ ABI, communication and partition contracts.</li>
+<li>Open App <code>.mtpj</code> in CS+ and run Build / Rebuild; existing hooks generate, package and validate automatically.</li>
+</ul>
+<h3 id="交付檔與安裝範圍">Delivery files and installation ranges</h3>
+<p>F13 CAN installation and update files:</p>
+<ul>
+<li><p><a href="https://raw.githubusercontent.com/released/RL78_F13_Boot_loader_CAN/main/DefaultBuild/boot0000_1FFF.hex">Boot-only HEX</a>: covers <code>0x0000..0x1FFF</code> and excludes App.</p>
+</li>
+<li><p><a href="https://raw.githubusercontent.com/released/RL78_F13_Boot_loader_CAN_app/main/boot_app.hex">Combined HEX for initial installation</a>: installs the complete image with a programmer.</p>
+</li>
+<li><p><a href="https://raw.githubusercontent.com/released/RL78_F13_Boot_loader_CAN_app/main/DefaultBuild/RL78_F13_Boot_loader_CAN_app_update.bin">CAN update BIN</a>: used for CAN App updates in the Tool.</p>
+</li>
+<li><p>Install Boot with a programmer.</p>
+</li>
+<li><p>Load BIN in the Tool for routine App updates.</p>
+</li>
+<li><p>F24 host <code>_bridge_update.bin</code> is for Misc.</p>
+</li>
+<li><p>F13 device <code>_update.bin</code> is for CAN.</p>
+</li>
+<li><p>After F24 host writing completes, press <code>Run Validated Bridge App</code> to start and reconfirm Host App.</p>
+</li>
+<li><p>HEX (Intel HEX) and MOT (Motorola S-record) contain addressed records.</p>
+</li>
+<li><p>BIN contains contiguous image data; the Tool checks its destination against metadata and live Boot contracts.</p>
+</li>
+<li><p>Extensions are not interchangeable, and text file size does not equal Flash program size.</p>
+</li>
+<li><p>F13 App root <code>boot_app.hex</code> includes Boot, App and <code>0xFF</code> in remaining regions for full initial programmer installation.</p>
+</li>
+<li><p><code>boot_app.bin</code> in the same directory has identical content for programming methods requiring raw binary, starting at <code>0x0000</code>.</p>
+</li>
+<li><p>It is not a CAN update BIN.</p>
+</li>
+<li><p>For an App-only update, use the CAN update BIN above instead of the combined image.</p>
+</li>
+<li><p>The original F24 App <code>.mot</code> and F13 project <code>.hex</code> are compilation / packaging inputs.</p>
+</li>
+<li><p>Formal installation uses <code>_flash.mot</code>, <code>flash_app_variable_CRC.hex</code> or a matching combined HEX with metadata / CRC included.</p>
+</li>
+<li><p>Routine updates use the corresponding update BIN.</p>
+</li>
+<li><p>Before reprogramming Boot / App, check actual MCU, file addresses and erase settings.</p>
+</li>
+<li><p>A partitioned image does not guarantee partition-only programmer erasure.</p>
+</li>
+</ul>
+<h3 id="操作與工程入口">Operation and project entry points</h3>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Web operations / flowcharts</th>
+<th>Detailed Tool docs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tool / F24 (MCU CAN host) flow and responsibilities</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#tool-bridge-flow">Tool and bridge action diagrams</a></td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/MULTIBUS_TOOL_GUIDE_zh-TW.md">Multi-interface architecture and flow</a></td>
+</tr>
+<tr>
+<td>MCU CAN device Boot startup, ENTER and timeout</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/#f13-boot-decision">Complete Boot→App conditions diagram</a></td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/F13_BOOT_UPDATE_FLOW_zh-TW.md">Boot decision and update flow</a></td>
+</tr>
+<tr>
+<td>Tool operation</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#tool-operation">COM / Host identity and operation entry</a></td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/SHARED_CONSOLE_BRIDGE_GUIDE_zh-TW.md">Shared UI and operation guide</a></td>
+</tr>
+<tr>
+<td>Update confirmation / diagnostics / reports</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-confirmation">App confirmation, differences and validation table</a></td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/UPDATE_VALIDATION_zh-TW.md">Update confirmation and validation records</a></td>
+</tr>
+<tr>
+<td>Update F24 (MCU CAN host) App</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#host-bridge-firmware">Misc: Host App update diagram and RUN</a></td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/BRIDGE_SELF_UPDATE_PROTOCOL.md">F24 UART self-update protocol</a></td>
+</tr>
+<tr>
+<td>Classical CAN device App update</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#f13-device-update">CAN: validation, Enter Boot, update and confirmation</a></td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/CAN_BLOCK_TRANSFER_V5_zh-TW.md">CAN block updates and protection</a></td>
+</tr>
+<tr>
+<td>Classical CAN Custom Transfer communication validation</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#custom-transfer">Custom Transfer operation</a></td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/F13_TRANSFER_PROTOCOL.md">Communication test protocol</a></td>
+</tr>
+<tr>
+<td>CAN FD device App update</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#can-fd-update">CAN FD: settings, update and App confirmation</a></td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/CAN_FD_UPDATE_zh-TW.md#can-fd-update">CAN FD update documentation</a></td>
+</tr>
+<tr>
+<td>CAN FD Custom Transfer communication validation</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/#can-fd-custom-transfer">Discover / Transfer Test operations</a></td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/CAN_FD_UPDATE_zh-TW.md#can-fd-custom-transfer">CAN FD communication test documentation</a></td>
+</tr>
+<tr>
+<td>Porting Boot code</td>
+<td><a href="https://released.github.io/slide_boot_loader_for_RL78/#boot-app-porting">Boot/App porting and vector engineering</a></td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/RL78_BOOT_APP_PORTING_GUIDE_zh-TW.md">Full porting guide</a></td>
+</tr>
+</tbody></table>
+<p><a id="tool-bridge-flow"></a></p>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/#can-update-walkthrough">CAN update walkthrough</a> compares Tool operations / BIN validation, MCU CAN host forwarding and MCU CAN device metadata / receive / Flash handling.</li>
+<li><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/CAN_UPDATE_WALKTHROUGH_zh-TW.md">MD</a> / <a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/CAN_UPDATE_WALKTHROUGH_zh-TW.pdf">PDF (Traditional Chinese)</a> provide matching offline versions.</li>
+</ul>
+<p>Flash mapping, the address / example value of each of the 256 metadata byte positions, generation / parsing code and CAN formats by byte
+are maintained in <a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference">Flash / Metadata / CAN porting reference</a>.</p>
+<!-- PUBLIC_RESOURCES_END -->
+
+<hr>
+<p><a href="index.html">Guide home</a> · <a href="operation.html">Next: Tool connection and operations</a></p>

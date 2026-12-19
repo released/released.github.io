@@ -1,0 +1,895 @@
+<p><a href="https://released.github.io/">Knowledge base home</a> · <a href="index.html">Simple Renesas ISP Tool and MCU bridge operations</a></p>
+
+<h1 id="article_top">Layer-by-layer CAN update walkthrough</h1>
+<p>Compare data flow across the Tool, MCU CAN host and MCU CAN device.</p>
+<!-- CAN_WALKTHROUGH_BEGIN -->
+
+<h2 id="can-update-walkthrough">CAN update walkthrough: Tool → MCU CAN host → MCU CAN device</h2>
+<p>This chapter follows one update path through Tool operations, transmitted data, processing functions and Flash write timing.
+For complete byte specifications, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference">Flash / metadata byte addresses and CAN formats</a>.
+<a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/CAN_UPDATE_WALKTHROUGH_zh-TW.md">MD source</a> and
+<a href="https://github.com/released/simple_renesas_isp_tool/blob/main/docs/CAN_UPDATE_WALKTHROUGH_zh-TW.pdf">Downloadable PDF (Traditional Chinese)</a> are available for offline reference.</p>
+<p>This chapter uses <strong>F13 Classical CAN</strong> CAN Upgrade as its example: control ID <code>0x700/0x701</code>, raw data IDs <code>0x720..0x727</code>,
+App start <code>0x2000</code> and metadata at image offset <code>0x100..0x1FF</code>. These are example contracts, rather than fixed values for every MCU.
+For updating the Host App itself, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#host-bridge-firmware">Misc / UART</a>.</p>
+<h3 id="a-三層責任與資訊來源">A. Three-layer responsibilities and information sources</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Inputs and outputs</th>
+<th>Decisions owned</th>
+<th>Outside responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC Tool</td>
+<td>BIN／UI → Host Link UART commands</td>
+<td>Offline BIN, update policy and live target compatibility<br>Build CAN update packets</td>
+<td>Does not directly access a device Flash register</td>
+</tr>
+<tr>
+<td>MCU CAN host App</td>
+<td>Host Link → CAN TX<br>CAN RX → Host Link response</td>
+<td>UART framing / CRC16, generic CAN record, transmission completion and wait conditions</td>
+<td>Forward CAN frames<br>The device handles App metadata and erase / write</td>
+</tr>
+<tr>
+<td>MCU CAN device Boot</td>
+<td>CAN command／raw data → ACK</td>
+<td>metadata contracts, RAM blocks, CRC, Flash boundaries, full image and Boot→App</td>
+<td>Does not parse PC Host Link or need the COM name</td>
+</tr>
+<tr>
+<td>MCU CAN device App</td>
+<td>CAN INFO／ENTER</td>
+<td>Report App / Boot summary<br>Explicitly request Boot reentry</td>
+<td>Does not handle Boot block erase / write in normal App execution</td>
+</tr>
+</tbody></table>
+<h4 id="三層資料往返">Three-layer data exchange</h4>
+<pre><code class="language-mermaid">flowchart TD
+    U["User: select CAN / load Device App BIN"] --&gt; T["Tool: validate offline, then compare live target"]
+    T --&gt; H["MCU CAN host App&lt;br/&gt;Decode Host Link and forward generic CAN frames"]
+    H --&gt; D["MCU CAN device Boot&lt;br/&gt;Decode CAN, stage in RAM, validate before writing Flash"]
+    D --&gt; R["MCU CAN device ACK → MCU CAN host UART response → Tool checks"]
+    R --&gt; E["reset after successful END; Boot revalidates and App execution is confirmed separately"]
+    X["Misc / UART: update MCU CAN host App itself&lt;br/&gt;A separate flow that does not traverse MCU CAN device"] -.-&gt; H
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Data seen in UI / communication</th>
+<th>Source</th>
+<th>Meaning</th>
+<th>Does not mean</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UPDATE BIN / shared metadata</td>
+<td>File loaded on the PC</td>
+<td>Offline image and update policy for the pending write</td>
+<td>Not the content installed on the board</td>
+</tr>
+<tr>
+<td>DEVICE TARGET／BOOT CODE／INSTALLED APP</td>
+<td>CAN INFO pages from MCU CAN device</td>
+<td>Identity, layout, version, capacity and policy summary reported by live firmware</td>
+<td>Discover does not read back complete 256-byte Flash metadata<br>Nor is it a read-back CRC</td>
+</tr>
+<tr>
+<td>HOST BRIDGE／Host descriptor</td>
+<td>MCU CAN host Host Link identity and its own metadata</td>
+<td>Which bridge, supported port / commands and Host App information</td>
+<td>Displayed separately from the external device App BIN</td>
+</tr>
+</tbody></table>
+<h3 id="b-使用者操作與內部動作對照">B. User operations and internal actions</h3>
+<table>
+<thead>
+<tr>
+<th>Operation order</th>
+<th>What to inspect in UI</th>
+<th>Actual action / code entry</th>
+<th>Does F13 Flash change?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Wire hardware / open Tool</td>
+<td>COM friendly name only assists port selection</td>
+<td>F24 and F13 / analyzer use the same CAN bitrate, common ground and termination<br>F13 EVB TJA1050T uses 5 V</td>
+<td>No</td>
+</tr>
+<tr>
+<td>2. Open + Probe Host</td>
+<td>HOST BRIDGE VERIFIED LINK / port / capabilities</td>
+<td>Read Host Link identity and capabilities<br>For a self-updatable bridge, also validate its descriptor / metadata</td>
+<td>No</td>
+</tr>
+<tr>
+<td>3. CAN／Load Update Image</td>
+<td>UPDATE BIN is OFFLINE<br>CRC Result / Metadata Status / Allowed Updates</td>
+<td><code>CMainFrame::LoadBinaryFromPath</code> → <code>InspectImage</code> / <code>ValidateLoadedFirmwareImage</code><br>Select <code>_update.bin</code>, rather than HEX or Host BIN</td>
+<td>No</td>
+</tr>
+<tr>
+<td>4. Discover Target</td>
+<td>DEVICE TARGET、BOOT CODE、INSTALLED APP</td>
+<td><code>ProcessDiscoverF13Boot</code> → <code>GetTargetInfo</code>: INFO pages check mode / rate / IDs</td>
+<td>No</td>
+</tr>
+<tr>
+<td>5. Enter Boot (if still in App)</td>
+<td>DEVICE TARGET changes to Bootloader</td>
+<td><code>ProcessEnterF13Bootloader</code> → ENTER ACK → wait for reset → INFO + HELLO</td>
+<td>No</td>
+</tr>
+<tr>
+<td>6. Check Ready / Missing</td>
+<td>The central prerequisite list must have no missing items</td>
+<td><code>CMainFrame::UpdateUi</code><br>File, route, bit12, Boot ready and live layout must all be compatible</td>
+<td>No</td>
+</tr>
+<tr>
+<td>7. Start Device Update</td>
+<td>progress／shared log</td>
+<td>worker revalidates → metadata RESET / stage / SEAL → START → blocks → END</td>
+<td>Starts only at a valid COMMIT</td>
+</tr>
+<tr>
+<td>8. Confirm results</td>
+<td>END ACK and App confirmed are recorded separately</td>
+<td>The Tool waits for APP_READY, then compares live INFO identity / version / build / size with the loaded BIN<br>Reports are saved automatically</td>
+<td>The update flow has written data</td>
+</tr>
+</tbody></table>
+<ul>
+<li>BIN loading and Probe can occur in either order.</li>
+<li>All checks must pass before Start.</li>
+<li>Transfer Test / Bridge Self Test only diagnose communication and do not replace CAN Upgrade image validation.</li>
+<li>For full operations, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#tool-operation">Tool operation</a>.</li>
+</ul>
+<h3 id="c-tool-如何判斷這個-bin-可以更新">C. How the Tool decides whether a BIN is updatable</h3>
+<pre><code class="language-mermaid">flowchart TD
+    F["LoadBinaryFromPath: read BIN bytes"] --&gt; I["InspectImage: parse metadata&lt;br/&gt;Calculate stored / calculated CRC32 separately"]
+    I --&gt; M{"metadata structure and values valid?"}
+    M --&gt;|No| NO["BLOCKED: show reason; send no update"]
+    M --&gt;|Yes| C{"Full image CRC32 matches?"}
+    C --&gt;|No| NO
+    C --&gt;|Yes| P{"DEVICE_APP and CAN allowed?"}
+    P --&gt;|No| NO
+    P --&gt;|Yes| L["Offline validation passes&lt;br/&gt;Compatibility with the board remains unconfirmed"]
+    L --&gt; V["Await live target and Boot ready checks"]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Validation gate</th>
+<th>Checked byte / data</th>
+<th>Rejection example</th>
+<th>UI / code decision</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Minimum structure</td>
+<td>entry / vector reservation, 256-byte metadata from 0x100 and trailing CRC4<br>At least 516 bytes and 4-byte aligned</td>
+<td>Empty, truncated or raw App code only</td>
+<td><code>ParseMetadata</code><br>entry must not be FFFFFFFF</td>
+</tr>
+<tr>
+<td>Format and identity</td>
+<td>image magic, image format, core length, flags, protocol and checksum<br>MCU strings and padding</td>
+<td>BUR1 Host BIN on CAN TAB, invalid magic / strings</td>
+<td>Metadata Status and Allowed Updates<br>Checks more than the file extension</td>
+</tr>
+<tr>
+<td>Geometry and capacity</td>
+<td>image_size equals file length<br>start / capacity / Flash / Boot / erase / minimum</td>
+<td>Exceeds Flash, or start is not erase-aligned</td>
+<td><code>ParseMetadata</code> bounds checks</td>
+</tr>
+<tr>
+<td>Reserved region</td>
+<td>metadata offset 0x80..0xFF, 128 bytes, must be FF</td>
+<td>Incompatible extension fields without a contract update</td>
+<td>reserved checks<br>Not an arbitrary zero-filled region</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>CRC32 of the first N-4 bytes versus final 4 bytes LE32</td>
+<td>Valid metadata but corrupt code region</td>
+<td>CRC Result MATCH<br><code>ValidateImage</code> requires equality</td>
+</tr>
+<tr>
+<td>Update policy</td>
+<td>UPD1 role／allowed transports／IRQ ABI／minimum boot</td>
+<td>Selecting I2C for a CAN-only Device App<br>Host App on CAN</td>
+<td><code>image_policy::Allows</code><br>Recheck update policy after changing TAB</td>
+</tr>
+</tbody></table>
+<p><code>InspectImage</code> results “Metadata Status = VALID” and “CRC Result = MATCH” are independent,
+and both passing establishes only offline validity. CRC provides integrity, not a signature or authentication.</p>
+<h3 id="d-離線-bin-與在線-target-如何比對">D. Comparing offline BIN with an online target</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant U as User／Tool UI
+    participant W as Tool worker／target profile
+    participant H as MCU CAN host
+    participant D as MCU CAN device
+    U-&gt;&gt;W: Discover Target
+    W-&gt;&gt;H: generic TX_WAIT_RX (containing an INFO page)
+    H-&gt;&gt;D: CAN ID700：07 page
+    D--&gt;&gt;H: CAN ID701：INFO summary
+    H--&gt;&gt;W: Host Link response (containing CAN RX)
+    W--&gt;&gt;U: Display live state / layout / Boot / App
+    opt target is in App, user presses Enter Boot
+        W-&gt;&gt;H: generic request (containing ENTER06)
+        H-&gt;&gt;D: ENTER, MCU CAN device performs reset after ACK
+        W-&gt;&gt;H: INFO / HELLO again
+        H-&gt;&gt;D: Confirm Bootloader
+        D--&gt;&gt;W: Report Boot capabilities through MCU CAN host
+    end
+    W--&gt;&gt;U: Compare BIN and live target, Ready only when all match
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Comparison group</th>
+<th>BIN metadata</th>
+<th>live INFO / Host capabilities</th>
+<th>Failure handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Identity</td>
+<td>target_id、mcu_family、mcu_part</td>
+<td>Same fields in target INFO</td>
+<td>Do not infer identity from USB-UART descriptions or a loaded file</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>image format、protocol ID／version、checksum</td>
+<td>live format／protocol／checksum</td>
+<td>Uses the BEGIN / raw data / COMMIT block flow</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>start、capacity、Flash size、Boot reserve、erase、minimum</td>
+<td>All live layout fields match</td>
+<td>Checks more than whether image size fits capacity</td>
+</tr>
+<tr>
+<td>CAN</td>
+<td>mode／ID format／nominal mask／data mask／request／response</td>
+<td>Same live contract<br>Selected settings must also be supported</td>
+<td>Changing bridge rate does not change the fixed F13 rate</td>
+</tr>
+<tr>
+<td>Policy</td>
+<td>DEVICE_APP, CAN allowed, fixed IRQ ABI and minimum boot</td>
+<td>live role / CAN allowed / IRQ ABI<br>Sufficient boot_version</td>
+<td>UI and worker <code>ImageMatchesTarget</code> check independently</td>
+</tr>
+<tr>
+<td>Transport capabilities</td>
+<td>This path requires generic burst</td>
+<td>Host Link v2／128-byte payload／bit12<br>F13 block INFO</td>
+<td>If bit12 is absent, update Host App through Misc first; do not start directly</td>
+</tr>
+<tr>
+<td>Execution state</td>
+<td>Valid file and compatible App Start Override</td>
+<td>Confirmed Bootloader<br>HELLO target / capacity matches INFO</td>
+<td>App requires ENTER first<br>Updates are blocked while COM is closed or busy</td>
+</tr>
+</tbody></table>
+<h3 id="e-一個-bin-區塊如何穿過-uart-與-can">E. How a BIN block crosses UART and CAN</h3>
+<table>
+<thead>
+<tr>
+<th>Term / unit</th>
+<th>Size</th>
+<th>Purpose on this path</th>
+<th>Scope and differences</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>metadata region</td>
+<td>256 bytes</td>
+<td>image offset 0x100..0x1FF<br>128 core + 128 reserved</td>
+<td>Not the size of one Host Link packet</td>
+</tr>
+<tr>
+<td>metadata staging chunk</td>
+<td>4 bytes</td>
+<td>METADATA08 carries 4 metadata bytes per request, 64 requests total</td>
+<td>Not the current raw App data useful length</td>
+</tr>
+<tr>
+<td>image block</td>
+<td>Up to 64 bytes</td>
+<td>RAM staging / block CRC / one COMMIT ACK</td>
+<td>Not a CAN FD frame</td>
+</tr>
+<tr>
+<td>raw CAN data frame</td>
+<td>Up to 8 bytes</td>
+<td>The low 3 bits of ID identify the segment; payload consists entirely of image bytes</td>
+<td>Byte0 is not used for a command<br>The last segment may use DLC4</td>
+</tr>
+<tr>
+<td>Host Link burst payload</td>
+<td>A full block is 122 bytes</td>
+<td>12-byte burst header + 10 ×（ID2 + DLC1 + data8）</td>
+<td>Within the 128-byte payload limit<br>136 bytes including UART framing</td>
+</tr>
+<tr>
+<td>Flash write word／erase block</td>
+<td>4／1024 bytes</td>
+<td>F13 writes 4 bytes at a time and erases 1 block at each erase boundary</td>
+<td>Write units differ from CAN transfer units</td>
+</tr>
+</tbody></table>
+<h4 id="區塊封裝與回覆">Block encapsulation and reply</h4>
+<pre><code class="language-mermaid">flowchart TD
+    B["BIN: extract up to 64 bytes&lt;br/&gt;image_offset; calculate block CRC32"] --&gt; C["Tool Client::SendBlock&lt;br/&gt;BEGIN + raw segments + COMMIT"]
+    C --&gt; U["UART cmd22 generic burst&lt;br/&gt;Full block: 10 frames / payload122 bytes"]
+    U --&gt; H["MCU CAN host: send 10 Classical CAN frames in order&lt;br/&gt;Not one CAN FD frame"]
+    H --&gt; R["MCU CAN device: BEGIN clears bitmap&lt;br/&gt;raw ID720..727 writes 64-byte RAM"]
+    R --&gt; V["COMMIT: compare bitmap / offset / CRC / metadata"]
+    V --&gt; F["Only then write Flash and return one ACK"]
+    F --&gt; A["MCU CAN host returns UART response; Tool checks block index / next address"]
+</code></pre>
+<h3 id="f-f24-mcu-can-host-的接收與轉送流程">F. F24 (MCU CAN host) reception and forwarding flow</h3>
+<pre><code class="language-mermaid">flowchart TD
+    R["HostLink_Process&lt;br/&gt;Read bytes from UART RX queue"] --&gt; P["consume_byte／evaluate_parser&lt;br/&gt;SOF／version／length／CRC16"]
+    P --&gt;|Invalid| X["Resynchronize / reply with error; do not start CAN transaction"]
+    P --&gt;|Valid| D["dispatch_request: cmd22&lt;br/&gt;cb_decode validates generic burst records"]
+    D --&gt; Q["schedule_can_transaction&lt;br/&gt;Enqueue in bounded transaction queue"]
+    Q --&gt; T["process_can_transaction&lt;br/&gt;CAN_HostTransmit / PollTransmit advances frame by frame"]
+    T --&gt; W["After sending all data, wait for RX matching ID / mask / DLC"]
+    W --&gt; S["finish_can_transaction → send_response&lt;br/&gt;Or bounded timeout / CAN error"]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Code location</th>
+<th>Check / action</th>
+<th>Results available for comparison</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>host_link_protocol.c</code>：<code>validate_header</code>／<code>evaluate_parser</code></td>
+<td>UART header CRC16, payload length ≤128, payload CRC16<br>May arrive in fragments byte by byte</td>
+<td>UART framing / CRC errors and CAN target status belong to different layers</td>
+</tr>
+<tr>
+<td><code>can_burst.inc</code>：<code>cb_decode</code></td>
+<td>1..10 records, Standard ID, DLC≤8, timeout, nonzero mask and full length / gap</td>
+<td>An invalid generic request returns BAD_ARGUMENT directly<br>No F13 command has been decoded yet</td>
+</tr>
+<tr>
+<td><code>host_link_protocol.c</code>：<code>schedule_can_transaction</code></td>
+<td>Bounded queue / replay handling for identical sequence and payload</td>
+<td>UART retry does not arbitrarily add target Flash writes</td>
+</tr>
+<tr>
+<td><code>host_link_can_process.inc</code>：<code>process_can_transaction</code></td>
+<td>Nonblocking TX / GAP / RX / ABORT<br>Wait for matching RX after all frame transmissions</td>
+<td>bridge TX complete means only the CAN transmission phase is complete</td>
+</tr>
+<tr>
+<td><code>can_fd_module.c</code>：<code>CAN_HostTransmit</code></td>
+<td>Pass decoded frame structures to <code>R_CAN_SendByTXMB</code><br>ISR records events / RX queue</td>
+<td>Registers and driver stay in the board backend; target logic stays outside ISR</td>
+</tr>
+<tr>
+<td><code>finish_can_transaction</code>／<code>send_response</code></td>
+<td>Place the CAN RX record in a Host Link response with the same sequence</td>
+<td>After outer status OK, the Tool still parses inner F13 status / detail / value</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Host Link 115200 / 460800 / 921600 applies to PC↔F24.</li>
+<li>CAN 500K applies to the separate F24↔F13 link.</li>
+<li>F24 does not write UART baud into F13 metadata or automatically program a received BIN into its own App.</li>
+<li>For F24 self-update, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#host-bridge-firmware">Misc Host App update</a>.</li>
+</ul>
+<h3 id="g-f13-mcu-can-device-如何分類-can-rx">G. How F13 (MCU CAN device) classifies CAN RX</h3>
+<pre><code class="language-mermaid">flowchart TD
+    F["CAN_BootRead&lt;br/&gt;R_CAN_ReadRxFIFO0"] --&gt; V{"Standard data frame&lt;br/&gt;Valid ID and DLC greater than 0?"}
+    V --&gt;|No| N["Ignore and continue reception"]
+    V --&gt;|Yes| I{"CAN ID？"}
+    I --&gt;|"700 control"| C["CAN_BootReceive&lt;br/&gt;switch DB0; check DLC / state per command"]
+    I --&gt;|"720..727 raw"| S{"START accepted?"}
+    S --&gt;|No| N
+    S --&gt;|Yes| B["BlockSegment: segment = low 3bits of ID&lt;br/&gt;Update RAM / bitmap only; no per-segment ACK"]
+    C --&gt; A["Control reply through CAN_BootSend&lt;br/&gt;No BEGIN reply; block ACK only for COMMIT"]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Received content</th>
+<th>Decoder input</th>
+<th>State / length requirements</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>INFO07／HELLO01</td>
+<td>DB0 and INFO DB1 page</td>
+<td>INFO DLC2<br>HELLO reports Boot state / capabilities</td>
+<td>Read summary<br>No Flash writes</td>
+</tr>
+<tr>
+<td>METADATA08</td>
+<td>DB1..2 metadata offset、DB3=00、DB4..7 bytes</td>
+<td>Before START, DLC8<br>offset is 4-byte aligned and cannot skip</td>
+<td>Write metadata RAM and return next offset</td>
+</tr>
+<tr>
+<td>SEAL09／START02</td>
+<td>SEAL DB4..7 CRC<br>START protocol / target / size</td>
+<td>Allow START only after all 256 metadata bytes are present and contract / CRC are valid</td>
+<td>Create an update session only<br>No Flash erase</td>
+</tr>
+<tr>
+<td>BLOCK_BEGIN0B</td>
+<td>DB1..3 image offset、DB4..7 block CRC</td>
+<td>After START, DLC8<br>64-byte offset<br>Current or previous committed block</td>
+<td>Initialize block RAM / bitmap<br>No ACK</td>
+</tr>
+<tr>
+<td>raw ID720..727</td>
+<td>index=ID&amp;7<br>DB0..7 are all image data</td>
+<td>After START with valid BEGIN<br>DLC must equal actual segment length</td>
+<td>Complete the bitmap<br>Identical duplicates are accepted; conflicts invalidate the block</td>
+</tr>
+<tr>
+<td>BLOCK_COMMIT0C</td>
+<td>offset / CRC match BEGIN</td>
+<td>started, DLC8, complete bitmap and matching block CRC</td>
+<td>Only then compare metadata / write Flash<br>Return block ACK</td>
+</tr>
+<tr>
+<td>END04／ABORT05</td>
+<td>DB0</td>
+<td>END requires full size / Flash metadata / full image CRC<br>ABORT ends the session</td>
+<td>reset after successful END<br>ABORT does not restore the previous image</td>
+</tr>
+</tbody></table>
+<h3 id="h-完整-metadata、seal-與-start">H. Complete metadata, SEAL and START</h3>
+<ul>
+<li>Normal START also checks the currently valid App version policy.</li>
+<li><code>FORCE_START 0E</code> bypasses version ordering only for this transaction.</li>
+<li>All other contract / CRC / Flash checks remain identical.</li>
+<li>For maintenance confirmation and password, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#force-old-version">force downgrade operations</a>.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    R["METADATA_RESET0A&lt;br/&gt;staged＝0；sealed＝0"] --&gt; C["64 METADATA08 requests&lt;br/&gt;offset 0000, 0004 … 00FC"]
+    C --&gt; S["SEAL09: complete 256 bytes?&lt;br/&gt;MetadataValid contract + metadata CRC32"]
+    S --&gt;|Failure| X["Reject START; Flash has not yet been erased"]
+    S --&gt;|Pass| P["sealed = 1; still only in RAM"]
+    P --&gt; A["START02: protocol / target / size&lt;br/&gt;Matches sealed metadata / Flash driver state?"]
+    A --&gt;|No| X
+    A --&gt;|Yes| V{"Normal START: installed policy permits version?&lt;br/&gt;Or an explicit FORCE_START this time"}
+    V --&gt;|No| X
+    V --&gt;|Yes| B["started = 1; expected offset = 0&lt;br/&gt;image block reception is now allowed"]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Tool function / data</th>
+<th>F13 function / decision</th>
+<th>Guarantee and limits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RESET</td>
+<td><code>Client::StageMetadata</code> first clears the old session<br>On BAD_STATE, it can ABORT and retry once</td>
+<td><code>MetadataReset</code> clears staged / sealed</td>
+<td>Does not clear Flash<br>Does not guarantee the old image remains usable</td>
+</tr>
+<tr>
+<td>64 chunks</td>
+<td>Read image[0x100..0x1FF]<br>4 bytes per request, waiting for ACK</td>
+<td><code>MetadataStage</code>: no skipped offsets<br>Accept identical replays; reject conflicts</td>
+<td>Update RAM only<br>ACK detail is the next metadata offset</td>
+</tr>
+<tr>
+<td>SEAL</td>
+<td>CRC32(metadata: all 256 bytes)</td>
+<td><code>MetadataSeal</code> → <code>MetadataValid</code> + CRC<br>Check fixed contract and reserved FF</td>
+<td>Not full image CRC<br>Code region bytes remain unconfirmed</td>
+</tr>
+<tr>
+<td>START</td>
+<td><code>Client::Start</code> sends protocol / target / image_size</td>
+<td>size = sealed words[6]<br>FSL healthy<br>Set address / expected</td>
+<td>START ACK does not mean erase completion</td>
+</tr>
+<tr>
+<td>Transmit the actual image</td>
+<td><code>RunUpdate</code> starts at image offset0, with up to 64 bytes per block</td>
+<td>The image blocks containing metadata are sent again<br>Compare against sealed RAM before COMMIT</td>
+<td>It is invalid to stage metadata A and then write metadata B</td>
+</tr>
+</tbody></table>
+<h3 id="i-用第一個-metadata-chunk-對照-byte-與-address">I. Compare byte and address using the first metadata chunk</h3>
+<ul>
+<li>This teaching example assumes Bootloader, before START and after a successful RESET.</li>
+<li>It does not authorize arbitrary analyzer scans or automatic erase / write.</li>
+<li>For the full byte-level table, see <a href="https://released.github.io/slide_boot_loader_for_RL78/#flash-metadata-can-reference">Format reference</a>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Packet</th>
+<th>CAN ID／DLC</th>
+<th>Data bytes</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Read-only INFO page0</td>
+<td>TX700／2</td>
+<td><code>07 00</code></td>
+<td>command INFO、page0</td>
+</tr>
+<tr>
+<td>Boot INFO reply</td>
+<td>RX701／8</td>
+<td><code>07 00 00 02 3B F1 05 06</code></td>
+<td>INFO／OK／page0／Bootloader<br>target F13B、protocol5、image format6</td>
+</tr>
+<tr>
+<td>First metadata chunk</td>
+<td>TX700／8</td>
+<td><code>08 00 00 00 43 41 4E 00</code></td>
+<td>METADATA<br>meta offset0000<br>reserved00<br>4 bytes contain ASCII CAN\0</td>
+</tr>
+<tr>
+<td>metadata chunk ACK</td>
+<td>RX701／8</td>
+<td><code>08 00 04 00 00 01 00 00</code></td>
+<td>OK<br>detail0004 = next metadata offset<br>value00000100 = 256 bytes</td>
+</tr>
+<tr>
+<td>Successful first block commit ACK</td>
+<td>RX701／8</td>
+<td><code>0C 00 00 00 40 20 00 00</code></td>
+<td>COMMIT OK<br>block index0<br>Next absolute Flash address2040<br>Not a metadata offset</td>
+</tr>
+</tbody></table>
+<h4 id="位址換算與-ack-單位">Address conversion and ACK units</h4>
+<table>
+<thead>
+<tr>
+<th>The same magic byte C</th>
+<th>Formula</th>
+<th>Example value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>metadata-relative offset</td>
+<td>First chunk offset + byte0</td>
+<td>0x00</td>
+</tr>
+<tr>
+<td>BIN-relative offset</td>
+<td>manifest offset + metadata offset</td>
+<td>0x100 + 0x00 = 0x100</td>
+</tr>
+<tr>
+<td>Staging location</td>
+<td>metadata RAM bytes[offset]</td>
+<td>The first byte of <code>g_metadata_words</code>, not yet in Flash</td>
+</tr>
+<tr>
+<td>Actual write location</td>
+<td>App start + BIN offset</td>
+<td>0x2000 + 0x100 = 0x2100</td>
+</tr>
+<tr>
+<td>The image block containing this byte</td>
+<td>floor(BIN offset /64)</td>
+<td>block index4, image offset0x100<br>Not block 0</td>
+</tr>
+</tbody></table>
+<ul>
+<li>metadata chunk ACK detail counts bytes.</li>
+<li>BLOCK_COMMIT ACK detail is a block index.</li>
+<li>END ACK detail is the low 16 bits of image_size/4.</li>
+<li>Identical field locations do not imply identical units.</li>
+</ul>
+<h3 id="j-commit-才是-ram-→-flash-的界線">J. COMMIT is the RAM → Flash boundary</h3>
+<ul>
+<li>The following 4-byte writes and 1KiB erase boundaries apply to F13.</li>
+<li>RH850 uses a 256-byte Flash page buffer; each 64-byte COMMIT first validates and accumulates into the page.</li>
+<li>Flash is committed only when the page fills or the image ends.</li>
+<li>For full differences, see <a href="https://released.github.io/slide_boot_loader_for_RH850/can-device.html#rh850-can-block-write">RH850 blocks and page writes</a>.</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    C["BLOCK_COMMIT：BlockCheck&lt;br/&gt;BEGIN offset／CRC／bitmap／RAM CRC"] --&gt; Q{"All checks pass?"}
+    Q --&gt;|No| E["Reply with error; do not enter Flash write this time"]
+    Q --&gt;|Yes| R{"replay of the last committed block?"}
+    R --&gt;|Yes| P["Check existing Flash block CRC&lt;br/&gt;On match, ACK without erase / rewrite"]
+    R --&gt;|No| M["For metadata blocks&lt;br/&gt;Compare each word with sealed metadata"]
+    M --&gt;|Mismatch| E
+    M --&gt;|Pass or not metadata| W["CAN_BootWrite: check boundaries&lt;br/&gt;erase at 1024-byte boundary, then write 4 bytes at a time"]
+    W --&gt;|All successful| A["Advance expected_offset&lt;br/&gt;ACK: block index + next address"]
+    W --&gt;|Failure| F["FLASH_ERROR; possibly partially written&lt;br/&gt;End session; not an ordinary replay"]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Decision</th>
+<th>Flash behavior</th>
+<th>May the Tool advance?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Missing segment / wrong DLC / conflicting duplicate / wrong offset</td>
+<td>bitmap / bad flag / BEGIN and COMMIT mismatch</td>
+<td>No write this time</td>
+<td>BAD_SEQUENCE<br>Bounded whole-block replay</td>
+</tr>
+<tr>
+<td>block CRC mismatch</td>
+<td>Calculate CRC32 over actual block length in RAM</td>
+<td>No write this time</td>
+<td>CRC_ERROR<br>Bounded whole-block replay</td>
+</tr>
+<tr>
+<td>Actual metadata differs from SEAL</td>
+<td>Compare image offset0x100..0x1FF words with staging RAM</td>
+<td>Do not write this block<br>Earlier blocks may already have changed</td>
+<td>BAD_IMAGE, terminate<br>Not rollback</td>
+</tr>
+<tr>
+<td>Current normal block</td>
+<td>offset = expected<br>Size fits image / Flash range</td>
+<td>Erase at erase boundaries, then write 4 bytes at a time</td>
+<td>Advance only with correct ACK index / next address</td>
+</tr>
+<tr>
+<td>replay of the last committed block</td>
+<td>offset is 64 below expected; both RAM / Flash CRC match</td>
+<td>No rewrite or repeated erase</td>
+<td>May return the same next address ACK<br>Not arbitrary-position resume</td>
+</tr>
+<tr>
+<td>FSL erase / write failure</td>
+<td>Flash library returns an error</td>
+<td>Report partial write state and retain Boot recovery</td>
+<td>FLASH_ERROR; do not mask with ordinary CRC retry</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Currently, <code>Client::SendBlock</code> performs bounded whole-block replay on bridge TIMEOUT or F13 BAD_SEQUENCE / CRC_ERROR.</li>
+<li>It still checks ACK block index and next address.</li>
+<li>This is not disconnected-transfer resume.</li>
+<li>On cancellation / failure, <code>RunUpdate</code> attempts best-effort ABORT, then the worker stops CAN.</li>
+<li>If the physical link is disconnected, ABORT delivery cannot be guaranteed.</li>
+</ul>
+<h3 id="k-end、reset、boot→app-是三個步驟">K. END, reset and Boot→App are three steps</h3>
+<pre><code class="language-mermaid">flowchart TD
+    E["END04"] --&gt; N{"All image_size bytes received&lt;br/&gt;and next address correct?"}
+    N --&gt;|No| X["Reply with error / remain in Boot; not update success"]
+    N --&gt;|Yes| M{"Flash metadata valid&lt;br/&gt;and size matches session?"}
+    M --&gt;|No| X
+    M --&gt;|Yes| C["Calculate CRC32 over N-4 Flash bytes&lt;br/&gt;Compare with stored CRC at Flash tail"]
+    C --&gt;|Mismatch| X
+    C --&gt;|Match| A["END ACK returns CRC; Tool checks&lt;br/&gt;MCU CAN device records completion and performs reset"]
+    A --&gt; B["Boot reruns boot decision / image validation at startup"]
+    B --&gt; V["Jump to App only with all conditions met&lt;br/&gt;Obtain separate App log / INFO / functional evidence"]
+</code></pre>
+<ul>
+<li>For full ENTER, RAM handoff, checksum, timeout and failure-stays-in-Boot conditions, see the <a href="https://released.github.io/slide_simple_renesas_isp_tool/#f13-boot-flow">F13 Boot→App conditions flowchart</a>.</li>
+<li>Only an ENTER session with a valid old App enables 30-second inactivity.</li>
+<li>Before START, it may return after revalidating the old App; after START acceptance, timeout does not automatically return to App.</li>
+<li>Invalid-App recovery does not enable that timeout.</li>
+<li>ABORT / fatal error does not guarantee automatic return.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Observed evidence</th>
+<th>What it actually establishes</th>
+<th>Further evidence needed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC BIN CRC MATCH</td>
+<td>Local file N-4 bytes match trailing CRC</td>
+<td>metadata / route / live target still require checks</td>
+</tr>
+<tr>
+<td>analyzer sees 700 / raw frames</td>
+<td>Those packets exist on the CAN bus</td>
+<td>Does not establish F13 decoding, Flash success or App execution</td>
+</tr>
+<tr>
+<td>CAN ACK bit／F24 TX complete</td>
+<td>A node acknowledges link / controller transmission</td>
+<td>Not equivalent to F13 Boot COMMIT ACK</td>
+</tr>
+<tr>
+<td>Host Link status OK</td>
+<td>bridge completes the specified transport transaction</td>
+<td>Inner F13 status still needs decoding<br>It may indicate an error</td>
+</tr>
+<tr>
+<td>F13 COMMIT ACK OK</td>
+<td>That block succeeded<br>The Tool also checks index / next address</td>
+<td>The full image has not yet passed END validation</td>
+</tr>
+<tr>
+<td>END ACK＋matching CRC32</td>
+<td>F13 successfully validates the complete image written to Flash</td>
+<td>Actual App entry after reset still needs independent evidence</td>
+</tr>
+<tr>
+<td>New App UART log / refreshed INFO / actual function</td>
+<td>Observable App execution and version / functionality</td>
+<td>Does not establish acceptance of every IRQ / power-loss / high-speed reliability condition</td>
+</tr>
+</tbody></table>
+<h3 id="l-故障現象與分層診斷">L. Symptoms and layered diagnostics</h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>First checks</th>
+<th>Related flow</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tool Metadata VALID but CRC MISMATCH</td>
+<td>Truncated file / post-build / trailing CRC</td>
+<td>C: Offline validation</td>
+<td>Start updates only after CRC passes</td>
+</tr>
+<tr>
+<td>CRC MATCH but Update blocked</td>
+<td>DEVICE_APP／CAN allowed、IRQ／minimum boot、live layout、bit12</td>
+<td>D: Online compatibility</td>
+<td>Check the image and live target against the actual mismatched fields</td>
+</tr>
+<tr>
+<td>Probe timeout</td>
+<td>Correct COM, binary UART / Host baud and F24 App / Boot state</td>
+<td>B／F：Host Link</td>
+<td>Probe only the explicitly selected COM</td>
+</tr>
+<tr>
+<td>F24 TX error／bus error</td>
+<td>Power, CANH/L, common ground, termination and each node bitrate / clock<br>F13 transceiver 5V</td>
+<td>F / G: Physical and transport layers</td>
+<td>Confirm physical transport before protocol decoding</td>
+</tr>
+<tr>
+<td>700 present but no 701</td>
+<td>F13 state / RX filter / ID / DLC and transceiver<br>Transfer710 versus Boot700</td>
+<td>G: Receive classification</td>
+<td>Use ID / protocol corresponding to the current mode</td>
+</tr>
+<tr>
+<td>SEAL BAD_IMAGE／CRC_ERROR</td>
+<td>All 64 chunks, fixed contract / reserved FF and metadata CRC</td>
+<td>H：metadata RAM</td>
+<td>Continue the update flow only after metadata passes SEAL</td>
+</tr>
+<tr>
+<td>COMMIT BAD_SEQUENCE／CRC_ERROR</td>
+<td>BEGIN offset / raw IDs / DLC / bitmap / CRC and bounded replay records</td>
+<td>J：block RAM</td>
+<td>Handle according to error category and retry limits</td>
+</tr>
+<tr>
+<td>END succeeds but no new App log</td>
+<td>reset / boot decision / vector / startup / App IRQ and board initialization</td>
+<td>K: Startup validation</td>
+<td>Also check APP_READY / live INFO and functional execution</td>
+</tr>
+</tbody></table>
+<h3 id="m-開原始碼時的閱讀順序">M. Source reading order</h3>
+<table>
+<thead>
+<tr>
+<th>Topic to understand</th>
+<th>Actual source link</th>
+<th>Starting function / symbol</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>File loading and UI metadata</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/main_frame_image.cpp">main_frame_image.cpp</a></td>
+<td><code>LoadBinaryFromPath</code>／<code>ValidateLoadedFirmwareImage</code>／<code>UpdateFirmwareImageInfoText</code></td>
+</tr>
+<tr>
+<td>Ready / Missing and Start button</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/main_frame_workflow.cpp">main_frame_workflow.cpp</a></td>
+<td><code>UpdateUi</code>／<code>OnBnClickedStartFirmwareUpdate</code></td>
+</tr>
+<tr>
+<td>Offline App metadata validation</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/core/firmware_update_profile.cpp">firmware_update_profile.cpp</a></td>
+<td><code>ParseMetadata</code>／<code>InspectImage</code>／<code>ValidateImage</code></td>
+</tr>
+<tr>
+<td>worker rechecks / workflow</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/worker_can_workflows.cpp">worker_can_workflows.cpp</a></td>
+<td><code>ProcessDiscoverF13Boot</code>／<code>ValidateF13BootTarget</code>／<code>ProcessProgramF13Boot</code></td>
+</tr>
+<tr>
+<td>BIN versus live target</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/worker_format.cpp">worker_format.cpp</a></td>
+<td><code>ImageMatchesTarget</code></td>
+</tr>
+<tr>
+<td>Update state machine</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/core/f13_boot_update.cpp">f13_boot_update.cpp</a></td>
+<td><code>RunUpdate</code>／<code>AbortAfterStart</code></td>
+</tr>
+<tr>
+<td>CAN packet creation / ACK decoding</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/src/core/f13_boot_profile.cpp">f13_boot_profile.cpp</a></td>
+<td><code>Client::GetTargetInfo</code>／<code>StageMetadata</code>／<code>SendBlock</code>／<code>End</code></td>
+</tr>
+<tr>
+<td>F24 UART parser／generic dispatch</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/firmware/RL78_F24_Bridge_app/host_link_protocol.c">host_link_protocol.c</a></td>
+<td><code>HostLink_Process</code>／<code>evaluate_parser</code>／<code>dispatch_request</code></td>
+</tr>
+<tr>
+<td>F24 burst record validation</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/firmware/common/can_burst.inc">can_burst.inc</a></td>
+<td><code>cb_decode</code>／<code>cb_next</code></td>
+</tr>
+<tr>
+<td>F24 nonblocking CAN transaction</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/firmware/RL78_F24_Bridge_app/host_link_can_process.inc">host_link_can_process.inc</a></td>
+<td><code>process_can_transaction</code>／<code>next_burst_frame</code></td>
+</tr>
+<tr>
+<td>F24 driver／RX queue</td>
+<td><a href="https://github.com/released/simple_renesas_isp_tool/blob/main/firmware/RL78_F24_Bridge_app/can_fd_module.c">can_fd_module.c</a></td>
+<td><code>CAN_HostTransmit</code>／<code>CAN_HostPollTransmit</code>／<code>CAN_RxQueuePop</code></td>
+</tr>
+<tr>
+<td>F13 CAN reception and Flash entry</td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN/blob/main/hal/isp/can_boot_transport.c">can_boot_transport.c</a></td>
+<td><code>CAN_BootRead</code>／<code>CAN_BootReceive</code>／<code>CAN_BootWrite</code>／<code>CAN_BootSend</code></td>
+</tr>
+<tr>
+<td>F13 metadata staging / contracts</td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN/blob/main/can_boot_metadata.inc">can_boot_metadata.inc</a></td>
+<td><code>MetadataStage</code>／<code>MetadataSeal</code>／<code>MetadataValid</code></td>
+</tr>
+<tr>
+<td>F13 raw segments／bitmap／CRC</td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN/blob/main/hal/isp/can_boot_block.inc">can_boot_block.inc</a></td>
+<td><code>BlockBegin</code>／<code>BlockSegment</code>／<code>BlockCheck</code></td>
+</tr>
+<tr>
+<td>F13 reset and revalidation</td>
+<td><a href="https://github.com/released/RL78_F13_Boot_loader_CAN/blob/main/custom_func.c">custom_func.c</a></td>
+<td><code>hardware_init</code> / <code>loop</code> / <code>verify_application_checksum</code><br><code>r_main.c</code> retains the startup adapter</td>
+</tr>
+</tbody></table>
+<ul>
+<li>To adapt a project, first fix partition / vector ABI / board clock, then generate metadata / CRC from image build settings.</li>
+<li>Update Tool target profile and device Boot contracts together, then validate every gate in this chapter.</li>
+<li>Adding ordinary App IRQ within the established ABI / layout / update protocol does not itself require Boot changes.</li>
+<li>Changing the update interface or image contract requires reevaluating Boot.</li>
+<li>See <a href="https://released.github.io/slide_boot_loader_for_RL78/#boot-app-porting">Boot/App porting</a>.</li>
+</ul>
+<p>Physical disconnection / power loss, the full fault matrix, prolonged high-speed reliability,
+and each custom App IRQ / startup still require validation records on the corresponding hardware.</p>
+<!-- CAN_WALKTHROUGH_END -->
+
+<hr>
+<p><a href="can-update.html">Previous: CAN / CAN FD App update</a> · <a href="index.html">Guide home</a> · <a href="serial-isp.html">Next: UART / Xmodem / I2C operations</a></p>

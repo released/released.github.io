@@ -1,0 +1,52 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">Tool 操作與通訊驗證入口</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/tool-guides.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/tool-guides.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/tool-guides.html">RA6</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<ul>
+<li><a href="#tool-links">Tool 操作的固定位置</a></li>
+</ul>
+
+<h2 id="tool-links">Tool 操作的固定位置</h2>
+<p>Tool 操作由 <a href="../slide_simple_renesas_isp_tool/">Simple Renesas ISP Tool 指南</a>維護。RA6M3 使用支援 A3V1 的 Tool，PC ↔ MCU Host Bridge 仍使用 Host Link v2。</p>
+<table>
+<thead>
+<tr>
+<th>操作目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>連線、Host probe 與更新順序</td>
+<td><a href="../slide_simple_renesas_isp_tool/operation.html">共用操作</a></td>
+</tr>
+<tr>
+<td>I2C ISP／Custom Transfer</td>
+<td><a href="../slide_simple_renesas_isp_tool/i2c.html">I2C 操作</a></td>
+</tr>
+<tr>
+<td>UART ISP／Custom Transfer</td>
+<td><a href="../slide_simple_renesas_isp_tool/uart.html">UART 操作</a></td>
+</tr>
+<tr>
+<td>XMODEM-CRC／Xmodem Transfer</td>
+<td><a href="../slide_simple_renesas_isp_tool/xmodem.html">Xmodem 操作</a></td>
+</tr>
+<tr>
+<td>完成、取消、未知結果與報告</td>
+<td><a href="../slide_simple_renesas_isp_tool/status-and-reports.html">結果判讀</a></td>
+</tr>
+<tr>
+<td>EVM 接線</td>
+<td><a href="serial-device.html#ra6m3-evm-wiring">EK-RA6M3 接點</a></td>
+</tr>
+</tbody></table>
+<p>已安裝 App 時，使用一次 ENTER 並確認 live Boot。END CRC 成功、APP_READY 與全部 256 installed metadata bytes 相符後才代表 App 已確認。未知結果先保留報告，再以唯讀資訊核對。</p>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">章節索引</a></p>

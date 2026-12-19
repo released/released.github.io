@@ -1,0 +1,691 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">UART Bootloader 與協定格式</h1>
+<p>資料 UART、接收中斷、framed ISP 更新、封包範例與診斷。</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="architecture.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="flash-partition.html#boot-partition-g22">RL78/G22</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="flash-library-g22.html#flash-only-g22">RL78/G22</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/uart-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/uart-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/uart-device.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工程與接線</td>
+<td><a href="#guide-uart-device-1">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/uart-device.html#guide-uart-device-1">RH850</a></td>
+</tr>
+<tr>
+<td>通訊設定</td>
+<td><a href="#guide-uart-device-2">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/uart-device.html#guide-uart-device-2">RH850</a></td>
+</tr>
+<tr>
+<td>Boot 執行流程</td>
+<td><a href="#guide-uart-device-3">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/uart-device.html#guide-uart-device-3">RH850</a></td>
+</tr>
+<tr>
+<td>Protocol Format</td>
+<td><a href="#guide-uart-device-4">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/uart-device.html#guide-uart-device-4">RH850</a></td>
+</tr>
+<tr>
+<td>異常與完成條件</td>
+<td><a href="#guide-uart-device-5">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/uart-device.html#guide-uart-device-5">RH850</a></td>
+</tr>
+<tr>
+<td>程式對照與診斷</td>
+<td><a href="#guide-uart-device-6">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/uart-device.html#guide-uart-device-6">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU 工程與實驗索引</h2>
+<ul>
+<li>工程設定與實板紀錄分開列出。</li>
+<li>每個入口直接到達對應主題。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU／料號</th>
+<th>工程設定</th>
+<th>實驗資料</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13／R5F10BMG</td>
+<td><a href="#upgrade-f13-uart">配對工程與配置</a></td>
+<td><a href="experiments.html#f13-uart-update-measurements">實板紀錄與限制</a></td>
+</tr>
+<tr>
+<td>F24／R7F124FPJ5xFB</td>
+<td><a href="#upgrade-f24-uart">配對工程與配置</a></td>
+<td><a href="experiments.html#f24-uart-update-measurements">實板紀錄與限制</a></td>
+</tr>
+<tr>
+<td>G16／R5F121BCAFP</td>
+<td><a href="#upgrade-g16-uart">配對工程與配置</a></td>
+<td><a href="experiments.html#g16-uart-update-measurements">實板紀錄與限制</a></td>
+</tr>
+<tr>
+<td>G22／R7F102GGE2DFB</td>
+<td><a href="#upgrade-g22-uart">配對工程與配置</a></td>
+<td><a href="experiments.html#g22-uart-update-measurements">實板紀錄與限制</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- UART_DEVICE_BEGIN -->
+<p><a id="uart-bootloader"></a></p>
+<ul>
+<li>本章使用 framed UART ISP。</li>
+<li>每份 Boot、App、Transfer 各自是獨立工程。</li>
+<li>UART 資料與診斷 Log 分開接線。</li>
+<li>Tool 的 Host Baud 與 Device baud 也分別設定。</li>
+</ul>
+
+<h3 id="guide-uart-device-1">工程與接線</h3>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>工程或連線</th>
+<th>詳細說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot／App／Transfer</td>
+<td>選擇名稱含 UART 的對應工程<br>各自包含來源與建置工具</td>
+<td><a href="serial-device.html#guide-serial-device-1">平台工程與周邊</a></td>
+</tr>
+<tr>
+<td>ISP 資料</td>
+<td>Bridge 資料 UART TX 接 device RX，RX 接 TX<br>共地並核對電壓</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#uart-device-operation">Tool 接線與操作</a></td>
+</tr>
+<tr>
+<td>診斷文字</td>
+<td>Device 的獨立 Log UART 接 terminal</td>
+<td><a href="serial-device.html#guide-serial-device-1">平台工程與周邊</a></td>
+</tr>
+<tr>
+<td>建置與下載檔</td>
+<td>以 CS+ 開啟 <code>.mtpj</code> 並執行 Build／Rebuild<br>Boot 安裝檔與 App 更新 BIN 分別使用</td>
+<td><a href="serial-device.html#guide-serial-device-2">編輯、產生與建置</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>App-only 建置使用 App 自己的契約與工具。</li>
+<li>安裝到板上的 Boot 仍需與 App 相容。</li>
+<li>Custom Transfer 是獨立通訊診斷映像，不擦寫 App Flash。</li>
+</ul>
+
+<h3 id="guide-uart-device-2">通訊設定</h3>
+<table>
+<thead>
+<tr>
+<th>修改來源</th>
+<th>作用</th>
+<th>同步核對</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>isp_transport_config.h</code> 的 <code>ISP_UART_BAUD</code></td>
+<td>Device 資料 UART 速率，範例為 115200 bit/s、8-N-1</td>
+<td>配對 Boot／App 的周邊分頻、INFO、BIN Metadata 與 Tool Device baud</td>
+</tr>
+<tr>
+<td><code>ISP_POLICY_UART_BAUD</code></td>
+<td>映像契約宣告的 UART baud</td>
+<td>與實際初始化及上述速率相符</td>
+</tr>
+<tr>
+<td><code>.scfg</code> 或各工程 board adapter</td>
+<td>周邊、腳位、來源時脈與分頻</td>
+<td><a href="serial-device.html#guide-serial-device-4">SC 設定與重新產生</a></td>
+</tr>
+<tr>
+<td><code>ISP_INTERBYTE_TIMEOUT_MS</code></td>
+<td>未完成封包的接收閒置期限，範例 200 ms</td>
+<td>與實際傳輸及接收處理相符</td>
+</tr>
+<tr>
+<td><code>ISP_BOOT_IDLE_TIMEOUT_MS</code></td>
+<td>有效 App 進入 Boot 後、更新尚未開始時的閒置返回期限，範例 30000 ms</td>
+<td>已開始的更新不套用此閒置返回</td>
+</tr>
+</tbody></table>
+<p>變更 baud 時重建配對 Boot／App，並安裝更新後的 Boot。
+可選速率與必要條件集中於 <a href="/slide_simple_renesas_isp_tool/serial-app-update.html#serial-update-requirements">通訊設定與更新必要條件</a>。
+Metadata 欄位位置見 <a href="serial-device.html#guide-serial-device-3">Metadata offset 與協定配置</a>。</p>
+<p><a id="guide-uart-device-3"></a>
+<a id="uart-boot-flow"></a></p>
+<h3 id="boot-執行流程">Boot 執行流程</h3>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph RECEIVE["啟動與接收"]
+        direction TB
+        A["初始化時脈 / UART / tick"] --&gt; B{"有效 App&lt;br/&gt;且無停留 Boot 要求?"}
+        B --&gt;|是| APP["驗證 / 交接 App"]
+        B --&gt;|否| RX["RX IRQ / 有界 queue"]
+        RX --&gt; PARSE["主迴圈解析 frame&lt;br/&gt;CRC / sequence / 角色"]
+    end
+    subgraph UPDATE["命令與寫入"]
+        direction TB
+        CMD{"查詢或更新?"} --&gt;|查詢| INFO["INFO / 唯讀回覆"]
+        CMD --&gt;|更新| META{"Metadata / START&lt;br/&gt;契約與版本通過?"}
+        META --&gt;|否| ERR["回覆錯誤 / 保留 Boot"]
+        META --&gt;|是| WRITE["依序 WRITE&lt;br/&gt;到擦除邊界時 erase"]
+    end
+    subgraph COMPLETE["驗證與啟動"]
+        direction TB
+        END{"END: 完整映像&lt;br/&gt;CRC / IRQ 通過?"} --&gt;|否| FAIL["回覆錯誤 / 不 reset"]
+        END --&gt;|是| REPLY["完整回覆傳送完成"]
+        REPLY --&gt; CHECK["Reset / Boot 驗證 / App"]
+        CHECK --&gt; READY["Tool 確認 App ready"]
+    end
+    RECEIVE --&gt;|合法命令| UPDATE
+    UPDATE --&gt;|寫入完成 / END| COMPLETE
+</code></pre>
+<ul>
+<li>INFO 等唯讀命令也由主迴圈回覆。</li>
+<li>ISR 只處理接收資料與錯誤狀態。</li>
+<li>Metadata staging 與 START 不擦除 Flash。</li>
+<li>第一個合法 WRITE 才依擦除邊界啟動 Flash 操作。</li>
+</ul>
+<p><a id="guide-uart-device-4"></a>
+<a id="uart-protocol"></a></p>
+<h3 id="protocol-format">Protocol Format</h3>
+<p>UART 依 byte stream 傳送共用 ISP frame。接收端依 header 的 payload length 找到 CRC32 尾碼，
+不以 UART idle、換行或 terminal 文字作為命令結尾。</p>
+<table>
+<thead>
+<tr>
+<th>層級</th>
+<th>內容與長度</th>
+<th>參考</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Frame</td>
+<td>10-byte header ＋ 0..96-byte payload ＋ 4-byte CRC32，最長 110 bytes</td>
+<td><a href="serial-protocol.html#guide-serial-device-5">逐 byte 封包與命令表</a></td>
+</tr>
+<tr>
+<td>METADATA <code>03</code></td>
+<td>LE16 Metadata offset ＋ 4..64 bytes<br>依序暫存全部 256 bytes</td>
+<td>Offset 基準是 Metadata 起點</td>
+</tr>
+<tr>
+<td>START <code>04</code></td>
+<td>LE32 完整 BIN bytes ＋ LE32 映像末端 CRC32</td>
+<td>驗證已暫存 Metadata、配置與版本政策</td>
+</tr>
+<tr>
+<td>WRITE <code>05</code></td>
+<td>LE32 BIN offset ＋最多 64 bytes<br>非末塊為 64 bytes</td>
+<td>Offset 基準是 BIN 起點，實體位址＝App 起點＋offset</td>
+</tr>
+<tr>
+<td>END <code>06</code></td>
+<td>空 payload</td>
+<td>重新驗證完整已寫入映像，再回覆結果</td>
+</tr>
+</tbody></table>
+<ul>
+<li>CRC32 有兩個用途：frame 尾碼保護本次 header／payload。</li>
+<li>BIN 末端 4 bytes 保護映像中尾碼之前的內容。</li>
+<li>兩者分別計算，不能以封包 CRC 正確推定 Flash 映像有效。</li>
+</ul>
+<h4 id="完整封包範例">完整封包範例</h4>
+<ul>
+<li>以下 INFO request 為 sequence＝1、command＝01、空 payload。</li>
+<li>可以送給 Boot、App 或 Transfer。</li>
+<li>最後四個 bytes 是前十個 bytes 的 CRC32，採 little-endian。</li>
+</ul>
+<pre><code class="language-text">49 53 01 00 01 00 01 00 00 00 F1 8D B0 75
+</code></pre>
+<ul>
+<li>具體回覆的 88-byte INFO payload 取決於板上角色、MCU、分區與 installed App。</li>
+<li>欄位定義見共用契約。</li>
+</ul>
+<h4 id="成功與錯誤回覆範例">成功與錯誤回覆範例</h4>
+<ul>
+<li>下列為依格式計算的封包範例，不是板端擷取記錄。</li>
+<li>以Transfer角色為例，PING將payload原樣回覆。</li>
+<li>未知命令回覆<code>BAD_COMMAND=1</code>，兩者的sequence／command都對應request。</li>
+</ul>
+<pre><code class="language-text">PING request: 49 53 01 00 02 00 20 00 03 00 12 34 56 1F 91 6C 3F
+PING reply:   49 53 01 01 02 00 20 00 03 00 12 34 56 21 FA AE D0
+Unknown request: 49 53 01 00 03 00 7F 00 00 00 55 FB 98 B3
+Error reply:     49 53 01 01 03 00 7F 01 00 00 D6 9A 2D 14
+</code></pre>
+<ul>
+<li><p>Header的response byte由00改為01。</p>
+</li>
+<li><p>status為00成功、01未知命令。</p>
+</li>
+<li><p>每列最後4bytes分別對該列header與payload計算CRC32。</p>
+</li>
+<li><p>錯誤回覆也有自己的有效CRC。</p>
+</li>
+</ul>
+
+<h3 id="guide-uart-device-5">異常與完成條件</h3>
+<table>
+<thead>
+<tr>
+<th>觀察</th>
+<th>Device／Tool 行為</th>
+<th>核對方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Frame 未收齊或 CRC 錯誤</td>
+<td>不執行該命令<br>partial frame 超過設定期限後清除</td>
+<td>baud、接線、queue／硬體錯誤、封包長度</td>
+</tr>
+<tr>
+<td>同一 sequence 重送</td>
+<td>只接受完整相同 request，重播快取回覆</td>
+<td>不把重播當作第二次寫入</td>
+</tr>
+<tr>
+<td>START／WRITE 被拒絕</td>
+<td>回覆對應 status，不以錯誤 request 授權 Flash 操作</td>
+<td><a href="serial-protocol.html#serial-status-codes">狀態碼與命令條件</a></td>
+</tr>
+<tr>
+<td>END 驗證成功</td>
+<td>完整回覆傳送完成後才 reset</td>
+<td>Device 傳送完成與 Tool 收到回覆分別判斷</td>
+</tr>
+<tr>
+<td>App 確認尚未成功</td>
+<td>保留報告並讀取即時狀態</td>
+<td>不自動重複 erase／END／RUN 來推定結果</td>
+</tr>
+</tbody></table>
+<p>實際操作與報告判讀見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html">Tool 串列操作</a>。
+平台與實板驗證範圍見 <a href="serial-device.html#guide-serial-device-9">驗證範圍</a>。</p>
+
+<h3 id="guide-uart-device-6">程式對照與診斷</h3>
+<table>
+<thead>
+<tr>
+<th>程式位置</th>
+<th>入口或 API</th>
+<th>責任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>custom_func.c</code></td>
+<td><code>hardware_init()</code>／<code>loop()</code></td>
+<td>平台初始化、封包處理及回覆完成後的交接順序</td>
+</tr>
+<tr>
+<td><code>hal/isp/isp_protocol.c</code></td>
+<td><code>IspStreamFeed()</code>／<code>IspEncode()</code></td>
+<td>串流組包、長度與 frame CRC32</td>
+</tr>
+<tr>
+<td><code>hal/isp/isp_device.c</code></td>
+<td><code>IspDeviceProcess()</code>／<code>IspDeviceWrite()</code>／<code>IspDeviceFinish()</code></td>
+<td>命令、角色、版本、範圍及更新狀態</td>
+</tr>
+<tr>
+<td><code>hal/device</code></td>
+<td>各平台 UART RX／Error ISR、board API</td>
+<td>有界 queue、周邊初始化與傳送完成</td>
+</tr>
+<tr>
+<td><code>hal/image</code>／<code>hal/flash</code></td>
+<td>映像驗證與 Flash API</td>
+<td>Metadata、完整 CRC、IRQ 與實際擦寫</td>
+</tr>
+</tbody></table>
+<p><a id="serial-uart-diagnostics"></a></p>
+
+<h4 id="guide-serial-device-6">UART診斷格式</h4>
+<ul>
+<li>Command0x25不帶payload。</li>
+<li>只有INFO宣告bit6時才查詢。</li>
+<li>回覆是下表24bytes，多byte整數採little-endian。</li>
+<li>回覆使用相同sequence快取規則。</li>
+<li>重播同一request不重新讀取硬體。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Bytes</th>
+<th>內容與範例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>00</td>
+<td>1</td>
+<td>格式1</td>
+</tr>
+<tr>
+<td>01</td>
+<td>1</td>
+<td>診斷種類1：Device UART</td>
+</tr>
+<tr>
+<td>02..03</td>
+<td>2</td>
+<td>欄位mask0x000F，代表本表四組計數／queue欄位均提供</td>
+</tr>
+<tr>
+<td>04..07</td>
+<td>4</td>
+<td>RX硬體錯誤次數</td>
+</tr>
+<tr>
+<td>08..0B</td>
+<td>4</td>
+<td>RX queue丟棄新資料次數</td>
+</tr>
+<tr>
+<td>0C..0F</td>
+<td>4</td>
+<td>本機TX timeout次數</td>
+</tr>
+<tr>
+<td>10..13</td>
+<td>4</td>
+<td>RX queue最高使用bytes</td>
+</tr>
+<tr>
+<td>14..17</td>
+<td>4</td>
+<td>快照當下RX queue待處理bytes</td>
+</tr>
+</tbody></table>
+<ul>
+<li>RL78 硬體錯誤／丟棄／TX 計數飽和於 65535。</li>
+<li>欄位仍統一序列化為32bits。</li>
+<li>最高量與待處理量是bytes，不是CAN frame數。</li>
+<li>reset後重新起算，不宣告跨重啟的累積量。</li>
+<li>快照只短暫保留並還原對應IRQ遮罩，不清空接收queue或重設周邊。</li>
+<li><code>CLEAR_STATS</code>只清除協定計數，不清除此硬體診斷快照的累積量。</li>
+<li>Tool保留支援／未提供／讀取失敗的區別。</li>
+<li>畫面與報告的用途見<a href="/slide_simple_renesas_isp_tool/serial-diagnostics.html#serial-device-diagnostics">Device串列診斷</a>。<!-- UART_DEVICE_END --></li>
+</ul>
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-f13-uart">F13 × UART：工程設定</h3>
+<h4 id="配對工程、接線與映像">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F10BMG／<code>0xF13B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_F13_ISP_Boot_loader_UART</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>6,761</code> bytes<br>位址占用：<code>6,836</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>1,356</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_F13_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_F13_ISP_Boot_loader_UART_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x02000</code>，容量 <code>119 KiB</code><br>8 KiB Boot、App 最大 119 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>UART framed ISP，115200／8-N-1 為範例值</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFF710..0xFF71F</code><br>返回 Boot request：<code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/uart.html">Tool UART 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#uart-boot-flow">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f13-uart-update-measurements">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f13-uart">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-f13-uart">App 返回 Boot 實作</a></p>
+
+<h3 id="upgrade-f24-uart">F24 × UART：工程設定</h3>
+<h4 id="配對工程、接線與映像-2">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F124FPJ5xFB／<code>0xF24B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_F24_ISP_Boot_loader_UART</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>7,051</code> bytes<br>位址占用：<code>7,116</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>1,076</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_F24_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_F24_ISP_Boot_loader_UART_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x02000</code>，容量 <code>247 KiB</code><br>8 KiB Boot、App 最大 247 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>UART framed ISP，115200／8-N-1 為範例值</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFF710..0xFF71F</code><br>返回 Boot request：<code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/uart.html">Tool UART 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#uart-boot-flow">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f24-uart-update-measurements">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f24-uart">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-f24-uart">App 返回 Boot 實作</a></p>
+
+<h3 id="upgrade-g16-uart">G16 × UART：工程設定</h3>
+<h4 id="配對工程、接線與映像-3">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F121BCAFP／<code>0x016B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_G16_ISP_Boot_loader_UART</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>6,854</code> bytes<br>位址占用：<code>6,918</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>1,274</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_G16_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_G16_ISP_Boot_loader_UART_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x02000</code>，容量 <code>23 KiB</code><br>8 KiB Boot、App 最大 23 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>UART framed ISP，115200／8-N-1 為範例值</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFF710..0xFF71F</code><br>返回 Boot request：<code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><p><a href="https://released.github.io/slide_simple_renesas_isp_tool/uart.html">Tool UART 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#uart-boot-flow">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g16-uart-update-measurements">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</p>
+</li>
+<li><p>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</p>
+</li>
+<li><p><a href="https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#g16-boot-console-security">G16 Boot console / Security ID</a>.</p>
+</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-g16-uart">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-g16-uart">App 返回 Boot 實作</a></p>
+
+<h3 id="upgrade-g22-uart">G22 × UART：工程設定</h3>
+<h4 id="配對工程、接線與映像-4">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F102GGE2DFB／<code>0x022B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_G22_ISP_Boot_loader_UART</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>7,203</code> bytes<br>位址占用：<code>7,267</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>925</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_G22_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_G22_ISP_Boot_loader_UART_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 區 <code>0x02000–0x0F7FF</code>，完整 BIN 上限 54 KiB。Code Flash 擦除單位 2 KiB，<code>0x0F800–0x0FFFF</code> 保留。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>UART framed ISP，115200／8-N-1 為範例值</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFEF10..0xFEF1F</code>，返回 Boot request 位址 <code>0xFEF1C</code>，冷啟動先初始化交接簽章</td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/uart.html">Tool UART 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/uart-device.html#uart-boot-flow">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g22-uart-update-measurements">此組合的實板結果</a>集中記錄映像大小與驗證結果。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-g22-uart">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-g22-uart">App 返回 Boot 實作</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="i2c-device.html">上一主題：I2C Bootloader 與協定格式</a> · <a href="index.html">指南入口</a> · <a href="xmodem-device.html">下一主題：Xmodem Bootloader 與協定格式</a></p>

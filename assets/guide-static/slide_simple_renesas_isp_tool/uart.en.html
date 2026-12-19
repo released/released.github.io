@@ -1,0 +1,78 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">ISP Tool</a></p>
+
+<h1 id="article_top">UART operation</h1>
+<p>Device baud, UART ISP updates and Custom Transfer.</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g22.html#flash-only-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<p><a id="uart-operation"></a></p>
+<ol>
+<li>Follow the MCU/EVM wiring entries below, cross data TX/RX and connect the independent diagnostic Log to a separate terminal, then complete <a href="operation.html#tool-operation">Open + Probe Host</a>.</li>
+<li>Select <strong>UART / Xmodem</strong> tab, connected <strong>Bridge port</strong>, <strong>Device baud</strong> and <strong>UART ISP</strong> Workflow. Set Host Baud and Device baud separately<br>Device uses 8-N-1; the example default is 115200.</li>
+<li>Follow <a href="serial-app-update.html#serial-app-update">Shared update flow</a> for paired App BIN<br>For standalone UART Transfer, select <strong>Custom Transfer → Discover Test Target → Transfer Test</strong>, without Flash erase / write.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Reference topic</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU projects, Boot / App mechanisms and experiment data</td>
+<td><a href="../slide_boot_loader_for_RL78/uart-device.html">RL78 UART</a>／<a href="../slide_boot_loader_for_RH850/uart-device.html">RH850 UART</a>／<a href="../slide_boot_loader_for_RA6/uart-device.html">RA6 UART</a></td>
+</tr>
+<tr>
+<td>MCU/EVM data and independent Log wiring</td>
+<td><a href="../slide_boot_loader_for_RL78/examples.html#example-wiring">RL78</a>／<a href="../slide_boot_loader_for_RH850/examples.html#example-wiring">RH850</a>／<a href="../slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">RA6</a></td>
+</tr>
+<tr>
+<td>How App returns to Boot and retained programs</td>
+<td><a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></td>
+</tr>
+<tr>
+<td>Step-by-step App integration</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>Available baud and image requirements</td>
+<td><a href="serial-app-update.html#serial-update-requirements">Communication settings and update requirements</a></td>
+</tr>
+<tr>
+<td>Independent Log, RX / TX diagnostics and z/Z</td>
+<td><a href="serial-diagnostics.html#serial-device-diagnostics">Device serial diagnostics</a></td>
+</tr>
+</tbody></table>
+<hr>
+<p><a href="index.html">Tool home</a> · <a href="serial-isp.html">Shared wiring and update flow</a> · <a href="status-and-reports.html">Results and reports</a></p>

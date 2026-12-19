@@ -1,0 +1,2436 @@
+<p><a id="article_top"></a></p>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="index__article_top">RA6 Bootloader</h1>
+<ul>
+<li><a href="#index__ra6-evm">EVM and scope</a></li>
+<li><a href="#index__reader-tasks">Choose a reading task</a></li>
+<li><a href="#index__boot-interfaces">Choose an interface</a></li>
+</ul>
+<p>This guide covers Boot/App architecture and update flow, Metadata/IRQ, packet formats, MCU configuration, Flash porting and experiments.</p>
+
+<h2 id="index__ra6-evm">EVM and scope</h2>
+<p>EVM: <strong>Renesas EK-RA6M3 v1</strong>. MCU: <strong>R7FA6M3AH3CFC, LQFP176</strong>.</p>
+<ul>
+<li>RA6M3 Device examples use e² studio and FSP 6.7.0.</li>
+<li>UART, I2C and Xmodem each have independent Transfer, Boot and App projects.</li>
+<li><a href="#serial-device__ra6m3-evm-wiring">EVM wiring, voltage and jumpers</a>.</li>
+<li><a href="#experiments__experiment-scope">Project, board-evidence and measurement scope</a>.</li>
+</ul>
+
+<h2 id="index__reader-tasks">Choose a reading task</h2>
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISP architecture and update flow</td>
+<td><a href="#architecture__article_top">Boot/App lifecycle</a></td>
+</tr>
+<tr>
+<td>App-to-Boot return mechanism</td>
+<td><a href="#app-development__app-enter-boot">ENTER, reply completion and reset</a></td>
+</tr>
+<tr>
+<td>App Metadata and IRQ</td>
+<td><a href="#app-development__article_top">Image and interrupt configuration</a></td>
+</tr>
+<tr>
+<td>ISP packet formats by interface</td>
+<td><a href="#protocols__article_top">Communication layers and packet formats</a></td>
+</tr>
+<tr>
+<td>ISP Tool operation</td>
+<td><a href="../slide_simple_renesas_isp_tool/index.html#tool-interfaces">Settings, updates, transfer tests and results</a></td>
+</tr>
+<tr>
+<td>Project integration and Flash porting</td>
+<td><a href="#porting__porting-start">Porting starting point</a></td>
+</tr>
+<tr>
+<td>MCU, interface and role examples</td>
+<td><a href="#examples__device-upgrade-paths">Project and example index</a></td>
+</tr>
+<tr>
+<td>MCU/EVM configuration and wiring</td>
+<td><a href="#serial-device__ra6m3-evm-wiring">Data, Log and board settings</a></td>
+</tr>
+<tr>
+<td>Update timings, measurements and source reports</td>
+<td><a href="#experiments__experiment-scope">Experiments by interface</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="index__boot-interfaces">Choose an interface</h2>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Example scope</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td>Not provided by this RA6M3 project set</td>
+<td><a href="#can-device__article_top">Scope and shared protocol</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td>Not provided by this RA6M3 project set</td>
+<td><a href="#can-fd-device__article_top">Scope and shared protocol</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>Transfer／Boot／App</td>
+<td><a href="#i2c-device__article_top">Projects, flow and format</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td>Transfer／Boot／App</td>
+<td><a href="#uart-device__article_top">Projects, flow and format</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td>Transfer／Boot／App</td>
+<td><a href="#xmodem-device__article_top">Projects, flow and format</a></td>
+</tr>
+</tbody></table>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="architecture__article_top">Bootloader architecture</h1>
+<ul>
+<li><a href="#architecture__boot-architecture">Boot, App and Host responsibilities</a></li>
+<li><a href="#architecture__boot-app-handoff">Startup, update and handoff</a></li>
+<li><a href="#architecture__platform-differences">Platform differences</a></li>
+<li><a href="#architecture__ra6m3-update-flow">Receive raw data, validate and program</a></li>
+<li><a href="#architecture__ra6m3-xmodem-faci">Xmodem Boot FACI commands and Log</a></li>
+<li><a href="#architecture__model-boot-flows">Model-specific Boot flows</a></li>
+</ul>
+
+<h2 id="architecture__boot-architecture">Boot, App, and Host responsibilities</h2>
+<p>The RL78 guide owns the <a href="../slide_boot_loader_for_RL78/architecture.html#boot-architecture">shared responsibilities and lifecycle</a>. PC Tool, MCU Host Bridge, Device Boot and App retain the same layers.</p>
+<ul>
+<li>Boot validates images and owns the protected update entry and Flash backend.</li>
+<li>App serves INFO and metadata readback, then uses ENTER to return to Boot.</li>
+<li>Transfer is a standalone programmer image with no Flash erase/program callbacks.</li>
+<li>RA6M3 uses Cortex-M VTOR, MSP and a Thumb entry. See the <a href="#reference__article_top">A3V1 reference</a>.</li>
+</ul>
+
+<h2 id="architecture__boot-app-handoff">Startup, update, and handoff</h2>
+<p>The RAM handoff area is <code>0x2007FFE0–0x2007FFFF</code>, excluded from stack/data allocation.</p>
+<ul>
+<li>ENTER cookies validate signature, inverse words and software-reset source, and are consumed once.</li>
+<li>Cold or external reset does not trust a stale RAM request.</li>
+<li>Boot validates Metadata, all vectors and whole-image CRC, then stops peripherals and IRQs before entering App.</li>
+<li>Boot first loads executable RAM using Flash-resident <code>Ra6m3BootCopyWords()</code>, then calls FSP <code>SystemInit()</code>. Flash-busy libc/IRQ functions must be initialized before first use.</li>
+<li>Handoff releases the Boot MSP/PSP Stack Pointer Monitor before selecting the App VTOR/MSP and Thumb Reset Handler.</li>
+<li>The App's FSP <code>SystemInit()</code> installs and enables its own stack monitor. Boot and App own independent stack ranges; masking ordinary IRQs does not replace this handoff.</li>
+<li>App checks the Boot-supplied entry marker. Jumping directly to App <code>main()</code> does not implement this contract.</li>
+<li>After ENTER, an intact idle App can resume after 30 seconds. Once writing starts, Boot retains update/recovery state.</li>
+</ul>
+<div class="flow-start"></div>
+
+<h3 id="ra6m3-boot-startup-and-app-handoff">RA6M3 Boot startup and App handoff</h3>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: RA6M3 Boot startup and App handoff
+    accDescr: Boot consumes a software-reset request once, checks the installed image, stays in Boot for ENTER or invalid images, and otherwise starts the App through its Cortex-M vector table.
+PRE[Boot Flash copies executable RAM without libc] --&gt; A[FSP SystemInit and hardware_init]
+    A --&gt; B[Consume reset source and one-shot cookie]
+    B --&gt; C{Metadata, vectors and whole-image CRC valid?}
+    C --&gt;|No| E[Initialize resident Boot and data link]
+    C --&gt;|Yes| D{ENTER request?}
+    D --&gt;|Yes| E
+    D --&gt;|No| F[Stop peripherals, NVIC and SysTick]
+    F --&gt; MON[Unlock and disable Boot MSP and PSP monitors]
+    MON --&gt; G[Set App marker, VTOR and MSP]
+    G --&gt; H[Branch to Thumb reset entry]
+    H --&gt; APPINIT[App FSP installs its own stack monitor and initializes C data]
+    APPINIT --&gt; APPLOOP[Validate App marker and image, then foreground service]
+    E --&gt; I[Foreground IspProjectPoll]
+    I --&gt; IDLE{Valid intact App and 30 seconds idle?}
+    IDLE --&gt;|Yes| F
+    IDLE --&gt;|No| I
+</code></pre>
+
+<h2 id="architecture__platform-differences">Platform differences</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>RL78 / RH850 reference</th>
+<th>RA6M3</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Packets</td>
+<td><a href="#protocols__article_top">Shared format owner</a></td>
+<td>Same commands and CRC contracts</td>
+</tr>
+<tr>
+<td>Flash driver</td>
+<td>Device-specific FSL / RFD / RFSP / FCL</td>
+<td>FSP Flash HP<br>128-byte program／32-KiB App erase</td>
+</tr>
+<tr>
+<td>IRQ</td>
+<td>RL78 dispatcher／RH850 R8V1</td>
+<td>A3V1、112 vectors、VTOR／MSP</td>
+</tr>
+<tr>
+<td>App boundary</td>
+<td>Platform-specific</td>
+<td>64-KiB Boot<br>Final 32 KiB reserved</td>
+</tr>
+<tr>
+<td>IDE and peripherals</td>
+<td>CS+ / family-specific peripherals</td>
+<td>e² studio／FSP<br>SCI8 data、SCI7 Log、IIC2</td>
+</tr>
+</tbody></table>
+
+<h2 id="architecture__ra6m3-update-flow">Receive raw data, validate and program</h2>
+<p>The same wire commands reach the Device engine through each interface's foreground parser. Metadata is fully validated before writes, and the whole image is checked at completion. RA6M3 adapters retain platform-specific Flash and cookie protection.</p>
+<div class="flow-start"></div>
+
+<h3 id="ra6m3-receive-validate-and-program">RA6M3 receive, validate and program</h3>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: RA6M3 receive, validate and program
+    accDescr: Complete requests pass frame CRC and metadata policy before programming. The first write in each block erases it, four-byte input is accumulated into 128-byte pages, and reset requires full-image validation and a complete physical reply.
+A[Complete UART frame or I2C STOP candidate] --&gt; B{Frame CRC and command valid?}
+    B --&gt;|No| X[Reject request, preserve confirmed state]
+    B --&gt;|Yes| C[Stage and validate all metadata]
+    C --&gt; D{START policy and geometry match?}
+    D --&gt;|No| X
+    D --&gt;|Yes| E[First WRITE in block erases 32 KiB]
+    E --&gt; F[Accumulate ordered input into 128-byte pages]
+    F --&gt; G{END or EOT, full image valid?}
+    G --&gt;|No| X
+    G --&gt;|Yes| H[Send complete reply]
+    H --&gt; I{Physical completion confirmed?}
+    I --&gt;|No| Y[Cancel pending reset, retain unknown result]
+    I --&gt;|Yes| J[Software reset, Boot validates and starts App]
+</code></pre>
+
+<h2 id="architecture__ra6m3-xmodem-faci">Xmodem Boot FACI commands and Log</h2>
+<ul>
+<li>Code Flash program units contain 128 bytes.</li>
+<li><code>RA6M3_BOOT_LOG_ENABLE</code> in <code>src/isp_project_config.h</code> defaults to <code>0</code>, disabling Boot startup, START, page and error text. Set it to <code>1</code> and rebuild the same e² studio project to enable diagnostics.</li>
+<li>Save and mask maskable interrupts while issuing <code>E8</code>, the word count, 64 halfword values and <code>D0</code>.</li>
+<li>The original interrupt state is restored after D0 and the barrier, before waiting for FRDY. Erase and full program-completion waits retain existing IRQ service.</li>
+<li>The Busy chain, IRQ/callback/configuration closure and first-fault snapshot reside in RAM. With Log enabled, SCI7 text is emitted after leaving PE mode.</li>
+<li>With Log enabled, startup includes <code>faci=atomic1</code> and each successful page logs its address, duration and Device UART counters before the corresponding Xmodem block ACK.</li>
+<li><code>FLASH_CMD</code>/<code>FLASH_CURSOR</code> retain the first observed stage, FCMDR, FSADDR and driver cursors. Stage 255 means no earlier command stage was observed.</li>
+<li>Log failure does not retry Flash or change the update result. Boot has no terminal reset command handler.</li>
+<li><a href="#experiments__ra6m3-xmodem-update-measurements">Update timings and source reports</a> separate Boot-Log-off measurements from runs with per-page Log enabled.</li>
+</ul>
+
+<h2 id="architecture__model-boot-flows">Model-specific Boot flows</h2>
+<ul>
+<li>The lifecycle is shared.</li>
+<li>Startup order, stay conditions and the CPU handoff remain project-specific.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Model / interface</th>
+<th>Startup</th>
+<th>Stay / return</th>
+<th>App handoff</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a id="architecture__boot-flow-ra6m3-i2c"></a>RA6M3 / I2C</td>
+<td>Load executable RAM before FSP initialization and image validation.</td>
+<td>Start a valid App when no ENTER request is present.<br>An intact idle App can resume after 30 seconds before writing starts.</td>
+<td>Stop peripherals and IRQs, release MSP/PSP monitors, then hand off VTOR/MSP.<br>App FSP reenables its own stack monitor.</td>
+</tr>
+<tr>
+<td><a id="architecture__boot-flow-ra6m3-uart"></a>RA6M3 / UART</td>
+<td>Load executable RAM before FSP initialization and image validation.</td>
+<td>Start a valid App when no ENTER request is present.<br>An intact idle App can resume after 30 seconds before writing starts.</td>
+<td>Stop peripherals and IRQs, release MSP/PSP monitors, then hand off VTOR/MSP.<br>App FSP reenables its own stack monitor.</td>
+</tr>
+<tr>
+<td><a id="architecture__boot-flow-ra6m3-xmodem"></a>RA6M3 / Xmodem</td>
+<td>Load executable RAM before FSP initialization and image validation.</td>
+<td>Start a valid App when no ENTER request is present.<br>An intact idle App can resume after 30 seconds before writing starts.</td>
+<td>Stop peripherals and IRQs, release MSP/PSP monitors, then hand off VTOR/MSP.<br>App FSP reenables its own stack monitor.</td>
+</tr>
+</tbody></table>
+<p>Source entry: each project's <code>custom_func.c</code> (<code>src/custom_func.c</code> on RA6M3), startup adapter and local handoff/Flash modules. Transfer never enters this Boot/App path.</p>
+
+<h2 id="architecture__boot-flash-usage">Boot Flash usage</h2>
+<ul>
+<li>Figures come from each project's DefaultBuild linker map or Debug ELF load sections.</li>
+<li>Address span includes gaps and alignment from Boot start to its final used address.</li>
+<li>Contiguous tail is reserved space minus address span.</li>
+<li>Flash initializers for RAM execution are included. BSS and monitor / option regions outside Boot are excluded.</li>
+<li>HEX text length and partition-filling bytes do not represent code usage.</li>
+<li>Compiler and build options can change these figures. Existing project budget guards still apply.</li>
+</ul>
+<p>Unit: bytes. <a href="data/boot_flash_usage.json">Build-source identities</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Model / interface</th>
+<th align="right">Boot reserve</th>
+<th align="right">Allocated sections</th>
+<th align="right">Address span</th>
+<th align="right">Contiguous tail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RA6M3 / I2C</td>
+<td align="right"><code>65,536</code></td>
+<td align="right"><code>17,726</code></td>
+<td align="right"><code>18,542</code></td>
+<td align="right"><code>46,994</code></td>
+</tr>
+<tr>
+<td>RA6M3 / UART</td>
+<td align="right"><code>65,536</code></td>
+<td align="right"><code>15,886</code></td>
+<td align="right"><code>16,702</code></td>
+<td align="right"><code>48,834</code></td>
+</tr>
+<tr>
+<td>RA6M3 / Xmodem</td>
+<td align="right"><code>65,536</code></td>
+<td align="right"><code>17,586</code></td>
+<td align="right"><code>18,402</code></td>
+<td align="right"><code>47,134</code></td>
+</tr>
+</tbody></table>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="protocols__article_top">ISP packet format index</h1>
+<ul>
+<li><a href="#protocols__packet-layers">Transport and image layers</a></li>
+<li><a href="#protocols__device-wire-formats">Formats by interface</a></li>
+</ul>
+
+<h2 id="protocols__packet-layers">Communication layers and image formats</h2>
+<ul>
+<li>PC to Host Bridge uses Host Link v2. The Bridge command number and Device command number belong to different layers.</li>
+<li>Device UART, I2C and Xmodem control retain framed ISP.</li>
+<li>Xmodem data uses XMODEM-CRC128.</li>
+<li>App BIN uses Metadata format 6, UPD1 policy and whole-image CRC32. RA6M3 uses A3V1 as its IRQ ABI.</li>
+</ul>
+<p><a href="/slide_boot_loader_for_RL78/serial-protocol.html#guide-serial-device-5">Shared frame, command, INFO and Status</a>.</p>
+
+<h2 id="protocols__device-wire-formats">Formats by interface</h2>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Canonical complete format</th>
+<th>RA6M3 implementation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="../slide_boot_loader_for_RL78/reference.html#guide-reference-10">CAN control／raw data</a></td>
+<td>Not provided by this set</td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="../slide_boot_loader_for_RL78/can-fd-device.html">FD+BRS and raw blocks</a></td>
+<td>Not provided by this set</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol">STOP／reply window</a></td>
+<td><a href="#i2c-device__article_top">IIC2 adapter</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="../slide_boot_loader_for_RL78/uart-device.html#uart-protocol">Framed ISP</a></td>
+<td><a href="#uart-device__article_top">SCI8 adapter</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol">CRC128／EOT／ACK</a></td>
+<td><a href="#xmodem-device__article_top">Stream and page writer</a></td>
+</tr>
+</tbody></table>
+<p>Complete byte offset, endianness, command payload and CRC coverage definitions remain in those owners. Platform pages do not define another wire format.</p>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="examples__article_top">MCU examples and wiring index</h1>
+<ul>
+<li><a href="#examples__device-upgrade-paths">Select EVM and interface</a></li>
+<li><a href="#examples__example-roles">Transfer, Boot and App</a></li>
+<li><a href="#examples__project-catalog">Independent project names</a></li>
+</ul>
+
+<h2 id="examples__device-upgrade-paths">Select EVM and interface</h2>
+<p>EVM: <strong>EK-RA6M3 v1 / R7FA6M3AH3CFC</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Configuration and mechanism</th>
+<th>Wiring</th>
+<th>Board evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I2C</td>
+<td><a href="#i2c-device__upgrade-ra6m3-i2c">IIC2</a></td>
+<td><a href="#serial-device__ra6m3-evm-wiring">Connectors</a></td>
+<td><a href="#experiments__ra6m3-i2c-update-measurements">I2C</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="#uart-device__upgrade-ra6m3-uart">SCI8</a></td>
+<td><a href="#serial-device__ra6m3-evm-wiring">Connectors</a></td>
+<td><a href="#experiments__ra6m3-uart-update-measurements">UART</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="#xmodem-device__upgrade-ra6m3-xmodem">CRC128</a></td>
+<td><a href="#serial-device__ra6m3-evm-wiring">Connectors</a></td>
+<td><a href="#experiments__ra6m3-xmodem-update-measurements">Xmodem</a></td>
+</tr>
+</tbody></table>
+<p>Project names identify roles and pairs.</p>
+<p>The <a href="../slide_simple_renesas_isp_tool/downloads.html#sample-repositories-ra6">GitHub sample catalog</a> lists the available Transfer, Boot and App projects.</p>
+
+<h2 id="examples__example-roles">Transfer, Boot, and App</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Installation / input</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Transfer</td>
+<td>Its own ELF / HEX</td>
+<td>PING / ECHO / counters<br>No App BIN or Flash erase/program</td>
+</tr>
+<tr>
+<td>Boot</td>
+<td>Paired Boot ELF / HEX</td>
+<td>Resident update, image validation and Flash backend</td>
+</tr>
+<tr>
+<td>App</td>
+<td>Paired <code>_update.bin</code></td>
+<td>App behavior, INFO / readback and ENTER</td>
+</tr>
+</tbody></table>
+<p>UART_printf is the Log/timer/LED starting point. Each ISP project owns its sources, FSP configuration and build tools independently.</p>
+
+<h2 id="examples__project-catalog">Independent project names</h2>
+<h3 id="i2c">I2C</h3>
+<ul>
+<li>Transfer：<code>Sample_Project_RA6M3_I2C_Slave_Transfer</code></li>
+<li>Boot：<code>Sample_Project_RA6M3_ISP_Boot_loader_I2C</code></li>
+<li>App：<code>Sample_Project_RA6M3_ISP_Boot_loader_I2C_app</code></li>
+</ul>
+<h3 id="uart">UART</h3>
+<ul>
+<li>Transfer：<code>Sample_Project_RA6M3_UART_Transfer</code></li>
+<li>Boot：<code>Sample_Project_RA6M3_ISP_Boot_loader_UART</code></li>
+<li>App：<code>Sample_Project_RA6M3_ISP_Boot_loader_UART_app</code></li>
+</ul>
+<h3 id="xmodem">Xmodem</h3>
+<ul>
+<li>Transfer：<code>Sample_Project_RA6M3_Xmodem_Transfer</code></li>
+<li>Boot：<code>Sample_Project_RA6M3_ISP_Boot_loader_Xmodem</code></li>
+<li>App：<code>Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app</code></li>
+</ul>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="can-device__article_top">CAN scope and shared protocol</h1>
+<ul>
+<li><a href="#can-device__interface-scope">RA6M3 example scope</a></li>
+</ul>
+
+<h2 id="can-device__interface-scope">RA6M3 example scope</h2>
+<p>This RA6M3 project set provides I2C, UART and Xmodem Transfer/Boot/App, without a CAN example. This describes project scope rather than the hardware capabilities of other RA MCUs or EVMs.</p>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/can-device.html">Shared CAN engineering and format</a>.</li>
+<li><a href="../slide_boot_loader_for_RH850/can-device.html">RH850 CAN comparison</a>.</li>
+<li><a href="#examples__article_top">RA6M3 project index</a>.</li>
+</ul>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="can-fd-device__article_top">CAN FD scope and shared protocol</h1>
+<ul>
+<li><a href="#can-fd-device__interface-scope">RA6M3 example scope</a></li>
+</ul>
+
+<h2 id="can-fd-device__interface-scope">RA6M3 example scope</h2>
+<p>This RA6M3 project set provides I2C, UART and Xmodem Transfer/Boot/App, without a CAN FD example. This describes project scope rather than the hardware capabilities of other RA MCUs or EVMs.</p>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/can-fd-device.html">Shared CAN FD engineering and format</a>.</li>
+<li><a href="../slide_boot_loader_for_RH850/can-fd-device.html">RH850 CAN FD comparison</a>.</li>
+<li><a href="#examples__article_top">RA6M3 project index</a>.</li>
+</ul>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="i2c-device__article_top">I2C Bootloader and protocol format</h1>
+<p><a href="#porting__porting-profile-ra6m3-i2c">Step-by-step integration and interface differences</a> · <a href="#app-development__enter-profile-ra6m3-i2c">App return to Boot implementation</a></p>
+<ul>
+<li><a href="#i2c-device__upgrade-ra6m3-i2c">Projects and wiring</a></li>
+<li><a href="#i2c-device__boot-flash-usage-ra6m3-i2c">Boot Flash reserve and usage</a></li>
+<li><a href="#i2c-device__i2c-settings">Communication settings</a></li>
+<li><a href="#i2c-device__i2c-boot-flow">Boot receive and reply mechanism</a></li>
+<li><a href="#i2c-device__i2c-protocol">Protocol Format</a></li>
+<li><a href="#i2c-device__i2c-completion">Errors, completion and source mapping</a></li>
+</ul>
+
+<h2 id="i2c-device__upgrade-ra6m3-i2c">Projects and wiring</h2>
+<table>
+<thead>
+<tr>
+<th>EVM／MCU</th>
+<th>Interface</th>
+<th>Project</th>
+<th>Wiring</th>
+<th>Experiments</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EK-RA6M3 v1<br>R7FA6M3AH3CFC</td>
+<td>IIC2</td>
+<td><a href="#examples__project-catalog">Transfer／Boot／App</a></td>
+<td><a href="#serial-device__ra6m3-evm-wiring">EVM connectors</a></td>
+<td><a href="#experiments__ra6m3-i2c-update-measurements">I2C</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="i2c-device__boot-flash-usage-ra6m3-i2c">Boot Flash reserve and usage</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>17,726</code> bytes<br>Address span: <code>18,542</code> / <code>65,536</code> bytes<br>Contiguous tail: <code>46,994</code> bytes<br><a href="#architecture__boot-flash-usage">Calculation basis</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="i2c-device__i2c-settings">Communication settings</h2>
+<p>Default: 100 kHz, 7-bit address <code>0x20</code>. This is an example configuration. Align <code>configuration.xml</code>, <code>isp_project_config.h</code> and paired images after changes, then compare live INFO/metadata.</p>
+<p><a href="#serial-device__guide-serial-device-2">IDE and build</a> · <a href="#tool-guides__tool-links">Tool operation</a>.</p>
+
+<h2 id="i2c-device__i2c-boot-flow">Boot receive and reply mechanism</h2>
+<ul>
+<li>A STOP boundary forms one complete request candidate. Trailing bytes reject the request.</li>
+<li>The reply window remains 111 bytes. The Driver reserves two additional FF look-ahead bytes to preserve FSP prefetch accounting.</li>
+<li>The ISR wrapper captures NACK/STOP before FSP clears flags.</li>
+<li>Exactly 111 read bytes, master NACK and STOP must agree before reply completion.</li>
+<li>Preloading, short reads, restart, unread replies and expiry do not trigger a pending reset.</li>
+</ul>
+<div class="flow-start"></div>
+
+<h3 id="ra6m3-iic2-stop-and-reply-completion">RA6M3 IIC2 STOP and reply completion</h3>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: RA6M3 IIC2 STOP and reply completion
+    accDescr: IIC2 latches a STOP-delimited request for foreground decoding. Driver preload is not completion; only a full 111-byte read with master NACK and STOP permits a pending reset.
+A[IIC2 RX events] --&gt; B[Latch complete STOP candidate]
+    B --&gt; C[Foreground frame validation and dispatch]
+    C --&gt; D[Snapshot encoded reply]
+    D --&gt; E[Driver preload with two FF look-ahead bytes]
+    E --&gt; F{111 wire bytes, master NACK and STOP?}
+    F --&gt;|Yes| G[Confirm reply completion]
+    F --&gt;|No| H[Short or abandoned reply cancels pending reset]
+</code></pre>
+<p><a href="#architecture__ra6m3-update-flow">Complete Flash update flow</a> · <a href="#app-development__app-enter-boot">App ENTER flow</a>.</p>
+
+<h2 id="i2c-device__i2c-protocol">Protocol Format</h2>
+<p>The <a href="../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol">RL78 shared source</a> owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.</p>
+<p><a href="/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes">Status and error definitions</a>.</p>
+
+<h2 id="i2c-device__i2c-completion">Errors, completion and source mapping</h2>
+<p>After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed metadata. Cancellation or an unknown result does not automatically replay erase/END/RUN.</p>
+<ul>
+<li><code>src/custom_func.c</code>: foreground dispatch, timer flags, LED/Log.</li>
+<li><code>ra6m3_isp_runtime.c</code>: roles, framing and pending actions.</li>
+<li><code>ra6m3_i2c.c</code> / <code>ra6m3_uart.c</code>: data bus adapters.</li>
+<li><code>ra6m3_image.c</code> / <code>ra6m3_flash.c</code>: image and Boot Flash backend.</li>
+<li>Boot is silent by default. App/Transfer SCI7 Log is independent of the data interface.</li>
+</ul>
+<p><a href="#tool-guides__tool-links">Results and reports</a>.</p>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="uart-device__article_top">UART Bootloader and protocol format</h1>
+<p><a href="#porting__porting-profile-ra6m3-uart">Step-by-step integration and interface differences</a> · <a href="#app-development__enter-profile-ra6m3-uart">App return to Boot implementation</a></p>
+<ul>
+<li><a href="#uart-device__upgrade-ra6m3-uart">Projects and wiring</a></li>
+<li><a href="#uart-device__boot-flash-usage-ra6m3-uart">Boot Flash reserve and usage</a></li>
+<li><a href="#uart-device__uart-settings">Communication settings</a></li>
+<li><a href="#uart-device__uart-boot-flow">Boot receive and reply mechanism</a></li>
+<li><a href="#uart-device__uart-protocol">Protocol Format</a></li>
+<li><a href="#uart-device__uart-completion">Errors, completion and source mapping</a></li>
+</ul>
+
+<h2 id="uart-device__upgrade-ra6m3-uart">Projects and wiring</h2>
+<table>
+<thead>
+<tr>
+<th>EVM／MCU</th>
+<th>Interface</th>
+<th>Project</th>
+<th>Wiring</th>
+<th>Experiments</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EK-RA6M3 v1<br>R7FA6M3AH3CFC</td>
+<td>SCI8</td>
+<td><a href="#examples__project-catalog">Transfer／Boot／App</a></td>
+<td><a href="#serial-device__ra6m3-evm-wiring">EVM connectors</a></td>
+<td><a href="#experiments__ra6m3-uart-update-measurements">UART</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="uart-device__boot-flash-usage-ra6m3-uart">Boot Flash reserve and usage</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>15,886</code> bytes<br>Address span: <code>16,702</code> / <code>65,536</code> bytes<br>Contiguous tail: <code>48,834</code> bytes<br><a href="#architecture__boot-flash-usage">Calculation basis</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="uart-device__uart-settings">Communication settings</h2>
+<p>Default: 115200 baud, 8-N-1. This is an example configuration. Align <code>configuration.xml</code>, <code>isp_project_config.h</code> and paired images after changes, then compare live INFO/metadata.</p>
+<p><a href="#serial-device__guide-serial-device-2">IDE and build</a> · <a href="#tool-guides__tool-links">Tool operation</a>.</p>
+
+<h2 id="uart-device__uart-boot-flow">Boot receive and reply mechanism</h2>
+<ul>
+<li>RX ISR only enqueues into a bounded ring. A full queue drops the newest byte and records it.</li>
+<li>Foreground handles framing, CRC, commands and replies.</li>
+<li>TX_DATA_EMPTY is not completion; pending actions wait for TX_COMPLETE.</li>
+<li>TX has a finite deadline and failure latch, without automatic Flash-command replay.</li>
+<li>App/Transfer can expose read-only UART diagnostics, separating Device lifetime values from Bridge deltas.</li>
+</ul>
+<div class="flow-start"></div>
+
+<h3 id="ra6m3-sci8-framed-isp">RA6M3 SCI8 framed ISP</h3>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: RA6M3 SCI8 framed ISP
+    accDescr: RX interrupts enqueue bounded binary data. Foreground validates complete frames and CRC, dispatches commands and confirms TX_COMPLETE before consuming a pending reset. Overflow and failed TX remain observable.
+A[SCI8 RX IRQ] --&gt; B[Bounded RX ring]
+    B --&gt; C[Foreground complete-frame CRC check]
+    C --&gt; D{Request valid?}
+    D --&gt;|No| E[Reject or record RX error]
+    D --&gt;|Yes| F[Dispatch and encode reply]
+    F --&gt; G{Physical TX_COMPLETE?}
+    G --&gt;|Yes| H[Release pending action]
+    G --&gt;|Failure or deadline| I[Latch TX failure, cancel pending reset]
+</code></pre>
+<p><a href="#architecture__ra6m3-update-flow">Complete Flash update flow</a> · <a href="#app-development__app-enter-boot">App ENTER flow</a>.</p>
+
+<h2 id="uart-device__uart-protocol">Protocol Format</h2>
+<p>The <a href="../slide_boot_loader_for_RL78/uart-device.html#uart-protocol">RL78 shared source</a> owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.</p>
+<p><a href="/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes">Status and error definitions</a>.</p>
+
+<h2 id="uart-device__uart-completion">Errors, completion and source mapping</h2>
+<p>After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed metadata. Cancellation or an unknown result does not automatically replay erase/END/RUN.</p>
+<ul>
+<li><code>src/custom_func.c</code>: foreground dispatch, timer flags, LED/Log.</li>
+<li><code>ra6m3_isp_runtime.c</code>: roles, framing and pending actions.</li>
+<li><code>ra6m3_i2c.c</code> / <code>ra6m3_uart.c</code>: data bus adapters.</li>
+<li><code>ra6m3_image.c</code> / <code>ra6m3_flash.c</code>: image and Boot Flash backend.</li>
+<li>Boot is silent by default. App/Transfer SCI7 Log is independent of the data interface.</li>
+</ul>
+<p><a href="#tool-guides__tool-links">Results and reports</a>.</p>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="xmodem-device__article_top">Xmodem Bootloader and protocol format</h1>
+<p><a href="#porting__porting-profile-ra6m3-xmodem">Step-by-step integration and interface differences</a> · <a href="#app-development__enter-profile-ra6m3-xmodem">App return to Boot implementation</a></p>
+<ul>
+<li><a href="#xmodem-device__upgrade-ra6m3-xmodem">Projects and wiring</a></li>
+<li><a href="#xmodem-device__boot-flash-usage-ra6m3-xmodem">Boot Flash reserve and usage</a></li>
+<li><a href="#xmodem-device__xmodem-settings">Communication settings</a></li>
+<li><a href="#xmodem-device__xmodem-boot-flow">Boot receive and reply mechanism</a></li>
+<li><a href="#xmodem-device__xmodem-protocol">Protocol Format</a></li>
+<li><a href="#xmodem-device__xmodem-completion">Errors, completion and source mapping</a></li>
+</ul>
+
+<h2 id="xmodem-device__upgrade-ra6m3-xmodem">Projects and wiring</h2>
+<table>
+<thead>
+<tr>
+<th>EVM／MCU</th>
+<th>Interface</th>
+<th>Project</th>
+<th>Wiring</th>
+<th>Experiments</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EK-RA6M3 v1<br>R7FA6M3AH3CFC</td>
+<td>SCI8</td>
+<td><a href="#examples__project-catalog">Transfer／Boot／App</a></td>
+<td><a href="#serial-device__ra6m3-evm-wiring">EVM connectors</a></td>
+<td><a href="#experiments__ra6m3-xmodem-update-measurements">Xmodem</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="xmodem-device__boot-flash-usage-ra6m3-xmodem">Boot Flash reserve and usage</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>17,586</code> bytes<br>Address span: <code>18,402</code> / <code>65,536</code> bytes<br>Contiguous tail: <code>47,134</code> bytes<br><a href="#architecture__boot-flash-usage">Calculation basis</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="xmodem-device__xmodem-settings">Communication settings</h2>
+<p>Default: 115200 baud, 8-N-1, XMODEM-CRC128. This is an example configuration. Align <code>configuration.xml</code>, <code>isp_project_config.h</code> and paired images after changes, then compare live INFO/metadata.</p>
+<p><a href="#serial-device__guide-serial-device-2">IDE and build</a> · <a href="#tool-guides__tool-links">Tool operation</a>.</p>
+
+<h2 id="xmodem-device__xmodem-boot-flow">Boot receive and reply mechanism</h2>
+<ul>
+<li>Control retains framed ISP. Data uses the existing 128-byte Xmodem blocks, CRC16 and EOT/ACK.</li>
+<li>Boot feeds valid data into its 128-byte Flash page adapter. END/EOT still validates whole-App CRC32.</li>
+<li>App/Transfer command <code>0x24</code> streams into a RAM sink without Flash writes.</li>
+<li>Control-TX failure clears streaming and pending reset so a stale reset cannot execute.</li>
+</ul>
+<div class="flow-start"></div>
+
+<h3 id="ra6m3-xmodem-crc128-data-path">RA6M3 XMODEM-CRC128 data path</h3>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: RA6M3 XMODEM-CRC128 data path
+    accDescr: Framed control starts a CRC128 stream. Valid blocks feed the Boot page writer or the App/Transfer RAM sink; invalid or duplicate blocks follow existing CRC128 rules. A failed control TX clears streaming and pending reset.
+A[Framed control selects stream] --&gt; B[Receive CRC128 block]
+    B --&gt; C{Block CRC and sequence valid?}
+    C --&gt;|No| D[Reject according to CRC128 rules]
+    C --&gt;|Yes| E{Role}
+    E --&gt;|Boot| F[Ordered page writer and Flash]
+    E --&gt;|App or Transfer| G[RAM diagnostic sink]
+    F --&gt; H[ACK or final EOT validation]
+    G --&gt; H
+    H --&gt; I{Control TX complete?}
+    I --&gt;|No| J[Clear streaming and pending reset]
+    I --&gt;|Yes| K[Continue or complete stream]
+</code></pre>
+<p><a href="#architecture__ra6m3-update-flow">Complete Flash update flow</a> · <a href="#app-development__app-enter-boot">App ENTER flow</a>.</p>
+
+<h2 id="xmodem-device__xmodem-protocol">Protocol Format</h2>
+<p>The <a href="../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol">RL78 shared source</a> owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.</p>
+<p><a href="/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes">Status and error definitions</a>.</p>
+
+<h2 id="xmodem-device__xmodem-completion">Errors, completion and source mapping</h2>
+<p>After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed metadata. Cancellation or an unknown result does not automatically replay erase/END/RUN.</p>
+<ul>
+<li><code>src/custom_func.c</code>: foreground dispatch, timer flags, LED/Log.</li>
+<li><code>ra6m3_isp_runtime.c</code>: roles, framing and pending actions.</li>
+<li><code>ra6m3_i2c.c</code> / <code>ra6m3_uart.c</code>: data bus adapters.</li>
+<li><code>ra6m3_image.c</code> / <code>ra6m3_flash.c</code>: image and Boot Flash backend.</li>
+<li>Boot is silent by default. App/Transfer SCI7 Log is independent of the data interface.</li>
+</ul>
+<p><a href="#tool-guides__tool-links">Results and reports</a>.</p>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="app-development__article_top">App Metadata and IRQ</h1>
+<ul>
+<li><a href="#app-development__app-settings">App settings and outputs</a></li>
+<li><a href="#app-development__app-vectors">Adding IRQs and validating vectors</a></li>
+<li><a href="#app-development__app-enter-boot">App commands and return to Boot</a></li>
+</ul>
+
+<h2 id="app-development__app-settings">App settings and outputs</h2>
+<ul>
+<li>Edit versions and update policy in the selected App's <code>app_image_config.h</code>.</li>
+<li><code>isp_project_config.h</code> and FSP settings define the data interface and must match the paired Boot.</li>
+<li>The IDE build hook <code>package_image.ps1</code> produces Metadata, whole-image CRC and update BIN from the actual ELF.</li>
+<li>App HEX/BIN contain only the App region. App-only builds preserve the paired Boot.</li>
+<li><a href="#reference__ra6m3-metadata">Fields by byte and address conversion</a>.</li>
+</ul>
+
+<h2 id="app-development__app-vectors">Adding IRQs and validating vectors</h2>
+<ol>
+<li>Configure the App FSP peripheral and IRQ callback in <code>configuration.xml</code>.</li>
+<li>After Generate Project Content, inspect <code>ra_gen/vector_data.*</code> and <code>hal_data.*</code>.</li>
+<li>Preserve the 112-entry A3V1 table and 512-byte alignment.</li>
+<li>Build and inspect the entry prefix, descriptor and all vectors.</li>
+</ol>
+<p>A present handler must be a Thumb address in App code, outside Metadata, RAM, FF gaps and the CRC trailer. Unused ICU entries are zero. Boot uses its own RAM IRQ closure during Code Flash PE.</p>
+<p><a id="app-development__app-enter-boot"></a></p>
+<p><a href="#app-development__profile-enter-paths">Actual App return programs by MCU/interface</a></p>
+<h2 id="app-命令與返回-boot">App commands and return to Boot</h2>
+<p>INFO and metadata readback report the installed image. ENTER resets only after a complete physical reply. Failure, expiry or abandonment cancels the pending reset.</p>
+<ol>
+<li>The <code>loop()</code> in <code>src/custom_func.c</code> keeps calling <code>IspProjectPoll()</code> to process data-interface commands.</li>
+<li>App replies to a valid ENTER first. UART/Xmodem confirms complete transmission; I2C confirms the full READY reply and final NACK/STOP.</li>
+<li>Only after reply completion does <code>PerformAction()</code> call <code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code>, write a one-shot cookie and request a software reset.</li>
+<li>Boot uses <code>Ra6m3TakeBootRequest()</code> to check the cookie, inverse words and software-reset source, consume the request and remain in the update service.</li>
+</ol>
+<ul>
+<li><code>src/hal/isp/ra6m3_isp_runtime.c</code> owns command handling and the reply-completion action gate.</li>
+<li><code>src/hal/device/ra6m3_handoff.c</code> owns the cookie, reset and App handoff.</li>
+<li>Reserved RAM is <code>0x2007FFE0..0x2007FFFF</code>, excluded from stack/data allocation.</li>
+<li>ENTER does not erase or program App Flash. UART Log z/Z and x/X request a normal reset, separately from the ENTER stay request.</li>
+<li>The Tool enables updates only after confirming the same target is in Boot. See the <a href="/slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">shared operation flow</a> for read-only reconciliation of an unconfirmed reply.</li>
+</ul>
+<p>App also retains PING, ECHO and counters. Xmodem App diagnostic streams use a RAM sink without Flash writes. The diagram focuses on the INFO and ENTER handoff paths.</p>
+<p>See the <a href="#protocols__article_top">shared protocol owner</a> for complete commands and Status.</p>
+<div class="flow-start"></div>
+
+<h3 id="ra6m3-app-enter-and-one-shot-boot-request">RA6M3 App ENTER and one-shot Boot request</h3>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: RA6M3 App ENTER and one-shot Boot request
+    accDescr: The App verifies its Boot-supplied entry marker and image, serves read-only commands, and resets into resident Boot only after completing the ENTER acknowledgement. Abandoned replies cancel the pending reset.
+A[Boot-supplied marker and App reset entry] --&gt; B[Check marker and installed image]
+    B --&gt; C[Initialize data link and foreground loop]
+    C --&gt; D{CRC-valid command}
+    D --&gt;|INFO or readback| E[Return live state and metadata]
+    D --&gt;|ENTER| F[Prepare acknowledgement]
+    F --&gt; G{Complete physical reply confirmed?}
+    G --&gt;|No| H[Cancel pending reset]
+    G --&gt;|Yes| I[Write one-shot ENTER cookie]
+    I --&gt; J[Software reset, Boot waits for update]
+</code></pre>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+
+<h3 id="app-development__profile-enter-paths">App return programs by MCU and interface</h3>
+<p>The entries below identify actual App foreground service, reply conditions and the paired Boot consumer. Retain them with their parser, driver, timer, metadata, IRQ and retained RAM contract.</p>
+
+<h4 id="app-development__enter-profile-ra6m3-i2c">RA6M3 / I2C</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>Sample_Project_RA6M3_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>src/custom_func.c</code>：<code>Ra6m3BoardInit()</code>、<code>IspProjectInit()</code><br><code>loop()</code>：<code>IspProjectPoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>src/hal/isp/ra6m3_isp_runtime.c</code>: <code>Ra6m3BusReplyComplete()</code> authorizes <code>PerformAction()</code><br><code>Ra6m3BusReplyAbandoned()</code> or expiry clears pending</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code> → reset<br><code>Ra6m3TakeBootRequest()</code> in <code>src/hal/device/ra6m3_handoff.c</code> consumes the one-shot cookie</td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="#porting__porting-profile-ra6m3-i2c">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="app-development__enter-profile-ra6m3-uart">RA6M3 / UART</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>Sample_Project_RA6M3_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>src/custom_func.c</code>：<code>Ra6m3BoardInit()</code>、<code>IspProjectInit()</code><br><code>loop()</code>：<code>IspProjectPoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>src/hal/isp/ra6m3_isp_runtime.c</code>: <code>Ra6m3BusReplyComplete()</code> authorizes <code>PerformAction()</code><br><code>Ra6m3BusReplyAbandoned()</code> or expiry clears pending</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code> → reset<br><code>Ra6m3TakeBootRequest()</code> in <code>src/hal/device/ra6m3_handoff.c</code> consumes the one-shot cookie</td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="#porting__porting-profile-ra6m3-uart">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="app-development__enter-profile-ra6m3-xmodem">RA6M3 / Xmodem</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>src/custom_func.c</code>：<code>Ra6m3BoardInit()</code>、<code>IspProjectInit()</code><br><code>loop()</code>：<code>IspProjectPoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>src/hal/isp/ra6m3_isp_runtime.c</code>: <code>Ra6m3BusReplyComplete()</code> authorizes <code>PerformAction()</code><br><code>Ra6m3BusReplyAbandoned()</code> or expiry clears pending</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code> → reset<br><code>Ra6m3TakeBootRequest()</code> in <code>src/hal/device/ra6m3_handoff.c</code> consumes the one-shot cookie</td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="#porting__porting-profile-ra6m3-xmodem">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+<!-- PROFILE_ENTER_PATHS_END -->
+
+
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="serial-device__article_top">Serial projects, EVM and wiring</h1>
+<ul>
+<li><a href="#serial-device__ra6m3-evm-wiring">EK-RA6M3 wiring</a></li>
+<li><a href="#serial-device__ra6m3-debug-boot">J-Link, J15 and J16</a></li>
+<li><a href="#serial-device__guide-serial-device-1">Configuration and sources</a></li>
+<li><a href="#serial-device__guide-serial-device-2">e² studio build and outputs</a></li>
+</ul>
+
+<h2 id="serial-device__ra6m3-evm-wiring">EK-RA6M3 wiring quick reference</h2>
+<p>EVM: <strong>EK-RA6M3 v1</strong>. MCU: <strong>R7FA6M3AH3CFC, LQFP176</strong>. Data connects to the MCU Host Bridge; SCI7 Log uses a separate USB-UART.</p>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>MCU signal</th>
+<th>EVM connector</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART／Xmodem TX</td>
+<td>SCI8／P105</td>
+<td>PMOD2 J25-2</td>
+</tr>
+<tr>
+<td>UART／Xmodem RX</td>
+<td>SCI8／P104</td>
+<td>PMOD2 J25-3</td>
+</tr>
+<tr>
+<td>I2C SCL</td>
+<td>IIC2／P512</td>
+<td>J24-10</td>
+</tr>
+<tr>
+<td>I2C SDA</td>
+<td>IIC2／P511</td>
+<td>J24-9</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td>SCI7／P613</td>
+<td>J23-2</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td>SCI7／P614</td>
+<td>J23-1</td>
+</tr>
+<tr>
+<td>Common ground</td>
+<td>GND</td>
+<td>For example J25-5 / J25-11</td>
+</tr>
+<tr>
+<td>LED1</td>
+<td>P403，active-high</td>
+<td>Blue LED, E27 connected</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Cross UART TX to peer RX, and RX to peer TX.</li>
+<li>Use compatible 3.3 V I/O signals and a common ground.</li>
+<li>R11/R41 provide 1.5 kΩ I2C pull-ups to 3.3 V. Account for pull-ups on other modules.</li>
+<li>Avoid competing outputs on shared PMOD, mikroBUS and shield signals.</li>
+<li>Device UART0 Log in the Tool guide maps to SCI7 here. SCI8 is not a Bridge port number.</li>
+</ul>
+<p>Source: <a href="https://www.renesas.com/en/document/mat/ek-ra6m3-v1-users-manual">EK-RA6M3 v1 manual</a>, connector tables and schematics.</p>
+
+<h2 id="serial-device__ra6m3-debug-boot">J-Link, J15, and J16</h2>
+<ul>
+<li>J10 DEBUG USB provides the onboard SEGGER J-Link. Select SWD for download/debug.</li>
+<li>Use J8 pins 1–2, J9 open, and all four J29 pairs fitted.</li>
+<li>Keep J16 open for user Flash and this Boot/App pair.</li>
+<li>Closing J16 and resetting selects the MCU ROM SCI/USB loader.</li>
+<li>Reserve P201/MD as the hardware boot-mode strap, without a GPIO output assignment.</li>
+<li>J15 defaults to pins 1–2 and selects the USB FS power path.</li>
+<li>SCI7 Log is routed from J23 separately from J-Link debug USB.</li>
+</ul>
+
+<h2 id="serial-device__guide-serial-device-1">Configuration and data sources</h2>
+<table>
+<thead>
+<tr>
+<th>Editable input</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>configuration.xml</code></td>
+<td>FSP Stack／Pins／Clock</td>
+</tr>
+<tr>
+<td><code>src/isp_project_config.h</code></td>
+<td>bus rate、I2C address、Log enable</td>
+</tr>
+<tr>
+<td><code>src/app_image_config.h</code></td>
+<td>App version、build、version policy</td>
+</tr>
+<tr>
+<td><code>src/custom_func.c/.h</code></td>
+<td>hardware_init／loop、timer flags、LED／Log</td>
+</tr>
+<tr>
+<td><code>src/hal/</code></td>
+<td>ISP、bus、image、Flash adapters</td>
+</tr>
+</tbody></table>
+<p>Defaults: 24-MHz crystal, 240-MHz PLL, CPU/PCLKA/PCLKD at 120 MHz, PCLKB/FCLK at 60 MHz. GPT0 counts every 1 ms and raises flags; foreground services LED/Log.</p>
+
+<h2 id="serial-device__guide-serial-device-2">e² studio build and outputs</h2>
+<ol>
+<li>Import the selected project with Existing Projects into Workspace.</li>
+<li>Select R7FA6M3AH3CFC, FSP 6.7.0 and LLVM22.1.0.</li>
+<li>Inspect Stacks, Pins and Clocks in <code>configuration.xml</code>.</li>
+<li>Run Generate Project Content after editing FSP configuration.</li>
+<li>Use Project → Build Project.</li>
+</ol>
+<ul>
+<li><code>Debug/*.elf</code>: J-Link download/debug.</li>
+<li><code>Debug/*.hex</code>: programmer image for the selected role.</li>
+<li>App <code>Debug/*_update.bin</code>: ISP update image.</li>
+<li>App <code>test_bins/auto/</code>: code-preserving 64/128/256/512/1024/1952-KiB test images.</li>
+<li>Normal builds validate existing FSP output without resetting editable settings.</li>
+</ul>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="porting__article_top">Boot/App porting and Flash</h1>
+<ul>
+<li><a href="#porting__porting-start">Porting starting point</a></li>
+<li><a href="#porting__flash-ram">Flash and RAM execution</a></li>
+<li><a href="#porting__startup-porting">Startup and application entry</a></li>
+</ul>
+
+<h2 id="porting__porting-start">Porting starting path</h2>
+<p><a href="#porting__project-integration-walkthrough">Integrate an application from the paired example</a></p>
+<p><a href="#porting__boot-partition-resize">Boot Flash partition resize examples</a></p>
+<ol>
+<li>Start with <code>Sample_Project_RA6M3_UART_printf</code> for independent Log, 1-ms GPT0 and LED.</li>
+<li>Select a Transfer interface and check binary RX/TX and diagnostic counters.</li>
+<li>Define matching Boot/App Flash, RAM, vectors and Metadata contracts.</li>
+<li>Integrate the Flash adapter and inspect the RAM closure of all busy-time IRQs, helpers and constants.</li>
+<li>Install the Boot programmer image, then update App BIN through the Tool.</li>
+<li>Record default/large BIN, reset and fault evidence separately in <a href="#experiments__article_top">experiments</a>.</li>
+</ol>
+<!-- PROJECT_INTEGRATION_BEGIN -->
+
+<h2 id="porting__project-integration-walkthrough">Integrate an application from the paired example</h2>
+<p><a href="#porting__profile-porting-paths">Select projects and retained programs by MCU/interface</a></p>
+<p>Use the Boot/App pair and default partition for the selected model and data interface. Add application features to App before changing the board, interface or partition.</p>
+<h3 id="工程角色與檔案用途">Project roles and file purposes</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Responsibility</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Host／Bridge</td>
+<td>Connects the PC to the Device</td>
+<td>Use the existing Host<br>F24 Host App and F24 Device App are separate projects</td>
+</tr>
+<tr>
+<td>Device Transfer</td>
+<td>Standalone data-link/wiring test</td>
+<td>Install its own HEX with a programmer<br>No App update BIN and no App-region erase</td>
+</tr>
+<tr>
+<td>Device Boot</td>
+<td>Reset entry, App validation, updates and handoff</td>
+<td>Initially install Boot HEX with a programmer<br>Reinstall when the partition or platform contract changes</td>
+</tr>
+<tr>
+<td>Device App</td>
+<td>Application functions and ISP query/ENTER service</td>
+<td>Generate the update BIN from its paired project<br>Update through ISP Tool with a contract matching Boot</td>
+</tr>
+<tr>
+<td>Metadata／linker</td>
+<td>Image identity, bounds, IRQ and actual placement</td>
+<td>Metadata, generators, linker, packaging and Boot validation must agree</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>MCU</th>
+<th>Select the pair and retained services by interface</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RA6M3</td>
+<td><a href="#porting__porting-profile-ra6m3-uart">UART</a>／<a href="#porting__porting-profile-ra6m3-i2c">I2C</a>／<a href="#porting__porting-profile-ra6m3-xmodem">Xmodem</a></td>
+</tr>
+</tbody></table>
+<p>Use the project names, initialization and foreground services from the selected interface table. The eight steps apply to every interface. Refer to that same table for actual functions, IRQ and image settings.</p>
+<h3 id="逐步操作與通過條件">Steps and acceptance checkpoints</h3>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Location and action</th>
+<th>Checkpoint/next action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Select the pair</td>
+<td>Check the exact MCU, board, data interface and independent Log<br>Import each project in e² studio through File → Import → Existing Projects into Workspace and check FSP 6.7.0</td>
+<td>Boot and App belong to the same MCU/interface<br>Preserve the original pair and recovery image</td>
+</tr>
+<tr>
+<td>2. Establish the original example</td>
+<td>Wire data and Log through the <a href="#examples__example-wiring">wiring entry</a><br>Check Transfer first, then install original Boot and update original App</td>
+<td>Original App starts, answers INFO and enters Boot<br>Follow the <a href="../slide_simple_renesas_isp_tool/index.html#tool-interfaces">Tool workflow</a></td>
+</tr>
+<tr>
+<td>3. Add application functions</td>
+<td>Add application C/H files and dependent sources to App<br>Merge application initialization/work into existing <code>hardware_init()</code>/<code>loop()</code></td>
+<td>Keep the original partition/hardware first<br>Do not add a second main, startup, vector or retarget implementation</td>
+</tr>
+<tr>
+<td>4. Retain ISP service</td>
+<td>Retain initialization, command parsing and reply completion from the selected interface table’s retained App services<br>Allow command and reply processing on each foreground iteration</td>
+<td>App continues answering INFO/metadata and Enter Boot works<br>Split blocking work into bounded stages or flags</td>
+</tr>
+<tr>
+<td>5. Adapt the board and IRQ</td>
+<td>Change clock, pin, timer, data and Log peripherals through this project's vendor inputs<br>After generation, check actual callback/IRQ and handwritten adapters</td>
+<td>Initialized clocks, data pins and metadata link settings agree<br>Timer ISR counts/raises flags, with work in the foreground</td>
+</tr>
+<tr>
+<td>6. Create the App image</td>
+<td>Set version/policy in <code>app_image_config.h</code> and configure IRQ by the platform table<br>Partition edits coordinate Boot/App through the <a href="#porting__boot-partition-resize">model examples</a></td>
+<td>After IDE Rebuild, check map/ELF or MOT, metadata, full vectors and CRC32<br>Use the newly generated update BIN</td>
+</tr>
+<tr>
+<td>7. Install and update</td>
+<td>If the contract changes, install new Boot with a programmer first<br>For a running App, Discover, Enter Boot and confirm before updating App</td>
+<td>live Boot and BIN agree on MCU, interface, partition and ABI<br>Wait for APP_READY and complete installed metadata confirmation</td>
+</tr>
+<tr>
+<td>8. Accept and recover</td>
+<td>Follow <a href="/slide_boot_loader_for_RL78/flash-partition.html#boot-partition-checks">partition/update acceptance</a><br>Record application functions, cold start, return to Boot and protected ranges</td>
+<td>Oversized/mismatched images reject and Boot remains recoverable<br>Save reports on unknown outcomes without automatic erase/END replay</td>
+</tr>
+</tbody></table>
+<p>For ordinary App changes on the same part/board, step 5 can retain checked settings. When replacing the MCU/board, a blinking GPIO does not validate the Flash library, RAM/IRQ handoff or update configuration.</p>
+<h3 id="app-需要留下哪些程式">Programs retained in App</h3>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Retain</th>
+<th>Adding application work</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/custom_func.c</code></td>
+<td>Keep the services listed for the selected interface in <code>hardware_init()</code> and <code>loop()</code><br>See <a href="#porting__profile-porting-paths">interface pairs</a> for actual initialization and foreground functions</td>
+<td>Keep original initialization/error handling<br>Add bounded application work after existing service</td>
+</tr>
+<tr>
+<td><code>src/hal/isp</code>、<code>src/hal/image</code></td>
+<td>Reception, parser, state, INFO/ENTER, metadata and reply-completion gates</td>
+<td>Keep the selected interface implementation<br>Copying a poll call alone is insufficient</td>
+</tr>
+<tr>
+<td><code>src/hal/device</code>, generated peripherals</td>
+<td>Selected data interface, timer, reset, IRQ and platform handoff</td>
+<td>Change this platform adapter when hardware changes<br>Check actual generated/handwritten source bindings</td>
+</tr>
+<tr>
+<td>image／handoff header、linker／startup</td>
+<td>Flash/RAM, entry, metadata, IRQ and retained requests</td>
+<td>Keep the original contract for ordinary App work<br>Coordinate the full change for capacity/platform edits</td>
+</tr>
+</tbody></table>
+<ul>
+<li><code>custom_func.c</code> already owns <code>hardware_init()</code>/<code>loop()</code>. If the application has functions with the same names, merge its application work while preserving sample initialization, command service and return handling.</li>
+<li>Keep the selected interface's parser, protocol, runtime, driver, timer, metadata and handoff sources, together with project-local include/pre/post-build bindings.</li>
+<li>Boot is the owner of Flash erase/program. App keeps its existing query/ENTER path rather than importing the entire Boot main/Flash update flow into App.</li>
+<li><code>boot_app_handoff.h</code> or the platform handoff settings, linker, startup, stack and initialization ranges share the same retained-RAM contract.</li>
+<li>Add ordinary App IRQ within the existing complete dispatch contract. Changes to table structure, partition or handoff-semantic changes also update Boot and validators.</li>
+</ul>
+<h3 id="app-為什麼能返回-boot">Why App can return to Boot</h3>
+<p><strong>App must retain command service.</strong> Tool cannot send an arbitrary running program without ISP service back to Boot. The samples already integrate command handling, reply confirmation, retained return requests and reset.</p>
+<p>The full sequence is ENTER reception, validation/reply preparation, complete-reply confirmation, retained RAM request, MCU reset and Boot consumption/stay. It is not simply an App call to a fixed Boot address.</p>
+<p><a href="#app-development__app-enter-boot">Actual functions, retained RAM and complete-reply conditions</a> own this mechanism. Check INFO → ENTER → Boot INFO once before performing Flash updates during integration.</p>
+<h3 id="常見停點與回查位置">Common stopping points</h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Inspect</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App runs but does not answer INFO</td>
+<td>Initialization, data service in <code>loop()</code>, pins and link settings</td>
+<td>Confirm foreground service is still called<br>Working independent Log does not establish a ready data interface</td>
+</tr>
+<tr>
+<td>INFO works but ENTER fails</td>
+<td>ENTER handler, complete-reply gate, retained RAM/reset and Boot startup read</td>
+<td>Preserve the original error and check live state<br>Keep the complete-reply condition before reset</td>
+</tr>
+<tr>
+<td>An old image is used after App Rebuild</td>
+<td>Selected IDE project, post-build and actual BIN path</td>
+<td>Check the current ELF/MOT, metadata version, CRC32 and loaded path</td>
+</tr>
+<tr>
+<td>Original sample works but application integration fails</td>
+<td>Added IRQs, blocking loops, duplicate driver/startup, RAM and stack</td>
+<td>Add one function at a time and recheck INFO/ENTER<br>Preserve the last working pair</td>
+</tr>
+</tbody></table>
+<hr>
+<!-- PROJECT_INTEGRATION_END -->
+
+<!-- PROFILE_PORTING_PATHS_BEGIN -->
+
+<h2 id="porting__profile-porting-paths">Complete integration for the selected MCU and interface</h2>
+<p>Select the actual interface below, then follow the <a href="#porting__project-integration-walkthrough">eight integration steps</a>. Steps 1, 4, 5 and 6 use this interface's projects, services, IRQ and packaging settings.</p>
+<ul>
+<li>Open the listed Boot/App in the IDE, establish the default pair, then add application work.</li>
+<li>Coordinate the selected Boot/App headers, generators, linker, Flash guards and packaging for partition changes. Ordinary App work preserves the paired Boot.</li>
+<li>Transfer uses its own programmer HEX. It neither accepts an App update BIN nor moves with the Boot/App partition.</li>
+<li>Build in CS+ or e² studio. The listed <code>.ps1</code> files are local project build hooks, normally invoked through the IDE.</li>
+</ul>
+
+<h3 id="porting__porting-profile-ra6m3-i2c">RA6M3 / I2C</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Projects and settings for this interface</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot／App</td>
+<td><code>Sample_Project_RA6M3_ISP_Boot_loader_I2C</code><br><code>Sample_Project_RA6M3_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>Standalone Transfer</td>
+<td><code>Sample_Project_RA6M3_I2C_Slave_Transfer</code></td>
+</tr>
+<tr>
+<td>Current App start/capacity/exclusive limit</td>
+<td><code>0x10000</code> / <code>0x1E8000</code> / <code>0x1F8000</code></td>
+</tr>
+<tr>
+<td>Two target layouts and complete process</td>
+<td><a href="#porting__boot-partition-resize">Values, edit files, IDE rebuild, installation and acceptance</a><br>Apply this table's interface differences rather than another interface's ISR constants</td>
+</tr>
+<tr>
+<td>Local edit owners</td>
+<td><code>src/hal/image/ra6m3_image_layout.h</code>、<code>image_metadata_profile.c</code><br><code>scripts/prepare_linker.ps1</code>、<code>scripts/package_image.ps1</code>、<code>scripts/verify_boot_startup.ps1</code></td>
+</tr>
+<tr>
+<td>Partition constraints</td>
+<td>Coordinate physical erase-block counts in <code>src/hal/flash/ra6m3_flash.c</code> with linker/VTOR<br>Tool currently fixes the A3V1 contract at 64 KiB; 32/128 KiB needs a coordinated PC profile</td>
+</tr>
+<tr>
+<td>Retained App service</td>
+<td><code>src/custom_func.c</code>: <code>Ra6m3BoardInit()</code>, <code>IspProjectInit()</code><br><code>loop()</code>: <code>IspProjectPoll()</code><br><a href="#app-development__enter-profile-ra6m3-i2c">Actual ENTER, reply and reset path</a></td>
+</tr>
+<tr>
+<td>Execution and acceptance</td>
+<td><a href="#porting__project-integration-walkthrough">Eight-step integration</a> → <a href="#i2c-device__article_top">Interface configuration</a> → <a href="../slide_simple_renesas_isp_tool/i2c.html">Tool operation</a><br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot</td>
+</tr>
+</tbody></table>
+
+<h3 id="porting__porting-profile-ra6m3-uart">RA6M3 / UART</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Projects and settings for this interface</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot／App</td>
+<td><code>Sample_Project_RA6M3_ISP_Boot_loader_UART</code><br><code>Sample_Project_RA6M3_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>Standalone Transfer</td>
+<td><code>Sample_Project_RA6M3_UART_Transfer</code></td>
+</tr>
+<tr>
+<td>Current App start/capacity/exclusive limit</td>
+<td><code>0x10000</code> / <code>0x1E8000</code> / <code>0x1F8000</code></td>
+</tr>
+<tr>
+<td>Two target layouts and complete process</td>
+<td><a href="#porting__boot-partition-resize">Values, edit files, IDE rebuild, installation and acceptance</a><br>Apply this table's interface differences rather than another interface's ISR constants</td>
+</tr>
+<tr>
+<td>Local edit owners</td>
+<td><code>src/hal/image/ra6m3_image_layout.h</code>、<code>image_metadata_profile.c</code><br><code>scripts/prepare_linker.ps1</code>、<code>scripts/package_image.ps1</code>、<code>scripts/verify_boot_startup.ps1</code></td>
+</tr>
+<tr>
+<td>Partition constraints</td>
+<td>Coordinate physical erase-block counts in <code>src/hal/flash/ra6m3_flash.c</code> with linker/VTOR<br>Tool currently fixes the A3V1 contract at 64 KiB; 32/128 KiB needs a coordinated PC profile</td>
+</tr>
+<tr>
+<td>Retained App service</td>
+<td><code>src/custom_func.c</code>: <code>Ra6m3BoardInit()</code>, <code>IspProjectInit()</code><br><code>loop()</code>: <code>IspProjectPoll()</code><br><a href="#app-development__enter-profile-ra6m3-uart">Actual ENTER, reply and reset path</a></td>
+</tr>
+<tr>
+<td>Execution and acceptance</td>
+<td><a href="#porting__project-integration-walkthrough">Eight-step integration</a> → <a href="#uart-device__article_top">Interface configuration</a> → <a href="../slide_simple_renesas_isp_tool/uart.html">Tool operation</a><br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot</td>
+</tr>
+</tbody></table>
+
+<h3 id="porting__porting-profile-ra6m3-xmodem">RA6M3 / Xmodem</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Projects and settings for this interface</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot／App</td>
+<td><code>Sample_Project_RA6M3_ISP_Boot_loader_Xmodem</code><br><code>Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>Standalone Transfer</td>
+<td><code>Sample_Project_RA6M3_Xmodem_Transfer</code></td>
+</tr>
+<tr>
+<td>Current App start/capacity/exclusive limit</td>
+<td><code>0x10000</code> / <code>0x1E8000</code> / <code>0x1F8000</code></td>
+</tr>
+<tr>
+<td>Two target layouts and complete process</td>
+<td><a href="#porting__boot-partition-resize">Values, edit files, IDE rebuild, installation and acceptance</a><br>Apply this table's interface differences rather than another interface's ISR constants</td>
+</tr>
+<tr>
+<td>Local edit owners</td>
+<td><code>src/hal/image/ra6m3_image_layout.h</code>、<code>image_metadata_profile.c</code><br><code>scripts/prepare_linker.ps1</code>、<code>scripts/package_image.ps1</code>、<code>scripts/verify_boot_startup.ps1</code></td>
+</tr>
+<tr>
+<td>Partition constraints</td>
+<td>Coordinate physical erase-block counts in <code>src/hal/flash/ra6m3_flash.c</code> with linker/VTOR<br>Tool currently fixes the A3V1 contract at 64 KiB; 32/128 KiB needs a coordinated PC profile</td>
+</tr>
+<tr>
+<td>Retained App service</td>
+<td><code>src/custom_func.c</code>: <code>Ra6m3BoardInit()</code>, <code>IspProjectInit()</code><br><code>loop()</code>: <code>IspProjectPoll()</code><br><a href="#app-development__enter-profile-ra6m3-xmodem">Actual ENTER, reply and reset path</a></td>
+</tr>
+<tr>
+<td>Execution and acceptance</td>
+<td><a href="#porting__project-integration-walkthrough">Eight-step integration</a> → <a href="#xmodem-device__article_top">Interface configuration</a> → <a href="../slide_simple_renesas_isp_tool/xmodem.html">Tool operation</a><br>Install new Boot with a programmer, use the new App update BIN, and confirm App execution and a subsequent Enter Boot</td>
+</tr>
+</tbody></table>
+<!-- PROFILE_PORTING_PATHS_END -->
+
+<!-- BOOT_PARTITION_RESIZE_BEGIN -->
+
+<h2 id="porting__boot-partition-resize">Resize the Boot Flash partition</h2>
+<ul>
+<li>The parameters below use UART reference-project names.</li>
+<li>For another interface, replace project names in subsequent steps with the <a href="#porting__profile-porting-paths">selected Boot/App pair</a><br>Use that interface table's generator and IRQ settings.</li>
+</ul>
+<p>This example uses the UART Boot/App pair on EK-RA6M3 v1/R7FA6M3AH3CFC. I2C and Xmodem use the same partition concepts, with settings owned by each project.</p>
+<ul>
+<li>The current Boot reservation is 64 KiB, with App starting at <code>0x10000</code>.</li>
+<li>The 32/128 KiB layouts are porting designs. They do not establish successful compilation or board acceptance for either layout.</li>
+<li>A partition change requires coordinated Boot, App, image tools and PC validator changes, followed by programmer installation of the new Boot.</li>
+<li>The complete App BIN includes entry, Metadata, descriptor, vectors, code, padding and CRC32. Capacity is larger in scope than application code alone.</li>
+</ul>
+<h3 id="檔案與設定位置">Files and configuration</h3>
+<p>Paths are relative to the selected <code>Sample_Project_RA6M3_ISP_Boot_loader_UART</code> and its <code>_app</code> project. Other interfaces substitute their project names while retaining data and Log configuration.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Role</th>
+<th>Required changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/hal/image/ra6m3_image_layout.h</code></td>
+<td>Boot／App</td>
+<td><code>RA6M3_IMAGE_BOOT_SIZE</code>, <code>RA6M3_IMAGE_APP_START</code><br>Capacity is the reserved-region start minus the App start</td>
+</tr>
+<tr>
+<td><code>src/hal/image/image_metadata_profile.c</code></td>
+<td>Boot／App</td>
+<td>The existing arrays contain numeric App start, capacity and Boot reservation constants<br>Update <code>g_image_metadata_contract</code> and the App's <code>g_app_metadata</code></td>
+</tr>
+<tr>
+<td><code>src/image_metadata_config.h</code></td>
+<td>Boot／App</td>
+<td>Check the capacity alias and minimum image length<br><code>IMAGE_BOOT_VERSION</code> is a version, not a partition address</td>
+</tr>
+<tr>
+<td><code>scripts/prepare_linker.ps1</code></td>
+<td>Each project's local copy</td>
+<td>Boot Flash limit and RAM-code load-source limit<br>App header, vector gap, code start and length</td>
+</tr>
+<tr>
+<td><code>scripts/package_image.ps1</code></td>
+<td>App</td>
+<td><code>Write-AppHex</code> base, App length limit and capacity-test list<br>Repackage size/CRC32 and HEX addresses</td>
+</tr>
+<tr>
+<td><code>scripts/verify_boot_startup.ps1</code></td>
+<td>Boot</td>
+<td>Move the reset/bootstrap range check to the new Boot limit<br>Keep the RAM-copy-before-FSP check</td>
+</tr>
+<tr>
+<td><code>src/hal/flash/ra6m3_flash.c</code></td>
+<td>Boot</td>
+<td>Physical block count and range in <code>Ra6m3FlashErase</code><br>Preserve the 128-byte writer, FACI protection and RAM closure</td>
+</tr>
+<tr>
+<td><code>.cproject</code>、<code>makefile.targets</code></td>
+<td>Boot／App</td>
+<td>Check existing linker/pre/post-build bindings<br><code>Debug/isp_layout.lld</code> is generated output and is not edited directly</td>
+</tr>
+<tr>
+<td>Tool：<code>firmware/common/isp_ra6m3/ra6m3_image_layout.h</code>、<code>src/core/image_vectors.h</code></td>
+<td>PC validator</td>
+<td>Current A3V1 validation fixes the 64 KiB geometry<br>Add a recognized partition configuration and pair checks while retaining the current configuration</td>
+</tr>
+</tbody></table>
+<h3 id="兩種分區範例">Two partition examples</h3>
+<p>Keep the 2 MiB Code Flash, final 32 KiB protected region and existing A3V1 relative offsets. The protected region still starts at <code>0x1F8000</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Boot 32 KiB</th>
+<th>Boot 128 KiB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot range</td>
+<td><code>0x00000–0x07FFF</code></td>
+<td><code>0x00000–0x1FFFF</code></td>
+</tr>
+<tr>
+<td><code>RA6M3_IMAGE_BOOT_SIZE</code>／<code>RA6M3_IMAGE_APP_START</code></td>
+<td><code>0x8000</code></td>
+<td><code>0x20000</code></td>
+</tr>
+<tr>
+<td>Complete App capacity</td>
+<td><code>0x1F0000</code>，2,031,616 bytes／1984 KiB</td>
+<td><code>0x1D8000</code>，1,933,312 bytes／1888 KiB</td>
+</tr>
+<tr>
+<td>Metadata／descriptor</td>
+<td><code>0x8100</code>／<code>0x8200</code></td>
+<td><code>0x20100</code>／<code>0x20200</code></td>
+</tr>
+<tr>
+<td>VTOR vectors/code start</td>
+<td><code>0x8400</code>／<code>0x8600</code></td>
+<td><code>0x20400</code>／<code>0x20600</code></td>
+</tr>
+<tr>
+<td>Boot <code>FLASH_LENGTH</code></td>
+<td><code>0x7BC0</code></td>
+<td><code>0x1FBC0</code></td>
+</tr>
+<tr>
+<td>App <code>FLASH_START</code>／<code>FLASH_LENGTH</code></td>
+<td><code>0x8600</code>／<code>0x1EFA00</code></td>
+<td><code>0x20600</code>／<code>0x1D7A00</code></td>
+</tr>
+<tr>
+<td>App <code>FLASH_GAP_START</code>/length</td>
+<td><code>0x8400</code>／<code>0x200</code></td>
+<td><code>0x20400</code>／<code>0x200</code></td>
+</tr>
+<tr>
+<td>App <code>APP_HEADER</code> start/length</td>
+<td><code>0x8000</code>／<code>0x400</code></td>
+<td><code>0x20000</code>／<code>0x400</code></td>
+</tr>
+</tbody></table>
+<p><code>FLASH_LENGTH</code> is a linker-region length, not the whole Boot or App capacity. The current FSP Boot code region starts at <code>0x440</code>, so the Boot length is the partition limit minus <code>0x440</code>. The App code region starts at the App base plus <code>0x600</code>.</p>
+<p>32 KiB header example:</p>
+<pre><code class="language-c">#define RA6M3_IMAGE_APP_START (0x00008000UL)
+#define RA6M3_IMAGE_BOOT_SIZE (0x00008000UL)
+</code></pre>
+<p>128 KiB header example:</p>
+<pre><code class="language-c">#define RA6M3_IMAGE_APP_START (0x00020000UL)
+#define RA6M3_IMAGE_BOOT_SIZE (0x00020000UL)
+</code></pre>
+<p>Keep the existing subtraction formula for <code>RA6M3_IMAGE_APP_CAPACITY</code>. <code>RA6M3_IMAGE_FLASH_SIZE</code>, the Metadata offset, RAM cookie and FSP physical-region definitions keep their original meanings.</p>
+<h3 id="32-kib-範例的擦除差異">Erase differences in the 32 KiB example</h3>
+<ul>
+<li>FSP <code>num_blocks</code> counts physical blocks, not the size of an ISP logical range.</li>
+<li>Physical blocks in <code>0x00000–0x0FFFF</code> are 8 KiB, with 32 KiB blocks from <code>0x10000</code> onward.</li>
+<li>When retaining the ISP 32-KiB logical erase unit, the first range <code>0x8000–0xFFFF</code> requires four 8-KiB blocks.</li>
+<li>Current <code>Ra6m3FlashErase</code> calls <code>R_FLASH_HP_Erase(..., 1U)</code>, which erases only 8 KiB at <code>0x8000</code>. The backend block count must change along with the header.</li>
+<li>From <code>0x10000</code>, each 32 KiB range still maps to one physical block. The App base for a 128-KiB Boot already lies in this region.</li>
+</ul>
+<p>Sources: <a href="https://renesas.github.io/fsp/group___f_l_a_s_h___h_p.html">FSP Flash HP API</a> and the project's <code>ra/fsp/src/bsp/mcu/ra6m3/bsp_feature.h</code>. Follow the actual device geometry rather than changing the vendor FSP region definitions to fit the partition.</p>
+<h3 id="ide-修改、重建與安裝流程">IDE changes, rebuild and installation</h3>
+<ol>
+<li>Preserve the original Boot/App pair and recovery image. Create a porting pair for the same interface and list the new Boot limit, App start and protected tail.</li>
+<li>Update both layout headers and metadata arrays. Keep the relative Metadata <code>+0x100</code>, descriptor <code>+0x200</code>, vector <code>+0x400</code> and code <code>+0x600</code> offsets.</li>
+<li>Update header/gap/code regions and ASSERT checks in <code>prepare_linker.ps1</code>. Both the Boot Flash limit and RAM load-source limit use the new partition. Preserve the checks.</li>
+<li>Update the Flash backend, packaging limit, HEX base and test BIN size list together. The 128-KiB example must exclude valid capacity-test images larger than 1888 KiB.</li>
+<li>Extend PC RA6M3 partition recognition and vector validation. The current GUI has no option to turn 64 KiB into an arbitrary size. Firmware-only changes are rejected by the current Tool.</li>
+<li>Select the Boot and App projects separately in e² studio and Rebuild each. Check the actual ELF/map, generated linker, metadata, complete vectors, Boot RAM closure and CRC32.</li>
+<li>Install the new Boot with the on-board J-Link or a suitable programmer, then update with the matching Tool/App BIN. App-only build must preserve the newly built Boot. A preservation list for the old Boot is not pairing evidence.</li>
+</ol>
+<p>See <a href="/slide_boot_loader_for_RL78/flash-partition.html#boot-partition-checks">partition-change acceptance</a>. Also check the initial four-block erase in the 32-KiB example and continuous writes on both sides of <code>0x10000</code>.</p>
+<hr>
+<!-- BOOT_PARTITION_RESIZE_END -->
+
+
+<h2 id="porting__flash-ram">Flash and RAM execution</h2>
+<ul>
+<li>FSP Flash HP owns the Code Flash PE chain; the Boot adapter checks ranges and ordering.</li>
+<li>START validates/opens the session. Each 32-KiB App block is erased on its first WRITE.</li>
+<li>The page writer combines ordered 4-byte input into 128 bytes and pads the final partial page with FF.</li>
+<li>Flash failure latches the session without replaying a possibly executed write.</li>
+<li>The busy-time SCI/IIC/GPT code, callbacks, relevant constants and helper functions must execute from RAM.</li>
+<li>Retain at least 12 initialized bytes after SRAM-executed code and inspect the actual ELF.</li>
+<li><a href="#reference__ra6m3-memory-map">Fixed regions and tail protection</a>.</li>
+</ul>
+
+<h2 id="porting__startup-porting">Startup and application entry</h2>
+<ul>
+<li>Preserve FSP startup, warm-start, clock and reset-source logic.</li>
+<li>Use the BSP soft-reset clock setting without skipping required initialization through <code>BSP_CFG_SKIP_INIT</code>.</li>
+<li>Exclude the RAM cookie from stack/BSS/data initialization and validate its reset source.</li>
+<li>Retain <code>hardware_init()</code>, <code>loop()</code>, <code>tmr_1ms_IRQ()</code> and <code>SendChar()</code>.</li>
+<li>Timer ISR counts and raises flags; foreground handles LED, Log and ISP dispatch.</li>
+<li>After FSP generation, inspect data/Log pin assignments, IRQ binding and the linker.</li>
+<li>Normal builds preserve FSP settings.</li>
+</ul>
+<p><a href="#architecture__boot-app-handoff">RAM cookie and Cortex-M handoff</a>.</p>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<!-- FLASH_LIBRARY_WORKSHOP_BEGIN -->
+
+<h2 id="porting__flash-library-workshop">Custom protocol: Flash library and IDE walkthrough</h2>
+<p>This path covers Renesas Boot/App projects, Flash library integration and handoff for a design with an existing custom Host and production protocol.</p>
+<ul>
+<li>The example Metadata, ISP Tool, INFO, ENTER and update packets are not prerequisites.</li>
+<li>The retained platform mechanisms are CPU startup, Flash drivers, RAM execution, interrupts and handoff.</li>
+<li>Addresses below retain the current serial examples' conservative partitions. Unused Metadata/descriptor areas can contain <code>0xFF</code>; those fields do not authorize startup.</li>
+<li>These are project-creation and design examples. Existing board results do not establish acceptance of a new project, custom protocol or partition.</li>
+</ul>
+<h3 id="閱讀順序與交付物">Reading order and deliverables</h3>
+<ol>
+<li>Complete the common workflow, then follow the selected model's IDE, library and handoff steps in the model detail pages.</li>
+<li>Create independent <code>Boot</code> and <code>App</code> projects and a shared <code>boot_layout.h</code> contract.</li>
+<li>Complete Flash and handoff before connecting the custom protocol adapter.</li>
+<li>Produce the Boot installation HEX/MOT/ELF, the App installation image and a raw BIN for a fixed range.</li>
+<li>Validate on the selected board and Host in the acceptance order in the common acceptance steps.</li>
+</ol>
+<h3 id="共同步驟-1固定記憶體契約">Common step 1: fix the memory contract</h3>
+<p>Ranges below are half-open: the start is included and the end is excluded. Updates must not erase or program at/after <code>APP_LIMIT</code> or before <code>APP_BASE</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th><code>APP_BASE</code></th>
+<th><code>APP_LIMIT</code></th>
+<th>erase/program units</th>
+<th>App entry/vectors in this walkthrough</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td><code>0x02000</code></td>
+<td><code>0x1FC00</code></td>
+<td><code>1024</code>／<code>4</code> bytes</td>
+<td>entry <code>0x02000</code><br>software IRQ slots <code>APP_BASE + 2 * vector</code></td>
+</tr>
+<tr>
+<td>F24</td>
+<td><code>0x02000</code></td>
+<td><code>0x3FC00</code></td>
+<td><code>1024</code>／<code>4</code> bytes</td>
+<td>entry <code>0x02000</code><br>software IRQ slots <code>APP_BASE + 2 * vector</code></td>
+</tr>
+<tr>
+<td>G16</td>
+<td><code>0x02000</code></td>
+<td><code>0x07C00</code></td>
+<td><code>1024</code>／<code>4</code> bytes</td>
+<td>entry <code>0x02000</code><br>software IRQ slots <code>APP_BASE + 2 * vector</code></td>
+</tr>
+<tr>
+<td>G22</td>
+<td><code>0x02000</code></td>
+<td><code>0x0F800</code></td>
+<td><code>2048</code>／<code>4</code> bytes</td>
+<td>entry <code>0x02000</code><br>software IRQ slots <code>APP_BASE + 2 * vector</code></td>
+</tr>
+<tr>
+<td>RH850/F1KM-S1</td>
+<td><code>0x10000</code></td>
+<td><code>0x100000</code></td>
+<td>App <code>32768</code>／<code>256</code> bytes</td>
+<td>entry <code>0x10000</code><br>EBASE <code>0x10200</code><br>INTBP <code>0x10400</code></td>
+</tr>
+<tr>
+<td>RA6M3</td>
+<td><code>0x10000</code></td>
+<td><code>0x1F8000</code></td>
+<td>App <code>32768</code>／<code>128</code> bytes</td>
+<td>vectors <code>0x10400</code><br>code <code>0x10600</code></td>
+</tr>
+</tbody></table>
+<ol>
+<li>Put the selected row's <code>APP_BASE</code>, <code>APP_LIMIT</code> and erase/program units in <code>boot_layout.h</code>. Include this contract in both Boot and App.</li>
+<li>Set the same addresses and lengths in the linker. Source constants do not relocate linker sections automatically.</li>
+<li>Reserve the IRQ, library and handoff RAM specified by the model steps. Neither startup may clear the handoff area.</li>
+<li>Check the map: the highest Boot load address is below <code>APP_BASE</code>, and all App load addresses lie inside its range.</li>
+<li>For a partition change, complete the <a href="#porting__boot-partition-resize">partition changes and limits</a> before continuing.</li>
+</ol>
+<h3 id="共同步驟-2建立不依賴範例協定的工程">Common step 2: create projects independent of the example protocol</h3>
+<ol>
+<li>Create two IDE projects using the model steps, with the same MCU, compiler, clock and board.</li>
+<li>First verify GPIO, timer and independent Log in each ordinary project. ISR code counts or raises flags; foreground code performs the work.</li>
+<li>Relocate App to the listed addresses and add the model's startup/IRQ/handoff mechanisms. First install Boot and App with a programmer to establish handoff.</li>
+<li>Add the Flash library and adapter to Boot. An ordinary App needs only the return request and reset, rather than the complete Flash library.</li>
+<li>Exclude the example <code>hal/isp</code> parser, <code>image_metadata.c</code>, <code>image_metadata_profile.c</code> and pre/post-build steps that generate update BINs.</li>
+<li>If the Flash adapter includes <code>user_def.h</code> or an image header, bind its geometry dependencies to equal constants in <code>boot_layout.h</code>. Preserve range checks and vendor types.</li>
+<li>Retain vendor startup, section copy, option bytes, BSP and Flash library source required by the IDE. After peripheral generation, check each vector/callback has one implementation.</li>
+</ol>
+<h3 id="共同步驟-3固定長度-raw-bin-與啟動判斷">Common step 3: fixed-length raw BIN and startup validation</h3>
+<p>This walkthrough gives a concrete configuration without the example Metadata: fill the App range and store a little-endian CRC32 in its final four bytes. An existing product may substitute its own integrity format.</p>
+<ol>
+<li>Set the App linker's usable end to <code>APP_LIMIT - 4</code>, reserving the checksum footer.</li>
+<li>Extract addressed data for <code>[APP_BASE, APP_LIMIT - 4)</code> from the App HEX/MOT/ELF. Fill holes with <code>0xFF</code>; do not treat the whole programmer file as raw bytes.</li>
+<li>Use CRC32 with reflected polynomial <code>0xEDB88320</code>, initial <code>0xFFFFFFFF</code> and final XOR <code>0xFFFFFFFF</code>, excluding the final four bytes.</li>
+<li>Append that checksum to the BIN. Its total length must equal <code>APP_LIMIT - APP_BASE</code>. Host and Boot validate the same range.</li>
+<li>For first installation with a programmer, App HEX/MOT must also contain the same checksum at <code>APP_LIMIT - 4</code>. This walkthrough's Boot startup rejects an ordinary App output without that footer.</li>
+<li>At startup, Boot checks the entry/vectors and recomputes the checksum from Flash. A blank image, invalid entry or checksum mismatch keeps Boot active.</li>
+<li>Start an update by erasing the first App block to invalidate the old entry, then complete the remaining erase/program sequence. Launch only after page checks and the whole-image checksum succeed.</li>
+</ol>
+<p>A single App area permits recovery through Boot after an update failure; it does not provide old-App rollback or cryptographic validation. CRC is not firmware-origin authentication.</p>
+<h3 id="共同步驟-4接入自訂協定的唯一邊界">Common step 4: the custom protocol boundary</h3>
+<p>The custom protocol adapter supplies four events below. These names describe software boundaries in the walkthrough, not required changes to existing wire commands.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Complete Boot platform operation</th>
+<th>Reply timing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>begin</td>
+<td>Check update length and target range<br>Initialize library<br>Reject busy or mismatched state</td>
+<td>May reject before erase/program<br>Accept data only on success</td>
+</tr>
+<tr>
+<td>data</td>
+<td>Stage data in RAM buffer<br>Erase the block before complete program units<br>Compare readback</td>
+<td>After program and readback complete</td>
+</tr>
+<tr>
+<td>finish</td>
+<td>Pad the final program unit<br>Check total length and Flash checksum<br>Restore read mode</td>
+<td>After all checks complete</td>
+</tr>
+<tr>
+<td>return</td>
+<td>App finishes data/reply transmission<br>Record the one-shot Boot request and reset</td>
+<td>Only reset after the complete reply leaves the peripheral</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Before each call, check <code>address &gt;= APP_BASE</code>, <code>length &lt;= APP_LIMIT - address</code> and alignment. Check the address upper bound before subtraction to prevent integer overflow.</li>
+<li>Keep the buffer valid for the complete library call. Fill the last page with <code>0xFF</code> first and program each physical unit only once.</li>
+<li>Apply the model-specific receive/reply strategy during Flash busy time. Continuous streaming that worked on another platform may lose data on this platform.</li>
+<li>Do not automatically repeat erase/write after a library error, cancellation or timeout. Preserve the original status, establish read mode and actual affected range, then let the existing protocol control recovery.</li>
+</ul>
+<h3 id="共同步驟-5app-自己使用-flash-時">Common step 5: Flash operations owned by App</h3>
+<p>Boot normally programs App during firmware update. For App-owned parameter storage, do not use Boot's App-erase API on the currently executing program area.</p>
+<ol>
+<li>Reserve a complete erase block in the linker contract and subtract it from App capacity.</li>
+<li>Prefer Data Flash when supported by the device. Code Flash and Data Flash differ in APIs, units, BGO and read restrictions.</li>
+<li>For Code Flash, build a separately bounded adapter with the same model-specific RAM/IRQ/busy rules. Exclude executing App code and Boot from erase ranges.</li>
+<li>Allow one Flash owner at a time. Finish parameter writes or updates before transferring library ownership; do not call concurrently from an ISR or two tasks.</li>
+</ol>
+<h3 id="驗收與失敗時的檢查順序">Acceptance and failure-check order</h3>
+<ol>
+<li>Inspect partitions, startup, RAM copy ranges, stack, handoff RAM and IRQ in the IDE map before executing Flash operations.</li>
+<li>Install Boot and App with a programmer, close the debug session and power-cycle. Confirm Boot launches App and timer/data/Log interrupts work.</li>
+<li>Use the custom Host for discovery/status and return only. Confirm App returns to Boot after a complete reply. Without return support, use a hardware recovery condition to enter Boot.</li>
+<li>First test erase, blank check, one-page program and readback in the final allowed App block. Do not test on Boot or option areas.</li>
+<li>Update a small image, then a maximum-size image. Compare original Host bytes, Flash readback and whole-image checksum rather than relying on an ACK alone.</li>
+<li>After power interruption/cancellation during update, startup must remain in Boot. Test first/last pages, wrong addresses, overflow, duplicate/missing pages and incorrect checksum.</li>
+<li>For library initialization failure, inspect MCU, clock, voltage, library Type and work RAM. For post-write execution failure, inspect read mode, vectors, stack, entry and the actual downloaded image.</li>
+</ol>
+<p>When installing RL78 with CS+ Debug, retain the listed tail area for the debug monitor. To use that capacity, follow the partition chapter's RFP installation path; merely unplugging the debugger is insufficient.</p>
+
+<h3 id="porting__flash-only-ra6m3">RA6M3: e² studio, FSP Flash HP and handoff steps</h3>
+<p><a href="#porting__flash-library-workshop">Complete the common workflow and acceptance setup first</a></p>
+<p>The board is EK-RA6M3 with device <code>R7FA6M3AH3CFC</code>, using project-matched FSP <code>6.7.0</code> and GCC.</p>
+<h4 id="1．建立-e²-studio-boot／app">1. Create e² studio Boot/App projects</h4>
+<ol>
+<li>Select <code>File → New → Renesas C/C++ Project → Renesas RA</code> for independent Boot and App projects. Choose EK-RA6M3/<code>R7FA6M3AH3CFC</code>, FSP <code>6.7.0</code>, GCC and bare-metal.</li>
+<li>Open <code>configuration.xml</code>, configure clocks, GPIO, SCI Log and GPT tick, then select <code>Generate Project Content</code>. Confirm that MCU/board packages and FSP versions resolve.</li>
+<li>In Stacks, select <code>New Stack → Storage → Flash (r_flash_hp)</code> and name the instance <code>g_flash</code>. Enable Code Flash Programming; disable Data Flash Programming and Data Flash Background Operation.</li>
+<li>Regenerate and check <code>g_flash_ctrl</code>/<code>g_flash_cfg</code> in <code>hal_data.h</code> and Code Flash enable in <code>ra_cfg/fsp_cfg/r_flash_hp_cfg.h</code>. An ordinary App without Flash writes may omit this stack.</li>
+<li>In Project Properties → C/C++ Build → Settings linker settings, select the local linker script. Retain FSP <code>script/fsp.lld</code> section/copy-table structure and set addresses in a controlled local script rather than an output overwritten by generation.</li>
+<li>Boot FLASH is <code>[0, 0x10000)</code>. App retains a hole at <code>[0x10000, 0x10400)</code>, vectors at <code>0x10400</code>, code from <code>0x10600</code> and its final four-byte checksum at <code>0x1F7FFC</code>.</li>
+<li>SRAM origin is <code>0x1FFE0000</code>; ordinary sections/stack end at <code>0x2007FFE0</code>, followed by a <code>32</code>-byte handoff area. Check linker RAM length <code>0x9FFE0</code>.</li>
+<li>Reserve <code>112</code> words for App vectors: <code>16</code> core vectors followed by <code>96</code> ICU slots. Match FSP vector/ELC event tables to App's own generated configuration.</li>
+</ol>
+<p>Add the following values to the controlled linker configuration and preserve FSP fixed vectors/options:</p>
+<pre><code class="language-text">Boot:
+  FLASH_START = 0x440;
+  FLASH_LENGTH = 0xFBC0;
+App:
+  FLASH_START = 0x10600;
+  FLASH_LENGTH = 0x1E79FC;
+  FLASH_GAP_START = 0x10400;
+  FLASH_GAP_LENGTH = 0x200;
+Both:
+  RAM_START = 0x1FFE0000;
+  RAM_LENGTH = 0x9FFE0;
+</code></pre>
+<p>FSP retains Boot's low-address fixed vectors/options. App places <code>.fixed_vectors</code> followed by <code>.application_vectors</code> in <code>FLASH_GAP</code>, using <code>448</code> bytes padded to <code>512</code> bytes. Place BSP initialization tables from <code>__flash_readonly_gap$$</code> in <code>FLASH</code> so they do not occupy the vector area.</p>
+<p>Exclude <code>image_metadata_profile.c</code> from App, along with <code>.app_prefix</code>, <code>.app_metadata</code>, <code>.app_descriptor</code> and example image-descriptor validation. Retain standard <code>Reset_Handler</code>, FSP core/ICU vectors and startup checks for the App-entry cookie.
+9. Use <code>Build Project</code> on the selected project. In <code>Run → Debug Configurations</code>, verify Project and C/C++ Application identify its current ELF, preventing a stale ELF from another project being downloaded.</p>
+<p>The <a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART/blob/main/scripts/prepare_linker.ps1">existing Boot linker configuration reference</a> shows RAM sections and boundary assertions. A custom project needs the platform placement, not example Metadata header/descriptor sections or packaging commands.</p>
+<h4 id="2．flash-hp-初始化、擦除與寫入">2. Flash HP initialization, erase and program</h4>
+<ol>
+<li>Check APIs in the <a href="https://renesas.github.io/fsp/group___f_l_a_s_h___h_p.html">FSP Flash HP documentation</a>. Apply RA6M3 FCLK limits: the current adapter requires <code>20..60 MHz</code>, rather than another RA device's minimum clock.</li>
+<li>Call <code>R_FLASH_HP_Open(&amp;g_flash_ctrl, &amp;g_flash_cfg)</code> and require <code>FSP_SUCCESS</code>. Keep Data Flash BGO disabled; Code Flash operations in this path are blocking.</li>
+<li>Place Boot Code Flash P/E drivers, busy-time helpers, constants and required IRQ closures in RAM. Preserve FSP <code>.ram_from_flash</code>/<code>.ram_code_from_flash</code>, startup copy tables and linker placement.</li>
+<li>To service I2C/SCI or timer during Flash busy time, place ISR bodies, their full callees and data in RAM, with VTOR pointing to a <code>512</code>-byte-aligned RAM vector table.</li>
+<li>Use <code>Ra6m3FlashInit()</code> in the <a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART/blob/main/src/hal/flash/ra6m3_flash.c">complete Flash adapter</a> to check RAM vector ranges. Marking only the API itself as RAM does not establish a safe IRQ call chain.</li>
+<li>Erase the first App block with <code>R_FLASH_HP_Erase(&amp;g_flash_ctrl, 0x10000U, 1U)</code>. count <code>1</code> means one <code>32 KiB</code> block, not one byte.</li>
+<li>Program with <code>R_FLASH_HP_Write(&amp;g_flash_ctrl, source, destination, 128U)</code>. source is a four-byte-aligned RAM buffer valid throughout the call; destination is <code>128</code>-byte aligned.</li>
+<li>Program each physical <code>128</code>-byte unit once. Accumulate smaller data in a RAM page and pad the final page with <code>0xFF</code> before programming, avoiding Flash error from repeated programming of a page.</li>
+<li>Perform readback after API success and read-mode restoration; verify the whole-image checksum after all data. Call <code>R_FLASH_HP_Close()</code> only when usage is complete and idle is confirmed.</li>
+<li>Validate updates in standalone operation. Terminate the debug session and power-cycle before assessing Host streaming; a debugger-stopped CPU is not a valid streaming test.</li>
+</ol>
+<h4 id="3．boot→app-與可選-app→boot">3. Boot-to-App and optional App-to-Boot</h4>
+<ol>
+<li>raw-image checks in Boot require aligned MSP in allowed RAM, reset-vector Thumb bit <code>1</code>, and entry/nonblank IRQ handlers inside App bounds.</li>
+<li>Follow <code>Ra6m3LaunchApp()</code> in the <a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART/blob/main/src/hal/device/ra6m3_handoff.c">complete handoff source</a>, preserving CPU cleanup and the naked assembly branch.</li>
+<li>Stop data, GPT, Log and SysTick; disable/clear NVIC pending and clear PendSV/SysTick pending. App's own FSP startup rebuilds ICU event links.</li>
+<li>Disable Boot stack monitoring before changing MSP, preserving the source SPMON unlock/disable sequence. PRIMASK cannot block an NMI caused by incorrect stack bounds.</li>
+<li>Establish the App-entry cookie, set VTOR to <code>0x10400</code> and reset required FPU state. assembly sets MSP, CONTROL/BASEPRI/FAULTMASK and branches to App's reset handler.</li>
+<li>After a complete reply, App's return adapter calls <code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code> in foreground. Preserve magic/reason/complement, barriers and <code>NVIC_SystemReset()</code> rather than calling Boot main.</li>
+<li>Boot startup preserves the RAM request before ordinary BSS clearing and consumes it. <code>Ra6m3TakeBootRequest()</code> checks software reset/POR and clears the request and sticky reset flags to prevent unintended Boot retention.</li>
+<li>Without an App return service, Boot still needs an explicit hardware recovery condition and must remain updateable with an invalid App. A PC Tool cannot supply absent device functionality.</li>
+</ol>
+<p><a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART">RA6M3 Boot project</a> · <a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART_app">RA6M3 App project</a></p>
+<!-- FLASH_LIBRARY_WORKSHOP_END -->
+
+
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="reference__article_top">Flash, Metadata and A3V1 reference</h1>
+<ul>
+<li><a href="#reference__ra6m3-memory-map">Flash and RAM layout</a></li>
+<li><a href="#reference__ra6m3-metadata">Metadata and offset decode</a></li>
+<li><a href="#reference__reference-sources">References</a></li>
+</ul>
+
+<h2 id="reference__ra6m3-memory-map">Flash and RAM layout</h2>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Address / size</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Code Flash</td>
+<td><code>0x00000000–0x001FFFFF</code>，2 MiB</td>
+</tr>
+<tr>
+<td>Boot</td>
+<td><code>0x00000000–0x0000FFFF</code>，64 KiB</td>
+</tr>
+<tr>
+<td>App</td>
+<td><code>0x00010000–0x001F7FFF</code>，1,998,848 bytes／1952 KiB</td>
+</tr>
+<tr>
+<td>Reserved tail</td>
+<td><code>0x001F8000–0x001FFFFF</code>, 32 KiB, excluded from ISP erase/program</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td><code>0x1FFE0000–0x2007FFFF</code>，640 KiB</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0x2007FFE0–0x2007FFFF</code>，32 bytes</td>
+</tr>
+<tr>
+<td>App erase／program</td>
+<td>32 KiB／128 bytes</td>
+</tr>
+</tbody></table>
+<p>Minimum update BIN length is <code>0x608</code>. Whole-image CRC32 occupies the final four bytes.</p>
+
+<h2 id="reference__ra6m3-metadata">Metadata and offset decode</h2>
+<table>
+<thead>
+<tr>
+<th>App BIN offset</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>+0x000</code></td>
+<td>SP / Thumb reset entry, matching the first two full vectors</td>
+</tr>
+<tr>
+<td><code>+0x100..0x1FF</code></td>
+<td>Metadata format 6，128-byte core＋128-byte reserved FF</td>
+</tr>
+<tr>
+<td><code>+0x200..0x21F</code></td>
+<td>A3V1 descriptor, eight LE32 words</td>
+</tr>
+<tr>
+<td><code>+0x400..0x5BF</code></td>
+<td>112 vectors，512-byte alignment</td>
+</tr>
+<tr>
+<td><code>+0x600</code></td>
+<td>Start of executable code</td>
+</tr>
+</tbody></table>
+<p>Flash address = <code>0x10000 + BIN offset</code>. Metadata-relative offsets start at <code>0x10100</code>.</p>
+<ul>
+<li>Target ID：<code>0xA603</code>。IRQ ABI：<code>0x31563341</code>（A3V1）。</li>
+<li>descriptor：<code>A3V1, 0x400, 112, 0x600, 0x1FFE0000, 0x2007FFE0, 0, 0</code>。</li>
+<li><a href="../slide_boot_loader_for_RL78/reference.html#guide-reference-5">Shared byte-level Metadata and UPD1</a> owns field definitions.</li>
+<li><a href="../slide_boot_loader_for_RL78/reference.html#guide-reference-3">CRC types and coverage</a> owns the shared definitions.</li>
+</ul>
+
+<h2 id="reference__reference-sources">References</h2>
+<ul>
+<li><a href="../slide_boot_loader_for_RL78/">RL78 Bootloader</a>: shared wire, Metadata and CRC.</li>
+<li><a href="../slide_boot_loader_for_RH850/">RH850 Bootloader</a>: parallel chapters and platform comparisons.</li>
+<li><a href="https://www.renesas.com/en/document/mat/ek-ra6m3-v1-users-manual">EK-RA6M3 v1 manual</a>: EVM wiring and boot/debug straps.</li>
+<li><a href="https://github.com/renesas/fsp/releases/tag/v6.7.0">FSP 6.7.0</a>: SDK and e² studio compatibility.</li>
+<li>Project <code>ra_gen/pin_data.c</code>, <code>hal_data.c</code> and <code>ra_cfg/</code>: generated pins, IRQs, clocks and driver settings.</li>
+<li>Project <code>ra6m3_image_layout.h</code> and <code>ra6m3_image_contract.h</code>: fixed image values and vector validation.</li>
+</ul>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="experiments__article_top">Experiment data by interface</h1>
+<ul>
+<li><a href="#experiments__experiment-scope">Evidence and confirmation scope</a></li>
+<li><a href="#experiments__measurement-method">Measurement conditions and sources</a></li>
+<li><a href="#experiments__ra6m3-i2c-update-measurements">I2C ISP board measurements</a></li>
+<li><a href="#experiments__ra6m3-i2c-transfer-measurements">I2C Custom Transfer board record</a></li>
+<li><a href="#experiments__ra6m3-uart-update-measurements">UART ISP board measurements</a></li>
+<li><a href="#experiments__ra6m3-uart-transfer-measurements">UART Custom Transfer board record</a></li>
+<li><a href="#experiments__ra6m3-xmodem-update-measurements">Xmodem ISP board measurements</a></li>
+<li><a href="#experiments__ra6m3-xmodem-transfer-measurements">Xmodem Custom Transfer board record</a></li>
+</ul>
+
+<h2 id="experiments__experiment-scope">Experiment data and confirmed scope</h2>
+<p>EVM: <strong>EK-RA6M3 v1 / R7FA6M3AH3CFC</strong>.</p>
+<p>Project existence, compilation and board acceptance are separate. Use each interface's measurement table and source records; UART results do not establish acceptance of another interface.</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Update records</th>
+<th>Transfer records</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I2C</td>
+<td><a href="#experiments__ra6m3-i2c-update-measurements">Measurements and limits</a></td>
+<td><a href="#experiments__ra6m3-i2c-transfer-measurements">Standalone Transfer record</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="#experiments__ra6m3-uart-update-measurements">Measurements and limits</a></td>
+<td><a href="#experiments__ra6m3-uart-transfer-measurements">Standalone Transfer record</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="#experiments__ra6m3-xmodem-update-measurements">Measurements and limits</a></td>
+<td><a href="#experiments__ra6m3-xmodem-transfer-measurements">Standalone Transfer record</a></td>
+</tr>
+</tbody></table>
+<p>An em dash means unavailable data, rather than 0 ms, a failed update or an unimplemented project.</p>
+
+<h2 id="experiments__measurement-method">Measurement conditions and sources</h2>
+<ul>
+<li>Every interface uses the same fields: App BIN, Bytes, CRC32, write, App confirmation, total, measurement summary and source report.</li>
+<li>Timings use ms and the report definitions used by <a href="../slide_boot_loader_for_RL78/experiments.html">RL78</a> and <a href="../slide_boot_loader_for_RH850/experiments.html">RH850</a>.</li>
+<li>Each record identifies EVM/MCU, Tool/firmware versions, Host/Device settings, image and report provenance.</li>
+<li>List default BIN and sized test BIN separately. List Transfer and physical Flash updates separately.</li>
+<li>Preserve COMPLETE/WARNING/FAIL/CANCELED and counters semantics from the report.</li>
+<li>Without board evidence, baud, BIN size and model timing do not establish measured values.</li>
+</ul>
+
+<h2 id="experiments__ra6m3-i2c-update-measurements">I2C ISP board measurements</h2>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th>Bytes</th>
+<th>CRC32</th>
+<th>Programming (ms)</th>
+<th>App confirmation (ms)</th>
+<th>Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td>23,044</td>
+<td>0x284BD661</td>
+<td>39,533</td>
+<td>1,977</td>
+<td>42,651</td>
+<td><a href="data/ra6m3_i2c_23044b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_23044b.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td>65,536</td>
+<td>0xE7ABD0FE</td>
+<td>112,521</td>
+<td>2,005</td>
+<td>115,747</td>
+<td><a href="data/ra6m3_i2c_65536b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_65536b.json">JSON</a></td>
+</tr>
+<tr>
+<td>128 KiB</td>
+<td>131,072</td>
+<td>0x36E3855F</td>
+<td>224,891</td>
+<td>2,519</td>
+<td>228,633</td>
+<td><a href="data/ra6m3_i2c_131072b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_131072b.json">JSON</a></td>
+</tr>
+<tr>
+<td>256 KiB</td>
+<td>262,144</td>
+<td>0xA909CBC4</td>
+<td>450,022</td>
+<td>3,586</td>
+<td>454,879</td>
+<td><a href="data/ra6m3_i2c_262144b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_262144b.json">JSON</a></td>
+</tr>
+<tr>
+<td>512 KiB</td>
+<td>524,288</td>
+<td>0x7963D4E3</td>
+<td>903,792</td>
+<td>5,590</td>
+<td>910,873</td>
+<td><a href="data/ra6m3_i2c_524288b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_524288b.json">JSON</a></td>
+</tr>
+<tr>
+<td>1024 KiB</td>
+<td>1,048,576</td>
+<td>0x24872AF6</td>
+<td>1,802,289</td>
+<td>7,064</td>
+<td>1,811,183</td>
+<td><a href="data/ra6m3_i2c_1048576b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_1048576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>1952 KiB</td>
+<td>1,998,848</td>
+<td>0xF9B89CBA</td>
+<td>3,446,398</td>
+<td>6,999</td>
+<td>3,455,777</td>
+<td><a href="data/ra6m3_i2c_1998848b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_i2c_1998848b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<p><a href="#i2c-device__upgrade-ra6m3-i2c">Projects and wiring</a>.</p>
+<ul>
+<li>Conditions: EK-RA6M3 v1, IIC2, 100 kHz and 7-bit address <code>0x20</code>.</li>
+<li>The default App and 64 / 128 / 256 / 512 / 1024 / 1952 KiB test BIN images all report PASS.</li>
+<li>Every record confirms END CRC, APP_READY and complete 256-byte installed metadata.</li>
+<li>All six App → Boot transitions were confirmed by live Boot after a single ENTER.</li>
+<li>Tool reports <code>link_retries=0</code>. Host counter assessment remains UNAVAILABLE; this does not establish an error-free bus.</li>
+<li>Diagnostic text LOG_DROP on UART is separate from binary I2C packet loss. An incomplete trace cannot establish complete receive/transmit counts.</li>
+<li>Timings use <code>elapsed_ms</code> and phase values from each update report, rather than the previous result shown before the next operation.</li>
+</ul>
+
+<h2 id="experiments__ra6m3-i2c-transfer-measurements">I2C Custom Transfer board record</h2>
+<ul>
+<li>Three PING / 96-byte ECHO / counters tests passed, each followed by a successful final live INFO refresh.</li>
+<li>Standalone Transfer loads no App BIN and writes no Flash.</li>
+<li><a href="data/ra6m3_i2c_transfer.json">Source identity and SHA256</a>.</li>
+<li>The Transfer UART diagnostic capture contains six LOG_DROP notices. This observation limit is retained.</li>
+</ul>
+
+<h2 id="experiments__ra6m3-uart-update-measurements">UART ISP board measurements</h2>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th>Bytes</th>
+<th>CRC32</th>
+<th>Programming (ms)</th>
+<th>App confirmation (ms)</th>
+<th>Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td>21,508</td>
+<td>0x63DEEB13</td>
+<td>32,247</td>
+<td>1,897</td>
+<td>35,240</td>
+<td><a href="data/ra6m3_uart_21508b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_21508b.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td>65,536</td>
+<td>0x27EE7C6D</td>
+<td>98,229</td>
+<td>1,929</td>
+<td>101,315</td>
+<td><a href="data/ra6m3_uart_65536b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_65536b.json">JSON</a></td>
+</tr>
+<tr>
+<td>128 KiB</td>
+<td>131,072</td>
+<td>0xB56C86BF</td>
+<td>196,474</td>
+<td>2,425</td>
+<td>200,091</td>
+<td><a href="data/ra6m3_uart_131072b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_131072b.json">JSON</a></td>
+</tr>
+<tr>
+<td>256 KiB</td>
+<td>262,144</td>
+<td>0xC1B93D70</td>
+<td>392,838</td>
+<td>3,498</td>
+<td>397,576</td>
+<td><a href="data/ra6m3_uart_262144b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_262144b.json">JSON</a></td>
+</tr>
+<tr>
+<td>512 KiB</td>
+<td>524,288</td>
+<td>0xDF9C25FC</td>
+<td>785,917</td>
+<td>5,547</td>
+<td>792,899</td>
+<td><a href="data/ra6m3_uart_524288b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_524288b.json">JSON</a></td>
+</tr>
+<tr>
+<td>1024 KiB</td>
+<td>1,048,576</td>
+<td>0x4B84C660</td>
+<td>1,572,192</td>
+<td>6,892</td>
+<td>1,580,821</td>
+<td><a href="data/ra6m3_uart_1048576b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_1048576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>1952 KiB</td>
+<td>1,998,848</td>
+<td>0xFC4E4E56</td>
+<td>2,999,119</td>
+<td>6,925</td>
+<td>3,008,372</td>
+<td><a href="data/ra6m3_uart_1998848b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_uart_1998848b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<p><a href="#uart-device__upgrade-ra6m3-uart">Projects and wiring</a>.</p>
+<ul>
+<li>Conditions: EK-RA6M3 v1, UART ISP, 115200 / 8-N-1.</li>
+<li>Every record confirms END CRC, APP_READY and complete 256-byte installed metadata.</li>
+<li>Every size in this table is PASS, with zero Bridge UART RX errors/drops and a value of 0 for both counters.</li>
+<li>Host counter assessment is UNAVAILABLE and does not establish a clean bus.</li>
+<li>Diagnostic LOG_DROP and binary UART RX drops have separate meanings.</li>
+</ul>
+<p>Previous measurement (separate from the table above): 1952 KiB / PASS_WITH_WARNINGS / Bridge RX errors +26. <a href="data/ra6m3_uart_1998848b_previous_warning_9a4b6a33.json">JSON</a> / <a href="data/ra6m3_uart_1998848b_previous_warning_9a4b6a33.html">HTML</a></p>
+
+<h2 id="experiments__ra6m3-uart-transfer-measurements">UART Custom Transfer board record</h2>
+<ul>
+<li>Three PING / 96-byte ECHO / counters tests passed.</li>
+<li>Standalone Transfer loads no App BIN and writes no Flash.</li>
+<li><a href="data/ra6m3_uart_transfer.json">Source identity and SHA256</a>.</li>
+</ul>
+
+<h2 id="experiments__ra6m3-xmodem-update-measurements">Xmodem ISP board measurements</h2>
+<p>Current measurement configuration: <code>RA6M3_BOOT_LOG_ENABLE=0</code>.</p>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th>Bytes</th>
+<th>CRC32</th>
+<th>Programming (ms)</th>
+<th>App confirmation (ms)</th>
+<th>Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Production App</td>
+<td>22,532</td>
+<td>0x457A8D3C</td>
+<td>35,800</td>
+<td>3,217</td>
+<td>42,509</td>
+<td><a href="data/ra6m3_xmodem_22532b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_22532b_log_off.json">JSON</a></td>
+</tr>
+<tr>
+<td>64 KiB</td>
+<td>65,536</td>
+<td>0xAFB8AF5F</td>
+<td>53,938</td>
+<td>1,959</td>
+<td>58,048</td>
+<td><a href="data/ra6m3_xmodem_65536b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_65536b_log_off.json">JSON</a></td>
+</tr>
+<tr>
+<td>128 KiB</td>
+<td>131,072</td>
+<td>0xEB105964</td>
+<td>104,673</td>
+<td>2,472</td>
+<td>109,344</td>
+<td><a href="data/ra6m3_xmodem_131072b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_131072b_log_off.json">JSON</a></td>
+</tr>
+<tr>
+<td>256 KiB</td>
+<td>262,144</td>
+<td>0x877B49A2</td>
+<td>210,503</td>
+<td>3,496</td>
+<td>216,262</td>
+<td><a href="data/ra6m3_xmodem_262144b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_262144b_log_off.json">JSON</a></td>
+</tr>
+<tr>
+<td>512 KiB</td>
+<td>524,288</td>
+<td>0xE3B1B79D</td>
+<td>416,448</td>
+<td>5,543</td>
+<td>424,415</td>
+<td><a href="data/ra6m3_xmodem_524288b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_524288b_log_off.json">JSON</a></td>
+</tr>
+<tr>
+<td>1024 KiB</td>
+<td>1,048,576</td>
+<td>0x9793C633</td>
+<td>836,341</td>
+<td>6,904</td>
+<td>845,956</td>
+<td><a href="data/ra6m3_xmodem_1048576b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_1048576b_log_off.json">JSON</a></td>
+</tr>
+<tr>
+<td>1952 KiB</td>
+<td>1,998,848</td>
+<td>0x83503740</td>
+<td>1,581,809</td>
+<td>6,936</td>
+<td>1,592,083</td>
+<td><a href="data/ra6m3_xmodem_1998848b_log_off.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_1998848b_log_off.json">JSON</a></td>
+</tr>
+</tbody></table>
+<p><a href="#xmodem-device__upgrade-ra6m3-xmodem">Projects and wiring</a>.</p>
+<ul>
+<li>Conditions: EK-RA6M3 v1, XMODEM-CRC128, 115200 / 8-N-1.</li>
+<li>Every record confirms END CRC, APP_READY and complete 256-byte installed metadata.</li>
+<li>Every size in this table is PASS, with zero Bridge UART RX errors/drops and a value of 0 for both counters.</li>
+<li>Host counter assessment is UNAVAILABLE and does not establish a clean bus.</li>
+<li>Diagnostic LOG_DROP and binary UART RX drops have separate meanings.</li>
+<li>This table uses <code>RA6M3_BOOT_LOG_ENABLE=0</code>, with Boot startup, START, page and error text disabled.</li>
+<li>FACI command protection and complete-reply/reset gates remain enabled.</li>
+<li>Formal App and size tests come from the individually identified sessions. Timings are observations.</li>
+</ul>
+<h3 id="boot-逐頁-log-開啟的獨立量測">Independent measurements with per-page Boot Log enabled</h3>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th>Bytes</th>
+<th>CRC32</th>
+<th>Programming (ms)</th>
+<th>App confirmation (ms)</th>
+<th>Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>64 KiB</td>
+<td>65,536</td>
+<td>0xAFB8AF5F</td>
+<td>57,463</td>
+<td>1,928</td>
+<td>61,496</td>
+<td><a href="data/ra6m3_xmodem_65536b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_65536b.json">JSON</a></td>
+</tr>
+<tr>
+<td>128 KiB</td>
+<td>131,072</td>
+<td>0xEB105964</td>
+<td>115,023</td>
+<td>2,473</td>
+<td>119,698</td>
+<td><a href="data/ra6m3_xmodem_131072b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_131072b.json">JSON</a></td>
+</tr>
+<tr>
+<td>256 KiB</td>
+<td>262,144</td>
+<td>0x877B49A2</td>
+<td>230,212</td>
+<td>3,450</td>
+<td>235,928</td>
+<td><a href="data/ra6m3_xmodem_262144b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_262144b.json">JSON</a></td>
+</tr>
+<tr>
+<td>512 KiB</td>
+<td>524,288</td>
+<td>0xE3B1B79D</td>
+<td>460,513</td>
+<td>5,435</td>
+<td>468,374</td>
+<td><a href="data/ra6m3_xmodem_524288b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_524288b.json">JSON</a></td>
+</tr>
+<tr>
+<td>1024 KiB</td>
+<td>1,048,576</td>
+<td>0x9793C633</td>
+<td>922,089</td>
+<td>6,908</td>
+<td>931,758</td>
+<td><a href="data/ra6m3_xmodem_1048576b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_1048576b.json">JSON</a></td>
+</tr>
+<tr>
+<td>1952 KiB</td>
+<td>1,998,848</td>
+<td>0x83503740</td>
+<td>1,756,865</td>
+<td>6,940</td>
+<td>1,767,140</td>
+<td><a href="data/ra6m3_xmodem_1998848b.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_1998848b.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>These timings include per-page text output and remain separate from current Boot-Log-off measurements.</li>
+</ul>
+<h3 id="其他已確認更新未獨立核對-boot-log-設定">Other confirmed updates (Boot Log setting not independently observed)</h3>
+<table>
+<thead>
+<tr>
+<th>App BIN</th>
+<th>Bytes</th>
+<th>CRC32</th>
+<th>Programming (ms)</th>
+<th>App confirmation (ms)</th>
+<th>Total (ms)</th>
+<th>Measurement summary</th>
+<th>Source report</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1952 KiB</td>
+<td>1,998,848</td>
+<td>0x83503740</td>
+<td>3,226,331</td>
+<td>6,956</td>
+<td>3,238,491</td>
+<td><a href="data/ra6m3_xmodem_1998848b_additional_05bae1ee.html">Summary</a><br>PASS</td>
+<td><a href="data/ra6m3_xmodem_1998848b_additional_05bae1ee.json">JSON</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>1952 KiB / 3,238,491 ms / Tool <code>link_retries=1</code>.</li>
+<li><code>link_retries</code> is not a Device XMODEM retransmission count and does not establish the cause of timing differences.</li>
+</ul>
+<p>Earlier formal App measurement: 22,532 bytes, 21,470 ms, PASS. It used the earlier Boot without per-page Log and is separate from the current table. <a href="data/ra6m3_xmodem_22532b_previous_default_3e851280.json">JSON</a> / <a href="data/ra6m3_xmodem_22532b_previous_default_3e851280.html">HTML</a></p>
+
+<h2 id="experiments__ra6m3-xmodem-transfer-measurements">Xmodem Custom Transfer board record</h2>
+<ul>
+<li>Three PING / 96-byte ECHO / counters tests passed.</li>
+<li>Standalone Transfer loads no App BIN and writes no Flash.</li>
+<li><a href="data/ra6m3_xmodem_transfer.json">Source identity and SHA256</a>.</li>
+<li>All three XMODEM-CRC128 RAM-sink streams passed.</li>
+</ul>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<div class="chapter-start"></div>
+
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="tool-guides__article_top">Tool operation and communication-test entries</h1>
+<ul>
+<li><a href="#tool-guides__tool-links">Canonical Tool operation</a></li>
+</ul>
+
+<h2 id="tool-guides__tool-links">Canonical Tool operation</h2>
+<p>The <a href="../slide_simple_renesas_isp_tool/">Simple Renesas ISP Tool guide</a> owns Tool operation. RA6M3 uses Tool support for A3V1 images. PC to MCU Host Bridge still uses Host Link v2.</p>
+<table>
+<thead>
+<tr>
+<th>Operation goal</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Connect, probe Host and update</td>
+<td><a href="../slide_simple_renesas_isp_tool/operation.html">Shared operation</a></td>
+</tr>
+<tr>
+<td>I2C ISP／Custom Transfer</td>
+<td><a href="../slide_simple_renesas_isp_tool/i2c.html">I2C operation</a></td>
+</tr>
+<tr>
+<td>UART ISP／Custom Transfer</td>
+<td><a href="../slide_simple_renesas_isp_tool/uart.html">UART operation</a></td>
+</tr>
+<tr>
+<td>XMODEM-CRC／Xmodem Transfer</td>
+<td><a href="../slide_simple_renesas_isp_tool/xmodem.html">Xmodem operation</a></td>
+</tr>
+<tr>
+<td>Completion, cancellation, unknown result and reports</td>
+<td><a href="../slide_simple_renesas_isp_tool/status-and-reports.html">Result interpretation</a></td>
+</tr>
+<tr>
+<td>EVM wiring</td>
+<td><a href="#serial-device__ra6m3-evm-wiring">EK-RA6M3 connectors</a></td>
+</tr>
+</tbody></table>
+<p>For an installed App, send ENTER once and confirm live Boot. App confirmation requires successful END CRC, APP_READY and all 256 matching installed metadata bytes. Preserve reports for an unknown result, then reconcile through read-only information.</p>
+<hr>
+<p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a></p>

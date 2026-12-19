@@ -1,0 +1,636 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">CAN Bootloader and engineering</h1>
+<p>EVM, CAN port, receive resources, update owner and Boot startup flow.</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="architecture.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/can-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/can-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/can-device.html">RA6 (scope and shared protocol)</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Projects and purposes</td>
+<td><a href="#guide-can-device-1">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/can-device.html#guide-can-device-1">RL78</a></td>
+</tr>
+<tr>
+<td>Board and update settings</td>
+<td><a href="#guide-can-device-2">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/can-device.html#guide-can-device-2">RL78</a></td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td><a href="#guide-can-device-3">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/can-device.html#guide-can-device-3">RL78</a></td>
+</tr>
+<tr>
+<td>Boot startup and update</td>
+<td><a href="#guide-can-device-4">Read</a></td>
+<td><a href="../slide_boot_loader_for_RL78/can-device.html#f13-boot-decision">RL78</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU project and experiment index</h2>
+<ul>
+<li>Project settings and board records are listed separately.</li>
+<li>Each entry links directly to its subject.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU/part number</th>
+<th>Project settings</th>
+<th>Experiment data</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RH850／R7F701684</td>
+<td><a href="#upgrade-rh850-can">Matching projects and configuration</a></td>
+<td><a href="experiments.html#rh850-can-update-measurements">Board records and limits</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- RH850_DEVICE_BEGIN -->
+
+<h2 id="rh850-can-device">RH850 MCU CAN device projects</h2>
+<ul>
+<li>The R7F701684 EVM uses independent Classical CAN and CAN FD projects.</li>
+<li>App release settings and IRQ mapping are edited in C header files.</li>
+<li>The CS+ pre-build hook automatically generates identity / vector tables; the post-build hook checks the actual image and packages the BIN.</li>
+</ul>
+
+<h3 id="guide-can-device-1">Projects and purposes</h3>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Transfer</th>
+<th>Boot</th>
+<th>App</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Classical CAN</td>
+<td><code>Sample_Project_RH850_S1_CAN_Transfer</code></td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN</code></td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><code>Sample_Project_RH850_S1_CAN_FD_Transfer</code></td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN_FD</code></td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN_FD_app</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>These names identify projects.</li>
+<li>Source download URLs are not provided here.</li>
+<li>Boot, App and Transfer each contain their own CAN adapter, configuration and build tools and compile independently.</li>
+<li>For source responsibilities and entry points, see <a href="boot-app-contract.html#rh850-project-entry">Project directories and program entry points</a>.</li>
+</ul>
+<p>For shared Transfer communication validation and operation, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#custom-transfer">Custom Transfer</a>.
+For normal updates and reports, see <a href="https://released.github.io/slide_simple_renesas_isp_tool/#tool-operation">Tool operations</a>.</p>
+
+<h3 id="guide-can-device-2">Board and update settings</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Project configuration</th>
+<th>Reference / code location</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU</td>
+<td>RH850/F1KM-S1、R7F701684、100 pins、1 MiB Code Flash</td>
+<td>EVM manual and CS+ device</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>X1 16 MHz、CPU 120 MHz、CAN communication clock 40 MHz</td>
+<td>SC configuration, <code>generated_projection/evm_clock.c</code> and <code>Device_ClockInherited()</code></td>
+</tr>
+<tr>
+<td>CAN</td>
+<td>CAN1 TX P10_7 Alt4／RX P10_6 Alt4<br>CAN4 TX P0_10 Alt5／RX P0_9 Alt5</td>
+<td><code>can_port_config.h</code>、<code>hal/can/can_board.c</code></td>
+</tr>
+<tr>
+<td>Classical</td>
+<td>nominal 500 kbit/s<br>standard request／response <code>0x700</code>／<code>0x701</code></td>
+<td><code>can_boot_config.h</code> and <code>Device_CanInit()</code></td>
+</tr>
+<tr>
+<td>FD</td>
+<td>nominal 500 kbit/s、data 2 Mbit/s、BRS、64-byte raw data frame</td>
+<td>Corresponding FD project configuration and adapter</td>
+</tr>
+<tr>
+<td>Transfer IDs</td>
+<td>request／response <code>0x710</code>／<code>0x711</code></td>
+<td><code>can_transfer_config.h</code> in each Transfer</td>
+</tr>
+<tr>
+<td>UART log</td>
+<td>UART0 TX P0_2、115200 bit/s</td>
+<td>SC UART0<br>Bounded main-loop waits; UART CPU IRQ remains masked</td>
+</tr>
+<tr>
+<td>RX</td>
+<td>Each enabled port has an independent FIFO / 16-slot SPSC queue (15 usable), sharing EIINT23</td>
+<td><code>Device_CanRxIsr()</code><br>Reads at most 16 frames per invocation in total; no receive polling fallback</td>
+</tr>
+<tr>
+<td>Tick</td>
+<td>OSTM0、EIINT84、1 ms</td>
+<td>SC OSTM0 and <code>ostmr_1ms_IRQ()</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Hardware settings follow the clock, Port, RS-CANFD and interrupt chapters of the <a href="https://www.renesas.com/en/document/mah/rh850f1km-rh850f1kh-users-manual-hardware">RH850/F1KM hardware manual</a>.</li>
+<li>Both EVM manuals list CAN / CAN FD transceivers.</li>
+<li>2 Mbit/s wiring, termination and actual waveforms still require board checks.</li>
+</ul>
+
+<h4 id="rh850-evm-can-ports">EVM connections, port selection and CAN RAM</h4>
+<p>References: <a href="https://www.renesas.com/en/document/mat/rh850f1km-s1-bldc-starter-kit-v2-users-manual">BLDC Starter Kit V2 manual</a> §4.1.8.3, Tables27 / 28,
+and <a href="https://www.renesas.com/en/document/mat/rh850f1km-s1-starter-kit-v3-user-manual-hardware">Starter Kit V3 manual</a> §4.2.7.3, Tables24 / 25.
+The board's <strong>CAN0 / CAN1 connectors</strong> connect to <strong>MCU CAN1 / CAN4</strong>, respectively.</p>
+<table>
+<thead>
+<tr>
+<th>MCU channel</th>
+<th>Board connector</th>
+<th>BLDC V2 routing</th>
+<th>ASK V3 routing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN1</td>
+<td>CAN0／CN6</td>
+<td>S7_6、S7_5 ON</td>
+<td>J20 1-2、3-4</td>
+</tr>
+<tr>
+<td>CAN4</td>
+<td>CAN1／CN8</td>
+<td>S7_4、S7_2 ON<br>S7_3、S7_1 OFF</td>
+<td>J20 5-6、7-8</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>For independent bus tests, keep S4_3 / S4_4 OFF to prevent an onboard link between the two buses.</p>
+</li>
+<li><p>S4_1 / S4_2 control each bus termination resistor; configure them according to the actual bus ends.</p>
+</li>
+<li><p>Configure each board's USB / power and UART jumpers according to its manual.</p>
+</li>
+<li><p>Project-root <code>can_port_config.h</code> selects the project's CAN port.</p>
+</li>
+<li><p>Configure compatible port, rate and ID in the paired installed Boot / App.</p>
+</li>
+<li><p>Transfer uses its own settings.</p>
+</li>
+<li><p>Set each item to 0 or 1 and enable at least one port:</p>
+</li>
+</ul>
+<pre><code class="language-c">#define ENABLE_PORT_CAN0 (0U)
+#define ENABLE_PORT_CAN1 (1U)
+#define ENABLE_PORT_CAN2 (0U)
+#define ENABLE_PORT_CAN3 (0U)
+#define ENABLE_PORT_CAN4 (1U)
+#define ENABLE_PORT_CAN5 (0U)
+</code></pre>
+<ul>
+<li>Established pin mapping for the other four channels follows.</li>
+<li>Board wiring and transceivers require separate configuration when using them.</li>
+<li>The source is hardware manual Tables2C.41 / 2C.47, 100-pin alternative functions.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU channel</th>
+<th>TX</th>
+<th>RX</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN0</td>
+<td>P0_0 Alt2</td>
+<td>P0_1 Alt7</td>
+</tr>
+<tr>
+<td>CAN1</td>
+<td>P10_7 Alt4</td>
+<td>P10_6 Alt4</td>
+</tr>
+<tr>
+<td>CAN2</td>
+<td>P0_4 Alt1</td>
+<td>P0_5 Alt7</td>
+</tr>
+<tr>
+<td>CAN3</td>
+<td>P0_8 Alt5</td>
+<td>P0_7 Alt7</td>
+</tr>
+<tr>
+<td>CAN4</td>
+<td>P0_10 Alt5</td>
+<td>P0_9 Alt5</td>
+</tr>
+<tr>
+<td>CAN5</td>
+<td>P0_14 Alt5</td>
+<td>P0_13 Alt7</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Allocation</th>
+<th>Default CAN1 / CAN4 configuration</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hardware RX FIFO</td>
+<td>index = MCU channel, depth 16 per channel</td>
+<td>FIFO1／FIFO4</td>
+</tr>
+<tr>
+<td>RX rule</td>
+<td>Independent exact control ID per channel<br>Boot additionally has a raw rule</td>
+<td>No routing across FIFO boundaries</td>
+</tr>
+<tr>
+<td>CPU RAM queue</td>
+<td>Allocated only for enabled port, 16 slots / 15 usable</td>
+<td>Two independent queue / counter groups</td>
+</tr>
+<tr>
+<td>TX buffer</td>
+<td>local buffer0 of each channel</td>
+<td>status index32／128</td>
+</tr>
+<tr>
+<td>CPU TX queue</td>
+<td>4 per channel, including unread completion credits</td>
+<td>ISP waits for one protocol reply at a time<br>Actual RAM / stack is checked separately by the linker guard</td>
+</tr>
+<tr>
+<td>RX Message Buffer / shared TX-RX FIFO</td>
+<td>Not allocated</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>The RX / FIFO RAM formula in hardware manual §24.10.1.5 sums <code>depth × (12 + payload bytes)</code>.</p>
+</li>
+<li><p>Available capacity across six channels is <code>3584 × 6 = 21504 bytes</code>, excluding fixed TX buffer space.</p>
+</li>
+<li><p>Classical uses 320 bytes per channel.</p>
+</li>
+<li><p>FD uses 1216 bytes per channel, 2432 bytes for two and 7296 bytes for six.</p>
+</li>
+<li><p>The code checks the 64-byte payload upper bound at compile time.</p>
+</li>
+<li><p>CPU RAM queue usage is calculated separately from CAN RAM.</p>
+</li>
+<li><p>The shared RX IRQ reads enabled FIFO in rotation, at most 16 frames in total per invocation.</p>
+</li>
+<li><p>It requests another interrupt after a full batch.</p>
+</li>
+<li><p>Main loop reads RAM queue from each channel in rotation and sends each response on the request's source bus.</p>
+</li>
+<li><p>The IRQ counter counts entries where the ISR actually obtains a frame for that port; an empty FIFO does not increment it.</p>
+</li>
+<li><p>Queue / drop / error observations are recorded per port.</p>
+</li>
+<li><p>A hardware lost indication is not an exact lost-frame count.</p>
+</li>
+</ul>
+<p><a id="rh850-can-service"></a></p>
+
+<h3 id="guide-can-device-7">Reception and interrupts</h3>
+<h4 id="can-service、回覆完成與錯誤處理">CAN service, reply completion and error handling</h4>
+<p>Classical / FD Boot, App and Transfer share the MultiCHv4 service / driver core.
+Each project owns hardware settings and its protocol adapter, using this page's EVM, mode, ID, rate and IRQ configuration.</p>
+<pre><code class="language-mermaid">flowchart TD
+    IRQ["RX IRQ: read enabled FIFO in rotation within budget"] --&gt; RX["Queue a complete frame in the source port RAM queue"]
+    RX --&gt; MAIN["Foreground: read frame, execute protocol and validation"]
+    MAIN --&gt; TX["Queue reply on the same port TX queue with a tag"]
+    TX --&gt; PROCESS["Can_Process: submit TX, observe completion or abort"]
+    PROCESS --&gt; RESULT{"Result for that tag?"}
+    RESULT -- DONE --&gt; OK["Reply complete; END / ENTER may proceed to restart"]
+    RESULT -- timeout / abort / unconfirmed --&gt; FAIL["Report failure; no automatic restart or protocol retransmission"]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>File / layer</th>
+<th>Responsibility</th>
+<th>Editable location</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>can_port_config.h</code></td>
+<td>Enabled MCU channel, static RX queue / CAN RAM upper bounds</td>
+<td>Each project root</td>
+</tr>
+<tr>
+<td><code>hal/can/can_config.c</code></td>
+<td>Per-channel FIFO, timing, exact control / raw ID filters and pre-initialization resource checks</td>
+<td>Project communication configuration</td>
+</tr>
+<tr>
+<td><code>hal/can/can_board.c</code></td>
+<td>EVM pin mux, actual clock checks, INTC and channel-local operations</td>
+<td>Board porting</td>
+</tr>
+<tr>
+<td><code>hal/can/can_service.c/.h</code></td>
+<td>Complete frame queue, IRQ budget, TX tag / completion, timeout / cancel / diagnostics</td>
+<td>Shared core</td>
+</tr>
+<tr>
+<td><code>hal/can/rs_canfd*</code></td>
+<td>frame / DLC / FIFO / rule / shared RAM validation and register driver</td>
+<td>Shared core</td>
+</tr>
+<tr>
+<td><code>rh850_can_ports.c/.h</code></td>
+<td>ISP API, source channel replies, wire format checks and TX completion assessment</td>
+<td>Protocol integration</td>
+</tr>
+<tr>
+<td><code>device_can.c</code>／<code>rh850_can.c</code></td>
+<td>Existing Boot / App / Transfer interfaces</td>
+<td>Projects for each mode</td>
+</tr>
+</tbody></table>
+<p>Each project uses its own <code>hal/can</code> service / driver and adapter.
+Firmware builds use project-local copies, without separately obtaining standalone v4 or installing another runtime.</p>
+<ul>
+<li><code>CanPorts_Read()</code> calls <code>Can_Process()</code> for TX / status, then reads the RAM queue.</li>
+<li>The main loop does not poll an IRQ-owned FIFO.</li>
+<li>The RX ISR does not parse protocols, output UART text or wait for TX.</li>
+<li><code>CanPorts_Send()</code> succeeds only after receiving <code>CAN_TX_DONE</code> for the same tag; queue admission is not transmission completion.</li>
+<li>The existing END / ENTER reset gate therefore still requires reply completion; the original protocol separately checks metadata / Flash / CRC / version policy.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>State / operation</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RX queue full</td>
+<td>Retain queued data, drop the new frame and increment that port drop observation</td>
+</tr>
+<tr>
+<td>TX timeout</td>
+<td>If incomplete 100 ms after submission, request one abort, then observe its result for at most 100 ms</td>
+</tr>
+<tr>
+<td>TX result unconfirmed</td>
+<td>Lock TX on that channel<br>No automatic retransmission or CAN restart; other channel operation remains independent</td>
+</tr>
+<tr>
+<td><code>Can_StopChannel()</code>／<code>Can_RecoverChannel()</code></td>
+<td>Foreground C API<br>Recovery clears that channel CPU RX queue, retains completion / diagnostics and does not reconfigure other channel resources or global CAN RAM</td>
+</tr>
+<tr>
+<td><code>Can_CancelTx(channel, tag)</code></td>
+<td>Cancel the oldest matching outstanding tag<br>A hardware completion race still returns DONE; an unconfirmed result is not reported as canceled</td>
+</tr>
+<tr>
+<td>Status / diagnostic reads</td>
+<td>Retain hardware error flags<br><code>CLEAR_STATS</code> handles protocol statistics only, without resetting CAN or clearing hardware error evidence</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Stop / recover / cancel do not add Tool operations or CAN ISP commands.</li>
+<li>Custom code using these API calls first ends the current protocol transaction and saves diagnostics.</li>
+<li>They do not release the Boot update owner or bypass update protection.</li>
+<li>Boot update workspace rules are maintained in <a href="#rh850-update-port-owner">Multi-port update workspace</a>.</li>
+</ul>
+
+<h4 id="rh850-update-port-owner">Multi-port update workspace</h4>
+<p>Transfer protocol context, statistics and replay cache are independent per port.
+Boot has only one App Flash and metadata staging area, with a single update owner:</p>
+<pre><code class="language-mermaid">flowchart TD
+    RX["An enabled CAN port receives a request"] --&gt; Q{"Update owner already exists?"}
+    Q -- No --&gt; C{"Metadata RESET 0A？"}
+    C -- Yes --&gt; L["Record source port and begin staging"]
+    C -- No --&gt; READ["Provide discovery / INFO; START requires an owner"]
+    Q -- Yes --&gt; SAME{"Same port as owner?"}
+    SAME -- No --&gt; RO["Provide discovery / INFO only; reject session mutation"]
+    SAME -- Yes --&gt; G["Handle update through metadata / CRC / policy gates"]
+    L --&gt; G
+    G --&gt; X{"owner ABORT or reset?"}
+    X -- Yes --&gt; FREE["Release update owner"]
+    G -- Idle for 30 seconds before START --&gt; FREE
+</code></pre>
+<ul>
+<li><p>Mutation commands from a non-owner return <code>BAD_STATE=2</code>, with the owner MCU channel in detail.</p>
+</li>
+<li><p>raw data / BEGIN receives no reply and does not enter the workspace.</p>
+</li>
+<li><p>discovery / INFO on another bus does not extend the existing staging lease.</p>
+</li>
+<li><p>After START, ownership is not automatically released or transferred to another port.</p>
+</li>
+<li><p>The owner ends the session with ABORT or reset.</p>
+</li>
+<li><p>ABORT clears the RAM session without restoring an erased / written App.</p>
+</li>
+<li><p>For individual tests, connect the host to CAN1 and complete Transfer or an update.</p>
+</li>
+<li><p>Then connect to CAN4 and repeat the same procedure.</p>
+</li>
+<li><p>The Tool Bridge port menu selects the <strong>host port</strong>; actual wiring and the compile-time settings above determine the device port.</p>
+</li>
+</ul>
+
+<h3 id="guide-can-device-3">Flash layout</h3>
+<p>Boot64KiB, App start 10000h and RAM monitor / FCL configuration are maintained in <a href="boot-app-contract.html#rh850-flash-layout">Flash and image layout</a>.
+Check App, Transfer and programmer file ranges against their respective packaged outputs.</p>
+
+<h3 id="guide-can-device-9">Projects and builds</h3>
+<p>Boot / App / Transfer each open their own <code>.mtpj</code> directly in CS+ for <strong>Build / Rebuild</strong>.
+For the complete output table, see <a href="https://released.github.io/slide_boot_loader_for_RH850/app-development.html#rh850-build-products">Building and using outputs</a>.</p>
+
+<h3 id="guide-can-device-10">Validation items</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Project checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Clock／pin</td>
+<td>R7F701684, 16MHz, CPU120 / CAN40MHz and CAN1 / CAN4 routing</td>
+</tr>
+<tr>
+<td>Reception</td>
+<td>Shared RX IRQ, per-port FIFO and CPU queue, overflow / drop observations</td>
+</tr>
+<tr>
+<td>Reply</td>
+<td>source port, TX tag / DONE and reset only after complete reply</td>
+</tr>
+<tr>
+<td>Update contract</td>
+<td>Metadata／target／mode／rate／layout／policy／CRC／vectors</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>FCL RAM chain, 38 blocks, 256-byte page and Boot range protection</td>
+</tr>
+<tr>
+<td>App</td>
+<td>EBASE / full INTBP, APP_READY, live identity and independent counter</td>
+</tr>
+</tbody></table>
+<p><a id="rh850-boot-flow"></a></p>
+
+<h3 id="guide-can-device-4">Boot startup and update</h3>
+<h4 id="更新與啟動流程">Update and startup flow</h4>
+<ul>
+<li><p>App validity includes metadata, CRC, entry, exception and the 512-entry IRQ table.</p>
+</li>
+<li><p>After update, the Tool confirms App using APP_READY and live identity / version / build / size comparisons.</p>
+</li>
+<li><p>100% alone is not evidence that the App has executed.</p>
+</li>
+<li><p>Stop the peripherals enabled by this Boot run before handoff.</p>
+</li>
+<li><p>The CAN adapter's <code>CanPorts_Stop()</code> checks service readiness with <code>Can_IsReady()</code>.</p>
+</li>
+<li><p>When directly starting a valid App before CAN is enabled, it returns immediately. If CAN is enabled, it stops the controller and cleans pending transmission data before handing off to App.</p>
+</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    R["Device reset: initialize and read request"] --&gt; V{"Full App valid?"}
+    V -- No --&gt; B["Remain in Boot and enable CAN update"]
+    V -- Yes --&gt; E{"ENTER request？"}
+    E -- No --&gt; A["Switch EBASE / INTBP, initialize App and APP_READY"]
+    E -- Yes --&gt; B
+    B -- Valid App and idle for 30 seconds before START --&gt; A
+    B --&gt; S{"Metadata seal and START accepted?"}
+    S -- No: reply with reason --&gt; B
+    S -- Yes --&gt; U["Disable automatic timeout; receive and erase / write App"]
+    U --&gt; N{"END full image validation passes?"}
+    N -- No: remain in Boot --&gt; B
+    N -- Yes: reset after successful ACK --&gt; R
+</code></pre>
+<!-- RH850_DEVICE_END -->
+
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-rh850-can">RH850 × CAN: project settings</h3>
+<h4 id="配對工程、接線與映像">Matching projects, wiring, and images</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Settings for this combination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F701684／<code>0x8501</code></td>
+</tr>
+<tr>
+<td>Boot project</td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>46,724</code> bytes<br>Address span: <code>48,272</code> / <code>65,536</code> bytes<br>Contiguous tail: <code>17,264</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>Initial installation</td>
+<td>The Boot project's <code>DefaultBuild/boot0000_FFFF.hex</code>, installed by a programmer<br>Check the MCU and erase range</td>
+</tr>
+<tr>
+<td>Tool update file</td>
+<td>The App project's <code>DefaultBuild/Sample_Project_RH850_S1_Boot_loader_CAN_app_update.bin</code><br>HEX, the combined boot_app image, and a Transfer HEX do not belong in the App update field</td>
+</tr>
+<tr>
+<td>Flash layout</td>
+<td>App starts at <code>0x10000</code>, capacity <code>960 KiB</code><br>64 KiB Boot and maximum 960 KiB App<br>Check Flash / debugger reservations against paired projects and programmer settings.</td>
+</tr>
+<tr>
+<td>Data interface</td>
+<td>Classical 500K<br>standard control 0x700 / reply 0x701; raw 0x720..0x727 (8 bytes each)</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFEDFFFF0..0xFEDFFFFF</code><br>Return-to-Boot request: <code>signature／request／反碼／owner</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/can-update.html">Tool CAN operation</a> covers wiring, Discover, Enter Boot, updating, and outcome confirmation.</li>
+<li>The <a href="https://released.github.io/slide_boot_loader_for_RH850/can-device.html#guide-can-device-4">Boot receive and validation mechanism</a> owns reception, CRC, update commands, and completion replies for this interface.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/architecture.html#boot-app-handoff">App return to Boot and RAM handoff</a> explains the difference between ENTER and UART0 z/Z<br>The table in this section defines the actual reserved addresses.</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-can-update-measurements">Experiment data and limits for this combination</a> are presented separately from project settings. Combinations without board records are not inferred to be validated.</li>
+<li>Code entry is <code>custom_func.c</code> in each matching project: <code>hardware_init()</code>/<code>loop()</code><br>Porting locations are described in <a href="https://released.github.io/slide_boot_loader_for_RH850/porting.html">Boot/App porting</a>.</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-rh850-can">Step-by-step integration and interface differences</a> · <a href="architecture.html#enter-profile-rh850-can">App return to Boot implementation</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="examples.html">Previous: MCU examples and wiring index</a> · <a href="index.html">Guide home</a> · <a href="can-fd-device.html">Next: CAN FD Bootloader and engineering</a></p>

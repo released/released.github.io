@@ -1,0 +1,305 @@
+<p><a href="index.html">主題索引</a> · <a href="https://released.github.io/">知識庫總索引</a></p>
+<h1 id="boot-建置與燒錄設定">Boot 建置與燒錄設定</h1>
+<!-- CHAPTER_SCOPE -->
+<p>Boot 建置與燒錄設定 整理設定位置、操作畫面與對應程式／文件連結。</p>
+<ul>
+<li>圖中型號、clock、pin、位址與工具介面屬於各參考工程的條件，不延伸為所有型號的固定配置。</li>
+<li>實際設定與結果以所選 MCU 手冊、工程設定、linker map 及量測為準<br>原始文件與範例連結保留在各節。</li>
+</ul>
+<hr>
+
+<h2 id="project-boot-code-property-modifictaion---e2-lite-setting">Project : boot code property modification - E2 lite setting</h2>
+<p><a href="../img/boot_e2_lite_property_flash.jpg"><img src="../img/boot_e2_lite_property_flash.jpg" alt="Project : boot code property modifictaion - E2 lite setting — boot e2 lite property flash" width="1551" height="500" loading="eager" decoding="async"></a></p>
+<p><u>CC-RL Compiler User's Manual</u>
+<u>CS+ User’s Manual: CC-RL Build Tool Operation</u></p>
+<hr>
+
+<h2 id="project-boot-code-property-modifictaion---cc-rl-build-tool-setting">Project : boot code property modification - CC-RL Build Tool setting</h2>
+<p><strong>Common Options</strong></p>
+<p>refer to How to Divide Boot and Flash Areas :
+<strong>3.2.5  Specifying hex file output only to the boot area address range</strong></p>
+<p><a href="../img/boot_property_common_01.jpg"><img src="../img/boot_property_common_01.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property common 01" width="1550" height="504" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Frequently Used Options (for Hex Output)] &gt; [Division output file]</strong><ul>
+<li>base on MCU (ex : RL78F24) , to set boot code ==start address and end address== as file name</li>
+</ul>
+</li>
+<li>file size will be different if use other platform (ex : RL78 F13 , RL78 G16 , etc)<ul>
+<li><a href="boot-startup.html#map_const">map const define ?</a></li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">%BuildModeName%\boot0000_4FFF.hex=0000-4FFF
+</code></pre>
+<h2 id="配置數值集中於-app-起點與-map-對照">配置數值集中於 <a href="boot-startup.html#map_const">App 起點與 map 對照</a>。</h2>
+<p><a href="../img/boot_property_common_02.jpg"><img src="../img/boot_property_common_02.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property common 02" width="1550" height="465" loading="lazy" decoding="async"></a></p>
+<p><a id="fsy_file"></a></p>
+<ul>
+<li><strong>[Other] &gt; [Commands executed after build processing]</strong><ul>
+<li>add : copy_fsy.bat</li>
+<li>copy ==boot code project fsy== file to app code project root folder</li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">copy /y/v .\DefaultBuild\RL78_F24_Basic_Boot_loader_UART.fsy ..\RL78_F24_Basic_Boot_loader_app\
+</code></pre>
+<p><a href="../img/boot_foloder_DefaultBuild.jpg"><img src="../img/boot_foloder_DefaultBuild.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot foloder DefaultBuild" width="749" height="309" loading="lazy" decoding="async"></a></p>
+<p><u>How to Divide Boot and Flash Areas</u>
+<u>CC-RL Compiler User's Manual</u>
+<u>CS+ User’s Manual: CC-RL Build Tool Operation</u></p>
+<hr>
+
+<h2 id="project-boot-code-property-modifictaion---cc-rl-build-tool-setting-2">Project : boot code property modification - CC-RL Build Tool setting</h2>
+<p><strong>Compile Options</strong></p>
+<p><a href="../img/boot_property_compile_01.jpg"><img src="../img/boot_property_compile_01.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property compile 01" width="1504" height="499" loading="lazy" decoding="async"></a></p>
+<p><a href="../img/boot_property_compile_02.jpg"><img src="../img/boot_property_compile_02.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property compile 02" width="1501" height="498" loading="lazy" decoding="async"></a></p>
+<p><u>How to Divide Boot and Flash Areas</u>
+<u>CC-RL Compiler User's Manual</u>
+<u>CS+ User’s Manual: CC-RL Build Tool Operation</u></p>
+<hr>
+
+<h2 id="project-boot-code-property-modifictaion---cc-rl-build-tool-setting-3">Project : boot code property modification - CC-RL Build Tool setting</h2>
+<p><strong>Link Options</strong></p>
+<p><a href="../img/boot_property_link_01.jpg"><img src="../img/boot_property_link_01.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 01" width="1461" height="502" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><p><strong>[Device] &gt; [Option byte values for OCD]</strong></p>
+<ul>
+<li>set to <code>A5</code></li>
+<li>default will be 0xFF
+<a href="../img/boot_property_link_02.jpg"><img src="../img/boot_property_link_02.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 02" width="990" height="834" loading="lazy" decoding="async"></a><br>
+![Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 02 1](../img/boot_property_link_02_1.jpg)
+<br></li>
+</ul>
+</li>
+<li><p><strong>==important notice==</strong></p>
+<ul>
+<li><a href="https://en.na4.teamsupport.com/knowledgeBase/21225578">RL78/F24 Locked</a></li>
+</ul>
+</li>
+</ul>
+<p><a href="../img/boot_property_link_03.jpg"><img src="../img/boot_property_link_03.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 03" width="1504" height="498" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Output Code] &gt; [Execute start address]</strong><ul>
+<li>will be called by cstart.asm<br></li>
+</ul>
+</li>
+</ul>
+<hr>
+<p><a id="vect_address"></a></p>
+<ul>
+<li><strong>[Output Code] &gt; [Address setting for specified area for vector table]</strong><ul>
+<li><p>use vect_address.xlsx under boot code project , to copy shift address
+<a href="../img/boot_property_link_03_1.jpg"><img src="../img/boot_property_link_03_1.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 03 1" width="622" height="318" loading="lazy" decoding="async"></a></p>
+</li>
+<li><p>entry editor and paste the shift address</p>
+</li>
+</ul>
+</li>
+</ul>
+<p><a href="../img/boot_property_link_03_2.jpg"><img src="../img/boot_property_link_03_2.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 03 2" width="548" height="476" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>the final result :&#32;
+<a href="../img/boot_property_link_04.jpg"><img src="../img/boot_property_link_04.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 04" width="1504" height="501" loading="lazy" decoding="async"></a><br></li>
+</ul>
+<hr>
+<p><a href="../img/boot_property_link_05.jpg"><img src="../img/boot_property_link_05.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 05" width="1505" height="499" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><p><strong>[List] &gt; [Ooutput link map file]</strong></p>
+<ul>
+<li>select -SHow=ALL , will display the compile result (function , address) in map file for debug</li>
+<li>map file under /DefaultBuild
+<a href="../img/boot_property_link_05_1.jpg"><img src="../img/boot_property_link_05_1.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 05 1" width="776" height="586" loading="lazy" decoding="async"></a></li>
+</ul>
+</li>
+<li><p>refer to document : </p>
+<ul>
+<li>How to Divide Boot and Flash Areas (R20UT3475EJ0300) <ul>
+<li><strong>3.2.2  Specifying the section allocation</strong></li>
+</ul>
+</li>
+<li>Renesas Flash Driver RL78 Type 02 User’s  Manual (R20UT5009EJ0110) <ul>
+<li><strong>6.1.3.3  Section Item Settings</strong><br></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<p><a href="../img/boot_property_link_06.jpg"><img src="../img/boot_property_link_06.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 06" width="1460" height="461" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><p><strong>[Section] &gt; [Section start address]</strong></p>
+<ul>
+<li>set <strong>Layout sections automatically</strong> to ==NO== </li>
+<li>entry editor and modify as below ( for code flash library ) </li>
+<li>flash area</li>
+</ul>
+<pre><code>RFD_DATA_n&#32;
+RFD_CMN_f&#32;
+RFD_CF_f&#32;
+SMP_CMN_f&#32;
+SMP_CF_f&#32;
+</code></pre>
+<ul>
+<li>ram area</li>
+</ul>
+<pre><code>RFD_DATA_nR&#32;
+RFD_CMN_fR&#32;
+RFD_CF_fR
+SMP_CMN_fR&#32;
+SMP_CF_fR&#32;&#32;
+</code></pre>
+<p><a href="../img/boot_property_link_06_1.jpg"><img src="../img/boot_property_link_06_1.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 06 1" width="1074" height="767" loading="lazy" decoding="async"></a></p>
+</li>
+</ul>
+<br>
+
+<ul>
+<li><p><strong>[Section] &gt; [Section that outputs external symbols to the file]</strong></p>
+<ul>
+<li>entry editor and modify as below :</li>
+</ul>
+<pre><code>.constf
+.text
+.textf
+.bss
+.sbss
+.data
+.sdata
+.RLIB
+.SLIB&#32;&#32;
+</code></pre>
+</li>
+</ul>
+<p><a href="../img/boot_property_link_08.jpg"><img src="../img/boot_property_link_08.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 08" width="548" height="481" loading="lazy" decoding="async"></a>
+<br></p>
+<ul>
+<li><p>reserve SRAM flag 0xFF700 area <a href="architecture.html#ram_flag">(ram flag)</a> , to prevent initial when power on</p>
+</li>
+<li><p><strong>[Section] &gt; [ROM to RAM mapped section]</strong></p>
+<ul>
+<li>entry editor and modify as below :</li>
+</ul>
+<pre><code>.data=.dataR
+.sdata=.sdataR
+RFD_DATA_n=RFD_DATA_nR&#32;
+RFD_CMN_f=RFD_CMN_fR&#32;
+RFD_CF_f=RFD_CF_fR&#32;
+SMP_CMN_f=SMP_CMN_fR&#32;
+SMP_CF_f=SMP_CF_fR
+</code></pre>
+</li>
+</ul>
+<p><a href="../img/boot_property_link_09.jpg"><img src="../img/boot_property_link_09.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 09" width="548" height="482" loading="lazy" decoding="async"></a>
+<a href="../img/boot_property_link_09_1.jpg"><img src="../img/boot_property_link_09_1.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 09 1" width="1265" height="575" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>set <strong>Layout sections automatically</strong> to ==YES== </li>
+<li>the final result :&#32;
+<a href="../img/boot_property_link_07.jpg"><img src="../img/boot_property_link_07.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 07" width="508" height="913" loading="lazy" decoding="async"></a>
+<a href="../img/boot_property_link_09_2.jpg"><img src="../img/boot_property_link_09_2.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 09 2" width="1459" height="463" loading="lazy" decoding="async"></a><br></li>
+</ul>
+<hr>
+<ul>
+<li>區段位址與配置說明（Section addresses and layout）</li>
+</ul>
+<p><a href="../img/boot_debug_monitor.jpg"><img src="../img/boot_debug_monitor.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot debug monitor" width="1239" height="822" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>==flash assignment after debug area==<ul>
+<li>0x000F0 (RL78 F24 , F23)</li>
+</ul>
+</li>
+</ul>
+<hr>
+<p><a href="../img/boot_map_SRAM_address_1.jpg"><img src="../img/boot_map_SRAM_address_1.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot map SRAM address 1" width="1289" height="342" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>==ram assignment==<ul>
+<li>0xF9F00 (RL78 F24)</li>
+<li>0xFCF00 (RL78 F23)</li>
+</ul>
+</li>
+</ul>
+<p><a href="../img/boot_map_SRAM_address_2.jpg"><img src="../img/boot_map_SRAM_address_2.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot map SRAM address 2" width="1682" height="759" loading="lazy" decoding="async"></a>
+<a href="../img/boot_map_SRAM_address_3.jpg"><img src="../img/boot_map_SRAM_address_3.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot map SRAM address 3" width="1687" height="821" loading="lazy" decoding="async"></a></p>
+<hr>
+<p><a href="../img/CCRL_Section_allocation.jpg"><img src="../img/CCRL_Section_allocation.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — CCRL Section allocation" width="1321" height="393" loading="lazy" decoding="async"></a></p>
+<ul>
+<li>==short direction address (.saddr) assignment==<ul>
+<li>0xFFE20 (RL78 F24 , F23)</li>
+</ul>
+</li>
+</ul>
+<p><a href="../img/boot_map_saddr_address_1.jpg"><img src="../img/boot_map_saddr_address_1.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot map saddr address 1" width="1426" height="831" loading="lazy" decoding="async"></a></p>
+<hr>
+<ul>
+<li>in case of need to modify from RL78 F24 to RL78 F23 (code flash , data flash , extra area)<ul>
+<li>code flash
+<a href="../img/boot_property_link_06_2.jpg"><img src="../img/boot_property_link_06_2.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 06 2" width="1257" height="832" loading="lazy" decoding="async"></a></li>
+<li>data flash
+<a href="../img/boot_property_link_06_3.jpg"><img src="../img/boot_property_link_06_3.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 06 3" width="1256" height="763" loading="lazy" decoding="async"></a></li>
+<li>extra area
+<a href="../img/boot_property_link_06_4.jpg"><img src="../img/boot_property_link_06_4.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 06 4" width="1267" height="834" loading="lazy" decoding="async"></a></li>
+<li>RAM
+<a href="../img/boot_property_link_06_5.jpg"><img src="../img/boot_property_link_06_5.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 06 5" width="1439" height="664" loading="lazy" decoding="async"></a><br></li>
+</ul>
+</li>
+</ul>
+<hr>
+<p><a href="../img/boot_property_link_10.jpg"><img src="../img/boot_property_link_10.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 10" width="1502" height="497" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Others] &gt; [Display total size sections]</strong><ul>
+<li>select -Total_size , will display the section size in output window</li>
+<li>display build code size in Output window
+<a href="../img/boot_property_link_10_1.jpg"><img src="../img/boot_property_link_10_1.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot property link 10 1" width="1501" height="311" loading="lazy" decoding="async"></a></li>
+</ul>
+</li>
+</ul>
+<p><u>How to Divide Boot and Flash Areas</u>
+<u>CC-RL Compiler User's Manual</u>
+<u>CS+ User’s Manual: CC-RL Build Tool Operation</u>
+<u>Renesas Flash Driver RL78 Type 02 User’s  Manual</u></p>
+<hr>
+
+<h2 id="project-boot-code-property-modifictaion---cc-rl-build-tool-setting-4">Project : boot code property modification - CC-RL Build Tool setting</h2>
+<p><strong>Hex Output Options</strong></p>
+<p>refer to How to Divide Boot and Flash Areas :
+<strong>3.2.5  Specifying hex file output only to the boot area address range</strong></p>
+<p><a href="../img/boot_hex_output_01.jpg"><img src="../img/boot_hex_output_01.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot hex output 01" width="1501" height="494" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Output File] &gt; [Division output file]</strong>  <ul>
+<li>base on MCU (ex : RL78F24) , to set boot code ==start address and end address== as file name</li>
+</ul>
+</li>
+<li>file size will be different if use other platform (ex : RL78 F13 , RL78 G16 , etc)<ul>
+<li><a href="boot-startup.html#map_const">map const define ?</a></li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-c">%BuildModeName%\boot0000_4FFF.hex=0000-4FFF
+</code></pre>
+<p>配置數值集中於 <a href="boot-startup.html#map_const">App 起點與 map 對照</a>。
+<br></p>
+<hr>
+<p><a href="../img/boot_hex_output_02.jpg"><img src="../img/boot_hex_output_02.jpg" alt="Project : boot code property modifictaion - CC-RL Build Tool setting — boot hex output 02" width="1499" height="505" loading="lazy" decoding="async"></a></p>
+<ul>
+<li><strong>[Hex Format]</strong>  <ul>
+<li>follow the setting of the picture</li>
+</ul>
+</li>
+</ul>
+<p><u>How to Divide Boot and Flash Areas</u>
+<u>CC-RL Compiler User's Manual</u>
+<u>CS+ User’s Manual: CC-RL Build Tool Operation</u>
+<u>Renesas Flash Driver RL78 Type 02 User’s  Manual</u></p>
+<hr>
+
+<h2 id="reference---rl78f23-f24-user’s-manual-hardware---input-source-list">Reference - RL78/F23, F24 User’s Manual: Hardware - Input Source List</h2>
+<p><a href="../img/interrupt_source_list_01.jpg"><img src="../img/interrupt_source_list_01.jpg" alt="Reference - RL78/F23, F24 User’s Manual: Hardware - Input Source List — interrupt source list 01" width="594" height="713" loading="lazy" decoding="async"></a>
+<a href="../img/interrupt_source_list_02.jpg"><img src="../img/interrupt_source_list_02.jpg" alt="Reference - RL78/F23, F24 User’s Manual: Hardware - Input Source List — interrupt source list 02" width="591" height="745" loading="lazy" decoding="async"></a>
+<a href="../img/interrupt_source_list_03.jpg"><img src="../img/interrupt_source_list_03.jpg" alt="Reference - RL78/F23, F24 User’s Manual: Hardware - Input Source List — interrupt source list 03" width="591" height="699" loading="lazy" decoding="async"></a>
+<a href="../img/interrupt_source_list_04.jpg"><img src="../img/interrupt_source_list_04.jpg" alt="Reference - RL78/F23, F24 User’s Manual: Hardware - Input Source List — interrupt source list 04" width="589" height="691" loading="lazy" decoding="async"></a></p>
+<hr>
+<p><a id="vector_table"></a>
+<a id="project-rl78f23-f24-user’s-manual-hardware---vector-table"></a></p>
+<h2 id="project-rl78f23-f24-user’s-manual-hardware---vector-table-2">Project : RL78/F23, F24 User’s Manual: Hardware - Vector Table</h2>
+<p><a href="../img/vector_table_01.jpg"><img src="../img/vector_table_01.jpg" alt="Project : RL78/F23, F24 User’s Manual: Hardware - Vector Table — vector table 01" width="539" height="823" loading="lazy" decoding="async"></a>
+<a href="../img/vector_table_02.jpg"><img src="../img/vector_table_02.jpg" alt="Project : RL78/F23, F24 User’s Manual: Hardware - Vector Table — vector table 02" width="544" height="753" loading="lazy" decoding="async"></a></p>
+<p><a href="index.html">主題索引</a> · <a href="xmodem.html">上一主題</a> · <a href="app.html">下一主題</a></p>

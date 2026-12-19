@@ -1,0 +1,134 @@
+<p><a href="index.html">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
+
+<h1 id="article_top">UART Bootloader and protocol format</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="app-development.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/uart-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/uart-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/uart-device.html">RA6</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<p><a href="project-integration.html#porting-profile-ra6m3-uart">Step-by-step integration and interface differences</a> · <a href="app-development.html#enter-profile-ra6m3-uart">App return to Boot implementation</a></p>
+<ul>
+<li><a href="#upgrade-ra6m3-uart">Projects and wiring</a></li>
+<li><a href="#boot-flash-usage-ra6m3-uart">Boot Flash reserve and usage</a></li>
+<li><a href="#uart-settings">Communication settings</a></li>
+<li><a href="#uart-boot-flow">Boot receive and reply mechanism</a></li>
+<li><a href="#uart-protocol">Protocol Format</a></li>
+<li><a href="#uart-completion">Errors, completion and source mapping</a></li>
+</ul>
+
+<h2 id="upgrade-ra6m3-uart">Projects and wiring</h2>
+<table>
+<thead>
+<tr>
+<th>EVM／MCU</th>
+<th>Interface</th>
+<th>Project</th>
+<th>Wiring</th>
+<th>Experiments</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EK-RA6M3 v1<br>R7FA6M3AH3CFC</td>
+<td>SCI8</td>
+<td><a href="examples.html#project-catalog">Transfer／Boot／App</a></td>
+<td><a href="serial-device.html#ra6m3-evm-wiring">EVM connectors</a></td>
+<td><a href="experiments.html#ra6m3-uart-update-measurements">UART</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="boot-flash-usage-ra6m3-uart">Boot Flash reserve and usage</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>15,886</code> bytes<br>Address span: <code>16,702</code> / <code>65,536</code> bytes<br>Contiguous tail: <code>48,834</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="uart-settings">Communication settings</h2>
+<p>Default: 115200 baud, 8-N-1. This is an example configuration. Align <code>configuration.xml</code>, <code>isp_project_config.h</code> and paired images after changes, then compare live INFO/metadata.</p>
+<p><a href="serial-device.html#guide-serial-device-2">IDE and build</a> · <a href="tool-guides.html#tool-links">Tool operation</a>.</p>
+
+<h2 id="uart-boot-flow">Boot receive and reply mechanism</h2>
+<ul>
+<li>RX ISR only enqueues into a bounded ring. A full queue drops the newest byte and records it.</li>
+<li>Foreground handles framing, CRC, commands and replies.</li>
+<li>TX_DATA_EMPTY is not completion; pending actions wait for TX_COMPLETE.</li>
+<li>TX has a finite deadline and failure latch, without automatic Flash-command replay.</li>
+<li>App/Transfer can expose read-only UART diagnostics, separating Device lifetime values from Bridge deltas.</li>
+</ul>
+<div class="flow-start"></div>
+
+<h3 id="ra6m3-sci8-framed-isp">RA6M3 SCI8 framed ISP</h3>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: RA6M3 SCI8 framed ISP
+    accDescr: RX interrupts enqueue bounded binary data. Foreground validates complete frames and CRC, dispatches commands and confirms TX_COMPLETE before consuming a pending reset. Overflow and failed TX remain observable.
+A[SCI8 RX IRQ] --&gt; B[Bounded RX ring]
+    B --&gt; C[Foreground complete-frame CRC check]
+    C --&gt; D{Request valid?}
+    D --&gt;|No| E[Reject or record RX error]
+    D --&gt;|Yes| F[Dispatch and encode reply]
+    F --&gt; G{Physical TX_COMPLETE?}
+    G --&gt;|Yes| H[Release pending action]
+    G --&gt;|Failure or deadline| I[Latch TX failure, cancel pending reset]
+</code></pre>
+<p><a href="architecture.html#ra6m3-update-flow">Complete Flash update flow</a> · <a href="app-development.html#app-enter-boot">App ENTER flow</a>.</p>
+
+<h2 id="uart-protocol">Protocol Format</h2>
+<p>The <a href="../slide_boot_loader_for_RL78/uart-device.html#uart-protocol">RL78 shared source</a> owns the complete format. RA6M3 retains command numbers, payload definitions and CRC contracts.</p>
+<p><a href="/slide_boot_loader_for_RL78/serial-protocol.html#serial-status-codes">Status and error definitions</a>.</p>
+
+<h2 id="uart-completion">Errors, completion and source mapping</h2>
+<p>After END/EOT succeeds, the Tool still requires APP_READY and 256-byte installed metadata. Cancellation or an unknown result does not automatically replay erase/END/RUN.</p>
+<ul>
+<li><code>src/custom_func.c</code>: foreground dispatch, timer flags, LED/Log.</li>
+<li><code>ra6m3_isp_runtime.c</code>: roles, framing and pending actions.</li>
+<li><code>ra6m3_i2c.c</code> / <code>ra6m3_uart.c</code>: data bus adapters.</li>
+<li><code>ra6m3_image.c</code> / <code>ra6m3_flash.c</code>: image and Boot Flash backend.</li>
+<li>Boot is silent by default. App/Transfer SCI7 Log is independent of the data interface.</li>
+</ul>
+<p><a href="tool-guides.html#tool-links">Results and reports</a>.</p>
+<hr>
+<p><a href="index.html">RA6 Bootloader</a> · <a href="index.html#reader-tasks">Chapters</a></p>

@@ -1,0 +1,636 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RH850 Bootloader</a></p>
+
+<h1 id="article_top">CAN Bootloader 與工程</h1>
+<p>EVM、CAN port、接收資源、更新 owner 與 Boot 啟動流程。</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="architecture.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/can-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/can-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/can-device.html">RA6（範圍與共用協定）</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工程與用途</td>
+<td><a href="#guide-can-device-1">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/can-device.html#guide-can-device-1">RL78</a></td>
+</tr>
+<tr>
+<td>板端與更新設定</td>
+<td><a href="#guide-can-device-2">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/can-device.html#guide-can-device-2">RL78</a></td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td><a href="#guide-can-device-3">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/can-device.html#guide-can-device-3">RL78</a></td>
+</tr>
+<tr>
+<td>Boot 啟動與更新</td>
+<td><a href="#guide-can-device-4">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RL78/can-device.html#f13-boot-decision">RL78</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU 工程與實驗索引</h2>
+<ul>
+<li>工程設定與實板紀錄分開列出。</li>
+<li>每個入口直接到達對應主題。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU／料號</th>
+<th>工程設定</th>
+<th>實驗資料</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RH850／R7F701684</td>
+<td><a href="#upgrade-rh850-can">配對工程與配置</a></td>
+<td><a href="experiments.html#rh850-can-update-measurements">實板紀錄與限制</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- RH850_DEVICE_BEGIN -->
+
+<h2 id="rh850-can-device">RH850 MCU CAN device 工程</h2>
+<ul>
+<li>R7F701684 EVM 使用獨立的 Classical CAN 與 CAN FD 工程。</li>
+<li>App 發行設定與 IRQ mapping 由 C header 編輯。</li>
+<li>CS+ 的 pre-build hook 自動產生 identity／向量表，post-build hook 核對實際映像並封裝 BIN。</li>
+</ul>
+
+<h3 id="guide-can-device-1">工程與用途</h3>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>Transfer</th>
+<th>Boot</th>
+<th>App</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Classical CAN</td>
+<td><code>Sample_Project_RH850_S1_CAN_Transfer</code></td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN</code></td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><code>Sample_Project_RH850_S1_CAN_FD_Transfer</code></td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN_FD</code></td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN_FD_app</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>這些名稱是工程識別。</li>
+<li>此處未提供原始碼下載網址。</li>
+<li>Boot、App 與 Transfer 各自包含 CAN adapter、設定與建置工具，可獨立編譯。</li>
+<li>來源分工與使用者入口見 <a href="boot-app-contract.html#rh850-project-entry">工程目錄與程式入口</a>。</li>
+</ul>
+<p>Transfer 的共通通訊驗證與操作見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#custom-transfer">Custom Transfer</a>。
+一般更新與報告操作見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#tool-operation">Tool 操作</a>。</p>
+
+<h3 id="guide-can-device-2">板端與更新設定</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>本工程設定</th>
+<th>依據／程式位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU</td>
+<td>RH850/F1KM-S1、R7F701684、100 pins、1 MiB Code Flash</td>
+<td>EVM 手冊、CS+ device</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>X1 16 MHz、CPU 120 MHz、CAN communication clock 40 MHz</td>
+<td>SC 設定、<code>generated_projection/evm_clock.c</code>、<code>Device_ClockInherited()</code></td>
+</tr>
+<tr>
+<td>CAN</td>
+<td>CAN1 TX P10_7 Alt4／RX P10_6 Alt4<br>CAN4 TX P0_10 Alt5／RX P0_9 Alt5</td>
+<td><code>can_port_config.h</code>、<code>hal/can/can_board.c</code></td>
+</tr>
+<tr>
+<td>Classical</td>
+<td>nominal 500 kbit/s<br>standard request／response <code>0x700</code>／<code>0x701</code></td>
+<td><code>can_boot_config.h</code> 與 <code>Device_CanInit()</code></td>
+</tr>
+<tr>
+<td>FD</td>
+<td>nominal 500 kbit/s、data 2 Mbit/s、BRS、64-byte raw data frame</td>
+<td>FD 工程的同名設定與 adapter</td>
+</tr>
+<tr>
+<td>Transfer IDs</td>
+<td>request／response <code>0x710</code>／<code>0x711</code></td>
+<td>各 Transfer 的 <code>can_transfer_config.h</code></td>
+</tr>
+<tr>
+<td>UART log</td>
+<td>UART0 TX P0_2、115200 bit/s</td>
+<td>SC UART0<br>主迴圈有限次數等待，UART CPU IRQ 保持遮罩</td>
+</tr>
+<tr>
+<td>RX</td>
+<td>每個啟用 port 使用獨立 FIFO／16 格 SPSC queue（15 格可用），共用 EIINT23</td>
+<td><code>Device_CanRxIsr()</code><br>每次總計最多讀取16幀，接收無 polling fallback</td>
+</tr>
+<tr>
+<td>Tick</td>
+<td>OSTM0、EIINT84、1 ms</td>
+<td>SC OSTM0 與 <code>ostmr_1ms_IRQ()</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li>硬體設定來源為 <a href="https://www.renesas.com/en/document/mah/rh850f1km-rh850f1kh-users-manual-hardware">RH850/F1KM 硬體手冊</a> 的時脈、Port、RS-CANFD 與中斷章節。</li>
+<li>兩塊 EVM 的手冊皆列出 CAN／CAN FD 收發器。</li>
+<li>2 Mbit/s 的接線、終端與實際波形仍需實板核對。</li>
+</ul>
+
+<h4 id="rh850-evm-can-ports">EVM 連接、port 選擇與 CAN RAM</h4>
+<p>依據為 <a href="https://www.renesas.com/en/document/mat/rh850f1km-s1-bldc-starter-kit-v2-users-manual">BLDC Starter Kit V2 手冊</a> §4.1.8.3、Tables27／28，
+以及 <a href="https://www.renesas.com/en/document/mat/rh850f1km-s1-starter-kit-v3-user-manual-hardware">Starter Kit V3 手冊</a> §4.2.7.3、Tables24／25。
+板上 <strong>CAN0／CAN1 連接器</strong>分別連到 <strong>MCU CAN1／CAN4</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>MCU channel</th>
+<th>板上連接器</th>
+<th>BLDC V2 路由</th>
+<th>ASK V3 路由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN1</td>
+<td>CAN0／CN6</td>
+<td>S7_6、S7_5 ON</td>
+<td>J20 1-2、3-4</td>
+</tr>
+<tr>
+<td>CAN4</td>
+<td>CAN1／CN8</td>
+<td>S7_4、S7_2 ON<br>S7_3、S7_1 OFF</td>
+<td>J20 5-6、7-8</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>獨立 bus 測試時，S4_3／S4_4 保持 OFF，避免板內將兩路互接。</p>
+</li>
+<li><p>S4_1／S4_2 分別控制兩路終端電阻，依實際 bus 兩端配置。</p>
+</li>
+<li><p>兩塊板的 USB／電源與 UART 跳線也依各自手冊設定。</p>
+</li>
+<li><p>各工程根目錄的 <code>can_port_config.h</code> 選擇本工程的 CAN port。</p>
+</li>
+<li><p>搭配安裝的 Boot／App 分別設定相容的 port、速率與 ID。</p>
+</li>
+<li><p>Transfer 使用自己的設定。</p>
+</li>
+<li><p>每一項填0或1，至少啟用一個 port：</p>
+</li>
+</ul>
+<pre><code class="language-c">#define ENABLE_PORT_CAN0 (0U)
+#define ENABLE_PORT_CAN1 (1U)
+#define ENABLE_PORT_CAN2 (0U)
+#define ENABLE_PORT_CAN3 (0U)
+#define ENABLE_PORT_CAN4 (1U)
+#define ENABLE_PORT_CAN5 (0U)
+</code></pre>
+<ul>
+<li>其他四路的既定 pin mapping 如下。</li>
+<li>使用時需另行配置板端接線與收發器。</li>
+<li>來源為硬體手冊 Tables2C.41／2C.47 的100-pin alternative functions。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU channel</th>
+<th>TX</th>
+<th>RX</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN0</td>
+<td>P0_0 Alt2</td>
+<td>P0_1 Alt7</td>
+</tr>
+<tr>
+<td>CAN1</td>
+<td>P10_7 Alt4</td>
+<td>P10_6 Alt4</td>
+</tr>
+<tr>
+<td>CAN2</td>
+<td>P0_4 Alt1</td>
+<td>P0_5 Alt7</td>
+</tr>
+<tr>
+<td>CAN3</td>
+<td>P0_8 Alt5</td>
+<td>P0_7 Alt7</td>
+</tr>
+<tr>
+<td>CAN4</td>
+<td>P0_10 Alt5</td>
+<td>P0_9 Alt5</td>
+</tr>
+<tr>
+<td>CAN5</td>
+<td>P0_14 Alt5</td>
+<td>P0_13 Alt7</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>資源</th>
+<th>分配方式</th>
+<th>CAN1／CAN4 預設配置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>硬體 RX FIFO</td>
+<td>index＝MCU channel，每路深度16</td>
+<td>FIFO1／FIFO4</td>
+</tr>
+<tr>
+<td>RX rule</td>
+<td>每路獨立 exact control ID<br>Boot 另有 raw rule</td>
+<td>不跨 FIFO 路由</td>
+</tr>
+<tr>
+<td>CPU RAM queue</td>
+<td>只為啟用 port 配置，16格／15可用</td>
+<td>兩組獨立 queue／counter</td>
+</tr>
+<tr>
+<td>TX buffer</td>
+<td>各 channel 的 local buffer0</td>
+<td>status index32／128</td>
+</tr>
+<tr>
+<td>CPU TX queue</td>
+<td>每路4筆，含尚未讀取的 completion credits</td>
+<td>ISP 一次等待一筆協定回覆<br>實際 RAM／stack 另由 linker guard 核對</td>
+</tr>
+<tr>
+<td>RX Message Buffer／共用 TX-RX FIFO</td>
+<td>不配置</td>
+<td>0個</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>硬體手冊 §24.10.1.5 的 RX／FIFO RAM 計算式為 <code>depth × (12 + payload bytes)</code> 加總。</p>
+</li>
+<li><p>六通道可用量為 <code>3584 × 6 = 21504 bytes</code>，不含固定 TX buffer 區。</p>
+</li>
+<li><p>Classical 每路用320 bytes。</p>
+</li>
+<li><p>FD 每路用1216 bytes，兩路共2432 bytes，六路共7296 bytes。</p>
+</li>
+<li><p>程式以64-byte payload 的上界作編譯檢查。</p>
+</li>
+<li><p>CPU RAM queue 另行計算，不與 CAN RAM 混用。</p>
+</li>
+<li><p>共用 RX IRQ 輪流讀取啟用 FIFO，一次總計最多16幀。</p>
+</li>
+<li><p>滿批後再請求中斷。</p>
+</li>
+<li><p>Main loop 輪流讀取各路 RAM queue，response 回到 request 的來源 bus。</p>
+</li>
+<li><p>IRQ counter 表示該 port 在 ISR 中實際取得 frame 的入口次數，空 FIFO 不增加該計數。</p>
+</li>
+<li><p>Queue／drop／error observations 依 port 記錄。</p>
+</li>
+<li><p>硬體 lost indication 不等於精確遺失幀數。</p>
+</li>
+</ul>
+<p><a id="rh850-can-service"></a></p>
+
+<h3 id="guide-can-device-7">接收與中斷</h3>
+<h4 id="can-service、回覆完成與錯誤處理">CAN service、回覆完成與錯誤處理</h4>
+<p>Classical／FD 的 Boot、App 與 Transfer 共用 MultiCHv4 的 service／driver 核心。
+硬體設定與協定 adapter 則由各工程持有，沿用本頁的 EVM、mode、ID、速率及 IRQ 配置。</p>
+<pre><code class="language-mermaid">flowchart TD
+    IRQ["RX IRQ：依 budget 輪流讀取啟用 FIFO"] --&gt; RX["完整 frame 進入來源 port 的 RAM queue"]
+    RX --&gt; MAIN["前景：讀取 frame，執行對應協定與驗證"]
+    MAIN --&gt; TX["回覆排入同一 port 的 TX queue，保留 tag"]
+    TX --&gt; PROCESS["Can_Process：提交 TX，觀察完成或中止"]
+    PROCESS --&gt; RESULT{"該 tag 的結果？"}
+    RESULT -- DONE --&gt; OK["回覆已完成；END / ENTER 可接續重啟"]
+    RESULT -- timeout / abort / unconfirmed --&gt; FAIL["回報失敗；不自動重啟或重送協定"]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>檔案／層級</th>
+<th>負責內容</th>
+<th>可編輯位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>can_port_config.h</code></td>
+<td>啟用的 MCU channel、靜態 RX queue／CAN RAM 上界</td>
+<td>各工程根目錄</td>
+</tr>
+<tr>
+<td><code>hal/can/can_config.c</code></td>
+<td>每路 FIFO、timing、exact control／raw ID filters、初始化前資源檢查</td>
+<td>工程通訊配置</td>
+</tr>
+<tr>
+<td><code>hal/can/can_board.c</code></td>
+<td>EVM pin mux、實際 clock 檢查、INTC、channel-local 操作</td>
+<td>板端移植</td>
+</tr>
+<tr>
+<td><code>hal/can/can_service.c/.h</code></td>
+<td>完整 frame queue、IRQ budget、TX tag／completion、timeout／cancel／診斷</td>
+<td>共用核心</td>
+</tr>
+<tr>
+<td><code>hal/can/rs_canfd*</code></td>
+<td>frame／DLC／FIFO／rule／共享 RAM 驗證及 register driver</td>
+<td>共用核心</td>
+</tr>
+<tr>
+<td><code>rh850_can_ports.c/.h</code></td>
+<td>ISP API、來源 channel 回覆、wire format 檢查及 TX 完成判定</td>
+<td>協定接合</td>
+</tr>
+<tr>
+<td><code>device_can.c</code>／<code>rh850_can.c</code></td>
+<td>Boot／App／Transfer 的既有介面</td>
+<td>各模式工程</td>
+</tr>
+</tbody></table>
+<p>各工程使用自己的 <code>hal/can</code> service／driver 與 adapter。
+Firmware 建置使用工程內的副本，不需要另行取得 standalone v4 或安裝其他執行環境。</p>
+<ul>
+<li><code>CanPorts_Read()</code> 呼叫 <code>Can_Process()</code> 處理 TX／status，再讀取 RAM queue。</li>
+<li>IRQ-owned FIFO 不由 main loop 輪詢。</li>
+<li>RX ISR 不解析協定、不輸出 UART，也不等待 TX。</li>
+<li><code>CanPorts_Send()</code> 只有取得相同 tag 的 <code>CAN_TX_DONE</code> 才回傳成功，排入 queue 不是傳輸完成。</li>
+<li>既有 END／ENTER 的 reset gate 因而仍以回覆完成為條件，metadata／Flash／CRC／版本政策另由原協定檢查。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>狀態／操作</th>
+<th>行為</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RX queue 滿</td>
+<td>保留已排入的資料，丟棄新 frame 並增加該 port 的 drop observation</td>
+</tr>
+<tr>
+<td>TX 逾時</td>
+<td>提交後100 ms 未完成時請求一次 abort，再以100 ms 上限觀察中止結果</td>
+</tr>
+<tr>
+<td>TX 結果未確認</td>
+<td>鎖住該 channel 的 TX<br>不自動重新送出或重啟 CAN，其他 channel 獨立運作</td>
+</tr>
+<tr>
+<td><code>Can_StopChannel()</code>／<code>Can_RecoverChannel()</code></td>
+<td>前景 C API<br>恢復時清除該 channel 的 CPU RX queue，保留 completion／診斷，不重新配置其他 channel 或全域 CAN RAM</td>
+</tr>
+<tr>
+<td><code>Can_CancelTx(channel, tag)</code></td>
+<td>取消最早一筆相符的 outstanding tag<br>硬體已完成的競爭結果仍為 DONE，未確認結果不宣稱已取消</td>
+</tr>
+<tr>
+<td>狀態／診斷讀取</td>
+<td>保留硬體 error flags<br><code>CLEAR_STATS</code> 僅處理協定統計，不重設 CAN 或清除硬體錯誤證據</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Stop／recover／cancel 不新增 Tool 操作或 CAN ISP 命令。</li>
+<li>自訂程式使用這些 API 時，先結束目前協定交易並保存診斷。</li>
+<li>它們不釋放 Boot 的更新 owner，也不解除更新保護。</li>
+<li>Boot 更新工作區的規則集中於<a href="#rh850-update-port-owner">多 port 更新工作區</a>。</li>
+</ul>
+
+<h4 id="rh850-update-port-owner">多 port 更新工作區</h4>
+<p>Transfer 的 protocol context、統計與重送快取依 port 獨立。
+Boot 的 App Flash 與 metadata staging 則只有一份，採單一更新 owner：</p>
+<pre><code class="language-mermaid">flowchart TD
+    RX["啟用的 CAN port 收到 request"] --&gt; Q{"已有更新 owner？"}
+    Q -- 否 --&gt; C{"Metadata RESET 0A？"}
+    C -- 是 --&gt; L["記錄來源 port，開始 staging"]
+    C -- 否 --&gt; READ["提供 discovery / INFO；未取得 owner 不能 START"]
+    Q -- 是 --&gt; SAME{"與 owner 相同 port？"}
+    SAME -- 否 --&gt; RO["只提供 discovery / INFO；拒絕更動 session"]
+    SAME -- 是 --&gt; G["依 metadata / CRC / policy gates 處理更新"]
+    L --&gt; G
+    G --&gt; X{"owner ABORT 或 reset？"}
+    X -- 是 --&gt; FREE["釋放更新 owner"]
+    G -- START 前閒置30秒 --&gt; FREE
+</code></pre>
+<ul>
+<li><p>非 owner 的更動命令回覆 <code>BAD_STATE=2</code>，detail 為 owner 的 MCU channel。</p>
+</li>
+<li><p>raw data／BEGIN 不回覆、不進入工作區。</p>
+</li>
+<li><p>收到其他 bus 的 discovery／INFO 不會延長既有 staging lease。</p>
+</li>
+<li><p>START 後不自動釋放或讓另一 port 接管。</p>
+</li>
+<li><p>由 owner ABORT 或重置結束工作階段。</p>
+</li>
+<li><p>ABORT 清除 RAM session，不還原已擦寫的 App。</p>
+</li>
+<li><p>個別測試時將 host 接到 CAN1，完成 Transfer 或更新。</p>
+</li>
+<li><p>再改接 CAN4 重做相同流程。</p>
+</li>
+<li><p>Tool 的 Bridge port 選單選擇的是 <strong>host 的 port</strong>，device port 由實際接線及上述編譯設定決定。</p>
+</li>
+</ul>
+
+<h3 id="guide-can-device-3">Flash 配置</h3>
+<p>Boot64KiB、App起點10000h及RAM monitor／FCL配置集中於 <a href="boot-app-contract.html#rh850-flash-layout">Flash與映像配置</a>。
+App、Transfer與燒錄器檔案的範圍依各自的封裝產物核對。</p>
+
+<h3 id="guide-can-device-9">工程與建置</h3>
+<p>Boot／App／Transfer 均可直接在 CS+ 開啟自己的 <code>.mtpj</code>，使用 <strong>Build／Rebuild</strong>。
+完整產物表見 <a href="https://released.github.io/slide_boot_loader_for_RH850/app-development.html#rh850-build-products">建置與使用產物</a>。</p>
+
+<h3 id="guide-can-device-10">驗證項目</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>本工程的核對內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Clock／pin</td>
+<td>R7F701684、16MHz、CPU120／CAN40MHz、CAN1／CAN4路由</td>
+</tr>
+<tr>
+<td>接收</td>
+<td>共用RX IRQ、各port獨立FIFO與CPU queue、overflow／drop observations</td>
+</tr>
+<tr>
+<td>回覆</td>
+<td>source port、TX tag／DONE、完整回覆後才允許reset</td>
+</tr>
+<tr>
+<td>更新契約</td>
+<td>Metadata／target／mode／rate／layout／policy／CRC／vectors</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>FCL RAM鏈、38個blocks、256-byte page、Boot範圍保護</td>
+</tr>
+<tr>
+<td>App</td>
+<td>EBASE／完整INTBP、APP_READY、live identity與獨立counter</td>
+</tr>
+</tbody></table>
+<p><a id="rh850-boot-flow"></a></p>
+
+<h3 id="guide-can-device-4">Boot 啟動與更新</h3>
+<h4 id="更新與啟動流程">更新與啟動流程</h4>
+<ul>
+<li><p>App 有效性包含 metadata、CRC、entry、exception 及512-entry IRQ table。</p>
+</li>
+<li><p>更新後由 Tool 的 APP_READY 及 live identity／version／build／size 比對確認 App。</p>
+</li>
+<li><p>100% 本身不是 App 已執行的證據。</p>
+</li>
+<li><p>交接時停止本次 Boot 已啟用的周邊。</p>
+</li>
+<li><p>CAN adapter 的 <code>CanPorts_Stop()</code> 以 <code>Can_IsReady()</code> 確認服務狀態。</p>
+</li>
+<li><p>有效 App 直接啟動且尚未開啟 CAN 時直接返回， 已啟用 CAN 時則完成控制器停止與待送資料清理，再交接給 App。</p>
+</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+    R["Device reset：初始化與讀取request"] --&gt; V{"App完整有效？"}
+    V -- 否 --&gt; B["保持 Boot，開啟 CAN 更新"]
+    V -- 是 --&gt; E{"ENTER request？"}
+    E -- 否 --&gt; A["切換 EBASE / INTBP，App初始化及APP_READY"]
+    E -- 是 --&gt; B
+    B -- 有效App且START前閒置30秒 --&gt; A
+    B --&gt; S{"Metadata seal及START通過？"}
+    S -- 否，回覆原因 --&gt; B
+    S -- 是 --&gt; U["停用自動逾時，接收及擦寫App"]
+    U --&gt; N{"END完整映像驗證通過？"}
+    N -- 否，保持Boot --&gt; B
+    N -- 是，成功ACK後reset --&gt; R
+</code></pre>
+<!-- RH850_DEVICE_END -->
+
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-rh850-can">RH850 × CAN：工程設定</h3>
+<h4 id="配對工程、接線與映像">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F701684／<code>0x8501</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>46,724</code> bytes<br>位址占用：<code>48,272</code>／<code>65,536</code> bytes<br>尾端連續餘裕：<code>17,264</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>Sample_Project_RH850_S1_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_FFFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/Sample_Project_RH850_S1_Boot_loader_CAN_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x10000</code>，容量 <code>960 KiB</code><br>64 KiB Boot、App 最大 960 KiB<br>Flash／debugger 保留配置以配對工程與燒錄器設定核對。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>Classical 500K<br>standard control 0x700／reply 0x701，raw 0x720..0x727（各 8 bytes）</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFEDFFFF0..0xFEDFFFFF</code><br>返回 Boot request：<code>signature／request／反碼／owner</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/can-update.html">Tool CAN 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/can-device.html#guide-can-device-4">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-can-update-measurements">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RH850/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-rh850-can">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-rh850-can">App 返回 Boot 實作</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="examples.html">上一主題：MCU 範例與接線索引</a> · <a href="index.html">指南入口</a> · <a href="can-fd-device.html">下一主題：CAN FD Bootloader 與工程</a></p>

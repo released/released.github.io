@@ -1,0 +1,78 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RA6 Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">RA6M3 Flash library and IDE implementation</h1>
+<p>Create model-specific Boot / App projects and configure Flash, RAM, IRQ and handoff.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/flash-library.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-library.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-library-ra6m3.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>Common prerequisites:</strong> <a href="flash-library.html#flash-library-workshop">Memory contract, project setup and acceptance</a></p>
+<!-- TASK_AID_END -->
+
+
+<h3 id="flash-only-ra6m3">RA6M3: e² studio, FSP Flash HP and handoff steps</h3>
+<p><a href="flash-library.html#flash-library-workshop">Complete the common workflow and acceptance setup first</a></p>
+<p>The board is EK-RA6M3 with device <code>R7FA6M3AH3CFC</code>, using project-matched FSP <code>6.7.0</code> and GCC.</p>
+<h4 id="1．建立-e²-studio-boot／app">1. Create e² studio Boot/App projects</h4>
+<ol>
+<li>Select <code>File → New → Renesas C/C++ Project → Renesas RA</code> for independent Boot and App projects. Choose EK-RA6M3/<code>R7FA6M3AH3CFC</code>, FSP <code>6.7.0</code>, GCC and bare-metal.</li>
+<li>Open <code>configuration.xml</code>, configure clocks, GPIO, SCI Log and GPT tick, then select <code>Generate Project Content</code>. Confirm that MCU/board packages and FSP versions resolve.</li>
+<li>In Stacks, select <code>New Stack → Storage → Flash (r_flash_hp)</code> and name the instance <code>g_flash</code>. Enable Code Flash Programming<br>disable Data Flash Programming and Data Flash Background Operation.</li>
+<li>Regenerate and check <code>g_flash_ctrl</code>/<code>g_flash_cfg</code> in <code>hal_data.h</code> and Code Flash enable in <code>ra_cfg/fsp_cfg/r_flash_hp_cfg.h</code>. An ordinary App without Flash writes may omit this stack.</li>
+<li>In Project Properties → C/C++ Build → Settings linker settings, select the local linker script. Retain FSP <code>script/fsp.lld</code> section/copy-table structure and set addresses in a controlled local script rather than an output overwritten by generation.</li>
+<li>Boot FLASH is <code>[0, 0x10000)</code>. App retains a hole at <code>[0x10000, 0x10400)</code>, vectors at <code>0x10400</code>, code from <code>0x10600</code> and its final four-byte checksum at <code>0x1F7FFC</code>.</li>
+<li>SRAM origin is <code>0x1FFE0000</code><br>ordinary sections/stack end at <code>0x2007FFE0</code>, followed by a <code>32</code>-byte handoff area. Check linker RAM length <code>0x9FFE0</code>.</li>
+<li>Reserve <code>112</code> words for App vectors: <code>16</code> core vectors followed by <code>96</code> ICU slots. Match FSP vector/ELC event tables to App's own generated configuration.</li>
+</ol>
+<p>Add the following values to the controlled linker configuration and preserve FSP fixed vectors/options:</p>
+<pre><code class="language-text">Boot:
+  FLASH_START = 0x440;
+  FLASH_LENGTH = 0xFBC0;
+App:
+  FLASH_START = 0x10600;
+  FLASH_LENGTH = 0x1E79FC;
+  FLASH_GAP_START = 0x10400;
+  FLASH_GAP_LENGTH = 0x200;
+Both:
+  RAM_START = 0x1FFE0000;
+  RAM_LENGTH = 0x9FFE0;
+</code></pre>
+<p>FSP retains Boot's low-address fixed vectors/options. App places <code>.fixed_vectors</code> followed by <code>.application_vectors</code> in <code>FLASH_GAP</code>, using <code>448</code> bytes padded to <code>512</code> bytes. Place BSP initialization tables from <code>__flash_readonly_gap$$</code> in <code>FLASH</code> so they do not occupy the vector area.</p>
+<p>Exclude <code>image_metadata_profile.c</code> from App, along with <code>.app_prefix</code>, <code>.app_metadata</code>, <code>.app_descriptor</code> and example image-descriptor validation. Retain standard <code>Reset_Handler</code>, FSP core/ICU vectors and startup checks for the App-entry cookie.
+9. Use <code>Build Project</code> on the selected project. In <code>Run → Debug Configurations</code>, verify Project and C/C++ Application identify its current ELF, preventing a stale ELF from another project being downloaded.</p>
+<p>The <a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART/blob/main/scripts/prepare_linker.ps1">existing Boot linker configuration reference</a> shows RAM sections and boundary assertions. A custom project needs the platform placement, not example Metadata header/descriptor sections or packaging commands.</p>
+<h4 id="2．flash-hp-初始化、擦除與寫入">2. Flash HP initialization, erase and program</h4>
+<ol>
+<li>Check APIs in the <a href="https://renesas.github.io/fsp/group___f_l_a_s_h___h_p.html">FSP Flash HP documentation</a>. Apply RA6M3 FCLK limits: the current adapter requires <code>20..60 MHz</code>, rather than another RA device's minimum clock.</li>
+<li>Call <code>R_FLASH_HP_Open(&amp;g_flash_ctrl, &amp;g_flash_cfg)</code> and require <code>FSP_SUCCESS</code>. Keep Data Flash BGO disabled<br>Code Flash operations in this path are blocking.</li>
+<li>Place Boot Code Flash P/E drivers, busy-time helpers, constants and required IRQ closures in RAM. Preserve FSP <code>.ram_from_flash</code>/<code>.ram_code_from_flash</code>, startup copy tables and linker placement.</li>
+<li>To service I2C/SCI or timer during Flash busy time, place ISR bodies, their full callees and data in RAM, with VTOR pointing to a <code>512</code>-byte-aligned RAM vector table.</li>
+<li>Use <code>Ra6m3FlashInit()</code> in the <a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART/blob/main/src/hal/flash/ra6m3_flash.c">complete Flash adapter</a> to check RAM vector ranges. Marking only the API itself as RAM does not establish a safe IRQ call chain.</li>
+<li>Erase the first App block with <code>R_FLASH_HP_Erase(&amp;g_flash_ctrl, 0x10000U, 1U)</code>. count <code>1</code> means one <code>32 KiB</code> block, not one byte.</li>
+<li>Program with <code>R_FLASH_HP_Write(&amp;g_flash_ctrl, source, destination, 128U)</code>. source is a four-byte-aligned RAM buffer valid throughout the call<br>destination is <code>128</code>-byte aligned.</li>
+<li>Program each physical <code>128</code>-byte unit once. Accumulate smaller data in a RAM page and pad the final page with <code>0xFF</code> before programming, avoiding Flash error from repeated programming of a page.</li>
+<li>Perform readback after API success and read-mode restoration<br>verify the whole-image checksum after all data. Call <code>R_FLASH_HP_Close()</code> only when usage is complete and idle is confirmed.</li>
+<li>Validate updates in standalone operation. Terminate the debug session and power-cycle before assessing Host streaming<br>a debugger-stopped CPU is not a valid streaming test.</li>
+</ol>
+<h4 id="3．boot→app-與可選-app→boot">3. Boot-to-App and optional App-to-Boot</h4>
+<ol>
+<li>raw-image checks in Boot require aligned MSP in allowed RAM, reset-vector Thumb bit <code>1</code>, and entry/nonblank IRQ handlers inside App bounds.</li>
+<li>Follow <code>Ra6m3LaunchApp()</code> in the <a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART/blob/main/src/hal/device/ra6m3_handoff.c">complete handoff source</a>, preserving CPU cleanup and the naked assembly branch.</li>
+<li>Stop data, GPT, Log and SysTick<br>disable/clear NVIC pending and clear PendSV/SysTick pending. App's own FSP startup rebuilds ICU event links.</li>
+<li>Disable Boot stack monitoring before changing MSP, preserving the source SPMON unlock/disable sequence. PRIMASK cannot block an NMI caused by incorrect stack bounds.</li>
+<li>Establish the App-entry cookie, set VTOR to <code>0x10400</code> and reset required FPU state. assembly sets MSP, CONTROL/BASEPRI/FAULTMASK and branches to App's reset handler.</li>
+<li>After a complete reply, App's return adapter calls <code>Ra6m3RequestReset(RA6M3_RESET_ENTER)</code> in foreground. Preserve magic/reason/complement, barriers and <code>NVIC_SystemReset()</code> rather than calling Boot main.</li>
+<li>Boot startup preserves the RAM request before ordinary BSS clearing and consumes it. <code>Ra6m3TakeBootRequest()</code> checks software reset/POR and clears the request and sticky reset flags to prevent unintended Boot retention.</li>
+<li>Without an App return service, Boot still needs an explicit hardware recovery condition and must remain updateable with an invalid App. A PC Tool cannot supply absent device functionality.</li>
+</ol>
+<p><a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART">RA6M3 Boot project</a> · <a href="https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART_app">RA6M3 App project</a></p>
+<!-- FLASH_LIBRARY_WORKSHOP_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

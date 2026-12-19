@@ -6,6 +6,8 @@ import {fileURLToPath} from 'node:url';
 import {prepareGuideShell} from './guide_page_metadata.mjs';
 import {buildSearchIndex,prepareLegacyHome} from './site_home_projection.mjs';
 import {verifyStaticReader} from './build_adc_static.mjs';
+import {existsSync} from 'node:fs';
+import {catalogPath,runtimePath,readStaticCatalog,localizedShell,verifyLocalizedStaticPage,verifyLocalizedInventory} from './localized_static_projection.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const check=process.argv.includes('--check');
 const catalog=JSON.parse(await readFile(join(root,'site-catalog.json'),'utf8'));
@@ -23,6 +25,15 @@ const pages=old.pages.filter(p=>!topics.some(t=>p.html.startsWith(t+'/')));
 const runtimeFiles={};
 for(const name of ['app.js','style.css'])runtimeFiles['assets/'+name]=digest(await readFile(join(root,'assets',name)));
 const sections=[],routeMaps=[],localizedReaders=[];
+const staticLocales=existsSync(join(root,catalogPath))?await readStaticCatalog(root):null;
+const seenLocales=new Set();
+if(staticLocales){
+ if(staticLocales.schema!==1||!staticLocales.pages)throw Error('Invalid static locale catalogue');
+ await verifyLocalizedInventory(root,staticLocales);
+ runtimeFiles[catalogPath]=digest(await readFile(join(root,catalogPath)));
+ runtimeFiles[runtimePath]=digest(await readFile(join(root,runtimePath)));
+ if(runtimeFiles[runtimePath]!==runtimeFiles['assets/app.js'])throw Error('Localized compatibility runtime differs');
+}
 for(const topic of topics) {
  const site=join(root,topic);
  const declaration=JSON.parse(await readFile(join(site,'web-site.json'),'utf8'));
@@ -55,11 +66,18 @@ async function walk(folder) {
  }
 }
 await walk(root);
+const localizedSources=new Set(localizedReaders.map(r=>r.source));
 for(const page of pages) {
  const path=join(root,page.html);
  let html=await readFile(path,'utf8');
  if(page.source) {
    html=await prepareGuideShell(html,join(root,page.source),root,runtimeFiles);
+   const languageShell=/<body\b[^>]*\bdata-language-page=/.test(html);
+   if(languageShell!==localizedSources.has(page.source))throw Error('Localized reader declaration differs: '+page.html);
+   if(languageShell){
+     if(staticLocales){html=localizedShell(html);await verifyLocalizedStaticPage(root,page,html,staticLocales,runtimeFiles);seenLocales.add(page.source);}
+     else if(/<script\b[^>]*\bdata-localized-static\b/.test(html))throw Error('Missing localized static catalogue: '+page.html);
+   }
    if(!!page.staticReader!==/<body\b[^>]*\bdata-static-reader="true"/.test(html))throw Error('Static reader declaration differs: '+page.html);
    if(page.staticReader)verifyStaticReader(html,await readFile(join(root,page.source),'utf8'));
  }
@@ -68,6 +86,7 @@ for(const page of pages) {
  if(updated===html&&!html.includes(marker))throw Error('Missing HTML head: '+page.html);
  await project(path,updated);
 }
+if(staticLocales&&(seenLocales.size!==Object.keys(staticLocales.pages).length||Object.keys(staticLocales.pages).some(p=>!seenLocales.has(p))))throw Error('Localized static catalogue differs from declared reader scope');
 const search=await buildSearchIndex(root,pages,localizedReaders);
 await project(join(root,'assets/site-search.json'),search);
 runtimeFiles['assets/site-search.json']=digest(Buffer.from(search));

@@ -1,0 +1,170 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">ISP Tool</a> · <a href="serial-isp.html">串列共用接線與更新流程</a></p>
+
+<h1 id="article_top">串列接線、工程與安裝產物</h1>
+<p>依 MCU 查閱接線、獨立 Log、IDE 與安裝映像。</p>
+<!-- TASK_BODY_BEGIN -->
+
+<h3 id="serial-wiring">接線與速度</h3>
+<!-- SERIAL_WIRING_NAV_BEGIN -->
+<p><a href="#serial-rl78-wiring">RL78</a> · <a href="https://released.github.io/slide_boot_loader_for_RH850/examples.html#example-wiring">RH850</a> · <a href="https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring">RA6</a></p>
+<!-- SERIAL_WIRING_NAV_END -->
+
+<table>
+<thead>
+<tr>
+<th>通道</th>
+<th>設定與接法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC ↔ bridge UART0</td>
+<td>Host Link binary，預設115200<br>Host Baud 與 device 速度獨立</td>
+</tr>
+<tr>
+<td>bridge UART1 ↔ device UART1</td>
+<td>Bridge TX P74 接 device RX<br>bridge RX P75 接 device TX<br>Device baud 可選或輸入，8-N-1，範例預設115200</td>
+</tr>
+<tr>
+<td>bridge IICA0 ↔ device I2C Slave</td>
+<td>Bridge SCL P62／SDA P63 接 device SCL／SDA<br>設定未左移的7-bit address與host宣告的速度，範例預設0x20／100kHz</td>
+</tr>
+<tr>
+<td>device UART0 ↔ terminal</td>
+<td>診斷文字與 V1／V2 counter<br>115200、8-N-1</td>
+</tr>
+<tr>
+<td>所有連線</td>
+<td>共地、核對 I/O 電壓<br>I2C 使用適當上拉，不將不相容電位直接相接</td>
+</tr>
+</tbody></table>
+
+<h4 id="serial-rl78-wiring">RL78 Device 腳位</h4>
+<table>
+<thead>
+<tr>
+<th>Device board</th>
+<th>UART1 TX／RX</th>
+<th>UART0 Log TX／RX</th>
+<th>IICA0 SCL／SDA</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13，R5F10BMG</td>
+<td>P74／P75</td>
+<td>P15／P16</td>
+<td>P62／P63</td>
+</tr>
+<tr>
+<td>F24，R7F124FPJ5xFB</td>
+<td>P74／P75</td>
+<td>P15／P16</td>
+<td>P62／P63</td>
+</tr>
+<tr>
+<td>G16，R5F121BCAFP</td>
+<td>P11／P10</td>
+<td>P03／P04</td>
+<td>P60／P61</td>
+</tr>
+<tr>
+<td>G22，R7F102GGE2DFB</td>
+<td>P00／P01</td>
+<td>P12／P11</td>
+<td>P60／P61</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>F13 UART1：CN1 pin35／34。</p>
+</li>
+<li><p>F24 UART1：CN1 pin42／41。</p>
+</li>
+<li><p>兩者 UART0 TX P15 為 CN2 pin5，地可接 TP2／VSS。</p>
+</li>
+<li><p>F13／F24 UART1 使用 PIOR42=1。</p>
+</li>
+<li><p>G16 使用 SAU0 channels2／3 與對應 PIOR，G22 使用其工程的 SAU0 路由。</p>
+</li>
+<li><p>接線依據：F13 target board R20UT2272XJ0200 第2頁、F24 target board R12UZ0100XJ0101 第2頁、 G16 FPB schematic R12TU0180EJ、G22 FPB schematic R20UT5122EJ。</p>
+</li>
+<li><p>接頭方向與焊橋依各板原理圖核對。</p>
+</li>
+<li><p>表內腳位與韌體 adapter 對照，不表示已量測實體波形。</p>
+</li>
+<li><p>RH850 的 RLIN31／RIIC1、獨立 Log 及 EVM 腳位集中於 <a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#rh850-serial-wiring">RH850 接線速查</a>。</p>
+</li>
+</ul>
+<h3 id="工程與產物">工程與產物</h3>
+<ul>
+<li>下表為 RL78 工程命名，MCU 取 F13、F24、G16 或 G22。</li>
+<li>每格代表各 MCU 的獨立工程。</li>
+<li>RH850 工程名稱與安裝檔集中於 <a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#guide-serial-device-2">RH850 工程與建置</a>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>協定</th>
+<th>Boot</th>
+<th>App</th>
+<th>Custom Transfer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART</td>
+<td>RL78_＜MCU＞_ISP_Boot_loader_UART</td>
+<td>Boot 名稱加 _app</td>
+<td>RL78_＜MCU＞_UART_Transfer</td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td>RL78_＜MCU＞_ISP_Boot_loader_Xmodem</td>
+<td>Boot 名稱加 _app</td>
+<td>RL78_＜MCU＞_Xmodem_Transfer</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>RL78_＜MCU＞_ISP_Boot_loader_I2C</td>
+<td>Boot 名稱加 _app</td>
+<td>RL78_＜MCU＞_I2C_Slave_Transfer</td>
+</tr>
+</tbody></table>
+<p>Boot／App／Transfer 各自包含來源碼、設定與建置工具，可獨立編譯。
+板上配對的 Boot／App 需使用相容的 Metadata、IRQ、Flash 與通訊契約。
+範例可直接以 CS+ 開啟 <code>.mtpj</code>，使用 <strong>Build／Rebuild</strong>。</p>
+<!-- SERIAL_PROJECT_NAV_BEGIN -->
+<p>工程設定、建置與產物說明集中於 <a href="https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-2">RL78 工程</a>／<a href="https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#guide-serial-device-2">RH850 工程</a>／<a href="https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#guide-serial-device-2">RA6 工程</a>。</p>
+<!-- SERIAL_PROJECT_NAV_END -->
+
+<ul>
+<li>RA6M3 以 e² studio 開啟獨立工程。Boot／Transfer 使用 <code>Debug/*.elf</code> 或 <code>Debug/*.hex</code> 安裝，App 更新使用 <code>Debug/*_update.bin</code>。</li>
+<li>RA6M3 的接線、FSP 與建置設定由上述 RA6 工程頁說明，保留該平台的 Flash／IRQ 契約。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>產物</th>
+<th>使用方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RL78 Boot DefaultBuild/boot0000_1FFF.hex</td>
+<td>燒錄器安裝8-KiB Boot<br>RH850 安裝檔見上述平台建置章節</td>
+</tr>
+<tr>
+<td>App DefaultBuild/＜App工程名＞_update.bin</td>
+<td>Tool 載入<br>包括向量、metadata、程式／padding、末端CRC32</td>
+</tr>
+<tr>
+<td>App DefaultBuild/app_build_report.html</td>
+<td>瀏覽器核對實際 BIN 的 metadata／IRQ／CRC／雜湊</td>
+</tr>
+<tr>
+<td>Transfer DefaultBuild/＜Transfer工程名＞.hex</td>
+<td>燒錄器安裝獨立通訊測試程式<br>不放入 App 更新欄</td>
+</tr>
+</tbody></table>
+<p>分區、容量、metadata 與 ISR 編輯集中於 <a href="https://released.github.io/slide_boot_loader_for_RL78/#serial-device-engineering">串列 device 工程配置</a>。
+初次 Boot 安裝及 Flash 尾端保留區另見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#device-debug-monitor">Boot 安裝與 App 容量</a>。</p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="serial-isp.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

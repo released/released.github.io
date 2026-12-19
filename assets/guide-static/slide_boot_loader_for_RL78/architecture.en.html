@@ -1,0 +1,861 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">Bootloader architecture</h1>
+<p>Boot/App/Host responsibilities, startup validation, update workflow, and RAM handoff.</p>
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>Chapter and MCU family comparison</summary>
+
+<p><strong>Same-topic guides:</strong> <a href="../slide_boot_loader_for_RL78/architecture.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/architecture.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/architecture.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>Chapter / specification</th>
+<th>This page</th>
+<th>Corresponding section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot, App, and Host responsibilities</td>
+<td><a href="#boot-architecture">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/architecture.html#boot-architecture">RH850</a></td>
+</tr>
+<tr>
+<td>Startup, update, and handoff</td>
+<td><a href="#boot-app-handoff">Read</a></td>
+<td><a href="../slide_boot_loader_for_RH850/architecture.html#boot-app-handoff">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+
+<h2 id="boot-architecture">Boot, App, and Host responsibilities</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Responsibility</th>
+<th>Configuration and mechanism</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC Tool</td>
+<td>Read the BIN, check the live device, schedule updates, confirm outcomes, and generate reports</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/">Tool operation</a></td>
+</tr>
+<tr>
+<td>MCU Host／bridge</td>
+<td>Carry Host Link, forward data over the selected interface, and report bus outcomes</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/host-firmware.html">Host engineering</a></td>
+</tr>
+<tr>
+<td>Device Boot</td>
+<td>Validate the image, manage the App partition and update state, and hand off only after entry/IRQ/CRC checks pass</td>
+<td><a href="index.html#boot-interfaces">Interface mechanisms</a>/<a href="porting.html">Flash and porting</a></td>
+</tr>
+<tr>
+<td>Device App</td>
+<td>Run foreground work, reply with identity and supported queries, and accept requests to return to the Boot</td>
+<td><a href="app-development.html">Metadata／IRQ</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li>Successful Host transport does not establish successful Device Flash validation.</li>
+<li>A valid complete-image CRC also does not establish that the App finished initialization.</li>
+<li>The Tool's completion criteria are owned by <a href="/slide_simple_renesas_isp_tool/update-results.html#app-restart-confirmation">update confirmation and reports</a>.</li>
+</ul>
+
+<h2 id="boot-app-handoff">Startup, update, and handoff</h2>
+<p>The diagram summarizes shared update principles. See the <a href="#enter-profile-f13-can">selected interface program</a> for actual F13 CAN reply and reset conditions.</p>
+<pre><code class="language-mermaid">flowchart TD
+    accTitle: Boot, App, and Host update lifecycle
+    accDescr: After reset, the Boot validates the App. When an update is needed, it receives and validates the image and restarts after a complete reply. The App's ENTER request uses reserved RAM to return to the Boot. UART0 z is an independent normal reset.
+    RESET[Reset] --&gt; BOOT[Boot initialization and handoff-data read]
+    BOOT --&gt; CHECK{Valid App image and no stay request?}
+    CHECK --&gt;|Yes| APP[Hand off to the App/initialization and foreground work]
+    CHECK --&gt;|No| WAIT[Boot waits for an update]
+    WAIT --&gt; META[Validate the Metadata/START contract]
+    META --&gt; WRITE[Receive in order/check blocks/write the App range]
+    WRITE --&gt; END{Complete image, CRC, entry, and IRQ valid?}
+    END --&gt;|No| WAIT
+    END --&gt;|Yes| REPLY[Allow restart only after the complete reply]
+    REPLY --&gt; RESET
+    APP --&gt; ENTER{Valid ENTER and complete reply?}
+    ENTER --&gt;|Yes| MARK[Write the return-to-Boot request]
+    MARK --&gt; RESET
+    APP --&gt; Z[UART0 z/Z: normal reset when the bus is idle]
+    Z --&gt; RESET
+</code></pre>
+<ul>
+<li><p><strong>The RAM handoff is part of the startup contract.</strong> Linker reservation, stack, BSS/data, and ECC initialization must agree<br>Each MCU project table specifies the reserved addresses and request fields.</p>
+</li>
+<li><p>ENTER and UART0 z/Z respectively mean a request to stay in the Boot and a normal MCU reset<br>Each interface chapter defines the protocol command values and complete-reply conditions.</p>
+</li>
+<li><p>A cold power-on cannot assume a valid RAM marker<br>The Boot must still validate the Flash image. Normal update records do not automatically cover cold startup, power loss, or fault recovery.</p>
+</li>
+<li><p>The specific editing locations for interrupt entry, Metadata, and the Flash backend are in <a href="app-development.html">App configuration</a>, <a href="reference.html">per-byte decode</a>, and <a href="porting.html">porting</a>.</p>
+</li>
+<li><p>The <a href="../slide_boot_loader_for_RH850/architecture.html#platform-differences">RL78 and RH850 platform differences</a> compare Flash, IRQ, RAM/ECC, and peripherals in one location.</p>
+</li>
+<li><p>The <a href="protocols.html">packet index</a> groups content by communication layer and interface.</p>
+</li>
+</ul>
+<!-- APP_ENTER_MECHANISM_BEGIN -->
+<p><a id="app-enter-boot"></a></p>
+<p><a href="#profile-enter-paths">Actual App return programs by MCU/interface</a></p>
+<h2 id="app-返回-boot-的機制">App-to-Boot return mechanism</h2>
+<p>The installed App retains an ISP command service to respond to the Tool's <strong>Enter Boot</strong> action. App and its paired Boot implement this mechanism together.</p>
+<ol>
+<li>The App foreground loop keeps processing data-interface packets and returns INFO and installed-image data.</li>
+<li>The Tool sends ENTER. App validates and replies to the request, leaving the return-to-Boot action pending.</li>
+<li>See <a href="#profile-enter-paths">interface programs</a> for actual reply/return conditions. UART uses complete transmission; I2C uses the complete READY reply and final NACK/STOP. The F13 CAN transmission result does not gate reset, as described in its interface entry.</li>
+<li>App writes the return request to reserved RAM, then requests an MCU reset. This step does not erase or program App Flash.</li>
+<li>Boot startup reads and consumes the return request, validates the installed image and remains in the update service as requested.</li>
+<li>The Tool confirms that the same target is in Boot and checks the communication and image contracts before enabling updates.</li>
+</ol>
+<h3 id="導入位置與平台條件">Integration points and platform conditions</h3>
+<ul>
+<li>In <code>custom_func.c</code>, <code>hardware_init()</code> and <code>loop()</code> retain initialization and foreground services for the selected interface.</li>
+<li>Each project's <code>boot_app_handoff.h</code> defines reserved RAM and return requests. Linker, startup, stack and data-clearing ranges must share that contract.</li>
+<li>F13, F24, G16 and G22 use project-specific reserved addresses and startup adapter implementations. See <a href="#model-boot-flows">flows by model and interface</a>.</li>
+<li>CAN/CAN FD control commands and serial packets have separate definitions in the <a href="protocols.html">packet index</a>. Reply completion uses the selected interface implementation.</li>
+<li>UART/I2C/Xmodem reply failure, expiry or abandonment cancels the pending return action.</li>
+<li>UART0 z/Z requests a normal reset without creating an ENTER stay request. Standalone Transfer is also outside the paired App return flow.</li>
+<li>For an unconfirmed ENTER reply, the Tool preserves the original error and uses bounded read-only queries to confirm state. It does not automatically resend ENTER or erase/program commands. See <a href="/slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">operation and confirmation conditions</a>.</li>
+</ul>
+<p><a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850 implementation</a> · <a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6M3 implementation</a></p>
+<!-- APP_ENTER_SOURCE_BINDINGS_BEGIN -->
+<h3 id="uart-app-的實際保留點">Actual retention points in UART App</h3>
+<p>This table covers each part's UART App. Every local <code>custom_func.c</code> retains service implementation/state, not only call names. Other interfaces use their own complete-reply conditions rather than applying UART completion checks to I2C or CAN.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>App initialization/foreground service</th>
+<th>Return after reply completion</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13</td>
+<td><code>IspBoardInit()</code>, <code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code> calls <code>IspRuntimePoll()</code></td>
+<td>After successful <code>IspUartSend</code>, ENTER writes <code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code><br>Then calls <code>IspBoardReset()</code></td>
+</tr>
+<tr>
+<td>F24</td>
+<td><code>IspBoardInit()</code>, <code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code> calls <code>IspRuntimePoll()</code></td>
+<td>After successful <code>IspUartSend</code>, ENTER writes <code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code><br>Then calls <code>IspBoardReset()</code></td>
+</tr>
+<tr>
+<td>G16</td>
+<td><code>IspBoardInit()</code>, <code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code> calls <code>IspRuntimePoll()</code></td>
+<td>After successful <code>IspUartSend</code>, ENTER writes <code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code><br>Then calls <code>IspBoardReset()</code></td>
+</tr>
+<tr>
+<td>G22</td>
+<td><code>IspBoardInit()</code>, <code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code> calls <code>IspRuntimePoll()</code></td>
+<td>After successful <code>IspUartSend</code>, ENTER writes <code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code><br>Then calls <code>IspBoardReset()</code></td>
+</tr>
+</tbody></table>
+<p>Boot <code>hardware_init()</code> reads the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code>, clears the one-shot request and decides whether to stay based on the image/request. Use the selected project's retained RAM header rather than copying addresses between parts.</p>
+<p>Removing foreground service, blocking <code>loop()</code>, overwriting retained RAM or omitting reply-completion gates changes return behavior. <a href="project-integration.html#project-integration-walkthrough">Integration steps and checkpoints</a> identify the retained pieces when adding application functions.</p>
+<!-- APP_ENTER_SOURCE_BINDINGS_END -->
+<!-- APP_ENTER_MECHANISM_END -->
+
+<!-- MODEL_BOOT_FLOWS_BEGIN -->
+
+<h2 id="model-boot-flows">Model-specific Boot flows</h2>
+<ul>
+<li>The lifecycle is shared.</li>
+<li>Startup order, stay conditions and the CPU handoff remain project-specific.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Model / interface</th>
+<th>Startup</th>
+<th>Stay / return</th>
+<th>App handoff</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a id="boot-flow-f13-can"></a>F13 / CAN</td>
+<td>Initialize clocks and CAN peripherals; read and consume the return request.<br>Startup checks Metadata and image CRC.</td>
+<td>A return request or invalid App keeps Boot resident.<br>Update waiting enables timeout only with a valid installed App.</td>
+<td>Close FSL when needed and hand off the App table through the existing Boot adapter.<br>Keep IRQ owner and no-init RAM contracts paired.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f13-uart"></a>F13 / UART</td>
+<td>Consume the return marker, initialize the board, then check Metadata, CRC and the App table.</td>
+<td>Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid.</td>
+<td>Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f13-i2c"></a>F13 / I2C</td>
+<td>Consume the return marker, initialize the board, then check Metadata, CRC and the App table.</td>
+<td>Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid.</td>
+<td>Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f13-xmodem"></a>F13 / Xmodem</td>
+<td>Consume the return marker, initialize the board, then check Metadata, CRC and the App table.</td>
+<td>Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid.</td>
+<td>Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f24-can"></a>F24 / CAN</td>
+<td>Initialize the Device board, then check Metadata, CRC and the App table.</td>
+<td>Start directly only with a valid App, no return request and P137 high.<br>Distinguish update requests from hardware stay conditions.</td>
+<td>Device_Jump performs handoff.<br>Successful END resets before revalidation.<br>Failure or an invalid image retains recovery state.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f24-can-fd"></a>F24 / CAN FD</td>
+<td>Initialize the Device board, then check Metadata, CRC and the App table.</td>
+<td>Start directly only with a valid App, no return request and P137 high.<br>Distinguish update requests from hardware stay conditions.</td>
+<td>Device_Jump performs handoff.<br>Successful END resets before revalidation.<br>Failure or an invalid image retains recovery state.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f24-uart"></a>F24 / UART</td>
+<td>Consume the return marker, initialize the board, then check Metadata, CRC and the App table.</td>
+<td>Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid.</td>
+<td>Stop the data interface and timer before switching the IRQ owner.<br>F24 uses Device_Jump directly.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f24-i2c"></a>F24 / I2C</td>
+<td>Consume the return marker, initialize the board, then check Metadata, CRC and the App table.</td>
+<td>Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid.</td>
+<td>Stop the data interface and timer before switching the IRQ owner.<br>F24 uses Device_Jump directly.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-f24-xmodem"></a>F24 / Xmodem</td>
+<td>Consume the return marker, initialize the board, then check Metadata, CRC and the App table.</td>
+<td>Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid.</td>
+<td>Stop the data interface and timer before switching the IRQ owner.<br>F24 uses Device_Jump directly.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-g16-uart"></a>G16 / UART</td>
+<td>Consume the return marker, initialize the board, then check Metadata, CRC and the App table.</td>
+<td>Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid.</td>
+<td>Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-g16-i2c"></a>G16 / I2C</td>
+<td>Consume the return marker, initialize the board, then check Metadata, CRC and the App table.</td>
+<td>Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid.</td>
+<td>Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-g16-xmodem"></a>G16 / Xmodem</td>
+<td>Consume the return marker, initialize the board, then check Metadata, CRC and the App table.</td>
+<td>Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid.</td>
+<td>Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-g22-uart"></a>G22 / UART</td>
+<td>Consume the return marker, initialize the board, then check Metadata, CRC and the App table.</td>
+<td>Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid.</td>
+<td>Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-g22-i2c"></a>G22 / I2C</td>
+<td>Consume the return marker, initialize the board, then check Metadata, CRC and the App table.</td>
+<td>Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid.</td>
+<td>Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch.</td>
+</tr>
+<tr>
+<td><a id="boot-flow-g22-xmodem"></a>G22 / Xmodem</td>
+<td>Consume the return marker, initialize the board, then check Metadata, CRC and the App table.</td>
+<td>Start a valid App when no return request is present.<br>After ENTER, exit only when not active, the idle timeout expires and the App is valid.</td>
+<td>Stop the data interface and timer before switching the IRQ owner.<br>Clear boot-running state and return to the startup adapter's App branch.</td>
+</tr>
+</tbody></table>
+<p>Source entry: each project's <code>custom_func.c</code> (<code>src/custom_func.c</code> on RA6M3), startup adapter and local handoff/Flash modules. Transfer never enters this Boot/App path.</p>
+
+<h2 id="boot-flash-usage">Boot Flash usage</h2>
+<ul>
+<li>Figures come from each project's DefaultBuild linker map or Debug ELF load sections.</li>
+<li>Address span includes gaps and alignment from Boot start to its final used address.</li>
+<li>Contiguous tail is reserved space minus address span.</li>
+<li>Flash initializers for RAM execution are included. BSS and monitor / option regions outside Boot are excluded.</li>
+<li>HEX text length and partition-filling bytes do not represent code usage.</li>
+<li>Compiler and build options can change these figures. Existing project budget guards still apply.</li>
+</ul>
+<p>Unit: bytes. <a href="data/boot_flash_usage.json">Build-source identities</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Model / interface</th>
+<th align="right">Boot reserve</th>
+<th align="right">Allocated sections</th>
+<th align="right">Address span</th>
+<th align="right">Contiguous tail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13 / CAN</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,310</code></td>
+<td align="right"><code>7,386</code></td>
+<td align="right"><code>806</code></td>
+</tr>
+<tr>
+<td>F13 / UART</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>6,761</code></td>
+<td align="right"><code>6,836</code></td>
+<td align="right"><code>1,356</code></td>
+</tr>
+<tr>
+<td>F13 / I2C</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,146</code></td>
+<td align="right"><code>7,222</code></td>
+<td align="right"><code>970</code></td>
+</tr>
+<tr>
+<td>F13 / Xmodem</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,257</code></td>
+<td align="right"><code>7,332</code></td>
+<td align="right"><code>860</code></td>
+</tr>
+<tr>
+<td>F24 / CAN</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,609</code></td>
+<td align="right"><code>7,674</code></td>
+<td align="right"><code>518</code></td>
+</tr>
+<tr>
+<td>F24 / CAN FD</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,570</code></td>
+<td align="right"><code>7,636</code></td>
+<td align="right"><code>556</code></td>
+</tr>
+<tr>
+<td>F24 / UART</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,051</code></td>
+<td align="right"><code>7,116</code></td>
+<td align="right"><code>1,076</code></td>
+</tr>
+<tr>
+<td>F24 / I2C</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,459</code></td>
+<td align="right"><code>7,524</code></td>
+<td align="right"><code>668</code></td>
+</tr>
+<tr>
+<td>F24 / Xmodem</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,547</code></td>
+<td align="right"><code>7,612</code></td>
+<td align="right"><code>580</code></td>
+</tr>
+<tr>
+<td>G16 / UART</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>6,854</code></td>
+<td align="right"><code>6,918</code></td>
+<td align="right"><code>1,274</code></td>
+</tr>
+<tr>
+<td>G16 / I2C</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>6,530</code></td>
+<td align="right"><code>6,594</code></td>
+<td align="right"><code>1,598</code></td>
+</tr>
+<tr>
+<td>G16 / Xmodem</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,342</code></td>
+<td align="right"><code>7,406</code></td>
+<td align="right"><code>786</code></td>
+</tr>
+<tr>
+<td>G22 / UART</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,203</code></td>
+<td align="right"><code>7,267</code></td>
+<td align="right"><code>925</code></td>
+</tr>
+<tr>
+<td>G22 / I2C</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>6,885</code></td>
+<td align="right"><code>6,949</code></td>
+<td align="right"><code>1,243</code></td>
+</tr>
+<tr>
+<td>G22 / Xmodem</td>
+<td align="right"><code>8,192</code></td>
+<td align="right"><code>7,602</code></td>
+<td align="right"><code>7,667</code></td>
+<td align="right"><code>525</code></td>
+</tr>
+</tbody></table>
+<!-- MODEL_BOOT_FLOWS_END -->
+
+
+<!-- PROFILE_ENTER_PATHS_BEGIN -->
+
+<h3 id="profile-enter-paths">App return programs by MCU and interface</h3>
+<p>The entries below identify actual App foreground service, reply conditions and the paired Boot consumer. Retain them with their parser, driver, timer, metadata, IRQ and retained RAM contract.</p>
+<p>The current F13 CAN ENTER path attempts a reply but does not use the <code>CAN_AppTransmit()</code> result to decide whether to reset. Its transmission-failure behavior does not carry the successful-reply gating guarantee of other projects. Tool still needs a live Boot-state check.</p>
+
+<h4 id="enter-profile-f13-can">RL78/F13 / CAN</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_F13_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>CAN_AppInit()</code><br><code>loop()</code>：<code>CAN_BootRequestProcess()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>CAN_BootRequestProcess()</code> attempts <code>CAN_AppTransmit()</code> then calls <code>request_bootloader_update()</code><br>The current code ignores the transmission result rather than gating reset on success</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>request_bootloader_update()</code> → <code>reset_to_bootloader</code> → <code>RL78_soft_reset(1)</code><br>Boot <code>condition_check()</code> reads and clears the request at <code>0xFF700</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-f13-can">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f13-uart">RL78/F13 / UART</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_F13_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td>The ENTER action runs only after successful <code>IspUartSend()</code></td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> consumes the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-f13-uart">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f13-i2c">RL78/F13 / I2C</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_F13_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>IspI2cReplyComplete()</code> authorizes <code>perform_action()</code><br><code>IspI2cReplyIdle()</code> clears pending action when the reply is abandoned</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> consumes the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-f13-i2c">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f13-xmodem">RL78/F13 / Xmodem</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_F13_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td>framed ENTER requires successful <code>IspUartSend()</code><br>Keep <code>IspXmodemPoll()</code>/<code>IspXmodemFeed()</code> and <code>IspXmodemAbort()</code> on control-transmission failure</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> consumes the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-f13-xmodem">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f24-can">RL78/F24 / CAN</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_F24_Boot_loader_CAN_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>Device_BoardInit()</code>、<code>Device_CanInit()</code><br><code>loop()</code>：<code>process_control()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>process_control()</code> returns only after successful <code>Device_CanSend()</code> and zero reply status</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>Device_RequestBoot()</code> writes <code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> and resets<br>Boot <code>hardware_init()</code> reads and clears <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-f24-can">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f24-can-fd">RL78/F24 / CAN FD</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_F24_Boot_loader_CAN_FD_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>Device_BoardInit()</code>、<code>Device_CanInit()</code><br><code>loop()</code>：<code>process_control()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>process_control()</code> returns only after successful <code>Device_CanSend()</code> and zero reply status</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>Device_RequestBoot()</code> writes <code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> and resets<br>Boot <code>hardware_init()</code> reads and clears <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-f24-can-fd">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f24-uart">RL78/F24 / UART</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_F24_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td>The ENTER action runs only after successful <code>IspUartSend()</code></td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> consumes the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-f24-uart">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f24-i2c">RL78/F24 / I2C</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_F24_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>IspI2cReplyComplete()</code> authorizes <code>perform_action()</code><br><code>IspI2cReplyIdle()</code> clears pending action when the reply is abandoned</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> consumes the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-f24-i2c">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-f24-xmodem">RL78/F24 / Xmodem</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_F24_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td>framed ENTER requires successful <code>IspUartSend()</code><br>Keep <code>IspXmodemPoll()</code>/<code>IspXmodemFeed()</code> and <code>IspXmodemAbort()</code> on control-transmission failure</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> consumes the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-f24-xmodem">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-g16-uart">RL78/G16 / UART</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_G16_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td>The ENTER action runs only after successful <code>IspUartSend()</code></td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> consumes the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-g16-uart">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-g16-i2c">RL78/G16 / I2C</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_G16_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>IspI2cReplyComplete()</code> authorizes <code>perform_action()</code><br><code>IspI2cReplyIdle()</code> clears pending action when the reply is abandoned</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> consumes the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-g16-i2c">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-g16-xmodem">RL78/G16 / Xmodem</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_G16_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td>framed ENTER requires successful <code>IspUartSend()</code><br>Keep <code>IspXmodemPoll()</code>/<code>IspXmodemFeed()</code> and <code>IspXmodemAbort()</code> on control-transmission failure</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> consumes the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-g16-xmodem">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-g22-uart">RL78/G22 / UART</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_G22_ISP_Boot_loader_UART_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td>The ENTER action runs only after successful <code>IspUartSend()</code></td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> consumes the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-g22-uart">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-g22-i2c">RL78/G22 / I2C</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_G22_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td><code>IspI2cReplyComplete()</code> authorizes <code>perform_action()</code><br><code>IspI2cReplyIdle()</code> clears pending action when the reply is abandoned</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> consumes the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-g22-i2c">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+
+<h4 id="enter-profile-g22-xmodem">RL78/G22 / Xmodem</h4>
+<table>
+<thead>
+<tr>
+<th>Retention point</th>
+<th>Actual program and condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App project</td>
+<td><code>RL78_G22_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+<tr>
+<td>Initialization and foreground service</td>
+<td><code>hardware_init()</code>：<code>IspBoardInit()</code>、<code>IspRuntimeInit(ISP_MODE_APP)</code><br><code>loop()</code>：<code>IspRuntimePoll()</code></td>
+</tr>
+<tr>
+<td>Reply/action condition</td>
+<td>framed ENTER requires successful <code>IspUartSend()</code><br>Keep <code>IspXmodemPoll()</code>/<code>IspXmodemFeed()</code> and <code>IspXmodemAbort()</code> on control-transmission failure</td>
+</tr>
+<tr>
+<td>Request, reset and Boot consumer</td>
+<td><code>BOOT_APP_RESET_TO_BOOT_SIGNATURE</code> → <code>IspBoardReset()</code><br>Boot <code>hardware_init()</code> consumes the marker at <code>BOOT_APP_SHARED_RAM_ADDRESS + 12</code></td>
+</tr>
+<tr>
+<td>Integration and checks</td>
+<td><a href="project-integration.html#porting-profile-g22-xmodem">Interface projects, partition and operations</a><br>Check INFO → ENTER → Boot INFO before enabling updates</td>
+</tr>
+</tbody></table>
+<!-- PROFILE_ENTER_PATHS_END -->
+
+<hr>
+<p><a href="index.html">Guide home</a> · <a href="protocols.html">Next: ISP packet format index</a></p>

@@ -1,0 +1,649 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">I2C Bootloader 與協定格式</h1>
+<p>I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="architecture.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="flash-partition.html#boot-partition-g22">RL78/G22</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="flash-library-g22.html#flash-only-g22">RL78/G22</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- BOOTLOADER_TOPICS_BEGIN -->
+<details>
+<summary>章節與 MCU 系列對照</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/i2c-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/i2c-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/i2c-device.html">RA6</a></p>
+<table>
+<thead>
+<tr>
+<th>章節／規格</th>
+<th>本頁</th>
+<th>對照段落</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工程與接線</td>
+<td><a href="#guide-i2c-device-1">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/i2c-device.html#guide-i2c-device-1">RH850</a></td>
+</tr>
+<tr>
+<td>通訊設定</td>
+<td><a href="#guide-i2c-device-2">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/i2c-device.html#guide-i2c-device-2">RH850</a></td>
+</tr>
+<tr>
+<td>Boot 執行流程</td>
+<td><a href="#guide-i2c-device-3">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/i2c-device.html#guide-i2c-device-3">RH850</a></td>
+</tr>
+<tr>
+<td>Protocol Format</td>
+<td><a href="#guide-i2c-device-4">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/i2c-device.html#guide-i2c-device-4">RH850</a></td>
+</tr>
+<tr>
+<td>異常與完成條件</td>
+<td><a href="#guide-i2c-device-5">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/i2c-device.html#guide-i2c-device-5">RH850</a></td>
+</tr>
+<tr>
+<td>程式對照與診斷</td>
+<td><a href="#guide-i2c-device-6">閱讀</a></td>
+<td><a href="../slide_boot_loader_for_RH850/i2c-device.html#guide-i2c-device-6">RH850</a></td>
+</tr>
+</tbody></table>
+</details>
+<!-- BOOTLOADER_TOPICS_END -->
+
+<!-- DEVICE_UPGRADE_PATHS_BEGIN -->
+<h2 id="mcu-工程與實驗索引">MCU 工程與實驗索引</h2>
+<ul>
+<li>工程設定與實板紀錄分開列出。</li>
+<li>每個入口直接到達對應主題。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>MCU／料號</th>
+<th>工程設定</th>
+<th>實驗資料</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F13／R5F10BMG</td>
+<td><a href="#upgrade-f13-i2c">配對工程與配置</a></td>
+<td><a href="experiments.html#f13-i2c-update-measurements">實板紀錄與限制</a></td>
+</tr>
+<tr>
+<td>F24／R7F124FPJ5xFB</td>
+<td><a href="#upgrade-f24-i2c">配對工程與配置</a></td>
+<td><a href="experiments.html#f24-i2c-update-measurements">實板紀錄與限制</a></td>
+</tr>
+<tr>
+<td>G16／R5F121BCAFP</td>
+<td><a href="#upgrade-g16-i2c">配對工程與配置</a></td>
+<td><a href="experiments.html#g16-i2c-update-measurements">實板紀錄與限制</a></td>
+</tr>
+<tr>
+<td>G22／R7F102GGE2DFB</td>
+<td><a href="#upgrade-g22-i2c">配對工程與配置</a></td>
+<td><a href="experiments.html#g22-i2c-update-measurements">實板紀錄與限制</a></td>
+</tr>
+</tbody></table>
+<!-- DEVICE_UPGRADE_PATHS_END -->
+
+<!-- I2C_DEVICE_BEGIN -->
+<p><a id="i2c-bootloader"></a></p>
+<p>Device 使用 I2C Slave，bridge 使用 I2C Master。每份 Boot、App、Transfer 各自是獨立工程，
+另保留獨立 UART 診斷文字。</p>
+
+<h3 id="guide-i2c-device-1">工程與接線</h3>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>工程或連線</th>
+<th>詳細說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot／App</td>
+<td>選擇名稱含 ISP_Boot_loader_I2C 的配對工程</td>
+<td><a href="serial-device.html#guide-serial-device-1">平台工程與周邊</a></td>
+</tr>
+<tr>
+<td>Custom Transfer</td>
+<td>名稱含 I2C_Slave_Transfer 的獨立診斷工程</td>
+<td>透過相同 mailbox 驗證 PING／ECHO／計數，不擦 Flash</td>
+</tr>
+<tr>
+<td>I2C 資料</td>
+<td>SCL、SDA、共地<br>核對上拉電壓、阻值與負載</td>
+<td><a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#uart-device-operation">Tool 接線與操作</a></td>
+</tr>
+<tr>
+<td>診斷文字與產物</td>
+<td>獨立 Log UART<br>Boot 安裝檔／App 更新 BIN 分開使用</td>
+<td><a href="serial-device.html#guide-serial-device-2">編輯、產生與建置</a></td>
+</tr>
+</tbody></table>
+<p>各工程包含自身建置來源，不需要其他工程 checkout 才能編譯。
+燒錄後配對的 Boot／App 保持相同介面及映像契約。</p>
+
+<h3 id="guide-i2c-device-2">通訊設定</h3>
+<table>
+<thead>
+<tr>
+<th>修改來源</th>
+<th>作用</th>
+<th>同步核對</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ISP_I2C_ADDRESS</code>／<code>ISP_LINK_PARAMETER_1</code></td>
+<td>7-bit Slave address，範例 0x20</td>
+<td>Boot／App slave 初始化、BIN Metadata＋0x34 與 Tool 所選位址</td>
+</tr>
+<tr>
+<td><code>ISP_BUS_RATE</code>／<code>ISP_LINK_PARAMETER_0</code></td>
+<td>編譯 bus rate，範例 100000 Hz</td>
+<td>Slave 時序、INFO、BIN Metadata＋0x30 與 Tool 100／400 kHz 能力</td>
+</tr>
+<tr>
+<td><code>.scfg</code> 或各工程 board adapter</td>
+<td>IICA、腳位、時脈與中斷</td>
+<td><a href="serial-device.html#guide-serial-device-1">平台配置</a>、<a href="serial-device.html#guide-serial-device-4">SC 設定</a></td>
+</tr>
+<tr>
+<td><code>ISP_BOOT_IDLE_TIMEOUT_MS</code></td>
+<td>有效 App 進入 Boot 後、更新尚未開始時的閒置返回期限</td>
+<td>範例 30000 ms<br>active 更新不套用此條件</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Tool 輸入 7-bit 位址 0x20，不是 address byte 0x40。</li>
+<li>完整設定條件集中於 <a href="/slide_simple_renesas_isp_tool/serial-app-update.html#serial-update-requirements">通訊設定與更新必要條件</a>。</li>
+<li>INFO 不含 Slave address。</li>
+<li>Tool 使用實際交易位址，並核對讀回的 Metadata。</li>
+</ul>
+<p><a id="guide-i2c-device-3"></a>
+<a id="i2c-boot-flow"></a></p>
+<h3 id="boot-執行流程">Boot 執行流程</h3>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph REQUEST["啟動與請求"]
+        direction TB
+        A["初始化 Slave / Log / tick"] --&gt; VALID{"有效 App&lt;br/&gt;且無停留 Boot 要求?"}
+        VALID --&gt;|是| APP["驗證 / 交接 App"]
+        VALID --&gt;|否| B["Master 寫 request / STOP"]
+        B --&gt; RX["ISR 收 bytes 到 mailbox"]
+        RX --&gt; MAIN["主迴圈解析 frame"]
+    end
+    subgraph EXECUTE["檢查與執行"]
+        direction TB
+        GATE{"命令 / 角色 / 範圍&lt;br/&gt;Metadata / 版本符合?"} --&gt;|否| ERROR["發布錯誤 reply"]
+        GATE --&gt;|是| WORK["唯讀查詢或受控 Flash 寫入"]
+        WORK --&gt; REPLY["發布不可變 reply"]
+    end
+    subgraph COMPLETE["讀回與完成"]
+        direction TB
+        READ["Master 讀固定 111 bytes"] --&gt; READY{"Byte 0 為 A5?"}
+        READY --&gt;|否 / busy| READ
+        READY --&gt;|是| DONE{"完整 read&lt;br/&gt;最終 NACK / STOP?"}
+        DONE --&gt;|否| KEEP["保留 reply / 不 reset"]
+        DONE --&gt;|是| ACTION["命令要求 reset 時&lt;br/&gt;重啟 / 驗證 / App"]
+    end
+    REQUEST --&gt;|完整 request| EXECUTE
+    EXECUTE --&gt;|讀取已發布回覆| COMPLETE
+</code></pre>
+<ul>
+<li>START 檢查完整 staged Metadata。</li>
+<li>WRITE 依序寫入，END 驗證完整映像。</li>
+<li>I2C ACK 只代表 bus byte／交易的接收，更新結果仍以 framed reply status 與 App 確認判斷。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>階段</th>
+<th>完成條件</th>
+<th>等待或失敗時的處理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ENTER</td>
+<td>完整成功 reply 經最終 NACK／STOP 後才要求 reset</td>
+<td>回覆未確認不推定已進 Boot<br>新 BIN 尚未傳送</td>
+</tr>
+<tr>
+<td>WRITE</td>
+<td>對應 sequence／command 的成功 reply</td>
+<td>保留最後確認 offset<br>不把 bus ACK 當作 Flash 成功</td>
+</tr>
+<tr>
+<td>END</td>
+<td>完整映像驗證及成功 reply</td>
+<td>保留 status 與驗證耗時<br>不重送 END</td>
+</tr>
+<tr>
+<td>重啟後</td>
+<td>App ready 及全部 installed metadata 相符</td>
+<td>與 END 成功分開判斷<br>依已安裝／新映像所在階段排程等待</td>
+</tr>
+</tbody></table>
+<ul>
+<li>大小估計與靜默查詢排程見<a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html#i2c-image-waits">Tool I2C 更新與等待</a>。</li>
+<li>Mailbox 的最後活動與逾時取樣須使用一致的 IRQ 保護，避免 ISR 更新活動時間後，主迴圈以較舊時間誤判逾時。</li>
+<li>真正超過 2 秒未完成的交易仍會放棄。</li>
+<li>App／Transfer 取消該回覆的待執行動作與診斷所有權，不因此自動 reset。</li>
+</ul>
+<p><a id="guide-i2c-device-4"></a>
+<a id="i2c-protocol"></a>
+<a id="guide-serial-device-7"></a></p>
+<h3 id="protocol-format">Protocol Format</h3>
+<ul>
+<li>I2C 先寫入一份以 STOP 分隔的完整 request，再讀取固定 111-byte reply window。</li>
+<li>ISR 只處理 bytes 與 START／NACK／STOP。</li>
+<li>主迴圈才解析、執行 Flash 並發布不可變回覆。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>交易／byte</th>
+<th>長度與內容</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Write</td>
+<td>START ＋ address/W ＋完整 ISP frame ＋ STOP</td>
+<td>Frame 為 10-byte header＋0..96 payload＋CRC32，最長 110 bytes</td>
+</tr>
+<tr>
+<td>Read byte 0</td>
+<td>00 busy 或 A5 ready</td>
+<td>只有 A5 後才解析 framed reply</td>
+</tr>
+<tr>
+<td>Read byte 1..N</td>
+<td>完整 framed reply，14..110 bytes</td>
+<td>sequence／command 對應 request，status 回報命令結果</td>
+</tr>
+<tr>
+<td>Read 剩餘 bytes</td>
+<td>FF padding，直到總計 111 bytes</td>
+<td>由內層 frame length 決定有效資料，不把 padding 納入 frame CRC</td>
+</tr>
+<tr>
+<td>Read 結尾</td>
+<td>Master 最終 NACK，接著 STOP</td>
+<td>與完整 read 一起作為回覆完成條件</td>
+</tr>
+</tbody></table>
+<p>完整 header、各命令 payload、INFO 與 status 定義見 <a href="serial-protocol.html#guide-serial-device-5">共用封包與命令表</a>。
+UART／I2C 使用相同命令格式，I2C 外層 mailbox byte 不屬於內層 CRC 範圍。</p>
+<h4 id="位址與交易範例">位址與交易範例</h4>
+<ul>
+<li>7-bit address＝0x20 時，線上 address byte 為寫入 0x40、讀取 0x41。</li>
+<li>以下以 INFO request 為例。</li>
+<li><code>[]</code> 表示說明佔位，不是線上 bytes。</li>
+</ul>
+<pre><code class="language-text">S 40 49 53 01 00 01 00 01 00 00 00 F1 8D B0 75 P
+S 41 00 [busy read window] NACK P
+S 41 A5 [完整 INFO framed reply] [FF padding] NACK P
+</code></pre>
+<ul>
+<li><code>S</code> 為 START，<code>P</code> 為 STOP。</li>
+<li>每次 read window 都讀取 111 bytes。</li>
+<li>busy 後只重讀 mailbox，不重新送出前一個 Flash request。</li>
+</ul>
+<h4 id="成功與錯誤回覆範例">成功與錯誤回覆範例</h4>
+<ul>
+<li>I2C內層沿用 <a href="uart-device.html#uart-protocol">UART完整request／reply範例</a>。</li>
+<li>以PING為例，ready window為<code>A5</code>＋上述PING reply＋<code>FF</code> padding至111bytes。</li>
+<li>未知命令則為<code>A5</code>＋error reply＋padding。</li>
+<li><code>A5</code>只表示已有完整回覆。</li>
+<li>更新是否獲接受仍看內層status。</li>
+<li>busy window的首byte為<code>00</code>，不是<code>BAD_STATE</code>或CRC錯誤回覆。</li>
+</ul>
+
+<h3 id="guide-i2c-device-5">異常與完成條件</h3>
+<table>
+<thead>
+<tr>
+<th>觀察</th>
+<th>Device／Tool 行為</th>
+<th>核對方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>無 address ACK</td>
+<td>尚無有效 ISP 回覆</td>
+<td>7-bit 位址、接線、電壓、上拉、Slave 初始化</td>
+</tr>
+<tr>
+<td>Byte 0＝00</td>
+<td>唯讀 poll 等待 ready</td>
+<td>不因 busy 重送 Flash request</td>
+</tr>
+<tr>
+<td>Short read</td>
+<td>保留 reply<br>不執行 pending reset</td>
+<td>固定 111-byte read、最終 NACK 與 STOP</td>
+</tr>
+<tr>
+<td>CRC／sequence／命令錯誤</td>
+<td>不以錯誤交易授權 Flash<br>可解碼命令回報對應 status</td>
+<td><a href="serial-protocol.html#serial-status-codes">共用狀態碼</a></td>
+</tr>
+<tr>
+<td>回覆已完整讀取</td>
+<td>僅已接受命令的 pending action 可執行</td>
+<td>ENTER／END 的重啟條件與 Tool App 確認</td>
+</tr>
+</tbody></table>
+<ul>
+<li>mailbox 的交易 lease 為 2 秒。</li>
+<li>逾時清除 mailbox 狀態不表示恢復已擦寫的 App。</li>
+<li>更新／取消與報告見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/serial-isp.html">Tool 串列操作</a>。</li>
+<li>平台與實板驗證範圍見 <a href="serial-device.html#guide-serial-device-9">驗證範圍</a>。</li>
+</ul>
+
+<h3 id="guide-i2c-device-6">程式對照與診斷</h3>
+<table>
+<thead>
+<tr>
+<th>程式位置</th>
+<th>入口或 API</th>
+<th>責任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>custom_func.c</code></td>
+<td><code>hardware_init()</code>／<code>loop()</code></td>
+<td>初始化、主迴圈命令處理與 pending action</td>
+</tr>
+<tr>
+<td><code>hal/isp/isp_i2c_mailbox.c</code></td>
+<td><code>IspMailboxStart()</code>／<code>IspMailboxReceive()</code>／<code>IspMailboxNext()</code>／<code>IspMailboxNack()</code>／<code>IspMailboxStop()</code></td>
+<td>有界交易資料與狀態，不解析 ISP 命令</td>
+</tr>
+<tr>
+<td>同一 mailbox 模組</td>
+<td><code>IspMailboxGet()</code>／<code>Publish()</code>／<code>Release()</code></td>
+<td>主迴圈取 request、發布及釋放 reply</td>
+</tr>
+<tr>
+<td><code>hal/isp/isp_protocol.c</code>／<code>isp_device.c</code></td>
+<td><code>IspStreamFeed()</code>／<code>IspDeviceProcess()</code></td>
+<td>內層 frame 與更新命令</td>
+</tr>
+<tr>
+<td><code>hal/device</code> 與各平台 I2C adapter</td>
+<td>IICA ISR、reply-complete 判斷</td>
+<td>暫存器、STOP／NACK／最後資料的完成邊界</td>
+</tr>
+</tbody></table>
+<p>各平台所用 peripheral、實體向量／EIINT 與 Flash API 集中於 <a href="serial-device.html#guide-serial-device-1">平台配置</a>。
+Metadata、IRQ 與 Flash 驗證維持各平台工程的契約。</p>
+<!-- I2C_DEVICE_END -->
+
+<!-- MODEL_DETAILS_BEGIN -->
+
+<h3 id="upgrade-f13-i2c">F13 × I2C：工程設定</h3>
+<h4 id="配對工程、接線與映像">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F10BMG／<code>0xF13B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_F13_ISP_Boot_loader_I2C</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>7,146</code> bytes<br>位址占用：<code>7,222</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>970</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_F13_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_F13_ISP_Boot_loader_I2C_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x02000</code>，容量 <code>119 KiB</code><br>8 KiB Boot、App 最大 119 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>I2C framed ISP<br>0x20／100 kHz 為範例值，Boot／App／BIN／Tool 必須一致</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFF710..0xFF71F</code><br>返回 Boot request：<code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/i2c.html">Tool I2C 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f13-i2c-update-measurements">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f13-i2c">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-f13-i2c">App 返回 Boot 實作</a></p>
+
+<h3 id="upgrade-f24-i2c">F24 × I2C：工程設定</h3>
+<h4 id="配對工程、接線與映像-2">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F124FPJ5xFB／<code>0xF24B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_F24_ISP_Boot_loader_I2C</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>7,459</code> bytes<br>位址占用：<code>7,524</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>668</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_F24_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_F24_ISP_Boot_loader_I2C_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x02000</code>，容量 <code>247 KiB</code><br>8 KiB Boot、App 最大 247 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>I2C framed ISP<br>0x20／100 kHz 為範例值，Boot／App／BIN／Tool 必須一致</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFF710..0xFF71F</code><br>返回 Boot request：<code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/i2c.html">Tool I2C 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#f24-i2c-update-measurements">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-f24-i2c">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-f24-i2c">App 返回 Boot 實作</a></p>
+
+<h3 id="upgrade-g16-i2c">G16 × I2C：工程設定</h3>
+<h4 id="配對工程、接線與映像-3">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R5F121BCAFP／<code>0x016B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><code>RL78_G16_ISP_Boot_loader_I2C</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>6,530</code> bytes<br>位址占用：<code>6,594</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>1,598</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><code>RL78_G16_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+<tr>
+<td>CC-RL option bytes</td>
+<td>User <code>EEF7F9</code>／OCD <code>85</code><br>停用 WDT，G16 OCD 低 7 位固定為 <code>0000101</code></td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_G16_ISP_Boot_loader_I2C_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>App 起點 <code>0x02000</code>，容量 <code>23 KiB</code><br>8 KiB Boot、App 最大 23 KiB<br>最後 1 KiB 為保留區，App 容量包含 vectors、Metadata、padding 與 CRC。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>I2C framed ISP<br>0x20／100 kHz 為範例值，Boot／App／BIN／Tool 必須一致</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFF710..0xFF71F</code><br>返回 Boot request：<code>0xFF71C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/i2c.html">Tool I2C 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g16-i2c-update-measurements">此組合的實驗資料與限制</a>與工程設定分開呈現，沒有實板紀錄的組合不推定為已驗證。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-g16-i2c">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-g16-i2c">App 返回 Boot 實作</a></p>
+
+<h3 id="upgrade-g22-i2c">G22 × I2C：工程設定</h3>
+<h4 id="配對工程、接線與映像-4">配對工程、接線與映像</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此組合的設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device／target</td>
+<td>R7F102GGE2DFB／<code>0x022B</code></td>
+</tr>
+<tr>
+<td>Boot 工程</td>
+<td><a href="https://github.com/released/RL78_G22_ISP_Boot_loader_I2C"><code>RL78_G22_ISP_Boot_loader_I2C</code></a></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>6,885</code> bytes<br>位址占用：<code>6,949</code>／<code>8,192</code> bytes<br>尾端連續餘裕：<code>1,243</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App 工程</td>
+<td><a href="https://github.com/released/RL78_G22_ISP_Boot_loader_I2C_app"><code>RL78_G22_ISP_Boot_loader_I2C_app</code></a></td>
+</tr>
+<tr>
+<td>Transfer 工程</td>
+<td><a href="https://github.com/released/RL78_G22_I2C_Slave_Transfer"><code>RL78_G22_I2C_Slave_Transfer</code></a>，用於 PING／ECHO／計數器測試</td>
+</tr>
+<tr>
+<td>初次安裝</td>
+<td>Boot 工程的 <code>DefaultBuild/boot0000_1FFF.hex</code>，由 programmer 安裝<br>確認 MCU 與擦除範圍</td>
+</tr>
+<tr>
+<td>Tool 更新檔</td>
+<td>App 工程的 <code>DefaultBuild/RL78_G22_ISP_Boot_loader_I2C_app_update.bin</code><br>HEX、boot_app 合併檔與 Transfer HEX 不放入 App 更新欄</td>
+</tr>
+<tr>
+<td>Flash 配置</td>
+<td>8 KiB Boot<br>App 區 <code>0x02000–0x0F7FF</code>，完整 BIN 上限 54 KiB，含 vectors、Metadata、padding 與 CRC。擦除單位 2 KiB，<code>0x0F800–0x0FFFF</code> 保留。</td>
+</tr>
+<tr>
+<td>資料介面</td>
+<td>IICA0 SCL／SDA 分別為 P60／P61，IRQ vector <code>0x2A</code>。範例為 7-bit <code>0x20</code>／100 kHz，Boot／App／BIN／Tool 設定須一致。</td>
+</tr>
+<tr>
+<td>RAM 交接</td>
+<td><code>0xFEF10..0xFEF1F</code><br>返回 Boot request：<code>0xFEF1C</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><a href="https://released.github.io/slide_simple_renesas_isp_tool/i2c.html">Tool I2C 操作</a>提供接線、Discover、Enter Boot、更新與結果確認。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html#i2c-boot-flow">Boot 接收與驗證機制</a>集中描述此介面的接收、CRC、更新命令與完成回覆。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/architecture.html#boot-app-handoff">App 返回 Boot 與 RAM 交接</a>說明 ENTER 與 UART0 z/Z 的差異<br>實際保留位址以本節表格為準。</li>
+<li><a href="https://released.github.io/slide_boot_loader_for_RL78/experiments.html#g22-i2c-update-measurements">此組合的實板結果</a>集中記錄映像大小與驗證結果。</li>
+<li>程式入口為配對工程的 <code>custom_func.c</code>：<code>hardware_init()</code>／<code>loop()</code><br>移植修改位置見 <a href="https://released.github.io/slide_boot_loader_for_RL78/porting.html">Boot／App 移植</a>。</li>
+</ul>
+<p><a href="project-integration.html#porting-profile-g22-i2c">逐步移植與本介面差異</a> · <a href="architecture.html#enter-profile-g22-i2c">App 返回 Boot 實作</a></p>
+<!-- MODEL_DETAILS_END -->
+
+<hr>
+<p><a href="can-fd-device.html">上一主題：CAN FD Bootloader 與工程</a> · <a href="index.html">指南入口</a> · <a href="uart-device.html">下一主題：UART Bootloader 與協定格式</a></p>

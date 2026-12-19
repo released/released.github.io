@@ -1,0 +1,151 @@
+<!-- GUIDE_OVERVIEW -->
+<p><a href="https://released.github.io/">Knowledge base home</a> · <a href="../slide_boot_loader_for_RL78/">RL78 Bootloader</a> · <a href="../slide_boot_loader_for_RA6/">RA6 Bootloader</a></p>
+
+<h1 id="article_top">RH850 Bootloader implementation guide</h1>
+<p>This guide covers Boot/App architecture and update flow, Metadata/IRQ, packet formats, MCU configuration, Flash porting and experiments.</p>
+<p>Use Tool to update App. See <a href="../slide_simple_renesas_isp_tool/">ISP Tool operation</a>.</p>
+<p><strong>Wiring quick reference:</strong> <a href="serial-device.html#rh850-uart-wiring">UART / Xmodem</a> · <a href="serial-device.html#rh850-i2c-wiring">I2C</a> · <a href="serial-device.html#rh850-uart0-wiring">UART0 Log</a> · <a href="can-device.html#rh850-evm-can-ports">CAN / CAN FD</a></p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="architecture.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+
+<h2 id="reader-tasks">Start by goal</h2>
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISP architecture and update flow</td>
+<td><a href="architecture.html">Boot/App lifecycle</a></td>
+</tr>
+<tr>
+<td>App-to-Boot return mechanism</td>
+<td><a href="architecture.html#app-enter-boot">ENTER, reply completion and reset</a></td>
+</tr>
+<tr>
+<td>App Metadata and IRQ</td>
+<td><a href="app-development.html">Image and interrupt configuration</a></td>
+</tr>
+<tr>
+<td>ISP packet formats by interface</td>
+<td><a href="protocols.html">Communication layers and packet formats</a></td>
+</tr>
+<tr>
+<td>ISP Tool operation</td>
+<td><a href="../slide_simple_renesas_isp_tool/index.html#tool-interfaces">Settings, updates, transfer tests and results</a></td>
+</tr>
+<tr>
+<td>Project integration and Flash porting</td>
+<td><a href="porting.html#porting-start">Porting starting point</a></td>
+</tr>
+<tr>
+<td>MCU, interface and role examples</td>
+<td><a href="examples.html#device-upgrade-paths">Project and example index</a></td>
+</tr>
+<tr>
+<td>MCU/EVM configuration and wiring</td>
+<td><a href="examples.html#example-wiring">Data, Log and board settings</a></td>
+</tr>
+<tr>
+<td>Update timings, measurements and source reports</td>
+<td><a href="experiments.html#experiment-scope">Experiments by interface</a></td>
+</tr>
+</tbody></table>
+
+<h2 id="boot-interfaces">Choose a topic by interface</h2>
+<ul>
+<li>Each interface page starts with an MCU project and experiment index.</li>
+<li>Jump directly to a particular MCU's configuration and matching records.</li>
+</ul>
+<!-- RH850_MODE_NAV_BEGIN -->
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Bootloader, MCU, and experiment entries</th>
+<th>Tool operation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="can-device.html">Mechanism and MCU index</a>/<a href="can-device.html#guide-can-device-4">workflow</a>/<a href="reference.html#guide-reference-10">format</a></td>
+<td><a href="../slide_simple_renesas_isp_tool/can-update.html">Operation steps</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="can-fd-device.html">Mechanism and MCU index</a>/<a href="can-device.html#guide-can-device-4">workflow</a>/<a href="../slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format">format</a></td>
+<td><a href="../slide_simple_renesas_isp_tool/can-fd.html">Operation steps</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="i2c-device.html">Mechanism and MCU index</a>/<a href="i2c-device.html#i2c-boot-flow">workflow</a>/<a href="i2c-device.html#i2c-protocol">format</a></td>
+<td><a href="../slide_simple_renesas_isp_tool/i2c.html">Operation steps</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="uart-device.html">Mechanism and MCU index</a>/<a href="uart-device.html#uart-boot-flow">workflow</a>/<a href="uart-device.html#uart-protocol">format</a></td>
+<td><a href="../slide_simple_renesas_isp_tool/uart.html">Operation steps</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="xmodem-device.html">Mechanism and MCU index</a>/<a href="xmodem-device.html#xmodem-boot-flow">workflow</a>/<a href="xmodem-device.html#xmodem-protocol">format</a></td>
+<td><a href="../slide_simple_renesas_isp_tool/xmodem.html">Operation steps</a></td>
+</tr>
+</tbody></table>
+<!-- RH850_MODE_NAV_END -->
+
+<h2 id="延伸主題">Further topics</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Edit image information or add an IRQ</td>
+<td><a href="app-development.html">Metadata and IRQ</a></td>
+</tr>
+<tr>
+<td>Inspect experiment conditions, durations, and reports</td>
+<td><a href="experiments.html">Experiments by interface</a></td>
+</tr>
+<tr>
+<td>Use the Tool, install images, or confirm outcomes</td>
+<td><a href="tool-guides.html">Tool operation entry</a></td>
+</tr>
+</tbody></table>

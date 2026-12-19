@@ -1,0 +1,57 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RH850 Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">RH850/F1KM-S1 Flash library 與 IDE 實作</h1>
+<p>依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/flash-library.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-library-rh850.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-library.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>共同前置步驟：</strong> <a href="flash-library.html#flash-library-workshop">記憶體契約、工程建立與驗收</a></p>
+<!-- TASK_AID_END -->
+
+
+<h3 id="flash-only-rh850">RH850/F1KM-S1：CS+、FCL 與交接逐步配置</h3>
+<p><a href="flash-library.html#flash-library-workshop">先完成共同流程與驗收設定</a></p>
+<p>本路徑使用 <code>R7F701684</code>、CPU <code>120 MHz</code>、Code Flash <code>1 MiB</code> 與目前 EVM。其他 F1KM part 的容量／block table 不能直接套用。</p>
+<h4 id="1．建立-cs-boot／app">1．建立 CS+ Boot／App</h4>
+<ol>
+<li>選 <code>File → New → Create New Project</code>，分別建立 Boot 與 App，選 <code>RH850</code>、<code>CC-RH</code> 與器件 <code>R7F701684</code>。</li>
+<li>設定板卡 clock：外部 <code>16 MHz</code>、CPU <code>120 MHz</code>。先讓 GPIO／timer／獨立 Log 正常，不把資料周邊當成 Flash 初始化條件。</li>
+<li>透過 <code>Add → Add Files</code> 加入本工程的 vendor startup、clock／system 產生碼、library、assembly adapter 與必要的 reset／IRQ helper。不能同時註冊兩份 reset 或中斷表。</li>
+<li>Boot 的 reset 起點保持 <code>0</code>，Boot 載入範圍必須小於 <code>0x10000</code>。App entry <code>0x10000</code>、exception table <code>0x10200</code>、完整 INTBP table <code>0x10400</code>、一般 code <code>0x11000</code>。</li>
+<li>在 compiler Property 的 linker section 設定對照<a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART">Boot 工程</a>與 <a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART_app">App 工程</a>的 <code>.mtpj</code>，保留 section 名稱與 CPU ABI。</li>
+<li>自訂協定工程不註冊 Metadata／descriptor source 或範例封裝 hooks。保留入口、exception／IRQ 空間及未使用洞，依共同 raw BIN 流程打包。</li>
+</ol>
+<h4 id="2．加入-fcl-與-ram-配置">2．加入 FCL 與 RAM 配置</h4>
+<ol>
+<li>加入 <code>FCL</code>、<code>FCL_user</code> 的原廠 source／header 與本工程 include path，使用 <a href="https://www.renesas.com/en/document/apn/rh850-code-flash-libraries">FCL Type T01 手冊</a>。</li>
+<li><code>FCL_user/fcl_cfg.h</code> 保留 <code>R_FCL_NO_BFA_SWITCH</code> 與 <code>R_FCL_HANDLER_CALL_INTERNAL</code>。這些是所選 F1KM 路徑，不能任意換成其他器件的 FCU copy 選項。</li>
+<li><code>fcl_descriptor.h</code> 設 CPU frequency <code>120</code>、工作 RAM <code>0xFEDF8000</code>。linker 將 <code>FCL_RESERVED</code> 放在此處，大小 <code>0x7000</code>，Boot／App 的一般 RAM 與 stack 都不得重疊。</li>
+<li>在一般 read mode 呼叫 <code>R_FCL_Init()</code>，成功後呼叫 <code>R_FCL_CopySections()</code>。依目前 internal-handler 模式，以 <code>FCLUser_Open()</code>／<code>FCLUser_Close()</code> 包住 <code>R_FCL_Execute()</code>。</li>
+<li>第一個 request 設 <code>R_FCL_CMD_PREPARE_ENV</code>，要求最終 status <code>R_FCL_OK</code>。request 與 data buffer 存在 RAM 且保持有效，整個呼叫保存／關閉 IRQ。</li>
+<li>查詢 <code>R_FCL_CMD_GET_BLOCK_CNT</code> 與 <code>R_FCL_CMD_GET_BLOCK_END_ADDR</code>，核對完整容量及第一個 App block。低位址八個 <code>8 KiB</code> block 之後，App 使用 <code>32 KiB</code> block。</li>
+<li>例如 App 起點 <code>0x10000</code> 對應 erase index <code>8</code>，<code>0x18000</code> 對應 index <code>9</code>。request <code>R_FCL_CMD_ERASE</code> 的 count <code>1</code> 表示一個 block，不能使用 <code>address / 0x8000</code> 當 index。</li>
+<li><code>R_FCL_CMD_WRITE</code> 使用 destination address、count <code>1</code> 與四 位元組 對齊的 RAM buffer，代表一頁 <code>256</code> 位元組。頁面完成、read mode 恢復後才 readback。</li>
+<li>依<a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART/blob/main/hal/flash/device_flash.c">完整 Flash adapter</a>及 geometry 檢查建立範圍閘門。不能在 Flash busy 時印 Log、跑 Flash-resident ISR 或開始下一個 request。</li>
+</ol>
+<h4 id="3．irq、boot→app-與-app→boot">3．IRQ、Boot→App 與 App→Boot</h4>
+<ol>
+<li>保留 App 的完整 <code>512</code> 項 IRQ table 及 exception table，未使用項目指向 default handler。新周邊的 IRQ mapping 依器件生成設定加入。</li>
+<li>Boot 與 App startup 都初始化需要的 RAM ECC，並保留 <code>0xFEDFFFF0</code> 起的交接區。不可在讀取未初始化 Flash／RAM 前跳過器件的 ECC 安全流程。</li>
+<li>Boot 先檢查 raw image checksum、entry 與完整向量。停止資料與 timer、保存 handoff 後，使用<a href="https://github.com/released/Sample_Project_RH850_S1_ISP_Boot_loader_UART/blob/main/hal/device/device_cpu.asm">實際 CPU assembly</a>的 <code>Device_JumpAsm()</code>。</li>
+<li>該路徑 DI、設定 INTBP <code>0x10400</code>、EBASE <code>0x10200</code>、PSW 狀態並 <code>synci</code>，最後 branch 到 <code>0x10000</code>。App 從 startup 建立自己的 stack、gp／ep 與 data／BSS。</li>
+<li>App 的自訂 return 服務完整送出回覆後，呼叫 <code>Device_RequestReset(BOOT_APP_ENTER_REQUEST)</code>。從目前 <code>custom_func.c</code> 保留此函式及 reset helper，無須保留 ISP parser。</li>
+<li>Boot 驗證 request／complement 與 reset 原因，消費一次性要求後停留。冷啟動不信任殘留 RAM request，沒有有效 App 也停留 Boot。</li>
+</ol>
+<p>RH850 的 raw image checksum／readback 保留 <code>hal/device/device_read.c</code>：先 <code>Device_ReadPrepare()</code> 複製 RAM reader，再用 <code>Device_FlashRead()</code>。保留 <code>RAM_READ</code> 與 <code>READ_RAM</code> section、ECC 設定保存及還原，避免更新中斷後讀取未寫入區域造成例外。</p>
+<p>若修改 App 起點，assembly 中 INTBP、EBASE、entry 與 App linker 必須同時修改。只改 C header 的容量不會改變這些固定 branch。</p>
+<!-- FLASH_LIBRARY_WORKSHOP_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

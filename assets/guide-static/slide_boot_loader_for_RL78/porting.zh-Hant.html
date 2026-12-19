@@ -1,0 +1,81 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a></p>
+
+<h1 id="article_top">Boot／App 移植與 Flash</h1>
+<p>分區、Boot 安裝、debug monitor、Flash RAM 執行與 CRC 後端。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/porting.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/porting.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/porting.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<p><a id="porting-start"></a></p>
+<!-- RL78_PORTING_BEGIN -->
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>操作路徑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>沿用完整範例及 ISP Tool</td>
+<td><a href="project-integration.html">配對工程與逐步整合</a></td>
+</tr>
+<tr>
+<td>調整 Boot 保留容量</td>
+<td><a href="flash-partition.html">分區修改範例</a></td>
+</tr>
+<tr>
+<td>已有自訂 Host／協定</td>
+<td><a href="flash-library.html">Flash library 與 IDE 教學</a></td>
+</tr>
+<tr>
+<td>查閱 linker、IRQ 與交接條件</td>
+<td><a href="boot-app-contract.html">工程與交接參考</a></td>
+</tr>
+</tbody></table>
+<h2 id="移植起步路徑">移植起步路徑</h2>
+<p><a href="project-integration.html#project-integration-walkthrough">從配對範例導入自己的應用</a></p>
+<p><a href="flash-partition.html#boot-partition-resize">Boot Flash 分區調整範例</a></p>
+<ul>
+<li>起點由變更範圍決定。</li>
+<li>各介面使用自己的獨立工程，不把 CAN 專用設定套到串列工程。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>變更範圍</th>
+<th>從哪裡開始</th>
+<th>需要核對的配套</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>僅修改 App 功能</td>
+<td><a href="examples.html#device-upgrade-paths">MCU／介面範例</a>選配對 App，修改 custom_func.c、app_image_config.h 與 App IRQ 設定</td>
+<td>在既有映像／IRQ 契約內重建 App，核對 BIN 與報告<br>不改配對 Boot</td>
+</tr>
+<tr>
+<td>修改介面、速率或位址</td>
+<td>所選 Boot／App 的通訊 header、SC／driver 與 metadata profile</td>
+<td>Boot、App 與 Tool 設定一致<br>另保留獨立 Log</td>
+</tr>
+<tr>
+<td>移植新 MCU／板卡或變更分區</td>
+<td>由最接近的 MCU／介面工程建立各自的 Transfer、Boot、App</td>
+<td>重新核對 Flash library、geometry、RAM、startup、IRQ、映像封裝及板端行為</td>
+</tr>
+</tbody></table>
+<h3 id="最小導入順序">最小導入順序</h3>
+<ol>
+<li>由<a href="examples.html">範例索引</a>選定 MCU、資料介面與角色，核對安裝 HEX、更新 BIN 與<a href="examples.html#example-wiring">接線</a>。</li>
+<li>核對 clock、pin、SC／driver、timer 與獨立 Log<br>以 standalone Transfer 確認資料通道。</li>
+<li>依本章的 Flash／RAM、startup 與向量說明設定 Boot／App，保護 Boot、保留 RAM 及需要的尾端區域。</li>
+<li>依<a href="app-development.html">Metadata／IRQ</a>設定相容契約，建置並核對實際 HEX／BIN、CRC 與 app_build_report.html。</li>
+<li>以 programmer 初次安裝 Boot，再依<a href="../slide_simple_renesas_isp_tool/index.html#tool-interfaces">Tool 操作</a>更新配對 App BIN。</li>
+<li>確認完整映像、APP_READY、installed identity 與報告<br>冷啟動、返回 Boot 及中斷更新恢復依各自測試結果判讀。<!-- RL78_PORTING_END --></li>
+</ol>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">指南入口</a></p>

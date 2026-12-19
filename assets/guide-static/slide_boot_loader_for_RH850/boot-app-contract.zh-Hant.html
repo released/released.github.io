@@ -1,0 +1,641 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RH850 Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">Boot／App 工程與交接參考</h1>
+<p>查閱 linker、startup、Flash、RAM 與工程交接條件。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/boot-app-contract.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/boot-app-contract.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/boot-app-contract.html">RA6</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<h2 id="boot／app-工程與映像契約">Boot／App 工程與映像契約</h2>
+
+<h3 id="guide-porting-1">Basic 範例與 CAN golden sample</h3>
+<p>本指南以包含 Metadata、IRQ、版本政策與完整映像 CRC 的 ISP 工程為配置基準。
+對照簡易 Boot 或導入其他 RH850 專案時，可依下表選擇需要保留的契約。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此 RH850 ISP 工程的規格</th>
+<th>導入其他 Boot 時核對</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>更新入口</td>
+<td>單一資料介面的 Boot／App，另有獨立診斷 Log</td>
+<td>接線、協定、回覆完成與 reset</td>
+</tr>
+<tr>
+<td>映像</td>
+<td>App entry、256-byte Metadata、exception、512-entry INTBP、code與CRC</td>
+<td>linker／封裝／Boot驗證使用相同layout</td>
+</tr>
+<tr>
+<td>工程配置</td>
+<td>C header／CS+ pre-build 生成與 post-build 實際映像檢查</td>
+<td>編輯輸入與自動產物分開</td>
+</tr>
+<tr>
+<td>啟動保護</td>
+<td>profile／範圍／IRQ目的地／CRC／有效App版本政策</td>
+<td>啟動與更新均套用相同契約</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>FCL RAM執行、geometry與App範圍保護</td>
+<td>使用目標MCU支援的library與RAM配置</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-porting-2">1. 工程來源</h3>
+<ul>
+<li>CAN／CAN FD 的 Boot、App、Transfer 是獨立工程。</li>
+<li>串列 ISP 亦各自持有來源與工具。</li>
+<li>具體名稱見 <a href="can-device.html#rh850-can-device">工程與用途</a> 與 <a href="serial-device.html">串列工程</a>。</li>
+<li>App 功能修改從該 App 的 <code>custom_func.c</code>、<code>app_image_config.h</code> 及 <code>app_irq_handlers.h</code> 開始。</li>
+</ul>
+<h4 id="依修改目的選擇設定入口">依修改目的選擇設定入口</h4>
+<table>
+<thead>
+<tr>
+<th>修改目的</th>
+<th>主要編輯位置</th>
+<th>Boot 是否需要配套修改</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App 功能、版本或一般 IRQ</td>
+<td>App <code>custom_func.c</code>、ISR、<code>app_image_config.h</code>、<code>app_irq_handlers.h</code></td>
+<td>契約及既有轉送範圍內不需重建 Boot<br>App Rebuild 後核對報告</td>
+</tr>
+<tr>
+<td>更新介面、速率、ID／address</td>
+<td>Boot／App 通訊 header、SC／driver、metadata profile及Tool選項</td>
+<td>需要<br>單一介面的工程分別設定，另保留診斷UART</td>
+</tr>
+<tr>
+<td>Flash 分區或容量</td>
+<td><code>image_metadata_config.h</code>、linker、startup、封裝與Flash backend</td>
+<td>需要<br>核對 erase／write 單位、保護範圍及安裝方式</td>
+</tr>
+<tr>
+<td>新 MCU／板子</td>
+<td>MCU header、clock／pin、IRQ配置、RAM、Flash library及上述契約</td>
+<td>需要<br>先完成獨立Boot／App／Transfer建置及板端驗證</td>
+</tr>
+</tbody></table>
+
+<h3 id="guide-porting-3">2. Flash 與映像配置</h3>
+
+<h3 id="rh850-flash-layout">Flash 與 RAM 位址</h3>
+<p>以下為 byte address，範圍包含起訖。
+Flash erase／write 單位依 <a href="https://www.renesas.com/en/document/mah/rh850f1k-users-manual-flash-hardware-interface">Flash hardware interface</a> 及 FCL 裝置資訊核對。</p>
+<table>
+<thead>
+<tr>
+<th>區域</th>
+<th>位址／大小</th>
+<th>用途與來源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot</td>
+<td><code>0x00000000..0x0000FFFF</code>，64 KiB</td>
+<td>reset／Boot INTBP／FCL／驗證<br>保留至少512 bytes 建置餘裕</td>
+</tr>
+<tr>
+<td>App entry</td>
+<td><code>0x00010000..0x000100FF</code></td>
+<td>起始 <code>jr32 __start</code> 與預留<br><code>app_entry.asm</code></td>
+</tr>
+<tr>
+<td>App metadata</td>
+<td><code>0x00010100..0x000101FF</code>，256 bytes</td>
+<td>core128＋reserved128<br><code>image_metadata_profile.c</code></td>
+</tr>
+<tr>
+<td>App exception table</td>
+<td><code>0x00010200..0x000103FF</code>，512 bytes</td>
+<td>EBASE<br>32個16-byte exception slots</td>
+</tr>
+<tr>
+<td>App EIINT table</td>
+<td><code>0x00010400..0x00010BFF</code>，2048 bytes</td>
+<td>INTBP<br>512個 LE32 handler address</td>
+</tr>
+<tr>
+<td>App code／constants</td>
+<td><code>0x00011000</code> 起</td>
+<td><code>device_build.ps1</code> linker layout</td>
+</tr>
+<tr>
+<td>App capacity</td>
+<td><code>0x00010000..0x000FFFFF</code>，960 KiB</td>
+<td>實際 image 最後4 bytes 為 CRC32，依 image size 決定位置</td>
+</tr>
+<tr>
+<td>Flash erase</td>
+<td>Boot block0..7各8 KiB<br>App block8..37各32 KiB</td>
+<td>FCL 初始化核對38 blocks、block7 end及最後 block end</td>
+</tr>
+<tr>
+<td>Flash program</td>
+<td>256-byte aligned page</td>
+<td><code>flash_geometry.c</code>、<code>Device_FlashWritePage()</code></td>
+</tr>
+<tr>
+<td>一般 RAM／stack</td>
+<td><code>0xFEDF0000</code> 起，使用範圍限制於 <code>0xFEDF4800</code> 前</td>
+<td>post-build map guard</td>
+</tr>
+<tr>
+<td>CS+ Work RAM 預留</td>
+<td><code>0xFEDF4800..0xFEDF6DFF</code></td>
+<td>本工程設定使用 global alias <code>0xFEBF4800</code>、9728 bytes</td>
+</tr>
+<tr>
+<td>RAM reader</td>
+<td><code>0xFEDF7000..0xFEDF7FFF</code>，4 KiB</td>
+<td>copied <code>RAM_READ.text</code><br>解析可能空白的 Flash 資料</td>
+</tr>
+<tr>
+<td>FCL copy 預留</td>
+<td><code>0xFEDF8000..0xFEDFEFFF</code>，28 KiB</td>
+<td><code>FCL_RAM_ADDRESS</code><br>post-build 檢查區段次序與 copy extent</td>
+</tr>
+<tr>
+<td>RAM handoff</td>
+<td><code>0xFEDFFFF0..0xFEDFFFFF</code>，16 bytes</td>
+<td>signature／request／反碼／owner<br><code>boot_app_handoff.h</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>最後一個 Code Flash erase block 為 <code>0x000F8000..0x000FFFFF</code>，32 KiB。</p>
+</li>
+<li><p>App 最大960 KiB正好使用30個32 KiB blocks。</p>
+</li>
+<li><p>Flash以256-byte page寫入，最後一頁為 <code>0x000FFF00..0x000FFFFF</code>。</p>
+</li>
+<li><p>Boot64 KiB與App960 KiB涵蓋完整1 MiB Code Flash。</p>
+</li>
+<li><p>App容量已包含entry、Metadata、IRQ、填充與末端CRC，沒有另留一個Flash block。</p>
+</li>
+<li><p>原廠 <a href="https://www.renesas.com/en/document/mat/e1e20-emulator-e2-emulator-additional-document-users-manual-notes-connection-rh850f1kh-and-rh850f1km">E2／E2 Lite／E1／E20 RH850/F1KM連接補充手冊 §4.3.21</a> 說明，debugger執行Flash下載、Memory修改或software breakpoint等操作時，使用內部RAM作為工作區。</p>
+</li>
+<li><p>這與App尾端的Code Flash位址是不同區域。</p>
+</li>
+<li><p>目前沒有將最後32 KiB另列為monitor保留區的依據。</p>
+</li>
+<li><p>Work RAM大小與位址依debug工具／工程設定核對，表中9728 bytes為本工程配置。</p>
+</li>
+<li><p>Debugger連線可能初始化RAM、影響ECC觀察及啟動狀態。</p>
+</li>
+<li><p>連線下的執行與拔除後完整上電要分別驗證。</p>
+</li>
+<li><p>使用Boot自身的FCL更新時，另外依CS+手冊核對self-programming、software break與Flash cache設定。</p>
+</li>
+<li><p>不將debugger畫面顯示的內容直接當成獨立運行或Flash readback的證據。</p>
+</li>
+<li><p>Cold reset 初始化 handoff RAM 的 ECC。</p>
+</li>
+<li><p>Boot→App 與 software reset 保留已初始化的 cookie。</p>
+</li>
+<li><p>EVM startup 的 LRAM ECC 初始化從 <code>0xFEDE0000</code> 開始，涵蓋96 KiB LRAM。</p>
+</li>
+<li><p>上表為本工程目前實際配置的子區域。</p>
+</li>
+<li><p>Cookie 是啟動交接資訊，不是認證機制，也不是斷電後保留的版控儲存區。</p>
+</li>
+</ul>
+
+<h4 id="guide-porting-4">重要事項：Boot 燒錄方式與 Flash 尾端保護</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>此 R7F701684 工程的配置／檢查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot安裝檔</td>
+<td><code>boot0000_FFFF.hex</code>，範圍0..FFFF<br>先核對目標MCU與燒錄範圍</td>
+</tr>
+<tr>
+<td>App完整容量</td>
+<td>960KiB，起點10000h、上限FFFFFh<br>長度含Metadata、IRQ、填充與CRC</td>
+</tr>
+<tr>
+<td>滿容量CRC位置</td>
+<td>FFFFCh..FFFFFh<br>由實際image_size決定，不是另一段獨立保留資料</td>
+</tr>
+<tr>
+<td>CS+ Work RAM</td>
+<td>本工程預留RAM FEDF4800h..FEDF6DFFh<br>global alias為FEBF4800h、9728bytes</td>
+</tr>
+<tr>
+<td>CS+下載後</td>
+<td>核對實際Boot映像、clock與Work RAM設定<br>離開debug後依獨立運行條件測試</td>
+</tr>
+<tr>
+<td>燒錄器安裝後</td>
+<td>以工具readback／compare核對Boot範圍<br>再用同一份App BIN驗證啟動</td>
+</tr>
+</tbody></table>
+<p>此工程的 monitor RAM、RAM reader及FCL區域由linker／post-build guard分開保護。
+更換MCU、debug工具或分區時，重新核對相應工具設定與完整映像末端，不沿用其他MCU的保留量。</p>
+
+<h3 id="guide-porting-5">3. Startup、RAM 與中斷交接</h3>
+
+<h4 id="rh850-startup-handoff">Startup、RAM 與 IRQ 交接</h4>
+<ul>
+<li>EVM 使用 R7F701684、外部 16 MHz，工程配置 CPU 120 MHz、CAN communication clock 40 MHz。</li>
+<li>Boot 建立時脈與 RAM／ECC 狀態。</li>
+<li>App 接續核對交接時脈，再初始化自己的周邊。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>Boot／App 配置</th>
+<th>修改時的來源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot 分區</td>
+<td>起點 0<br>預留 64 KiB</td>
+<td><code>image_metadata_config.h</code>、linker 與實際 map</td>
+</tr>
+<tr>
+<td>App 入口</td>
+<td><code>0x10000</code> 的跳轉入口</td>
+<td><code>app_entry.asm</code> 與實際封裝 BIN</td>
+</tr>
+<tr>
+<td>Exception table</td>
+<td>App EBASE 指向 <code>0x10200</code></td>
+<td>App startup／exception stub</td>
+</tr>
+<tr>
+<td>EIINT table</td>
+<td>App INTBP 指向 <code>0x10400</code>，512 entries</td>
+<td><code>app_irq_handlers.h</code>、產表工具及 linker</td>
+</tr>
+<tr>
+<td>RAM cookie</td>
+<td>signature、request、反碼與 AA／55 owner</td>
+<td>本機 <code>boot_app_handoff.h</code> 與 handoff API</td>
+</tr>
+<tr>
+<td>FCL／RAM reader</td>
+<td>專用 RAM 區域及可執行範圍</td>
+<td>Flash／image API、linker 與 post-build guard</td>
+</tr>
+</tbody></table>
+<p>Boot→App 交接會先遮罩中斷、停止 Boot 周邊、更新 RAM cookie，再透過 assembly 入口設定 App 的 EBASE／INTBP。</p>
+<p>CAN／CAN FD 與 serial ISP 的 RH850 工程各自保有 <code>boot_app_handoff.h</code>，使用 <code>0xFEDFFFF0..0xFEDFFFFF</code> 的 16-byte retention RAM：</p>
+<table>
+<thead>
+<tr>
+<th>相對位置</th>
+<th>內容</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>+0</td>
+<td>signature</td>
+<td>辨識交接結構</td>
+</tr>
+<tr>
+<td>+4</td>
+<td>request</td>
+<td>ENTER／更新完成等一次性請求</td>
+</tr>
+<tr>
+<td>+8</td>
+<td>request 反碼</td>
+<td>檢查請求完整性</td>
+</tr>
+<tr>
+<td>+12</td>
+<td>owner／updated flag</td>
+<td>Boot=<code>0xAA</code>、App=<code>0x55</code>，以及更新狀態位元</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>一般 stack／<code>.bss</code>／data 初始化避開此區<br>冷 reset 由 Boot 依 ECC 規則先初始化再使用。</p>
+</li>
+<li><p>請求消費與 Flash metadata／CRC 驗證各自進行<br>位址與欄位不沿用 RL78 的配置。</p>
+</li>
+<li><p>App 的一般 EIINT 依 App table 直接取得 handler。</p>
+</li>
+<li><p>完整路徑與新增 IRQ 步驟見 <a href="app-development.html#rh850-app-editing">IRQ 編輯</a>。</p>
+</li>
+</ul>
+
+<h4 id="guide-porting-6">使用者程式入口與 Generate Code</h4>
+<p><a id="rh850-project-entry"></a></p>
+<h5>工程目錄與使用者入口</h5>
+<p>Boot、App、Custom Transfer 各自包含來源、設定與建置工具。
+以 CS+ 開啟所選工程的 <code>.mtpj</code>，使用 <strong>Build／Rebuild</strong>，只建置該工程。
+<code>custom_func.c</code> 的 <code>hardware_init()</code> 負責初始化，<code>loop()</code> 接續處理前景工作。</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>負責內容</th>
+<th>常見修改</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>custom_func.c</code></td>
+<td>初始化順序、前景協定處理、App 工作與文字 Log</td>
+<td>加入 App 初始化及週期工作</td>
+</tr>
+<tr>
+<td><code>hal/can</code></td>
+<td>CAN profile、pin／clock binding、RX queue、TX completion</td>
+<td>CAN port、timing 與板端配置</td>
+</tr>
+<tr>
+<td><code>hal/device</code></td>
+<td>MCU／周邊與板端 API</td>
+<td>UART、timer、GPIO 與板端移植</td>
+</tr>
+<tr>
+<td><code>hal/image</code></td>
+<td>Metadata profile／parser、映像、CRC 與交接相關 API</td>
+<td>映像契約及架構相關驗證</td>
+</tr>
+<tr>
+<td><code>hal/flash</code></td>
+<td>FCL、Flash geometry 與擦寫 adapter</td>
+<td>目標 Flash 幾何與 RAM 執行配置</td>
+</tr>
+<tr>
+<td><code>hal/isp</code></td>
+<td>CAN 或串列更新／Transfer 引擎</td>
+<td>通訊狀態、封包、staging 與重送</td>
+</tr>
+<tr>
+<td>工程根目錄的設定 header</td>
+<td>App 發行、MCU／Flash、介面、IRQ、RAM handoff</td>
+<td>對應契約的可編輯輸入</td>
+</tr>
+<tr>
+<td><code>src</code>／<code>generated_projection</code></td>
+<td>SC 原稿及工程受控產物</td>
+<td>SC 設定<br>生成檔由建置流程維護</td>
+</tr>
+</tbody></table>
+<ul>
+<li>各工程保留實際使用的目錄。</li>
+<li>Flash library 原廠檔案維持既有結構。</li>
+<li>程式內的英文註解說明 API 邊界與關鍵條件。</li>
+<li>完整 App 編輯步驟見 <a href="app-development.html#rh850-app-editing">App 設定與 IRQ</a>。</li>
+</ul>
+<pre><code class="language-mermaid">flowchart LR
+    MAIN["工程 main / startup"] --&gt; INIT["custom_func.c&lt;br/&gt;hardware_init"]
+    MAIN --&gt; LOOP["custom_func.c&lt;br/&gt;loop"]
+    INIT --&gt; HAL["本工程 HAL APIs"]
+    LOOP --&gt; HAL
+    HEAD["本工程 C 設定 header"] --&gt; BUILD["CS+ pre / post build"]
+    BUILD --&gt; OUT["identity / vectors / BIN / HTML"]
+</code></pre>
+<ul>
+<li>SC 原稿與自訂入口分開維護：先在SC調整周邊，產生後使用本工程的受控projection與來源註冊。</li>
+<li><code>main.c</code>／startup adapter接入<code>hardware_init()</code>及<code>loop()</code>。</li>
+<li>新增App功能放在<code>custom_func.c</code>，不新增第二個main。</li>
+</ul>
+
+<h4 id="guide-porting-7">Code Flash 擦寫：ROM 儲存與 RAM 執行</h4>
+<p><a id="rh850-flash-ram"></a></p>
+<h5>Flash library 與 RAM 執行</h5>
+<p>Boot 使用 RH850 FCL internal-handler mode。
+<code>Device_FlashInit()</code> 依序執行 <code>R_FCL_Init()</code>、<code>R_FCL_CopySections()</code> 與 <code>R_FCL_CMD_PREPARE_ENV</code>，再讀回並核對 Flash block 數量與邊界。
+程式區段與呼叫鏈需符合 FCL 的 RAM 執行條件，傳輸介面本身不直接呼叫 library。</p>
+<table>
+<thead>
+<tr>
+<th>階段</th>
+<th>對應程式／動作</th>
+<th>核對內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>設定</td>
+<td>工程註冊的 <code>fcl_descriptor.c</code> 與 FCL 設定</td>
+<td>MCU、時脈、工作區與 library 模式</td>
+</tr>
+<tr>
+<td>建立執行環境</td>
+<td><code>hal/flash/device_flash.c</code> 的 <code>Device_FlashInit()</code></td>
+<td>RAM 位址、copy 成功、PREPARE_ENV 與 geometry</td>
+</tr>
+<tr>
+<td>擦除</td>
+<td><code>Device_FlashErase()</code></td>
+<td>已完成初始化、App block 邊界及 Boot 保護</td>
+</tr>
+<tr>
+<td>寫入</td>
+<td><code>Device_FlashWritePage()</code></td>
+<td>256-byte page 對齊、buffer 對齊及 App 範圍</td>
+</tr>
+<tr>
+<td>讀取／驗證</td>
+<td><code>hal/image</code> 的映像及 RAM reader API</td>
+<td>Metadata、完整 CRC、入口與 IRQ 目的地</td>
+</tr>
+<tr>
+<td>建置後檢查</td>
+<td><code>tools/device_build.ps1</code> 與相關 guard</td>
+<td>實際 linker map、RAM copy extent 與受限執行鏈</td>
+</tr>
+</tbody></table>
+<p>CAN 的 64-byte 更新區塊先累積於 RAM，形成完整 256-byte Flash page 後才寫入。
+最後不足一頁的部分以 FF 補齊。區塊 ACK、實體 page 寫入與 END 完整映像驗證分別代表不同階段。</p>
+<pre><code class="language-mermaid">flowchart TD
+    INIT["FCL Init / CopySections / PREPARE_ENV"] --&gt; GEOM{"Flash geometry 符合工程？"}
+    GEOM -- 否 --&gt; BLOCK["保留診斷，拒絕擦寫"]
+    GEOM -- 是 --&gt; STAGE["驗證更新契約，累積 RAM page"]
+    STAGE --&gt; RANGE{"App 範圍與對齊通過？"}
+    RANGE -- 否 --&gt; BLOCK
+    RANGE -- 是 --&gt; FLASH["IRQ 遮罩下執行 FCL RAM 擦寫鏈"]
+    FLASH --&gt; VERIFY["完整映像 / CRC / 入口 / IRQ 檢查"]
+    VERIFY --&gt; REPLY["成功回覆完成傳送後，交接或 reset"]
+</code></pre>
+<ul>
+<li>RAM reader 處理可能空白或更新中斷的 Flash 資料，並依現有 API 暫時處理 data ECC 控制後恢復設定。</li>
+<li>這是映像資料讀取流程。</li>
+<li>電氣時序、ECC fault 與中斷／斷電測試分別依實板條件驗證。</li>
+</ul>
+
+<h4 id="guide-porting-8">映像 CRC32 與硬體 CRC</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>工程規格／選擇依據</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>完整映像CRC</td>
+<td>CRC32/ISO-HDLC，reflected polynomial EDB88320h，initial／final XOR FFFFFFFFh</td>
+</tr>
+<tr>
+<td>計算範圍</td>
+<td>App BIN除末端4bytes<br>包含entry、Metadata、exception／INTBP、code與填充</td>
+</tr>
+<tr>
+<td>軟體後端</td>
+<td><code>hal/image/device_image.c</code> 的 <code>Device_Crc32Update()</code>／<code>Device_Crc32()</code></td>
+</tr>
+<tr>
+<td>Flash讀取</td>
+<td>由安全read callback提供RAM資料<br>CRC算法不直接依賴CAN、FCL或周邊暫存器</td>
+</tr>
+<tr>
+<td>使用軟體CRC的作用</td>
+<td>PC封裝器與各MCU使用相同輸入、byte順序及check vector，可逐byte比對</td>
+</tr>
+<tr>
+<td>換成硬體後端</td>
+<td>先核對poly、reflection、seed、final XOR、餵入順序及尾數處理，再用相同向量與實際BIN比對</td>
+</tr>
+</tbody></table>
+<ul>
+<li>標準檢查字串<code>123456789</code>的結果為<code>CBF43926h</code>。</li>
+<li>更換CRC後端可以保留相同映像格式。</li>
+<li>讀取Code Flash的ECC及RAM執行條件仍由平台API負責。</li>
+<li>演算法與完整位址範圍見 <a href="reference.html#rh850-crc-reference">CRC參考</a>。</li>
+</ul>
+
+<h3 id="guide-porting-9">4. 固定向量介面</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>RH850 App規格</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App entry</td>
+<td>10000h的跳轉入口</td>
+</tr>
+<tr>
+<td>Exception table</td>
+<td>EBASE=10200h，32個16-byte slots</td>
+</tr>
+<tr>
+<td>EIINT table</td>
+<td>INTBP=10400h，512個4-byte handler addresses</td>
+</tr>
+<tr>
+<td>Mapping輸入</td>
+<td><code>app_irq_handlers.h</code>，數字為EIINT channel index</td>
+</tr>
+<tr>
+<td>交接時</td>
+<td>Boot遮罩IRQ、停止周邊，設定App EBASE／INTBP及PSW.EBV後進入App startup</td>
+</tr>
+<tr>
+<td>App IRQ時</td>
+<td>table reference直接使用App table<br>CC-RH ISR以EIRET返回</td>
+</tr>
+</tbody></table>
+<ul>
+<li>新增ISR與mapping的完整步驟見 <a href="app-development.html#rh850-app-editing">App Vector Table</a>。</li>
+<li>表格位置與大小固定。</li>
+<li>Boot／App各自連結並各自驗證目的地。</li>
+</ul>
+
+<h3 id="guide-porting-10">5. 設定檔與建置</h3>
+<table>
+<thead>
+<tr>
+<th>類型</th>
+<th>使用者編輯</th>
+<th>建置核對</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App identity／IRQ</td>
+<td><code>app_image_config.h</code>／<code>app_irq_handlers.h</code></td>
+<td>pre-build產生identity／512-entry table</td>
+</tr>
+<tr>
+<td>MCU／Flash／ISP</td>
+<td><code>image_metadata_config.h</code>及介面設定header</td>
+<td>兩映像契約、linker、實際timing／pin</td>
+</tr>
+<tr>
+<td>RAM／Flash API</td>
+<td><code>hal/device</code>／<code>hal/image</code>／<code>hal/flash</code></td>
+<td>ECC、FCL copy extent、Flash geometry及受限呼叫鏈</td>
+</tr>
+<tr>
+<td>使用者流程</td>
+<td><code>custom_func.c</code></td>
+<td>source registration、連結入口及初始化順序</td>
+</tr>
+</tbody></table>
+<ul>
+<li>以 CS+ 開啟所選工程的 <code>.mtpj</code>，執行 <strong>Build／Rebuild</strong>。</li>
+<li>CS+ 自動執行工程既有的 pre/post-build hooks。</li>
+<li>IDE 建置流程見 <a href="app-development.html#rh850-build-products">CS+ 建置與產物核對</a>。</li>
+<li>每次只建置選定工程。</li>
+<li>App-only不需要Boot checkout，也不重建或改寫Boot產物。</li>
+</ul>
+
+<h3 id="guide-porting-11">6. 初次安裝與後續更新</h3>
+<ol>
+<li>依板端MCU、clock與工程契約準備Boot及App<br>保留燒錄器／CS+可辨識的帶位址檔。</li>
+<li>安裝Boot使用<code>boot0000_FFFF.hex</code><br>直接安裝App使用<code>flash_app_variable_CRC.hex</code>，分別核對燒錄範圍。</li>
+<li>透過ISP更新App時，在Tool載入該App的<code>*_update.bin</code><br>依discovery結果進入Boot再更新。</li>
+<li>完成後核對END、App確認、live identity及獨立Log<br>報告由Tool保留。</li>
+</ol>
+<p>產物差異集中於 <a href="app-development.html#rh850-build-products">建置與使用產物</a>，操作步驟見 <a href="tool-guides.html">Tool入口</a>。</p>
+
+<h3 id="guide-porting-12">7. 啟動與更新流程</h3>
+<p>Boot每次啟動檢查映像與向量，更新前另檢查Metadata／policy，完整回覆完成才執行後續交接。
+狀態與分支集中於 <a href="can-device.html#rh850-boot-flow">Boot啟動與更新</a>，Flash資料累積見 <a href="can-fd-device.html#rh850-can-page-flow">更新區塊與Flash交接</a>。</p>
+
+<h3 id="guide-porting-13">8. App 變更與驗證</h3>
+<h4 id="平台移植核對">平台移植核對</h4>
+<table>
+<thead>
+<tr>
+<th>變動</th>
+<th>一起核對的內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCU／Flash 容量</td>
+<td>device header、FCL 支援、block geometry、RAM／ECC 範圍</td>
+</tr>
+<tr>
+<td>Boot 大小／App 起點</td>
+<td>兩個工程的 image contract、entry、EBASE／INTBP、linker、封裝與 Tool 契約</td>
+</tr>
+<tr>
+<td>IRQ mapping</td>
+<td>硬體 EIINT index、global ISR、SC、產表與實際目的地</td>
+</tr>
+<tr>
+<td>CAN port／速率</td>
+<td>pins／transceiver、driver timing、資源配置、Boot／App metadata 與 Tool</td>
+</tr>
+<tr>
+<td>UART／I2C／Xmodem</td>
+<td>獨立資料介面、Log、rate／address、IRQ 與完整回覆後動作</td>
+</tr>
+</tbody></table>
+<p>App 功能、版本與既定 IRQ mapping 的修改使用 App-only 建置。
+改動跨映像的配置時，分別更新並核對搭配安裝的 Boot 與 App。</p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

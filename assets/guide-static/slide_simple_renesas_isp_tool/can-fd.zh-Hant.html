@@ -1,0 +1,210 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">ISP Tool</a></p>
+
+<h1 id="article_top">CAN FD 操作</h1>
+<p>FD+BRS、速率、App 更新與通訊測試。</p>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="../slide_boot_loader_for_RL78/architecture.html#app-enter-boot">RL78</a>／<a href="../slide_boot_loader_for_RH850/architecture.html#app-enter-boot">RH850</a>／<a href="../slide_boot_loader_for_RA6/app-development.html#app-enter-boot">RA6</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="../slide_boot_loader_for_RL78/project-integration.html#project-integration-walkthrough">RL78</a>／<a href="../slide_boot_loader_for_RH850/project-integration.html#project-integration-walkthrough">RH850</a>／<a href="../slide_boot_loader_for_RA6/project-integration.html#project-integration-walkthrough">RA6</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-partition.html#boot-partition-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-partition.html#boot-partition-resize">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-partition.html#boot-partition-resize">RA6M3</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="../slide_boot_loader_for_RL78/flash-library-f13.html#flash-only-f13">RL78/F13</a><br><a href="../slide_boot_loader_for_RL78/flash-library-f24.html#flash-only-f24">RL78/F24</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g16.html#flash-only-g16">RL78/G16</a><br><a href="../slide_boot_loader_for_RL78/flash-library-g22.html#flash-only-g22">RL78/G22</a><br><a href="../slide_boot_loader_for_RH850/flash-library-rh850.html#flash-only-rh850">RH850/F1KM-S1</a><br><a href="../slide_boot_loader_for_RA6/flash-library-ra6m3.html#flash-only-ra6m3">RA6M3</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- FD_UPDATE_BEGIN -->
+
+<h2 id="can-fd-update">CAN FD App 更新操作</h2>
+<p>設定與責任範圍：</p>
+<ul>
+<li>Bus：nominal 500 kbit/s、data 2 Mbit/s、BRS、64-byte FD 資料幀。</li>
+<li>Tool／MCU CAN host：負責傳輸。</li>
+<li>MCU CAN device Boot：負責映像驗證與 Flash 寫入。</li>
+<li>F24 證據範圍：一般 App 寫入、END CRC、APP_READY、UART counter、初次 Boot 更新，以及 App → Enter Boot → 更新 → App 確認<br>重啟後七項 Host 錯誤計數差值均為零。</li>
+<li>RH850：沿用相同 Tool 操作<br>EVM 接線、256-byte Flash page 與實測耗時見 <a href="https://released.github.io/slide_boot_loader_for_RH850/can-fd-device.html#guide-can-device-5">RH850工程</a>／<a href="https://released.github.io/slide_boot_loader_for_RH850/experiments.html#rh850-update-timing">更新耗時</a>。</li>
+<li>未涵蓋範圍：長時間連續更新、queue 壓力與故障／斷電恢復。</li>
+</ul>
+<h3 id="準備與設定">準備與設定</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>核對內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PC Tool</td>
+<td>使用支援 FD burst 的 FirmwareUpgradeTool</td>
+</tr>
+<tr>
+<td>MCU CAN host</td>
+<td>F24 Bridge App 宣告 CAN FD bit1 與 FD burst bit13<br>Host Boot 維持原有版本</td>
+</tr>
+<tr>
+<td>MCU CAN device</td>
+<td>配對的 CAN FD Boot／App<br>初裝 Boot 使用燒錄器</td>
+</tr>
+<tr>
+<td>Bus</td>
+<td>實際 transceiver、分析儀、供電、共地及終端適用於此 FD 設定</td>
+</tr>
+<tr>
+<td>Tool CAN TAB</td>
+<td>CAN FD、Nominal 500K、Data 2M<br>Standard request0x700／response0x701</td>
+</tr>
+<tr>
+<td>更新 BIN</td>
+<td><code>RL78_F24_Boot_loader_CAN_FD_app_update.bin</code>，metadata mode2、nominal mask4、data mask2</td>
+</tr>
+<tr>
+<td>PC 到 Host Link</td>
+<td>可先用115200<br>此速度與 CAN nominal／data phase 分開設定</td>
+</tr>
+</tbody></table>
+<p>若 host 缺少 bit13，Tool 在寫入前拒絕更新。
+使用 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#host-bridge-firmware">Misc Host App 更新</a>
+載入 <code>RL78_F24_Bridge_app_bridge_update.bin</code>，完成後明確 RUN、重新 Probe 核對能力。
+此流程更新 Host App，不改 Host Boot。</p>
+<h3 id="操作順序與結果">操作順序與結果</h3>
+<table>
+<thead>
+<tr>
+<th>順序</th>
+<th>操作</th>
+<th>核對結果／未符合時</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Open + Probe Host</td>
+<td>Host 身分及能力有效<br>失敗時先檢查 COM／Host Link</td>
+</tr>
+<tr>
+<td>2</td>
+<td>CAN FD／500K／2M，載入 FD update BIN</td>
+<td>Metadata／CRC 有效，介面與 live device 設定一致</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Discover Target</td>
+<td>顯示 live Boot 或 App<br>無回覆時檢查兩端 FD timing／接線</td>
+</tr>
+<tr>
+<td>4</td>
+<td>live App 時按 Enter Boot</td>
+<td>重新確認 Boot<br>已在 Boot 時不需 ENTER</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Start Device Update</td>
+<td>metadata／政策／版本／IRQ／分區通過才進行區塊寫入</td>
+</tr>
+<tr>
+<td>6</td>
+<td>等待 END 與 App 確認</td>
+<td>全映像 CRC、APP_READY 與 live 身分比對通過</td>
+</tr>
+<tr>
+<td>7</td>
+<td>閱讀完成提示及 Firmware update report</td>
+<td>CAN_STOP ACK 後清除 target session，保留 Host COM</td>
+</tr>
+</tbody></table>
+<ul>
+<li>接收使用 RXMB0 中斷與 8 筆 RAM queue。</li>
+<li>Boot／App 向量與 Flash 交接詳見 <a href="https://released.github.io/slide_boot_loader_for_RL78/#can-fd-device-rx">FD device 接收與中斷</a>。</li>
+<li>CAN FD 的 IRQ owner、HANDOFF、更新完成與返回 Boot 標記，依 <a href="/slide_boot_loader_for_RL78/boot-app-contract.html#guide-porting-5">RAM 交接契約</a> 保存及消費。</li>
+<li>Flash CRC 通過後仍需完成 App 確認。</li>
+<li>實板核對時保留 Tool Log、Firmware update report 與 device UART Log，分別確認：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>階段</th>
+<th>可觀察結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot 安裝／Discover</td>
+<td>使用 programmer 安裝 Boot HEX<br>Tool 顯示 live Boot、FD 模式與相符的 MCU／分區</td>
+</tr>
+<tr>
+<td>App 更新</td>
+<td>載入 FD App update BIN<br>metadata／CRC／路由核對通過後才開始更新</td>
+</tr>
+<tr>
+<td>END 與 App 啟動</td>
+<td>Tool 確認 APP_READY 與 live 版本／build／size<br>UART 顯示 <code>CAN update: completed</code></td>
+</tr>
+<tr>
+<td>App 接收路徑</td>
+<td>UART 顯示 <code>CAN RX: RXMB0 interrupt -&gt; RAM queue=8 -&gt; main; vector=0x4C</code>，並持續輸出 V1／V2 counter</td>
+</tr>
+<tr>
+<td>再次更新</td>
+<td>再次 Discover App → Enter Boot → 更新<br>若 ENTER 已逾時回 App，重新 Discover／Enter Boot</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>有效 App 的 ENTER session 在 START 前使用30秒 inactivity。</p>
+</li>
+<li><p>若已返回 App，重新 Discover → Enter Boot，再開始更新。</p>
+</li>
+<li><p>開始寫入後逾時不會直接跳入未完成映像。</p>
+</li>
+<li><p>START 本身不擦除 Flash，區塊 COMMIT 驗證通過後才由 Flash driver 寫入。</p>
+</li>
+<li><p>報告及成功／失敗欄位沿用 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#update-confirmation">更新確認與驗證紀錄</a>。</p>
+</li>
+<li><p>END 後的等待與查詢時序見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#app-restart-confirmation">重啟等待與 App 確認</a>。</p>
+</li>
+<li><p>完成提示與報告同時保留映像驗證結果及 Host 計數警告。</p>
+</li>
+<li><p>Metadata 的逐欄內容見 <a href="https://released.github.io/slide_simple_renesas_isp_tool/#tool-ui-fields">共用欄位指南</a>， 不以離線 BIN 資訊代替 live device 身分。</p>
+</li>
+</ul>
+<h3 id="封包格式">封包格式</h3>
+<p><a href="https://released.github.io/slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format">CAN FD 區塊與 Host Link 封包格式</a>集中說明三幀區塊、padding、ACK 與 Bridge 封裝。</p>
+<h3 id="更新流程總覽">更新流程總覽</h3>
+<pre><code class="language-mermaid">flowchart TD
+    HOST["Probe MCU CAN host / FD能力"] --&gt; SELECT["CAN FD /500K /2M /載入BIN"]
+    SELECT --&gt; LIVE["Discover MCU CAN device"]
+    LIVE --&gt; MODE{"live App？"}
+    MODE --&gt;|是| ENTER["Enter Boot /重新確認"]
+    MODE --&gt;|否，已在Boot| META["metadata /政策 /版本 /IRQ /分區核對"]
+    ENTER --&gt; META
+    META --&gt;|通過| WRITE["START / FD區塊 / COMMIT"]
+    META --&gt;|不符| STOP["拒絕寫入 /顯示原因"]
+    WRITE --&gt; END{"END CRC與App確認通過？"}
+    END --&gt;|是| DONE["CAN_STOP /完成提示 /HTML與JSON報告"]
+    END --&gt;|否| ERROR["記錄失敗 /有限清理 /重新確認狀態"]
+</code></pre>
+<!-- FD_UPDATE_END -->
+
+<p><a href="custom-transfer.html#can-fd-custom-transfer">CAN FD 通訊測試</a>／<a href="../slide_boot_loader_for_RL78/can-fd-device.html">RL78 工程與實驗索引</a>／<a href="../slide_boot_loader_for_RH850/can-fd-device.html">RH850 工程與實驗索引</a>。</p>
+<hr>
+<p><a href="index.html">Tool 首頁</a> · <a href="serial-isp.html">共用接線與更新流程</a> · <a href="status-and-reports.html">結果與報告</a></p>
