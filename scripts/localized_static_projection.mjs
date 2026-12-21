@@ -35,6 +35,7 @@ async function locales(root,site){
   return localeSites.get(key);
 }
 export function localizedShell(html){
+  html=norm(html);
   assert.ok(/<body\b[^>]*\bdata-language-page="[^"]+"/.test(html),'Localized reader shell required');
   // Initial content remains usable even if the main runtime never executes.
   // The canonical Tool-owned noscript block remains unchanged.
