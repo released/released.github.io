@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "site": "slide_firmware_upgrade_uart_tool",
+  "runtime": "2.0",
+  "pages": [
+    {
+      "html": "index.html",
+      "source": "index.md"
+    }
+  ],
+  "runtimeFiles": {
+    "guide-languages.js": "d77f5b271f8ebd08b340471b67563a1c6c01ee75cb2c6125a0ee6136622e0b78"
+  },
+  "dependencies": [
+    {
+      "path": "notices_can/assets/style.css",
+      "sha256": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0"
+    },
+    {
+      "path": "assets/guide-language.js",
+      "sha256": "450f3958be7c3bde0b68ae6149b6156f2854ca2a4736e57e23b545a0c9c67e8b"
+    }
+  ],
+  "localizedReaders": [
+    {
+      "source": "index.md",
+      "english": "index.en.md",
+      "source_sha256": "8242471ce07c3f178d9f8a81a0a8b99acae97dd2a0e0e4ef1ef2f5cc33e9b25a"
+    }
+  ]
+}

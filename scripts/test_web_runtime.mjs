@@ -386,6 +386,25 @@ try {
     const {data}=await call('Page.captureScreenshot',{format:'png'});
     await writeFile(join(out,'topic-narrow.png'),Buffer.from(data,'base64'));
    }
+   if(topicOnly==='slide_firmware_upgrade_uart_tool') {
+    for(const anchor of ['step-1','step-2','step-3','step-4','step-5','porting','results-and-recovery']) {
+     assert.ok(state.ids.includes(anchor),'Direct UART guide section '+anchor);
+    }
+    const homeLink=await evaluate('(async()=>{const home=new DOMParser().parseFromString(await (await fetch("/",{cache:"no-store"})).text(),"text/html");return !!home.querySelector("a[href=\\"slide_firmware_upgrade_uart_tool/\\"]")})()');
+    assert.ok(homeLink,'Home directory links to the standalone UART Tool');
+    await evaluate('location.hash="porting";');
+    const english=new URL(await evaluate('document.querySelector(".guide-language-switch a[lang=en]").href'));
+    assert.equal(english.hash,'#porting','Switching languages keeps the porting section');
+    await navigate(english.pathname+english.search+english.hash);
+    assert.equal(await evaluate('document.documentElement.lang'),'en','English guide loaded');
+    assert.equal(await evaluate('document.getElementById("porting").textContent'),'Porting to an MCU project');
+    assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'),'English guide fits the narrow viewport');
+    const {data}=await call('Page.captureScreenshot',{format:'png'});
+    await writeFile(join(out,'topic-narrow.png'),Buffer.from(data,'base64'));
+    await call('Emulation.setDeviceMetricsOverride',{width:1366,height:900,deviceScaleFactor:1,mobile:false});
+    await pause(150);
+    assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'),'English guide fits the desktop viewport');
+   }
     results.push({path,...state,contentIds:state.ids,pathname:await evaluate('location.pathname'),narrow});console.log('PASS browser '+path);
   }
  }
