@@ -1,0 +1,210 @@
+<p><a href="../">知識庫首頁</a></p>
+
+<h1 id="article_top">simple_renesas_isp_uart_tool</h1>
+<p>R-Car U5L UART 直連 ISP 工具的操作指南，包含韌體更新、Log 判讀與 Boot／App 移植。</p>
+<p>使用 <code>FirmwareUpgradeUartTool.exe</code>，透過直接連到 MCU 的 USB-UART adapter 更新 App BIN。MCU 需先安裝相容的 ISP Boot。</p>
+<p>本例使用下列 R-Car U5L4 Basic Boot Loader 配對工程。</p>
+<ul>
+<li>Boot：<code>Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART</code></li>
+<li>App：<code>Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART_app</code></li>
+</ul>
+<p>ISP 資料採 framed UART。ISP COM 指連到 RLIN30 的 USB-UART adapter，診斷 COM 指連到 RLIN31 的板載 VCOM。以 Windows 裝置管理員當下顯示的連接埠為準，依 adapter 接線辨識用途。下方 Log 使用 <code>&lt;ISP COM&gt;</code> 代表實際選取的連接埠。</p>
+<p>更新範例使用 Tool v0.1.0.006 在實機上從 <strong>ISP-DEMO-B v1.0.1</strong> 更新至 <strong>ISP-DEMO-C v1.0.2</strong>。兩個範例 BIN 都是 21,684 bytes，CRC32 分別為 <code>375F6FA9</code> 與 <code>1878DDEC</code>。操作時依所選的 BIN 核對大小與 CRC。</p>
+
+<h2 id="connection-and-workflow">接線與操作</h2>
+<ul>
+<li>Adapter TX 接 MCU ISP RX，adapter RX 接 MCU ISP TX，並共地。使用與 MCU I/O 相容的 TTL／CMOS 電位，格式為 8-N-1，無流量控制。</li>
+<li>診斷終端使用獨立 UART。ISP COM 由 Tool 專用。</li>
+<li>在 e² studio 安裝 Boot 後，結束 Debug 並確認診斷 UART 出現 Boot 或 App 啟動訊息。接著以 standalone 模式更新配對 App 工程的 BIN。U5L4 範例使用 RLIN30 做 115200 baud 的 ISP，RLIN31 做診斷 Log。</li>
+</ul>
+
+<h3 id="step-1">第一步　選擇 COM 與 Device baud，開啟連線</h3>
+<ol>
+<li>在第一列的 <strong>COM</strong> 選取 ISP adapter，將 <strong>Device baud</strong> 設成韌體對應的速度。若 adapter 未列出，按 <strong>Refresh</strong>。</li>
+<li>按 <strong>Open + Sync Device</strong>，以 Direct UART 開啟 ISP 連線。</li>
+<li>確認連線區顯示正確的 MCU，以及目前的 <strong>App</strong> 或 <strong>Boot</strong> 角色。</li>
+</ol>
+<p>U5L4 連線時的 Tool Log 截錄</p>
+<pre><code class="language-text">[21:22:25] Direct UART open/sync: &lt;ISP COM&gt; / 115200 / 8-N-1. No Host Link probe or bridge commands.
+[21:22:25] Direct sync connected. Idle INFO probes continue; Cancel pauses sync, Close COM stops it.
+</code></pre>
+<p>若 COM 已開啟但 MCU 尚未回覆，畫面顯示 <code>COM open / waiting for sync</code>，Tool 會持續送唯讀 INFO。按 <strong>Discover / Resume Sync</strong> 可主動讀取目前角色，或恢復已暫停的同步。以下是兩種裝置狀態的實機探索截錄。</p>
+<pre><code class="language-text">[21:33:08] Live U5L4 / R7F711002AEBFP | Boot | UART / 115200 / 8-N-1 | target 0x00005504; installed metadata read only when valid App is reported.
+[22:02:01] Live U5L4 / R7F711002AEBFP | App | UART / 115200 / 8-N-1 | target 0x00005504; installed metadata read only when valid App is reported.
+</code></pre>
+
+<h3 id="step-2">第二步　載入與核對 App BIN</h3>
+<ol>
+<li>按 <strong>Load App BIN</strong>，選擇 App 工程 <code>e2studio/Debug</code> 產出的 <code>Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART_app_update.bin</code>。</li>
+<li>查看 <strong>File size</strong>、<strong>Calculated CRC32</strong> 與 <strong>Trailer CRC32</strong>。本次載入 1.0.2，畫面顯示 <code>21684 bytes</code>，兩個 CRC 欄都為 <code>0x1878DDEC</code>。</li>
+<li>確認 <strong>CRC comparison</strong> 為 <code>MATCH</code>、<strong>Metadata</strong> 為 <code>VALID</code>。使用 <strong>Details / Preflight</strong> 核對 live MCU、介面、App 位址、分區與政策。</li>
+</ol>
+<p>本機檔案檢查完成後，進度區顯示 <code>Idle / BIN inspected</code>，Tool Log 顯示下列通用完成訊息。檔案大小、CRC 和 Metadata 顯示在 BIN validation 區。</p>
+<pre><code class="language-text">[22:02:04] Operation completed: Operation completed.
+</code></pre>
+
+<h3 id="step-3">第三步　依裝置目前狀態進入 Boot</h3>
+<table>
+<thead>
+<tr>
+<th>目前狀態</th>
+<th>操作</th>
+<th>預期結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>已有有效 App 且 Tool 顯示 <strong>App</strong></td>
+<td>按一次 <strong>Enter Boot</strong>。等 Tool 確認 <strong>Boot</strong> 後再執行更新。</td>
+<td>Tool Log 顯示下方 Boot 確認訊息。U5L4 診斷終端顯示 <code>ISP ENTER reply complete; reset to Boot</code>。</td>
+</tr>
+<tr>
+<td>尚未安裝 App 或 App 無效，Tool 顯示 <strong>Boot</strong></td>
+<td>完成 BIN 檢查後，直接執行 <strong>Start Device Update</strong>。</td>
+<td>U5L4 診斷終端顯示 <code>App blank/invalid; Boot recovery required</code>，Tool 的探索訊息顯示 <code>| Boot |</code>。</td>
+</tr>
+<tr>
+<td>已有有效 App，但裝置目前已在 <strong>Boot</strong></td>
+<td>確認 live 角色為 <strong>Boot</strong>，在閒置期限前開始更新。</td>
+<td>裝置保持 <strong>Boot</strong>，直到跳回 App 或開始更新。</td>
+</tr>
+</tbody></table>
+<p>由 App 進入 Boot 時，診斷終端先顯示 App 已送完 ENTER 回覆，接著顯示 Boot 的 reset request <code>1</code> 與 FACI0 初始化。出現 <code>Flash initialization failed</code> 時，Boot 會禁止寫入。</p>
+<pre><code class="language-text">[22:02:05.839] ISP ENTER reply complete; reset to Boot
+[22:02:05.871] RRAM boot request ready; reset request=1
+[22:02:05.871] Flash initialization ready; FACI0
+</code></pre>
+<p>Tool 收到回覆並確認同一裝置已在 Boot 後顯示下列訊息。</p>
+<pre><code class="language-text">[22:02:06] ISP Boot confirmed. Start Device Update before the valid-App inactivity window expires.
+</code></pre>
+<p>若未確認 ENTER 回覆，Tool 會用唯讀 INFO 查明目前狀態。等 Tool 確認 Boot 後再繼續。ENTER 只送一次。</p>
+
+<h3 id="step-4">第四步　開始更新並核對各階段</h3>
+<ol>
+<li>按 <strong>Start Device Update</strong>。</li>
+<li>核對確認視窗中的裝置與 COM。保持裝置供電，直到 App 啟動確認完成。</li>
+<li>查看進度欄。Direct UART 的 Metadata 和資料傳輸在此顯示進度，Tool Log 稍後列出確認結果。U5L4 診斷終端可同時查看裝置端訊息。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Tool 進度</th>
+<th>裝置或 Tool 的預期輸出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>1/5 Metadata</code></td>
+<td>Tool 將核對後的 256-byte Metadata 送給 Boot。</td>
+</tr>
+<tr>
+<td><code>2/5 Start</code></td>
+<td>U5L4 診斷 Log 顯示 <code>ISP START bytes=21684 CRC32=0x1878DDEC</code>。</td>
+</tr>
+<tr>
+<td><code>3/5 Write</code></td>
+<td>接收端接受資料時，進度往前。U5L4 的 <code>ALIVE ... mode=BOOT active=1</code> 表示更新 session 正在執行。</td>
+</tr>
+<tr>
+<td><code>4/5 END CRC</code></td>
+<td>裝置核對映像 CRC。確認回覆後，Tool 開始確認 App。</td>
+</tr>
+<tr>
+<td><code>5/5 Confirm App</code></td>
+<td>Tool 等待裝置重啟，讀取 APP_READY 並比對全部已安裝的 Metadata。</td>
+</tr>
+</tbody></table>
+<p>診斷終端顯示 Boot 接受 START、更新進行中，以及完成 CRC 驗證與回覆。</p>
+<pre><code class="language-text">[22:02:15.919] ISP START bytes=21684 CRC32=0x1878DDEC
+[22:02:16.906] ALIVE count=11 | mode=BOOT active=1
+[22:02:19.186] ISP END CRC verified; reply complete; reset to App
+</code></pre>
+<p>同一筆更新的 Tool Log 接著顯示等待 App 啟動。</p>
+<pre><code class="language-text">[22:02:19] ISP END CRC acknowledged; waiting for APP_READY and installed identity. No automatic rewrite.
+</code></pre>
+
+<h3 id="step-5">第五步　確認 App 啟動並保存結果</h3>
+<p>確認畫面顯示 <strong>App confirmed</strong>，Log 有 <code>[COMPLETE]</code>。Tool 會核對 END ACK、App 啟動和安裝後的全部 256 bytes Metadata，才回報成功。下方原始 Log 將 END 狀態標為 <code>END/EOT</code>，目前 Tool 顯示 <code>END</code>。</p>
+<pre><code class="language-text">[22:02:20] UART ISP; input=21684; CRC32=0x1878DDEC; END acknowledged; APP_READY and all256 installed metadata bytes match.
+[22:02:20] UART program state: last confirmed=app_confirmed; START=acknowledged; END/EOT=acknowledged; accepted bytes=21684 (session acceptance); END/EOT ms=14
+[22:02:20] Report: JSON / HTML saved for this operation.
+[22:02:20] Operation completed: [COMPLETE] App CRC and startup confirmed; device bus released; COM open.
+</code></pre>
+<p>診斷終端顯示更新完成後的 reset request <code>2</code>、新 App 的版本與 CRC，再出現 <code>APP_READY</code> 與每秒一筆 <code>ALIVE</code>。</p>
+<pre><code class="language-text">[22:02:19.186] RRAM boot request ready; reset request=2
+[22:02:19.219] U5L4 UART ISP App | ISP-DEMO-C | v1.0.2 build=20261221 | LED toggle=125 ms
+[22:02:19.250] App valid bytes=21684 CRC32=0x1878DDEC
+[22:02:19.250] APP_READY; RLIN30 ISP; RLIN31 Log; Z/z = normal reset
+[22:02:20.221] ALIVE count=1 | mode=APP demo=ISP-DEMO-C LED toggle=125 ms active=0
+[22:02:21.240] ALIVE count=2 | mode=APP demo=ISP-DEMO-C LED toggle=125 ms active=0
+</code></pre>
+<p>按 <strong>Open Last Report</strong> 開啟報告。更新成功、失敗或取消後，JSON／HTML 會寫入 EXE 旁的 <code>reports/</code>。操作前按 <strong>Start Log</strong>、操作後按 <strong>Stop Log</strong>，可另存 UTF-8 Tool Log。用完通訊埠後按 <strong>Close COM</strong>，例示訊息為 <code>COM closed: &lt;ISP COM&gt;.</code>。</p>
+
+<h2 id="direct-display-and-sync">連線狀態與同步</h2>
+<ul>
+<li>開啟 COM 後，Tool 會用唯讀 INFO 跨 MCU 重啟同步。執行操作或裝置回報正在更新時，會暫停閒置探測。<strong>Cancel</strong> 可暫停閒置同步，<strong>Discover / Resume Sync</strong> 可恢復。</li>
+<li>需更換 COM 或 Device baud 時，先按 <strong>Close COM</strong> 釋放通訊埠。</li>
+<li>live INFO 會確認裝置角色與身分。回報已安裝有效 App 的裝置也須回傳完整 Metadata。實際更新前，worker 會重新檢查 live 目標與載入的 BIN。</li>
+<li><code>Operation completed: Operation completed.</code> 可能來自開啟 COM、裝置探索或本機 BIN 載入。確認更新結果時，請核對 <code>app_confirmed</code> 與 <code>[COMPLETE]</code>。</li>
+</ul>
+
+<h2 id="device-contract">裝置契約</h2>
+<p>工具使用 framed UART ISP。每筆 WRITE 傳送最多 64 bytes，更新只送一次 END。Boot 回覆 END 後，Tool 確認 APP_READY 和完整的已安裝 Metadata。</p>
+
+<h2 id="boot-app-flow">Boot／App 流程</h2>
+<h3 id="boot-啟動、等待與更新">Boot 啟動、等待與更新</h3>
+<pre><code class="language-mermaid">flowchart TD
+  accTitle: R-Car U5L Boot 的三種進入狀態與 UART ISP 更新
+  accDescr: Boot 驗證現有 App。更新完成的 reset 可直接交接，其他有效 App 依握手及等待時限決定是否停留。無效 App 留在 Boot recovery。
+  Reset([Reset 進 Boot]) --&gt; Check[初始化 FACI0 與 ISP UART，驗證 App]
+  Check --&gt; Valid{App 有效？}
+  Valid -- 否 --&gt; Ready[停留在 Boot，處理 INFO 與更新命令]
+  Valid -- 是 --&gt; Done{reset request 為 2？}
+  Done -- 是 --&gt; App([交接至 App])
+  Done -- 否 --&gt; Wait[一般 reset 等待 500 ms，ENTER 等待 30 s]
+  Wait -- 無活動且等待到期 --&gt; App
+  Wait -- 收到 INFO 握手 --&gt; Ready
+  Ready -- 閒置且仍有有效 App --&gt; App
+  Ready -- 收到 START --&gt; Flash{Flash 已就緒，Metadata 與範圍檢查通過？}
+  Flash -- 否 --&gt; Ready
+  Flash -- 是 --&gt; Write[接收 WRITE 並寫入 App 分區]
+  Write --&gt; End{完整 CRC 驗證及 END 回覆完成？}
+  End -- 否 --&gt; Hold[留在 Boot 並依裝置狀態判讀]
+  End -- 是 --&gt; Again[設定 request 2 並 reset]
+  Again --&gt; Reset
+</code></pre>
+<h3 id="app-啟動、同步與返回-boot">App 啟動、同步與返回 Boot</h3>
+<pre><code class="language-mermaid">flowchart TD
+  accTitle: R-Car U5L App 的 UART 同步與 ENTER 交接
+  accDescr: 已驗證的 App 宣告可用並回覆唯讀查詢。收到 ENTER 時，完整送出回覆後才要求 reset 進 Boot。
+  App([Boot 交接至 App]) --&gt; Ready[初始化 ISP UART 並宣告 APP_READY]
+  Ready --&gt; Loop[處理前景命令，每秒輸出一次 ALIVE]
+  Loop -- INFO 或 READ_METADATA --&gt; Info[回覆 App 身分或已安裝 Metadata]
+  Info --&gt; Loop
+  Loop -- 有效 ENTER --&gt; Reply{ENTER 回覆完整送出？}
+  Reply -- 否 --&gt; Loop
+  Reply -- 是 --&gt; Boot([設定 request 1，reset 進 Boot])
+</code></pre>
+
+<h2 id="porting">移植到自有 MCU 工程</h2>
+<p><strong>Boot 與 App 都需要整合 ISP 接收及回覆路徑。</strong> 從目標 MCU 和傳輸介面對應的 Boot／App 配對工程開始。下列路徑以 U5L4 工程為例。</p>
+<ul>
+<li><strong>ISP UART 與時序。</strong> 整合 <code>src/App</code> 的 <code>drv_isp_uart.c</code>、<code>board.c</code>、<code>timer_service.c</code> 與對應 header。參照 <code>src/config/config.h</code> 調整目標 clock、pin mux、UART RX／TX、IRQ 與向量掛接。使用獨立 UART 做 Log。</li>
+<li><strong>封包及裝置命令。</strong> 整合 <code>src/Middleware/isp</code> 的 <code>isp_protocol.c</code>、<code>isp_device.c</code> 與共用 header。前景接收迴圈走 <code>IspStreamFeed</code>、<code>IspDeviceProcess</code>、<code>IspEncode</code>。<code>INFO</code>（<code>0x01</code>）回覆提供 Boot／App 角色、身分、傳輸、baud、分區與已安裝映像狀態。</li>
+<li><strong>Boot／App 入口與交接。</strong> 連接 <code>src/App/custom_func.c</code> 的 <code>hardware_init()</code> 與 <code>loop()</code>。以 <code>boot_session.c</code> 管理 Boot 停留與握手，依目標調整 <code>drv_handoff.c</code>、startup 與 vector。App 收到 <code>ENTER</code>（<code>0x02</code>）後，先送完回覆，再要求 reset 進 Boot。兩個角色各自使用對應的工程編譯定義。</li>
+<li><strong>Metadata 與映像。</strong> 維持 <code>u5l_image.c</code>、image contract header、<code>user_def.h</code>、<code>section.ld</code> 與封裝的一致性。接上 <code>READ_METADATA</code>（<code>0x08</code>）及 <code>APP_READY</code>，核對 target ID、part、App 起址與容量、IRQ ABI、版本政策和 CRC。</li>
+<li><strong>Flash 操作。</strong> 透過 Boot 使用者層 <code>drv_flash.c</code> 及目標支援的 Flash driver，整合 App 範圍的擦除、寫入、讀取與驗證。</li>
+</ul>
+<p>依序確認移植結果。</p>
+<ol>
+<li><strong>只有 Boot 時同步。</strong> App 區空白時，按 <strong>Open + Sync Device</strong>，確認回報正確的 <strong>Boot</strong> 與裝置身分。Boot 可以在任何擦寫前以 INFO 回覆。</li>
+<li><strong>確認 App 同步。</strong> 安裝有效 App 後，確認 Tool 顯示 <strong>App</strong>，並能完整讀取已安裝 Metadata。UART 有資料時，PC 仍會核對回報的角色、介面和映像契約。</li>
+<li><strong>確認 App 進 Boot。</strong> 按一次 <strong>Enter Boot</strong>，核對同一裝置改為回報 <strong>Boot</strong>，並在診斷 UART 確認 ENTER 完整回覆後才 reset。</li>
+<li><strong>跑完整更新。</strong> U5L4 範例以 e² studio 建置配對 App，載入產出的 <code>_update.bin</code>。更新後核對 CRC、APP_READY 和已安裝的全部 256 bytes Metadata。</li>
+</ol>
+
+<h2 id="results-and-recovery">結果與復原</h2>
+<ul>
+<li>如出現 <code>Direct sync pending</code> 或沒有裝置回覆，核對 ISP COM、baud、協定、TX／RX 交叉、共地、電位以及獨立診斷 UART 的啟動訊息，再用 <strong>Discover / Resume Sync</strong> 重查裝置狀態。</li>
+<li>更新失敗時，保留 <strong>Error Details</strong>、報告與 MCU Log。<code>accepted bytes</code> 代表 session 接收量。安裝結果以映像 CRC 與 APP_READY 確認。</li>
+<li>END 結果未知時，保持供電並先做唯讀探索，釐清 live 狀態。Tool 只送一次 END。</li>
+<li>直連模式的 Host Link／MCU bridge counters 顯示 <strong>NOT_APPLICABLE</strong>。韌體若支援裝置 UART 診斷，計數代表裝置本次執行的快照。</li>
+</ul>

@@ -23,7 +23,7 @@
     "slide_RL78",
     "slide_secure_boot_fundamentals",
     "slide_simple_renesas_isp_tool",
-    "slide_firmware_upgrade_uart_tool",
+    "simple_renesas_isp_uart_tool",
     "slide_NUC980_Chili_Linux_6_6"
   ]
 }

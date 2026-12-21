@@ -1,0 +1,210 @@
+<p><a href="../">Knowledge base</a></p>
+
+<h1 id="article_top">simple_renesas_isp_uart_tool</h1>
+<p>Direct UART ISP tooling for R-Car U5L, including firmware updates, log interpretation and Boot/App integration.</p>
+<p>Use <code>FirmwareUpgradeUartTool.exe</code> to install an App BIN over a USB-UART adapter connected directly to the MCU. The MCU needs a compatible ISP Boot already installed.</p>
+<p>The example uses these R-Car U5L4 Basic Boot Loader projects.</p>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART_app</code></li>
+</ul>
+<p>The data connection uses framed UART ISP. The ISP COM is the USB-UART adapter connected to RLIN30. The diagnostic COM is the onboard VCOM connected to RLIN31. Use the port names currently shown in Windows Device Manager and match them to the adapter wiring. The log excerpts use <code>&lt;ISP COM&gt;</code> for the port selected in the Tool.</p>
+<p>The update example was captured on the board with Tool v0.1.0.006, from <strong>ISP-DEMO-B v1.0.1</strong> to <strong>ISP-DEMO-C v1.0.2</strong>. Both example BINs are 21,684 bytes, with CRC32 values <code>375F6FA9</code> and <code>1878DDEC</code>, respectively. Check the size and CRC of the BIN selected for the update.</p>
+
+<h2 id="connection-and-workflow">Connection and workflow</h2>
+<ul>
+<li>Connect adapter TX to MCU ISP RX, adapter RX to MCU ISP TX, and share GND. Match the MCU I/O voltage and use TTL/CMOS signaling. The connection uses 8-N-1 without flow control.</li>
+<li>Keep the diagnostic terminal on its own UART. The Tool needs exclusive access to the ISP COM.</li>
+<li>After installing the Boot in e² studio, exit Debug and check the diagnostic UART for a Boot or App startup message. Update the paired App BIN in standalone mode. In the U5L4 example, RLIN30 carries ISP at 115200 baud and RLIN31 carries the diagnostic log.</li>
+</ul>
+
+<h3 id="step-1">1. Select COM and Device baud, then open and sync</h3>
+<ol>
+<li>In the first row, select the ISP adapter under <strong>COM</strong> and set <strong>Device baud</strong> to the firmware setting. Use <strong>Refresh</strong> if the adapter is missing.</li>
+<li>Click <strong>Open + Sync Device</strong> to open the Direct UART ISP connection.</li>
+<li>Check that the group shows the expected MCU and its current <strong>App</strong> or <strong>Boot</strong> role.</li>
+</ol>
+<p>Tool Log excerpt from the U5L4 connection</p>
+<pre><code class="language-text">[21:22:25] Direct UART open/sync: &lt;ISP COM&gt; / 115200 / 8-N-1. No Host Link probe or bridge commands.
+[21:22:25] Direct sync connected. Idle INFO probes continue; Cancel pauses sync, Close COM stops it.
+</code></pre>
+<p>If the COM opens before the MCU responds, the Tool shows <code>COM open / waiting for sync</code> and continues read-only INFO probes. Use <strong>Discover / Resume Sync</strong> to explicitly read the current role or restart paused probing. These hardware Log excerpts show discovery in each device role.</p>
+<pre><code class="language-text">[21:33:08] Live U5L4 / R7F711002AEBFP | Boot | UART / 115200 / 8-N-1 | target 0x00005504; installed metadata read only when valid App is reported.
+[22:02:01] Live U5L4 / R7F711002AEBFP | App | UART / 115200 / 8-N-1 | target 0x00005504; installed metadata read only when valid App is reported.
+</code></pre>
+
+<h3 id="step-2">2. Load and validate the App BIN</h3>
+<ol>
+<li>Select <strong>Load App BIN</strong> and open <code>Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART_app_update.bin</code> from the App project's <code>e2studio/Debug</code> folder.</li>
+<li>Check <strong>File size</strong>, <strong>Calculated CRC32</strong> and <strong>Trailer CRC32</strong>. Load the 1.0.2 BIN for this example. The UI shows <code>21684 bytes</code> and <code>0x1878DDEC</code> in both CRC fields.</li>
+<li>Confirm <strong>CRC comparison</strong> is <code>MATCH</code> and <strong>Metadata</strong> is <code>VALID</code>. Use <strong>Details / Preflight</strong> to check the live MCU, interface, App address, partition, and policy.</li>
+</ol>
+<p>The Tool displays <code>Idle / BIN inspected</code> after the local inspection. The Tool Log shows the generic completion line below. File size, CRC and Metadata appear in the BIN validation fields.</p>
+<pre><code class="language-text">[22:02:04] Operation completed: Operation completed.
+</code></pre>
+
+<h3 id="step-3">3. Select the path for the current device state</h3>
+<table>
+<thead>
+<tr>
+<th>Current state</th>
+<th>Action</th>
+<th>Expected feedback</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A valid App is running and the Tool shows <strong>App</strong></td>
+<td>Click <strong>Enter Boot</strong> once. Wait for the Tool to confirm <strong>Boot</strong>, then continue to the update.</td>
+<td>Tool Log shows the Boot confirmation below. On U5L4, the diagnostic terminal shows <code>ISP ENTER reply complete; reset to Boot</code>.</td>
+</tr>
+<tr>
+<td>No valid App is installed and the Tool shows <strong>Boot</strong></td>
+<td>Proceed directly to <strong>Start Device Update</strong> after the BIN checks.</td>
+<td>On U5L4, the diagnostic terminal shows <code>App blank/invalid; Boot recovery required</code>. The Tool discovery line shows <code>| Boot |</code>.</td>
+</tr>
+<tr>
+<td>A valid App exists but the MCU is already in <strong>Boot</strong></td>
+<td>Confirm the live role is <strong>Boot</strong> and continue to the update before the valid-App inactivity window expires.</td>
+<td>The device role remains <strong>Boot</strong> until it returns to App or enters an update.</td>
+</tr>
+</tbody></table>
+<p>When entering Boot from App, the diagnostic terminal shows the completed ENTER reply, then Boot reset request <code>1</code> and FACI0 initialization. A <code>Flash initialization failed</code> message means Boot will block writes.</p>
+<pre><code class="language-text">[22:02:05.839] ISP ENTER reply complete; reset to Boot
+[22:02:05.871] RRAM boot request ready; reset request=1
+[22:02:05.871] Flash initialization ready; FACI0
+</code></pre>
+<p>The Tool confirms the same device is now in Boot.</p>
+<pre><code class="language-text">[22:02:06] ISP Boot confirmed. Start Device Update before the valid-App inactivity window expires.
+</code></pre>
+<p>If ENTER's reply is unconfirmed, the Tool checks the live state using read-only INFO. Continue only after the Tool confirms Boot. ENTER is sent once.</p>
+
+<h3 id="step-4">4. Start the update and follow the stages</h3>
+<ol>
+<li>Click <strong>Start Device Update</strong>.</li>
+<li>Confirm the target and COM in the dialog. Keep device power on through startup confirmation.</li>
+<li>Check the progress field while the Tool transfers the image. In Direct UART, metadata and data transfer show progress here. The Tool Log summarizes the confirmed result later. The U5L4 diagnostic Log can be viewed on the diagnostic terminal in parallel.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Tool progress</th>
+<th>Device or Tool evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>1/5 Metadata</code></td>
+<td>The Tool sends the validated 256-byte Metadata to Boot.</td>
+</tr>
+<tr>
+<td><code>2/5 Start</code></td>
+<td>The U5L4 diagnostic Log shows <code>ISP START bytes=21684 CRC32=0x1878DDEC</code>.</td>
+</tr>
+<tr>
+<td><code>3/5 Write</code></td>
+<td>Progress advances as the receiver accepts data. On U5L4, <code>ALIVE ... mode=BOOT active=1</code> shows that the update session is active.</td>
+</tr>
+<tr>
+<td><code>4/5 END CRC</code></td>
+<td>The device verifies the image CRC. Once the reply is acknowledged, the Tool starts App confirmation.</td>
+</tr>
+<tr>
+<td><code>5/5 Confirm App</code></td>
+<td>The Tool waits through the restart, checks APP_READY and compares all installed Metadata bytes.</td>
+</tr>
+</tbody></table>
+<p>The diagnostic terminal shows START acceptance, the active update and completion of the CRC check and reply.</p>
+<pre><code class="language-text">[22:02:15.919] ISP START bytes=21684 CRC32=0x1878DDEC
+[22:02:16.906] ALIVE count=11 | mode=BOOT active=1
+[22:02:19.186] ISP END CRC verified; reply complete; reset to App
+</code></pre>
+<p>The Tool Log for the same update then shows that it is waiting for App startup.</p>
+<pre><code class="language-text">[22:02:19] ISP END CRC acknowledged; waiting for APP_READY and installed identity. No automatic rewrite.
+</code></pre>
+
+<h3 id="step-5">5. Confirm the running App and save the result</h3>
+<p>Check for <strong>App confirmed</strong> and the <code>[COMPLETE]</code> log. The Tool checks the END acknowledgment, the running App and all 256 installed Metadata bytes before it reports success. The captured log labels the END state <code>END/EOT</code>. Current builds display <code>END</code>.</p>
+<pre><code class="language-text">[22:02:20] UART ISP; input=21684; CRC32=0x1878DDEC; END acknowledged; APP_READY and all256 installed metadata bytes match.
+[22:02:20] UART program state: last confirmed=app_confirmed; START=acknowledged; END/EOT=acknowledged; accepted bytes=21684 (session acceptance); END/EOT ms=14
+[22:02:20] Report: JSON / HTML saved for this operation.
+[22:02:20] Operation completed: [COMPLETE] App CRC and startup confirmed; device bus released; COM open.
+</code></pre>
+<p>The diagnostic terminal shows reset request <code>2</code> after the update, the new App version and CRC, then <code>APP_READY</code> and one <code>ALIVE</code> line per second.</p>
+<pre><code class="language-text">[22:02:19.186] RRAM boot request ready; reset request=2
+[22:02:19.219] U5L4 UART ISP App | ISP-DEMO-C | v1.0.2 build=20261221 | LED toggle=125 ms
+[22:02:19.250] App valid bytes=21684 CRC32=0x1878DDEC
+[22:02:19.250] APP_READY; RLIN30 ISP; RLIN31 Log; Z/z = normal reset
+[22:02:20.221] ALIVE count=1 | mode=APP demo=ISP-DEMO-C LED toggle=125 ms active=0
+[22:02:21.240] ALIVE count=2 | mode=APP demo=ISP-DEMO-C LED toggle=125 ms active=0
+</code></pre>
+<p>Use <strong>Open Last Report</strong> to open the saved report. Successful, failed and canceled updates generate a JSON/HTML report beside the EXE under <code>reports/</code>. Use <strong>Start Log</strong> before an operation and <strong>Stop Log</strong> afterward to retain the Tool Log as UTF-8 text. Use <strong>Close COM</strong> when the port is no longer needed. The example shows <code>COM closed: &lt;ISP COM&gt;.</code>.</p>
+
+<h2 id="direct-display-and-sync">Direct display and sync</h2>
+<ul>
+<li>Opening COM enables read-only INFO across MCU reboot. Idle probes pause during explicit commands or while the device reports an active update. <strong>Cancel</strong> pauses idle sync and <strong>Discover / Resume Sync</strong> starts it again.</li>
+<li><strong>Close COM</strong> releases the port for changes to COM or Device baud.</li>
+<li>A live INFO reply confirms the device role and reported identity. A device reporting a valid installed App must also return its complete Metadata. Before a write, the worker rechecks the live target and the loaded BIN.</li>
+<li>The status line <code>Operation completed: Operation completed.</code> may come from opening COM, discovery or local BIN loading. For an update, look for <code>app_confirmed</code> and <code>[COMPLETE]</code>.</li>
+</ul>
+
+<h2 id="device-contract">Device contract</h2>
+<p>The Tool uses framed UART ISP. Each WRITE carries up to 64 bytes and the Tool sends END once. After Boot acknowledges END, the Tool checks APP_READY and all installed Metadata bytes.</p>
+
+<h2 id="boot-app-flow">Boot and App flows</h2>
+<h3 id="boot-啟動、等待與更新">Boot startup, handshake and update</h3>
+<pre><code class="language-mermaid">flowchart TD
+  accTitle: R-Car U5L Boot entry conditions and UART ISP update
+  accDescr: Boot checks the installed App. A reset after an update goes directly to the verified App. Other valid App states follow the handshake window. An invalid App stays in recovery.
+  Reset([Reset into Boot]) --&gt; Check[Initialize FACI0 and ISP UART, then validate App]
+  Check --&gt; Valid{Valid App?}
+  Valid -- No --&gt; Ready[Remain in Boot to handle INFO and update commands]
+  Valid -- Yes --&gt; Done{Reset request 2?}
+  Done -- Yes --&gt; App([Hand off to App])
+  Done -- No --&gt; Wait[Wait 500 ms after a normal reset or 30 s after ENTER]
+  Wait -- Idle window expires --&gt; App
+  Wait -- INFO handshake received --&gt; Ready
+  Ready -- Idle with a valid App --&gt; App
+  Ready -- START received --&gt; Flash{Flash ready and Metadata and range checks passed?}
+  Flash -- No --&gt; Ready
+  Flash -- Yes --&gt; Write[Accept WRITE and program the App partition]
+  Write --&gt; End{Full CRC valid and END reply complete?}
+  End -- No --&gt; Hold[Remain in Boot and inspect the device state]
+  End -- Yes --&gt; Again[Set request 2 and reset]
+  Again --&gt; Reset
+</code></pre>
+<h3 id="app-啟動、同步與返回-boot">App startup, synchronization and ENTER</h3>
+<pre><code class="language-mermaid">flowchart TD
+  accTitle: R-Car U5L App synchronization and ENTER handoff
+  accDescr: The verified App announces readiness and replies to read-only queries. It requests reset into Boot only after transmitting a complete ENTER reply.
+  App([Boot hands off to App]) --&gt; Ready[Initialize ISP UART and report APP_READY]
+  Ready --&gt; Loop[Handle foreground commands and log ALIVE once per second]
+  Loop -- INFO or READ_METADATA --&gt; Info[Reply with App identity or installed Metadata]
+  Info --&gt; Loop
+  Loop -- Valid ENTER --&gt; Reply{ENTER reply completely sent?}
+  Reply -- No --&gt; Loop
+  Reply -- Yes --&gt; Boot([Set request 1 and reset into Boot])
+</code></pre>
+
+<h2 id="porting">Porting to an MCU project</h2>
+<p>Bring the ISP receive/reply path up in <strong>both Boot and App</strong>. Start from the firmware pair for the chosen MCU and transport. The paths below are from the U5L4 reference pair.</p>
+<ul>
+<li><strong>ISP UART and timing.</strong> In <code>src/App</code>, integrate <code>drv_isp_uart.c</code>, <code>board.c</code>, <code>timer_service.c</code> and their headers. Adapt the target clock, pin mux, UART RX/TX and IRQ/vector bindings using <code>src/config/config.h</code> as a reference. Keep the Log UART on a separate channel.</li>
+<li><strong>Framing and device operations.</strong> In <code>src/Middleware/isp</code>, integrate <code>isp_protocol.c</code>, <code>isp_device.c</code> and their shared headers. Use <code>IspStreamFeed</code>, <code>IspDeviceProcess</code> and <code>IspEncode</code> in the foreground receive loop. The <code>INFO</code> (<code>0x01</code>) reply carries the Boot/App role, identity, transport, baud, partition and installed-image state.</li>
+<li><strong>Boot and App integration.</strong> Wire <code>hardware_init()</code> and <code>loop()</code> in <code>src/App/custom_func.c</code>. Use <code>boot_session.c</code> for the Boot residence and handshake. Adapt <code>drv_handoff.c</code> and startup/vector files to the target. On <code>ENTER</code> (<code>0x02</code>), App sends the complete reply before requesting reset into Boot. Build each role with its project defines.</li>
+<li><strong>Metadata and image.</strong> Keep <code>u5l_image.c</code>, its contract headers, <code>user_def.h</code>, <code>section.ld</code> and image packaging consistent. Bind <code>READ_METADATA</code> (<code>0x08</code>) and <code>APP_READY</code>. Match target ID, part, App start and capacity, IRQ ABI, version policy and CRC.</li>
+<li><strong>Flash operations.</strong> Bind App-range erase, program, read and verify through the Boot user layer <code>drv_flash.c</code> and the target's supported Flash driver.</li>
+</ul>
+<p>Validate integration in this order.</p>
+<ol>
+<li><strong>Boot-only sync.</strong> With a blank App slot, use <strong>Open + Sync Device</strong> and confirm the correct <strong>Boot</strong> role and identity. A blank App can sync through INFO before any Flash operation.</li>
+<li><strong>App sync.</strong> With a valid App, confirm <strong>App</strong> and a complete installed Metadata read. The PC checks the reported role, transport and image contract even when UART bytes are arriving.</li>
+<li><strong>App to Boot.</strong> Click <strong>Enter Boot</strong> once and confirm the same target now reports <strong>Boot</strong>. Check the complete ENTER reply and reset on the diagnostic UART.</li>
+<li><strong>End-to-end test.</strong> Build the matching App in e² studio for the U5L4 example, load the resulting <code>_update.bin</code>, and check the final CRC, APP_READY and all 256 installed Metadata bytes after updating.</li>
+</ol>
+
+<h2 id="results-and-recovery">Results and recovery</h2>
+<ul>
+<li>For <code>Direct sync pending</code> or a missing reply, check the ISP COM, baud, protocol, crossed TX/RX, common ground and logic voltage. Read the separate MCU startup Log and use <strong>Discover / Resume Sync</strong> to recheck the current state.</li>
+<li>For a failed update, preserve <strong>Error Details</strong>, the report and the MCU Log. <code>accepted bytes</code> describes session acceptance. Installed CRC and APP_READY provide the final result.</li>
+<li>If END is unconfirmed, keep device power and use read-only discovery to establish the live state. The Tool sends END once.</li>
+<li>Host Link/MCU bridge counters show <strong>NOT_APPLICABLE</strong> on the direct connection. Device UART diagnostics, when supported, are snapshots of the device's current run.</li>
+</ul>

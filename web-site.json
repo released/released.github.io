@@ -113,6 +113,10 @@
       "html": "option_byte_calculator/rl78/index.html"
     },
     {
+      "html": "simple_renesas_isp_uart_tool/index.html",
+      "source": "simple_renesas_isp_uart_tool/index.md"
+    },
+    {
       "html": "slide_boot_loader_for_RA6/app-development.html",
       "source": "slide_boot_loader_for_RA6/app-development.md"
     },
@@ -425,8 +429,7 @@
       "source": "slide_boot_loader_for_RL78/xmodem-device.md"
     },
     {
-      "html": "slide_firmware_upgrade_uart_tool/index.html",
-      "source": "slide_firmware_upgrade_uart_tool/index.md"
+      "html": "slide_firmware_upgrade_uart_tool/index.html"
     },
     {
       "html": "slide_NUC980_Chili_Linux_6_6/board.html",
@@ -740,8 +743,10 @@
   "runtimeFiles": {
     "assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
     "assets/guide-language.js": "450f3958be7c3bde0b68ae6149b6156f2854ca2a4736e57e23b545a0c9c67e8b",
-    "assets/guide-static-index.js": "695e973e65a82bced3c9b73751b2cf953922dd03f973165c1d48865e4409f981",
+    "assets/guide-static-index.js": "be84dee68e69c3206b1b565cc2c08aefd51e707df6760edae9d7ed9fbc30b983",
     "assets/guide-static/assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
+    "assets/guide-static/simple_renesas_isp_uart_tool/index.en.html": "10bd9ba54d317af44baa1490af2f9631b1cba861dee94de3a2a092d7f37d5358",
+    "assets/guide-static/simple_renesas_isp_uart_tool/index.zh-Hant.html": "39ae458920a7c69fb2d1e11eb155009f0a0897858984840c56b0c71ae69e097a",
     "assets/guide-static/slide_boot_loader_for_RA6/app-development.en.html": "db8aeb93c945588a8f0dfc7d823c029e056b438673a135d04b0fca86a2c36eb0",
     "assets/guide-static/slide_boot_loader_for_RA6/app-development.zh-Hant.html": "04f3f7a21f6354ed0fa093f23becd5a1ca704bed8bf0ed67686b5ccd82a27fd0",
     "assets/guide-static/slide_boot_loader_for_RA6/architecture.en.html": "be331837530fa86bc3463a6d4b8e013704209b06dcc2438f34cc0d46de99882d",
@@ -898,8 +903,6 @@
     "assets/guide-static/slide_boot_loader_for_RL78/uart-device.zh-Hant.html": "8e552f07653df45a5c94edc853273612d0c7d0f6b787ca4d587e45483bd29052",
     "assets/guide-static/slide_boot_loader_for_RL78/xmodem-device.en.html": "b4dfff8c492f9ee3af40ba1ff8ddecae769eeb7b2f2c1951a0b87789a14d093d",
     "assets/guide-static/slide_boot_loader_for_RL78/xmodem-device.zh-Hant.html": "ac3692733814fe294cadb092ee9d80d48fe3ddc0e6686e7f689f62b7c5cc99fb",
-    "assets/guide-static/slide_firmware_upgrade_uart_tool/index.en.html": "1d8b8852dc7d0c23a9b8693ca671f4ba2f45ec8b7ecb715dd8536aa2e794e560",
-    "assets/guide-static/slide_firmware_upgrade_uart_tool/index.zh-Hant.html": "f2b3a378f3c6c6aaa2ac4158b97b08900ae4031e6c70d2f760c7bde287884a63",
     "assets/guide-static/slide_simple_renesas_isp_tool/can-fd.en.html": "eb4185fea9f49294e3726f6b1b1251318bc969b83a99db9316fb6df5026b2186",
     "assets/guide-static/slide_simple_renesas_isp_tool/can-fd.zh-Hant.html": "489a4235493ee98844a0fa72e39807f4afd62f60725693a94f510a87b281f6ba",
     "assets/guide-static/slide_simple_renesas_isp_tool/can-protocol.en.html": "26e99f9a34ce3e873366989626026b2aa8bcd3289b3bdc39ced0f7daea14d727",
@@ -976,7 +979,7 @@
     "assets/previews/e198487e40585c2670e8cca1.webp": "e198487e40585c2670e8cca1acd2a002ddf14fccffb656344e09f322da25c4e0",
     "assets/previews/ef2cfb968afd05c00881c89e.webp": "ef2cfb968afd05c00881c89e43e97eaba4827e1623e983a15b7aa0a3cb257257",
     "assets/previews/manifest.json": "0bc9bd2169a52817b2b57ed6ee6bc584da53f7244f180a9570188f1b235cc25e",
-    "assets/site-search.json": "2a445d70450ee68ebaac5238eb0d89e1c8572dee7af30589671a72cec4b0cee1",
+    "assets/site-search.json": "304986b246df661511e5510cbcaedc4916fc750186421c0aeedc85e6e9817a64",
     "assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "example_code/img/how_to_download.jpg": "c8b71f4aa76299951ff168cd10d056d1f5909882dd44bb424d3933c0db712bfa",
     "example_code/img/how_to_search_1.jpg": "1463e1f5b8d4b78971fae602b967a856fe0e1b717e1984cae2138bb4a45b2349",
@@ -1042,6 +1045,7 @@
     "notices_can_uds/assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
     "notices_can_uds/assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "notices_i2c/assets/pmbus.png": "8c93ec2e1b2b08da84d4a529b58e802ed945ab4814631cbd186a539d5af1980d",
+    "simple_renesas_isp_uart_tool/guide-languages.js": "9fdb6da18becf1edd99ee7d5bf47a1aa5f841ba8ef27f1aeda1f15dbdf34b299",
     "slide_NUC980_Chili_Linux_6_6/assets/01-kernel-menu.png": "5611599b053aae0396540f84bee67cf67f94f15fa41082894bfe00d8a435c18a",
     "slide_NUC980_Chili_Linux_6_6/assets/02-libusb-search.png": "9c13a8cfe53b4164b0f4519051c5e6922956133371ef298488d241a902f60780",
     "slide_NUC980_Chili_Linux_6_6/assets/03-dts-menu.png": "0c2d95209295a2cec709752f11301d7202dbf367b7f1bfb6246bf8db41e027d3",
@@ -1839,7 +1843,6 @@
     "slide_boot_loader_for_RL78/img/xmodem_under_xfer.jpg": "342f599f517021e761821ccfbb1ba12426bc2f97c808ecc5c2985f78ef1cb065",
     "slide_boot_loader_for_RL78/img/xmodem_under_xfer2.jpg": "1d59f21c6d2ee859a82bdae448f92ae3778be2ca79aec3e370880b91f71c1b8b",
     "slide_boot_loader_for_RL78/img/xmodem_under_xfer3.jpg": "f4c072e1c5e1899980f271ecf7bfbdedbe30dbe13f3b9bf29f4517fe7b0aa499",
-    "slide_firmware_upgrade_uart_tool/guide-languages.js": "d77f5b271f8ebd08b340471b67563a1c6c01ee75cb2c6125a0ee6136622e0b78",
     "slide_secure_boot_fundamentals/assets/diagrams/image-layout.svg": "1f3465fcbd486fe8dc5a5cf1ab872b6e7cfccb897d81ea87271036b6f5d0e27e",
     "slide_simple_renesas_isp_tool/guide-languages.js": "f71ef055a7606e98458938ada6318bb80949444a50bb65015abba6f2818951ef",
     "slide_simple_renesas_isp_tool/images/custom_transfer/CAN_custom_transfer_1.png": "04bc0db7ad922ea4e74c24220babdb92310056ad779164696f1c5357e9a6b3d1",
@@ -2642,9 +2645,9 @@
       "source_sha256": "42f4c8460ab839f62309a6d204b5d696c4a88f34dbb0d83d0ca4776fb4acca46"
     },
     {
-      "source": "slide_firmware_upgrade_uart_tool/index.md",
-      "english": "slide_firmware_upgrade_uart_tool/index.en.md",
-      "source_sha256": "8242471ce07c3f178d9f8a81a0a8b99acae97dd2a0e0e4ef1ef2f5cc33e9b25a"
+      "source": "simple_renesas_isp_uart_tool/index.md",
+      "english": "simple_renesas_isp_uart_tool/index.en.md",
+      "source_sha256": "b02287b8fac00ad2f0c3f45e850e06f7ac1d0e115eac1e0ab13dbf6b4b293029"
     }
   ]
 }

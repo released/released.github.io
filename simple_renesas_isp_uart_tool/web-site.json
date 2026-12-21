@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "site": "slide_firmware_upgrade_uart_tool",
+  "site": "simple_renesas_isp_uart_tool",
   "runtime": "2.0",
   "pages": [
     {
@@ -9,7 +9,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "d77f5b271f8ebd08b340471b67563a1c6c01ee75cb2c6125a0ee6136622e0b78"
+    "guide-languages.js": "9fdb6da18becf1edd99ee7d5bf47a1aa5f841ba8ef27f1aeda1f15dbdf34b299"
   },
   "dependencies": [
     {
@@ -25,7 +25,7 @@
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "8242471ce07c3f178d9f8a81a0a8b99acae97dd2a0e0e4ef1ef2f5cc33e9b25a"
+      "source_sha256": "b02287b8fac00ad2f0c3f45e850e06f7ac1d0e115eac1e0ab13dbf6b4b293029"
     }
   ]
 }
