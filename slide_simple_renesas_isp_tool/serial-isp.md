@@ -26,13 +26,13 @@ I2C／UART／Xmodem 的共用接線、相容條件、操作流程與診斷。
 
 
 <!-- SERIAL_PLATFORM_NAV_BEGIN -->
-**接線速查：** [RL78](serial-wiring.html#serial-rl78-wiring) · [RH850](https://released.github.io/slide_boot_loader_for_RH850/examples.html#example-wiring) · [RA6](https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring)
+**接線速查：** [RL78](serial-wiring.html#serial-rl78-wiring) · [RH850](https://released.github.io/slide_boot_loader_for_RH850/examples.html#example-wiring) · [RA6](https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) · [U5L](https://released.github.io/slide_boot_loader_for_U5L/serial-device.html#u5l4-evm-wiring)
 
 | 介面 | 操作入口 | Bootloader／MCU 工程 |
 | --- | --- | --- |
-| I2C | [I2C 操作](https://released.github.io/slide_simple_renesas_isp_tool/i2c.html) | [RL78](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html)／[RH850](https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html)／[RA6](https://released.github.io/slide_boot_loader_for_RA6/i2c-device.html) |
-| UART | [UART 操作](https://released.github.io/slide_simple_renesas_isp_tool/uart.html) | [RL78](https://released.github.io/slide_boot_loader_for_RL78/uart-device.html)／[RH850](https://released.github.io/slide_boot_loader_for_RH850/uart-device.html)／[RA6](https://released.github.io/slide_boot_loader_for_RA6/uart-device.html) |
-| Xmodem | [Xmodem 操作](https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html) | [RL78](https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html)／[RH850](https://released.github.io/slide_boot_loader_for_RH850/xmodem-device.html)／[RA6](https://released.github.io/slide_boot_loader_for_RA6/xmodem-device.html) |
+| I2C | [I2C 操作](https://released.github.io/slide_simple_renesas_isp_tool/i2c.html) | [RL78](https://released.github.io/slide_boot_loader_for_RL78/i2c-device.html)／[RH850](https://released.github.io/slide_boot_loader_for_RH850/i2c-device.html)／[RA6](https://released.github.io/slide_boot_loader_for_RA6/i2c-device.html)／[U5L](https://released.github.io/slide_boot_loader_for_U5L/i2c-device.html) |
+| UART | [UART 操作](https://released.github.io/slide_simple_renesas_isp_tool/uart.html) | [RL78](https://released.github.io/slide_boot_loader_for_RL78/uart-device.html)／[RH850](https://released.github.io/slide_boot_loader_for_RH850/uart-device.html)／[RA6](https://released.github.io/slide_boot_loader_for_RA6/uart-device.html)／[U5L](https://released.github.io/slide_boot_loader_for_U5L/uart-device.html) |
+| Xmodem | [Xmodem 操作](https://released.github.io/slide_simple_renesas_isp_tool/xmodem.html) | [RL78](https://released.github.io/slide_boot_loader_for_RL78/xmodem-device.html)／[RH850](https://released.github.io/slide_boot_loader_for_RH850/xmodem-device.html)／[RA6](https://released.github.io/slide_boot_loader_for_RA6/xmodem-device.html)／[U5L](https://released.github.io/slide_boot_loader_for_U5L/xmodem-device.html) |
 <!-- SERIAL_PLATFORM_NAV_END -->
 
 - Tool 只開啟 bridge 的 Host Link COM。

@@ -93,7 +93,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "f71ef055a7606e98458938ada6318bb80949444a50bb65015abba6f2818951ef"
+    "guide-languages.js": "9cd23fd6da2eed986d0b9b8b4d0e88ff02ed416b579d2504b91c2ea0668d4d95"
   },
   "dependencies": [
     {
@@ -118,7 +118,7 @@
     {
       "source": "can-fd.md",
       "english": "can-fd.en.md",
-      "source_sha256": "cab764a0ddab76db7749595ebe1b83b177f3bd981e6f5890f9a04165f24770d4"
+      "source_sha256": "e2097445dbef0273fbdce92b1103b8dab372c1173747172c42ffd6e3725d0079"
     },
     {
       "source": "can-protocol.md",
@@ -128,7 +128,7 @@
     {
       "source": "can-update.md",
       "english": "can-update.en.md",
-      "source_sha256": "82edb4d8830cd6ee12b07077dff5336bee91b297cfec418e126a1c35e1ced847"
+      "source_sha256": "734a13d38688945e81e4bcbcb8850726a7224b39a55360929ef557123ba69c74"
     },
     {
       "source": "custom-transfer.md",
@@ -138,12 +138,12 @@
     {
       "source": "device-guides.md",
       "english": "device-guides.en.md",
-      "source_sha256": "3d5e818a3b2617250e51086d60707d61646dde452badd6b826f71d15240c8757"
+      "source_sha256": "d5b87a08abff1f0109de2371747b91fbd75a871cc3de4049003f82af53f33132"
     },
     {
       "source": "downloads.md",
       "english": "downloads.en.md",
-      "source_sha256": "08b2012c000c64ea72da0bc6bf69c81b8981b44d5fd9aee9f44a0b481f14b177"
+      "source_sha256": "00e7bd0f441c12bacf1a5c9273b7124992ea555348cc87d20309bbf61ec7b665"
     },
     {
       "source": "field-reference.md",
@@ -163,12 +163,12 @@
     {
       "source": "i2c.md",
       "english": "i2c.en.md",
-      "source_sha256": "f1b6632b45b8a732e51b2c1fdb114144bcc3fd9d317548302ee39a0a55b52ee2"
+      "source_sha256": "ab8430c1ce5db8dd1cd26b96f5dcbf93a527d3b2e253a4a6237a41878dee5889"
     },
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "a5ea85f06aeca6dcbbe41c08bf5065dbfa7b41abaf1a2e6afed2ca98253a0cc9"
+      "source_sha256": "6dbf2921ce9c2cc7ff9c5d7f60bb4c7128e591f08ffa006f23ea2ec1844cf059"
     },
     {
       "source": "operation.md",
@@ -193,7 +193,7 @@
     {
       "source": "serial-isp.md",
       "english": "serial-isp.en.md",
-      "source_sha256": "5b9c3dcf97c7e4306462a94b693c499ff0dc44742017d212273ee1b081a82e74"
+      "source_sha256": "29f208c44826c3bd3c2825300b2cc9bdc087851853f64e11f6fa922792351275"
     },
     {
       "source": "serial-transfer.md",
@@ -203,7 +203,7 @@
     {
       "source": "serial-wiring.md",
       "english": "serial-wiring.en.md",
-      "source_sha256": "0b1e66e2eb8f46b4e4d40f26c9af1a05772c063f013898fedb9af683cd344e9e"
+      "source_sha256": "0175057320d8f6640aabb306c87677dc4902bb6cd8e1e9e79c1dcc8d9a54582e"
     },
     {
       "source": "status-and-reports.md",
@@ -213,7 +213,7 @@
     {
       "source": "uart.md",
       "english": "uart.en.md",
-      "source_sha256": "97a1258b5a219611e2521b93920df3d6035708533455efd525b35607a2fee688"
+      "source_sha256": "7896d83a1356414e7677b9212dd3998d6af8174fd94ae61da1f92f73270ec599"
     },
     {
       "source": "update-results.md",
@@ -223,7 +223,7 @@
     {
       "source": "xmodem.md",
       "english": "xmodem.en.md",
-      "source_sha256": "42f4c8460ab839f62309a6d204b5d696c4a88f34dbb0d83d0ca4776fb4acca46"
+      "source_sha256": "0e00b2c11f31ba58a16461fc72d3aa4364f40159e450b44f5c8ec127a420f185"
     }
   ]
 }

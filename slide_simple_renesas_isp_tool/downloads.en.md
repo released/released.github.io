@@ -39,6 +39,7 @@ Select an independent Custom Transfer, Boot or App repository by MCU and interfa
 - [RL78](#sample-repositories-rl78)：[F13](#sample-repositories-f13)／[F24](#sample-repositories-f24)／[G16](#sample-repositories-g16)／[G22](#sample-repositories-g22)
 - [RH850](#sample-repositories-rh850)
 - [RA6M3](#sample-repositories-ra6)
+- [R-Car U5L4](#sample-repositories-u5l)
 
 - Custom Transfer uses its own programmer image for communication tests.
 - Install Boot initially with a programmer.
@@ -111,6 +112,20 @@ Select an independent Custom Transfer, Boot or App repository by MCU and interfa
 | I2C | [Transfer](https://github.com/released/Sample_Project_RA6M3_I2C_Slave_Transfer) | [Boot](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_I2C) | [App](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_I2C_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RA6/i2c-device.html#upgrade-ra6m3-i2c) |
 | UART | [Transfer](https://github.com/released/Sample_Project_RA6M3_UART_Transfer) | [Boot](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART) | [App](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RA6/uart-device.html#upgrade-ra6m3-uart) |
 | Xmodem | [Transfer](https://github.com/released/Sample_Project_RA6M3_Xmodem_Transfer) | [Boot](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_Xmodem) | [App](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app) | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_RA6/xmodem-device.html#upgrade-ra6m3-xmodem) |
+
+<a id="sample-repositories-u5l"></a>
+
+#### RH850/F1KM
+
+| Interface | Custom Transfer | Boot | App | Projects and wiring |
+| --- | --- | --- | --- | --- |
+| CAN | Unavailable | Unavailable | Unavailable | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_U5L/can-device.html#upgrade-u5l4-can) |
+| CAN FD | Unavailable | Unavailable | Unavailable | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_U5L/can-fd-device.html#upgrade-u5l4-can-fd) |
+| I2C | Unavailable | Unavailable | Unavailable | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_U5L/i2c-device.html#upgrade-u5l4-i2c) |
+| UART | Unavailable | Unavailable | Unavailable | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_U5L/uart-device.html#upgrade-u5l4-uart) |
+| Xmodem | Unavailable | Unavailable | Unavailable | [Configuration and wiring](https://released.github.io/slide_boot_loader_for_U5L/xmodem-device.html#upgrade-u5l4-xmodem) |
+
+“Unavailable” means this combination has no public GitHub repository. Configuration and wiring remain accessible through the corresponding link.
 
 <!-- SAMPLE_REPOSITORIES_END -->
 

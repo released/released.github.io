@@ -63,7 +63,7 @@ export async function verifyFindability({root,call,evaluate,wait,navigate,out,ba
   await navigate('/slide_simple_renesas_isp_tool/downloads.html?lang='+language);
   const ax=await call('Accessibility.getFullAXTree');
   const names=ax.nodes.filter(n=>n.role?.value==='link').map(n=>n.name?.value||'');
-  for(const profile of data.profiles)for(const role of ['transfer','boot','app']){
+  for(const profile of data.profiles)for(const role of Object.keys(profile.repositories)){
    const suffix=role==='transfer'?'Transfer':role==='boot'?'Boot':'App';
    assert.ok(names.includes(profile.label+' '+profile.busLabel+' '+suffix+' '+(language==='en'?'source':'原始碼')),'Actual qualified AX role '+profile.key+' '+role);
   }
@@ -113,7 +113,8 @@ export async function verifyFindability({root,call,evaluate,wait,navigate,out,ba
    assert.equal(await evaluate('document.querySelectorAll(".guide-finder-results a").length'),0,'Unavailable metadata never creates routes');
   }finally{failure='';}
  }
- const result={profiles:23,languages:2,controlCases:records.length,packetRoundtrips:contexts.length,roleNames:138,keyboard:'PASS',localeState:state,narrow:'PASS',print:'HIDDEN',unsupported:'NO RESULTS',invalidInput:'REJECTED',missingVersionAndRoute:'STATIC READER PRESERVED',records,contexts};
+ const roleNames=data.profiles.reduce((sum,p)=>sum+Object.keys(p.repositories).length,0)*2;
+ const result={profiles:data.profiles.length,languages:2,controlCases:records.length,packetRoundtrips:contexts.length,roleNames,keyboard:'PASS',localeState:state,narrow:'PASS',print:'HIDDEN',unsupported:'NO RESULTS',invalidInput:'REJECTED',missingVersionAndRoute:'STATIC READER PRESERVED',records,contexts};
  await writeFile(join(out,'results-findability.json'),JSON.stringify(result,null,2)+'\n');
- console.log('PASS '+records.length+' native DOM filter cases, '+contexts.length+' shared-packet roundtrips,138AX role names, keyboard/locale/narrow/print and failure controls');
+ console.log('PASS '+records.length+' native DOM filter cases, '+contexts.length+' shared-packet roundtrips,'+roleNames+' AX role names, keyboard/locale/narrow/print and failure controls');
 }

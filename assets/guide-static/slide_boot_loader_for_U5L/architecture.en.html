@@ -1,0 +1,103 @@
+
+<h1 id="article_top">Bootloader architecture</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/architecture.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/architecture.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/architecture.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/architecture.html">U5L</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<h2 id="系統與責任分工">System responsibilities</h2>
+<p>Use the F24 bridge and ISP Tool to update the App over the selected peripheral. Boot／App each have an independent e² studio project.</p>
+<ul>
+<li><p>The PC uses USB UART to connect to F24; F24 connects to U5L4 over the selected CAN／CAN FD／I2C／UART／Xmodem interface.</p>
+</li>
+<li><p>The App layer keeps <code>hardware_init()</code>／<code>loop()</code> in <code>custom_func.c</code>. Packet handling and state machines belong to Middleware; peripheral and Flash access belong to Driver.</p>
+</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+ PC[ISP Tool] --&gt; Host[F24 bridge]
+ Host --&gt; Boot[U5L Boot]
+ Boot --&gt; Check{Metadata / vectors / CRC32 valid?}
+ Check --&gt;|Yes| App[U5L App]
+ Check --&gt;|No| Recovery[Stay in Boot recovery]
+ App --&gt;|ENTER reply completed, retained request, reset| Boot
+</code></pre>
+<p><a id="boot-flow-u5l4-can"></a>
+<a id="boot-flow-u5l4-can-fd"></a>
+<a id="boot-flow-u5l4-i2c"></a>
+<a id="boot-flow-u5l4-uart"></a>
+<a id="boot-flow-u5l4-xmodem"></a>
+<a id="boot-flow"></a></p>
+<h2 id="開機與更新流程">Startup and update flow</h2>
+<ol>
+<li><p>Boot runs first and initializes the RRAM request words, board settings, 1ms timer and data interface.</p>
+</li>
+<li><p>Validate the installed App: complete Metadata, image bounds, U5V1 descriptor, complete vector table and trailing CRC32.</p>
+</li>
+<li><p>Normal startup with a valid App provides a <code>500ms</code> connection window. A valid handshake extends residence; noise and invalid packets do not.</p>
+</li>
+<li><p>Entry through Enter Boot uses a <code>30s</code> session idle limit. The update idle limit is <code>5s</code>; expiration discards RAM staging and revalidates the App.</p>
+</li>
+<li><p>A successful update requires END／EOT validation and complete reply transmission before recording update completion and resetting. Boot validates again before handing off to App.</p>
+</li>
+</ol>
+<h2 id="與其他系列的差異">Differences from other families</h2>
+<ul>
+<li><p>Cortex-M33 uses MSP, a Thumb reset entry and VTOR. U5V1 is not interchangeable with RH850 EBASE／INTBP or the RL78 dispatch table.</p>
+</li>
+<li><p>RFD28F runs the Flash busy path in RAM and also handles ECC, read mode, caches and physical erase ranges.</p>
+</li>
+</ul>
+
+<h2 id="boot-flash-usage">Boot Flash usage</h2>
+<table>
+<thead>
+<tr>
+<th>Model / interface</th>
+<th align="right">Boot reserve</th>
+<th align="right">Allocated sections</th>
+<th align="right">Address span</th>
+<th align="right">Contiguous tail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>U5L4 / UART</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>21,744</code></td>
+<td align="right"><code>21,744</code></td>
+<td align="right"><code>11,024</code></td>
+</tr>
+<tr>
+<td>U5L4 / I2C</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>22,904</code></td>
+<td align="right"><code>22,904</code></td>
+<td align="right"><code>9,864</code></td>
+</tr>
+<tr>
+<td>U5L4 / Xmodem</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>22,416</code></td>
+<td align="right"><code>22,416</code></td>
+<td align="right"><code>10,352</code></td>
+</tr>
+<tr>
+<td>U5L4 / CAN</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>28,576</code></td>
+<td align="right"><code>28,576</code></td>
+<td align="right"><code>4,192</code></td>
+</tr>
+<tr>
+<td>U5L4 / CAN FD</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>28,568</code></td>
+<td align="right"><code>28,568</code></td>
+<td align="right"><code>4,200</code></td>
+</tr>
+</tbody></table>
+<p>Sizes come from the actual image and map of each project. Reserved capacity and actual occupancy are listed separately.</p>
+<hr>
+<p><a href="index.html">U5L Bootloader</a></p>

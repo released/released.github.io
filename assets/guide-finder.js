@@ -27,7 +27,7 @@
     source: "原始碼", config: "工程與機制", shared: "共用封包格式",
     context: "目前配置", back: "返回配置", pins: "接線", scope: "範圍與共用協定"
   };
-  var guidePath = /^\/slide_(?:boot_loader_for_(?:RL78|RH850|RA6)|simple_renesas_isp_tool)\//;
+  var guidePath = /^\/slide_(?:boot_loader_for_(?:RL78|RH850|RA6|U5L)|simple_renesas_isp_tool)\//;
   var aliases = {
     flow: "架構 流程 lifecycle architecture flow",
     enter: "返回 app boot enter reset 重置 handoff",
@@ -63,7 +63,7 @@
     return catalogue.profiles.length > 0 && catalogue.profiles.every(function (profile) {
       return catalogue.models.some(function (model) { return model.id === profile.model; }) &&
         Object.keys(profile.routes).every(function (key) { return localRoute(profile.routes[key]); }) &&
-        Object.keys(profile.repositories).every(function (key) { return /^https:\/\/github\.com\/released\/[A-Za-z0-9_]+$/.test(profile.repositories[key]); });
+        Object.keys(profile.repositories).every(function (key) { return /^https:\/\/github\.com\/released\/[A-Za-z0-9_-]+$/.test(profile.repositories[key]); });
     }) && catalogue.general.every(function (item) { return localRoute(item.url); }) && catalogue.topics.every(function (item) {
       return localRoute(item.url) && catalogue.models.some(function (model) { return model.id === item.model; }) && Array.isArray(item.terms) && Array.isArray(item.buses);
     });
@@ -134,7 +134,7 @@
         rows = rows.filter(function (item) { return !item.profile; });
       }
     }
-    var family = /^\/slide_boot_loader_for_(RL78|RH850|RA6)\//.exec(location.pathname);
+    var family = /^\/slide_boot_loader_for_(RL78|RH850|RA6|U5L)\//.exec(location.pathname);
     if (family) {
       rows.sort(function (a, b) {
         function local(item) { return item.profile ? item.profile.platform === family[1] : item.name.indexOf(family[1] + " · ") === 0; }
@@ -205,12 +205,12 @@
       var eligible = anchor.closest("#sidebar") || serialContext || catalogue.profiles.some(function (profile) { return Object.keys(profile.routes).some(function (task) { return new URL(profile.routes[task], location.href).pathname === url.pathname; }); });
       if (!eligible) { return; }
       var targetProfile = catalogue.profiles.slice().sort(function (a, b) { return b.key.length - a.key.length; }).find(function (profile) { return url.hash.indexOf(profile.key) >= 0; });
-      var destinationFamily = /\/slide_boot_loader_for_(RL78|RH850|RA6)\//.exec(url.pathname);
+      var destinationFamily = /\/slide_boot_loader_for_(RL78|RH850|RA6|U5L)\//.exec(url.pathname);
       var currentPacket = current && new URL(current.routes.packets, location.href);
       var sharedPacket = currentPacket && currentPacket.pathname === url.pathname && currentPacket.hash === url.hash;
       var inferred = targetProfile || (current && (!destinationFamily || destinationFamily[1] === current.platform || sharedPacket) ? current : null);
       if (!inferred) {
-        var family = /\/slide_boot_loader_for_(RL78|RH850|RA6)\//.exec(location.pathname);
+        var family = /\/slide_boot_loader_for_(RL78|RH850|RA6|U5L)\//.exec(location.pathname);
         if (family && catalogue.models.filter(function (model) { return model.platform === family[1]; }).length === 1) {
           inferred = catalogue.profiles.find(function (profile) {
             var packet = new URL(profile.routes.packets, location.href);

@@ -23,7 +23,7 @@ if($changed -match '^slide_boot_loader_for_RA6/') {
     & powershell.exe @raArguments
     if($LASTEXITCODE) { throw 'RA6 document/source/evidence checks failed.' }
 }
-if($changed -match '^(slide_boot_loader_for_RL78|slide_boot_loader_for_RH850|slide_simple_renesas_isp_tool)/') {
+if($changed -match '^(slide_boot_loader_for_RL78|slide_boot_loader_for_RH850|slide_boot_loader_for_U5L|slide_simple_renesas_isp_tool)/') {
     foreach($topic in @('slide_simple_renesas_isp_tool','slide_boot_loader_for_RH850')) {
         $arguments=@('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $root ($topic+'\scripts\verify_publish.ps1')))
         if($ReferenceRoot) { $arguments+=@('-ReferenceRoot',$ReferenceRoot) }

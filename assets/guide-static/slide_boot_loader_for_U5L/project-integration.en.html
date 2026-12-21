@@ -1,0 +1,125 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">U5L Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">Integrate an application using the examples</h1>
+<p>Select paired projects, retain update services, build an image and complete the first update.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/project-integration.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/project-integration.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/project-integration.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/project-integration.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- PROJECT_INTEGRATION_BEGIN -->
+
+<h2 id="project-integration-walkthrough">Start with paired projects</h2>
+<p><a href="#profile-porting-paths">Select projects and retained programs by MCU/interface</a></p>
+<ul>
+<li>For subsequent steps, replace project names with the selected interface pair. Common steps apply to each interface</li>
+<li>consult its settings for actual API and IRQ bindings.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Location and action</th>
+<th>Checkpoint/next action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Select the pair</td>
+<td>Import Boot／App for the same interface in e² studio<br>verify MCU, board and independent Log.</td>
+<td>Retain the original pair and recovery images.</td>
+</tr>
+<tr>
+<td>2. Establish the original example</td>
+<td>Follow the wiring page to install Boot, then update the paired App using the F24 bridge.</td>
+<td>Confirm INFO, APP_READY and the installed image.</td>
+</tr>
+<tr>
+<td>3. Add application functions</td>
+<td>Add application sources to App and retain initialization and foreground services in <code>custom_func.c</code>.</td>
+<td>Do not add a second main, startup, vector or formatter.</td>
+</tr>
+<tr>
+<td>4. Retain update services</td>
+<td>Retain parsing, reply completion and deferred reset for the selected interface on each foreground iteration.</td>
+<td>App remains queryable and can return to Boot.</td>
+</tr>
+<tr>
+<td>5. Adapt board and IRQ</td>
+<td>Adapt clock, pin, timer and peripherals in Driver<br>retain shared packets in Middleware.</td>
+<td>Verify actual vectors and interrupt sources<br>GPIO activity does not establish update success.</td>
+</tr>
+<tr>
+<td>6. Prepare images</td>
+<td>Select the version in <code>src/config/user_def.h</code><br>partition changes separately synchronize linker, startup and metadata.</td>
+<td>Use the fresh update BIN after IDE Build Project.</td>
+</tr>
+<tr>
+<td>7. Install and update</td>
+<td>Install a new Boot when the contract changes. With App running, discover, Enter Boot and confirm the contract first.</td>
+<td>Require complete replies, CRC32 and matching installed identity.</td>
+</tr>
+<tr>
+<td>8. Validate and recover</td>
+<td>Validate cold startup, return to Boot, mismatched images, range protection and interrupted updates.</td>
+<td>Retain reports<br>never automatically repeat erase／END for an unknown outcome.</td>
+</tr>
+</tbody></table>
+<p><code>src/App/custom_func.c</code> · <code>src/Middleware/isp</code> · <code>src/App/drv_flash.c</code> · <code>src/PE0</code></p>
+<p><a href="app-development.html#app-enter-boot">App → Boot</a>
+<a href="#porting-profile-u5l4-can">CAN</a> · <a href="#porting-profile-u5l4-can-fd">CAN-FD</a> · <a href="#porting-profile-u5l4-i2c">I2C</a> · <a href="#porting-profile-u5l4-uart">UART</a> · <a href="#porting-profile-u5l4-xmodem">XMODEM</a></p>
+<!-- PROJECT_INTEGRATION_END -->
+
+<p><a id="profile-porting-paths"></a></p>
+
+<h3 id="porting-profile-u5l4-can">CAN</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="flash-partition.html#boot-partition-resize">Flash</a> · <a href="#project-integration-walkthrough">Integration</a> · <a href="app-development.html#enter-profile-u5l4-can">App → Boot</a></p>
+
+<h3 id="porting-profile-u5l4-can-fd">CAN FD</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="flash-partition.html#boot-partition-resize">Flash</a> · <a href="#project-integration-walkthrough">Integration</a> · <a href="app-development.html#enter-profile-u5l4-can-fd">App → Boot</a></p>
+
+<h3 id="porting-profile-u5l4-i2c">I2C</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="flash-partition.html#boot-partition-resize">Flash</a> · <a href="#project-integration-walkthrough">Integration</a> · <a href="app-development.html#enter-profile-u5l4-i2c">App → Boot</a></p>
+
+<h3 id="porting-profile-u5l4-uart">UART</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="flash-partition.html#boot-partition-resize">Flash</a> · <a href="#project-integration-walkthrough">Integration</a> · <a href="app-development.html#enter-profile-u5l4-uart">App → Boot</a></p>
+
+<h3 id="porting-profile-u5l4-xmodem">Xmodem</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="flash-partition.html#boot-partition-resize">Flash</a> · <a href="#project-integration-walkthrough">Integration</a> · <a href="app-development.html#enter-profile-u5l4-xmodem">App → Boot</a></p>
+<!-- PROFILE_PORTING_PATHS_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

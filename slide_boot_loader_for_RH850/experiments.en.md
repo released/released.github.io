@@ -10,7 +10,7 @@ Find board records, measurement conditions, reports, and confirmed scope by inte
 <details>
 <summary>Chapter and MCU family comparison</summary>
 
-**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/experiments.html) · [RH850](../slide_boot_loader_for_RH850/experiments.html) · [RA6](../slide_boot_loader_for_RA6/experiments.html)
+**Same topic across families:** [RL78](../slide_boot_loader_for_RL78/experiments.html) · [RH850](../slide_boot_loader_for_RH850/experiments.html) · [RA6](../slide_boot_loader_for_RA6/experiments.html) · [U5L](../slide_boot_loader_for_U5L/experiments.html)
 
 | Chapter / specification | This page | Corresponding section |
 | --- | --- | --- |

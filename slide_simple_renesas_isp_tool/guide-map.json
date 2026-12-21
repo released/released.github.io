@@ -786,6 +786,10 @@
       "page": "reference.html",
       "anchor": "can-health-reference",
       "guide": "slide_boot_loader_for_RL78"
+    },
+    "sample-repositories-u5l": {
+      "page": "downloads.html",
+      "anchor": "sample-repositories-u5l"
     }
   }
 }

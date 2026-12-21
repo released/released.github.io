@@ -1,0 +1,17 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">U5L Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">Boot / App project and handoff reference</h1>
+<p>Look up linker, startup, Flash, RAM and project handoff requirements.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/boot-app-contract.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/boot-app-contract.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/boot-app-contract.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/boot-app-contract.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<h2 id="工程與交接條件">Project and handoff conditions</h2>
+<p><code>src/PE0</code> owns startup and vectors. <code>drv_handoff.c</code> stops the data interface and timer, clears pending IRQ, sets VTOR, and hands off using App MSP／Thumb entry. The Flash busy path uses RAM vectors and RAM functions.</p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

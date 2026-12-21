@@ -31,7 +31,7 @@ I2C Slave、STOP mailbox、111-byte reply window 與更新完成條件。
 <details>
 <summary>章節與 MCU 系列對照</summary>
 
-**同主題指南：** [RL78](../slide_boot_loader_for_RL78/i2c-device.html) · [RH850](../slide_boot_loader_for_RH850/i2c-device.html) · [RA6](../slide_boot_loader_for_RA6/i2c-device.html)
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/i2c-device.html) · [RH850](../slide_boot_loader_for_RH850/i2c-device.html) · [RA6](../slide_boot_loader_for_RA6/i2c-device.html) · [U5L](../slide_boot_loader_for_U5L/i2c-device.html)
 
 | 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |

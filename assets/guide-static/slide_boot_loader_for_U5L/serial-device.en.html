@@ -1,0 +1,100 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">U5L Bootloader</a></p>
+
+<h1 id="article_top">Serial projects, EVM and wiring</h1>
+<p>Serial projects, EVM and wiring</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/serial-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/serial-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/serial-device.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/serial-device.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>Packet reference:</strong> <a href="serial-protocol.html#guide-serial-device-5">Frame, commands, INFO and Status</a></p>
+<!-- TASK_AID_END -->
+
+
+<p><a id="guide-serial-device-1"></a></p>
+<p><a id="u5l4-evm-wiring"></a></p>
+<p>The MCU is <code>R7F711002AEBFP</code>, on <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>, with a <code>20MHz</code> main oscillator.</p>
+<h2 id="資料介面與-log">Data interfaces and Log</h2>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>MCU signal</th>
+<th>Physical pin／connector position／silkscreen</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART／Xmodem TX</td>
+<td>P00_2 / RLIN30 TX</td>
+<td>20 / J25 local 20 / 20</td>
+</tr>
+<tr>
+<td>UART／Xmodem RX</td>
+<td>P00_3 / RLIN30 RX</td>
+<td>21 / J25 local 21 / 21</td>
+</tr>
+<tr>
+<td>I2C SDA</td>
+<td>P00_11 / RIIC0 SDA</td>
+<td>26 / J25 local 26 / 26</td>
+</tr>
+<tr>
+<td>I2C SCL</td>
+<td>P00_12 / RIIC0 SCL</td>
+<td>27 / J25 local 27 / 27</td>
+</tr>
+<tr>
+<td>CAN／CAN FD TX</td>
+<td>P00_0 / CAN0 TX</td>
+<td>18 / J25 local 18 / 18</td>
+</tr>
+<tr>
+<td>CAN／CAN FD RX</td>
+<td>P00_1 / CAN0 RX</td>
+<td>19 / J25 local 19 / 19</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td>P00_5 / RLIN31 TX</td>
+<td>24 / J25 local 24 / 24</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td>P00_4 / RLIN31 RX</td>
+<td>23 / J25 local 23 / 23</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td>P18_0</td>
+<td>143 / J28 local 11 / 143</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>Connect UART／Xmodem TX to F24 UART1 RX and RX to F24 UART1 TX, with common ground. Onboard VCOM connects through J16 1–2／3–4 to RLIN31 for Log only.</p>
+</li>
+<li><p>I2C uses external pull-up resistors at a voltage compatible with both I/O domains. Connect SDA／SCL to the selected F24 I2C port.</p>
+</li>
+<li><p>CAN／CAN FD requires a target CAN transceiver before connection to F24 CANH／CANL. Fit termination at both bus ends and establish a common reference ground.</p>
+</li>
+<li><p>J25／J26／J27／J28 silkscreen labels are MCU pin number identifiers<br>connector local position and silkscreen are distinct. LED10 requires J37 1–2.</p>
+</li>
+</ul>
+
+<h2 id="guide-serial-device-2">IDE and outputs</h2>
+<ol>
+<li><p>Import the selected project’s <code>e2studio</code> directory into e² studio and confirm the project name and MCU.</p>
+</li>
+<li><p>Select the project and run Build Project, confirm no errors in Problems, and inspect its Debug outputs.</p>
+</li>
+<li><p>The programmer uses the Boot ELF／SREC. ISP Tool uses the paired App <code>*_update.bin</code><br>it must not load Boot or a whole-device programmer image.</p>
+</li>
+<li><p>Verify the selected project and full ELF path in Debug Configurations before installation. Terminate the debug session before standalone updates.</p>
+</li>
+</ol>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="index.html">Guide home</a></p>

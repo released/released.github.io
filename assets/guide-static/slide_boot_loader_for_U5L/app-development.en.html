@@ -1,0 +1,103 @@
+
+<h1 id="article_top">App Metadata and IRQ</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="app-development.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-resize">R-Car U5L4</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-u5l4.html#flash-only-u5l4">R-Car U5L4</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/app-development.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/app-development.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/app-development.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/app-development.html">U5L</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+
+<h2 id="app-settings">Image and vector layout</h2>
+<p>Boot reserves <code>0x00000000..0x00007FFF</code>. App starts at <code>0x00008000</code>, and the current update range ends at <code>0x001FFFFF</code>. The remaining physical Flash is outside this update contract.</p>
+<ul>
+<li><p>App offset <code>0x100..0x1FF</code> holds complete 256-byte Metadata: the first 128 bytes form the core, and the remaining 128 bytes stay <code>FF</code>.</p>
+</li>
+<li><p>App offset <code>0x200</code> holds the U5V1 descriptor, <code>0x800</code> holds the 213-entry vector table, and code begins at <code>0x1000</code>.</p>
+</li>
+<li><p>The final four bytes hold CRC32. Its coverage includes the image prefix, Metadata, descriptor, vectors, code and padding, excluding the trailing CRC32 itself.</p>
+</li>
+</ul>
+
+<h2 id="app-enter-boot">How App returns to Boot</h2>
+<ol>
+<li><p><code>hardware_init()</code> initializes the update interface, and <code>loop()</code> polls packet services. Enter Boot cannot work if these services are removed while retaining only application logic.</p>
+</li>
+<li><p>A valid ENTER command produces a reply. UART and CAN wait for successful transmission; I2C waits for the complete reply read and STOP before permitting reset.</p>
+</li>
+<li><p><code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code> writes the four RRAM request words and complements, then performs a software reset. Boot accepts a request only when reset-source and integrity conditions match.</p>
+</li>
+<li><p>Boot clears the consumed request. Uninitialized ECC-protected RRAM is not read directly; initialization touches only the four reserved words.</p>
+</li>
+</ol>
+
+<h3 id="enter-profile-u5l4-can">CAN App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>Device_CanInit()</code> → <code>Device_CanRead()</code> → <code>Device_CanSend()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="project-integration.html#porting-profile-u5l4-can">Integration</a></p>
+
+<h3 id="enter-profile-u5l4-can-fd">CAN FD App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>Device_CanInit()</code> → <code>Device_CanRead()</code> → <code>Device_CanSend()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="project-integration.html#porting-profile-u5l4-can-fd">Integration</a></p>
+
+<h3 id="enter-profile-u5l4-i2c">I2C App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>IspDeviceInit()</code> → <code>protocol_poll()</code> → <code>Device_I2cReplyComplete()</code> → <code>perform_action()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="project-integration.html#porting-profile-u5l4-i2c">Integration</a></p>
+
+<h3 id="enter-profile-u5l4-uart">UART App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>IspDeviceInit()</code> → <code>protocol_poll()</code> → <code>Device_UartSend()</code> → <code>perform_action()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="project-integration.html#porting-profile-u5l4-uart">Integration</a></p>
+
+<h3 id="enter-profile-u5l4-xmodem">Xmodem App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>IspDeviceInit()</code> → <code>protocol_poll()</code> → <code>Device_UartSend()</code> → <code>perform_action()</code> → <code>IspXmodemFeed()</code> → <code>stream_send()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="project-integration.html#porting-profile-u5l4-xmodem">Integration</a></p>
+<!-- PROFILE_ENTER_PATHS_END -->
+
+<h2 id="app-版本切換">App version selection</h2>
+<p>Enable exactly one of <code>ENABLE_APP_VER_101</code>／<code>ENABLE_APP_VER_102</code> in <code>src/config/user_def.h</code>; the image version and Log label change together. The timer ISR counts the LED period and foreground flag handling services it.</p>
+<hr>
+<p><a href="index.html">U5L Bootloader</a></p>

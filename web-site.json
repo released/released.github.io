@@ -429,6 +429,94 @@
       "source": "slide_boot_loader_for_RL78/xmodem-device.md"
     },
     {
+      "html": "slide_boot_loader_for_U5L/app-development.html",
+      "source": "slide_boot_loader_for_U5L/app-development.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/architecture.html",
+      "source": "slide_boot_loader_for_U5L/architecture.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/boot-app-contract.html",
+      "source": "slide_boot_loader_for_U5L/boot-app-contract.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/can-device.html",
+      "source": "slide_boot_loader_for_U5L/can-device.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/can-fd-device.html",
+      "source": "slide_boot_loader_for_U5L/can-fd-device.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/examples.html",
+      "source": "slide_boot_loader_for_U5L/examples.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/experiments.html",
+      "source": "slide_boot_loader_for_U5L/experiments.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/flash-library-u5l4.html",
+      "source": "slide_boot_loader_for_U5L/flash-library-u5l4.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/flash-library.html",
+      "source": "slide_boot_loader_for_U5L/flash-library.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/flash-partition.html",
+      "source": "slide_boot_loader_for_U5L/flash-partition.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/i2c-device.html",
+      "source": "slide_boot_loader_for_U5L/i2c-device.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/index.html",
+      "source": "slide_boot_loader_for_U5L/index.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/porting.html",
+      "source": "slide_boot_loader_for_U5L/porting.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/print.html",
+      "source": "slide_boot_loader_for_U5L/print.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/project-integration.html",
+      "source": "slide_boot_loader_for_U5L/project-integration.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/protocols.html",
+      "source": "slide_boot_loader_for_U5L/protocols.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/reference.html",
+      "source": "slide_boot_loader_for_U5L/reference.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/serial-device.html",
+      "source": "slide_boot_loader_for_U5L/serial-device.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/serial-protocol.html",
+      "source": "slide_boot_loader_for_U5L/serial-protocol.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/tool-guides.html",
+      "source": "slide_boot_loader_for_U5L/tool-guides.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/uart-device.html",
+      "source": "slide_boot_loader_for_U5L/uart-device.md"
+    },
+    {
+      "html": "slide_boot_loader_for_U5L/xmodem-device.html",
+      "source": "slide_boot_loader_for_U5L/xmodem-device.md"
+    },
+    {
       "html": "slide_firmware_upgrade_uart_tool/index.html"
     },
     {
@@ -743,100 +831,100 @@
   "runtimeFiles": {
     "assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
     "assets/guide-language.js": "450f3958be7c3bde0b68ae6149b6156f2854ca2a4736e57e23b545a0c9c67e8b",
-    "assets/guide-static-index.js": "be84dee68e69c3206b1b565cc2c08aefd51e707df6760edae9d7ed9fbc30b983",
+    "assets/guide-static-index.js": "d0acf104deede6c4b0f759d3b4b6e64028f015ef77c9d288f9a0afff1c05fa6e",
     "assets/guide-static/assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
     "assets/guide-static/simple_renesas_isp_uart_tool/index.en.html": "10bd9ba54d317af44baa1490af2f9631b1cba861dee94de3a2a092d7f37d5358",
     "assets/guide-static/simple_renesas_isp_uart_tool/index.zh-Hant.html": "39ae458920a7c69fb2d1e11eb155009f0a0897858984840c56b0c71ae69e097a",
-    "assets/guide-static/slide_boot_loader_for_RA6/app-development.en.html": "db8aeb93c945588a8f0dfc7d823c029e056b438673a135d04b0fca86a2c36eb0",
-    "assets/guide-static/slide_boot_loader_for_RA6/app-development.zh-Hant.html": "04f3f7a21f6354ed0fa093f23becd5a1ca704bed8bf0ed67686b5ccd82a27fd0",
-    "assets/guide-static/slide_boot_loader_for_RA6/architecture.en.html": "be331837530fa86bc3463a6d4b8e013704209b06dcc2438f34cc0d46de99882d",
-    "assets/guide-static/slide_boot_loader_for_RA6/architecture.zh-Hant.html": "975c59d7d231c26e1bcce0f9acf6632282f467425b3d64fc81170f861b9784be",
-    "assets/guide-static/slide_boot_loader_for_RA6/boot-app-contract.en.html": "8d18629778aa692b108a748c04b227fca2ab0c43cc1734c2476957c7ca94380c",
-    "assets/guide-static/slide_boot_loader_for_RA6/boot-app-contract.zh-Hant.html": "3412fca127885010b4e2ad57d2d30dff2ef3684fe5cee6a7984cc86cc3dd7f0f",
-    "assets/guide-static/slide_boot_loader_for_RA6/can-device.en.html": "989ec338f788b87e0721eddc25d0b5ec49234e908bdde25da55d38f182bc4d94",
-    "assets/guide-static/slide_boot_loader_for_RA6/can-device.zh-Hant.html": "9622f15439d666f2dff95cf8956796909f6c927633e73d8095ea12e3d00d7e44",
-    "assets/guide-static/slide_boot_loader_for_RA6/can-fd-device.en.html": "82b1d04830a5057bd542c47c44e5ad536bda78a4e11c5aebff01cf79c8808c8f",
-    "assets/guide-static/slide_boot_loader_for_RA6/can-fd-device.zh-Hant.html": "1575408ca3e1949bbb5add543bf6acccc23b54e8eb946083766aec5b06eadbaf",
-    "assets/guide-static/slide_boot_loader_for_RA6/examples.en.html": "91d25170541c7426f1bd9cf8a97fefca714dd69fd7a65b4d25d1cb3fb4ea8c7b",
-    "assets/guide-static/slide_boot_loader_for_RA6/examples.zh-Hant.html": "06f98958753a391f6003bedb7af37f06020734813b9a26d79bc75832f1a79250",
-    "assets/guide-static/slide_boot_loader_for_RA6/experiments.en.html": "468b356dbb31470233b281a618205512bea9703d0d45b3d9d78302ee729bfc44",
-    "assets/guide-static/slide_boot_loader_for_RA6/experiments.zh-Hant.html": "479a16b2bfaa619a08f7f2962b4131f264afe4348c447dd25f39c9c27a41ceb9",
-    "assets/guide-static/slide_boot_loader_for_RA6/flash-library-ra6m3.en.html": "3009fad6f9395fcbe43ae245c3951999a79875a3d45308240931dea9f21b9704",
-    "assets/guide-static/slide_boot_loader_for_RA6/flash-library-ra6m3.zh-Hant.html": "756b9239404e13817534faa3f9cfa6b21c6bf3fe5f8172f070d46546fa0360ec",
-    "assets/guide-static/slide_boot_loader_for_RA6/flash-library.en.html": "1fdeaf8f0ca52aba914e5dd26e3a494bf37e5a074017bf3ba9d96e6a4bdbbf58",
-    "assets/guide-static/slide_boot_loader_for_RA6/flash-library.zh-Hant.html": "e3f5828f5fb1fdfe59565e6050d1a5ee8529aea09d253e5b8ff395b05c1728fd",
-    "assets/guide-static/slide_boot_loader_for_RA6/flash-partition.en.html": "19f4dfc37276021726da333c455052298d572be02e36483d0c513da83824ebad",
-    "assets/guide-static/slide_boot_loader_for_RA6/flash-partition.zh-Hant.html": "b3ed257b0f52ff765cdfc04b3cc1320fdc6e7305baf44aa5d806204d2d699f25",
-    "assets/guide-static/slide_boot_loader_for_RA6/i2c-device.en.html": "36426a71dd1ad6ae74d14f2e13a962834c2b4a3f23d5239fe26ccaefee77268c",
-    "assets/guide-static/slide_boot_loader_for_RA6/i2c-device.zh-Hant.html": "425f83dd2b5b94b891a630b8bc348996fb76741969ff437e6a6c2fa2d0d0d8cf",
+    "assets/guide-static/slide_boot_loader_for_RA6/app-development.en.html": "3d98cb0754eb999ec6ff5a785828f89d36e3f45ae034077f1a5d0057af7816c8",
+    "assets/guide-static/slide_boot_loader_for_RA6/app-development.zh-Hant.html": "6a86322814e230d296629e6b194ebdc990be2c41a37ed2a0bd7a6fd3aa5e6376",
+    "assets/guide-static/slide_boot_loader_for_RA6/architecture.en.html": "ba984b5c0a0c66d99ab3db5801aceac504d0460b3939c07419a40bd1df1017d9",
+    "assets/guide-static/slide_boot_loader_for_RA6/architecture.zh-Hant.html": "557335ee039e325bc21d123945756146417f550cb2b6f53c73743663a7e0a275",
+    "assets/guide-static/slide_boot_loader_for_RA6/boot-app-contract.en.html": "ab83d70180f8b5f5c5720bb49048825a786ddde45e67a3c79b59cf76a205f3e2",
+    "assets/guide-static/slide_boot_loader_for_RA6/boot-app-contract.zh-Hant.html": "01c7dc72c1a80e0988d55b0fde8d3215453c4ee8b7a82ad866fbaf83a6c8adc8",
+    "assets/guide-static/slide_boot_loader_for_RA6/can-device.en.html": "e6b94a78174bf11839825335a4e76950bcb2993b1b3c51d4ded8724f5a7bd7bb",
+    "assets/guide-static/slide_boot_loader_for_RA6/can-device.zh-Hant.html": "ea3254ad7d6b4061ee3f608cc8a5a34f95cf27f654992f81a3ba3186d3c2b7a4",
+    "assets/guide-static/slide_boot_loader_for_RA6/can-fd-device.en.html": "e1d99e60ed38a607992451800e307332239748f1dbe9d338a451da23dd72c2b3",
+    "assets/guide-static/slide_boot_loader_for_RA6/can-fd-device.zh-Hant.html": "3c1cd6adedd5f58e384fa8d87955129bb3962f1c5a2c5ddef2e3c2e0c59dba1e",
+    "assets/guide-static/slide_boot_loader_for_RA6/examples.en.html": "f33c649de555698f464ecf73f70366c1df70a7def2754ed9d081f249d3295a63",
+    "assets/guide-static/slide_boot_loader_for_RA6/examples.zh-Hant.html": "02858df7178a915d64b29be7a4ca6967a37d465df49f52c7326d3940b34ad22f",
+    "assets/guide-static/slide_boot_loader_for_RA6/experiments.en.html": "8b4c390752ea344884313fa5fd038395c823f2809532b6e1d00a4da08dbb0bf3",
+    "assets/guide-static/slide_boot_loader_for_RA6/experiments.zh-Hant.html": "acaf2d62e9c25180bebe979badd044948bac99b1b0c3b5c298f4e30021a72fdb",
+    "assets/guide-static/slide_boot_loader_for_RA6/flash-library-ra6m3.en.html": "b7ba316a270e1243a87736e0033fe8ea7ab6ab97013b51f28c576c3d7d385e5d",
+    "assets/guide-static/slide_boot_loader_for_RA6/flash-library-ra6m3.zh-Hant.html": "65da7a638aa8e7d212d5333590dccf4501474e3c9b8baaafe55e0737540b8d0c",
+    "assets/guide-static/slide_boot_loader_for_RA6/flash-library.en.html": "53db88202bf42e420256344f44489a8544977aedbfe2848d00509b7c297b340a",
+    "assets/guide-static/slide_boot_loader_for_RA6/flash-library.zh-Hant.html": "568cb834c69048c3660aa93aa6f4848f05a349be9674a5392f4fcb2106eb757d",
+    "assets/guide-static/slide_boot_loader_for_RA6/flash-partition.en.html": "9cabf4d92e7a22cf83440c83785e680c67163334b54866174a6886358151832f",
+    "assets/guide-static/slide_boot_loader_for_RA6/flash-partition.zh-Hant.html": "4b1f43c4d1cb34a06e90b52fc8754506d47f9787b78ffc3607882646791899ee",
+    "assets/guide-static/slide_boot_loader_for_RA6/i2c-device.en.html": "00f56bd7ff9cd1d2ffd192297664deeaa01e603a943f455f1964bf99e9fd0c9a",
+    "assets/guide-static/slide_boot_loader_for_RA6/i2c-device.zh-Hant.html": "65f05b81580ea6254f198d162da07a111f9e556d06699b72100188c526aaa0df",
     "assets/guide-static/slide_boot_loader_for_RA6/index.en.html": "4e7081c814f61f5fce8c79c7ab816b71622d55981cfe3aa8c55139ed26cf29de",
     "assets/guide-static/slide_boot_loader_for_RA6/index.zh-Hant.html": "21610399ad311907648b3ceaaa31e9cd5ec77046c5d1eeb4211e8e6cd09f69eb",
-    "assets/guide-static/slide_boot_loader_for_RA6/porting.en.html": "82249734b2b5a3331cbaa833074b8f588110d5902b4e976d1bdfc027d040a49e",
-    "assets/guide-static/slide_boot_loader_for_RA6/porting.zh-Hant.html": "0739e252972422a8b90591748ea6f74fa4ae59116739c8fdd1d19d7f17762418",
-    "assets/guide-static/slide_boot_loader_for_RA6/print.en.html": "218cab0b1fb876dfb42cf9e150fc4f8ee0fa0192f4a0c1588df38805dcc040c9",
-    "assets/guide-static/slide_boot_loader_for_RA6/print.zh-Hant.html": "f3f761286467f6c59449a93cda4860754c9502b54b263fd59cbe10b4b6de1e0f",
-    "assets/guide-static/slide_boot_loader_for_RA6/project-integration.en.html": "98aaec5f1c2f8afc7e7d1e667f37baf0ce4147d8983d645fd63702f2c254a580",
-    "assets/guide-static/slide_boot_loader_for_RA6/project-integration.zh-Hant.html": "cb61eb52354c6b4a1a62e080a6b4dc505fee8c2705aa2d6def60d0c39a000b6d",
-    "assets/guide-static/slide_boot_loader_for_RA6/protocols.en.html": "555b5874470df4a6f075f1452d7c2404e2b06da7bf79d72212644989248b5ca2",
-    "assets/guide-static/slide_boot_loader_for_RA6/protocols.zh-Hant.html": "b55f9925e94800aa15b4f6b1b49b60cd36578d3b6a71f3d23ee2f324d57fb069",
-    "assets/guide-static/slide_boot_loader_for_RA6/reference.en.html": "1e5720caaead403794765e3d11feeaa9367b0fd65f6cd2c1762a494daef24d12",
-    "assets/guide-static/slide_boot_loader_for_RA6/reference.zh-Hant.html": "8c0a05a1b6eb7d92d173f79719d59e8411b42aad3424e140f608096f4c6ec94d",
-    "assets/guide-static/slide_boot_loader_for_RA6/serial-device.en.html": "b7be882dd31b3e53634986ee5b3c09e303f6590543978b16ea4eda81a5506a51",
-    "assets/guide-static/slide_boot_loader_for_RA6/serial-device.zh-Hant.html": "799ee6f3a99564ae1acd0fb56e7eacc21ea53a0002d08757e2c626d825dc2e68",
-    "assets/guide-static/slide_boot_loader_for_RA6/serial-protocol.en.html": "4fb4b1b8d5839e203a86b666031000284d4a0391734499c2cb28220b8a09f8cc",
-    "assets/guide-static/slide_boot_loader_for_RA6/serial-protocol.zh-Hant.html": "c888f32d1019da356cfb79d4ccb2bdbc4f7742069f98d0a3e3177a2b92578845",
-    "assets/guide-static/slide_boot_loader_for_RA6/tool-guides.en.html": "1837b18f0e9538689356b2301fbb8f43951213b07541a9ae82c48f2599cb0db5",
-    "assets/guide-static/slide_boot_loader_for_RA6/tool-guides.zh-Hant.html": "074601cc7e9f6f95d896abbae3612727eea94080a54b12ed9bb201baacc8d837",
-    "assets/guide-static/slide_boot_loader_for_RA6/uart-device.en.html": "075e7b4fb85c2e39d494e8c088f94e8dc6849a7fa92900fb18ed4733347a7f59",
-    "assets/guide-static/slide_boot_loader_for_RA6/uart-device.zh-Hant.html": "d9d49ac32af8249f573db9eb65adc895a0fc9bd5c8e435d61449e1b61c42bb8e",
-    "assets/guide-static/slide_boot_loader_for_RA6/xmodem-device.en.html": "e0f5104a4d87c4e11d8cf5cd289c5c434d0224dfc2d59dbcdd8efc56038a5bca",
-    "assets/guide-static/slide_boot_loader_for_RA6/xmodem-device.zh-Hant.html": "ca235039c79dff03320a7f456c6ac14a4ed39381e18a288e4aa9c6089f0ea8f6",
-    "assets/guide-static/slide_boot_loader_for_RH850/app-development.en.html": "bec8290f984c1a0c9257d93dc768cb3f671c76a23c1b1ff0352f09a490d7a410",
-    "assets/guide-static/slide_boot_loader_for_RH850/app-development.zh-Hant.html": "6749489893ee95e47f979ef4691205710fbdfb7aa1037127dceba54341067ee0",
-    "assets/guide-static/slide_boot_loader_for_RH850/architecture.en.html": "be7c6682befcaebab3f956c7f43f28128e837cf72ac87f8163de89f900fe1526",
-    "assets/guide-static/slide_boot_loader_for_RH850/architecture.zh-Hant.html": "3ef837786457f9dedfd027b1e5a04b20cb9283731c11f6211770d9ea0e6945f9",
-    "assets/guide-static/slide_boot_loader_for_RH850/boot-app-contract.en.html": "c3662287690becf78389dbe2eb74274fb9de1cb516db0942b9466c8511bd7d0f",
-    "assets/guide-static/slide_boot_loader_for_RH850/boot-app-contract.zh-Hant.html": "daefff216ff0e330f8b593373153a3859feffd27e7137e0b1ce2e805ca11fb1e",
-    "assets/guide-static/slide_boot_loader_for_RH850/can-device.en.html": "3963e9f719b7a54cecd47c2ee60abe294db6d57527ca3ae8e83b34c0040c1d92",
-    "assets/guide-static/slide_boot_loader_for_RH850/can-device.zh-Hant.html": "8af4e17aa4de4a5c68eb5f43626ede4c06c849e023957c80c33619ae2dfb9a5e",
-    "assets/guide-static/slide_boot_loader_for_RH850/can-fd-device.en.html": "370afd14c786557032072fbbae5196424b206c5aaa7c27c66cd720d993e05f75",
-    "assets/guide-static/slide_boot_loader_for_RH850/can-fd-device.zh-Hant.html": "abb73255b663224a5a972127b065c6d1dec3a3eb196afcb6b06e70b3a214617c",
-    "assets/guide-static/slide_boot_loader_for_RH850/examples.en.html": "0b8e89fd9adc7c65cb0fe32c0e02637fc089820efff0b4ec66f3353eee73a0c6",
-    "assets/guide-static/slide_boot_loader_for_RH850/examples.zh-Hant.html": "a7c70ec460fdb47c505d11eebae3214b6dfff3b002a606277024cb8e3497811d",
-    "assets/guide-static/slide_boot_loader_for_RH850/experiments.en.html": "06ee0a7804d646a4d39e69ff75f0560d9ca9a2fd1851d6b4fdec38309f589076",
-    "assets/guide-static/slide_boot_loader_for_RH850/experiments.zh-Hant.html": "e85d11c7dd594b774aecf0fde326ca672037c2fdaaa17302a3fc5b6a19aa6619",
-    "assets/guide-static/slide_boot_loader_for_RH850/flash-library-rh850.en.html": "efe413d13be28e332e19e8e4f3842df83fe88a7d56826abfdf9b356a1200bbc6",
-    "assets/guide-static/slide_boot_loader_for_RH850/flash-library-rh850.zh-Hant.html": "2fa9fb2eaa548ea0a31364588ee9d68d2b2f95ceb003272bb55c2540a13b5027",
-    "assets/guide-static/slide_boot_loader_for_RH850/flash-library.en.html": "911feca1b4e71981bbd9ff48834c9a2e2585654a1d085904bc2e8e7a8ea5af95",
-    "assets/guide-static/slide_boot_loader_for_RH850/flash-library.zh-Hant.html": "4399bc288b76dca3d1b96b0d5e9e1772cae769ff7f21e4a4395252ce646f3e55",
-    "assets/guide-static/slide_boot_loader_for_RH850/flash-partition.en.html": "b35ef592588c9bde9b118a062d20ccdfdde5a12b71c34d4a2c3317ecf4a42991",
-    "assets/guide-static/slide_boot_loader_for_RH850/flash-partition.zh-Hant.html": "06253b693b55be38fbd9d261130ee6cf42a3888e39d2340a8d840eaec5fa998c",
-    "assets/guide-static/slide_boot_loader_for_RH850/i2c-device.en.html": "9f67efbc97ef79e3774cb868ea510f3019da4ec7448f2868efe979ca9de54689",
-    "assets/guide-static/slide_boot_loader_for_RH850/i2c-device.zh-Hant.html": "2bed881e52adbfb39cce47039d7fc87bb98968ac0c34e7a24479b3f07d8ba957",
-    "assets/guide-static/slide_boot_loader_for_RH850/index.en.html": "d232a6fd396ad04657fef3d30e8108f60ddbdcb5ddbaf20002b7997b45adef95",
-    "assets/guide-static/slide_boot_loader_for_RH850/index.zh-Hant.html": "5570e8dbbae1d0d04f71dabf0245cfdd6f97db19ed6546e18ab4f3b5271ce0dd",
-    "assets/guide-static/slide_boot_loader_for_RH850/porting.en.html": "a367f71111953f3e10dd1b109e4392b599e19db736c09bf6954675897d977939",
-    "assets/guide-static/slide_boot_loader_for_RH850/porting.zh-Hant.html": "3063354fe0ff10bc3a78234e298e91803f44eb344dde7e3ac4e963213f4150ab",
-    "assets/guide-static/slide_boot_loader_for_RH850/project-integration.en.html": "778d63e7a3a504aab779fd2c9d295ee05d5a00513f97ccd57af36ac0e576eae0",
-    "assets/guide-static/slide_boot_loader_for_RH850/project-integration.zh-Hant.html": "cc017a9bd0a254a49cb715d00369754a597f01e1294ab74ce50e08df8fd3e99a",
-    "assets/guide-static/slide_boot_loader_for_RH850/protocols.en.html": "ba078cddad37a362269e3fafe4c64d3e2a2c4370f862a3d2fe640bcb1b321847",
-    "assets/guide-static/slide_boot_loader_for_RH850/protocols.zh-Hant.html": "0dfce323f2c5874286dcfbe3a27fb97079bab40a96d62109a3c9bbd4a5d0c5e2",
-    "assets/guide-static/slide_boot_loader_for_RH850/reference.en.html": "dae314a3d7374350d21a16bd0a29a7c58d7a4b2e8bc7d2560022a6978640e440",
-    "assets/guide-static/slide_boot_loader_for_RH850/reference.zh-Hant.html": "deb62a1e89aab5e9882bc48a8c3a8b350b787bbe21b360fbc7c0fe208d7318a0",
-    "assets/guide-static/slide_boot_loader_for_RH850/serial-device.en.html": "b532e0e89f83f67b90485fbd8d973b93ed89366bd421e16d25a3c3b7ef3984ec",
-    "assets/guide-static/slide_boot_loader_for_RH850/serial-device.zh-Hant.html": "a61e2bd6c500d3bd506ee20c4905c6d157306757b4752576ce6cbf8080c6d93b",
-    "assets/guide-static/slide_boot_loader_for_RH850/serial-protocol.en.html": "c2a9bb95aafb2640263cecbd2ce07ae8a1d9e17ef3b3a1917629260226aa6b0f",
-    "assets/guide-static/slide_boot_loader_for_RH850/serial-protocol.zh-Hant.html": "630c6d35a09368c0d9b60809ce18a1548d1078cd9ceb86e6adbc5612d3d61827",
-    "assets/guide-static/slide_boot_loader_for_RH850/tool-guides.en.html": "f4b9bc9f1bfd9b98356f4ee50fc1d4a189a43116b56200405206ea565eac6cb3",
-    "assets/guide-static/slide_boot_loader_for_RH850/tool-guides.zh-Hant.html": "8f4dacbab12ff191279f04f6c5ef5c6924c10b1975b4c92d55fa733b97d93407",
-    "assets/guide-static/slide_boot_loader_for_RH850/uart-device.en.html": "6fe65ba9ebd26e3f92b71ea7b781fff3c9157a117060678d55d6e400ab382936",
-    "assets/guide-static/slide_boot_loader_for_RH850/uart-device.zh-Hant.html": "be892199ca838600b88b89a16740c3b80d32d3887d23da1241931f67586e4130",
-    "assets/guide-static/slide_boot_loader_for_RH850/xmodem-device.en.html": "c32148ccf78d8c3273243c1d91575a749630b837b1420cb5479f3962da324751",
-    "assets/guide-static/slide_boot_loader_for_RH850/xmodem-device.zh-Hant.html": "8d80687e4c636fea3b3b3ade3b11435c20c1c59c774a1f50e55801c52077c104",
-    "assets/guide-static/slide_boot_loader_for_RL78/app-development.en.html": "e90dc54b116f97fa1e09d6ed2d7e99941b16de911da87884521e94b82240b281",
-    "assets/guide-static/slide_boot_loader_for_RL78/app-development.zh-Hant.html": "4a5d5f46525ea2ae4bbd4b0d24829e14f58a239b551cf04fc2d4a10dea296fb4",
-    "assets/guide-static/slide_boot_loader_for_RL78/architecture.en.html": "f64b269c3d8f008480e0b74d44ae7fc78c9198fd0ac616044cce0700f96f39de",
-    "assets/guide-static/slide_boot_loader_for_RL78/architecture.zh-Hant.html": "860a8d8c34b2815f8327a3e20704864f76ef068a814925e8a5c82382f77114ab",
+    "assets/guide-static/slide_boot_loader_for_RA6/porting.en.html": "d32e246eba3b0d728d86e2f18cfe6ca867c682cb0c406abacf04009c0362e554",
+    "assets/guide-static/slide_boot_loader_for_RA6/porting.zh-Hant.html": "a2cc5b076164c2ae03813ae86a9f420b792e9368f1063df5f4bad0ee5157a0d7",
+    "assets/guide-static/slide_boot_loader_for_RA6/print.en.html": "a17be088b46a79e2c92c0b8fafb3904b882e05db2f2d6ffd705339243f2b0ae7",
+    "assets/guide-static/slide_boot_loader_for_RA6/print.zh-Hant.html": "540a20dd0fd4d4f8f8cb0a3e1ce4a665ce167ccd059a0d8048f941fcc2613aeb",
+    "assets/guide-static/slide_boot_loader_for_RA6/project-integration.en.html": "7f603a359743ec467a44070252b83a36c261e501d01533a98e2602ad723e24e9",
+    "assets/guide-static/slide_boot_loader_for_RA6/project-integration.zh-Hant.html": "004eb7495c645629b0d233a2f2450e3248b6fcff6c67109ab28cec9a0b83555e",
+    "assets/guide-static/slide_boot_loader_for_RA6/protocols.en.html": "b1a72975c55d08cdddc0a6205968860e36c97f28b2320344bc95ee58b7e43241",
+    "assets/guide-static/slide_boot_loader_for_RA6/protocols.zh-Hant.html": "bb5ca603125b921d34143d6bf3fca80469bdb9ed53433a7f6525185001b8bc78",
+    "assets/guide-static/slide_boot_loader_for_RA6/reference.en.html": "d6c41c27e2ca98b7465bf9b89a0a1a6547e28069366e38443aa13ffb27a24a15",
+    "assets/guide-static/slide_boot_loader_for_RA6/reference.zh-Hant.html": "dbc085441e5707fb545da91be2bfa164843730e4337301d912499d5c269fd12a",
+    "assets/guide-static/slide_boot_loader_for_RA6/serial-device.en.html": "757f105a3bb2cf620db0327686f0e7bc9936c1dd36ae7df0d0fe16fa362ac347",
+    "assets/guide-static/slide_boot_loader_for_RA6/serial-device.zh-Hant.html": "f5fe5f174b752cafe1b6f5321f3194a0760f3e3cac1d4b4ea9f0687018bf56f9",
+    "assets/guide-static/slide_boot_loader_for_RA6/serial-protocol.en.html": "366f38bb818d8b4a05b8a1ed24ba3c611edf8e22a3ba87bd09edcfa88b30a312",
+    "assets/guide-static/slide_boot_loader_for_RA6/serial-protocol.zh-Hant.html": "6ac1ab98392571fa9d6bfa535911dea2fb2ae7b0953fff546704cd849c0005b9",
+    "assets/guide-static/slide_boot_loader_for_RA6/tool-guides.en.html": "b8cb7a3dceefc93995227feae49ebb428f2bf859cd2baf0f8ff8ba7edcb042fc",
+    "assets/guide-static/slide_boot_loader_for_RA6/tool-guides.zh-Hant.html": "dfb3f69535250ec2beabaed90dad772ff0aeb91f9de98f347941bd0aeea4307b",
+    "assets/guide-static/slide_boot_loader_for_RA6/uart-device.en.html": "af31b0cb552209439d023b11e3c0f9526a8ee05ffddcd83d88f2c892c5966c2a",
+    "assets/guide-static/slide_boot_loader_for_RA6/uart-device.zh-Hant.html": "bdcfe74eb92e09d46ee2dc7310423ac60b48f6f6ce4f40c8c1a9d80f94849814",
+    "assets/guide-static/slide_boot_loader_for_RA6/xmodem-device.en.html": "37158307811e03702e16579cd2f330479f42d5f4ab231653be80b7688979a253",
+    "assets/guide-static/slide_boot_loader_for_RA6/xmodem-device.zh-Hant.html": "fb3f8a037eff3e26cf459038c91179ab173554e7eb6ff5e702980f40261025e3",
+    "assets/guide-static/slide_boot_loader_for_RH850/app-development.en.html": "070686638b05018ea3ae35cf545c217f6341985826ef9a6f2b45b7f1fe68eddc",
+    "assets/guide-static/slide_boot_loader_for_RH850/app-development.zh-Hant.html": "19bc9ca70596a802317ae6d4d37c13cbbe8d9f65eb639102ce227566abff705c",
+    "assets/guide-static/slide_boot_loader_for_RH850/architecture.en.html": "43d58b5d1cc209780b86967c1b7a2742b9e23ab755aedfe5a053572f2f517edc",
+    "assets/guide-static/slide_boot_loader_for_RH850/architecture.zh-Hant.html": "904303c24805a7166f1bb446f806881454dd74fefc8a7f600cd614bc0c543c2e",
+    "assets/guide-static/slide_boot_loader_for_RH850/boot-app-contract.en.html": "c4f4389ddc8dee716533779e147e11a62747768f4773a13fead3c64cc1c602c1",
+    "assets/guide-static/slide_boot_loader_for_RH850/boot-app-contract.zh-Hant.html": "4495106dbc0f0e89a286a340f01e563dfa2c07175929ff85ba5b88bc757bf2c4",
+    "assets/guide-static/slide_boot_loader_for_RH850/can-device.en.html": "924b30ec9ca6539ba58859db4623a8c2d2c8397a1c00949b24d938476ba3ba64",
+    "assets/guide-static/slide_boot_loader_for_RH850/can-device.zh-Hant.html": "c935637da5003fe3926253fee658ad7fcb7a855b02de54343a6a27db4160e791",
+    "assets/guide-static/slide_boot_loader_for_RH850/can-fd-device.en.html": "307d29d9707723382e926445fa162ce286c96ffe0f6e4b2fba133670d5a84e23",
+    "assets/guide-static/slide_boot_loader_for_RH850/can-fd-device.zh-Hant.html": "b1966b916cfa293558fcdf88a24b6139f5d6ea1bf443527f5f624ef49824adce",
+    "assets/guide-static/slide_boot_loader_for_RH850/examples.en.html": "0699c1b7cb29c06293adb3d6e8998c8ce6f2ff453fed75694dfa0785cdc13ab7",
+    "assets/guide-static/slide_boot_loader_for_RH850/examples.zh-Hant.html": "942f12386fcb3f8bd5a0e03922df67227058f73df5ac70904d77d096de2bbc46",
+    "assets/guide-static/slide_boot_loader_for_RH850/experiments.en.html": "002dfb5e3278270130886efdd3dcdcbda5a5c8bdb6f838970241477a8f9c75da",
+    "assets/guide-static/slide_boot_loader_for_RH850/experiments.zh-Hant.html": "53419d8c1837cb14ea79bdd284c731fbfd7022f19adb77baa57bc335635c5020",
+    "assets/guide-static/slide_boot_loader_for_RH850/flash-library-rh850.en.html": "1cdf02b3c10f9bbbae8e427bc202754570d8dc45263044dae734f97df5b221ef",
+    "assets/guide-static/slide_boot_loader_for_RH850/flash-library-rh850.zh-Hant.html": "25af4b893271a36c5592d2f783d29701b87e814eb549b0562e1c761c3d01e9c1",
+    "assets/guide-static/slide_boot_loader_for_RH850/flash-library.en.html": "73008a2bbd5ccc87e576f2333ab12f7aaf5cce50a9aeb1732319bd77ef6ba5a1",
+    "assets/guide-static/slide_boot_loader_for_RH850/flash-library.zh-Hant.html": "59eed0ffe8381eef1e15cdeb7f402790e4ef339677f8023899d04c67fc0ec7f4",
+    "assets/guide-static/slide_boot_loader_for_RH850/flash-partition.en.html": "51a8c71cd4f1bff42c3c6d7e5a8e3f75b10c1abcddec2cc8bbf613fe330910f7",
+    "assets/guide-static/slide_boot_loader_for_RH850/flash-partition.zh-Hant.html": "1016d7fb45f24399db06e74dfb7bd99eee1579830146be9bf10bf0f1ad5f7b13",
+    "assets/guide-static/slide_boot_loader_for_RH850/i2c-device.en.html": "25ab1101ed6dd2771cbb3c51be1292364642dc99610ffc85cd57bc7812550d94",
+    "assets/guide-static/slide_boot_loader_for_RH850/i2c-device.zh-Hant.html": "268b810c7573621889f32b9c57a0e85f474c3027269f2813ce3398c45584cbb7",
+    "assets/guide-static/slide_boot_loader_for_RH850/index.en.html": "b410c73bd3241c48473c2fa8af1997a2336e08b8d2cdf601a539b5434354d36c",
+    "assets/guide-static/slide_boot_loader_for_RH850/index.zh-Hant.html": "c19b3b53ad73d1832aee269e04726d68d5e6cb699533a871276bf19700361f69",
+    "assets/guide-static/slide_boot_loader_for_RH850/porting.en.html": "90512e313dcdf4446225e692ccced413c031377cf0e3babe46ecb9c638aa454f",
+    "assets/guide-static/slide_boot_loader_for_RH850/porting.zh-Hant.html": "0abb643b742a63da25b631687da55a4743a3f73617ec0327cf56d3416662cd83",
+    "assets/guide-static/slide_boot_loader_for_RH850/project-integration.en.html": "71aa7e5ebe37d113d9217427f7e99e2f376ce778671887320d720292cf5aef4a",
+    "assets/guide-static/slide_boot_loader_for_RH850/project-integration.zh-Hant.html": "c9903da910ff451122535229ef4abcaf890df3ddd3eb31aec69fbbdb9daa1c57",
+    "assets/guide-static/slide_boot_loader_for_RH850/protocols.en.html": "547e6f0a311418f36695a1964e68d963ffa6327ec829632cccf85498e1a7ca67",
+    "assets/guide-static/slide_boot_loader_for_RH850/protocols.zh-Hant.html": "7a229916147e7406c94f10d5412a9afa6d46b43742544eb422171f01a13a650a",
+    "assets/guide-static/slide_boot_loader_for_RH850/reference.en.html": "f8727272c34d1cee92efeeda32038601676d1e53d1eea46a744c147f5147e0f4",
+    "assets/guide-static/slide_boot_loader_for_RH850/reference.zh-Hant.html": "23213fbd2f1eaa815a1223d7572a46f56e99b125d0cb42c660b6946b606dc752",
+    "assets/guide-static/slide_boot_loader_for_RH850/serial-device.en.html": "e20a6607a0189eaee9397c380273cbd283ba092d83f881b4118576a5f356bb0d",
+    "assets/guide-static/slide_boot_loader_for_RH850/serial-device.zh-Hant.html": "b3023f5c09e6bea38846b37b30e6e8ca11319e3ed3919d6afe188086092b6cf5",
+    "assets/guide-static/slide_boot_loader_for_RH850/serial-protocol.en.html": "6b1fd9a77c886520d0aa8430fe42ac6ef9084c3cad838ea109aa5d0355a2019c",
+    "assets/guide-static/slide_boot_loader_for_RH850/serial-protocol.zh-Hant.html": "3a5977e720ab2aa6059d56edf1d87dde021904167f0e3951c4041e958bea2094",
+    "assets/guide-static/slide_boot_loader_for_RH850/tool-guides.en.html": "1c0dfb0264c31f66d6ff6e368ad52d72a8db36f7dfc4f644d5a1da8d1c18f566",
+    "assets/guide-static/slide_boot_loader_for_RH850/tool-guides.zh-Hant.html": "aa9e8815ef393e0ccf84bd5cc92fc32a55d127cdb43a94937afdd34e49e27e16",
+    "assets/guide-static/slide_boot_loader_for_RH850/uart-device.en.html": "6cec694693c1cf11da6a9837c7b13ffb248d44116db21259a3ca857c60fabe9d",
+    "assets/guide-static/slide_boot_loader_for_RH850/uart-device.zh-Hant.html": "9df03996f7cd46029b3562076021f3398f93dc644f1149a4b3efe2d366faba1b",
+    "assets/guide-static/slide_boot_loader_for_RH850/xmodem-device.en.html": "8dac7cafc05b3999b2d08490b51a087f9406a40055da1f8c69423006f1b93ba9",
+    "assets/guide-static/slide_boot_loader_for_RH850/xmodem-device.zh-Hant.html": "9457a949b350b0e0bbe1387279d089a7233fecd31742954d265a0a87b1d75f86",
+    "assets/guide-static/slide_boot_loader_for_RL78/app-development.en.html": "28be4353c1e3e2233df6693f639637707212cabee6efee30ed1dfc0bea179f38",
+    "assets/guide-static/slide_boot_loader_for_RL78/app-development.zh-Hant.html": "c8f97472c372deffdaa86c7251129c1ad21a90e1d174fb5f620d052128ee00f6",
+    "assets/guide-static/slide_boot_loader_for_RL78/architecture.en.html": "5a18e1fdc997359006e735c80a0669b00305313b2ee14ee066a2fa7c61740026",
+    "assets/guide-static/slide_boot_loader_for_RL78/architecture.zh-Hant.html": "e6c76c2d62cee9007f41d2dd56aa641179e0b8b27f339ba6348c0d8e27603b0f",
     "assets/guide-static/slide_boot_loader_for_RL78/basic_uart_i2c/app-build.en.html": "7d936a723cc5df51ce501c3c723382254ac0061cb372b59dbc1d2c4078304e86",
     "assets/guide-static/slide_boot_loader_for_RL78/basic_uart_i2c/app-build.zh-Hant.html": "680c8cc2a15ff5aef6b7f69d1deeb94db325dc1a5f3e80db27545c20c87ac6a0",
     "assets/guide-static/slide_boot_loader_for_RL78/basic_uart_i2c/app.en.html": "0a8b24a3b5a731f085eb0d6c484c4b195e2e523b8d8c089afebd883b88d9c051",
@@ -859,72 +947,116 @@
     "assets/guide-static/slide_boot_loader_for_RL78/basic_uart_i2c/irq-crc.zh-Hant.html": "5f25be45707e3f8ae96686293d320f984ad098ec65c81f4c5dc69d832caf4503",
     "assets/guide-static/slide_boot_loader_for_RL78/basic_uart_i2c/xmodem.en.html": "c46be0c62e43a2ab2548274063968d185bbab48bccc2d3f3663873edbe92ce48",
     "assets/guide-static/slide_boot_loader_for_RL78/basic_uart_i2c/xmodem.zh-Hant.html": "bf9f910aa0c55b374956dc840c8e5c160855b70eea8a8ea45faad0612846b2c8",
-    "assets/guide-static/slide_boot_loader_for_RL78/boot-app-contract.en.html": "60f94dc2a789ada4d4066a78f904e48c727511b54353504a79de0fc16c47d796",
-    "assets/guide-static/slide_boot_loader_for_RL78/boot-app-contract.zh-Hant.html": "b7ec25a22bc5b6f4b166f8643629572a13cc12ab13e17a3cbb7c6beab2305d4a",
-    "assets/guide-static/slide_boot_loader_for_RL78/can-device.en.html": "e91d9551ba67bdb3511cde22de760ae72d740ca25dca80f8f4a5e2f44f801265",
-    "assets/guide-static/slide_boot_loader_for_RL78/can-device.zh-Hant.html": "12bc9382d0ed816c1093f094b9e2c473692ab13ac8f08f47ab81abab70a78ccf",
-    "assets/guide-static/slide_boot_loader_for_RL78/can-fd-device.en.html": "c25b098c428af4c664ae6b2623f613f1a06c2b223a372960ef708b7d0f5ccff7",
-    "assets/guide-static/slide_boot_loader_for_RL78/can-fd-device.zh-Hant.html": "8858656b10c3b4bc90ec8d7a16c875505e75560169faca395bb4ee278f7c2b59",
-    "assets/guide-static/slide_boot_loader_for_RL78/examples.en.html": "e24417684a47c5ec2984b3e59ba3ad8df91bd8bfd0cb5786d606f8cf42cc0c0d",
-    "assets/guide-static/slide_boot_loader_for_RL78/examples.zh-Hant.html": "bd1c8bf5e99268b09469ec5882e68629cdd237bdfafd36cbc95b544879a59fbf",
-    "assets/guide-static/slide_boot_loader_for_RL78/experiments.en.html": "6c89e30cac1d7f9b07946ef09b81be3d2af529038314b2d5a02070cd707ca5ec",
-    "assets/guide-static/slide_boot_loader_for_RL78/experiments.zh-Hant.html": "5e0796eff907238aa10104e9199dcf902b921e22cee3f208c4def97d4bb4d567",
-    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-f13.en.html": "d9d79229a6d5fe6c2c9f873662ca6ce473ebb3327f9358590999c66bf769fa4c",
-    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-f13.zh-Hant.html": "a566e253ebe5ca1706efc51e9241c8a578483fe1d6c8e78678ba7411f9dd7e6d",
-    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-f24.en.html": "dfd682d5bee9ddf3fb318d02912115bb70690e071c7ba110ac988a5b90f96590",
-    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-f24.zh-Hant.html": "b176665d8c0fb7f1ebe636fc1d98bb9491fbae4986581799e372b34c202061dd",
-    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-g16.en.html": "099ceaed746db53b89c006f8e11154f3c51b1bead5f851de0742ad90e39bf4f0",
-    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-g16.zh-Hant.html": "9cf7c2448e486b68e1958ff9db1ae761e2b7e3106fe47ea987f4c586199d7ae4",
-    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-g22.en.html": "3dee4196822e5c50857930bf38e44d00512cebba05423e37e79dc1439a44aed4",
-    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-g22.zh-Hant.html": "9f2e2bbed0f5ab22fce80955227e7e677276f3a892cecade0ed38e46ff6ce219",
-    "assets/guide-static/slide_boot_loader_for_RL78/flash-library.en.html": "b35788ae8f79a1032892c2146ac20fb80b7aadd8142fe1bc297db1ec623ec4cc",
-    "assets/guide-static/slide_boot_loader_for_RL78/flash-library.zh-Hant.html": "26518db6aff571c44e00d42bc735fb441c729b9c0ccfbd412f062ae689c1ee13",
-    "assets/guide-static/slide_boot_loader_for_RL78/flash-partition.en.html": "48bbd8006cae0326df0d766b8b5725e908e4fbdea52ff4b668df38a7b91fd0b0",
-    "assets/guide-static/slide_boot_loader_for_RL78/flash-partition.zh-Hant.html": "f0a18697f41fc4dad160f9073ff79483a042a04e5ac4232ead63f21b457b6b7a",
-    "assets/guide-static/slide_boot_loader_for_RL78/i2c-device.en.html": "b902ffddcbe89826ca35983e81aa7feed360f31cea27fcf6ef70a65a91e6322d",
-    "assets/guide-static/slide_boot_loader_for_RL78/i2c-device.zh-Hant.html": "827bfc88140072d6c0cc7c93dc4a8a2259af8a8910c61b078f92e3ad5551a586",
-    "assets/guide-static/slide_boot_loader_for_RL78/index.en.html": "10681bc79255e207a726dcd7b358a8376c9a5590a487bce19e121caf97144e8a",
-    "assets/guide-static/slide_boot_loader_for_RL78/index.zh-Hant.html": "54b29b92a7836b0263ee0b508ece6953402dbfdf1d79f292b902117327cf2c8e",
-    "assets/guide-static/slide_boot_loader_for_RL78/porting.en.html": "d0c78bff471e0d89e7941fcca9f38aa3eda4d081a1b0645e15745046dea0c95e",
-    "assets/guide-static/slide_boot_loader_for_RL78/porting.zh-Hant.html": "c80f93202da1ce5e243b18e9ba6433e30e6e1390f697562374d8f0ccd6419e55",
-    "assets/guide-static/slide_boot_loader_for_RL78/project-integration.en.html": "ae91768075747e5fdfd211c76d47914dd54b254aad7073da9d8944becefa7d80",
-    "assets/guide-static/slide_boot_loader_for_RL78/project-integration.zh-Hant.html": "c47b298c820cc88cb89e156401eee87d0a2f5766eba512852ed18ccaed7ed7ca",
-    "assets/guide-static/slide_boot_loader_for_RL78/protocols.en.html": "194c50b751fdc14309a9b7e5af43b29a91cdc0885adafde3a1d451046903af95",
-    "assets/guide-static/slide_boot_loader_for_RL78/protocols.zh-Hant.html": "dd16816587b79cceda4235fcee3e0f75f41b89bd7fa531b3a783a931d13723e8",
-    "assets/guide-static/slide_boot_loader_for_RL78/reference.en.html": "407db92380b48df7474d4194e9d1930c00f86e9e3633f7a2d93e3e0be3ca7211",
-    "assets/guide-static/slide_boot_loader_for_RL78/reference.zh-Hant.html": "54e687b122b27fda4f6b35eb1f23a467214c6de251a8b5545b18694377dbd975",
-    "assets/guide-static/slide_boot_loader_for_RL78/serial-device.en.html": "6e09c836bd0146cc586d817c8e80cdc9512b9a95a973abaa4b1f5a6450efc885",
-    "assets/guide-static/slide_boot_loader_for_RL78/serial-device.zh-Hant.html": "36c3d89bc9a9cb490229b0283a8ccd20f3ebf46fd2ca4ff1dc5299f9c23cd6ed",
-    "assets/guide-static/slide_boot_loader_for_RL78/serial-protocol.en.html": "4355c2de66559dc57526c00e1d1e3dc3d090b09ce8a4676c0079dbb017acee76",
-    "assets/guide-static/slide_boot_loader_for_RL78/serial-protocol.zh-Hant.html": "facbbd0404e83b2bab184831c0abc4a38d0728bae073e6f86b82c5c90f432ffe",
-    "assets/guide-static/slide_boot_loader_for_RL78/tool-guides.en.html": "7f633c561c0320136c913c82f64972f5960269afab0fc68af66f0bcf8969eb63",
-    "assets/guide-static/slide_boot_loader_for_RL78/tool-guides.zh-Hant.html": "72d82377b6f72e5bce973570671090a9adf9e20f59de12bcdfe39efb4728fed7",
-    "assets/guide-static/slide_boot_loader_for_RL78/uart-device.en.html": "dd64211e3d5783e743cb940cf3b828e2c7a2cb7b6e280406143e8d9270a859d5",
-    "assets/guide-static/slide_boot_loader_for_RL78/uart-device.zh-Hant.html": "8e552f07653df45a5c94edc853273612d0c7d0f6b787ca4d587e45483bd29052",
-    "assets/guide-static/slide_boot_loader_for_RL78/xmodem-device.en.html": "b4dfff8c492f9ee3af40ba1ff8ddecae769eeb7b2f2c1951a0b87789a14d093d",
-    "assets/guide-static/slide_boot_loader_for_RL78/xmodem-device.zh-Hant.html": "ac3692733814fe294cadb092ee9d80d48fe3ddc0e6686e7f689f62b7c5cc99fb",
-    "assets/guide-static/slide_simple_renesas_isp_tool/can-fd.en.html": "eb4185fea9f49294e3726f6b1b1251318bc969b83a99db9316fb6df5026b2186",
-    "assets/guide-static/slide_simple_renesas_isp_tool/can-fd.zh-Hant.html": "489a4235493ee98844a0fa72e39807f4afd62f60725693a94f510a87b281f6ba",
+    "assets/guide-static/slide_boot_loader_for_RL78/boot-app-contract.en.html": "12ac5b6219c34fa0562c17c811d1a72325d0edc91def06e114c2872a6fb45fb1",
+    "assets/guide-static/slide_boot_loader_for_RL78/boot-app-contract.zh-Hant.html": "3a339f9dd165d09ba7bce44559b01b38eca16f9d2ef225994ab4f994b60ea8fd",
+    "assets/guide-static/slide_boot_loader_for_RL78/can-device.en.html": "f639a3079c0a5255e4470cd5bd7eed9742290c7080886ed53cf286b23acdc223",
+    "assets/guide-static/slide_boot_loader_for_RL78/can-device.zh-Hant.html": "420d26efe53b48743c8688fe723d8536270f16ecd2f8d3d48ee1e0b76852c127",
+    "assets/guide-static/slide_boot_loader_for_RL78/can-fd-device.en.html": "bea4828b964fd932259c88507ff60e941d96f5fc25fcd752249785eb2a0e9f52",
+    "assets/guide-static/slide_boot_loader_for_RL78/can-fd-device.zh-Hant.html": "421f1ccda1435137b44d3e9f235a5540e3e4c6832f870fd3d482cbb1ed450a31",
+    "assets/guide-static/slide_boot_loader_for_RL78/examples.en.html": "ed9801849763eb8bcd31820c2e385641e639d19b33ff5537d5d02f6cdb018f6e",
+    "assets/guide-static/slide_boot_loader_for_RL78/examples.zh-Hant.html": "85b255df407958287d52b1925021b024c068adb6e11e5ccbceff6dfec5808d72",
+    "assets/guide-static/slide_boot_loader_for_RL78/experiments.en.html": "9551fcd933a40e368f401e2b20352660a3e507f7318c0dc720a0406be2318c5d",
+    "assets/guide-static/slide_boot_loader_for_RL78/experiments.zh-Hant.html": "165d5899ddd8d2495e3a355ba0f3b1f7883a9f6bc19aefda6055f82201b2aa06",
+    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-f13.en.html": "ad754248eb4e0df9364affc4ba6fcedaeb9ed7493f7d590776a58d9741e87c00",
+    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-f13.zh-Hant.html": "3bf5d3016635bacf9c1d6fecff52ea8eea3ef0f19381fe5c37de67e2e688c6aa",
+    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-f24.en.html": "6d67e3ac31725a4f16c939e98493fc7fa08e011f9d87ff77f675833f881629cf",
+    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-f24.zh-Hant.html": "26d15be506b787162e1d1d364ff8350c386d74fa54e3444ddad16320572ec35b",
+    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-g16.en.html": "39ad2dde6bb8d0c8c0f9d8d2212ed9a2ec2e4316afac89127da0c1730dfa2761",
+    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-g16.zh-Hant.html": "13dcbc09af1e920fd3165af075ec1e4f8e48e3249c8f3e7f63d9b0763beca55a",
+    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-g22.en.html": "011ae960a5b4aba476d6d1d53ac9aeb3d0ecca26283a57898a480b1cfb0e0caf",
+    "assets/guide-static/slide_boot_loader_for_RL78/flash-library-g22.zh-Hant.html": "42e78d6fdbfbe448cebfc5d5b64bb340bc621b1ee763a12d7712bb3ffbd5d503",
+    "assets/guide-static/slide_boot_loader_for_RL78/flash-library.en.html": "adcac3416e0ed801fe6e17918508372aed3ea7fdbf5f0c521dd3ac2ea6f151c9",
+    "assets/guide-static/slide_boot_loader_for_RL78/flash-library.zh-Hant.html": "435d45996971b4870afe52faa10eb8dff8379acbf65f7768e7b91caa30f0a09b",
+    "assets/guide-static/slide_boot_loader_for_RL78/flash-partition.en.html": "6c4a437270aef15db9cf5036bded7ca1db40952484c9a73ea37713ebcfd24c00",
+    "assets/guide-static/slide_boot_loader_for_RL78/flash-partition.zh-Hant.html": "790bd3e6fbf68c290c717f02a441ab4502d1806205da684b264729550de4304c",
+    "assets/guide-static/slide_boot_loader_for_RL78/i2c-device.en.html": "0ffcacfdc063e002079264d1daf75e74dce8139ae3843155d7336ed8a96fe033",
+    "assets/guide-static/slide_boot_loader_for_RL78/i2c-device.zh-Hant.html": "f96c3e912a70f4edd2617ce0931b0f175782d343160ab1f34612598f8b5777ea",
+    "assets/guide-static/slide_boot_loader_for_RL78/index.en.html": "9e45ada8247d6048a1ff4d4db39901404044615939217d9522d75138390ce263",
+    "assets/guide-static/slide_boot_loader_for_RL78/index.zh-Hant.html": "11395972867079a749629efe514916cec415a29d3b7344e1fac2d5e38b51f676",
+    "assets/guide-static/slide_boot_loader_for_RL78/porting.en.html": "8e9716797ee925a89064aecb493dddf81d6935f9226f9c27b4ec7c567b0356ce",
+    "assets/guide-static/slide_boot_loader_for_RL78/porting.zh-Hant.html": "903acea677533ebe0a166b5bb96eb28baddaeb97f00fb2fa4405fee058010531",
+    "assets/guide-static/slide_boot_loader_for_RL78/project-integration.en.html": "541651f3abb2fc8808201d472dd77a2e4ff2585bd45369279be19e6dc41504a1",
+    "assets/guide-static/slide_boot_loader_for_RL78/project-integration.zh-Hant.html": "9a56630f0586753ce6f44409164f1414dc9a8a1702340e9174315c068b759e9a",
+    "assets/guide-static/slide_boot_loader_for_RL78/protocols.en.html": "2a81ddbb636a8c6d9a4710f13ae26a47e56e7c6c1e8533e68b5c4dd13eb3740a",
+    "assets/guide-static/slide_boot_loader_for_RL78/protocols.zh-Hant.html": "fd946f20cfecc08c2fb3199cd2b8071f88a7d4c5554d56a9e2bad6e57e43c94c",
+    "assets/guide-static/slide_boot_loader_for_RL78/reference.en.html": "a92637e7452e4fb6b0d21ca0c667e441dca1ac61c29ce35b0aeca95caab03951",
+    "assets/guide-static/slide_boot_loader_for_RL78/reference.zh-Hant.html": "f58a56bbb815cb96c46a0c1be8ca84079e3d4b77ef0e697f6213e90a56d45d7a",
+    "assets/guide-static/slide_boot_loader_for_RL78/serial-device.en.html": "a55fa8cdcc6976aee1fd38491ed116246f4ca536e73c612961549a5178475a31",
+    "assets/guide-static/slide_boot_loader_for_RL78/serial-device.zh-Hant.html": "50a2a1666e0c3147b691162ff76f1c2ef85fbeb583051b992a786966aac5e5e4",
+    "assets/guide-static/slide_boot_loader_for_RL78/serial-protocol.en.html": "9d469882c09c08c9a47fe7326cd320687250204aca22c42ab5f95ee25d6da7f3",
+    "assets/guide-static/slide_boot_loader_for_RL78/serial-protocol.zh-Hant.html": "fd303e2cd4fba91d1871d5e1e6854ea57731ba19c91330e54ae6175c95ace66d",
+    "assets/guide-static/slide_boot_loader_for_RL78/tool-guides.en.html": "7d720dba8925dd8b2b7371bb29a65b2120ea1e24998f9d710c7c5260e30bfe96",
+    "assets/guide-static/slide_boot_loader_for_RL78/tool-guides.zh-Hant.html": "f1d68b75b249952fe082d0325052ac5edb620069945354d71adf94ad81d65776",
+    "assets/guide-static/slide_boot_loader_for_RL78/uart-device.en.html": "09f0ed4b126abac4bc9420ed3d473ecec64181149b9e4c344377b8548da7ced2",
+    "assets/guide-static/slide_boot_loader_for_RL78/uart-device.zh-Hant.html": "cb1f6ca715d8265256983e93322773a9f7eab21c1511ffb655c8214133abdc0d",
+    "assets/guide-static/slide_boot_loader_for_RL78/xmodem-device.en.html": "d9c3e3bc4f61e127adc3c571a2baef9b304e80d9473b4f803f9c056033252e76",
+    "assets/guide-static/slide_boot_loader_for_RL78/xmodem-device.zh-Hant.html": "26fdbcb04443deda7333b948ebfa0a8a83e07b4773c090eb2f65484eb61741f5",
+    "assets/guide-static/slide_boot_loader_for_U5L/app-development.en.html": "f5120786361b1dd1063a332d4d00a6260ff21a1aa77d160538d48e107dc0cec3",
+    "assets/guide-static/slide_boot_loader_for_U5L/app-development.zh-Hant.html": "18cafe2233e3b1c538d71ad6fef6104b5baab9710aef855538812e15701a47c8",
+    "assets/guide-static/slide_boot_loader_for_U5L/architecture.en.html": "64f5df83430a946209db16037bb755b4679c241c8c533e2f494a0bfaf6a9fb4d",
+    "assets/guide-static/slide_boot_loader_for_U5L/architecture.zh-Hant.html": "c78634cce54f055fbab4204556551d975c3ef3a45355df07ae1d432caf677915",
+    "assets/guide-static/slide_boot_loader_for_U5L/boot-app-contract.en.html": "acf07193342b2a889fcae389f4c0dfab6735d1b63a8cd137b64552b1ec53a7a5",
+    "assets/guide-static/slide_boot_loader_for_U5L/boot-app-contract.zh-Hant.html": "4cc4e33acd50150e438097bb27011dac0aeafc07a021f8ccd22eb867682a6bd2",
+    "assets/guide-static/slide_boot_loader_for_U5L/can-device.en.html": "54d0b9a3e99e90ce00e60efba131c9783502f6c2af4eb5523f44d95889a378cd",
+    "assets/guide-static/slide_boot_loader_for_U5L/can-device.zh-Hant.html": "a5ae1dc28bf1658a641a1411b3237f768248ed93a9099636af382825922bb836",
+    "assets/guide-static/slide_boot_loader_for_U5L/can-fd-device.en.html": "a88170db36e93a5830269b887c1f1271221b598762316c5ffca71ff7e08b9eaf",
+    "assets/guide-static/slide_boot_loader_for_U5L/can-fd-device.zh-Hant.html": "3b70400f3de87b539288ab86c99e4054d312d01961eb7d1b85ba73d1289bba66",
+    "assets/guide-static/slide_boot_loader_for_U5L/examples.en.html": "00121dac2dd50536b5e8309d9a1c2784a99eb39ee828c45883388c19253ece74",
+    "assets/guide-static/slide_boot_loader_for_U5L/examples.zh-Hant.html": "1fc383ee048a63ebe97e0df2612e390ad690c60d328e9649b2be2f6d7a857cab",
+    "assets/guide-static/slide_boot_loader_for_U5L/experiments.en.html": "a8d8c45dd55229806a4658292daee4e4afad95313aff66086e35e705fcf64d83",
+    "assets/guide-static/slide_boot_loader_for_U5L/experiments.zh-Hant.html": "fbf989987dba2b22b3a944c3c41377e1580927a76594a7b32f7e8918670dd44b",
+    "assets/guide-static/slide_boot_loader_for_U5L/flash-library-u5l4.en.html": "91251f2bc573844fc16f2cef88a3ea9babd55d50f9a1e55c9e5f7b67924b40f3",
+    "assets/guide-static/slide_boot_loader_for_U5L/flash-library-u5l4.zh-Hant.html": "12d99fc43684a1d492ec170e230ccce952ee521f423cee86338b00ba5bdd1efb",
+    "assets/guide-static/slide_boot_loader_for_U5L/flash-library.en.html": "452bb8f6e18ea1206bfb2cabf5220f5b88751351ad711cea52483808660c3b3a",
+    "assets/guide-static/slide_boot_loader_for_U5L/flash-library.zh-Hant.html": "5ebdc90b140a55011a3df88fc985ec6d5ce651555596d4046d0b243b05e2fb63",
+    "assets/guide-static/slide_boot_loader_for_U5L/flash-partition.en.html": "daf3d4070898bde9917e714755ff79c90d64a69911ea151bace4a2e7e3f554fe",
+    "assets/guide-static/slide_boot_loader_for_U5L/flash-partition.zh-Hant.html": "d857ebc67c9daeac250d648af25b5f0662c82ddb37b71c4752ae979e2d0b8e13",
+    "assets/guide-static/slide_boot_loader_for_U5L/i2c-device.en.html": "19b0133f3a1c6ebe05da6abd4ef87ad54ce045b3af071c51605171d56ee52dcc",
+    "assets/guide-static/slide_boot_loader_for_U5L/i2c-device.zh-Hant.html": "7cc9e58d5a6a243f5b26dddfc6269320dd7e679974036226b72592c0847619ca",
+    "assets/guide-static/slide_boot_loader_for_U5L/index.en.html": "19d2571087e9bfb18177c452c413005dd34c5777125173eef465747b9a004ba7",
+    "assets/guide-static/slide_boot_loader_for_U5L/index.zh-Hant.html": "01080773fba5b47127e10ce4c2ad81c5d8ce2fd8d4277a33bc7a634855be5692",
+    "assets/guide-static/slide_boot_loader_for_U5L/porting.en.html": "e383516efd1f1caa70254903a07919ea8641aa929183655a9d65916b991c1824",
+    "assets/guide-static/slide_boot_loader_for_U5L/porting.zh-Hant.html": "222008c18443219d50ab86b64c4a5d3fd4d1f9f540e257d5bb7fa42921c5756b",
+    "assets/guide-static/slide_boot_loader_for_U5L/print.en.html": "d38b78de818cc210159a5b4740bb28edf82e3037cba4ef15c5882bf0aee98f6a",
+    "assets/guide-static/slide_boot_loader_for_U5L/print.zh-Hant.html": "84a7746666f5cfe7a0410ebc07e6ae7e00cdbcd6fc909408c8876def0772ab68",
+    "assets/guide-static/slide_boot_loader_for_U5L/project-integration.en.html": "11789c7656e00d0c8cd3624bb68198a82b815a29a1a8498d2e5a7610cc8dc19f",
+    "assets/guide-static/slide_boot_loader_for_U5L/project-integration.zh-Hant.html": "426accc4675cefb1a545faeca2b4f167fa6ea47fc7b6f97943358eb203ca348c",
+    "assets/guide-static/slide_boot_loader_for_U5L/protocols.en.html": "e3c99d7f36e83ad8be7b41509587ad69c66b6a9192f55783b8353eeae6e22a60",
+    "assets/guide-static/slide_boot_loader_for_U5L/protocols.zh-Hant.html": "a2dc7ccb64843e39cf6a12f660d8e1512f0c90be0387212096e81df5b97153c7",
+    "assets/guide-static/slide_boot_loader_for_U5L/reference.en.html": "07bb4b1ff2495523736e2364aa6aa270c8794e5f930d35dc97c1fd116bd859f1",
+    "assets/guide-static/slide_boot_loader_for_U5L/reference.zh-Hant.html": "20fba7b6c5c58698be67ac9879dc221473f6c8a78e930b78ac5520ec4fa2fdce",
+    "assets/guide-static/slide_boot_loader_for_U5L/serial-device.en.html": "d5ed2e9d91b77dabb02a95d7ec4a34b58f430f6ecfc037a6ce256ba5a0e3df31",
+    "assets/guide-static/slide_boot_loader_for_U5L/serial-device.zh-Hant.html": "844ade4f4bf6dd97f13eac05f93b6ace0bb5731b1032ac9c52a43475ab25f45e",
+    "assets/guide-static/slide_boot_loader_for_U5L/serial-protocol.en.html": "969f8928b865ba7a00b01a976aab5d13766098db98137304fb5b1851337babbc",
+    "assets/guide-static/slide_boot_loader_for_U5L/serial-protocol.zh-Hant.html": "3acd4197020909c4d4bec1c05e063fd6094b2a9a327b995d0a62b7e6411dcd04",
+    "assets/guide-static/slide_boot_loader_for_U5L/tool-guides.en.html": "bffe882b10340b9fdcc975e4149a70952cc70dd44f9308076d9ad144e9e7650d",
+    "assets/guide-static/slide_boot_loader_for_U5L/tool-guides.zh-Hant.html": "b37b9041ef24a4c54dc8f742c0553924148b37f741032e332994abbed841b637",
+    "assets/guide-static/slide_boot_loader_for_U5L/uart-device.en.html": "8ce85cd5643a35ce57b3a62b822173eeca7b25803868cb72b0b16dce42c18c18",
+    "assets/guide-static/slide_boot_loader_for_U5L/uart-device.zh-Hant.html": "d777f2d6a85027aba7c3c525f6fd1aeacd929dad0937cb172a64794ace9dbc33",
+    "assets/guide-static/slide_boot_loader_for_U5L/xmodem-device.en.html": "516241999ae58216e818ba5169d34fce6ac2b60e5680d5ad4cb01db40da6f371",
+    "assets/guide-static/slide_boot_loader_for_U5L/xmodem-device.zh-Hant.html": "3bcf89b8e9f5ee15d335b8e404857a21308ad50da307d0c60f5ebe7c130ee518",
+    "assets/guide-static/slide_simple_renesas_isp_tool/can-fd.en.html": "92dc3f4688ed883d10986586a38585206adce660c4c0ebc89f22bd785c09b808",
+    "assets/guide-static/slide_simple_renesas_isp_tool/can-fd.zh-Hant.html": "6e28d8f7ad1273fc03735c0061f867a9f41a10a6ea233c92b2a27ebd4f2ed502",
     "assets/guide-static/slide_simple_renesas_isp_tool/can-protocol.en.html": "26e99f9a34ce3e873366989626026b2aa8bcd3289b3bdc39ced0f7daea14d727",
     "assets/guide-static/slide_simple_renesas_isp_tool/can-protocol.zh-Hant.html": "3d12c20971c8ac0f739010c0b82fe9943ee1c369c33b9573dd0309cbe8060d7e",
-    "assets/guide-static/slide_simple_renesas_isp_tool/can-update.en.html": "4d6463bb68140b1a1546fa120fb042c5690794353626cc09a6606107a4af1f08",
-    "assets/guide-static/slide_simple_renesas_isp_tool/can-update.zh-Hant.html": "61e5eb1ef11acf71637c838cc3db7fffdaf815b14d94905a28a7837d1dc4c251",
+    "assets/guide-static/slide_simple_renesas_isp_tool/can-update.en.html": "416851923f2f1aa8d73c02e969096d8328aa548879e2c2d6dc6382eedf1c3c76",
+    "assets/guide-static/slide_simple_renesas_isp_tool/can-update.zh-Hant.html": "073e20f5bd3e438198b3bc2542a4e5313941a65dc67f26ed6c85ba31bef607b4",
     "assets/guide-static/slide_simple_renesas_isp_tool/custom-transfer.en.html": "9df9c3f54b2ca2487f02e2e8cc1a18394bd2f8b865a917ea1869409f740a838a",
     "assets/guide-static/slide_simple_renesas_isp_tool/custom-transfer.zh-Hant.html": "0348e8ee6a2ecdba8bfa38f4c9416c8e0b851aeabdfa029971af14dd31123534",
-    "assets/guide-static/slide_simple_renesas_isp_tool/device-guides.en.html": "fc5272cab47886beb083e39a074cb63d8d9323b00b57587281ccc992dac1295a",
-    "assets/guide-static/slide_simple_renesas_isp_tool/device-guides.zh-Hant.html": "e4aec48c34866344a81774149823d1aacfeda63def81aa1251414bbcd59ee9e0",
-    "assets/guide-static/slide_simple_renesas_isp_tool/downloads.en.html": "0c7266eab5e08be1e34fc8c8c8fb3ebdcd4638aba6b1ff20b90b9d8e9b927b6b",
-    "assets/guide-static/slide_simple_renesas_isp_tool/downloads.zh-Hant.html": "48e39188784d5a3c71f57917dce9a19cdbd79ac50fee6a84c2901c4130cbeae2",
+    "assets/guide-static/slide_simple_renesas_isp_tool/device-guides.en.html": "7e59b0600afa6f6db9b87daa3b61f7188cbf77bccfac5f4917b6bf52968e36fe",
+    "assets/guide-static/slide_simple_renesas_isp_tool/device-guides.zh-Hant.html": "c939616ccd79f04c59607ffe4712615e432713746c21db48a5444536aad355bc",
+    "assets/guide-static/slide_simple_renesas_isp_tool/downloads.en.html": "a32a389c9ddeef7f1b1314ef3b20dd05c715b1bd5dc348a83af8132013782e81",
+    "assets/guide-static/slide_simple_renesas_isp_tool/downloads.zh-Hant.html": "beb78db722f455b844bcb750ef5b3a7f42c0811c292382bb88b199e124bf0752",
     "assets/guide-static/slide_simple_renesas_isp_tool/field-reference.en.html": "522a5161da8b2ff9cdb64c2e288ea54f6d53b5ad115c54546bc3807444f6d7aa",
     "assets/guide-static/slide_simple_renesas_isp_tool/field-reference.zh-Hant.html": "8e725f94021b5899c0b74dcb0cb445ba4ffb6cd502b0ba564e74605869e316be",
     "assets/guide-static/slide_simple_renesas_isp_tool/host-firmware.en.html": "02d20abc8fe59f9f4c3252cf2d142f545f14ec187bf11442648aa8aad3a9af99",
     "assets/guide-static/slide_simple_renesas_isp_tool/host-firmware.zh-Hant.html": "3c9e71fa0056c0acf6e20aa4d560bf586f89181d9e70aaaf95d17b26422616c3",
     "assets/guide-static/slide_simple_renesas_isp_tool/i2c-reference.en.html": "44e028184482de2c77265c5470f1fd340aa9fab833d14cb2fde7a463c28cec57",
     "assets/guide-static/slide_simple_renesas_isp_tool/i2c-reference.zh-Hant.html": "1ccf269f2b66c6889f7888957d67e993f6cf7581fb47651fad5b59a9bd86b5fd",
-    "assets/guide-static/slide_simple_renesas_isp_tool/i2c.en.html": "462da7e4c200e500be83b35bf27a05a152fae6e623181d76c57eccc4ed5e21c1",
-    "assets/guide-static/slide_simple_renesas_isp_tool/i2c.zh-Hant.html": "df70bf4413c0a9323bbc3d1daad29aafe8cf813dc0f55775c33bccf17720a309",
-    "assets/guide-static/slide_simple_renesas_isp_tool/index.en.html": "0109118a0f8403528b2d12bf81599b8695ef7dcf9dc299798fbaf9685f71508c",
-    "assets/guide-static/slide_simple_renesas_isp_tool/index.zh-Hant.html": "87393b10f38767f5ea6e0d98c534b8ce38ed214943ea7a2be3e0223fe0c94efe",
+    "assets/guide-static/slide_simple_renesas_isp_tool/i2c.en.html": "ce9a38b149f5e4aacf814a753fa090e14250c5869f6f8f5c56b61f1df783c2ea",
+    "assets/guide-static/slide_simple_renesas_isp_tool/i2c.zh-Hant.html": "86554e7f188b5648a9272fc6ab46baab9f92999dbad03147f8d6ea8f46f90855",
+    "assets/guide-static/slide_simple_renesas_isp_tool/index.en.html": "4202e9c2eecca6717b1a768f4ecd6e27da06f72c4bb0d6324093504393f451f3",
+    "assets/guide-static/slide_simple_renesas_isp_tool/index.zh-Hant.html": "a32115812af7cd04d718d418337faaafc2bdc8d7d1d1686886d7549e3cdbe2c8",
     "assets/guide-static/slide_simple_renesas_isp_tool/operation.en.html": "7367544881e673a804a37e453b0e73e5111e8f41327fafcec8f0096c977d2a4d",
     "assets/guide-static/slide_simple_renesas_isp_tool/operation.zh-Hant.html": "347d7b181ffe8f2b3de8160d512df4de4f7362d17baf61e1a8070ed27f21fa27",
     "assets/guide-static/slide_simple_renesas_isp_tool/reports-and-recovery.en.html": "50d00b8a5cd9e60343a95c01bdcde992fd2813678217212b13e6b712eb58ab49",
@@ -933,20 +1065,20 @@
     "assets/guide-static/slide_simple_renesas_isp_tool/serial-app-update.zh-Hant.html": "72d2c645ead70812c1c7c80f2159aa134ea4608bc25fb4234bf843261e6c510a",
     "assets/guide-static/slide_simple_renesas_isp_tool/serial-diagnostics.en.html": "c3d9d9536ff8d84e78a605de7c8d202da4a2ce3e96e55e4900cf23d406a9e8f0",
     "assets/guide-static/slide_simple_renesas_isp_tool/serial-diagnostics.zh-Hant.html": "7d772b54592cd48a130cb4ff08951b0d667f7b67195c23d08e019d316e8a6e1d",
-    "assets/guide-static/slide_simple_renesas_isp_tool/serial-isp.en.html": "2bc301b4281192c29987003c0d0f37448614b3a59b8b6ca2dce1c49e92fa0ca5",
-    "assets/guide-static/slide_simple_renesas_isp_tool/serial-isp.zh-Hant.html": "773af7ede838f5d1e1fce4b0cb1f68fe4aff6ffa6a6ce575c77c3957b2714791",
+    "assets/guide-static/slide_simple_renesas_isp_tool/serial-isp.en.html": "ee66d269c9f650f907b4e29dc390c5dc231129f862b23d6d47004e7ec7e3f0a2",
+    "assets/guide-static/slide_simple_renesas_isp_tool/serial-isp.zh-Hant.html": "d8e44e4a3e7534793958ea8cda9b9ef0bf82729892815090e58120ade272bb52",
     "assets/guide-static/slide_simple_renesas_isp_tool/serial-transfer.en.html": "ddcbcea4170c153b0d9995c105c987f4511bc911b41df9036f59f90bc6ee1a15",
     "assets/guide-static/slide_simple_renesas_isp_tool/serial-transfer.zh-Hant.html": "3ee039dbb824a3f15f0cc47347786489145714209a12e37718d587ed124b449f",
-    "assets/guide-static/slide_simple_renesas_isp_tool/serial-wiring.en.html": "fa3fd3e28b09367ccb0a0a8718fe913011334e882c8e62c218024869762f77e4",
-    "assets/guide-static/slide_simple_renesas_isp_tool/serial-wiring.zh-Hant.html": "1b3df12866bc3f6430403c6acc730f292c76de9406aff02f5a5ed5dbe109b884",
+    "assets/guide-static/slide_simple_renesas_isp_tool/serial-wiring.en.html": "d0caebedb2288b002f5382151701fe554e4c6912e3179efe5e6a464033033d37",
+    "assets/guide-static/slide_simple_renesas_isp_tool/serial-wiring.zh-Hant.html": "412b7a02a12b8bad101812606dce53c51caa75425c0afac8621c948cd812a68f",
     "assets/guide-static/slide_simple_renesas_isp_tool/status-and-reports.en.html": "2fde1c54aac3983e235ba4ff53e0ab3c6f832fe61f010050f1b6a5271e08f527",
     "assets/guide-static/slide_simple_renesas_isp_tool/status-and-reports.zh-Hant.html": "780f65c2831fb428998611de547db50c9a92d70537037fa93fb9fa51fe07c86f",
-    "assets/guide-static/slide_simple_renesas_isp_tool/uart.en.html": "8619c39f73d25215c6f2f769ea3d2940559cf03cbe7cdb34c224f5dc72c5c06c",
-    "assets/guide-static/slide_simple_renesas_isp_tool/uart.zh-Hant.html": "a236e025fe8c84872bb048c70c7d30d6fd23af1ad349a5db75041210e439ff5f",
+    "assets/guide-static/slide_simple_renesas_isp_tool/uart.en.html": "6fadc9aabedfd4deccaa8aaa0895581ea0910f19751bdb038c4f2613ec808a24",
+    "assets/guide-static/slide_simple_renesas_isp_tool/uart.zh-Hant.html": "cf407c50e5028e1d44a286874823dbc9295aa73b8170cd277dd1f24c8131c1cf",
     "assets/guide-static/slide_simple_renesas_isp_tool/update-results.en.html": "6d86bcd236f685c997b54bc4892cd70f6b758c17056d6120226a13dc6bf885bf",
     "assets/guide-static/slide_simple_renesas_isp_tool/update-results.zh-Hant.html": "09154c0946ce8f67b09e543716c5b6b8d65385c3ca5ca828e365aa11448d0acd",
-    "assets/guide-static/slide_simple_renesas_isp_tool/xmodem.en.html": "013eecf24546cd40274418740331f97e092415dd863610c98285e49af9ef7e37",
-    "assets/guide-static/slide_simple_renesas_isp_tool/xmodem.zh-Hant.html": "445e4861c0901dbcdf72b1fe16f8b4d9ad87a765c81b09bf7e0a0b75c997e2fa",
+    "assets/guide-static/slide_simple_renesas_isp_tool/xmodem.en.html": "e2fd0b3489f4c7cf13326cb24b8ac54facf9bebaf1c426bdc6da7479fed0304c",
+    "assets/guide-static/slide_simple_renesas_isp_tool/xmodem.zh-Hant.html": "0fc54f2967f7d0dd8f0d51fe802a52061cf877da7df8656b3d7a0eccc00f9f5f",
     "assets/previews/09e214a4583e111c680cdc24.webp": "09e214a4583e111c680cdc24bf46b9fe7031d6926c9e842cba712b19c7cd368d",
     "assets/previews/0d192d832bfb22aa7d516577.webp": "0d192d832bfb22aa7d516577e24f2e6375a9d6863e48a67f04fba1bf594c8f94",
     "assets/previews/1da03f1ee8c24405bd2b8200.webp": "1da03f1ee8c24405bd2b8200b069b145c0d2f70a82793354345353840f18bab9",
@@ -979,7 +1111,7 @@
     "assets/previews/e198487e40585c2670e8cca1.webp": "e198487e40585c2670e8cca1acd2a002ddf14fccffb656344e09f322da25c4e0",
     "assets/previews/ef2cfb968afd05c00881c89e.webp": "ef2cfb968afd05c00881c89e43e97eaba4827e1623e983a15b7aa0a3cb257257",
     "assets/previews/manifest.json": "0bc9bd2169a52817b2b57ed6ee6bc584da53f7244f180a9570188f1b235cc25e",
-    "assets/site-search.json": "304986b246df661511e5510cbcaedc4916fc750186421c0aeedc85e6e9817a64",
+    "assets/site-search.json": "45894a52e1e4a8ed4ac469d0fd09dfa586e51fdb10d28da2423eddd8c1368b8c",
     "assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "example_code/img/how_to_download.jpg": "c8b71f4aa76299951ff168cd10d056d1f5909882dd44bb424d3933c0db712bfa",
     "example_code/img/how_to_search_1.jpg": "1463e1f5b8d4b78971fae602b967a856fe0e1b717e1984cae2138bb4a45b2349",
@@ -1660,10 +1792,10 @@
     "slide_RL78/img/slide_extend_RL7897.png": "c3a4cc70dabe57ec2650ce29e164d9a60b9c6579d97cc8c36d467a2fc711e898",
     "slide_RL78/img/slide_extend_RL7898.png": "7a0833791ba2a5ceb1c9b24a780d67894d2a59e2f5a8df293194e27cc6e09e7a",
     "slide_RL78/img/slide_extend_RL7899.png": "3ecabd4b3c6e91842860454ae710b81ec2cbe2f679e2787e6f405a1c132decaa",
-    "slide_boot_loader_for_RA6/guide-languages.js": "07b59ee7131881ae74585ce4251bf24d5e340506d758501a2c6b340e5acef3e6",
+    "slide_boot_loader_for_RA6/guide-languages.js": "daafd222ccc6a4c996936917f684f2088abf751cbff23a93885fd5783822d8b4",
     "slide_boot_loader_for_RA6/guide-routes.js": "cf5a77b929d114e5341c141c1fc7841e68b553ec6763a28a5d99aef507ab5c3c",
-    "slide_boot_loader_for_RH850/guide-languages.js": "0fe6692aa4c9ec4fef3950b48cc919422adc3e900516538446558f51679d1b8a",
-    "slide_boot_loader_for_RL78/guide-languages.js": "adaecc23f9298d478759ab8a727510a911e73115671ea5612a73c6c5c1a3dad3",
+    "slide_boot_loader_for_RH850/guide-languages.js": "84cdf0f140f9eb5147eb5238bf458ff11e6c8c9365f0755faeced340130e7775",
+    "slide_boot_loader_for_RL78/guide-languages.js": "fdb32a07d031b411f3e6cd7dcb6a9504e4fa273bdd55200e7947c3e674418b79",
     "slide_boot_loader_for_RL78/img/CCRL_Section_allocation.jpg": "f123d17431c1c4df885634ab7e61aca0b2df599858b752f9accf531e38614d25",
     "slide_boot_loader_for_RL78/img/F13_FSL_2.jpg": "8f929b89481160f5bb4dabcc384f4a97dcfa96174660c8ce657ca00d0fc49b7a",
     "slide_boot_loader_for_RL78/img/LA_m_0_init.jpg": "78014055b747cae39ae9424871f1f2ff3ba85c37ddf026bce1b40572e02595ba",
@@ -1843,8 +1975,9 @@
     "slide_boot_loader_for_RL78/img/xmodem_under_xfer.jpg": "342f599f517021e761821ccfbb1ba12426bc2f97c808ecc5c2985f78ef1cb065",
     "slide_boot_loader_for_RL78/img/xmodem_under_xfer2.jpg": "1d59f21c6d2ee859a82bdae448f92ae3778be2ca79aec3e370880b91f71c1b8b",
     "slide_boot_loader_for_RL78/img/xmodem_under_xfer3.jpg": "f4c072e1c5e1899980f271ecf7bfbdedbe30dbe13f3b9bf29f4517fe7b0aa499",
+    "slide_boot_loader_for_U5L/guide-languages.js": "82f933a08417c944d9a4ae56ee16dc68707625d9939a22da07e4bd41feec2863",
     "slide_secure_boot_fundamentals/assets/diagrams/image-layout.svg": "1f3465fcbd486fe8dc5a5cf1ab872b6e7cfccb897d81ea87271036b6f5d0e27e",
-    "slide_simple_renesas_isp_tool/guide-languages.js": "f71ef055a7606e98458938ada6318bb80949444a50bb65015abba6f2818951ef",
+    "slide_simple_renesas_isp_tool/guide-languages.js": "9cd23fd6da2eed986d0b9b8b4d0e88ff02ed416b579d2504b91c2ea0668d4d95",
     "slide_simple_renesas_isp_tool/images/custom_transfer/CAN_custom_transfer_1.png": "04bc0db7ad922ea4e74c24220babdb92310056ad779164696f1c5357e9a6b3d1",
     "slide_simple_renesas_isp_tool/images/custom_transfer/CAN_custom_transfer_2.png": "bb03aa64a47be0d1abbc245415d74dd58d74730cd22912559e4288cc264afeaf",
     "slide_simple_renesas_isp_tool/images/custom_transfer/CAN_custom_transfer_mcu_log_1.png": "957168a80229e99190b2ea689ffc4772d85160a4c7e6daa42fb43b4f76881754",
@@ -1870,69 +2003,6 @@
   },
   "dependencies": [],
   "sections": [
-    {
-      "source": "slide_Nuvoton_AEC_NR_operation/index.md",
-      "groups": [
-        {
-          "start": "article_audacity",
-          "end": "article_recording",
-          "images": [
-            "img/Audacity_01.jpg",
-            "img/Audacity_02.jpg",
-            "img/Audacity_03.jpg",
-            "img/Audacity_04.jpg"
-          ]
-        },
-        {
-          "start": "article_recording",
-          "end": "article_samples",
-          "images": [
-            "img/GoldWave_03.jpg",
-            "img/Audacity_05.jpg"
-          ]
-        },
-        {
-          "start": "article_samples",
-          "end": "article_checklist",
-          "images": [
-            "img/GoldWave_04.jpg",
-            "img/GoldWave_05.jpg",
-            "img/Audacity_05_set.jpg",
-            "img/Audacity_06_split.jpg",
-            "img/Audacity_07.jpg"
-          ]
-        },
-        {
-          "start": "article_audacity_zh",
-          "end": "article_recording_zh",
-          "images": [
-            "img/Audacity_01.jpg",
-            "img/Audacity_02.jpg",
-            "img/Audacity_03.jpg",
-            "img/Audacity_04.jpg"
-          ]
-        },
-        {
-          "start": "article_recording_zh",
-          "end": "article_samples_zh",
-          "images": [
-            "img/GoldWave_03.jpg",
-            "img/Audacity_05.jpg"
-          ]
-        },
-        {
-          "start": "article_samples_zh",
-          "end": "article_checklist_zh",
-          "images": [
-            "img/GoldWave_04.jpg",
-            "img/GoldWave_05.jpg",
-            "img/Audacity_05_set.jpg",
-            "img/Audacity_06_split.jpg",
-            "img/Audacity_07.jpg"
-          ]
-        }
-      ]
-    },
     {
       "source": "slide_NUC980_Chili_Linux_6_6/configuration.md",
       "groups": [
@@ -2111,14 +2181,82 @@
           ]
         }
       ]
+    },
+    {
+      "source": "slide_Nuvoton_AEC_NR_operation/index.md",
+      "groups": [
+        {
+          "start": "article_audacity",
+          "end": "article_recording",
+          "images": [
+            "img/Audacity_01.jpg",
+            "img/Audacity_02.jpg",
+            "img/Audacity_03.jpg",
+            "img/Audacity_04.jpg"
+          ]
+        },
+        {
+          "start": "article_recording",
+          "end": "article_samples",
+          "images": [
+            "img/GoldWave_03.jpg",
+            "img/Audacity_05.jpg"
+          ]
+        },
+        {
+          "start": "article_samples",
+          "end": "article_checklist",
+          "images": [
+            "img/GoldWave_04.jpg",
+            "img/GoldWave_05.jpg",
+            "img/Audacity_05_set.jpg",
+            "img/Audacity_06_split.jpg",
+            "img/Audacity_07.jpg"
+          ]
+        },
+        {
+          "start": "article_audacity_zh",
+          "end": "article_recording_zh",
+          "images": [
+            "img/Audacity_01.jpg",
+            "img/Audacity_02.jpg",
+            "img/Audacity_03.jpg",
+            "img/Audacity_04.jpg"
+          ]
+        },
+        {
+          "start": "article_recording_zh",
+          "end": "article_samples_zh",
+          "images": [
+            "img/GoldWave_03.jpg",
+            "img/Audacity_05.jpg"
+          ]
+        },
+        {
+          "start": "article_samples_zh",
+          "end": "article_checklist_zh",
+          "images": [
+            "img/GoldWave_04.jpg",
+            "img/GoldWave_05.jpg",
+            "img/Audacity_05_set.jpg",
+            "img/Audacity_06_split.jpg",
+            "img/Audacity_07.jpg"
+          ]
+        }
+      ]
     }
   ],
   "routeMaps": [
-    "slide_boot_loader_for_RL78/basic_uart_i2c/legacy-routes.json",
     "slide_RH850/legacy-routes.json",
-    "slide_RL78/legacy-routes.json"
+    "slide_RL78/legacy-routes.json",
+    "slide_boot_loader_for_RL78/basic_uart_i2c/legacy-routes.json"
   ],
   "localizedReaders": [
+    {
+      "source": "simple_renesas_isp_uart_tool/index.md",
+      "english": "simple_renesas_isp_uart_tool/index.en.md",
+      "source_sha256": "b02287b8fac00ad2f0c3f45e850e06f7ac1d0e115eac1e0ab13dbf6b4b293029"
+    },
     {
       "source": "slide_boot_loader_for_RA6/README.md",
       "english": "slide_boot_loader_for_RA6/README.en.md",
@@ -2127,57 +2265,57 @@
     {
       "source": "slide_boot_loader_for_RA6/app-development.md",
       "english": "slide_boot_loader_for_RA6/app-development.en.md",
-      "source_sha256": "c9a7b28797199cc95085080e0a2875226fe29c8c1176be15c0fd2bad215e87f8"
+      "source_sha256": "836f13c8ed34ec62bd84e0c870ea6e79cea814912e889ca265abbac4ac904529"
     },
     {
       "source": "slide_boot_loader_for_RA6/architecture.md",
       "english": "slide_boot_loader_for_RA6/architecture.en.md",
-      "source_sha256": "c1a12896cf7b20b78ec1768be02cfba79d2ebd5ec530e79287fe764a0b6ea707"
+      "source_sha256": "91af0c9a420aba9aee82285d28fe6d06916b9d948d30531df9dafd09d6af8ce3"
     },
     {
       "source": "slide_boot_loader_for_RA6/boot-app-contract.md",
       "english": "slide_boot_loader_for_RA6/boot-app-contract.en.md",
-      "source_sha256": "c0cec2cfa27ae65d4b2a009b1fa9f03f550ca90c46e535d7129c6ea554a6e578"
+      "source_sha256": "efeb899b259c0c489614416df3e4a81c0e736ff4579cc9015878ef3080cec26f"
     },
     {
       "source": "slide_boot_loader_for_RA6/can-device.md",
       "english": "slide_boot_loader_for_RA6/can-device.en.md",
-      "source_sha256": "35a4d21aa693711509dc4549a9fa6dda989f85715bb754e302a64b5c57a03406"
+      "source_sha256": "fcc15b50c1124bc12f01ab765d4e01ac13c9eeef123986781aa9793bba91112a"
     },
     {
       "source": "slide_boot_loader_for_RA6/can-fd-device.md",
       "english": "slide_boot_loader_for_RA6/can-fd-device.en.md",
-      "source_sha256": "bfb05801f08817882c11572d42eb7a3dc5419311493b138ba0d36c8720eb7d90"
+      "source_sha256": "3b22ae3870e84a0a64738bb77e5a2d79019a0cfd0ae9568938b539d396f1e01f"
     },
     {
       "source": "slide_boot_loader_for_RA6/examples.md",
       "english": "slide_boot_loader_for_RA6/examples.en.md",
-      "source_sha256": "b946b7498f96d6bdcb142c6c17acebb16ae19a0529b3b3834ba689217b612472"
+      "source_sha256": "ffb7d92d2792eaa122bb9dcddd9e4da4d6f67840d98a1ceca5982e86544ce94c"
     },
     {
       "source": "slide_boot_loader_for_RA6/experiments.md",
       "english": "slide_boot_loader_for_RA6/experiments.en.md",
-      "source_sha256": "4b7f9ce68f521dc5cb5fbb192f55d76ae141ffcc2a289d16754fb9b10f19dd0c"
+      "source_sha256": "7fb6089f0e02c37906297219f31e0b2a8895fc3ce341bf5a098b098944d878c1"
     },
     {
       "source": "slide_boot_loader_for_RA6/flash-library-ra6m3.md",
       "english": "slide_boot_loader_for_RA6/flash-library-ra6m3.en.md",
-      "source_sha256": "fbffb86f492b3f943f667b25bb58ff2f5b76f56199683c0ddd4cda69ca9bb4c1"
+      "source_sha256": "b41f24d439b22db441221d6908915087f6eb6950e427b0cdce3a3d2c8e462a55"
     },
     {
       "source": "slide_boot_loader_for_RA6/flash-library.md",
       "english": "slide_boot_loader_for_RA6/flash-library.en.md",
-      "source_sha256": "862775547ed0e1a7d90d2ba2cf50794324ff7c990fd8b4d9deb6169b94d31cc7"
+      "source_sha256": "5a0c448f39f4cc7a8144c6d39281e71ea1d0dcd2323b1d3521d8f6eaa25d7c4d"
     },
     {
       "source": "slide_boot_loader_for_RA6/flash-partition.md",
       "english": "slide_boot_loader_for_RA6/flash-partition.en.md",
-      "source_sha256": "f4aa39b76871a252dd649c17a7588de4b7bdcd4f83a7e3e33b09408f991aa7f8"
+      "source_sha256": "8d7cb9494199ed769a15cafeaee8b4c9d43cac48523eb2b4d0bf69afd08faafb"
     },
     {
       "source": "slide_boot_loader_for_RA6/i2c-device.md",
       "english": "slide_boot_loader_for_RA6/i2c-device.en.md",
-      "source_sha256": "98e65d0b1d21bec1c2a69fea4e0e566d5507b1fa4e9b03ffdd9d3c1cc60bc7b3"
+      "source_sha256": "b920e8566caf10a1d600fd54eb48b02d8c88da2e813f5d48dad46d8ec00b801d"
     },
     {
       "source": "slide_boot_loader_for_RA6/index.md",
@@ -2187,52 +2325,52 @@
     {
       "source": "slide_boot_loader_for_RA6/porting.md",
       "english": "slide_boot_loader_for_RA6/porting.en.md",
-      "source_sha256": "011a1d9a196ed14471e4063de5bf8132cff5aa4808784ed4c84510d0b048876f"
+      "source_sha256": "bd7e36dbba7a1635332817846df01b75b1ea183a8a42bad7df9ba3441e82798e"
     },
     {
       "source": "slide_boot_loader_for_RA6/print.md",
       "english": "slide_boot_loader_for_RA6/print.en.md",
-      "source_sha256": "b248a1bb45de712513c9f29838a56209faf0700ca5caa6aba065116820e4005f"
+      "source_sha256": "00d3a78dbc4212e1b372032dae6e6e2b3c8449da1102ad5b0b053a54f378cc5b"
     },
     {
       "source": "slide_boot_loader_for_RA6/project-integration.md",
       "english": "slide_boot_loader_for_RA6/project-integration.en.md",
-      "source_sha256": "ead2076cf962dc042d739cda2b11628ffc32f13b331ead75f533ed2e62acccc4"
+      "source_sha256": "3f8ea00fdc63e127f0abd9de615fd18d5e43264b12f649d081e2494b00567bbd"
     },
     {
       "source": "slide_boot_loader_for_RA6/protocols.md",
       "english": "slide_boot_loader_for_RA6/protocols.en.md",
-      "source_sha256": "6c395c981e10bd969e494a85ab8793bef866fc7e0ee6768247d2aa5ce2c5925c"
+      "source_sha256": "6fabe0ead33a700d14fbfeab4a95627faf9ed93dc5de307c92af5ff51fb289d9"
     },
     {
       "source": "slide_boot_loader_for_RA6/reference.md",
       "english": "slide_boot_loader_for_RA6/reference.en.md",
-      "source_sha256": "73ab0e333dd3e52ce6fb14a414f2b0cf0a31d3ffa965b15bb3abbda346213556"
+      "source_sha256": "2c9432e95707eed94a8c2bfbddff9d29e67eea27f3d335a596d58740aeb062ce"
     },
     {
       "source": "slide_boot_loader_for_RA6/serial-device.md",
       "english": "slide_boot_loader_for_RA6/serial-device.en.md",
-      "source_sha256": "4d6ddc7afafd280fbda82725081a7619815ee3562f8ded33698c29752c98c322"
+      "source_sha256": "187f2956ca6a1d2477716c857eaf4642a114f24fb1296bdafce4c66242269cd6"
     },
     {
       "source": "slide_boot_loader_for_RA6/serial-protocol.md",
       "english": "slide_boot_loader_for_RA6/serial-protocol.en.md",
-      "source_sha256": "eff1a00f7cfe6ec4a1d735047f7a6a71c103440ddd9c5672b1d67a339464b717"
+      "source_sha256": "8fc8ac4ccd019f02b61b5660ec55c2191fef70ae42178441b67e5f8e7c167fa8"
     },
     {
       "source": "slide_boot_loader_for_RA6/tool-guides.md",
       "english": "slide_boot_loader_for_RA6/tool-guides.en.md",
-      "source_sha256": "9c4eae0ef59738485d5436a18931b9bf5badd3ffcb97822ffdc001bd5cba372c"
+      "source_sha256": "6688bee6e79b8efcb70cff33253507a23d2412c29cd634ff99676714eaa4a018"
     },
     {
       "source": "slide_boot_loader_for_RA6/uart-device.md",
       "english": "slide_boot_loader_for_RA6/uart-device.en.md",
-      "source_sha256": "7f28195c4a3f4e5ead43793c987340ce19d5e2113312421e4d2b8213a44aaf2e"
+      "source_sha256": "9b6894101d401a30336dbf67eadec5d966006c4fdbee742d95e3bd1e02f425ff"
     },
     {
       "source": "slide_boot_loader_for_RA6/xmodem-device.md",
       "english": "slide_boot_loader_for_RA6/xmodem-device.en.md",
-      "source_sha256": "a94afab0d26ac0b8c322bad996779b2e376d996cc45d49f7486f1803779b6fd0"
+      "source_sha256": "e96ab185e2157286980c9ad79565d607bb2a60b0a568fa106d5ece282ab205ed"
     },
     {
       "source": "slide_boot_loader_for_RH850/README.md",
@@ -2242,107 +2380,107 @@
     {
       "source": "slide_boot_loader_for_RH850/app-development.md",
       "english": "slide_boot_loader_for_RH850/app-development.en.md",
-      "source_sha256": "ed3f9c7da4fc54e187d090556bb607aef9f5bf9e68d60410ac200570cea6908a"
+      "source_sha256": "370aa754d88feb9a68c737a8ea2dca0012f4af6e5bf4bef0e0207f172f886f5f"
     },
     {
       "source": "slide_boot_loader_for_RH850/architecture.md",
       "english": "slide_boot_loader_for_RH850/architecture.en.md",
-      "source_sha256": "e1546632c273d26ad58416bf2740633939637e0e1d85f91bd21e2d74a915b49e"
+      "source_sha256": "7cebcc2c31e9165b096dd31698d3a0c878dfc72831890f0957856d9a1f2754fd"
     },
     {
       "source": "slide_boot_loader_for_RH850/boot-app-contract.md",
       "english": "slide_boot_loader_for_RH850/boot-app-contract.en.md",
-      "source_sha256": "96204c86f2a90f3c7eea4b8f82f880d417c12ed3c39491a5ecbeadc3764b98f7"
+      "source_sha256": "3dafcaddaf280c39f18f011680658cf98c9da631f86bbca52de99a3545927053"
     },
     {
       "source": "slide_boot_loader_for_RH850/can-device.md",
       "english": "slide_boot_loader_for_RH850/can-device.en.md",
-      "source_sha256": "24d4000dda146768a273a7d1f25c2ea71eaac2b677716be1ff43591bd5cf2e83"
+      "source_sha256": "72bb7715fd3e016b735429daa18be10bb15fd70f3519c730dbfc5100bd7c525f"
     },
     {
       "source": "slide_boot_loader_for_RH850/can-fd-device.md",
       "english": "slide_boot_loader_for_RH850/can-fd-device.en.md",
-      "source_sha256": "4a9075369860fdd7e3ea24f94626fdf0841a11506320947c11e08d1e1eeca8f5"
+      "source_sha256": "e5c271e99cfccd11f4806d8e9e2b0a5fc27534e8838e39a149f524d23eaf121c"
     },
     {
       "source": "slide_boot_loader_for_RH850/examples.md",
       "english": "slide_boot_loader_for_RH850/examples.en.md",
-      "source_sha256": "49440a373ca99707d20e0c569371c3ae199085775c157653da16161791be4e2a"
+      "source_sha256": "47171bf89151707d07fe63c90c93ee08518f1924b85b6c0411139a47583666f9"
     },
     {
       "source": "slide_boot_loader_for_RH850/experiments.md",
       "english": "slide_boot_loader_for_RH850/experiments.en.md",
-      "source_sha256": "1e86e15930d73b1469138515c3cf1f97e21e16bcaa5ae53a9eb2b556ceeb98a1"
+      "source_sha256": "c8244dd05ea03ef154575ac484779aae38426779a3a11b4286d688a4bb830dbf"
     },
     {
       "source": "slide_boot_loader_for_RH850/flash-library-rh850.md",
       "english": "slide_boot_loader_for_RH850/flash-library-rh850.en.md",
-      "source_sha256": "b6477ab889c37776d541d6a6e435e2d45013b1ffff8955e98721062500b660c5"
+      "source_sha256": "9e758349882c4888780820d6c676137ed61359fdd3a13e1d33721b7a97177754"
     },
     {
       "source": "slide_boot_loader_for_RH850/flash-library.md",
       "english": "slide_boot_loader_for_RH850/flash-library.en.md",
-      "source_sha256": "d38026bdb5b8a95ff9cc511a107d6e16a25162cd5ac94790cc97c68c7d40847a"
+      "source_sha256": "79f01674773a5edc6a94023ed537b9c7adcf7a2ccc991ab2d7af4b8fd40a120a"
     },
     {
       "source": "slide_boot_loader_for_RH850/flash-partition.md",
       "english": "slide_boot_loader_for_RH850/flash-partition.en.md",
-      "source_sha256": "cb47beb6145e4b9e6a19bc23f58879f1bbf38a4a0cf10370215217d5408751d0"
+      "source_sha256": "f292a98faee1bf537b4df5eb13150683b1bbe6ff5ceed6ae42cb0a20c48797ad"
     },
     {
       "source": "slide_boot_loader_for_RH850/i2c-device.md",
       "english": "slide_boot_loader_for_RH850/i2c-device.en.md",
-      "source_sha256": "91cede326371cb1019602411c5c9aa470d5bd82d3d369c7ca3ac6380494447b9"
+      "source_sha256": "bb2b677b7c45e333c1eb5c21c76d1c9eb5cf91180614d3598ed980799997d788"
     },
     {
       "source": "slide_boot_loader_for_RH850/index.md",
       "english": "slide_boot_loader_for_RH850/index.en.md",
-      "source_sha256": "80988874a816171b89210c1f980df3e3883217dfd040eb335bfa30b6c1b5a706"
+      "source_sha256": "6b71d9812953a946836a40891661f4306f4ce6e0165c494647ff1bf246ee589c"
     },
     {
       "source": "slide_boot_loader_for_RH850/porting.md",
       "english": "slide_boot_loader_for_RH850/porting.en.md",
-      "source_sha256": "c539e6439072cf32e6bf28fa7e7bd296686c1caf12a23fff9e359f974c45b1f5"
+      "source_sha256": "6b1373b4053af64a8359ac54142f23329ea13e60ce7ba242fc20d295e7020709"
     },
     {
       "source": "slide_boot_loader_for_RH850/project-integration.md",
       "english": "slide_boot_loader_for_RH850/project-integration.en.md",
-      "source_sha256": "4146ae0b3cc8625fb0857a16ce7b15eb0af88eb21c743d4ab821e2affd2958b3"
+      "source_sha256": "09f2f3038c05685ae9d7048aa5a3ad1885b3728c1833217dfc237df434b7edd8"
     },
     {
       "source": "slide_boot_loader_for_RH850/protocols.md",
       "english": "slide_boot_loader_for_RH850/protocols.en.md",
-      "source_sha256": "dfc86d3f655cbc89f9acca2bf9cd9ece2ddc5ad30e91d86348c4e1af68b0e25b"
+      "source_sha256": "4c5824498d4a410f51913fa025d2a0502960df912276cebd5518bbee978e0eb8"
     },
     {
       "source": "slide_boot_loader_for_RH850/reference.md",
       "english": "slide_boot_loader_for_RH850/reference.en.md",
-      "source_sha256": "d8eba4a01b1fc0c761a2356aa508d90afa1714fb68ddcc103f0c6bea9cf5c57a"
+      "source_sha256": "252eb58395e81b2c2aae5abc684e801d973ab5e36ca252a0d8dfb532883b3d56"
     },
     {
       "source": "slide_boot_loader_for_RH850/serial-device.md",
       "english": "slide_boot_loader_for_RH850/serial-device.en.md",
-      "source_sha256": "391e36cc30e6535f5512d940a53607792397b5d2f578f96adeed6edcc0c00062"
+      "source_sha256": "c4c94800c4bc2f2400e9b71f1f1613b97f36380883e6c03fa69846587f07a4c6"
     },
     {
       "source": "slide_boot_loader_for_RH850/serial-protocol.md",
       "english": "slide_boot_loader_for_RH850/serial-protocol.en.md",
-      "source_sha256": "ba09995ddca20ad72e2b85121468e3593a01d05e1a323768c487cf0499047cfb"
+      "source_sha256": "9457b821be74cc8dab3d49c948bf7ec38fa6dd81b3dbf9b371c6290be3fdd350"
     },
     {
       "source": "slide_boot_loader_for_RH850/tool-guides.md",
       "english": "slide_boot_loader_for_RH850/tool-guides.en.md",
-      "source_sha256": "68f042d9e5f7212ad06cd93296413e7b9d00d15067bf8a836c28056b5c2f014c"
+      "source_sha256": "21ddfc9c8a4bcd3c5659e6661db584cce6ed4a9efb23e4591e0d2e9b67941030"
     },
     {
       "source": "slide_boot_loader_for_RH850/uart-device.md",
       "english": "slide_boot_loader_for_RH850/uart-device.en.md",
-      "source_sha256": "160b813767bda866930fe4806a5090f2fb8db2efc0074abd82371d7a195b22c5"
+      "source_sha256": "6fc372a61bb7d1d3456da8fbe5602d21e020a073d00707d380947a20b88a5c12"
     },
     {
       "source": "slide_boot_loader_for_RH850/xmodem-device.md",
       "english": "slide_boot_loader_for_RH850/xmodem-device.en.md",
-      "source_sha256": "7172025994c3e413c9165fa49ffb1aced2296527514ed4420d62bef7b738ee8d"
+      "source_sha256": "2b442a65d9cad47ae5cff8e28993eea2902d63ed84bb1fdc25cc81032b08ea06"
     },
     {
       "source": "slide_boot_loader_for_RL78/README.md",
@@ -2352,12 +2490,12 @@
     {
       "source": "slide_boot_loader_for_RL78/app-development.md",
       "english": "slide_boot_loader_for_RL78/app-development.en.md",
-      "source_sha256": "3a4771c93328c99b4ff86aed1f2499d1477ab73df3a8f8b29ffb8196d918f18e"
+      "source_sha256": "028e9354e932773bb9b7ce13c6e348633d15d47c042f265908db07b9b0415af3"
     },
     {
       "source": "slide_boot_loader_for_RL78/architecture.md",
       "english": "slide_boot_loader_for_RL78/architecture.en.md",
-      "source_sha256": "72b7ea9f878b31db38036801ef8b892e9c1c6a86ab9d04115478dfbfe0133dd5"
+      "source_sha256": "2671d7809a635cf6e19d79700a4ed64956c209f673a2308bda80072915de3f8a"
     },
     {
       "source": "slide_boot_loader_for_RL78/basic_uart_i2c/app-build.md",
@@ -2417,107 +2555,107 @@
     {
       "source": "slide_boot_loader_for_RL78/boot-app-contract.md",
       "english": "slide_boot_loader_for_RL78/boot-app-contract.en.md",
-      "source_sha256": "b1462d8539d95675f18a474b518510410cde01b96b565fa6e00dbcc3f14c38ef"
+      "source_sha256": "ed97883d1f41721c87e76027a20d6315528a07bb55246757b261c25777f1c2ad"
     },
     {
       "source": "slide_boot_loader_for_RL78/can-device.md",
       "english": "slide_boot_loader_for_RL78/can-device.en.md",
-      "source_sha256": "4a98f522e17f25b775a9a69c59985e858f5d2f3076825db5ba4f4b05e2c1ffa1"
+      "source_sha256": "9c7e038b11d926ab438440a745760ef2100b2b03c9eb01d18476833cc2b3cbcd"
     },
     {
       "source": "slide_boot_loader_for_RL78/can-fd-device.md",
       "english": "slide_boot_loader_for_RL78/can-fd-device.en.md",
-      "source_sha256": "dbab7b4d098bb709433e5768a2fa41b03d00aab854ed395d255683909c29c607"
+      "source_sha256": "3102c792a40aa50457207ff3f0738e23083f54ccaa5bf32dffea41bacfc8fa4c"
     },
     {
       "source": "slide_boot_loader_for_RL78/examples.md",
       "english": "slide_boot_loader_for_RL78/examples.en.md",
-      "source_sha256": "7db9ae5d03a49f45ae568b86f4cff8832fa1d163dd155b3bfa00c5a268f81bc3"
+      "source_sha256": "34af96258eb9333e4741ec7a022447dd5058ee516edfbc634ec6ae7c7820e393"
     },
     {
       "source": "slide_boot_loader_for_RL78/experiments.md",
       "english": "slide_boot_loader_for_RL78/experiments.en.md",
-      "source_sha256": "a36afd50896936cd3732a57e5cce3d93eb48b607d58062473a71564e40d235ff"
+      "source_sha256": "4c3b3ba85662369e4c3ca584e3e100dd9397ef041ae8924ee5d8f00ebf7db27b"
     },
     {
       "source": "slide_boot_loader_for_RL78/flash-library-f13.md",
       "english": "slide_boot_loader_for_RL78/flash-library-f13.en.md",
-      "source_sha256": "80967dbd57b492e1a1cd932209d16854be782d40a34f7069423e74bbd3f905b3"
+      "source_sha256": "d775ec763ca0686fb6a4b3b0952e353b831f4b2e089fcda3b11106f54af50b61"
     },
     {
       "source": "slide_boot_loader_for_RL78/flash-library-f24.md",
       "english": "slide_boot_loader_for_RL78/flash-library-f24.en.md",
-      "source_sha256": "27e1eee776e80d50eb47db50b4cd47e4964ddd6e6a4df0e57fe75fc6b3e263dc"
+      "source_sha256": "9066ed35e4f82a32681774e42fdf48e7ff55460ea1a1675c6a5b447e14c696a2"
     },
     {
       "source": "slide_boot_loader_for_RL78/flash-library-g16.md",
       "english": "slide_boot_loader_for_RL78/flash-library-g16.en.md",
-      "source_sha256": "fc012657402c6a49ef4270217552da29fb8703117470beb8b45f665f539d1f48"
+      "source_sha256": "1b8c1add1220e70bd0fe8559a15aaa11b7021aecaf80537af78ad507b3872a23"
     },
     {
       "source": "slide_boot_loader_for_RL78/flash-library-g22.md",
       "english": "slide_boot_loader_for_RL78/flash-library-g22.en.md",
-      "source_sha256": "bd73c224e2044f9da9dd983fa9f9584712e347ae068663a34f076bdeb6ce62f6"
+      "source_sha256": "ed02ca3a58b56370635ce1c52617417ffcafb7ec4d47bac4bda56af355d92033"
     },
     {
       "source": "slide_boot_loader_for_RL78/flash-library.md",
       "english": "slide_boot_loader_for_RL78/flash-library.en.md",
-      "source_sha256": "6d7c2778ddcae0ff1431e53f36ac5b49265cf98572f5ccd04083a236998db173"
+      "source_sha256": "cc4552904705db87ca8512a02d54b8f6e819a7d0a370d955ab4481b56e2b1e27"
     },
     {
       "source": "slide_boot_loader_for_RL78/flash-partition.md",
       "english": "slide_boot_loader_for_RL78/flash-partition.en.md",
-      "source_sha256": "e3a99e132e7332bd1805a65916052ffd501aff90c3605d7e1f1d037105e736b6"
+      "source_sha256": "fb5ecfdc8e290078f5dd9e4e41e591be686f84e8f664ce703a29721656288fad"
     },
     {
       "source": "slide_boot_loader_for_RL78/i2c-device.md",
       "english": "slide_boot_loader_for_RL78/i2c-device.en.md",
-      "source_sha256": "4076016692b75eb1d45c11d49e7d47f06f9d41012b1612f5ed4486f05ecc5160"
+      "source_sha256": "51078fe903553b64621a846ae9bdb88101c1100b8075db1716c4a3ee0dab5a30"
     },
     {
       "source": "slide_boot_loader_for_RL78/index.md",
       "english": "slide_boot_loader_for_RL78/index.en.md",
-      "source_sha256": "474c416eae11ce9f660f4e35b0934046a35b50d92269e87a7925e1e5b6f52832"
+      "source_sha256": "d405934b8274f631be0d807b0faa7aa59030192ce85bdc33b4e1822b5bf44985"
     },
     {
       "source": "slide_boot_loader_for_RL78/porting.md",
       "english": "slide_boot_loader_for_RL78/porting.en.md",
-      "source_sha256": "22251acbf11ff0af0690f517c20a3c4e227dd5025fecdc627acceeef7955db00"
+      "source_sha256": "756ad23203d98fc9956dead2df9a4cc9ee370e5c4b1ed636ede9fa82ce24adbf"
     },
     {
       "source": "slide_boot_loader_for_RL78/project-integration.md",
       "english": "slide_boot_loader_for_RL78/project-integration.en.md",
-      "source_sha256": "53abd7e4235bc79d19da2689c5a47f7a302c2b8f016f211cf3363dd5f7101fdb"
+      "source_sha256": "f385cd8a5a0a07c1c3d2aeb10e2d04f7252065738c27ba1cf9f22a0daebf3257"
     },
     {
       "source": "slide_boot_loader_for_RL78/protocols.md",
       "english": "slide_boot_loader_for_RL78/protocols.en.md",
-      "source_sha256": "0c05ef6a5469e6be518194495381a6b890fabf7f1f9de850e2dfed56fd547b44"
+      "source_sha256": "c8c595154d3a182bdce497c0a194711763a5c41a67116ccc74580bbd62322991"
     },
     {
       "source": "slide_boot_loader_for_RL78/reference.md",
       "english": "slide_boot_loader_for_RL78/reference.en.md",
-      "source_sha256": "90f8518b97ac748bfc4c29c5c37ebf8b99fb22df848d91a627faa58e2ac889bc"
+      "source_sha256": "6347691cce4a84f9d61cc716057b7b4d219f5150f6a21849b66f59caf3cac612"
     },
     {
       "source": "slide_boot_loader_for_RL78/serial-device.md",
       "english": "slide_boot_loader_for_RL78/serial-device.en.md",
-      "source_sha256": "9b2fc274247302316f9bd5cbd7eaa9bc37df4e1ac41cce6440252faadc6c91fe"
+      "source_sha256": "317b5034db96538a55e3955790f2c5da8e63842b1b46fd40c01bbe1e1051b606"
     },
     {
       "source": "slide_boot_loader_for_RL78/serial-protocol.md",
       "english": "slide_boot_loader_for_RL78/serial-protocol.en.md",
-      "source_sha256": "d5092cc10ef96b5c9fce7428abb9403fa7aac6e74c47335272b38a2d5f476d36"
+      "source_sha256": "85a2b682b1aa5ac27a35dba017dea2151e64d973554c55f9b548a3e97ab3199b"
     },
     {
       "source": "slide_boot_loader_for_RL78/tool-guides.md",
       "english": "slide_boot_loader_for_RL78/tool-guides.en.md",
-      "source_sha256": "1fd559d357bd390e77e7a7ef47b1ea94e511b53009f37ea586ffa87eb899428e"
+      "source_sha256": "40639e3ed8e53b9aef7d0c75cdfffc87ed341a2a7fd4cfebc2328ae0bfb8289b"
     },
     {
       "source": "slide_boot_loader_for_RL78/uart-device.md",
       "english": "slide_boot_loader_for_RL78/uart-device.en.md",
-      "source_sha256": "6a794ca759d8a01af84ffa3ff52d34a141dab34435949ab5ee5a425f70e08c87"
+      "source_sha256": "bb87545822d32b9870249e26f37673ddc81cee5da614516f588f155c42f171a4"
     },
     {
       "source": "slide_boot_loader_for_RL78/uart_i2c/index.md",
@@ -2527,7 +2665,122 @@
     {
       "source": "slide_boot_loader_for_RL78/xmodem-device.md",
       "english": "slide_boot_loader_for_RL78/xmodem-device.en.md",
-      "source_sha256": "eb3dc4ef837b9295dfe040c1cf84c61f78f3d77749c0f84008720da671678838"
+      "source_sha256": "60f00e9bb68b81b6e05e56b62f1dd7e3fa885f27ea3e06a1c23eb3c6ea2683d5"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/README.md",
+      "english": "slide_boot_loader_for_U5L/README.en.md",
+      "source_sha256": "d2ed391670add081d497b020e64be211894f308246b6d989d124b32eac83b45d"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/app-development.md",
+      "english": "slide_boot_loader_for_U5L/app-development.en.md",
+      "source_sha256": "63a8e75d184215fef828f18ed2e7b750551a5e6628916a45dbd6975705275f16"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/architecture.md",
+      "english": "slide_boot_loader_for_U5L/architecture.en.md",
+      "source_sha256": "4c1620575bdd2de07b4724c41618b84eca42cd792dc2f3499a6a4833f6bf97b0"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/boot-app-contract.md",
+      "english": "slide_boot_loader_for_U5L/boot-app-contract.en.md",
+      "source_sha256": "67054611d9c05b6955b439570f9231661c1bb0aef4245b014d50fef9f086dbf0"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/can-device.md",
+      "english": "slide_boot_loader_for_U5L/can-device.en.md",
+      "source_sha256": "0f8784a2226f9aa298251f882e2888743da0437298d6ebb8c5e82d05c202484c"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/can-fd-device.md",
+      "english": "slide_boot_loader_for_U5L/can-fd-device.en.md",
+      "source_sha256": "c5e7b9f641c4e3269cec4b5048ce96dfa1c934a4c81e96d7d41cd6f116b4ad83"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/examples.md",
+      "english": "slide_boot_loader_for_U5L/examples.en.md",
+      "source_sha256": "4ac0b6f423792d6c9397c5d5417cad6a9410804a4ebf447ade7e96cb8688d0e0"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/experiments.md",
+      "english": "slide_boot_loader_for_U5L/experiments.en.md",
+      "source_sha256": "a11870f09eddfe44f9f47611d5bbd529093fba1611e175821ff82f384e4a67e6"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/flash-library-u5l4.md",
+      "english": "slide_boot_loader_for_U5L/flash-library-u5l4.en.md",
+      "source_sha256": "952b2357be221726ad8a7c9a9ff6d3934d499b8fa7998cdf8b6c910a47f574f7"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/flash-library.md",
+      "english": "slide_boot_loader_for_U5L/flash-library.en.md",
+      "source_sha256": "b5924ed69122d90b64a036f8663f00806a8f5c92ad34509f9f8a59195f58121f"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/flash-partition.md",
+      "english": "slide_boot_loader_for_U5L/flash-partition.en.md",
+      "source_sha256": "598e024df6c854b79345ca240627414cbf6afb55e1eeff92c76ecb0fc289a778"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/i2c-device.md",
+      "english": "slide_boot_loader_for_U5L/i2c-device.en.md",
+      "source_sha256": "dea30239b2ae29e9c997dcc004068e1f5f3e19ae2ff7fb83f1a055e73b5da543"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/index.md",
+      "english": "slide_boot_loader_for_U5L/index.en.md",
+      "source_sha256": "3e74a10a6e536282b619bee484638a86df2db5edb87e7de1b0417d1062cdbde1"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/porting.md",
+      "english": "slide_boot_loader_for_U5L/porting.en.md",
+      "source_sha256": "216997835600f3d4138dc279b09786c1aad0a40da358eff1327f382666c471b0"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/print.md",
+      "english": "slide_boot_loader_for_U5L/print.en.md",
+      "source_sha256": "c52e941806fefa2e83155b97ed598d5a821ecc1e2b0be70fde6cfd68d6017a14"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/project-integration.md",
+      "english": "slide_boot_loader_for_U5L/project-integration.en.md",
+      "source_sha256": "05b2adad2d8f71115e7880abcf52f838a8d736a4943b8c23b16ab43b057a8029"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/protocols.md",
+      "english": "slide_boot_loader_for_U5L/protocols.en.md",
+      "source_sha256": "ee32b4addc362c8229037ca09f13d1792a6582eedb08d0db2fa35abeb3c551d8"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/reference.md",
+      "english": "slide_boot_loader_for_U5L/reference.en.md",
+      "source_sha256": "c17beddde43225767c67ebbaa5d6f27b0e71acaf5a14707b116cb736c8135f79"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/serial-device.md",
+      "english": "slide_boot_loader_for_U5L/serial-device.en.md",
+      "source_sha256": "2923aec3a8d804f402fc01846e4ae2bcd9bafa476734f82f15ac28cf190acb25"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/serial-protocol.md",
+      "english": "slide_boot_loader_for_U5L/serial-protocol.en.md",
+      "source_sha256": "f91212edb4c8f5d5ff0354d72c19d1482240656beeb3a5bead8d78fdb8036acb"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/tool-guides.md",
+      "english": "slide_boot_loader_for_U5L/tool-guides.en.md",
+      "source_sha256": "a64459a5475536cad93a5e1530d1508d8a56901796c08fe5d9d470cadc6d8665"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/uart-device.md",
+      "english": "slide_boot_loader_for_U5L/uart-device.en.md",
+      "source_sha256": "a07d4ef78dfa4ba37210bd032fc8206d4efb9beb1d2f5401b7aea5f71f3c8fb7"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/xmodem-device.md",
+      "english": "slide_boot_loader_for_U5L/xmodem-device.en.md",
+      "source_sha256": "c94784ec8837e555310dbdb9e9fa754abaadb447937ddd1749b99049ee733862"
     },
     {
       "source": "slide_simple_renesas_isp_tool/README.md",
@@ -2537,7 +2790,7 @@
     {
       "source": "slide_simple_renesas_isp_tool/can-fd.md",
       "english": "slide_simple_renesas_isp_tool/can-fd.en.md",
-      "source_sha256": "cab764a0ddab76db7749595ebe1b83b177f3bd981e6f5890f9a04165f24770d4"
+      "source_sha256": "e2097445dbef0273fbdce92b1103b8dab372c1173747172c42ffd6e3725d0079"
     },
     {
       "source": "slide_simple_renesas_isp_tool/can-protocol.md",
@@ -2547,7 +2800,7 @@
     {
       "source": "slide_simple_renesas_isp_tool/can-update.md",
       "english": "slide_simple_renesas_isp_tool/can-update.en.md",
-      "source_sha256": "82edb4d8830cd6ee12b07077dff5336bee91b297cfec418e126a1c35e1ced847"
+      "source_sha256": "734a13d38688945e81e4bcbcb8850726a7224b39a55360929ef557123ba69c74"
     },
     {
       "source": "slide_simple_renesas_isp_tool/custom-transfer.md",
@@ -2557,12 +2810,12 @@
     {
       "source": "slide_simple_renesas_isp_tool/device-guides.md",
       "english": "slide_simple_renesas_isp_tool/device-guides.en.md",
-      "source_sha256": "3d5e818a3b2617250e51086d60707d61646dde452badd6b826f71d15240c8757"
+      "source_sha256": "d5b87a08abff1f0109de2371747b91fbd75a871cc3de4049003f82af53f33132"
     },
     {
       "source": "slide_simple_renesas_isp_tool/downloads.md",
       "english": "slide_simple_renesas_isp_tool/downloads.en.md",
-      "source_sha256": "08b2012c000c64ea72da0bc6bf69c81b8981b44d5fd9aee9f44a0b481f14b177"
+      "source_sha256": "00e7bd0f441c12bacf1a5c9273b7124992ea555348cc87d20309bbf61ec7b665"
     },
     {
       "source": "slide_simple_renesas_isp_tool/field-reference.md",
@@ -2582,12 +2835,12 @@
     {
       "source": "slide_simple_renesas_isp_tool/i2c.md",
       "english": "slide_simple_renesas_isp_tool/i2c.en.md",
-      "source_sha256": "f1b6632b45b8a732e51b2c1fdb114144bcc3fd9d317548302ee39a0a55b52ee2"
+      "source_sha256": "ab8430c1ce5db8dd1cd26b96f5dcbf93a527d3b2e253a4a6237a41878dee5889"
     },
     {
       "source": "slide_simple_renesas_isp_tool/index.md",
       "english": "slide_simple_renesas_isp_tool/index.en.md",
-      "source_sha256": "a5ea85f06aeca6dcbbe41c08bf5065dbfa7b41abaf1a2e6afed2ca98253a0cc9"
+      "source_sha256": "6dbf2921ce9c2cc7ff9c5d7f60bb4c7128e591f08ffa006f23ea2ec1844cf059"
     },
     {
       "source": "slide_simple_renesas_isp_tool/operation.md",
@@ -2612,7 +2865,7 @@
     {
       "source": "slide_simple_renesas_isp_tool/serial-isp.md",
       "english": "slide_simple_renesas_isp_tool/serial-isp.en.md",
-      "source_sha256": "5b9c3dcf97c7e4306462a94b693c499ff0dc44742017d212273ee1b081a82e74"
+      "source_sha256": "29f208c44826c3bd3c2825300b2cc9bdc087851853f64e11f6fa922792351275"
     },
     {
       "source": "slide_simple_renesas_isp_tool/serial-transfer.md",
@@ -2622,7 +2875,7 @@
     {
       "source": "slide_simple_renesas_isp_tool/serial-wiring.md",
       "english": "slide_simple_renesas_isp_tool/serial-wiring.en.md",
-      "source_sha256": "0b1e66e2eb8f46b4e4d40f26c9af1a05772c063f013898fedb9af683cd344e9e"
+      "source_sha256": "0175057320d8f6640aabb306c87677dc4902bb6cd8e1e9e79c1dcc8d9a54582e"
     },
     {
       "source": "slide_simple_renesas_isp_tool/status-and-reports.md",
@@ -2632,7 +2885,7 @@
     {
       "source": "slide_simple_renesas_isp_tool/uart.md",
       "english": "slide_simple_renesas_isp_tool/uart.en.md",
-      "source_sha256": "97a1258b5a219611e2521b93920df3d6035708533455efd525b35607a2fee688"
+      "source_sha256": "7896d83a1356414e7677b9212dd3998d6af8174fd94ae61da1f92f73270ec599"
     },
     {
       "source": "slide_simple_renesas_isp_tool/update-results.md",
@@ -2642,12 +2895,7 @@
     {
       "source": "slide_simple_renesas_isp_tool/xmodem.md",
       "english": "slide_simple_renesas_isp_tool/xmodem.en.md",
-      "source_sha256": "42f4c8460ab839f62309a6d204b5d696c4a88f34dbb0d83d0ca4776fb4acca46"
-    },
-    {
-      "source": "simple_renesas_isp_uart_tool/index.md",
-      "english": "simple_renesas_isp_uart_tool/index.en.md",
-      "source_sha256": "b02287b8fac00ad2f0c3f45e850e06f7ac1d0e115eac1e0ab13dbf6b4b293029"
+      "source_sha256": "0e00b2c11f31ba58a16461fc72d3aa4364f40159e450b44f5c8ec127a420f185"
     }
   ]
 }

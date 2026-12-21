@@ -33,7 +33,7 @@ Framed control, XMODEM-CRC128, streaming writes, retries and final ACK.
 <details>
 <summary>Chapter and MCU family comparison</summary>
 
-**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/xmodem-device.html) · [RH850](../slide_boot_loader_for_RH850/xmodem-device.html) · [RA6](../slide_boot_loader_for_RA6/xmodem-device.html)
+**Same topic across families:** [RL78](../slide_boot_loader_for_RL78/xmodem-device.html) · [RH850](../slide_boot_loader_for_RH850/xmodem-device.html) · [RA6](../slide_boot_loader_for_RA6/xmodem-device.html) · [U5L](../slide_boot_loader_for_U5L/xmodem-device.html)
 
 | Chapter / specification | This page | Corresponding section |
 | --- | --- | --- |

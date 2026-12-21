@@ -1,0 +1,823 @@
+<p><a id="article_top"></a></p>
+
+<h1 id="index__article_top">U5L Bootloader</h1>
+<p>本指南說明 Boot／App 架構與更新流程、Metadata／IRQ、封包格式、MCU 配置、Flash 移植及實驗資料。</p>
+<p>使用 F24 bridge 與 ISP Tool，透過選定的周邊更新 App。Boot／App 各自是獨立的 e² studio 工程。</p>
+<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISP 架構與更新流程</td>
+<td><a href="#architecture__article_top">Boot／App 生命週期</a></td>
+</tr>
+<tr>
+<td>App 返回 Boot 的機制</td>
+<td><a href="#app-development__app-enter-boot">ENTER、回覆完成與重置</a></td>
+</tr>
+<tr>
+<td>App Metadata 與 IRQ</td>
+<td><a href="#app-development__article_top">映像與中斷設定</a></td>
+</tr>
+<tr>
+<td>各介面 ISP 封包格式</td>
+<td><a href="#protocols__article_top">通訊層與封包格式</a></td>
+</tr>
+<tr>
+<td>ISP Tool 操作</td>
+<td><a href="../slide_simple_renesas_isp_tool/index.html#tool-interfaces">設定、更新、通訊測試與結果</a></td>
+</tr>
+<tr>
+<td>導入自己的專案與 Flash 移植</td>
+<td><a href="#porting__porting-start">移植起步路徑</a></td>
+</tr>
+<tr>
+<td>MCU、介面與角色範例</td>
+<td><a href="#examples__device-upgrade-paths">工程與範例索引</a></td>
+</tr>
+<tr>
+<td>MCU／EVM 配置與接線</td>
+<td><a href="#serial-device__u5l4-evm-wiring">資料、Log 與板卡設定</a></td>
+</tr>
+<tr>
+<td>更新耗時、量測與來源報告</td>
+<td><a href="#experiments__experiment-scope">各介面實驗資料</a></td>
+</tr>
+</tbody></table>
+<h2 id="依介面開始">依介面開始</h2>
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="#can-device__article_top">Boot／App</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="#can-fd-device__article_top">Boot／App</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="#i2c-device__article_top">Boot／App</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="#uart-device__article_top">Boot／App</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="#xmodem-device__article_top">Boot／App</a></td>
+</tr>
+</tbody></table>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="architecture__article_top">Bootloader 整體架構</h1>
+<h2 id="系統與責任分工">系統與責任分工</h2>
+<p>使用 F24 bridge 與 ISP Tool，透過選定的周邊更新 App。Boot／App 各自是獨立的 e² studio 工程。</p>
+<ul>
+<li><p>PC 透過 USB UART 連到 F24，F24 以選定的 CAN／CAN FD／I2C／UART／Xmodem 介面連到 U5L4。</p>
+</li>
+<li><p>App 層保留 <code>custom_func.c</code> 的 <code>hardware_init()</code>／<code>loop()</code>。封包與狀態機位於 Middleware，周邊與 Flash 存取位於 Driver。</p>
+</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+ PC[ISP Tool] --&gt; Host[F24 bridge]
+ Host --&gt; Boot[U5L Boot]
+ Boot --&gt; Check{Metadata / vectors / CRC32 valid?}
+ Check --&gt;|Yes| App[U5L App]
+ Check --&gt;|No| Recovery[Stay in Boot recovery]
+ App --&gt;|ENTER reply completed, retained request, reset| Boot
+</code></pre>
+<p><a id="architecture__boot-flow-u5l4-can"></a>
+<a id="architecture__boot-flow-u5l4-can-fd"></a>
+<a id="architecture__boot-flow-u5l4-i2c"></a>
+<a id="architecture__boot-flow-u5l4-uart"></a>
+<a id="architecture__boot-flow-u5l4-xmodem"></a>
+<a id="architecture__boot-flow"></a></p>
+<h2 id="開機與更新流程">開機與更新流程</h2>
+<ol>
+<li><p>開機先執行 Boot，初始化 RRAM 請求字、板級設定、1ms timer 與資料介面。</p>
+</li>
+<li><p>驗證已安裝的 App：完整 Metadata、映像範圍、U5V1 描述子、完整向量表與尾端 CRC32。</p>
+</li>
+<li><p>一般開機在有效 App 下提供 <code>500ms</code> 連線窗口。有效握手延長停留時間，雜訊與無效封包不延長窗口。</p>
+</li>
+<li><p>由 Enter Boot 進入時使用 <code>30s</code> 工作階段閒置界限。更新中閒置界限為 <code>5s</code>，逾時取消 RAM 暫存並重新驗證 App。</p>
+</li>
+<li><p>更新成功須通過 END／EOT 驗證與完整回覆傳送，才寫入更新完成請求並重設。Boot 再驗證後交接 App。</p>
+</li>
+</ol>
+<h2 id="與其他系列的差異">與其他系列的差異</h2>
+<ul>
+<li><p>Cortex-M33 使用 MSP、Thumb reset entry 與 VTOR。U5V1 與 RH850 的 EBASE／INTBP、RL78 的分派表不能互換。</p>
+</li>
+<li><p>RFD28F 在 RAM 執行 Flash busy 路徑，另處理 ECC、讀取模式、快取與實體抹除範圍。</p>
+</li>
+</ul>
+
+<h2 id="architecture__boot-flash-usage">Boot Flash 占用</h2>
+<table>
+<thead>
+<tr>
+<th>型號／介面</th>
+<th align="right">Boot 保留</th>
+<th align="right">區段合計</th>
+<th align="right">位址占用</th>
+<th align="right">尾端連續餘裕</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>U5L4 / UART</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>21,744</code></td>
+<td align="right"><code>21,744</code></td>
+<td align="right"><code>11,024</code></td>
+</tr>
+<tr>
+<td>U5L4 / I2C</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>22,904</code></td>
+<td align="right"><code>22,904</code></td>
+<td align="right"><code>9,864</code></td>
+</tr>
+<tr>
+<td>U5L4 / Xmodem</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>22,416</code></td>
+<td align="right"><code>22,416</code></td>
+<td align="right"><code>10,352</code></td>
+</tr>
+<tr>
+<td>U5L4 / CAN</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>28,576</code></td>
+<td align="right"><code>28,576</code></td>
+<td align="right"><code>4,192</code></td>
+</tr>
+<tr>
+<td>U5L4 / CAN FD</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>28,568</code></td>
+<td align="right"><code>28,568</code></td>
+<td align="right"><code>4,200</code></td>
+</tr>
+</tbody></table>
+<p>大小來自各工程實際映像與 map。保留容量與實際占用分開列出。</p>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="protocols__article_top">ISP 封包格式入口</h1>
+<p>封包由共用 RL78 契約章節維護。U5L4 使用相同的命令、狀態、重播限制與完成條件，平台參數以各工程設定為準。</p>
+<ul>
+<li><p><a href="#can-device__article_top">CAN</a></p>
+</li>
+<li><p><a href="#can-fd-device__article_top">CAN-FD</a></p>
+</li>
+<li><p><a href="#i2c-device__article_top">I2C</a></p>
+</li>
+<li><p><a href="#uart-device__article_top">UART</a></p>
+</li>
+<li><p><a href="#xmodem-device__article_top">XMODEM</a></p>
+</li>
+</ul>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="examples__article_top">MCU 範例與接線索引</h1>
+<p><a id="examples__device-upgrade-paths"></a></p>
+<p>使用 F24 bridge 與 ISP Tool，透過選定的周邊更新 App。Boot／App 各自是獨立的 e² studio 工程。</p>
+<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>Boot</th>
+<th>App</th>
+<th>Custom Transfer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="#can-device__article_top">Boot</a></td>
+<td><a href="#can-device__article_top">App</a></td>
+<td>未提供</td>
+</tr>
+<tr>
+<td>CAN-FD</td>
+<td><a href="#can-fd-device__article_top">Boot</a></td>
+<td><a href="#can-fd-device__article_top">App</a></td>
+<td>未提供</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="#i2c-device__article_top">Boot</a></td>
+<td><a href="#i2c-device__article_top">App</a></td>
+<td>未提供</td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="#uart-device__article_top">Boot</a></td>
+<td><a href="#uart-device__article_top">App</a></td>
+<td>未提供</td>
+</tr>
+<tr>
+<td>XMODEM</td>
+<td><a href="#xmodem-device__article_top">Boot</a></td>
+<td><a href="#xmodem-device__article_top">App</a></td>
+<td>未提供</td>
+</tr>
+</tbody></table>
+<p>工程名稱、資料 pin 與 Log 對照由各介面頁及接線頁維護。範例尚無公開 repository 入口。</p>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="can-device__article_top">CAN Bootloader</h1>
+
+<h2 id="can-device__upgrade-u5l4-can">MCU、配置與證據索引</h2>
+<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
+<ul>
+<li><p>資料介面： <code>RS-CANFD0 / CAN0</code> — <code>500kbit/s / Classical</code>。</p>
+</li>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">接線</a> · <a href="#experiments__u5l4-can-update-measurements">量測與報告</a></p>
+</li>
+</ul>
+<h2 id="工程入口">工程入口</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>28,576</code> bytes<br>位址占用：<code>28,576</code>／<code>32,768</code> bytes<br>尾端連續餘裕：<code>4,192</code> bytes<br><a href="#architecture__boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_app</code></td>
+</tr>
+</tbody></table>
+<h2 id="更新流程">更新流程</h2>
+<p>使用共用 CAN v5：探索、Enter Boot、RESET Metadata、64 組有序 Metadata、SEAL、START、64-byte block、COMMIT、END，再確認 App。</p>
+<p>RX FIFO 中斷僅搬移有界 frame，前景執行協定與 Flash。CAN FD 保留 FDF／BRS／DLC 檢查，最後 64-byte block 的未使用部分為 FF。</p>
+<p><a href="../slide_boot_loader_for_RL78/reference.html#guide-reference-10">共用封包定義</a></p>
+<p><a href="../slide_simple_renesas_isp_tool/can-update.html">Tool 操作</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-can">Integration</a> · <a href="#app-development__enter-profile-u5l4-can">App → Boot</a></p>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="can-fd-device__article_top">CAN FD Bootloader</h1>
+
+<h2 id="can-fd-device__upgrade-u5l4-can-fd">MCU、配置與證據索引</h2>
+<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
+<ul>
+<li><p>資料介面： <code>RS-CANFD0 / CAN0</code> — <code>500kbit/s / 2Mbit/s / BRS</code>。</p>
+</li>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">接線</a> · <a href="#experiments__u5l4-can-fd-update-measurements">量測與報告</a></p>
+</li>
+</ul>
+<h2 id="工程入口-2">工程入口</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>28,568</code> bytes<br>位址占用：<code>28,568</code>／<code>32,768</code> bytes<br>尾端連續餘裕：<code>4,200</code> bytes<br><a href="#architecture__boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD_app</code></td>
+</tr>
+</tbody></table>
+<h2 id="更新流程-2">更新流程</h2>
+<p>使用共用 CAN v5：探索、Enter Boot、RESET Metadata、64 組有序 Metadata、SEAL、START、64-byte block、COMMIT、END，再確認 App。</p>
+<p>RX FIFO 中斷僅搬移有界 frame，前景執行協定與 Flash。CAN FD 保留 FDF／BRS／DLC 檢查，最後 64-byte block 的未使用部分為 FF。</p>
+<p><a href="../slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format">共用封包定義</a></p>
+<p><a href="../slide_simple_renesas_isp_tool/can-fd.html">Tool 操作</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-can-fd">Integration</a> · <a href="#app-development__enter-profile-u5l4-can-fd">App → Boot</a></p>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="i2c-device__article_top">I2C Bootloader</h1>
+
+<h2 id="i2c-device__upgrade-u5l4-i2c">MCU、配置與證據索引</h2>
+<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
+<ul>
+<li><p>資料介面： <code>RIIC0</code> — <code>100kHz / 7-bit 0x20</code>。</p>
+</li>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">接線</a> · <a href="#experiments__u5l4-i2c-update-measurements">量測與報告</a></p>
+</li>
+</ul>
+<h2 id="工程入口-3">工程入口</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>22,904</code> bytes<br>位址占用：<code>22,904</code>／<code>32,768</code> bytes<br>尾端連續餘裕：<code>9,864</code> bytes<br><a href="#architecture__boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+</tbody></table>
+<h2 id="更新流程-3">更新流程</h2>
+<p>使用共用串列流程：探索、Enter Boot、完整 Metadata、START、資料傳輸、END／EOT，再確認 App 與已安裝映像。</p>
+<p>請求以 STOP 分界，回覆經 mailbox 保留到完整讀取。NACK、STOP、預取與未讀完回覆共同決定是否可執行 pending reset。</p>
+<p><a href="../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol">共用封包定義</a></p>
+<p><a href="../slide_simple_renesas_isp_tool/i2c.html">Tool 操作</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-i2c">Integration</a> · <a href="#app-development__enter-profile-u5l4-i2c">App → Boot</a></p>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="uart-device__article_top">UART Bootloader</h1>
+
+<h2 id="uart-device__upgrade-u5l4-uart">MCU、配置與證據索引</h2>
+<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
+<ul>
+<li><p>資料介面： <code>RLIN30</code> — <code>115200 / 8-N-1</code>。</p>
+</li>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">接線</a> · <a href="#experiments__u5l4-uart-update-measurements">量測與報告</a></p>
+</li>
+</ul>
+<h2 id="工程入口-4">工程入口</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>21,744</code> bytes<br>位址占用：<code>21,744</code>／<code>32,768</code> bytes<br>尾端連續餘裕：<code>11,024</code> bytes<br><a href="#architecture__boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART_app</code></td>
+</tr>
+</tbody></table>
+<h2 id="更新流程-4">更新流程</h2>
+<p>使用共用串列流程：探索、Enter Boot、完整 Metadata、START、資料傳輸、END／EOT，再確認 App 與已安裝映像。</p>
+<p>資料 UART 與文字 Log 分開。串列回覆傳送失敗時保留原錯誤，且不執行待處理重設。</p>
+<p><a href="../slide_boot_loader_for_RL78/serial-protocol.html#guide-serial-device-5">共用封包定義</a></p>
+<p><a href="../slide_simple_renesas_isp_tool/uart.html">Tool 操作</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-uart">Integration</a> · <a href="#app-development__enter-profile-u5l4-uart">App → Boot</a></p>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="xmodem-device__article_top">Xmodem Bootloader</h1>
+
+<h2 id="xmodem-device__upgrade-u5l4-xmodem">MCU、配置與證據索引</h2>
+<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
+<ul>
+<li><p>資料介面： <code>RLIN30</code> — <code>115200 / XMODEM-CRC128</code>。</p>
+</li>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">接線</a> · <a href="#experiments__u5l4-xmodem-update-measurements">量測與報告</a></p>
+</li>
+</ul>
+<h2 id="工程入口-5">工程入口</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>22,416</code> bytes<br>位址占用：<code>22,416</code>／<code>32,768</code> bytes<br>尾端連續餘裕：<code>10,352</code> bytes<br><a href="#architecture__boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem_app</code></td>
+</tr>
+</tbody></table>
+<h2 id="更新流程-5">更新流程</h2>
+<p>使用共用串列流程：探索、Enter Boot、完整 Metadata、START、資料傳輸、END／EOT，再確認 App 與已安裝映像。</p>
+<p>控制封包仍使用 framed ISP，只有資料串流使用 XMODEM-CRC128。重複 block 不再次寫入，未確認 EOT 不自動重送。</p>
+<p><a href="../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol">共用封包定義</a></p>
+<p><a href="../slide_simple_renesas_isp_tool/xmodem.html">Tool 操作</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-xmodem">Integration</a> · <a href="#app-development__enter-profile-u5l4-xmodem">App → Boot</a></p>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="app-development__article_top">App Metadata 與 IRQ</h1>
+
+<h2 id="app-development__app-settings">映像與向量配置</h2>
+<p>Boot 保留 <code>0x00000000..0x00007FFF</code>。App 起點為 <code>0x00008000</code>，目前更新範圍止於 <code>0x001FFFFF</code>。實體 Flash 的其餘範圍不納入此更新契約。</p>
+<ul>
+<li><p>App offset <code>0x100..0x1FF</code> 為完整 256-byte Metadata，前 128 bytes 為 core，後 128 bytes 保持 <code>FF</code>。</p>
+</li>
+<li><p>App offset <code>0x200</code> 為 U5V1 描述子，<code>0x800</code> 為 213-entry 向量表，程式從 <code>0x1000</code> 開始。</p>
+</li>
+<li><p>尾端四 bytes 為 CRC32，計算範圍包含映像前綴、Metadata、描述子、向量、程式與 padding，排除尾端 CRC32 本身。</p>
+</li>
+</ul>
+
+<h2 id="app-development__app-enter-boot">App 為何可以返回 Boot</h2>
+<ol>
+<li><p><code>hardware_init()</code> 初始化更新介面，<code>loop()</code> 持續輪詢封包服務。只保留應用邏輯而移除這些服務時，Enter Boot 無法運作。</p>
+</li>
+<li><p>有效 ENTER 命令產生回覆。UART 及 CAN 等待成功傳送完成，I2C 等待完整讀回及 STOP，才允許重設。</p>
+</li>
+<li><p><code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code> 寫入 RRAM 四字請求與反碼，執行軟體重設。Boot 只接受符合重設來源與完整性條件的請求。</p>
+</li>
+<li><p>Boot 清除已消耗的請求。ECC 尚未初始化的 RRAM 不直接讀取，初始化僅觸及保留的四字範圍。</p>
+</li>
+</ol>
+
+<h3 id="app-development__enter-profile-u5l4-can">CAN App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>Device_CanInit()</code> → <code>Device_CanRead()</code> → <code>Device_CanSend()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="#porting__porting-profile-u5l4-can">Integration</a></p>
+
+<h3 id="app-development__enter-profile-u5l4-can-fd">CAN FD App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>Device_CanInit()</code> → <code>Device_CanRead()</code> → <code>Device_CanSend()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="#porting__porting-profile-u5l4-can-fd">Integration</a></p>
+
+<h3 id="app-development__enter-profile-u5l4-i2c">I2C App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>IspDeviceInit()</code> → <code>protocol_poll()</code> → <code>Device_I2cReplyComplete()</code> → <code>perform_action()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="#porting__porting-profile-u5l4-i2c">Integration</a></p>
+
+<h3 id="app-development__enter-profile-u5l4-uart">UART App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>IspDeviceInit()</code> → <code>protocol_poll()</code> → <code>Device_UartSend()</code> → <code>perform_action()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="#porting__porting-profile-u5l4-uart">Integration</a></p>
+
+<h3 id="app-development__enter-profile-u5l4-xmodem">Xmodem App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>IspDeviceInit()</code> → <code>protocol_poll()</code> → <code>Device_UartSend()</code> → <code>perform_action()</code> → <code>IspXmodemFeed()</code> → <code>stream_send()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="#porting__porting-profile-u5l4-xmodem">Integration</a></p>
+<!-- PROFILE_ENTER_PATHS_END -->
+
+<h2 id="app-版本切換">App 版本切換</h2>
+<p><code>src/config/user_def.h</code> 的 <code>ENABLE_APP_VER_101</code>／<code>ENABLE_APP_VER_102</code> 僅啟用一組，對應版本與 Log label 一起切換。LED 週期由 timer ISR 計數、前景旗標服務。</p>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="serial-device__article_top">工程、EVM 與接線</h1>
+<p><a id="serial-device__guide-serial-device-1"></a></p>
+<p><a id="serial-device__u5l4-evm-wiring"></a></p>
+<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
+<h2 id="資料介面與-log">資料介面與 Log</h2>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>MCU 訊號</th>
+<th>實體 pin／接頭位置／絲印</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART／Xmodem TX</td>
+<td>P00_2 / RLIN30 TX</td>
+<td>20 / J25 local 20 / 20</td>
+</tr>
+<tr>
+<td>UART／Xmodem RX</td>
+<td>P00_3 / RLIN30 RX</td>
+<td>21 / J25 local 21 / 21</td>
+</tr>
+<tr>
+<td>I2C SDA</td>
+<td>P00_11 / RIIC0 SDA</td>
+<td>26 / J25 local 26 / 26</td>
+</tr>
+<tr>
+<td>I2C SCL</td>
+<td>P00_12 / RIIC0 SCL</td>
+<td>27 / J25 local 27 / 27</td>
+</tr>
+<tr>
+<td>CAN／CAN FD TX</td>
+<td>P00_0 / CAN0 TX</td>
+<td>18 / J25 local 18 / 18</td>
+</tr>
+<tr>
+<td>CAN／CAN FD RX</td>
+<td>P00_1 / CAN0 RX</td>
+<td>19 / J25 local 19 / 19</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td>P00_5 / RLIN31 TX</td>
+<td>24 / J25 local 24 / 24</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td>P00_4 / RLIN31 RX</td>
+<td>23 / J25 local 23 / 23</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td>P18_0</td>
+<td>143 / J28 local 11 / 143</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>UART／Xmodem TX 接 F24 UART1 RX，RX 接 F24 UART1 TX，並共地。板上 VCOM 經 J16 的 1–2／3–4 接 RLIN31，只作 Log。</p>
+</li>
+<li><p>I2C 使用外接上拉電阻，電壓須符合兩側 I/O。SDA／SCL 分別對接 F24 所選 I2C port。</p>
+</li>
+<li><p>CAN／CAN FD 必須經目標端 CAN 收發器，再接 F24 的 CANH／CANL。依總線兩端配置終端電阻，並確認共同參考地。</p>
+</li>
+<li><p>J25／J26／J27／J28 絲印對應 MCU pin number，接頭 local position 與絲印不可混用。LED10 需 J37 的 1–2 連接。</p>
+</li>
+</ul>
+
+<h2 id="serial-device__guide-serial-device-2">IDE 與產物</h2>
+<ol>
+<li><p>在 e² studio 匯入所選工程的 <code>e2studio</code> 目錄，核對專案名稱與 MCU。</p>
+</li>
+<li><p>選取工程後執行 Build Project，確認 Problems 沒有錯誤，並檢查該工程的 Debug 產物。</p>
+</li>
+<li><p>燒錄器使用 Boot 的 ELF／SREC。ISP Tool 使用配對 App 的 <code>*_update.bin</code>，不能載入 Boot 或整片燒錄檔。</p>
+</li>
+<li><p>Debug Configurations 核對所選工程與 ELF 完整路徑，再開始安裝。standalone 更新前先 Terminate 除錯工作階段。</p>
+</li>
+</ol>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="porting__article_top">Boot／App 移植與 Flash</h1>
+<p><a id="porting__porting-start"></a></p>
+<p>選擇閱讀任務後進入獨立步驟，分區、Flash library 與完整範例整合各自維護。</p>
+<!-- PROJECT_INTEGRATION_BEGIN -->
+
+<h2 id="porting__project-integration-walkthrough">從配對工程開始</h2>
+<p><a href="#porting__profile-porting-paths">依型號與介面選擇工程及保留程式</a></p>
+<p>後續步驟的工程名稱換成所選介面的配對。共同步驟適用每個介面，實際 API 與 IRQ 見對應設定。</p>
+<table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>操作位置與工作</th>
+<th>通過條件／下一步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1．選定配對</td>
+<td>在 e² studio 匯入同介面的 Boot／App，核對 MCU、板卡與獨立 Log。</td>
+<td>保留原始配對及復原映像。</td>
+</tr>
+<tr>
+<td>2．先完成原範例</td>
+<td>先依接線頁安裝 Boot，再使用 F24 bridge 更新配對 App。</td>
+<td>確認 INFO、APP_READY 與已安裝映像。</td>
+</tr>
+<tr>
+<td>3．加入自有功能</td>
+<td>將自有來源加入 App，保留 <code>custom_func.c</code> 的初始化與前景服務。</td>
+<td>不新增第二份 main、startup、vector 或 formatter。</td>
+</tr>
+<tr>
+<td>4．保留更新服務</td>
+<td>每次前景迴圈保留所選介面的解析、回覆完成及延後重設。</td>
+<td>App 持續可查詢並可返回 Boot。</td>
+</tr>
+<tr>
+<td>5．調整板卡與 IRQ</td>
+<td>在 Driver 調整 clock、pin、timer 與周邊，Middleware 保留共用封包。</td>
+<td>核對實際向量與中斷來源，不以 GPIO 動作推定更新成功。</td>
+</tr>
+<tr>
+<td>6．建立映像</td>
+<td>在 <code>src/config/user_def.h</code> 選擇版本，分區修改另依專章同步 linker、startup 與 metadata。</td>
+<td>IDE Build Project 後使用新產生的 update BIN。</td>
+</tr>
+<tr>
+<td>7．安裝與更新</td>
+<td>契約變更時先安裝新 Boot。App 執行時先探索、Enter Boot，再確認契約。</td>
+<td>完整回覆、CRC32 與 installed identity 都必須符合。</td>
+</tr>
+<tr>
+<td>8．驗收與復原</td>
+<td>驗證冷啟動、回到 Boot、錯配映像、範圍保護與中斷更新。</td>
+<td>保存報告，結果不明不自動重送 erase／END。</td>
+</tr>
+</tbody></table>
+<p><code>src/App/custom_func.c</code> · <code>src/Middleware/isp</code> · <code>src/App/drv_flash.c</code> · <code>src/PE0</code></p>
+<p><a href="#app-development__app-enter-boot">App → Boot</a>
+<a href="#porting__porting-profile-u5l4-can">CAN</a> · <a href="#porting__porting-profile-u5l4-can-fd">CAN-FD</a> · <a href="#porting__porting-profile-u5l4-i2c">I2C</a> · <a href="#porting__porting-profile-u5l4-uart">UART</a> · <a href="#porting__porting-profile-u5l4-xmodem">XMODEM</a></p>
+<!-- PROJECT_INTEGRATION_END -->
+
+<p><a id="porting__profile-porting-paths"></a></p>
+
+<h3 id="porting__porting-profile-u5l4-can">CAN</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="#porting__boot-partition-resize">Flash</a> · <a href="#porting__project-integration-walkthrough">Integration</a> · <a href="#app-development__enter-profile-u5l4-can">App → Boot</a></p>
+
+<h3 id="porting__porting-profile-u5l4-can-fd">CAN FD</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="#porting__boot-partition-resize">Flash</a> · <a href="#porting__project-integration-walkthrough">Integration</a> · <a href="#app-development__enter-profile-u5l4-can-fd">App → Boot</a></p>
+
+<h3 id="porting__porting-profile-u5l4-i2c">I2C</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="#porting__boot-partition-resize">Flash</a> · <a href="#porting__project-integration-walkthrough">Integration</a> · <a href="#app-development__enter-profile-u5l4-i2c">App → Boot</a></p>
+
+<h3 id="porting__porting-profile-u5l4-uart">UART</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="#porting__boot-partition-resize">Flash</a> · <a href="#porting__project-integration-walkthrough">Integration</a> · <a href="#app-development__enter-profile-u5l4-uart">App → Boot</a></p>
+
+<h3 id="porting__porting-profile-u5l4-xmodem">Xmodem</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="#porting__boot-partition-resize">Flash</a> · <a href="#porting__project-integration-walkthrough">Integration</a> · <a href="#app-development__enter-profile-u5l4-xmodem">App → Boot</a></p>
+<!-- PROFILE_PORTING_PATHS_END -->
+
+<!-- BOOT_PARTITION_RESIZE_BEGIN -->
+
+
+<h2 id="porting__boot-partition-resize">修改 Boot 分區</h2>
+<p>目前 Boot 為 <code>32KiB</code>，App 起點為 <code>0x8000</code>。修改需同時維護兩個工程與產物，不能只更動一個 linker 長度。</p>
+<ol>
+<li><p>在兩個工程的 <code>src/Middleware/isp/u5l_image_contract.h</code> 修改 <code>U5L_IMAGE_BOOT_SIZE</code>／<code>U5L_IMAGE_APP_START</code>／<code>U5L_IMAGE_APP_CAPACITY</code>。</p>
+</li>
+<li><p>同步修改 Boot／App linker 的 ROM 起點與長度、App 入口前綴與 descriptor 常數、<code>scripts/package_image.ps1</code> 的映像幾何檢查。</p>
+</li>
+<li><p>Flash driver 的 <code>32KiB</code> 邏輯更新群組需與新 App 起點對齊。低位址實體區塊為 <code>16KiB</code>，高位址為 <code>64KiB</code>，每次抹除前須確認整個實體區塊不包含 Boot。</p>
+</li>
+<li><p>例如改成 <code>64KiB</code>，App 起點為 <code>0x10000</code>，容量為 <code>0x1F0000</code>。重新檢查完整向量位址、打包幾何、Tool 契約及抹除保護。</p>
+</li>
+</ol>
+<p><code>16KiB</code> 需要另行縮減 Boot 並修改 Flash 邏輯群組，現有工程不能直接套用。編譯後先確認 Boot 真正占用與最後可用區段，再進行板上復原驗證。</p>
+<!-- BOOT_PARTITION_RESIZE_END -->
+
+<h2 id="工程與交接條件">工程與交接條件</h2>
+<p><code>src/PE0</code> 保留啟動與向量。<code>drv_handoff.c</code> 停止資料介面與 timer、清除 pending IRQ、設定 VTOR，最後以 App 的 MSP／Thumb entry 交接。Flash busy 期間使用 RAM 向量與 RAM 函式。</p>
+<!-- FLASH_WORKSHOP_DOWNLOADS_BEGIN -->
+
+
+<h2 id="porting__flash-library-workshop">自訂協定的 Flash 與 IDE</h2>
+<p>自訂協定可保留自己的 Host 與握手。Flash 範圍、RAM 執行、IRQ 與有效 App 判定仍需有完整契約。</p>
+
+<h2 id="porting__flash-only-u5l4">U5L4 Flash library 與 IDE 實作</h2>
+<ol>
+<li><p>於 e² studio 複製配對工程並重新命名，核對 MCU、ROM／RAM 與所有工程內部路徑，保留原始板級初始化。</p>
+</li>
+<li><p>保留 <code>drv_flash.c</code> 的 <code>Device_FlashInit()</code> 與 RFD28F RAM 執行路徑。<code>Device_FlashBegin(size)</code> 建立有界的更新工作階段。</p>
+</li>
+<li><p>在新邏輯群組的第一筆資料前呼叫 <code>Device_FlashErase(address)</code>，依序用 <code>Device_FlashWriteWord(address, data)</code> 累積 512-byte 實體寫入。最後不足部分填 FF，不跨越 App 範圍。</p>
+</li>
+<li><p>以 <code>Device_FlashRead(address, data, size)</code> 執行 ECC 安全讀取。寫入後恢復 read mode、快取與中斷狀態，再執行自訂完整性檢查。</p>
+</li>
+<li><p>自訂協定取代 Middleware 封包入口，驗證方式取代映像驗證入口，並同步修改 App 打包及 Tool／Host 的接受條件。範例 Metadata 不應在仍由現有 ISP Tool 更新時移除。</p>
+</li>
+<li><p>保留 App 的更新服務與完整回覆後返回 Boot 機制，或規畫獨立硬體進入方法。錯誤、斷電與無效 App 應保持可復原的 Boot 入口。</p>
+</li>
+</ol>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="reference__article_top">Flash、Metadata 與 U5V1 參考</h1>
+<ul>
+<li><a href="#app-development__app-settings">Metadata／IRQ</a></li>
+<li><a href="#porting__flash-only-u5l4">RFD28F</a></li>
+<li><a href="serial-protocol.html#guide-serial-device-5">UART／I2C／XMODEM</a></li>
+</ul>
+<p>硬體依據為 R-Car U5L User’s Manual Rev.1.10、Flash User’s Manual Rev.1.00、RS-CANFD IP Manual Rev.1.20、RIIC IP Manual Rev.1.10，以及對應板卡手冊。適用範圍以精確料號、封裝與板版次為準。</p>
+<p>RS-CANFD0 與 CANXL 是不同控制器。本範例只使用 RS-CANFD0 的 CAN0，接收使用 FIFO0 與 IRQ46，傳送使用 TX buffer0。</p>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="experiments__article_top">各介面實驗資料</h1>
+<p><a id="experiments__experiment-scope"></a></p>
+<p>各介面使用相同的計時與結果記錄方式。</p>
+<h2 id="記錄項目">記錄項目</h2>
+<ul>
+<li>更新階段耗時與總時間。</li>
+<li>BIN 大小、CRC32 與完整 installed identity。</li>
+<li>Bridge／Device 計數器的作用範圍與增量。</li>
+<li>冷啟動、App → Boot 及中斷更新的操作條件。</li>
+</ul>
+
+<h2 id="experiments__u5l4-can-update-measurements">CAN</h2>
+<p><a href="#can-device__article_top">工程與接線</a> · <a href="../slide_simple_renesas_isp_tool/can-update.html">Tool 操作</a></p>
+
+<h2 id="experiments__u5l4-can-fd-update-measurements">CAN FD</h2>
+<p><a href="#can-fd-device__article_top">工程與接線</a> · <a href="../slide_simple_renesas_isp_tool/can-fd.html">Tool 操作</a></p>
+
+<h2 id="experiments__u5l4-i2c-update-measurements">I2C</h2>
+<p><a href="#i2c-device__article_top">工程與接線</a> · <a href="../slide_simple_renesas_isp_tool/i2c.html">Tool 操作</a></p>
+
+<h2 id="experiments__u5l4-uart-update-measurements">UART</h2>
+<p><a href="#uart-device__article_top">工程與接線</a> · <a href="../slide_simple_renesas_isp_tool/uart.html">Tool 操作</a></p>
+
+<h2 id="experiments__u5l4-xmodem-update-measurements">Xmodem</h2>
+<p><a href="#xmodem-device__article_top">工程與接線</a> · <a href="../slide_simple_renesas_isp_tool/xmodem.html">Tool 操作</a></p>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<div class="chapter-start"></div>
+
+
+<h1 id="tool-guides__article_top">Tool 操作與通訊驗證入口</h1>
+<p>使用 F24 bridge 與 ISP Tool，透過選定的周邊更新 App。Boot／App 各自是獨立的 e² studio 工程。</p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/can-update.html">CAN</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/can-fd.html">CAN FD</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/i2c.html">I2C</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/uart.html">UART</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/xmodem.html">Xmodem</a></li>
+</ul>
+<p>載入同介面的 App BIN，核對離線 CRC32／Metadata 與探索到的裝置契約，再執行更新。App 已執行時先完成 Enter Boot。</p>
+<p>完成須確認 App 與已安裝映像。未確認結果保留報告及裝置現況，不自動重送抹除、寫入或 END。</p>
+<hr>
+<p><a href="#index__article_top">U5L Bootloader</a></p>
+<hr>
+<p><a href="index.html">U5L Bootloader</a></p>

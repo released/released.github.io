@@ -8,7 +8,7 @@
 <details>
 <summary>MCU 系列同主題</summary>
 
-**同主題指南：** [RL78](../slide_boot_loader_for_RL78/reference.html) · [RH850](../slide_boot_loader_for_RH850/reference.html) · [RA6](../slide_boot_loader_for_RA6/reference.html)
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/reference.html) · [RH850](../slide_boot_loader_for_RH850/reference.html) · [RA6](../slide_boot_loader_for_RA6/reference.html) · [U5L](../slide_boot_loader_for_U5L/reference.html)
 
 </details>
 <!-- GUIDE_PLATFORM_LINKS_END -->

@@ -1,0 +1,22 @@
+
+<h1 id="article_top">Tool operation and communication-test entries</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/tool-guides.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/tool-guides.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/tool-guides.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/tool-guides.html">U5L</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<p>Use the F24 bridge and ISP Tool to update the App over the selected peripheral. Boot／App each have an independent e² studio project.</p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/can-update.html">CAN</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/can-fd.html">CAN FD</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/i2c.html">I2C</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/uart.html">UART</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/xmodem.html">Xmodem</a></li>
+</ul>
+<p>Load an App BIN for the same interface, compare offline CRC32／Metadata with the discovered device contract, then update. Complete Enter Boot first if App is already running.</p>
+<p>Completion requires confirmation of App and the installed image. Preserve the report and device state for an unconfirmed outcome; erase, write and END are not resent automatically.</p>
+<hr>
+<p><a href="index.html">U5L Bootloader</a></p>

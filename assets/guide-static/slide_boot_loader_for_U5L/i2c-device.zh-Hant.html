@@ -1,0 +1,82 @@
+
+<h1 id="article_top">I2C Bootloader</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="app-development.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-resize">R-Car U5L4</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-u5l4.html#flash-only-u5l4">R-Car U5L4</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/i2c-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/i2c-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/i2c-device.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/i2c-device.html">U5L</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+
+<h2 id="upgrade-u5l4-i2c">MCU、配置與證據索引</h2>
+<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
+<ul>
+<li><p>資料介面： <code>RIIC0</code> — <code>100kHz / 7-bit 0x20</code>。</p>
+</li>
+<li><p><a href="examples.html#device-upgrade-paths">Boot／App</a> · <a href="serial-device.html#u5l4-evm-wiring">接線</a> · <a href="experiments.html#u5l4-i2c-update-measurements">量測與報告</a></p>
+</li>
+</ul>
+<h2 id="工程入口">工程入口</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C</code></td>
+</tr>
+<tr>
+<td>Boot Flash 用量</td>
+<td>區段合計：<code>22,904</code> bytes<br>位址占用：<code>22,904</code>／<code>32,768</code> bytes<br>尾端連續餘裕：<code>9,864</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_app</code></td>
+</tr>
+</tbody></table>
+<h2 id="更新流程">更新流程</h2>
+<p>使用共用串列流程：探索、Enter Boot、完整 Metadata、START、資料傳輸、END／EOT，再確認 App 與已安裝映像。</p>
+<p>請求以 STOP 分界，回覆經 mailbox 保留到完整讀取。NACK、STOP、預取與未讀完回覆共同決定是否可執行 pending reset。</p>
+<p><a href="../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol">共用封包定義</a></p>
+<p><a href="../slide_simple_renesas_isp_tool/i2c.html">Tool 操作</a> · <a href="app-development.html#app-enter-boot">App → Boot</a></p>
+<p><a href="project-integration.html#porting-profile-u5l4-i2c">Integration</a> · <a href="app-development.html#enter-profile-u5l4-i2c">App → Boot</a></p>
+<hr>
+<p><a href="index.html">U5L Bootloader</a></p>

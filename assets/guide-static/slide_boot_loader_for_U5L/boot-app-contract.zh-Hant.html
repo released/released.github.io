@@ -1,0 +1,17 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">U5L Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">Boot／App 工程與交接參考</h1>
+<p>查閱 linker、startup、Flash、RAM 與工程交接條件。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/boot-app-contract.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/boot-app-contract.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/boot-app-contract.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/boot-app-contract.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<h2 id="工程與交接條件">工程與交接條件</h2>
+<p><code>src/PE0</code> 保留啟動與向量。<code>drv_handoff.c</code> 停止資料介面與 timer、清除 pending IRQ、設定 VTOR，最後以 App 的 MSP／Thumb entry 交接。Flash busy 期間使用 RAM 向量與 RAM 函式。</p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

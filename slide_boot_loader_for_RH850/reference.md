@@ -10,7 +10,7 @@ RH850 位址、256-byte Metadata 範例、8-byte control 與 raw data。
 <details>
 <summary>章節與 MCU 系列對照</summary>
 
-**同主題指南：** [RL78](../slide_boot_loader_for_RL78/reference.html) · [RH850](../slide_boot_loader_for_RH850/reference.html) · [RA6](../slide_boot_loader_for_RA6/reference.html)
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/reference.html) · [RH850](../slide_boot_loader_for_RH850/reference.html) · [RA6](../slide_boot_loader_for_RA6/reference.html) · [U5L](../slide_boot_loader_for_U5L/reference.html)
 
 | 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |

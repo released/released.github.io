@@ -31,7 +31,7 @@ I2C Slave, STOP mailbox, the 111-byte reply window, and update completion condit
 <details>
 <summary>Chapter and MCU family comparison</summary>
 
-**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/i2c-device.html) · [RH850](../slide_boot_loader_for_RH850/i2c-device.html) · [RA6](../slide_boot_loader_for_RA6/i2c-device.html)
+**Same topic across families:** [RL78](../slide_boot_loader_for_RL78/i2c-device.html) · [RH850](../slide_boot_loader_for_RH850/i2c-device.html) · [RA6](../slide_boot_loader_for_RA6/i2c-device.html) · [U5L](../slide_boot_loader_for_U5L/i2c-device.html)
 
 | Chapter / specification | This page | Corresponding section |
 | --- | --- | --- |

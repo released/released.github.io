@@ -94,7 +94,7 @@
   ],
   "runtimeFiles": {
     "guide-routes.js": "cf5a77b929d114e5341c141c1fc7841e68b553ec6763a28a5d99aef507ab5c3c",
-    "guide-languages.js": "07b59ee7131881ae74585ce4251bf24d5e340506d758501a2c6b340e5acef3e6"
+    "guide-languages.js": "daafd222ccc6a4c996936917f684f2088abf751cbff23a93885fd5783822d8b4"
   },
   "dependencies": [
     {
@@ -119,57 +119,57 @@
     {
       "source": "app-development.md",
       "english": "app-development.en.md",
-      "source_sha256": "c9a7b28797199cc95085080e0a2875226fe29c8c1176be15c0fd2bad215e87f8"
+      "source_sha256": "836f13c8ed34ec62bd84e0c870ea6e79cea814912e889ca265abbac4ac904529"
     },
     {
       "source": "architecture.md",
       "english": "architecture.en.md",
-      "source_sha256": "c1a12896cf7b20b78ec1768be02cfba79d2ebd5ec530e79287fe764a0b6ea707"
+      "source_sha256": "91af0c9a420aba9aee82285d28fe6d06916b9d948d30531df9dafd09d6af8ce3"
     },
     {
       "source": "boot-app-contract.md",
       "english": "boot-app-contract.en.md",
-      "source_sha256": "c0cec2cfa27ae65d4b2a009b1fa9f03f550ca90c46e535d7129c6ea554a6e578"
+      "source_sha256": "efeb899b259c0c489614416df3e4a81c0e736ff4579cc9015878ef3080cec26f"
     },
     {
       "source": "can-device.md",
       "english": "can-device.en.md",
-      "source_sha256": "35a4d21aa693711509dc4549a9fa6dda989f85715bb754e302a64b5c57a03406"
+      "source_sha256": "fcc15b50c1124bc12f01ab765d4e01ac13c9eeef123986781aa9793bba91112a"
     },
     {
       "source": "can-fd-device.md",
       "english": "can-fd-device.en.md",
-      "source_sha256": "bfb05801f08817882c11572d42eb7a3dc5419311493b138ba0d36c8720eb7d90"
+      "source_sha256": "3b22ae3870e84a0a64738bb77e5a2d79019a0cfd0ae9568938b539d396f1e01f"
     },
     {
       "source": "examples.md",
       "english": "examples.en.md",
-      "source_sha256": "b946b7498f96d6bdcb142c6c17acebb16ae19a0529b3b3834ba689217b612472"
+      "source_sha256": "ffb7d92d2792eaa122bb9dcddd9e4da4d6f67840d98a1ceca5982e86544ce94c"
     },
     {
       "source": "experiments.md",
       "english": "experiments.en.md",
-      "source_sha256": "4b7f9ce68f521dc5cb5fbb192f55d76ae141ffcc2a289d16754fb9b10f19dd0c"
+      "source_sha256": "7fb6089f0e02c37906297219f31e0b2a8895fc3ce341bf5a098b098944d878c1"
     },
     {
       "source": "flash-library-ra6m3.md",
       "english": "flash-library-ra6m3.en.md",
-      "source_sha256": "fbffb86f492b3f943f667b25bb58ff2f5b76f56199683c0ddd4cda69ca9bb4c1"
+      "source_sha256": "b41f24d439b22db441221d6908915087f6eb6950e427b0cdce3a3d2c8e462a55"
     },
     {
       "source": "flash-library.md",
       "english": "flash-library.en.md",
-      "source_sha256": "862775547ed0e1a7d90d2ba2cf50794324ff7c990fd8b4d9deb6169b94d31cc7"
+      "source_sha256": "5a0c448f39f4cc7a8144c6d39281e71ea1d0dcd2323b1d3521d8f6eaa25d7c4d"
     },
     {
       "source": "flash-partition.md",
       "english": "flash-partition.en.md",
-      "source_sha256": "f4aa39b76871a252dd649c17a7588de4b7bdcd4f83a7e3e33b09408f991aa7f8"
+      "source_sha256": "8d7cb9494199ed769a15cafeaee8b4c9d43cac48523eb2b4d0bf69afd08faafb"
     },
     {
       "source": "i2c-device.md",
       "english": "i2c-device.en.md",
-      "source_sha256": "98e65d0b1d21bec1c2a69fea4e0e566d5507b1fa4e9b03ffdd9d3c1cc60bc7b3"
+      "source_sha256": "b920e8566caf10a1d600fd54eb48b02d8c88da2e813f5d48dad46d8ec00b801d"
     },
     {
       "source": "index.md",
@@ -179,52 +179,52 @@
     {
       "source": "porting.md",
       "english": "porting.en.md",
-      "source_sha256": "011a1d9a196ed14471e4063de5bf8132cff5aa4808784ed4c84510d0b048876f"
+      "source_sha256": "bd7e36dbba7a1635332817846df01b75b1ea183a8a42bad7df9ba3441e82798e"
     },
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "b248a1bb45de712513c9f29838a56209faf0700ca5caa6aba065116820e4005f"
+      "source_sha256": "00d3a78dbc4212e1b372032dae6e6e2b3c8449da1102ad5b0b053a54f378cc5b"
     },
     {
       "source": "project-integration.md",
       "english": "project-integration.en.md",
-      "source_sha256": "ead2076cf962dc042d739cda2b11628ffc32f13b331ead75f533ed2e62acccc4"
+      "source_sha256": "3f8ea00fdc63e127f0abd9de615fd18d5e43264b12f649d081e2494b00567bbd"
     },
     {
       "source": "protocols.md",
       "english": "protocols.en.md",
-      "source_sha256": "6c395c981e10bd969e494a85ab8793bef866fc7e0ee6768247d2aa5ce2c5925c"
+      "source_sha256": "6fabe0ead33a700d14fbfeab4a95627faf9ed93dc5de307c92af5ff51fb289d9"
     },
     {
       "source": "reference.md",
       "english": "reference.en.md",
-      "source_sha256": "73ab0e333dd3e52ce6fb14a414f2b0cf0a31d3ffa965b15bb3abbda346213556"
+      "source_sha256": "2c9432e95707eed94a8c2bfbddff9d29e67eea27f3d335a596d58740aeb062ce"
     },
     {
       "source": "serial-device.md",
       "english": "serial-device.en.md",
-      "source_sha256": "4d6ddc7afafd280fbda82725081a7619815ee3562f8ded33698c29752c98c322"
+      "source_sha256": "187f2956ca6a1d2477716c857eaf4642a114f24fb1296bdafce4c66242269cd6"
     },
     {
       "source": "serial-protocol.md",
       "english": "serial-protocol.en.md",
-      "source_sha256": "eff1a00f7cfe6ec4a1d735047f7a6a71c103440ddd9c5672b1d67a339464b717"
+      "source_sha256": "8fc8ac4ccd019f02b61b5660ec55c2191fef70ae42178441b67e5f8e7c167fa8"
     },
     {
       "source": "tool-guides.md",
       "english": "tool-guides.en.md",
-      "source_sha256": "9c4eae0ef59738485d5436a18931b9bf5badd3ffcb97822ffdc001bd5cba372c"
+      "source_sha256": "6688bee6e79b8efcb70cff33253507a23d2412c29cd634ff99676714eaa4a018"
     },
     {
       "source": "uart-device.md",
       "english": "uart-device.en.md",
-      "source_sha256": "7f28195c4a3f4e5ead43793c987340ce19d5e2113312421e4d2b8213a44aaf2e"
+      "source_sha256": "9b6894101d401a30336dbf67eadec5d966006c4fdbee742d95e3bd1e02f425ff"
     },
     {
       "source": "xmodem-device.md",
       "english": "xmodem-device.en.md",
-      "source_sha256": "a94afab0d26ac0b8c322bad996779b2e376d996cc45d49f7486f1803779b6fd0"
+      "source_sha256": "e96ab185e2157286980c9ad79565d607bb2a60b0a568fa106d5ece282ab205ed"
     }
   ],
   "sections": [],

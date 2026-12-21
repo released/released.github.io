@@ -9,7 +9,7 @@
 <details>
 <summary>MCU 系列同主題</summary>
 
-**同主題指南：** [RL78](../slide_boot_loader_for_RL78/serial-protocol.html) · [RH850](../slide_boot_loader_for_RH850/serial-protocol.html) · [RA6](../slide_boot_loader_for_RA6/serial-protocol.html)
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/serial-protocol.html) · [RH850](../slide_boot_loader_for_RH850/serial-protocol.html) · [RA6](../slide_boot_loader_for_RA6/serial-protocol.html) · [U5L](../slide_boot_loader_for_U5L/serial-protocol.html)
 
 </details>
 

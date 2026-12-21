@@ -12,7 +12,7 @@
 ### 接線與速度
 
 <!-- SERIAL_WIRING_NAV_BEGIN -->
-[RL78](#serial-rl78-wiring) · [RH850](https://released.github.io/slide_boot_loader_for_RH850/examples.html#example-wiring) · [RA6](https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring)
+[RL78](#serial-rl78-wiring) · [RH850](https://released.github.io/slide_boot_loader_for_RH850/examples.html#example-wiring) · [RA6](https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) · [U5L](https://released.github.io/slide_boot_loader_for_U5L/serial-device.html#u5l4-evm-wiring)
 <!-- SERIAL_WIRING_NAV_END -->
 
 | 通道 | 設定與接法 |
@@ -64,7 +64,7 @@ Boot／App／Transfer 各自包含來源碼、設定與建置工具，可獨立�
 板上配對的 Boot／App 需使用相容的 Metadata、IRQ、Flash 與通訊契約。
 範例可直接以 CS+ 開啟 `.mtpj`，使用 **Build／Rebuild**。
 <!-- SERIAL_PROJECT_NAV_BEGIN -->
-工程設定、建置與產物說明集中於 [RL78 工程](https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-2)／[RH850 工程](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#guide-serial-device-2)／[RA6 工程](https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#guide-serial-device-2)。
+工程設定、建置與產物說明集中於 [RL78 工程](https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-2)／[RH850 工程](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#guide-serial-device-2)／[RA6 工程](https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#guide-serial-device-2)／[U5L 工程](https://released.github.io/slide_boot_loader_for_U5L/serial-device.html#guide-serial-device-2)。
 <!-- SERIAL_PROJECT_NAV_END -->
 
 - RA6M3 以 e² studio 開啟獨立工程。Boot／Transfer 使用 `Debug/*.elf` 或 `Debug/*.hex` 安裝，App 更新使用 `Debug/*_update.bin`。

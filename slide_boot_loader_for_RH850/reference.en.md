@@ -10,7 +10,7 @@ RH850 addresses, 256-byte Metadata examples, 8-byte control and raw data.
 <details>
 <summary>Chapter and MCU family comparison</summary>
 
-**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/reference.html) · [RH850](../slide_boot_loader_for_RH850/reference.html) · [RA6](../slide_boot_loader_for_RA6/reference.html)
+**Same topic across families:** [RL78](../slide_boot_loader_for_RL78/reference.html) · [RH850](../slide_boot_loader_for_RH850/reference.html) · [RA6](../slide_boot_loader_for_RA6/reference.html) · [U5L](../slide_boot_loader_for_U5L/reference.html)
 
 | Chapter / specification | This page | Corresponding section |
 | --- | --- | --- |

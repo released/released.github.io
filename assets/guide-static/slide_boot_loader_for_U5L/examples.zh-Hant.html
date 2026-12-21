@@ -1,0 +1,56 @@
+
+<h1 id="article_top">MCU 範例與接線索引</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/examples.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/examples.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/examples.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/examples.html">U5L</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<p><a id="device-upgrade-paths"></a></p>
+<p>使用 F24 bridge 與 ISP Tool，透過選定的周邊更新 App。Boot／App 各自是獨立的 e² studio 工程。</p>
+<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>Boot</th>
+<th>App</th>
+<th>Custom Transfer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="can-device.html">Boot</a></td>
+<td><a href="can-device.html">App</a></td>
+<td>未提供</td>
+</tr>
+<tr>
+<td>CAN-FD</td>
+<td><a href="can-fd-device.html">Boot</a></td>
+<td><a href="can-fd-device.html">App</a></td>
+<td>未提供</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="i2c-device.html">Boot</a></td>
+<td><a href="i2c-device.html">App</a></td>
+<td>未提供</td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="uart-device.html">Boot</a></td>
+<td><a href="uart-device.html">App</a></td>
+<td>未提供</td>
+</tr>
+<tr>
+<td>XMODEM</td>
+<td><a href="xmodem-device.html">Boot</a></td>
+<td><a href="xmodem-device.html">App</a></td>
+<td>未提供</td>
+</tr>
+</tbody></table>
+<p>工程名稱、資料 pin 與 Log 對照由各介面頁及接線頁維護。範例尚無公開 repository 入口。</p>
+<hr>
+<p><a href="index.html">U5L Bootloader</a></p>

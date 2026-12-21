@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "units": "bytes",
+  "platform": "U5L",
+  "rows": [
+    {
+      "key": "u5l4-uart",
+      "platform": "U5L",
+      "model": "U5L4",
+      "interface": "UART",
+      "project": "Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART",
+      "reserved_bytes": 32768,
+      "load_section_bytes": 21744,
+      "occupied_address_span_bytes": 21744,
+      "contiguous_tail_free_bytes": 11024,
+      "source": {
+        "configuration": "Debug",
+        "artifact": "e2studio/Debug/Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART.elf",
+        "sha256": "99c1e4b3c625da41e2f7c3922e4bd501729cb09b597630b3a0a087da33de4cea",
+        "programmer_image": "e2studio/Debug/Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART_program.bin",
+        "programmer_image_sha256": "2fd8efa160d701b377fc60b9e2b47f3418920f685a99cbeca164fb3d816cc7a9"
+      }
+    },
+    {
+      "key": "u5l4-i2c",
+      "platform": "U5L",
+      "model": "U5L4",
+      "interface": "I2C",
+      "project": "Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C",
+      "reserved_bytes": 32768,
+      "load_section_bytes": 22904,
+      "occupied_address_span_bytes": 22904,
+      "contiguous_tail_free_bytes": 9864,
+      "source": {
+        "configuration": "Debug",
+        "artifact": "e2studio/Debug/Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C.elf",
+        "sha256": "5db23cc26a66f58c977ef90deb5c63bc32dd9d55a6e8bb5adfdec01f74ae4b33",
+        "programmer_image": "e2studio/Debug/Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_program.bin",
+        "programmer_image_sha256": "9bc98a6e4a5d7486216b41342fc6c871ef0580eb8171b33ec3fef10263953812"
+      }
+    },
+    {
+      "key": "u5l4-xmodem",
+      "platform": "U5L",
+      "model": "U5L4",
+      "interface": "Xmodem",
+      "project": "Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem",
+      "reserved_bytes": 32768,
+      "load_section_bytes": 22416,
+      "occupied_address_span_bytes": 22416,
+      "contiguous_tail_free_bytes": 10352,
+      "source": {
+        "configuration": "Debug",
+        "artifact": "e2studio/Debug/Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem.elf",
+        "sha256": "a8a4c4b6c781de1d0b838c629f3dcd02dd6a50ea85b0f88f64cbea682b7fe271",
+        "programmer_image": "e2studio/Debug/Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem_program.bin",
+        "programmer_image_sha256": "cc7c3f311ca237a9e38d9b7825b7540da31b5953584d3acae7105cc86d8fd4a8"
+      }
+    },
+    {
+      "key": "u5l4-can",
+      "platform": "U5L",
+      "model": "U5L4",
+      "interface": "CAN",
+      "project": "Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN",
+      "reserved_bytes": 32768,
+      "load_section_bytes": 28576,
+      "occupied_address_span_bytes": 28576,
+      "contiguous_tail_free_bytes": 4192,
+      "source": {
+        "configuration": "Debug",
+        "artifact": "e2studio/Debug/Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN.elf",
+        "sha256": "a69ba104c1d53f61942c7b24436fbf5eb2b9f05411591a20bab6bd9832f7c913",
+        "programmer_image": "e2studio/Debug/Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_program.bin",
+        "programmer_image_sha256": "86b9b3ed96aaddb8c8cf00f19256bb88746c04c13321392d790c1db0b98af1cd"
+      }
+    },
+    {
+      "key": "u5l4-can-fd",
+      "platform": "U5L",
+      "model": "U5L4",
+      "interface": "CAN FD",
+      "project": "Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD",
+      "reserved_bytes": 32768,
+      "load_section_bytes": 28568,
+      "occupied_address_span_bytes": 28568,
+      "contiguous_tail_free_bytes": 4200,
+      "source": {
+        "configuration": "Debug",
+        "artifact": "e2studio/Debug/Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD.elf",
+        "sha256": "7bc990c0692584d9d6a1c62284d3d5649b16464154aa3c6b6104943733cd643a",
+        "programmer_image": "e2studio/Debug/Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD_program.bin",
+        "programmer_image_sha256": "6834276fc307a66724c06e868cf20fed8a883bdc5627ccffe0e57080d52eea76"
+      }
+    }
+  ]
+}

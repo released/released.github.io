@@ -12,7 +12,7 @@ Find wiring, independent Log, IDE and installation images by MCU.
 ### Wiring and rates
 
 <!-- SERIAL_WIRING_NAV_BEGIN -->
-[RL78](#serial-rl78-wiring) · [RH850](https://released.github.io/slide_boot_loader_for_RH850/examples.html#example-wiring) · [RA6](https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring)
+[RL78](#serial-rl78-wiring) · [RH850](https://released.github.io/slide_boot_loader_for_RH850/examples.html#example-wiring) · [RA6](https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#ra6m3-evm-wiring) · [U5L](https://released.github.io/slide_boot_loader_for_U5L/serial-device.html#u5l4-evm-wiring)
 <!-- SERIAL_WIRING_NAV_END -->
 
 | Channel | Settings and connections |
@@ -64,7 +64,7 @@ Boot / App / Transfer each contain sources, configuration and build tools and co
 Installed Boot / App pairs require compatible Metadata, IRQ, Flash and communication contracts.
 Open example `.mtpj` directly in CS+ and use **Build / Rebuild**.
 <!-- SERIAL_PROJECT_NAV_BEGIN -->
-Project configuration, builds and outputs are covered by [RL78 projects](https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-2) / [RH850 projects](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#guide-serial-device-2) / [RA6 projects](https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#guide-serial-device-2).
+Project settings, builds and outputs are maintained in [RL78 projects](https://released.github.io/slide_boot_loader_for_RL78/serial-device.html#guide-serial-device-2)?[RH850 projects](https://released.github.io/slide_boot_loader_for_RH850/serial-device.html#guide-serial-device-2)?[RA6 projects](https://released.github.io/slide_boot_loader_for_RA6/serial-device.html#guide-serial-device-2)?[U5L projects](https://released.github.io/slide_boot_loader_for_U5L/serial-device.html#guide-serial-device-2).
 <!-- SERIAL_PROJECT_NAV_END -->
 
 - Open independent RA6M3 projects in e² studio. Install Boot/Transfer using `Debug/*.elf` or `Debug/*.hex`<br>update App using `Debug/*_update.bin`.

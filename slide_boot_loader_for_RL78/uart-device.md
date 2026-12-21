@@ -31,7 +31,7 @@
 <details>
 <summary>章節與 MCU 系列對照</summary>
 
-**同主題指南：** [RL78](../slide_boot_loader_for_RL78/uart-device.html) · [RH850](../slide_boot_loader_for_RH850/uart-device.html) · [RA6](../slide_boot_loader_for_RA6/uart-device.html)
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/uart-device.html) · [RH850](../slide_boot_loader_for_RH850/uart-device.html) · [RA6](../slide_boot_loader_for_RA6/uart-device.html) · [U5L](../slide_boot_loader_for_U5L/uart-device.html)
 
 | 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |

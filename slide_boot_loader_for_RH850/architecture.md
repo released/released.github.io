@@ -10,7 +10,7 @@ Boot／App／Host 分工、啟動驗證、更新流程與 RAM 交接。
 <details>
 <summary>章節與 MCU 系列對照</summary>
 
-**同主題指南：** [RL78](../slide_boot_loader_for_RL78/architecture.html) · [RH850](../slide_boot_loader_for_RH850/architecture.html) · [RA6](../slide_boot_loader_for_RA6/architecture.html)
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/architecture.html) · [RH850](../slide_boot_loader_for_RH850/architecture.html) · [RA6](../slide_boot_loader_for_RA6/architecture.html) · [U5L](../slide_boot_loader_for_U5L/architecture.html)
 
 | 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |

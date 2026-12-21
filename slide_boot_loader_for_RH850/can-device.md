@@ -31,7 +31,7 @@ EVM、CAN port、接收資源、更新 owner 與 Boot 啟動流程。
 <details>
 <summary>章節與 MCU 系列對照</summary>
 
-**同主題指南：** [RL78](../slide_boot_loader_for_RL78/can-device.html) · [RH850](../slide_boot_loader_for_RH850/can-device.html) · [RA6（範圍與共用協定）](../slide_boot_loader_for_RA6/can-device.html)
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/can-device.html) · [RH850](../slide_boot_loader_for_RH850/can-device.html) · [RA6（範圍與共用協定）](../slide_boot_loader_for_RA6/can-device.html) · [U5L](../slide_boot_loader_for_U5L/can-device.html)
 
 | 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |

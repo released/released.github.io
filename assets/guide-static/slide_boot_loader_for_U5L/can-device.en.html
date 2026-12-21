@@ -1,0 +1,82 @@
+
+<h1 id="article_top">CAN Bootloader</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App is running:</strong> <a href="app-development.html#app-enter-boot">Enter Boot mechanism and App integration requirements</a></p>
+<details>
+<summary>Porting, partitions and result lookup</summary>
+
+<table>
+<thead>
+<tr>
+<th>Reading task</th>
+<th>Direct entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Integrate an application</td>
+<td><a href="project-integration.html#project-integration-walkthrough">From project selection to the first update</a></td>
+</tr>
+<tr>
+<td>Resize the Boot partition</td>
+<td><a href="flash-partition.html#boot-partition-resize">R-Car U5L4</a></td>
+</tr>
+<tr>
+<td>Flash / IDE with a custom protocol</td>
+<td><a href="flash-library-u5l4.html#flash-only-u5l4">R-Car U5L4</a></td>
+</tr>
+</tbody></table>
+<p><strong>Find by symptom:</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">Connection / transaction errors</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot unconfirmed</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">Warning after an update</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/can-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/can-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/can-device.html">RA6 (scope and shared protocol)</a> · <a href="../slide_boot_loader_for_U5L/can-device.html">U5L</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+
+<h2 id="upgrade-u5l4-can">MCU, configuration and evidence index</h2>
+<p>The MCU is <code>R7F711002AEBFP</code>, on <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>, with a <code>20MHz</code> main oscillator.</p>
+<ul>
+<li><p>Data interface: <code>RS-CANFD0 / CAN0</code> — <code>500kbit/s / Classical</code>.</p>
+</li>
+<li><p><a href="examples.html#device-upgrade-paths">Boot／App</a> · <a href="serial-device.html#u5l4-evm-wiring">Wiring</a> · <a href="experiments.html#u5l4-can-update-measurements">Measurements and reports</a></p>
+</li>
+</ul>
+<h2 id="工程入口">Project entries</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Boot project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN</code></td>
+</tr>
+<tr>
+<td>Boot Flash usage</td>
+<td>Allocated sections: <code>28,576</code> bytes<br>Address span: <code>28,576</code> / <code>32,768</code> bytes<br>Contiguous tail: <code>4,192</code> bytes<br><a href="architecture.html#boot-flash-usage">Calculation basis</a></td>
+</tr>
+<tr>
+<td>App project</td>
+<td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_app</code></td>
+</tr>
+</tbody></table>
+<h2 id="更新流程">Update flow</h2>
+<p>Use shared CAN v5: discovery, Enter Boot, RESET Metadata, 64 ordered Metadata chunks, SEAL, START, 64-byte block, COMMIT, END, then App confirmation.</p>
+<p>The RX FIFO interrupt only moves bounded frame data; the foreground executes the protocol and Flash operations. CAN FD retains FDF／BRS／DLC checks, with FF in unused bytes of the final 64-byte block.</p>
+<p><a href="../slide_boot_loader_for_RL78/reference.html#guide-reference-10">Shared packet definitions</a></p>
+<p><a href="../slide_simple_renesas_isp_tool/can-update.html">Tool operation</a> · <a href="app-development.html#app-enter-boot">App → Boot</a></p>
+<p><a href="project-integration.html#porting-profile-u5l4-can">Integration</a> · <a href="app-development.html#enter-profile-u5l4-can">App → Boot</a></p>
+<hr>
+<p><a href="index.html">U5L Bootloader</a></p>

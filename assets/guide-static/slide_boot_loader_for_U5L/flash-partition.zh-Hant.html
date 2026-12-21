@@ -1,0 +1,33 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">U5L Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">修改 Boot Flash 分區</h1>
+<p>依型號同步修改 Boot、App、IRQ 與映像範圍。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/flash-partition.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-partition.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-partition.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/flash-partition.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- BOOT_PARTITION_RESIZE_BEGIN -->
+
+
+<h2 id="boot-partition-resize">修改 Boot 分區</h2>
+<p>目前 Boot 為 <code>32KiB</code>，App 起點為 <code>0x8000</code>。修改需同時維護兩個工程與產物，不能只更動一個 linker 長度。</p>
+<ol>
+<li><p>在兩個工程的 <code>src/Middleware/isp/u5l_image_contract.h</code> 修改 <code>U5L_IMAGE_BOOT_SIZE</code>／<code>U5L_IMAGE_APP_START</code>／<code>U5L_IMAGE_APP_CAPACITY</code>。</p>
+</li>
+<li><p>同步修改 Boot／App linker 的 ROM 起點與長度、App 入口前綴與 descriptor 常數、<code>scripts/package_image.ps1</code> 的映像幾何檢查。</p>
+</li>
+<li><p>Flash driver 的 <code>32KiB</code> 邏輯更新群組需與新 App 起點對齊。低位址實體區塊為 <code>16KiB</code>，高位址為 <code>64KiB</code>，每次抹除前須確認整個實體區塊不包含 Boot。</p>
+</li>
+<li><p>例如改成 <code>64KiB</code>，App 起點為 <code>0x10000</code>，容量為 <code>0x1F0000</code>。重新檢查完整向量位址、打包幾何、Tool 契約及抹除保護。</p>
+</li>
+</ol>
+<p><code>16KiB</code> 需要另行縮減 Boot 並修改 Flash 邏輯群組，現有工程不能直接套用。編譯後先確認 Boot 真正占用與最後可用區段，再進行板上復原驗證。</p>
+<!-- BOOT_PARTITION_RESIZE_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

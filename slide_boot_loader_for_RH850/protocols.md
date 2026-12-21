@@ -10,7 +10,7 @@
 <details>
 <summary>章節與 MCU 系列對照</summary>
 
-**同主題指南：** [RL78](../slide_boot_loader_for_RL78/protocols.html) · [RH850](../slide_boot_loader_for_RH850/protocols.html) · [RA6](../slide_boot_loader_for_RA6/protocols.html)
+**同主題指南：** [RL78](../slide_boot_loader_for_RL78/protocols.html) · [RH850](../slide_boot_loader_for_RH850/protocols.html) · [RA6](../slide_boot_loader_for_RA6/protocols.html) · [U5L](../slide_boot_loader_for_U5L/protocols.html)
 
 | 章節／規格 | 本頁 | 對照段落 |
 | --- | --- | --- |

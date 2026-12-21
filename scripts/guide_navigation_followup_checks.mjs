@@ -71,7 +71,8 @@ export async function verifyNavigationFollowup({call,evaluate,wait,navigate,out,
   assert.equal(urls.length,1);assert.equal(new URL(urls[0]).searchParams.get('mcu'),'rh850');
  }
  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:900,deviceScaleFactor:1,mobile:false});
- const result={complete:true,sidebarAndLocaleJourneys:journeys.length,legacyProfileBookmarks:14,sharedResults:results,wideNarrow:'PASS',literalTerms:'PASS',journeys};
+ const legacyProfileBookmarks=data.models.length*2;
+ const result={complete:true,sidebarAndLocaleJourneys:journeys.length,legacyProfileBookmarks,sharedResults:results,wideNarrow:'PASS',literalTerms:'PASS',journeys};
  await writeFile(join(out,'navigation-followup.json'),JSON.stringify(result,null,2)+'\n');
- console.log('PASS 46 selected sidebar/locale journeys, 14 legacy profile bookmarks, six-model shared wiring results and literal-term native checks');
+ console.log('PASS '+journeys.length+' selected sidebar/locale journeys, '+legacyProfileBookmarks+' legacy profile bookmarks, '+data.models.length+'-model shared wiring results and literal-term native checks');
 }

@@ -1,0 +1,114 @@
+
+<h1 id="article_top">U5L Bootloader</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="app-development.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-resize">R-Car U5L4</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-u5l4.html#flash-only-u5l4">R-Car U5L4</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<p>本指南說明 Boot／App 架構與更新流程、Metadata／IRQ、封包格式、MCU 配置、Flash 移植及實驗資料。</p>
+<p>使用 F24 bridge 與 ISP Tool，透過選定的周邊更新 App。Boot／App 各自是獨立的 e² studio 工程。</p>
+<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISP 架構與更新流程</td>
+<td><a href="architecture.html">Boot／App 生命週期</a></td>
+</tr>
+<tr>
+<td>App 返回 Boot 的機制</td>
+<td><a href="app-development.html#app-enter-boot">ENTER、回覆完成與重置</a></td>
+</tr>
+<tr>
+<td>App Metadata 與 IRQ</td>
+<td><a href="app-development.html">映像與中斷設定</a></td>
+</tr>
+<tr>
+<td>各介面 ISP 封包格式</td>
+<td><a href="protocols.html">通訊層與封包格式</a></td>
+</tr>
+<tr>
+<td>ISP Tool 操作</td>
+<td><a href="../slide_simple_renesas_isp_tool/index.html#tool-interfaces">設定、更新、通訊測試與結果</a></td>
+</tr>
+<tr>
+<td>導入自己的專案與 Flash 移植</td>
+<td><a href="porting.html#porting-start">移植起步路徑</a></td>
+</tr>
+<tr>
+<td>MCU、介面與角色範例</td>
+<td><a href="examples.html#device-upgrade-paths">工程與範例索引</a></td>
+</tr>
+<tr>
+<td>MCU／EVM 配置與接線</td>
+<td><a href="serial-device.html#u5l4-evm-wiring">資料、Log 與板卡設定</a></td>
+</tr>
+<tr>
+<td>更新耗時、量測與來源報告</td>
+<td><a href="experiments.html#experiment-scope">各介面實驗資料</a></td>
+</tr>
+</tbody></table>
+<h2 id="依介面開始">依介面開始</h2>
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="can-device.html">Boot／App</a></td>
+</tr>
+<tr>
+<td>CAN FD</td>
+<td><a href="can-fd-device.html">Boot／App</a></td>
+</tr>
+<tr>
+<td>I2C</td>
+<td><a href="i2c-device.html">Boot／App</a></td>
+</tr>
+<tr>
+<td>UART</td>
+<td><a href="uart-device.html">Boot／App</a></td>
+</tr>
+<tr>
+<td>Xmodem</td>
+<td><a href="xmodem-device.html">Boot／App</a></td>
+</tr>
+</tbody></table>
+<hr>
+<p><a href="index.html">U5L Bootloader</a></p>

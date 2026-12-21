@@ -1,0 +1,35 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">U5L Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">U5L4 Flash library and IDE implementation</h1>
+<p>Create model-specific Boot / App projects and configure Flash, RAM, IRQ and handoff.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/flash-library.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-library.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-library.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/flash-library-u5l4.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>Common prerequisites:</strong> <a href="flash-library.html#flash-library-workshop">Memory contract, project setup and acceptance</a></p>
+<!-- TASK_AID_END -->
+
+
+<h2 id="flash-only-u5l4">U5L4 Flash library and IDE implementation</h2>
+<ol>
+<li><p>Copy and rename the paired projects in e² studio, verify MCU, ROM／RAM and every internal project path, and retain the original board initialization.</p>
+</li>
+<li><p>Retain <code>Device_FlashInit()</code> and the RFD28F RAM execution path in <code>drv_flash.c</code>. <code>Device_FlashBegin(size)</code> establishes a bounded update session.</p>
+</li>
+<li><p>Call <code>Device_FlashErase(address)</code> before the first data in a new logical group, then feed <code>Device_FlashWriteWord(address, data)</code> sequentially to assemble each 512-byte physical write. Pad the final partial unit with FF and remain inside App bounds.</p>
+</li>
+<li><p>Use <code>Device_FlashRead(address, data, size)</code> for ECC-safe reads. Restore read mode, caches and interrupt state after programming, then perform the custom integrity check.</p>
+</li>
+<li><p>Replace the Middleware packet entry with the custom protocol and the image validation entry with the selected verification method<br>also update App packaging and Tool／Host acceptance conditions. Keep the example Metadata while updates still use the existing ISP Tool.</p>
+</li>
+<li><p>Retain App update services and the return-to-Boot mechanism after a complete reply, or provide an independent hardware entry. Errors, power loss and invalid App must leave a recoverable Boot entry.</p>
+</li>
+</ol>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

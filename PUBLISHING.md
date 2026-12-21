@@ -82,7 +82,7 @@ ADC 靜態閱讀與拆頁比較可使用 `-Phase adc -BaselineCommit <完整動�
 Tool／Bootloader 部分章節由對應 Tool repository 的文件同步產生。原稿與同步入口仍由該專案管理，網站上的同步產物集中在此 repository。
 
 - 這些主題有變動時，發布檢查會比對 canonical 文件；不會自動同步或略過失敗。
-- RL78、RH850、RA6 共用 Tool 的 `scripts/sync_bootloader_guides.mjs`，以 Markdown 與 JavaScript 維護章節、雙語和頁面投影。
+- RL78、RH850、RA6、U5L 共用 Tool 的 `scripts/sync_bootloader_guides.mjs`，以 Markdown 與 JavaScript 維護章節、雙語和頁面投影。
 - RL78 移植章節的完整內容由 Tool 的 `docs/RL78_BOOT_APP_PORTING_GUIDE_zh-TW.md` 維護。
   共用入口套用既有公開範圍轉換後，同步中英兩版。
   舊的 `sync_rl78_porting_guide.ps1` 轉交共用入口，`-CheckOnly` 保持唯讀。

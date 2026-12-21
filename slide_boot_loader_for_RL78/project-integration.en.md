@@ -9,7 +9,7 @@ Select paired projects, retain update services, build an image and complete the 
 <details>
 <summary>Same topic by MCU family</summary>
 
-**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/project-integration.html) · [RH850](../slide_boot_loader_for_RH850/project-integration.html) · [RA6](../slide_boot_loader_for_RA6/project-integration.html)
+**Same topic across families:** [RL78](../slide_boot_loader_for_RL78/project-integration.html) · [RH850](../slide_boot_loader_for_RH850/project-integration.html) · [RA6](../slide_boot_loader_for_RA6/project-integration.html) · [U5L](../slide_boot_loader_for_U5L/project-integration.html)
 
 </details>
 

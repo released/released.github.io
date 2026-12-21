@@ -31,7 +31,7 @@ EVM, CAN port, receive resources, update owner and Boot startup flow.
 <details>
 <summary>Chapter and MCU family comparison</summary>
 
-**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/can-device.html) · [RH850](../slide_boot_loader_for_RH850/can-device.html) · [RA6 (scope and shared protocol)](../slide_boot_loader_for_RA6/can-device.html)
+**Same topic across families:** [RL78](../slide_boot_loader_for_RL78/can-device.html) · [RH850](../slide_boot_loader_for_RH850/can-device.html) · [RA6 (scope and shared protocol)](../slide_boot_loader_for_RA6/can-device.html) · [U5L](../slide_boot_loader_for_U5L/can-device.html)
 
 | Chapter / specification | This page | Corresponding section |
 | --- | --- | --- |

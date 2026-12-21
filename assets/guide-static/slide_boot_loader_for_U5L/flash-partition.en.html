@@ -1,0 +1,39 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">U5L Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">Resize the Boot Flash partition</h1>
+<p>Update Boot, App, IRQ and image ranges together for the selected model.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/flash-partition.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-partition.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-partition.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/flash-partition.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- BOOT_PARTITION_RESIZE_BEGIN -->
+
+
+<h2 id="boot-partition-resize">Resize the Boot partition</h2>
+<ul>
+<li>Boot currently reserves <code>32KiB</code>, with App at <code>0x8000</code>. A change requires both projects and their outputs to remain consistent</li>
+<li>changing one linker length is insufficient.</li>
+</ul>
+<ol>
+<li><p>In both projects, edit <code>U5L_IMAGE_BOOT_SIZE</code>／<code>U5L_IMAGE_APP_START</code>／<code>U5L_IMAGE_APP_CAPACITY</code> in <code>src/Middleware/isp/u5l_image_contract.h</code>.</p>
+</li>
+<li><p>Synchronize the ROM origin and length in both Boot／App linker files, App entry prefix and descriptor constants, and image geometry checks in <code>scripts/package_image.ps1</code>.</p>
+</li>
+<li><p>The Flash driver’s <code>32KiB</code> logical update group must align with the new App start. Low-address physical blocks are <code>16KiB</code>, and upper blocks are <code>64KiB</code><br>each complete physical erase block must exclude Boot.</p>
+</li>
+<li><p>For example, with <code>64KiB</code>, App starts at <code>0x10000</code> and capacity is <code>0x1F0000</code>. Recheck every vector address, packaging geometry, the Tool contract and erase protection.</p>
+</li>
+</ol>
+<ul>
+<li><code>16KiB</code> requires reducing Boot and changing the Flash logical group</li>
+<li>the current projects cannot use it directly. After compilation, confirm actual Boot occupancy and the final available region before board recovery validation.</li>
+</ul>
+<!-- BOOT_PARTITION_RESIZE_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

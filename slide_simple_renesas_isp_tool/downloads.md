@@ -39,6 +39,7 @@ Tool、Host 與 Device 原始碼、安裝檔及更新 BIN。
 - [RL78](#sample-repositories-rl78)：[F13](#sample-repositories-f13)／[F24](#sample-repositories-f24)／[G16](#sample-repositories-g16)／[G22](#sample-repositories-g22)
 - [RH850](#sample-repositories-rh850)
 - [RA6M3](#sample-repositories-ra6)
+- [R-Car U5L4](#sample-repositories-u5l)
 
 - Custom Transfer 使用自己的燒錄器映像，執行通訊測試。
 - Boot 使用燒錄器初次安裝。
@@ -111,6 +112,20 @@ Tool、Host 與 Device 原始碼、安裝檔及更新 BIN。
 | I2C | [Transfer](https://github.com/released/Sample_Project_RA6M3_I2C_Slave_Transfer) | [Boot](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_I2C) | [App](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_I2C_app) | [設定與接線](https://released.github.io/slide_boot_loader_for_RA6/i2c-device.html#upgrade-ra6m3-i2c) |
 | UART | [Transfer](https://github.com/released/Sample_Project_RA6M3_UART_Transfer) | [Boot](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART) | [App](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_UART_app) | [設定與接線](https://released.github.io/slide_boot_loader_for_RA6/uart-device.html#upgrade-ra6m3-uart) |
 | Xmodem | [Transfer](https://github.com/released/Sample_Project_RA6M3_Xmodem_Transfer) | [Boot](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_Xmodem) | [App](https://github.com/released/Sample_Project_RA6M3_ISP_Boot_loader_Xmodem_app) | [設定與接線](https://released.github.io/slide_boot_loader_for_RA6/xmodem-device.html#upgrade-ra6m3-xmodem) |
+
+<a id="sample-repositories-u5l"></a>
+
+#### RH850/F1KM
+
+| 介面 | Custom Transfer | Boot | App | 工程與接線 |
+| --- | --- | --- | --- | --- |
+| CAN | 未提供 | 未提供 | 未提供 | [設定與接線](https://released.github.io/slide_boot_loader_for_U5L/can-device.html#upgrade-u5l4-can) |
+| CAN FD | 未提供 | 未提供 | 未提供 | [設定與接線](https://released.github.io/slide_boot_loader_for_U5L/can-fd-device.html#upgrade-u5l4-can-fd) |
+| I2C | 未提供 | 未提供 | 未提供 | [設定與接線](https://released.github.io/slide_boot_loader_for_U5L/i2c-device.html#upgrade-u5l4-i2c) |
+| UART | 未提供 | 未提供 | 未提供 | [設定與接線](https://released.github.io/slide_boot_loader_for_U5L/uart-device.html#upgrade-u5l4-uart) |
+| Xmodem | 未提供 | 未提供 | 未提供 | [設定與接線](https://released.github.io/slide_boot_loader_for_U5L/xmodem-device.html#upgrade-u5l4-xmodem) |
+
+「未提供」表示此組合目前沒有公開 GitHub repository。工程與接線仍可由對應連結查閱。
 
 <!-- SAMPLE_REPOSITORIES_END -->
 

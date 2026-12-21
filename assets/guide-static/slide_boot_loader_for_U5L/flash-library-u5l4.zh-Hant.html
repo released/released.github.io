@@ -1,0 +1,35 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">U5L Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">U5L4 Flash library 與 IDE 實作</h1>
+<p>依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/flash-library.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/flash-library.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/flash-library.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/flash-library-u5l4.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+<p><strong>共同前置步驟：</strong> <a href="flash-library.html#flash-library-workshop">記憶體契約、工程建立與驗收</a></p>
+<!-- TASK_AID_END -->
+
+
+<h2 id="flash-only-u5l4">U5L4 Flash library 與 IDE 實作</h2>
+<ol>
+<li><p>於 e² studio 複製配對工程並重新命名，核對 MCU、ROM／RAM 與所有工程內部路徑，保留原始板級初始化。</p>
+</li>
+<li><p>保留 <code>drv_flash.c</code> 的 <code>Device_FlashInit()</code> 與 RFD28F RAM 執行路徑。<code>Device_FlashBegin(size)</code> 建立有界的更新工作階段。</p>
+</li>
+<li><p>在新邏輯群組的第一筆資料前呼叫 <code>Device_FlashErase(address)</code>，依序用 <code>Device_FlashWriteWord(address, data)</code> 累積 512-byte 實體寫入。最後不足部分填 FF，不跨越 App 範圍。</p>
+</li>
+<li><p>以 <code>Device_FlashRead(address, data, size)</code> 執行 ECC 安全讀取。寫入後恢復 read mode、快取與中斷狀態，再執行自訂完整性檢查。</p>
+</li>
+<li><p>自訂協定取代 Middleware 封包入口，驗證方式取代映像驗證入口，並同步修改 App 打包及 Tool／Host 的接受條件。範例 Metadata 不應在仍由現有 ISP Tool 更新時移除。</p>
+</li>
+<li><p>保留 App 的更新服務與完整回覆後返回 Boot 機制，或規畫獨立硬體進入方法。錯誤、斷電與無效 App 應保持可復原的 Boot 入口。</p>
+</li>
+</ol>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

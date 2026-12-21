@@ -89,7 +89,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "0fe6692aa4c9ec4fef3950b48cc919422adc3e900516538446558f51679d1b8a"
+    "guide-languages.js": "84cdf0f140f9eb5147eb5238bf458ff11e6c8c9365f0755faeced340130e7775"
   },
   "dependencies": [
     {
@@ -114,107 +114,107 @@
     {
       "source": "app-development.md",
       "english": "app-development.en.md",
-      "source_sha256": "ed3f9c7da4fc54e187d090556bb607aef9f5bf9e68d60410ac200570cea6908a"
+      "source_sha256": "370aa754d88feb9a68c737a8ea2dca0012f4af6e5bf4bef0e0207f172f886f5f"
     },
     {
       "source": "architecture.md",
       "english": "architecture.en.md",
-      "source_sha256": "e1546632c273d26ad58416bf2740633939637e0e1d85f91bd21e2d74a915b49e"
+      "source_sha256": "7cebcc2c31e9165b096dd31698d3a0c878dfc72831890f0957856d9a1f2754fd"
     },
     {
       "source": "boot-app-contract.md",
       "english": "boot-app-contract.en.md",
-      "source_sha256": "96204c86f2a90f3c7eea4b8f82f880d417c12ed3c39491a5ecbeadc3764b98f7"
+      "source_sha256": "3dafcaddaf280c39f18f011680658cf98c9da631f86bbca52de99a3545927053"
     },
     {
       "source": "can-device.md",
       "english": "can-device.en.md",
-      "source_sha256": "24d4000dda146768a273a7d1f25c2ea71eaac2b677716be1ff43591bd5cf2e83"
+      "source_sha256": "72bb7715fd3e016b735429daa18be10bb15fd70f3519c730dbfc5100bd7c525f"
     },
     {
       "source": "can-fd-device.md",
       "english": "can-fd-device.en.md",
-      "source_sha256": "4a9075369860fdd7e3ea24f94626fdf0841a11506320947c11e08d1e1eeca8f5"
+      "source_sha256": "e5c271e99cfccd11f4806d8e9e2b0a5fc27534e8838e39a149f524d23eaf121c"
     },
     {
       "source": "examples.md",
       "english": "examples.en.md",
-      "source_sha256": "49440a373ca99707d20e0c569371c3ae199085775c157653da16161791be4e2a"
+      "source_sha256": "47171bf89151707d07fe63c90c93ee08518f1924b85b6c0411139a47583666f9"
     },
     {
       "source": "experiments.md",
       "english": "experiments.en.md",
-      "source_sha256": "1e86e15930d73b1469138515c3cf1f97e21e16bcaa5ae53a9eb2b556ceeb98a1"
+      "source_sha256": "c8244dd05ea03ef154575ac484779aae38426779a3a11b4286d688a4bb830dbf"
     },
     {
       "source": "flash-library-rh850.md",
       "english": "flash-library-rh850.en.md",
-      "source_sha256": "b6477ab889c37776d541d6a6e435e2d45013b1ffff8955e98721062500b660c5"
+      "source_sha256": "9e758349882c4888780820d6c676137ed61359fdd3a13e1d33721b7a97177754"
     },
     {
       "source": "flash-library.md",
       "english": "flash-library.en.md",
-      "source_sha256": "d38026bdb5b8a95ff9cc511a107d6e16a25162cd5ac94790cc97c68c7d40847a"
+      "source_sha256": "79f01674773a5edc6a94023ed537b9c7adcf7a2ccc991ab2d7af4b8fd40a120a"
     },
     {
       "source": "flash-partition.md",
       "english": "flash-partition.en.md",
-      "source_sha256": "cb47beb6145e4b9e6a19bc23f58879f1bbf38a4a0cf10370215217d5408751d0"
+      "source_sha256": "f292a98faee1bf537b4df5eb13150683b1bbe6ff5ceed6ae42cb0a20c48797ad"
     },
     {
       "source": "i2c-device.md",
       "english": "i2c-device.en.md",
-      "source_sha256": "91cede326371cb1019602411c5c9aa470d5bd82d3d369c7ca3ac6380494447b9"
+      "source_sha256": "bb2b677b7c45e333c1eb5c21c76d1c9eb5cf91180614d3598ed980799997d788"
     },
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "80988874a816171b89210c1f980df3e3883217dfd040eb335bfa30b6c1b5a706"
+      "source_sha256": "6b71d9812953a946836a40891661f4306f4ce6e0165c494647ff1bf246ee589c"
     },
     {
       "source": "porting.md",
       "english": "porting.en.md",
-      "source_sha256": "c539e6439072cf32e6bf28fa7e7bd296686c1caf12a23fff9e359f974c45b1f5"
+      "source_sha256": "6b1373b4053af64a8359ac54142f23329ea13e60ce7ba242fc20d295e7020709"
     },
     {
       "source": "project-integration.md",
       "english": "project-integration.en.md",
-      "source_sha256": "4146ae0b3cc8625fb0857a16ce7b15eb0af88eb21c743d4ab821e2affd2958b3"
+      "source_sha256": "09f2f3038c05685ae9d7048aa5a3ad1885b3728c1833217dfc237df434b7edd8"
     },
     {
       "source": "protocols.md",
       "english": "protocols.en.md",
-      "source_sha256": "dfc86d3f655cbc89f9acca2bf9cd9ece2ddc5ad30e91d86348c4e1af68b0e25b"
+      "source_sha256": "4c5824498d4a410f51913fa025d2a0502960df912276cebd5518bbee978e0eb8"
     },
     {
       "source": "reference.md",
       "english": "reference.en.md",
-      "source_sha256": "d8eba4a01b1fc0c761a2356aa508d90afa1714fb68ddcc103f0c6bea9cf5c57a"
+      "source_sha256": "252eb58395e81b2c2aae5abc684e801d973ab5e36ca252a0d8dfb532883b3d56"
     },
     {
       "source": "serial-device.md",
       "english": "serial-device.en.md",
-      "source_sha256": "391e36cc30e6535f5512d940a53607792397b5d2f578f96adeed6edcc0c00062"
+      "source_sha256": "c4c94800c4bc2f2400e9b71f1f1613b97f36380883e6c03fa69846587f07a4c6"
     },
     {
       "source": "serial-protocol.md",
       "english": "serial-protocol.en.md",
-      "source_sha256": "ba09995ddca20ad72e2b85121468e3593a01d05e1a323768c487cf0499047cfb"
+      "source_sha256": "9457b821be74cc8dab3d49c948bf7ec38fa6dd81b3dbf9b371c6290be3fdd350"
     },
     {
       "source": "tool-guides.md",
       "english": "tool-guides.en.md",
-      "source_sha256": "68f042d9e5f7212ad06cd93296413e7b9d00d15067bf8a836c28056b5c2f014c"
+      "source_sha256": "21ddfc9c8a4bcd3c5659e6661db584cce6ed4a9efb23e4591e0d2e9b67941030"
     },
     {
       "source": "uart-device.md",
       "english": "uart-device.en.md",
-      "source_sha256": "160b813767bda866930fe4806a5090f2fb8db2efc0074abd82371d7a195b22c5"
+      "source_sha256": "6fc372a61bb7d1d3456da8fbe5602d21e020a073d00707d380947a20b88a5c12"
     },
     {
       "source": "xmodem-device.md",
       "english": "xmodem-device.en.md",
-      "source_sha256": "7172025994c3e413c9165fa49ffb1aced2296527514ed4420d62bef7b738ee8d"
+      "source_sha256": "2b442a65d9cad47ae5cff8e28993eea2902d63ed84bb1fdc25cc81032b08ea06"
     }
   ]
 }

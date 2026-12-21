@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "site": "slide_boot_loader_for_U5L",
+  "runtime": "2.0",
+  "pages": [
+    {
+      "html": "index.html",
+      "source": "index.md"
+    },
+    {
+      "html": "architecture.html",
+      "source": "architecture.md"
+    },
+    {
+      "html": "protocols.html",
+      "source": "protocols.md"
+    },
+    {
+      "html": "examples.html",
+      "source": "examples.md"
+    },
+    {
+      "html": "can-device.html",
+      "source": "can-device.md"
+    },
+    {
+      "html": "can-fd-device.html",
+      "source": "can-fd-device.md"
+    },
+    {
+      "html": "i2c-device.html",
+      "source": "i2c-device.md"
+    },
+    {
+      "html": "uart-device.html",
+      "source": "uart-device.md"
+    },
+    {
+      "html": "xmodem-device.html",
+      "source": "xmodem-device.md"
+    },
+    {
+      "html": "app-development.html",
+      "source": "app-development.md"
+    },
+    {
+      "html": "serial-device.html",
+      "source": "serial-device.md"
+    },
+    {
+      "html": "porting.html",
+      "source": "porting.md"
+    },
+    {
+      "html": "reference.html",
+      "source": "reference.md"
+    },
+    {
+      "html": "experiments.html",
+      "source": "experiments.md"
+    },
+    {
+      "html": "tool-guides.html",
+      "source": "tool-guides.md"
+    },
+    {
+      "html": "print.html",
+      "source": "print.md"
+    },
+    {
+      "html": "project-integration.html",
+      "source": "project-integration.md"
+    },
+    {
+      "html": "flash-partition.html",
+      "source": "flash-partition.md"
+    },
+    {
+      "html": "boot-app-contract.html",
+      "source": "boot-app-contract.md"
+    },
+    {
+      "html": "flash-library.html",
+      "source": "flash-library.md"
+    },
+    {
+      "html": "serial-protocol.html",
+      "source": "serial-protocol.md"
+    },
+    {
+      "html": "flash-library-u5l4.html",
+      "source": "flash-library-u5l4.md"
+    }
+  ],
+  "runtimeFiles": {
+    "guide-languages.js": "82f933a08417c944d9a4ae56ee16dc68707625d9939a22da07e4bd41feec2863"
+  },
+  "dependencies": [
+    {
+      "path": "assets/guide-language.js",
+      "sha256": "450f3958be7c3bde0b68ae6149b6156f2854ca2a4736e57e23b545a0c9c67e8b"
+    }
+  ],
+  "localizedReaders": [
+    {
+      "source": "README.md",
+      "english": "README.en.md",
+      "source_sha256": "d2ed391670add081d497b020e64be211894f308246b6d989d124b32eac83b45d"
+    },
+    {
+      "source": "app-development.md",
+      "english": "app-development.en.md",
+      "source_sha256": "63a8e75d184215fef828f18ed2e7b750551a5e6628916a45dbd6975705275f16"
+    },
+    {
+      "source": "architecture.md",
+      "english": "architecture.en.md",
+      "source_sha256": "4c1620575bdd2de07b4724c41618b84eca42cd792dc2f3499a6a4833f6bf97b0"
+    },
+    {
+      "source": "boot-app-contract.md",
+      "english": "boot-app-contract.en.md",
+      "source_sha256": "67054611d9c05b6955b439570f9231661c1bb0aef4245b014d50fef9f086dbf0"
+    },
+    {
+      "source": "can-device.md",
+      "english": "can-device.en.md",
+      "source_sha256": "0f8784a2226f9aa298251f882e2888743da0437298d6ebb8c5e82d05c202484c"
+    },
+    {
+      "source": "can-fd-device.md",
+      "english": "can-fd-device.en.md",
+      "source_sha256": "c5e7b9f641c4e3269cec4b5048ce96dfa1c934a4c81e96d7d41cd6f116b4ad83"
+    },
+    {
+      "source": "examples.md",
+      "english": "examples.en.md",
+      "source_sha256": "4ac0b6f423792d6c9397c5d5417cad6a9410804a4ebf447ade7e96cb8688d0e0"
+    },
+    {
+      "source": "experiments.md",
+      "english": "experiments.en.md",
+      "source_sha256": "a11870f09eddfe44f9f47611d5bbd529093fba1611e175821ff82f384e4a67e6"
+    },
+    {
+      "source": "flash-library-u5l4.md",
+      "english": "flash-library-u5l4.en.md",
+      "source_sha256": "952b2357be221726ad8a7c9a9ff6d3934d499b8fa7998cdf8b6c910a47f574f7"
+    },
+    {
+      "source": "flash-library.md",
+      "english": "flash-library.en.md",
+      "source_sha256": "b5924ed69122d90b64a036f8663f00806a8f5c92ad34509f9f8a59195f58121f"
+    },
+    {
+      "source": "flash-partition.md",
+      "english": "flash-partition.en.md",
+      "source_sha256": "598e024df6c854b79345ca240627414cbf6afb55e1eeff92c76ecb0fc289a778"
+    },
+    {
+      "source": "i2c-device.md",
+      "english": "i2c-device.en.md",
+      "source_sha256": "dea30239b2ae29e9c997dcc004068e1f5f3e19ae2ff7fb83f1a055e73b5da543"
+    },
+    {
+      "source": "index.md",
+      "english": "index.en.md",
+      "source_sha256": "3e74a10a6e536282b619bee484638a86df2db5edb87e7de1b0417d1062cdbde1"
+    },
+    {
+      "source": "porting.md",
+      "english": "porting.en.md",
+      "source_sha256": "216997835600f3d4138dc279b09786c1aad0a40da358eff1327f382666c471b0"
+    },
+    {
+      "source": "print.md",
+      "english": "print.en.md",
+      "source_sha256": "c52e941806fefa2e83155b97ed598d5a821ecc1e2b0be70fde6cfd68d6017a14"
+    },
+    {
+      "source": "project-integration.md",
+      "english": "project-integration.en.md",
+      "source_sha256": "05b2adad2d8f71115e7880abcf52f838a8d736a4943b8c23b16ab43b057a8029"
+    },
+    {
+      "source": "protocols.md",
+      "english": "protocols.en.md",
+      "source_sha256": "ee32b4addc362c8229037ca09f13d1792a6582eedb08d0db2fa35abeb3c551d8"
+    },
+    {
+      "source": "reference.md",
+      "english": "reference.en.md",
+      "source_sha256": "c17beddde43225767c67ebbaa5d6f27b0e71acaf5a14707b116cb736c8135f79"
+    },
+    {
+      "source": "serial-device.md",
+      "english": "serial-device.en.md",
+      "source_sha256": "2923aec3a8d804f402fc01846e4ae2bcd9bafa476734f82f15ac28cf190acb25"
+    },
+    {
+      "source": "serial-protocol.md",
+      "english": "serial-protocol.en.md",
+      "source_sha256": "f91212edb4c8f5d5ff0354d72c19d1482240656beeb3a5bead8d78fdb8036acb"
+    },
+    {
+      "source": "tool-guides.md",
+      "english": "tool-guides.en.md",
+      "source_sha256": "a64459a5475536cad93a5e1530d1508d8a56901796c08fe5d9d470cadc6d8665"
+    },
+    {
+      "source": "uart-device.md",
+      "english": "uart-device.en.md",
+      "source_sha256": "a07d4ef78dfa4ba37210bd032fc8206d4efb9beb1d2f5401b7aea5f71f3c8fb7"
+    },
+    {
+      "source": "xmodem-device.md",
+      "english": "xmodem-device.en.md",
+      "source_sha256": "c94784ec8837e555310dbdb9e9fa754abaadb447937ddd1749b99049ee733862"
+    }
+  ],
+  "sections": [],
+  "routeMaps": []
+}

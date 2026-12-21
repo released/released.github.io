@@ -1,0 +1,22 @@
+
+<h1 id="article_top">Tool 操作與通訊驗證入口</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/tool-guides.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/tool-guides.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/tool-guides.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/tool-guides.html">U5L</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<p>使用 F24 bridge 與 ISP Tool，透過選定的周邊更新 App。Boot／App 各自是獨立的 e² studio 工程。</p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/can-update.html">CAN</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/can-fd.html">CAN FD</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/i2c.html">I2C</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/uart.html">UART</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/xmodem.html">Xmodem</a></li>
+</ul>
+<p>載入同介面的 App BIN，核對離線 CRC32／Metadata 與探索到的裝置契約，再執行更新。App 已執行時先完成 Enter Boot。</p>
+<p>完成須確認 App 與已安裝映像。未確認結果保留報告及裝置現況，不自動重送抹除、寫入或 END。</p>
+<hr>
+<p><a href="index.html">U5L Bootloader</a></p>

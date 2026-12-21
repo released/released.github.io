@@ -1,0 +1,122 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">U5L Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">沿用範例導入自己的應用</h1>
+<p>選擇配對工程、保留更新服務、建立映像並完成首次更新。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/project-integration.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/project-integration.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/project-integration.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/project-integration.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+<!-- PROJECT_INTEGRATION_BEGIN -->
+
+<h2 id="project-integration-walkthrough">從配對工程開始</h2>
+<p><a href="#profile-porting-paths">依型號與介面選擇工程及保留程式</a></p>
+<p>後續步驟的工程名稱換成所選介面的配對。共同步驟適用每個介面，實際 API 與 IRQ 見對應設定。</p>
+<table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>操作位置與工作</th>
+<th>通過條件／下一步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1．選定配對</td>
+<td>在 e² studio 匯入同介面的 Boot／App，核對 MCU、板卡與獨立 Log。</td>
+<td>保留原始配對及復原映像。</td>
+</tr>
+<tr>
+<td>2．先完成原範例</td>
+<td>先依接線頁安裝 Boot，再使用 F24 bridge 更新配對 App。</td>
+<td>確認 INFO、APP_READY 與已安裝映像。</td>
+</tr>
+<tr>
+<td>3．加入自有功能</td>
+<td>將自有來源加入 App，保留 <code>custom_func.c</code> 的初始化與前景服務。</td>
+<td>不新增第二份 main、startup、vector 或 formatter。</td>
+</tr>
+<tr>
+<td>4．保留更新服務</td>
+<td>每次前景迴圈保留所選介面的解析、回覆完成及延後重設。</td>
+<td>App 持續可查詢並可返回 Boot。</td>
+</tr>
+<tr>
+<td>5．調整板卡與 IRQ</td>
+<td>在 Driver 調整 clock、pin、timer 與周邊，Middleware 保留共用封包。</td>
+<td>核對實際向量與中斷來源，不以 GPIO 動作推定更新成功。</td>
+</tr>
+<tr>
+<td>6．建立映像</td>
+<td>在 <code>src/config/user_def.h</code> 選擇版本，分區修改另依專章同步 linker、startup 與 metadata。</td>
+<td>IDE Build Project 後使用新產生的 update BIN。</td>
+</tr>
+<tr>
+<td>7．安裝與更新</td>
+<td>契約變更時先安裝新 Boot。App 執行時先探索、Enter Boot，再確認契約。</td>
+<td>完整回覆、CRC32 與 installed identity 都必須符合。</td>
+</tr>
+<tr>
+<td>8．驗收與復原</td>
+<td>驗證冷啟動、回到 Boot、錯配映像、範圍保護與中斷更新。</td>
+<td>保存報告，結果不明不自動重送 erase／END。</td>
+</tr>
+</tbody></table>
+<p><code>src/App/custom_func.c</code> · <code>src/Middleware/isp</code> · <code>src/App/drv_flash.c</code> · <code>src/PE0</code></p>
+<p><a href="app-development.html#app-enter-boot">App → Boot</a>
+<a href="#porting-profile-u5l4-can">CAN</a> · <a href="#porting-profile-u5l4-can-fd">CAN-FD</a> · <a href="#porting-profile-u5l4-i2c">I2C</a> · <a href="#porting-profile-u5l4-uart">UART</a> · <a href="#porting-profile-u5l4-xmodem">XMODEM</a></p>
+<!-- PROJECT_INTEGRATION_END -->
+
+<p><a id="profile-porting-paths"></a></p>
+
+<h3 id="porting-profile-u5l4-can">CAN</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="flash-partition.html#boot-partition-resize">Flash</a> · <a href="#project-integration-walkthrough">Integration</a> · <a href="app-development.html#enter-profile-u5l4-can">App → Boot</a></p>
+
+<h3 id="porting-profile-u5l4-can-fd">CAN FD</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="flash-partition.html#boot-partition-resize">Flash</a> · <a href="#project-integration-walkthrough">Integration</a> · <a href="app-development.html#enter-profile-u5l4-can-fd">App → Boot</a></p>
+
+<h3 id="porting-profile-u5l4-i2c">I2C</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="flash-partition.html#boot-partition-resize">Flash</a> · <a href="#project-integration-walkthrough">Integration</a> · <a href="app-development.html#enter-profile-u5l4-i2c">App → Boot</a></p>
+
+<h3 id="porting-profile-u5l4-uart">UART</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="flash-partition.html#boot-partition-resize">Flash</a> · <a href="#project-integration-walkthrough">Integration</a> · <a href="app-development.html#enter-profile-u5l4-uart">App → Boot</a></p>
+
+<h3 id="porting-profile-u5l4-xmodem">Xmodem</h3>
+<ul>
+<li>Boot: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem</code></li>
+<li>App: <code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem_app</code></li>
+<li>Boot: <code>0x8000</code> / App: <code>0x8000</code> / capacity: <code>0x1F8000</code> / active end: <code>0x200000</code> / physical Flash: <code>0x400000</code></li>
+<li><code>src/config/user_def.h</code> / <code>src/Middleware/isp/u5l_image_contract.h</code> / <code>src/PE0</code></li>
+</ul>
+<p><a href="flash-partition.html#boot-partition-resize">Flash</a> · <a href="#project-integration-walkthrough">Integration</a> · <a href="app-development.html#enter-profile-u5l4-xmodem">App → Boot</a></p>
+<!-- PROFILE_PORTING_PATHS_END -->
+
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

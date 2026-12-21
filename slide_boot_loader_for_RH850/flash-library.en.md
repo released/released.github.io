@@ -9,7 +9,7 @@ Keep a custom Host and protocol while creating independent Boot / App projects.
 <details>
 <summary>Same topic by MCU family</summary>
 
-**Same-topic guides:** [RL78](../slide_boot_loader_for_RL78/flash-library.html) · [RH850](../slide_boot_loader_for_RH850/flash-library.html) · [RA6](../slide_boot_loader_for_RA6/flash-library.html)
+**Same topic across families:** [RL78](../slide_boot_loader_for_RL78/flash-library.html) · [RH850](../slide_boot_loader_for_RH850/flash-library.html) · [RA6](../slide_boot_loader_for_RA6/flash-library.html) · [U5L](../slide_boot_loader_for_U5L/flash-library.html)
 
 </details>
 

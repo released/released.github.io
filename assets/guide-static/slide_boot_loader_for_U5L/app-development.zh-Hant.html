@@ -1,0 +1,103 @@
+
+<h1 id="article_top">App Metadata 與 IRQ</h1>
+<!-- GUIDE_ENTRY_HINTS_BEGIN -->
+<p><strong>App 已在執行時：</strong> <a href="app-development.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
+<details>
+<summary>移植、分區與結果查找</summary>
+
+<table>
+<thead>
+<tr>
+<th>閱讀目的</th>
+<th>直接入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>導入自己的應用</td>
+<td><a href="project-integration.html#project-integration-walkthrough">從選工程到首次更新的移植步驟</a></td>
+</tr>
+<tr>
+<td>修改 Boot 分區</td>
+<td><a href="flash-partition.html#boot-partition-resize">R-Car U5L4</a></td>
+</tr>
+<tr>
+<td>自訂協定的 Flash／IDE</td>
+<td><a href="flash-library-u5l4.html#flash-only-u5l4">R-Car U5L4</a></td>
+</tr>
+</tbody></table>
+<p><strong>依現象查找：</strong></p>
+<ul>
+<li><a href="../slide_simple_renesas_isp_tool/reports-and-recovery.html#tool-error-guidance">連線／交易錯誤</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/serial-app-update.html#serial-app-update">Enter Boot 未確認</a></li>
+<li><a href="../slide_simple_renesas_isp_tool/update-results.html#update-completion">更新後 Warning</a></li>
+</ul>
+</details>
+<!-- GUIDE_ENTRY_HINTS_END -->
+
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/app-development.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/app-development.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/app-development.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/app-development.html">U5L</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+
+<h2 id="app-settings">映像與向量配置</h2>
+<p>Boot 保留 <code>0x00000000..0x00007FFF</code>。App 起點為 <code>0x00008000</code>，目前更新範圍止於 <code>0x001FFFFF</code>。實體 Flash 的其餘範圍不納入此更新契約。</p>
+<ul>
+<li><p>App offset <code>0x100..0x1FF</code> 為完整 256-byte Metadata，前 128 bytes 為 core，後 128 bytes 保持 <code>FF</code>。</p>
+</li>
+<li><p>App offset <code>0x200</code> 為 U5V1 描述子，<code>0x800</code> 為 213-entry 向量表，程式從 <code>0x1000</code> 開始。</p>
+</li>
+<li><p>尾端四 bytes 為 CRC32，計算範圍包含映像前綴、Metadata、描述子、向量、程式與 padding，排除尾端 CRC32 本身。</p>
+</li>
+</ul>
+
+<h2 id="app-enter-boot">App 為何可以返回 Boot</h2>
+<ol>
+<li><p><code>hardware_init()</code> 初始化更新介面，<code>loop()</code> 持續輪詢封包服務。只保留應用邏輯而移除這些服務時，Enter Boot 無法運作。</p>
+</li>
+<li><p>有效 ENTER 命令產生回覆。UART 及 CAN 等待成功傳送完成，I2C 等待完整讀回及 STOP，才允許重設。</p>
+</li>
+<li><p><code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code> 寫入 RRAM 四字請求與反碼，執行軟體重設。Boot 只接受符合重設來源與完整性條件的請求。</p>
+</li>
+<li><p>Boot 清除已消耗的請求。ECC 尚未初始化的 RRAM 不直接讀取，初始化僅觸及保留的四字範圍。</p>
+</li>
+</ol>
+
+<h3 id="enter-profile-u5l4-can">CAN App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>Device_CanInit()</code> → <code>Device_CanRead()</code> → <code>Device_CanSend()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="project-integration.html#porting-profile-u5l4-can">Integration</a></p>
+
+<h3 id="enter-profile-u5l4-can-fd">CAN FD App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>Device_CanInit()</code> → <code>Device_CanRead()</code> → <code>Device_CanSend()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="project-integration.html#porting-profile-u5l4-can-fd">Integration</a></p>
+
+<h3 id="enter-profile-u5l4-i2c">I2C App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>IspDeviceInit()</code> → <code>protocol_poll()</code> → <code>Device_I2cReplyComplete()</code> → <code>perform_action()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="project-integration.html#porting-profile-u5l4-i2c">Integration</a></p>
+
+<h3 id="enter-profile-u5l4-uart">UART App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>IspDeviceInit()</code> → <code>protocol_poll()</code> → <code>Device_UartSend()</code> → <code>perform_action()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="project-integration.html#porting-profile-u5l4-uart">Integration</a></p>
+
+<h3 id="enter-profile-u5l4-xmodem">Xmodem App → Boot</h3>
+<p><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem_app</code></p>
+<p><code>hardware_init()</code> / <code>loop()</code> → <code>IspDeviceInit()</code> → <code>protocol_poll()</code> → <code>Device_UartSend()</code> → <code>perform_action()</code> → <code>IspXmodemFeed()</code> → <code>stream_send()</code> → <code>Device_RequestReset(U5L_RESET_ENTER_BOOT)</code></p>
+<p><code>Device_BootRequest()</code> / <code>drv_handoff.c</code> / U5V1</p>
+<p><a href="project-integration.html#porting-profile-u5l4-xmodem">Integration</a></p>
+<!-- PROFILE_ENTER_PATHS_END -->
+
+<h2 id="app-版本切換">App 版本切換</h2>
+<p><code>src/config/user_def.h</code> 的 <code>ENABLE_APP_VER_101</code>／<code>ENABLE_APP_VER_102</code> 僅啟用一組，對應版本與 Log label 一起切換。LED 週期由 timer ISR 計數、前景旗標服務。</p>
+<hr>
+<p><a href="index.html">U5L Bootloader</a></p>

@@ -1,0 +1,103 @@
+
+<h1 id="article_top">Bootloader 整體架構</h1>
+<!-- GUIDE_PLATFORM_LINKS_BEGIN -->
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/architecture.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/architecture.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/architecture.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/architecture.html">U5L</a></p>
+</details>
+<!-- GUIDE_PLATFORM_LINKS_END -->
+
+<h2 id="系統與責任分工">系統與責任分工</h2>
+<p>使用 F24 bridge 與 ISP Tool，透過選定的周邊更新 App。Boot／App 各自是獨立的 e² studio 工程。</p>
+<ul>
+<li><p>PC 透過 USB UART 連到 F24，F24 以選定的 CAN／CAN FD／I2C／UART／Xmodem 介面連到 U5L4。</p>
+</li>
+<li><p>App 層保留 <code>custom_func.c</code> 的 <code>hardware_init()</code>／<code>loop()</code>。封包與狀態機位於 Middleware，周邊與 Flash 存取位於 Driver。</p>
+</li>
+</ul>
+<pre><code class="language-mermaid">flowchart TD
+ PC[ISP Tool] --&gt; Host[F24 bridge]
+ Host --&gt; Boot[U5L Boot]
+ Boot --&gt; Check{Metadata / vectors / CRC32 valid?}
+ Check --&gt;|Yes| App[U5L App]
+ Check --&gt;|No| Recovery[Stay in Boot recovery]
+ App --&gt;|ENTER reply completed, retained request, reset| Boot
+</code></pre>
+<p><a id="boot-flow-u5l4-can"></a>
+<a id="boot-flow-u5l4-can-fd"></a>
+<a id="boot-flow-u5l4-i2c"></a>
+<a id="boot-flow-u5l4-uart"></a>
+<a id="boot-flow-u5l4-xmodem"></a>
+<a id="boot-flow"></a></p>
+<h2 id="開機與更新流程">開機與更新流程</h2>
+<ol>
+<li><p>開機先執行 Boot，初始化 RRAM 請求字、板級設定、1ms timer 與資料介面。</p>
+</li>
+<li><p>驗證已安裝的 App：完整 Metadata、映像範圍、U5V1 描述子、完整向量表與尾端 CRC32。</p>
+</li>
+<li><p>一般開機在有效 App 下提供 <code>500ms</code> 連線窗口。有效握手延長停留時間，雜訊與無效封包不延長窗口。</p>
+</li>
+<li><p>由 Enter Boot 進入時使用 <code>30s</code> 工作階段閒置界限。更新中閒置界限為 <code>5s</code>，逾時取消 RAM 暫存並重新驗證 App。</p>
+</li>
+<li><p>更新成功須通過 END／EOT 驗證與完整回覆傳送，才寫入更新完成請求並重設。Boot 再驗證後交接 App。</p>
+</li>
+</ol>
+<h2 id="與其他系列的差異">與其他系列的差異</h2>
+<ul>
+<li><p>Cortex-M33 使用 MSP、Thumb reset entry 與 VTOR。U5V1 與 RH850 的 EBASE／INTBP、RL78 的分派表不能互換。</p>
+</li>
+<li><p>RFD28F 在 RAM 執行 Flash busy 路徑，另處理 ECC、讀取模式、快取與實體抹除範圍。</p>
+</li>
+</ul>
+
+<h2 id="boot-flash-usage">Boot Flash 占用</h2>
+<table>
+<thead>
+<tr>
+<th>型號／介面</th>
+<th align="right">Boot 保留</th>
+<th align="right">區段合計</th>
+<th align="right">位址占用</th>
+<th align="right">尾端連續餘裕</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>U5L4 / UART</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>21,744</code></td>
+<td align="right"><code>21,744</code></td>
+<td align="right"><code>11,024</code></td>
+</tr>
+<tr>
+<td>U5L4 / I2C</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>22,904</code></td>
+<td align="right"><code>22,904</code></td>
+<td align="right"><code>9,864</code></td>
+</tr>
+<tr>
+<td>U5L4 / Xmodem</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>22,416</code></td>
+<td align="right"><code>22,416</code></td>
+<td align="right"><code>10,352</code></td>
+</tr>
+<tr>
+<td>U5L4 / CAN</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>28,576</code></td>
+<td align="right"><code>28,576</code></td>
+<td align="right"><code>4,192</code></td>
+</tr>
+<tr>
+<td>U5L4 / CAN FD</td>
+<td align="right"><code>32,768</code></td>
+<td align="right"><code>28,568</code></td>
+<td align="right"><code>28,568</code></td>
+<td align="right"><code>4,200</code></td>
+</tr>
+</tbody></table>
+<p>大小來自各工程實際映像與 map。保留容量與實際占用分開列出。</p>
+<hr>
+<p><a href="index.html">U5L Bootloader</a></p>

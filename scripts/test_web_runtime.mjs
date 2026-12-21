@@ -142,7 +142,7 @@ async function verifyGuidePage(path) {
   await evaluate('document.documentElement.style.scrollBehavior="auto";const h=document.getElementById('+JSON.stringify(chinese)+');scrollTo(0,scrollY+h.getBoundingClientRect().top-Math.round(innerHeight*.2)+2);');
   // A short document may clamp the requested position to its end. The reading
   // contract then selects the last section, even when the requested title is higher.
-  const expected = await evaluate('(()=>{const headings=[...document.querySelectorAll("#content h2,#content h3,#content h4")];return scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-2?headings.at(-1).id:'+JSON.stringify(chinese)+';})()');
+  const expected = await evaluate('(()=>{const headings=[...document.querySelectorAll("#content h2,#content h3,#content h4")];if(scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-2)return headings.at(-1).id;if(scrollY===0&&document.getElementById('+JSON.stringify(chinese)+').getBoundingClientRect().top>innerHeight*.2)return headings[0].id;return '+JSON.stringify(chinese)+';})()');
   try {
    await wait(()=>evaluate('!![...document.querySelectorAll("#toc a.active")].find(a=>decodeURIComponent(a.hash.slice(1))==='+JSON.stringify(expected)+')'),'Chinese TOC / page-end state '+path,3000);
   } catch(error) {
@@ -289,7 +289,10 @@ try {
      }
      const missing=await evaluate('[...document.querySelectorAll("#content a[href^=\\"#\\"]")].map(a=>decodeURIComponent(a.hash.slice(1))).filter(id=>id&&!document.getElementById(id))');
      assert.deepEqual(missing,[],'Actual local anchor targets '+path);
-     assert.equal(await evaluate('document.querySelectorAll(".guide-chapters [aria-current=page]").length'),1,'Current chapter '+path);
+     const chapter=await evaluate('(()=>{const page=location.pathname.split("/").pop().replace(/\\.html$/," ").trim()||"index";const parent=window.webGuideNavigation?.[page]?.parent;const current=[...document.querySelectorAll(".guide-chapters [aria-current]")];return {parent,current:current.map(a=>({state:a.getAttribute("aria-current"),page:new URL(a.href).pathname.split("/").pop()}))};})()');
+     assert.equal(chapter.current.length,1,'One current chapter '+path);
+     assert.equal(chapter.current[0].state,chapter.parent?'location':'page','Current page or declared parent '+path);
+     if(chapter.parent)assert.equal(chapter.current[0].page,chapter.parent+'.html','Declared task parent '+path);
      for(const index of await evaluate('[...document.querySelectorAll("#content img")].map((_,index)=>index)')) {
       await evaluate('document.querySelectorAll("#content img")['+index+'].scrollIntoView()');
       await wait(()=>evaluate('(()=>{const img=document.querySelectorAll("#content img")['+index+'];return img.complete&&img.naturalWidth>0;})()'),'image decode '+path+' '+index);
