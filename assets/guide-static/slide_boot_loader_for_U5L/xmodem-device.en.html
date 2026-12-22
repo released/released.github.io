@@ -48,7 +48,7 @@
 <ul>
 <li><p>Data interface: <code>RLIN30</code> — <code>115200 / XMODEM-CRC128</code>.</p>
 </li>
-<li><p><a href="examples.html#device-upgrade-paths">Boot／App</a> · <a href="serial-device.html#u5l4-evm-wiring">Wiring</a> · <a href="experiments.html#u5l4-xmodem-update-measurements">Measurements and reports</a></p>
+<li><p><a href="examples.html#device-upgrade-paths">Boot／App</a> · <a href="#u5l4-xmodem-wiring">Wiring</a> · <a href="experiments.html#u5l4-xmodem-update-measurements">Measurements and reports</a></p>
 </li>
 </ul>
 <h2 id="工程入口">Project entries</h2>
@@ -56,7 +56,7 @@
 <thead>
 <tr>
 <th>Item</th>
-<th>Value</th>
+<th>Setting</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -72,11 +72,103 @@
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="u5l4-xmodem-wiring">Data interface and Log wiring</h2>
+<p><a href="evb-setup.html#u5l4-power-jumpers">EVB power and jumper</a> · <a href="evb-setup.html#u5l4-debug-reset">Debug and standalone operation</a></p>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>U5L MCU signal</th>
+<th>MCU pin</th>
+<th>Board connection / jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device TX</td>
+<td><code>P00_2 / RLIN30 TX</code></td>
+<td><code>20</code></td>
+<td>J25/20 (silkscreen 20)</td>
+</tr>
+<tr>
+<td>Device RX</td>
+<td><code>P00_3 / RLIN30 RX</code></td>
+<td><code>21</code></td>
+<td>J25/21 (silkscreen 21)</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24 (silkscreen 24), J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23 (silkscreen 23), J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11 (silkscreen 143), J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Silkscreen beside J25–J28 gives the MCU package pin.</li>
+<li>In <code>J28/11</code> (silkscreen 143), <code>/11</code> is the connector-local pin.</li>
+<li>J16/J37 retain their own connector numbering.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>F24 Bridge</th>
+<th>U5L Device</th>
+<th>Direction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART1 TX <code>P74</code></td>
+<td>RLIN30 RX <code>P00_3</code>, J25/21 (silkscreen 21)</td>
+<td>Bridge → Device</td>
+</tr>
+<tr>
+<td>UART1 RX <code>P75</code></td>
+<td>RLIN30 TX <code>P00_2</code>, J25/20 (silkscreen 20)</td>
+<td>Device → Bridge</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>J17, black GND jack</td>
+<td>Common ground</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>The RLIN30 data interface uses 115200, 8N1, with no flow control<br>Cross-connect TX/RX.</p>
+</li>
+<li><p>J16 is directly below USB J15 at the bottom left<br>Bridge 1–2 and 3–4 for onboard RLIN31/VCOM. Keep data separate from Log.</p>
+</li>
+<li><p>J37 is above LED10–LED17 at the top left<br>The leftmost pair 1–2 connects LED10.</p>
+</li>
+<li><p>OSTM0 uses IRQ28 for a 1 ms tick.</p>
+</li>
+<li><p>Boot toggles LED10 every 500 ms; App every 125 ms.</p>
+</li>
+<li><p>Boot/App emit an independent ALIVE counter once per second.</p>
+</li>
+<li><p>App accepts Z/z through RLIN31 for a normal reset<br>Boot does not process this key.</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程">Update flow</h2>
 <p>Use the shared serial flow: discovery, Enter Boot, complete Metadata, START, data transfer, END／EOT, then confirmation of App and the installed image.</p>
 <p>Control packets still use framed ISP; only the data stream uses XMODEM-CRC128. Duplicate block frames do not write again, and an unconfirmed EOT is not resent automatically.</p>
 <p><a href="../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol">Shared packet definitions</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/xmodem.html">Tool operation</a> · <a href="app-development.html#app-enter-boot">App → Boot</a></p>
-<p><a href="project-integration.html#porting-profile-u5l4-xmodem">Integration</a> · <a href="app-development.html#enter-profile-u5l4-xmodem">App → Boot</a></p>
+<p><a href="project-integration.html#porting-profile-u5l4-xmodem">Step-by-step integration</a> · <a href="app-development.html#enter-profile-u5l4-xmodem">App → Boot</a></p>
 <hr>
 <p><a href="index.html">U5L Bootloader</a></p>

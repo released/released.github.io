@@ -48,7 +48,7 @@
 <ul>
 <li><p>Data interface: <code>RS-CANFD0 / CAN0</code> — <code>500kbit/s / Classical</code>.</p>
 </li>
-<li><p><a href="examples.html#device-upgrade-paths">Boot／App</a> · <a href="serial-device.html#u5l4-evm-wiring">Wiring</a> · <a href="experiments.html#u5l4-can-update-measurements">Measurements and reports</a></p>
+<li><p><a href="examples.html#device-upgrade-paths">Boot／App</a> · <a href="#u5l4-can-wiring">Wiring</a> · <a href="experiments.html#u5l4-can-update-measurements">Measurements and reports</a></p>
 </li>
 </ul>
 <h2 id="工程入口">Project entries</h2>
@@ -56,7 +56,7 @@
 <thead>
 <tr>
 <th>Item</th>
-<th>Value</th>
+<th>Setting</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -72,11 +72,88 @@
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="u5l4-can-wiring">Data interface and Log wiring</h2>
+<p><a href="evb-setup.html#u5l4-power-jumpers">EVB power and jumper</a> · <a href="evb-setup.html#u5l4-debug-reset">Debug and standalone operation</a></p>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>U5L MCU signal</th>
+<th>MCU pin</th>
+<th>Board connection / jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN TX</td>
+<td><code>P00_0 / CAN0 TX</code></td>
+<td><code>18</code></td>
+<td>J25/18 (silkscreen 18)</td>
+</tr>
+<tr>
+<td>CAN RX</td>
+<td><code>P00_1 / CAN0 RX</code></td>
+<td><code>19</code></td>
+<td>J25/19 (silkscreen 19)</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24 (silkscreen 24), J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23 (silkscreen 23), J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11 (silkscreen 143), J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>Silkscreen beside J25–J28 gives the MCU package pin.</p>
+</li>
+<li><p>In <code>J28/11</code> (silkscreen 143), <code>/11</code> is the connector-local pin.</p>
+</li>
+<li><p>J16/J37 retain their own connector numbering.</p>
+</li>
+<li><p>Connect U5L CAN TX to external transceiver TXD<br>Connect transceiver RXD to U5L CAN RX.</p>
+</li>
+<li><p>Connect F24 CANH/CANL to transceiver CANH/CANL respectively, with a common reference ground.</p>
+</li>
+<li><p>The Piggyback board has no onboard CAN transceiver<br>CANH/CANL do not connect to MCU GPIO.</p>
+</li>
+<li><p>Terminate both bus ends. Transceiver I/O must match U5L 3.3 V.</p>
+</li>
+<li><p>This example uses CAN0 of RS-CANFD0; CANXL is not used.</p>
+</li>
+<li><p>J16 is directly below USB J15 at the bottom left<br>Bridge 1–2 and 3–4 for onboard RLIN31/VCOM. Keep data separate from Log.</p>
+</li>
+<li><p>J37 is above LED10–LED17 at the top left<br>The leftmost pair 1–2 connects LED10.</p>
+</li>
+<li><p>OSTM0 uses IRQ28 for a 1 ms tick.</p>
+</li>
+<li><p>Boot toggles LED10 every 500 ms; App every 125 ms.</p>
+</li>
+<li><p>Boot/App emit an independent ALIVE counter once per second.</p>
+</li>
+<li><p>App accepts Z/z through RLIN31 for a normal reset<br>Boot does not process this key.</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程">Update flow</h2>
 <p>Use shared CAN v5: discovery, Enter Boot, RESET Metadata, 64 ordered Metadata chunks, SEAL, START, 64-byte block, COMMIT, END, then App confirmation.</p>
-<p>The RX FIFO interrupt only moves bounded frame data; the foreground executes the protocol and Flash operations. CAN FD retains FDF／BRS／DLC checks, with FF in unused bytes of the final 64-byte block.</p>
+<p>RX FIFO interrupts only move bounded frame. Foreground code handles the protocol and Flash.</p>
 <p><a href="../slide_boot_loader_for_RL78/reference.html#guide-reference-10">Shared packet definitions</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/can-update.html">Tool operation</a> · <a href="app-development.html#app-enter-boot">App → Boot</a></p>
-<p><a href="project-integration.html#porting-profile-u5l4-can">Integration</a> · <a href="app-development.html#enter-profile-u5l4-can">App → Boot</a></p>
+<p><a href="project-integration.html#porting-profile-u5l4-can">Step-by-step integration</a> · <a href="app-development.html#enter-profile-u5l4-can">App → Boot</a></p>
 <hr>
 <p><a href="index.html">U5L Bootloader</a></p>

@@ -449,6 +449,10 @@
       "source": "slide_boot_loader_for_U5L/can-fd-device.md"
     },
     {
+      "html": "slide_boot_loader_for_U5L/evb-setup.html",
+      "source": "slide_boot_loader_for_U5L/evb-setup.md"
+    },
+    {
       "html": "slide_boot_loader_for_U5L/examples.html",
       "source": "slide_boot_loader_for_U5L/examples.md"
     },
@@ -831,7 +835,7 @@
   "runtimeFiles": {
     "assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
     "assets/guide-language.js": "450f3958be7c3bde0b68ae6149b6156f2854ca2a4736e57e23b545a0c9c67e8b",
-    "assets/guide-static-index.js": "04dc8f648f3e3c95fc8bcb0d6e8380cb5d8af750d61da089814ba5892ee1cbc7",
+    "assets/guide-static-index.js": "c5bafbdd572458ca440907e2b1176a95e4fe79b1b0262b45677e51504cda4031",
     "assets/guide-static/assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
     "assets/guide-static/simple_renesas_isp_uart_tool/index.en.html": "5ea213f202cfaebf2d3cb507ffdc085daa29db42a8d373ed8d392729b45b92d6",
     "assets/guide-static/simple_renesas_isp_uart_tool/index.zh-Hant.html": "7161b43356480d69aaab6decd8f6b96a1a42408062a7919d1884dfcbf10aef51",
@@ -997,10 +1001,12 @@
     "assets/guide-static/slide_boot_loader_for_U5L/architecture.zh-Hant.html": "c78634cce54f055fbab4204556551d975c3ef3a45355df07ae1d432caf677915",
     "assets/guide-static/slide_boot_loader_for_U5L/boot-app-contract.en.html": "acf07193342b2a889fcae389f4c0dfab6735d1b63a8cd137b64552b1ec53a7a5",
     "assets/guide-static/slide_boot_loader_for_U5L/boot-app-contract.zh-Hant.html": "4cc4e33acd50150e438097bb27011dac0aeafc07a021f8ccd22eb867682a6bd2",
-    "assets/guide-static/slide_boot_loader_for_U5L/can-device.en.html": "54d0b9a3e99e90ce00e60efba131c9783502f6c2af4eb5523f44d95889a378cd",
-    "assets/guide-static/slide_boot_loader_for_U5L/can-device.zh-Hant.html": "a5ae1dc28bf1658a641a1411b3237f768248ed93a9099636af382825922bb836",
-    "assets/guide-static/slide_boot_loader_for_U5L/can-fd-device.en.html": "a88170db36e93a5830269b887c1f1271221b598762316c5ffca71ff7e08b9eaf",
-    "assets/guide-static/slide_boot_loader_for_U5L/can-fd-device.zh-Hant.html": "3b70400f3de87b539288ab86c99e4054d312d01961eb7d1b85ba73d1289bba66",
+    "assets/guide-static/slide_boot_loader_for_U5L/can-device.en.html": "e0986064ac14be24fc5f160416915179e269a40101e354c3af0219885e7c5f8d",
+    "assets/guide-static/slide_boot_loader_for_U5L/can-device.zh-Hant.html": "fa62240e12cf2681f85e0d5d135ada12fb1624082d4365dce8216b327eea57d5",
+    "assets/guide-static/slide_boot_loader_for_U5L/can-fd-device.en.html": "9d39d85d092ca6ae2c2901f94d74994f86d1bbb7a8359363906b9dbfb62bfb56",
+    "assets/guide-static/slide_boot_loader_for_U5L/can-fd-device.zh-Hant.html": "9591134e528ba7077b244e47ca2bb72491cd1dcd8c4f4b9c71203d7a64eae558",
+    "assets/guide-static/slide_boot_loader_for_U5L/evb-setup.en.html": "82b408ddb278d013cd08148bbebf768f0ee51a2ea2eecc67ad19baa4747052ba",
+    "assets/guide-static/slide_boot_loader_for_U5L/evb-setup.zh-Hant.html": "70314d54cafc118ba3c7efee284ce150c07c90c19cc964103563a0fb3f56a6d8",
     "assets/guide-static/slide_boot_loader_for_U5L/examples.en.html": "00121dac2dd50536b5e8309d9a1c2784a99eb39ee828c45883388c19253ece74",
     "assets/guide-static/slide_boot_loader_for_U5L/examples.zh-Hant.html": "1fc383ee048a63ebe97e0df2612e390ad690c60d328e9649b2be2f6d7a857cab",
     "assets/guide-static/slide_boot_loader_for_U5L/experiments.en.html": "a8d8c45dd55229806a4658292daee4e4afad95313aff66086e35e705fcf64d83",
@@ -1011,30 +1017,30 @@
     "assets/guide-static/slide_boot_loader_for_U5L/flash-library.zh-Hant.html": "5ebdc90b140a55011a3df88fc985ec6d5ce651555596d4046d0b243b05e2fb63",
     "assets/guide-static/slide_boot_loader_for_U5L/flash-partition.en.html": "daf3d4070898bde9917e714755ff79c90d64a69911ea151bace4a2e7e3f554fe",
     "assets/guide-static/slide_boot_loader_for_U5L/flash-partition.zh-Hant.html": "d857ebc67c9daeac250d648af25b5f0662c82ddb37b71c4752ae979e2d0b8e13",
-    "assets/guide-static/slide_boot_loader_for_U5L/i2c-device.en.html": "19b0133f3a1c6ebe05da6abd4ef87ad54ce045b3af071c51605171d56ee52dcc",
-    "assets/guide-static/slide_boot_loader_for_U5L/i2c-device.zh-Hant.html": "7cc9e58d5a6a243f5b26dddfc6269320dd7e679974036226b72592c0847619ca",
+    "assets/guide-static/slide_boot_loader_for_U5L/i2c-device.en.html": "db29d440904f4882dee024ebe7460c14fb1291a6c5e0646124ed88d7f9eaf761",
+    "assets/guide-static/slide_boot_loader_for_U5L/i2c-device.zh-Hant.html": "59fe330bb8032c35aca58a3ba342eef475c9ada1c5d64162b3f2874648f9461e",
     "assets/guide-static/slide_boot_loader_for_U5L/index.en.html": "19d2571087e9bfb18177c452c413005dd34c5777125173eef465747b9a004ba7",
     "assets/guide-static/slide_boot_loader_for_U5L/index.zh-Hant.html": "01080773fba5b47127e10ce4c2ad81c5d8ce2fd8d4277a33bc7a634855be5692",
     "assets/guide-static/slide_boot_loader_for_U5L/porting.en.html": "e383516efd1f1caa70254903a07919ea8641aa929183655a9d65916b991c1824",
     "assets/guide-static/slide_boot_loader_for_U5L/porting.zh-Hant.html": "222008c18443219d50ab86b64c4a5d3fd4d1f9f540e257d5bb7fa42921c5756b",
-    "assets/guide-static/slide_boot_loader_for_U5L/print.en.html": "d38b78de818cc210159a5b4740bb28edf82e3037cba4ef15c5882bf0aee98f6a",
-    "assets/guide-static/slide_boot_loader_for_U5L/print.zh-Hant.html": "84a7746666f5cfe7a0410ebc07e6ae7e00cdbcd6fc909408c8876def0772ab68",
+    "assets/guide-static/slide_boot_loader_for_U5L/print.en.html": "d05e7d610a1b5d2fb7933d565cf6fffa4333e44c924b0ef5a2e128b8adcbfff4",
+    "assets/guide-static/slide_boot_loader_for_U5L/print.zh-Hant.html": "58c3b62cd92de1a2398c3fbec30b3e96d7abefb9fbca5f6db65de94ce8dc8263",
     "assets/guide-static/slide_boot_loader_for_U5L/project-integration.en.html": "11789c7656e00d0c8cd3624bb68198a82b815a29a1a8498d2e5a7610cc8dc19f",
     "assets/guide-static/slide_boot_loader_for_U5L/project-integration.zh-Hant.html": "426accc4675cefb1a545faeca2b4f167fa6ea47fc7b6f97943358eb203ca348c",
     "assets/guide-static/slide_boot_loader_for_U5L/protocols.en.html": "e3c99d7f36e83ad8be7b41509587ad69c66b6a9192f55783b8353eeae6e22a60",
     "assets/guide-static/slide_boot_loader_for_U5L/protocols.zh-Hant.html": "a2dc7ccb64843e39cf6a12f660d8e1512f0c90be0387212096e81df5b97153c7",
     "assets/guide-static/slide_boot_loader_for_U5L/reference.en.html": "07bb4b1ff2495523736e2364aa6aa270c8794e5f930d35dc97c1fd116bd859f1",
     "assets/guide-static/slide_boot_loader_for_U5L/reference.zh-Hant.html": "20fba7b6c5c58698be67ac9879dc221473f6c8a78e930b78ac5520ec4fa2fdce",
-    "assets/guide-static/slide_boot_loader_for_U5L/serial-device.en.html": "d5ed2e9d91b77dabb02a95d7ec4a34b58f430f6ecfc037a6ce256ba5a0e3df31",
-    "assets/guide-static/slide_boot_loader_for_U5L/serial-device.zh-Hant.html": "844ade4f4bf6dd97f13eac05f93b6ace0bb5731b1032ac9c52a43475ab25f45e",
+    "assets/guide-static/slide_boot_loader_for_U5L/serial-device.en.html": "9e4605839653b5f3da5f1e91359dc253f85d93b6811841e028dbac194d089ad2",
+    "assets/guide-static/slide_boot_loader_for_U5L/serial-device.zh-Hant.html": "5789585e0e3d71a4d8245fe4e740855856f00d2cadf97d785a794bcda6ffd7d2",
     "assets/guide-static/slide_boot_loader_for_U5L/serial-protocol.en.html": "969f8928b865ba7a00b01a976aab5d13766098db98137304fb5b1851337babbc",
     "assets/guide-static/slide_boot_loader_for_U5L/serial-protocol.zh-Hant.html": "3acd4197020909c4d4bec1c05e063fd6094b2a9a327b995d0a62b7e6411dcd04",
     "assets/guide-static/slide_boot_loader_for_U5L/tool-guides.en.html": "bffe882b10340b9fdcc975e4149a70952cc70dd44f9308076d9ad144e9e7650d",
     "assets/guide-static/slide_boot_loader_for_U5L/tool-guides.zh-Hant.html": "b37b9041ef24a4c54dc8f742c0553924148b37f741032e332994abbed841b637",
-    "assets/guide-static/slide_boot_loader_for_U5L/uart-device.en.html": "8ce85cd5643a35ce57b3a62b822173eeca7b25803868cb72b0b16dce42c18c18",
-    "assets/guide-static/slide_boot_loader_for_U5L/uart-device.zh-Hant.html": "d777f2d6a85027aba7c3c525f6fd1aeacd929dad0937cb172a64794ace9dbc33",
-    "assets/guide-static/slide_boot_loader_for_U5L/xmodem-device.en.html": "516241999ae58216e818ba5169d34fce6ac2b60e5680d5ad4cb01db40da6f371",
-    "assets/guide-static/slide_boot_loader_for_U5L/xmodem-device.zh-Hant.html": "3bcf89b8e9f5ee15d335b8e404857a21308ad50da307d0c60f5ebe7c130ee518",
+    "assets/guide-static/slide_boot_loader_for_U5L/uart-device.en.html": "e7e7a5e54d6aa9fe5a11137e19e15e4b0333213dba3298132f32a40d05e6d274",
+    "assets/guide-static/slide_boot_loader_for_U5L/uart-device.zh-Hant.html": "640b9547c51a5a4f35eadd79c04eb9430d9cc3a1508510b80915dcdbcea9defc",
+    "assets/guide-static/slide_boot_loader_for_U5L/xmodem-device.en.html": "a4a5b61adbf961529a6b03edb594dc8748d04cba86fc4851740c825a1cf0f262",
+    "assets/guide-static/slide_boot_loader_for_U5L/xmodem-device.zh-Hant.html": "e590992bf176b8932c2b5398cf7632e6adf980a187d8959e87abe25dca4a9cdf",
     "assets/guide-static/slide_simple_renesas_isp_tool/can-fd.en.html": "92dc3f4688ed883d10986586a38585206adce660c4c0ebc89f22bd785c09b808",
     "assets/guide-static/slide_simple_renesas_isp_tool/can-fd.zh-Hant.html": "6e28d8f7ad1273fc03735c0061f867a9f41a10a6ea233c92b2a27ebd4f2ed502",
     "assets/guide-static/slide_simple_renesas_isp_tool/can-protocol.en.html": "26e99f9a34ce3e873366989626026b2aa8bcd3289b3bdc39ced0f7daea14d727",
@@ -1111,7 +1117,7 @@
     "assets/previews/e198487e40585c2670e8cca1.webp": "e198487e40585c2670e8cca1acd2a002ddf14fccffb656344e09f322da25c4e0",
     "assets/previews/ef2cfb968afd05c00881c89e.webp": "ef2cfb968afd05c00881c89e43e97eaba4827e1623e983a15b7aa0a3cb257257",
     "assets/previews/manifest.json": "0bc9bd2169a52817b2b57ed6ee6bc584da53f7244f180a9570188f1b235cc25e",
-    "assets/site-search.json": "00ee71f960fd96929c4c2018080524b38956c28fdd53fe40278a7725cf7396fb",
+    "assets/site-search.json": "ea55c59321e22ed26875b51c0e2936369b62f44a30906eb4c7c8d2951b335a68",
     "assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "example_code/img/how_to_download.jpg": "c8b71f4aa76299951ff168cd10d056d1f5909882dd44bb424d3933c0db712bfa",
     "example_code/img/how_to_search_1.jpg": "1463e1f5b8d4b78971fae602b967a856fe0e1b717e1984cae2138bb4a45b2349",
@@ -1984,7 +1990,7 @@
     "slide_boot_loader_for_RL78/img/xmodem_under_xfer.jpg": "342f599f517021e761821ccfbb1ba12426bc2f97c808ecc5c2985f78ef1cb065",
     "slide_boot_loader_for_RL78/img/xmodem_under_xfer2.jpg": "1d59f21c6d2ee859a82bdae448f92ae3778be2ca79aec3e370880b91f71c1b8b",
     "slide_boot_loader_for_RL78/img/xmodem_under_xfer3.jpg": "f4c072e1c5e1899980f271ecf7bfbdedbe30dbe13f3b9bf29f4517fe7b0aa499",
-    "slide_boot_loader_for_U5L/guide-languages.js": "82f933a08417c944d9a4ae56ee16dc68707625d9939a22da07e4bd41feec2863",
+    "slide_boot_loader_for_U5L/guide-languages.js": "9af8f751d7e7a40e19a4757a4d60f074b65b316f1e1371af7cc509f06bf29f66",
     "slide_secure_boot_fundamentals/assets/diagrams/image-layout.svg": "1f3465fcbd486fe8dc5a5cf1ab872b6e7cfccb897d81ea87271036b6f5d0e27e",
     "slide_simple_renesas_isp_tool/guide-languages.js": "9cd23fd6da2eed986d0b9b8b4d0e88ff02ed416b579d2504b91c2ea0668d4d95",
     "slide_simple_renesas_isp_tool/images/custom_transfer/CAN_custom_transfer_1.png": "04bc0db7ad922ea4e74c24220babdb92310056ad779164696f1c5357e9a6b3d1",
@@ -2699,12 +2705,17 @@
     {
       "source": "slide_boot_loader_for_U5L/can-device.md",
       "english": "slide_boot_loader_for_U5L/can-device.en.md",
-      "source_sha256": "0f8784a2226f9aa298251f882e2888743da0437298d6ebb8c5e82d05c202484c"
+      "source_sha256": "21ed7e263cc1566c0ba907425d4cb5d4ec7ff540a06b3de93df80201c9a30ba1"
     },
     {
       "source": "slide_boot_loader_for_U5L/can-fd-device.md",
       "english": "slide_boot_loader_for_U5L/can-fd-device.en.md",
-      "source_sha256": "c5e7b9f641c4e3269cec4b5048ce96dfa1c934a4c81e96d7d41cd6f116b4ad83"
+      "source_sha256": "f2ed3df0cdabfa8830dbd72942666fa2b313b3b637d4a731f604de17f6d124bf"
+    },
+    {
+      "source": "slide_boot_loader_for_U5L/evb-setup.md",
+      "english": "slide_boot_loader_for_U5L/evb-setup.en.md",
+      "source_sha256": "0008848666ad32334d673c2190dc56c6d3ed8268984a1ae97a3648d4065ffb4f"
     },
     {
       "source": "slide_boot_loader_for_U5L/examples.md",
@@ -2734,7 +2745,7 @@
     {
       "source": "slide_boot_loader_for_U5L/i2c-device.md",
       "english": "slide_boot_loader_for_U5L/i2c-device.en.md",
-      "source_sha256": "dea30239b2ae29e9c997dcc004068e1f5f3e19ae2ff7fb83f1a055e73b5da543"
+      "source_sha256": "dbafb134e962be2fd9983d61c11f428e9f608387f434aef32e0a4900212e49d7"
     },
     {
       "source": "slide_boot_loader_for_U5L/index.md",
@@ -2749,7 +2760,7 @@
     {
       "source": "slide_boot_loader_for_U5L/print.md",
       "english": "slide_boot_loader_for_U5L/print.en.md",
-      "source_sha256": "c52e941806fefa2e83155b97ed598d5a821ecc1e2b0be70fde6cfd68d6017a14"
+      "source_sha256": "5ef786b239df5aa3ff13524b414cd569d1838e280420ef9a82b8f5ad4600ec1a"
     },
     {
       "source": "slide_boot_loader_for_U5L/project-integration.md",
@@ -2769,7 +2780,7 @@
     {
       "source": "slide_boot_loader_for_U5L/serial-device.md",
       "english": "slide_boot_loader_for_U5L/serial-device.en.md",
-      "source_sha256": "2923aec3a8d804f402fc01846e4ae2bcd9bafa476734f82f15ac28cf190acb25"
+      "source_sha256": "b85530e5a63708e019ea3624c2df60109b73175d9dabf25704587511eed387f0"
     },
     {
       "source": "slide_boot_loader_for_U5L/serial-protocol.md",
@@ -2784,12 +2795,12 @@
     {
       "source": "slide_boot_loader_for_U5L/uart-device.md",
       "english": "slide_boot_loader_for_U5L/uart-device.en.md",
-      "source_sha256": "a07d4ef78dfa4ba37210bd032fc8206d4efb9beb1d2f5401b7aea5f71f3c8fb7"
+      "source_sha256": "b0fdb9f6a860e79368482812d72bf30949ccea186957c780a4aef34307bc0c0c"
     },
     {
       "source": "slide_boot_loader_for_U5L/xmodem-device.md",
       "english": "slide_boot_loader_for_U5L/xmodem-device.en.md",
-      "source_sha256": "c94784ec8837e555310dbdb9e9fa754abaadb447937ddd1749b99049ee733862"
+      "source_sha256": "9483216e1d36a5e65b00cb84abe2cc41453fb6ac360cf4b7c73990ca3e7d3669"
     },
     {
       "source": "slide_simple_renesas_isp_tool/README.md",

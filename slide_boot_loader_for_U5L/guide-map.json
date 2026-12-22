@@ -100,6 +100,12 @@
       "description": "依型號建立 Boot／App，設定 Flash、RAM、IRQ 與交接。",
       "parent": "porting",
       "taskOrder": 5
+    },
+    "evb-setup": {
+      "title": "EVB 供電、jumper 與除錯",
+      "description": "依板上位置設定供電、共用 jumper、VCOM 與除錯路徑。",
+      "parent": "serial-device",
+      "taskOrder": 2
     }
   },
   "aliases": {
@@ -543,6 +549,130 @@
     "porting__profile-porting-paths": {
       "page": "print.html",
       "anchor": "porting__profile-porting-paths"
+    },
+    "使用的-evm-與周邊": {
+      "page": "evb-setup.html",
+      "anchor": "使用的-evm-與周邊"
+    },
+    "在-e²-studio-使用": {
+      "page": "serial-device.html",
+      "anchor": "在-e²-studio-使用"
+    },
+    "電源入口與-jumper": {
+      "page": "evb-setup.html",
+      "anchor": "電源入口與-jumper"
+    },
+    "j25～j28-排針編號": {
+      "page": "evb-setup.html",
+      "anchor": "j25～j28-排針編號"
+    },
+    "debug-與獨立執行": {
+      "page": "evb-setup.html",
+      "anchor": "debug-與獨立執行"
+    },
+    "接線與啟動順序": {
+      "page": "evb-setup.html",
+      "anchor": "接線與啟動順序"
+    },
+    "接線資料來源": {
+      "page": "evb-setup.html",
+      "anchor": "接線資料來源"
+    },
+    "u5l4-board-identity": {
+      "page": "evb-setup.html",
+      "anchor": "u5l4-board-identity"
+    },
+    "u5l4-power-jumpers": {
+      "page": "evb-setup.html",
+      "anchor": "u5l4-power-jumpers"
+    },
+    "u5l4-header-numbering": {
+      "page": "evb-setup.html",
+      "anchor": "u5l4-header-numbering"
+    },
+    "u5l4-debug-reset": {
+      "page": "evb-setup.html",
+      "anchor": "u5l4-debug-reset"
+    },
+    "u5l4-board-setup-steps": {
+      "page": "evb-setup.html",
+      "anchor": "u5l4-board-setup-steps"
+    },
+    "u5l4-board-sources": {
+      "page": "evb-setup.html",
+      "anchor": "u5l4-board-sources"
+    },
+    "u5l4-can-wiring": {
+      "page": "can-device.html",
+      "anchor": "u5l4-can-wiring"
+    },
+    "u5l4-can-fd-wiring": {
+      "page": "can-fd-device.html",
+      "anchor": "u5l4-can-fd-wiring"
+    },
+    "u5l4-i2c-wiring": {
+      "page": "i2c-device.html",
+      "anchor": "u5l4-i2c-wiring"
+    },
+    "u5l4-uart-wiring": {
+      "page": "uart-device.html",
+      "anchor": "u5l4-uart-wiring"
+    },
+    "u5l4-xmodem-wiring": {
+      "page": "xmodem-device.html",
+      "anchor": "u5l4-xmodem-wiring"
+    },
+    "can-device__u5l4-can-wiring": {
+      "page": "print.html",
+      "anchor": "can-device__u5l4-can-wiring"
+    },
+    "can-fd-device__u5l4-can-fd-wiring": {
+      "page": "print.html",
+      "anchor": "can-fd-device__u5l4-can-fd-wiring"
+    },
+    "i2c-device__u5l4-i2c-wiring": {
+      "page": "print.html",
+      "anchor": "i2c-device__u5l4-i2c-wiring"
+    },
+    "uart-device__u5l4-uart-wiring": {
+      "page": "print.html",
+      "anchor": "uart-device__u5l4-uart-wiring"
+    },
+    "xmodem-device__u5l4-xmodem-wiring": {
+      "page": "print.html",
+      "anchor": "xmodem-device__u5l4-xmodem-wiring"
+    },
+    "serial-device__資料介面與-log": {
+      "page": "print.html",
+      "anchor": "serial-device__資料介面與-log"
+    },
+    "serial-device__ide-與產物": {
+      "page": "print.html",
+      "anchor": "serial-device__ide-與產物"
+    },
+    "serial-device__u5l4-board-identity": {
+      "page": "print.html",
+      "anchor": "serial-device__u5l4-board-identity"
+    },
+    "serial-device__u5l4-power-jumpers": {
+      "page": "print.html",
+      "anchor": "serial-device__u5l4-power-jumpers"
+    },
+    "serial-device__u5l4-header-numbering": {
+      "page": "print.html",
+      "anchor": "serial-device__u5l4-header-numbering"
+    },
+    "serial-device__u5l4-debug-reset": {
+      "page": "print.html",
+      "anchor": "serial-device__u5l4-debug-reset"
+    },
+    "serial-device__u5l4-board-setup-steps": {
+      "page": "print.html",
+      "anchor": "serial-device__u5l4-board-setup-steps"
+    },
+    "serial-device__u5l4-board-sources": {
+      "page": "print.html",
+      "anchor": "serial-device__u5l4-board-sources"
     }
   }
 }

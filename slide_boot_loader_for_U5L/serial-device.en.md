@@ -23,41 +23,47 @@ Serial projects, EVM and wiring
 
 <a id="u5l4-evm-wiring"></a>
 
-The MCU is `R7F711002AEBFP`, on `Y-RCAR-U5L-176PIN-PB-T1-V1`, with a `20MHz` main oscillator.
+<a id="資料介面與-log"></a>
 
-## Data interfaces and Log
+## EVM and active peripherals
 
-| Purpose | MCU signal | Physical pin／connector position／silkscreen |
-| --- | --- | --- |
-| UART／Xmodem TX | P00_2 / RLIN30 TX | 20 / J25 local 20 / 20 |
-| UART／Xmodem RX | P00_3 / RLIN30 RX | 21 / J25 local 21 / 21 |
-| I2C SDA | P00_11 / RIIC0 SDA | 26 / J25 local 26 / 26 |
-| I2C SCL | P00_12 / RIIC0 SCL | 27 / J25 local 27 / 27 |
-| CAN／CAN FD TX | P00_0 / CAN0 TX | 18 / J25 local 18 / 18 |
-| CAN／CAN FD RX | P00_1 / CAN0 RX | 19 / J25 local 19 / 19 |
-| Log TX | P00_5 / RLIN31 TX | 24 / J25 local 24 / 24 |
-| Log RX | P00_4 / RLIN31 RX | 23 / J25 local 23 / 23 |
-| LED10 | P18_0 | 143 / J28 local 11 / 143 |
+| Item | Setting |
+| --- | --- |
+| EVM | **Y-RCAR-U5L-176PIN-PB-T1-V1** |
+| Target MCU | **R7F711002AEBFP**，QFP176 |
+| e² studio Alpha11 Device | **R7F711002EBFP** |
+| Main crystal | **Install a 20 MHz crystal at J33**<br>This is not a jumper position |
+| PC connection | **J15 USB-C**, onboard J-Link debug and RLIN31 VCOM |
 
-- Connect UART／Xmodem TX to F24 UART1 RX and RX to F24 UART1 TX, with common ground. Onboard VCOM connects through J16 1–2／3–4 to RLIN31 for Log only.
+First check [EVB power, jumper and debugging](evb-setup.html), then the selected interface's wiring.
 
-- I2C uses external pull-up resistors at a voltage compatible with both I/O domains. Connect SDA／SCL to the selected F24 I2C port.
-
-- CAN／CAN FD requires a target CAN transceiver before connection to F24 CANH／CANL. Fit termination at both bus ends and establish a common reference ground.
-
-- J25／J26／J27／J28 silkscreen labels are MCU pin number identifiers<br>connector local position and silkscreen are distinct. LED10 requires J37 1–2.
+| Interface | Wiring lookup |
+| --- | --- |
+| CAN | [Data wiring, Log and physical pin](can-device.html#u5l4-can-wiring) |
+| CAN FD | [Data wiring, Log and physical pin](can-fd-device.html#u5l4-can-fd-wiring) |
+| I2C | [Data wiring, Log and physical pin](i2c-device.html#u5l4-i2c-wiring) |
+| UART | [Data wiring, Log and physical pin](uart-device.html#u5l4-uart-wiring) |
+| Xmodem | [Data wiring, Log and physical pin](xmodem-device.html#u5l4-xmodem-wiring) |
 
 <a id="guide-serial-device-2"></a>
 
-## IDE and outputs
+<a id="ide-與產物"></a>
 
-1. Import the selected project’s `e2studio` directory into e² studio and confirm the project name and MCU.
+## Use in e² studio
 
-2. Select the project and run Build Project, confirm no errors in Problems, and inspect its Debug outputs.
+1. Open e² studio U5L Alpha11 and select an Eclipse workspace separate from the project folder.
 
-3. The programmer uses the Boot ELF／SREC. ISP Tool uses the paired App `*_update.bin`<br>it must not load Boot or a whole-device programmer image.
+2. Select File → Import → General → Existing Projects into Workspace, then the selected project's `e2studio` directory.
 
-4. Verify the selected project and full ELF path in Debug Configurations before installation. Terminate the debug session before standalone updates.
+3. Clear Copy projects into workspace and retain the project root and relative paths.
+
+4. Select the target project, use Debug/GNU Arm Embedded 13.2.1, then run Build Project.
+
+5. In Debug Configurations, check the project name and complete ELF path<br>Select J-Link ARM/R7F711002EBFP under Debugger.
+
+6. Use the Boot ELF/SREC for the first download. ISP Tool uses the paired App `*_update.bin`.
+
+7. Before a standalone ISP update, Terminate the debug session and check J11/J12 for the selected reset path.
 
 <!-- TASK_BODY_END -->
 

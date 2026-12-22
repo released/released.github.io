@@ -40,15 +40,58 @@ MCU 為 `R7F711002AEBFP`，使用 `Y-RCAR-U5L-176PIN-PB-T1-V1`，主振盪器為
 
 - 資料介面： `RIIC0` — `100kHz / 7-bit 0x20`。
 
-- [Boot／App](examples.html#device-upgrade-paths) · [接線](serial-device.html#u5l4-evm-wiring) · [量測與報告](experiments.html#u5l4-i2c-update-measurements)
+- [Boot／App](examples.html#device-upgrade-paths) · [接線](#u5l4-i2c-wiring) · [量測與報告](experiments.html#u5l4-i2c-update-measurements)
 
 ## 工程入口
 
-| Item | Value |
+| 項目 | 設定 |
 | --- | --- |
-| Boot project | `Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C` |
+| Boot 工程 | `Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C` |
 | Boot Flash 用量 | 區段合計：`22,904` bytes<br>位址占用：`22,904`／`32,768` bytes<br>尾端連續餘裕：`9,864` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
-| App project | `Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_app` |
+| App 工程 | `Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_app` |
+
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+<a id="u5l4-i2c-wiring"></a>
+
+## 資料介面與 Log 接線
+
+[EVB 供電與 jumper](evb-setup.html#u5l4-power-jumpers) · [Debug 與獨立執行](evb-setup.html#u5l4-debug-reset)
+
+| 用途 | U5L MCU 訊號 | MCU pin | 板上接點／jumper |
+| --- | --- | --- | --- |
+| I2C SDA | `P00_11 / RIIC0 SDA` | `26` | J25/26（絲印 26） |
+| I2C SCL | `P00_12 / RIIC0 SCL` | `27` | J25/27（絲印 27） |
+| Log TX | `P00_5 / RLIN31 TX` | `24` | J25/24（絲印 24）、J16/1 |
+| Log RX | `P00_4 / RLIN31 RX` | `23` | J25/23（絲印 23）、J16/3 |
+| LED10 | `P18_0` | `143` | J28/11（絲印 143）、J37 1–2 |
+
+- J25～J28 的板上絲印是 MCU 封裝腳號。
+- 例如 `J28/11`（絲印 143）的 `/11` 是接頭內序號。
+- J16／J37 仍依各自的接頭腳號。
+
+
+| F24 Bridge | U5L Device | 訊號 |
+| --- | --- | --- |
+| IICA0 SDA `P63` | RIIC0 SDA `P00_11`，J25/26（絲印 26） | SDA |
+| IICA0 SCL `P62` | RIIC0 SCL `P00_12`，J25/27（絲印 27） | SCL |
+| GND | J17，黑色 GND jack | 共地 |
+
+- I2C 預設 100 kHz、7-bit address `0x20`。外接 SDA／SCL 上拉至相容的 3.3 V<br>J30 不是已接通 RIIC0 的預設上拉。
+
+- J16 位於左下 USB J15 正下方<br>1–2、3–4 短路，將 RLIN31 接至板載 VCOM。資料線與 Log 分開。
+
+- J37 位於左上 LED10～LED17 上方<br>最左側 1–2 短路後接通 LED10。
+
+- OSTM0 以 IRQ28 提供 1 ms tick。
+
+- Boot 每 500 ms、App 每 125 ms 切換 LED10。
+
+- Boot／App 每秒輸出獨立 ALIVE counter。
+
+- App 透過 RLIN31 接收 Z/z 一般重置<br>Boot 不處理此按鍵。
+
+<!-- U5L_INTERFACE_WIRING_END -->
 
 ## 更新流程
 
@@ -60,7 +103,7 @@ MCU 為 `R7F711002AEBFP`，使用 `Y-RCAR-U5L-176PIN-PB-T1-V1`，主振盪器為
 
 [Tool 操作](../slide_simple_renesas_isp_tool/i2c.html) · [App → Boot](app-development.html#app-enter-boot)
 
-[Integration](project-integration.html#porting-profile-u5l4-i2c) · [App → Boot](app-development.html#enter-profile-u5l4-i2c)
+[逐步導入](project-integration.html#porting-profile-u5l4-i2c) · [App → Boot](app-development.html#enter-profile-u5l4-i2c)
 
 ---
 

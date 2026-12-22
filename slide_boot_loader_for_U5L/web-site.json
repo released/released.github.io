@@ -90,10 +90,14 @@
     {
       "html": "flash-library-u5l4.html",
       "source": "flash-library-u5l4.md"
+    },
+    {
+      "html": "evb-setup.html",
+      "source": "evb-setup.md"
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "82f933a08417c944d9a4ae56ee16dc68707625d9939a22da07e4bd41feec2863"
+    "guide-languages.js": "9af8f751d7e7a40e19a4757a4d60f074b65b316f1e1371af7cc509f06bf29f66"
   },
   "dependencies": [
     {
@@ -125,12 +129,17 @@
     {
       "source": "can-device.md",
       "english": "can-device.en.md",
-      "source_sha256": "0f8784a2226f9aa298251f882e2888743da0437298d6ebb8c5e82d05c202484c"
+      "source_sha256": "21ed7e263cc1566c0ba907425d4cb5d4ec7ff540a06b3de93df80201c9a30ba1"
     },
     {
       "source": "can-fd-device.md",
       "english": "can-fd-device.en.md",
-      "source_sha256": "c5e7b9f641c4e3269cec4b5048ce96dfa1c934a4c81e96d7d41cd6f116b4ad83"
+      "source_sha256": "f2ed3df0cdabfa8830dbd72942666fa2b313b3b637d4a731f604de17f6d124bf"
+    },
+    {
+      "source": "evb-setup.md",
+      "english": "evb-setup.en.md",
+      "source_sha256": "0008848666ad32334d673c2190dc56c6d3ed8268984a1ae97a3648d4065ffb4f"
     },
     {
       "source": "examples.md",
@@ -160,7 +169,7 @@
     {
       "source": "i2c-device.md",
       "english": "i2c-device.en.md",
-      "source_sha256": "dea30239b2ae29e9c997dcc004068e1f5f3e19ae2ff7fb83f1a055e73b5da543"
+      "source_sha256": "dbafb134e962be2fd9983d61c11f428e9f608387f434aef32e0a4900212e49d7"
     },
     {
       "source": "index.md",
@@ -175,7 +184,7 @@
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "c52e941806fefa2e83155b97ed598d5a821ecc1e2b0be70fde6cfd68d6017a14"
+      "source_sha256": "5ef786b239df5aa3ff13524b414cd569d1838e280420ef9a82b8f5ad4600ec1a"
     },
     {
       "source": "project-integration.md",
@@ -195,7 +204,7 @@
     {
       "source": "serial-device.md",
       "english": "serial-device.en.md",
-      "source_sha256": "2923aec3a8d804f402fc01846e4ae2bcd9bafa476734f82f15ac28cf190acb25"
+      "source_sha256": "b85530e5a63708e019ea3624c2df60109b73175d9dabf25704587511eed387f0"
     },
     {
       "source": "serial-protocol.md",
@@ -210,12 +219,12 @@
     {
       "source": "uart-device.md",
       "english": "uart-device.en.md",
-      "source_sha256": "a07d4ef78dfa4ba37210bd032fc8206d4efb9beb1d2f5401b7aea5f71f3c8fb7"
+      "source_sha256": "b0fdb9f6a860e79368482812d72bf30949ccea186957c780a4aef34307bc0c0c"
     },
     {
       "source": "xmodem-device.md",
       "english": "xmodem-device.en.md",
-      "source_sha256": "c94784ec8837e555310dbdb9e9fa754abaadb447937ddd1749b99049ee733862"
+      "source_sha256": "9483216e1d36a5e65b00cb84abe2cc41453fb6ac360cf4b7c73990ca3e7d3669"
     }
   ],
   "sections": [],

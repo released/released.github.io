@@ -255,19 +255,19 @@
 <ul>
 <li><p>資料介面： <code>RS-CANFD0 / CAN0</code> — <code>500kbit/s / Classical</code>。</p>
 </li>
-<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">接線</a> · <a href="#experiments__u5l4-can-update-measurements">量測與報告</a></p>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#can-device__u5l4-can-wiring">接線</a> · <a href="#experiments__u5l4-can-update-measurements">量測與報告</a></p>
 </li>
 </ul>
 <h2 id="工程入口">工程入口</h2>
 <table>
 <thead>
 <tr>
-<th>Item</th>
-<th>Value</th>
+<th>項目</th>
+<th>設定</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Boot project</td>
+<td>Boot 工程</td>
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN</code></td>
 </tr>
 <tr>
@@ -275,16 +275,93 @@
 <td>區段合計：<code>28,576</code> bytes<br>位址占用：<code>28,576</code>／<code>32,768</code> bytes<br>尾端連續餘裕：<code>4,192</code> bytes<br><a href="#architecture__boot-flash-usage">計算方式</a></td>
 </tr>
 <tr>
-<td>App project</td>
+<td>App 工程</td>
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="can-device__u5l4-can-wiring">資料介面與 Log 接線</h2>
+<p><a href="#serial-device__u5l4-power-jumpers">EVB 供電與 jumper</a> · <a href="#serial-device__u5l4-debug-reset">Debug 與獨立執行</a></p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>U5L MCU 訊號</th>
+<th>MCU pin</th>
+<th>板上接點／jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN TX</td>
+<td><code>P00_0 / CAN0 TX</code></td>
+<td><code>18</code></td>
+<td>J25/18（絲印 18）</td>
+</tr>
+<tr>
+<td>CAN RX</td>
+<td><code>P00_1 / CAN0 RX</code></td>
+<td><code>19</code></td>
+<td>J25/19（絲印 19）</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24（絲印 24）、J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23（絲印 23）、J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11（絲印 143）、J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>J25～J28 的板上絲印是 MCU 封裝腳號。</p>
+</li>
+<li><p>例如 <code>J28/11</code>（絲印 143）的 <code>/11</code> 是接頭內序號。</p>
+</li>
+<li><p>J16／J37 仍依各自的接頭腳號。</p>
+</li>
+<li><p>U5L CAN TX 接外接收發器 TXD<br>收發器 RXD 接 U5L CAN RX。</p>
+</li>
+<li><p>F24 CANH／CANL 分別接收發器 CANH／CANL，並建立共同參考地。</p>
+</li>
+<li><p>Piggyback board 沒有板載 CAN 收發器<br>CANH／CANL 不接 MCU GPIO。</p>
+</li>
+<li><p>總線兩端配置終端電阻，收發器 I/O 須符合 U5L 3.3 V。</p>
+</li>
+<li><p>本範例使用 RS-CANFD0 的 CAN0，不使用 CANXL。</p>
+</li>
+<li><p>J16 位於左下 USB J15 正下方<br>1–2、3–4 短路，將 RLIN31 接至板載 VCOM。資料線與 Log 分開。</p>
+</li>
+<li><p>J37 位於左上 LED10～LED17 上方<br>最左側 1–2 短路後接通 LED10。</p>
+</li>
+<li><p>OSTM0 以 IRQ28 提供 1 ms tick。</p>
+</li>
+<li><p>Boot 每 500 ms、App 每 125 ms 切換 LED10。</p>
+</li>
+<li><p>Boot／App 每秒輸出獨立 ALIVE counter。</p>
+</li>
+<li><p>App 透過 RLIN31 接收 Z/z 一般重置<br>Boot 不處理此按鍵。</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程">更新流程</h2>
 <p>使用共用 CAN v5：探索、Enter Boot、RESET Metadata、64 組有序 Metadata、SEAL、START、64-byte block、COMMIT、END，再確認 App。</p>
-<p>RX FIFO 中斷僅搬移有界 frame，前景執行協定與 Flash。CAN FD 保留 FDF／BRS／DLC 檢查，最後 64-byte block 的未使用部分為 FF。</p>
+<p>RX FIFO 中斷僅搬移有界 frame，前景執行協定與 Flash。</p>
 <p><a href="../slide_boot_loader_for_RL78/reference.html#guide-reference-10">共用封包定義</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/can-update.html">Tool 操作</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
-<p><a href="#porting__porting-profile-u5l4-can">Integration</a> · <a href="#app-development__enter-profile-u5l4-can">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-can">逐步導入</a> · <a href="#app-development__enter-profile-u5l4-can">App → Boot</a></p>
 <hr>
 <p><a href="#index__article_top">U5L Bootloader</a></p>
 <div class="chapter-start"></div>
@@ -297,19 +374,19 @@
 <ul>
 <li><p>資料介面： <code>RS-CANFD0 / CAN0</code> — <code>500kbit/s / 2Mbit/s / BRS</code>。</p>
 </li>
-<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">接線</a> · <a href="#experiments__u5l4-can-fd-update-measurements">量測與報告</a></p>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#can-fd-device__u5l4-can-fd-wiring">接線</a> · <a href="#experiments__u5l4-can-fd-update-measurements">量測與報告</a></p>
 </li>
 </ul>
 <h2 id="工程入口-2">工程入口</h2>
 <table>
 <thead>
 <tr>
-<th>Item</th>
-<th>Value</th>
+<th>項目</th>
+<th>設定</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Boot project</td>
+<td>Boot 工程</td>
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD</code></td>
 </tr>
 <tr>
@@ -317,16 +394,93 @@
 <td>區段合計：<code>28,568</code> bytes<br>位址占用：<code>28,568</code>／<code>32,768</code> bytes<br>尾端連續餘裕：<code>4,200</code> bytes<br><a href="#architecture__boot-flash-usage">計算方式</a></td>
 </tr>
 <tr>
-<td>App project</td>
+<td>App 工程</td>
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="can-fd-device__u5l4-can-fd-wiring">資料介面與 Log 接線</h2>
+<p><a href="#serial-device__u5l4-power-jumpers">EVB 供電與 jumper</a> · <a href="#serial-device__u5l4-debug-reset">Debug 與獨立執行</a></p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>U5L MCU 訊號</th>
+<th>MCU pin</th>
+<th>板上接點／jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN TX</td>
+<td><code>P00_0 / CAN0 TX</code></td>
+<td><code>18</code></td>
+<td>J25/18（絲印 18）</td>
+</tr>
+<tr>
+<td>CAN RX</td>
+<td><code>P00_1 / CAN0 RX</code></td>
+<td><code>19</code></td>
+<td>J25/19（絲印 19）</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24（絲印 24）、J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23（絲印 23）、J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11（絲印 143）、J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>J25～J28 的板上絲印是 MCU 封裝腳號。</p>
+</li>
+<li><p>例如 <code>J28/11</code>（絲印 143）的 <code>/11</code> 是接頭內序號。</p>
+</li>
+<li><p>J16／J37 仍依各自的接頭腳號。</p>
+</li>
+<li><p>U5L CAN TX 接外接收發器 TXD<br>收發器 RXD 接 U5L CAN RX。</p>
+</li>
+<li><p>F24 CANH／CANL 分別接收發器 CANH／CANL，並建立共同參考地。</p>
+</li>
+<li><p>Piggyback board 沒有板載 CAN 收發器<br>CANH／CANL 不接 MCU GPIO。</p>
+</li>
+<li><p>CAN FD 使用支援 FD data rate 的收發器。總線兩端配置終端電阻，收發器 I/O 須符合 U5L 3.3 V。</p>
+</li>
+<li><p>本範例使用 RS-CANFD0 的 CAN0，不使用 CANXL。</p>
+</li>
+<li><p>J16 位於左下 USB J15 正下方<br>1–2、3–4 短路，將 RLIN31 接至板載 VCOM。資料線與 Log 分開。</p>
+</li>
+<li><p>J37 位於左上 LED10～LED17 上方<br>最左側 1–2 短路後接通 LED10。</p>
+</li>
+<li><p>OSTM0 以 IRQ28 提供 1 ms tick。</p>
+</li>
+<li><p>Boot 每 500 ms、App 每 125 ms 切換 LED10。</p>
+</li>
+<li><p>Boot／App 每秒輸出獨立 ALIVE counter。</p>
+</li>
+<li><p>App 透過 RLIN31 接收 Z/z 一般重置<br>Boot 不處理此按鍵。</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程-2">更新流程</h2>
 <p>使用共用 CAN v5：探索、Enter Boot、RESET Metadata、64 組有序 Metadata、SEAL、START、64-byte block、COMMIT、END，再確認 App。</p>
 <p>RX FIFO 中斷僅搬移有界 frame，前景執行協定與 Flash。CAN FD 保留 FDF／BRS／DLC 檢查，最後 64-byte block 的未使用部分為 FF。</p>
 <p><a href="../slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format">共用封包定義</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/can-fd.html">Tool 操作</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
-<p><a href="#porting__porting-profile-u5l4-can-fd">Integration</a> · <a href="#app-development__enter-profile-u5l4-can-fd">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-can-fd">逐步導入</a> · <a href="#app-development__enter-profile-u5l4-can-fd">App → Boot</a></p>
 <hr>
 <p><a href="#index__article_top">U5L Bootloader</a></p>
 <div class="chapter-start"></div>
@@ -339,19 +493,19 @@
 <ul>
 <li><p>資料介面： <code>RIIC0</code> — <code>100kHz / 7-bit 0x20</code>。</p>
 </li>
-<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">接線</a> · <a href="#experiments__u5l4-i2c-update-measurements">量測與報告</a></p>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#i2c-device__u5l4-i2c-wiring">接線</a> · <a href="#experiments__u5l4-i2c-update-measurements">量測與報告</a></p>
 </li>
 </ul>
 <h2 id="工程入口-3">工程入口</h2>
 <table>
 <thead>
 <tr>
-<th>Item</th>
-<th>Value</th>
+<th>項目</th>
+<th>設定</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Boot project</td>
+<td>Boot 工程</td>
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C</code></td>
 </tr>
 <tr>
@@ -359,16 +513,108 @@
 <td>區段合計：<code>22,904</code> bytes<br>位址占用：<code>22,904</code>／<code>32,768</code> bytes<br>尾端連續餘裕：<code>9,864</code> bytes<br><a href="#architecture__boot-flash-usage">計算方式</a></td>
 </tr>
 <tr>
-<td>App project</td>
+<td>App 工程</td>
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="i2c-device__u5l4-i2c-wiring">資料介面與 Log 接線</h2>
+<p><a href="#serial-device__u5l4-power-jumpers">EVB 供電與 jumper</a> · <a href="#serial-device__u5l4-debug-reset">Debug 與獨立執行</a></p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>U5L MCU 訊號</th>
+<th>MCU pin</th>
+<th>板上接點／jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I2C SDA</td>
+<td><code>P00_11 / RIIC0 SDA</code></td>
+<td><code>26</code></td>
+<td>J25/26（絲印 26）</td>
+</tr>
+<tr>
+<td>I2C SCL</td>
+<td><code>P00_12 / RIIC0 SCL</code></td>
+<td><code>27</code></td>
+<td>J25/27（絲印 27）</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24（絲印 24）、J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23（絲印 23）、J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11（絲印 143）、J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li>J25～J28 的板上絲印是 MCU 封裝腳號。</li>
+<li>例如 <code>J28/11</code>（絲印 143）的 <code>/11</code> 是接頭內序號。</li>
+<li>J16／J37 仍依各自的接頭腳號。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>F24 Bridge</th>
+<th>U5L Device</th>
+<th>訊號</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IICA0 SDA <code>P63</code></td>
+<td>RIIC0 SDA <code>P00_11</code>，J25/26（絲印 26）</td>
+<td>SDA</td>
+</tr>
+<tr>
+<td>IICA0 SCL <code>P62</code></td>
+<td>RIIC0 SCL <code>P00_12</code>，J25/27（絲印 27）</td>
+<td>SCL</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>J17，黑色 GND jack</td>
+<td>共地</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>I2C 預設 100 kHz、7-bit address <code>0x20</code>。外接 SDA／SCL 上拉至相容的 3.3 V<br>J30 不是已接通 RIIC0 的預設上拉。</p>
+</li>
+<li><p>J16 位於左下 USB J15 正下方<br>1–2、3–4 短路，將 RLIN31 接至板載 VCOM。資料線與 Log 分開。</p>
+</li>
+<li><p>J37 位於左上 LED10～LED17 上方<br>最左側 1–2 短路後接通 LED10。</p>
+</li>
+<li><p>OSTM0 以 IRQ28 提供 1 ms tick。</p>
+</li>
+<li><p>Boot 每 500 ms、App 每 125 ms 切換 LED10。</p>
+</li>
+<li><p>Boot／App 每秒輸出獨立 ALIVE counter。</p>
+</li>
+<li><p>App 透過 RLIN31 接收 Z/z 一般重置<br>Boot 不處理此按鍵。</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程-3">更新流程</h2>
 <p>使用共用串列流程：探索、Enter Boot、完整 Metadata、START、資料傳輸、END／EOT，再確認 App 與已安裝映像。</p>
 <p>請求以 STOP 分界，回覆經 mailbox 保留到完整讀取。NACK、STOP、預取與未讀完回覆共同決定是否可執行 pending reset。</p>
 <p><a href="../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol">共用封包定義</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/i2c.html">Tool 操作</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
-<p><a href="#porting__porting-profile-u5l4-i2c">Integration</a> · <a href="#app-development__enter-profile-u5l4-i2c">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-i2c">逐步導入</a> · <a href="#app-development__enter-profile-u5l4-i2c">App → Boot</a></p>
 <hr>
 <p><a href="#index__article_top">U5L Bootloader</a></p>
 <div class="chapter-start"></div>
@@ -381,19 +627,19 @@
 <ul>
 <li><p>資料介面： <code>RLIN30</code> — <code>115200 / 8-N-1</code>。</p>
 </li>
-<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">接線</a> · <a href="#experiments__u5l4-uart-update-measurements">量測與報告</a></p>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#uart-device__u5l4-uart-wiring">接線</a> · <a href="#experiments__u5l4-uart-update-measurements">量測與報告</a></p>
 </li>
 </ul>
 <h2 id="工程入口-4">工程入口</h2>
 <table>
 <thead>
 <tr>
-<th>Item</th>
-<th>Value</th>
+<th>項目</th>
+<th>設定</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Boot project</td>
+<td>Boot 工程</td>
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART</code></td>
 </tr>
 <tr>
@@ -401,16 +647,108 @@
 <td>區段合計：<code>21,744</code> bytes<br>位址占用：<code>21,744</code>／<code>32,768</code> bytes<br>尾端連續餘裕：<code>11,024</code> bytes<br><a href="#architecture__boot-flash-usage">計算方式</a></td>
 </tr>
 <tr>
-<td>App project</td>
+<td>App 工程</td>
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="uart-device__u5l4-uart-wiring">資料介面與 Log 接線</h2>
+<p><a href="#serial-device__u5l4-power-jumpers">EVB 供電與 jumper</a> · <a href="#serial-device__u5l4-debug-reset">Debug 與獨立執行</a></p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>U5L MCU 訊號</th>
+<th>MCU pin</th>
+<th>板上接點／jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device TX</td>
+<td><code>P00_2 / RLIN30 TX</code></td>
+<td><code>20</code></td>
+<td>J25/20（絲印 20）</td>
+</tr>
+<tr>
+<td>Device RX</td>
+<td><code>P00_3 / RLIN30 RX</code></td>
+<td><code>21</code></td>
+<td>J25/21（絲印 21）</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24（絲印 24）、J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23（絲印 23）、J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11（絲印 143）、J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li>J25～J28 的板上絲印是 MCU 封裝腳號。</li>
+<li>例如 <code>J28/11</code>（絲印 143）的 <code>/11</code> 是接頭內序號。</li>
+<li>J16／J37 仍依各自的接頭腳號。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>F24 Bridge</th>
+<th>U5L Device</th>
+<th>方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART1 TX <code>P74</code></td>
+<td>RLIN30 RX <code>P00_3</code>，J25/21（絲印 21）</td>
+<td>Bridge → Device</td>
+</tr>
+<tr>
+<td>UART1 RX <code>P75</code></td>
+<td>RLIN30 TX <code>P00_2</code>，J25/20（絲印 20）</td>
+<td>Device → Bridge</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>J17，黑色 GND jack</td>
+<td>共地</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>RLIN30 資料介面使用 115200、8N1、無流量控制<br>TX／RX 交叉連接。</p>
+</li>
+<li><p>J16 位於左下 USB J15 正下方<br>1–2、3–4 短路，將 RLIN31 接至板載 VCOM。資料線與 Log 分開。</p>
+</li>
+<li><p>J37 位於左上 LED10～LED17 上方<br>最左側 1–2 短路後接通 LED10。</p>
+</li>
+<li><p>OSTM0 以 IRQ28 提供 1 ms tick。</p>
+</li>
+<li><p>Boot 每 500 ms、App 每 125 ms 切換 LED10。</p>
+</li>
+<li><p>Boot／App 每秒輸出獨立 ALIVE counter。</p>
+</li>
+<li><p>App 透過 RLIN31 接收 Z/z 一般重置<br>Boot 不處理此按鍵。</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程-4">更新流程</h2>
 <p>使用共用串列流程：探索、Enter Boot、完整 Metadata、START、資料傳輸、END／EOT，再確認 App 與已安裝映像。</p>
 <p>資料 UART 與文字 Log 分開。串列回覆傳送失敗時保留原錯誤，且不執行待處理重設。</p>
 <p><a href="../slide_boot_loader_for_RL78/serial-protocol.html#guide-serial-device-5">共用封包定義</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/uart.html">Tool 操作</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
-<p><a href="#porting__porting-profile-u5l4-uart">Integration</a> · <a href="#app-development__enter-profile-u5l4-uart">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-uart">逐步導入</a> · <a href="#app-development__enter-profile-u5l4-uart">App → Boot</a></p>
 <hr>
 <p><a href="#index__article_top">U5L Bootloader</a></p>
 <div class="chapter-start"></div>
@@ -423,19 +761,19 @@
 <ul>
 <li><p>資料介面： <code>RLIN30</code> — <code>115200 / XMODEM-CRC128</code>。</p>
 </li>
-<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">接線</a> · <a href="#experiments__u5l4-xmodem-update-measurements">量測與報告</a></p>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#xmodem-device__u5l4-xmodem-wiring">接線</a> · <a href="#experiments__u5l4-xmodem-update-measurements">量測與報告</a></p>
 </li>
 </ul>
 <h2 id="工程入口-5">工程入口</h2>
 <table>
 <thead>
 <tr>
-<th>Item</th>
-<th>Value</th>
+<th>項目</th>
+<th>設定</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Boot project</td>
+<td>Boot 工程</td>
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem</code></td>
 </tr>
 <tr>
@@ -443,16 +781,108 @@
 <td>區段合計：<code>22,416</code> bytes<br>位址占用：<code>22,416</code>／<code>32,768</code> bytes<br>尾端連續餘裕：<code>10,352</code> bytes<br><a href="#architecture__boot-flash-usage">計算方式</a></td>
 </tr>
 <tr>
-<td>App project</td>
+<td>App 工程</td>
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="xmodem-device__u5l4-xmodem-wiring">資料介面與 Log 接線</h2>
+<p><a href="#serial-device__u5l4-power-jumpers">EVB 供電與 jumper</a> · <a href="#serial-device__u5l4-debug-reset">Debug 與獨立執行</a></p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>U5L MCU 訊號</th>
+<th>MCU pin</th>
+<th>板上接點／jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device TX</td>
+<td><code>P00_2 / RLIN30 TX</code></td>
+<td><code>20</code></td>
+<td>J25/20（絲印 20）</td>
+</tr>
+<tr>
+<td>Device RX</td>
+<td><code>P00_3 / RLIN30 RX</code></td>
+<td><code>21</code></td>
+<td>J25/21（絲印 21）</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24（絲印 24）、J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23（絲印 23）、J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11（絲印 143）、J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li>J25～J28 的板上絲印是 MCU 封裝腳號。</li>
+<li>例如 <code>J28/11</code>（絲印 143）的 <code>/11</code> 是接頭內序號。</li>
+<li>J16／J37 仍依各自的接頭腳號。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>F24 Bridge</th>
+<th>U5L Device</th>
+<th>方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART1 TX <code>P74</code></td>
+<td>RLIN30 RX <code>P00_3</code>，J25/21（絲印 21）</td>
+<td>Bridge → Device</td>
+</tr>
+<tr>
+<td>UART1 RX <code>P75</code></td>
+<td>RLIN30 TX <code>P00_2</code>，J25/20（絲印 20）</td>
+<td>Device → Bridge</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>J17，黑色 GND jack</td>
+<td>共地</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>RLIN30 資料介面使用 115200、8N1、無流量控制<br>TX／RX 交叉連接。</p>
+</li>
+<li><p>J16 位於左下 USB J15 正下方<br>1–2、3–4 短路，將 RLIN31 接至板載 VCOM。資料線與 Log 分開。</p>
+</li>
+<li><p>J37 位於左上 LED10～LED17 上方<br>最左側 1–2 短路後接通 LED10。</p>
+</li>
+<li><p>OSTM0 以 IRQ28 提供 1 ms tick。</p>
+</li>
+<li><p>Boot 每 500 ms、App 每 125 ms 切換 LED10。</p>
+</li>
+<li><p>Boot／App 每秒輸出獨立 ALIVE counter。</p>
+</li>
+<li><p>App 透過 RLIN31 接收 Z/z 一般重置<br>Boot 不處理此按鍵。</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程-5">更新流程</h2>
 <p>使用共用串列流程：探索、Enter Boot、完整 Metadata、START、資料傳輸、END／EOT，再確認 App 與已安裝映像。</p>
 <p>控制封包仍使用 framed ISP，只有資料串流使用 XMODEM-CRC128。重複 block 不再次寫入，未確認 EOT 不自動重送。</p>
 <p><a href="../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol">共用封包定義</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/xmodem.html">Tool 操作</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
-<p><a href="#porting__porting-profile-u5l4-xmodem">Integration</a> · <a href="#app-development__enter-profile-u5l4-xmodem">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-xmodem">逐步導入</a> · <a href="#app-development__enter-profile-u5l4-xmodem">App → Boot</a></p>
 <hr>
 <p><a href="#index__article_top">U5L Bootloader</a></p>
 <div class="chapter-start"></div>
@@ -524,84 +954,418 @@
 <h1 id="serial-device__article_top">工程、EVM 與接線</h1>
 <p><a id="serial-device__guide-serial-device-1"></a></p>
 <p><a id="serial-device__u5l4-evm-wiring"></a></p>
-<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
-<h2 id="資料介面與-log">資料介面與 Log</h2>
+
+<h2 id="serial-device__資料介面與-log">使用的 EVM 與周邊</h2>
 <table>
 <thead>
 <tr>
-<th>用途</th>
-<th>MCU 訊號</th>
-<th>實體 pin／接頭位置／絲印</th>
+<th>項目</th>
+<th>設定</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>UART／Xmodem TX</td>
-<td>P00_2 / RLIN30 TX</td>
-<td>20 / J25 local 20 / 20</td>
+<td>EVM</td>
+<td><strong>Y-RCAR-U5L-176PIN-PB-T1-V1</strong></td>
 </tr>
 <tr>
-<td>UART／Xmodem RX</td>
-<td>P00_3 / RLIN30 RX</td>
-<td>21 / J25 local 21 / 21</td>
+<td>目標 MCU</td>
+<td><strong>R7F711002AEBFP</strong>，QFP176</td>
 </tr>
 <tr>
-<td>I2C SDA</td>
-<td>P00_11 / RIIC0 SDA</td>
-<td>26 / J25 local 26 / 26</td>
+<td>e² studio Alpha11 Device</td>
+<td><strong>R7F711002EBFP</strong></td>
 </tr>
 <tr>
-<td>I2C SCL</td>
-<td>P00_12 / RIIC0 SCL</td>
-<td>27 / J25 local 27 / 27</td>
+<td>主晶振</td>
+<td><strong>J33 安裝 20 MHz 晶振</strong><br>不是短路帽位置</td>
 </tr>
 <tr>
-<td>CAN／CAN FD TX</td>
-<td>P00_0 / CAN0 TX</td>
-<td>18 / J25 local 18 / 18</td>
+<td>PC 連線</td>
+<td><strong>J15 USB-C</strong>，板載 J-Link debug／RLIN31 VCOM</td>
+</tr>
+</tbody></table>
+<p>先核對 <a href="#serial-device__article_top">EVB 供電、jumper 與除錯</a>，再查閱所選介面的接線。</p>
+<table>
+<thead>
+<tr>
+<th>介面</th>
+<th>接線速查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="#can-device__u5l4-can-wiring">資料接線、Log 與實體 pin</a></td>
 </tr>
 <tr>
-<td>CAN／CAN FD RX</td>
-<td>P00_1 / CAN0 RX</td>
-<td>19 / J25 local 19 / 19</td>
+<td>CAN FD</td>
+<td><a href="#can-fd-device__u5l4-can-fd-wiring">資料接線、Log 與實體 pin</a></td>
 </tr>
 <tr>
-<td>Log TX</td>
-<td>P00_5 / RLIN31 TX</td>
-<td>24 / J25 local 24 / 24</td>
+<td>I2C</td>
+<td><a href="#i2c-device__u5l4-i2c-wiring">資料接線、Log 與實體 pin</a></td>
 </tr>
 <tr>
-<td>Log RX</td>
-<td>P00_4 / RLIN31 RX</td>
-<td>23 / J25 local 23 / 23</td>
+<td>UART</td>
+<td><a href="#uart-device__u5l4-uart-wiring">資料接線、Log 與實體 pin</a></td>
 </tr>
 <tr>
-<td>LED10</td>
-<td>P18_0</td>
-<td>143 / J28 local 11 / 143</td>
+<td>Xmodem</td>
+<td><a href="#xmodem-device__u5l4-xmodem-wiring">資料接線、Log 與實體 pin</a></td>
+</tr>
+</tbody></table>
+<p><a id="serial-device__guide-serial-device-2"></a></p>
+
+<h2 id="serial-device__ide-與產物">在 e² studio 使用</h2>
+<ol>
+<li><p>開啟 e² studio U5L Alpha11，選擇與工程資料夾分離的 Eclipse workspace。</p>
+</li>
+<li><p>選擇 File → Import → General → Existing Projects into Workspace，指定所選工程的 <code>e2studio</code> 目錄。</p>
+</li>
+<li><p>取消 Copy projects into workspace，保留工程根目錄與相對路徑。</p>
+</li>
+<li><p>選取目標工程，使用 Debug／GNU Arm Embedded 13.2.1，執行 Build Project。</p>
+</li>
+<li><p>在 Debug Configurations 核對工程名稱與 ELF 完整路徑<br>Debugger 選 J-Link ARM／R7F711002EBFP。</p>
+</li>
+<li><p>使用 Boot 的 ELF／SREC 進行首次下載。ISP Tool 使用配對 App 的 <code>*_update.bin</code>。</p>
+</li>
+<li><p>standalone ISP 更新前先 Terminate 除錯工作階段，並依所選 reset 路徑核對 J11／J12。</p>
+</li>
+</ol>
+<!-- U5L_EVB_SETUP_BEGIN -->
+
+<h2 id="serial-device__u5l4-board-identity">使用的 EVM 與周邊</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EVM</td>
+<td><strong>Y-RCAR-U5L-176PIN-PB-T1-V1</strong></td>
+</tr>
+<tr>
+<td>目標 MCU</td>
+<td><strong>R7F711002AEBFP</strong>，R-Car U5L4，QFP176，Ethernet T1S 版本</td>
+</tr>
+<tr>
+<td>e2 studio Alpha11 Device</td>
+<td><strong>R7F711002EBFP</strong><br>Device 選單名稱不含中間的 <code>A</code></td>
+</tr>
+<tr>
+<td>主晶振</td>
+<td><strong>J33 安裝 20 MHz 晶振</strong><br>在 MCU 座右側與 J26 長排針之間、J4／J5 上方<br>J33 不是短路帽位置</td>
+</tr>
+<tr>
+<td>PC 連線</td>
+<td><strong>J15 USB-C</strong>：板載 J-Link debug／VCOM<br>目標板仍需獨立外部電源</td>
 </tr>
 </tbody></table>
 <ul>
-<li><p>UART／Xmodem TX 接 F24 UART1 RX，RX 接 F24 UART1 TX，並共地。板上 VCOM 經 J16 的 1–2／3–4 接 RLIN31，只作 Log。</p>
+<li><p>以下方位均以 <strong>jumper／元件面朝上，USB J15 在左下，J17／J19／J24 電源插座在右上</strong> 為準。</p>
 </li>
-<li><p>I2C 使用外接上拉電阻，電壓須符合兩側 I/O。SDA／SCL 分別對接 F24 所選 I2C port。</p>
+<li><p>中央大插座是 MCU U1。</p>
 </li>
-<li><p>CAN／CAN FD 必須經目標端 CAN 收發器，再接 F24 的 CANH／CANL。依總線兩端配置終端電阻，並確認共同參考地。</p>
+<li><p>右下角黑色開關是 SW1 RESET。</p>
 </li>
-<li><p>J25／J26／J27／J28 絲印對應 MCU pin number，接頭 local position 與絲印不可混用。LED10 需 J37 的 1–2 連接。</p>
+<li><p>定位依板卡手冊 Rev.2.02 pp.12,19 的正面圖。</p>
+</li>
+<li><p>UART／Xmodem、I2C、CAN／CAN FD 的資料腳位分別由各介面接線表說明。</p>
+</li>
+<li><p>RLIN31 VCOM、OSTM0 與 LED10 沿用板級配置<br>ISP 的 timer ISR 舉旗標，前景執行 LED 與 Log。</p>
 </li>
 </ul>
 
-<h2 id="serial-device__guide-serial-device-2">IDE 與產物</h2>
+<h2 id="serial-device__u5l4-power-jumpers">電源入口與 jumper</h2>
+<ul>
+<li>預設使用 <strong>外部 3.3 V</strong>，不接 main board。</li>
+<li>下列兩種供電擇一。</li>
+<li>5 V 方案使用板載 regulator，<strong>MCU I/O 與 VCOM 仍為 3.3 V</strong>。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>接點／jumper</th>
+<th>板上相對位置／鄰近標的</th>
+<th>外部 3.3 V（預設）</th>
+<th>外部 5 V</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J17，黑色 GND jack</td>
+<td>右上三個大電源插座中最左側，黑色</td>
+<td>電源負極</td>
+<td>電源負極</td>
+</tr>
+<tr>
+<td>J24，3.3 V 紅色 jack</td>
+<td>右上三個大電源插座中最右側，旁印 3V3</td>
+<td><strong>+3.3 V</strong></td>
+<td><strong>不接</strong></td>
+</tr>
+<tr>
+<td>J19，5 V 紅色 jack</td>
+<td>右上三個大電源插座中間，旁印 5V0</td>
+<td><strong>不接</strong></td>
+<td><strong>+5.0 V</strong></td>
+</tr>
+<tr>
+<td>J18，3.3 V 來源</td>
+<td>J19／J24 電源座與 LED2／LED3 下方的六腳座<br>在 J21／J22 上方</td>
+<td><strong>3–6 短路</strong>，其餘 OPEN</td>
+<td><strong>1–4 短路</strong>，其餘 OPEN</td>
+</tr>
+<tr>
+<td>J20，5 V 來源</td>
+<td>右側電源區，J22 右邊的四腳座<br>在 J13 上方</td>
+<td><strong>全部 OPEN</strong></td>
+<td><strong>3–4 短路</strong>，1–2 OPEN</td>
+</tr>
+<tr>
+<td>J21，3.3 V 電流橋接</td>
+<td>電源座下方、J13 上方<br>兩個並排直立座的左側，旁印 P3V3</td>
+<td><strong>1–2 短路</strong></td>
+<td><strong>1–2 短路</strong></td>
+</tr>
+<tr>
+<td>J22，5 V 電流橋接</td>
+<td>J21 右側、J20 左側的直立座，旁印 P5V0</td>
+<td>1–2 短路<br>此方案無 5 V，非 MCU 得電必要條件</td>
+<td><strong>1–2 短路</strong></td>
+</tr>
+<tr>
+<td>J13，A0VREFH</td>
+<td>右側中段，J21／J22／J20 下方、LED4～LED7 上方的六列三腳排針<br>最上列</td>
+<td><strong>1–2 短路</strong></td>
+<td><strong>1–2 短路</strong></td>
+</tr>
+<tr>
+<td>J13，A1VREFH</td>
+<td>同一組 J13，由上往下第 2 列，旁印 A1VREFH</td>
+<td><strong>4–5 短路</strong></td>
+<td><strong>4–5 短路</strong></td>
+</tr>
+<tr>
+<td>J13，E0VCC</td>
+<td>同一組 J13，由上往下第 3 列，旁印 E0VCC</td>
+<td><strong>7–8 短路</strong></td>
+<td><strong>7–8 短路</strong></td>
+</tr>
+<tr>
+<td>J13，E1VCC</td>
+<td>同一組 J13，由上往下第 4 列，旁印 E1VCC</td>
+<td><strong>10–11 短路</strong></td>
+<td><strong>10–11 短路</strong></td>
+</tr>
+<tr>
+<td>J13，SYSVCC</td>
+<td>同一組 J13，由上往下第 5 列，旁印 SYSVCC</td>
+<td><strong>13–14 短路</strong></td>
+<td><strong>13–14 短路</strong></td>
+</tr>
+<tr>
+<td>J13，VDDIOF</td>
+<td>同一組 J13，由上往下最下列，旁印 VDDIOF</td>
+<td><strong>16–17 短路</strong></td>
+<td><strong>16–17 短路</strong></td>
+</tr>
+</tbody></table>
+<p>兩種電源共用下列設定，以板載 J-Link debug／VCOM 為使用情境：</p>
+<table>
+<thead>
+<tr>
+<th>元件</th>
+<th>板上相對位置／鄰近標的</th>
+<th>設定</th>
+<th>用途／注意事項</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J16</td>
+<td>左下角，USB J15 正下方，旁印 J-Link COM Port、TXD／RXD</td>
+<td><strong>1–2、3–4 短路</strong></td>
+<td>原生 RLIN31 VCOM<br>不需外加 UART 訊號線</td>
+</tr>
+<tr>
+<td>J37</td>
+<td>左上，LED10～LED17 上方、J14／J23 下方的 LED CTRL 長排針<br>1–2 為最左一組</td>
+<td><strong>1–2 短路</strong>，其餘先 OPEN</td>
+<td>接通 LED10</td>
+</tr>
+<tr>
+<td>J12</td>
+<td>MCU U1 座左下方、J7／J8 上方，旁印 RESET 的三腳座</td>
+<td><strong>1–2 短路</strong></td>
+<td>debugger reset<br><strong>2–3 會把 MCU 保持在 reset</strong></td>
+</tr>
+<tr>
+<td>J11</td>
+<td>左下 SEGGER 標誌框的左上方、靠左板邊，旁印 DBG I/F</td>
+<td><strong>OPEN</strong></td>
+<td>使用板載 debug<br>外接 debugger 時依指南調整</td>
+</tr>
+<tr>
+<td>J9</td>
+<td>USB J15 上方、SEGGER 標誌左下方，旁印 RA4M2 RESET</td>
+<td><strong>OPEN</strong></td>
+<td>讓 RA4M2／J-Link／VCOM 正常執行</td>
+</tr>
+<tr>
+<td>J34／J35／J36</td>
+<td>MCU 座下緣偏右、J25 長排針上方<br>由左至右為 J34 TRST、J35 FLMD、J36 MODE</td>
+<td><strong>全部 OPEN</strong></td>
+<td>正常 user／debug 模式</td>
+</tr>
+<tr>
+<td>J29／J31／J38</td>
+<td>MCU 座上方、J27 長排針下方<br>實際由左至右為 <strong>J29、J38、J31</strong></td>
+<td>OPEN</td>
+<td>本範例不接 main board<br>OPEN 不代表所有 mux 都斷線</td>
+</tr>
+<tr>
+<td>J14／J23</td>
+<td>左上 J37／LED CTRL 上方、J30 下方<br>J14 在左、J23 在右</td>
+<td>暫不接</td>
+<td>未使用外配 pull-up/down 電源</td>
+</tr>
+<tr>
+<td>J30</td>
+<td>最左上角，R-Car 標誌左側，旁印 PULL_DOWN／PULL_UP 的長排針</td>
+<td>暫不接</td>
+<td>未使用外配 pull-up/down 接線</td>
+</tr>
+<tr>
+<td>J32</td>
+<td>右下 SW1 RESET 開關左側、GreenPAK 框下方，旁印 ERROR OUT</td>
+<td>暫不接</td>
+<td>未使用 ERROROUT 監控</td>
+</tr>
+<tr>
+<td>SW1</td>
+<td>最右下角的黑色 RESET 開關，位於 LED4～LED7／GreenPAK 下方</td>
+<td><strong>中間 OFF</strong></td>
+<td>避免停在永久 reset 位置</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>J15 USB-C 供 debug／VCOM 通訊，不能取代 J24／J19 的目標板供電。</strong></li>
+<li>先斷電再改 jumper<br>J18 的 <strong>3–6 不是 3–4</strong>，依 pin1 標示核對，不以左右方向猜測。</li>
+<li>J13 每列只選一個來源<br>外部電源與 main-board 電源不能同時選通。</li>
+<li>J16 維持原生 RLIN31 VCOM 接法。</li>
+<li>PCB revision 與除錯方式對照見 <a href="#serial-device__u5l4-debug-reset">Debug 與獨立執行</a>。</li>
+</ul>
+
+<h2 id="serial-device__u5l4-header-numbering">J25～J28 排針編號</h2>
+<ul>
+<li><strong>板上絲印是 MCU 封裝腳號</strong>。</li>
+<li><code>J28/11</code>（絲印 143） 的 <code>/11</code> 是手冊中的接頭內序號，板上對應的是 <strong>143</strong>。</li>
+<li>依 UM Rev.2.02 Tables 7.6～7.9，兩種編號對照如下：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>排針</th>
+<th>接頭內序號</th>
+<th>板上絲印＝MCU pin</th>
+<th>位置（依上述板卡方向）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J25</td>
+<td>1～44</td>
+<td>1～44</td>
+<td>MCU 座下方</td>
+</tr>
+<tr>
+<td>J26</td>
+<td>1～44</td>
+<td>45～88</td>
+<td>MCU 座右側</td>
+</tr>
+<tr>
+<td>J27</td>
+<td>1～44</td>
+<td>89～132</td>
+<td>MCU 座上方</td>
+</tr>
+<tr>
+<td>J28</td>
+<td>1～44</td>
+<td>133～176</td>
+<td>MCU 座左側</td>
+</tr>
+</tbody></table>
+<p>J16、J37 等其他接頭仍依各自的接頭腳號辨識，不能套用上表的 MCU 絲印編號。</p>
+
+<h2 id="serial-device__u5l4-debug-reset">Debug 與獨立執行</h2>
+<table>
+<thead>
+<tr>
+<th>路徑</th>
+<th>J11（左下SEGGER框左上，DBG I/F<br>V0201/V0202）</th>
+<th>J12（MCU座左下，RESET）</th>
+<th>限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>板載J-Link OB</td>
+<td>OPEN</td>
+<td>1–2</td>
+<td>本專案使用e2 studio U5L Alpha11進行應用Flash下載、除錯及VCOM通訊</td>
+</tr>
+<tr>
+<td>外接E2/E2 Lite／支援的J-Link經J10</td>
+<td>CLOSED</td>
+<td>1–2</td>
+<td>隔離板載debug，核對20-pin 1.27 mm cable與實際U5L工具支援</td>
+</tr>
+<tr>
+<td>正常獨立執行</td>
+<td>依debug使用情況</td>
+<td>OPEN</td>
+<td>使用GreenPAK reset，冷啟動另外驗證</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>使用板載 J-Link 時，e² studio 選擇 J-Link ARM 與 R7F711002EBFP。</p>
+</li>
+<li><p>ISP 更新前先 Terminate 除錯工作階段。改動 J11／J12 前先斷電。</p>
+</li>
+<li><p>J9 保持 OPEN，讓板載 J-Link／VCOM 正常執行。外接 debugger 不會取代 J24／J19 的目標板供電。</p>
+</li>
+<li><p>本範例保留既有 CSA／Option Byte<br>MCU ROM programming 與本指南的 ISP 協定是不同路徑。</p>
+</li>
+</ul>
+
+<h2 id="serial-device__u5l4-board-setup-steps">接線與啟動順序</h2>
 <ol>
-<li><p>在 e² studio 匯入所選工程的 <code>e2studio</code> 目錄，核對專案名稱與 MCU。</p>
+<li><p>斷電核對板號、MCU、20 MHz 晶振與 PCB revision。</p>
 </li>
-<li><p>選取工程後執行 Build Project，確認 Problems 沒有錯誤，並檢查該工程的 Debug 產物。</p>
+<li><p>選定一種供電方式，設定電源與共用 jumper。</p>
 </li>
-<li><p>燒錄器使用 Boot 的 ELF／SREC。ISP Tool 使用配對 App 的 <code>*_update.bin</code>，不能載入 Boot 或整片燒錄檔。</p>
+<li><p>依所選介面接 F24 bridge，接好 GND<br>VCOM 維持獨立。</p>
 </li>
-<li><p>Debug Configurations 核對所選工程與 ELF 完整路徑，再開始安裝。standalone 更新前先 Terminate 除錯工作階段。</p>
+<li><p>接通目標板電源，再以 J15 USB data cable 連接 PC。</p>
+</li>
+<li><p>終端機選 J-Link VCOM，設定 115200、8N1、無流量控制。</p>
+</li>
+<li><p>在 e² studio 核對所選 Boot 工程與 ELF，再進行下載。</p>
+</li>
+<li><p>Terminate 後，以 ISP Tool 探索目標並依所選介面更新配對 App。</p>
 </li>
 </ol>
+
+<h2 id="serial-device__u5l4-board-sources">接線資料來源</h2>
+<ul>
+<li><p>Renesas 176-pin Piggyback Board User’s Manual：R20UT5415ED0202，Rev.2.02，pp.12、19、25–27、32–35、52–59。</p>
+</li>
+<li><p>板卡電路圖：D020707_04_S11_V0202，power、debug／VCOM 與 LED 電路。</p>
+</li>
+<li><p>J25～J28 編號依 Tables 7.6–7.9<br>早期 PCB 的 J31／J38 功能絲印須依對應電路圖辨識。</p>
+<!-- U5L_EVB_SETUP_END --></li>
+</ul>
 <hr>
 <p><a href="#index__article_top">U5L Bootloader</a></p>
 <div class="chapter-start"></div>

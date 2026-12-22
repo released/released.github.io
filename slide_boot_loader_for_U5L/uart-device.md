@@ -40,15 +40,58 @@ MCU 為 `R7F711002AEBFP`，使用 `Y-RCAR-U5L-176PIN-PB-T1-V1`，主振盪器為
 
 - 資料介面： `RLIN30` — `115200 / 8-N-1`。
 
-- [Boot／App](examples.html#device-upgrade-paths) · [接線](serial-device.html#u5l4-evm-wiring) · [量測與報告](experiments.html#u5l4-uart-update-measurements)
+- [Boot／App](examples.html#device-upgrade-paths) · [接線](#u5l4-uart-wiring) · [量測與報告](experiments.html#u5l4-uart-update-measurements)
 
 ## 工程入口
 
-| Item | Value |
+| 項目 | 設定 |
 | --- | --- |
-| Boot project | `Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART` |
+| Boot 工程 | `Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART` |
 | Boot Flash 用量 | 區段合計：`21,744` bytes<br>位址占用：`21,744`／`32,768` bytes<br>尾端連續餘裕：`11,024` bytes<br>[計算方式](architecture.html#boot-flash-usage) |
-| App project | `Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART_app` |
+| App 工程 | `Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART_app` |
+
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+<a id="u5l4-uart-wiring"></a>
+
+## 資料介面與 Log 接線
+
+[EVB 供電與 jumper](evb-setup.html#u5l4-power-jumpers) · [Debug 與獨立執行](evb-setup.html#u5l4-debug-reset)
+
+| 用途 | U5L MCU 訊號 | MCU pin | 板上接點／jumper |
+| --- | --- | --- | --- |
+| Device TX | `P00_2 / RLIN30 TX` | `20` | J25/20（絲印 20） |
+| Device RX | `P00_3 / RLIN30 RX` | `21` | J25/21（絲印 21） |
+| Log TX | `P00_5 / RLIN31 TX` | `24` | J25/24（絲印 24）、J16/1 |
+| Log RX | `P00_4 / RLIN31 RX` | `23` | J25/23（絲印 23）、J16/3 |
+| LED10 | `P18_0` | `143` | J28/11（絲印 143）、J37 1–2 |
+
+- J25～J28 的板上絲印是 MCU 封裝腳號。
+- 例如 `J28/11`（絲印 143）的 `/11` 是接頭內序號。
+- J16／J37 仍依各自的接頭腳號。
+
+
+| F24 Bridge | U5L Device | 方向 |
+| --- | --- | --- |
+| UART1 TX `P74` | RLIN30 RX `P00_3`，J25/21（絲印 21） | Bridge → Device |
+| UART1 RX `P75` | RLIN30 TX `P00_2`，J25/20（絲印 20） | Device → Bridge |
+| GND | J17，黑色 GND jack | 共地 |
+
+- RLIN30 資料介面使用 115200、8N1、無流量控制<br>TX／RX 交叉連接。
+
+- J16 位於左下 USB J15 正下方<br>1–2、3–4 短路，將 RLIN31 接至板載 VCOM。資料線與 Log 分開。
+
+- J37 位於左上 LED10～LED17 上方<br>最左側 1–2 短路後接通 LED10。
+
+- OSTM0 以 IRQ28 提供 1 ms tick。
+
+- Boot 每 500 ms、App 每 125 ms 切換 LED10。
+
+- Boot／App 每秒輸出獨立 ALIVE counter。
+
+- App 透過 RLIN31 接收 Z/z 一般重置<br>Boot 不處理此按鍵。
+
+<!-- U5L_INTERFACE_WIRING_END -->
 
 ## 更新流程
 
@@ -60,7 +103,7 @@ MCU 為 `R7F711002AEBFP`，使用 `Y-RCAR-U5L-176PIN-PB-T1-V1`，主振盪器為
 
 [Tool 操作](../slide_simple_renesas_isp_tool/uart.html) · [App → Boot](app-development.html#app-enter-boot)
 
-[Integration](project-integration.html#porting-profile-u5l4-uart) · [App → Boot](app-development.html#enter-profile-u5l4-uart)
+[逐步導入](project-integration.html#porting-profile-u5l4-uart) · [App → Boot](app-development.html#enter-profile-u5l4-uart)
 
 ---
 

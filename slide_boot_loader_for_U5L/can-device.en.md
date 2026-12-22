@@ -40,27 +40,72 @@ The MCU is `R7F711002AEBFP`, on `Y-RCAR-U5L-176PIN-PB-T1-V1`, with a `20MHz` mai
 
 - Data interface: `RS-CANFD0 / CAN0` — `500kbit/s / Classical`.
 
-- [Boot／App](examples.html#device-upgrade-paths) · [Wiring](serial-device.html#u5l4-evm-wiring) · [Measurements and reports](experiments.html#u5l4-can-update-measurements)
+- [Boot／App](examples.html#device-upgrade-paths) · [Wiring](#u5l4-can-wiring) · [Measurements and reports](experiments.html#u5l4-can-update-measurements)
 
 ## Project entries
 
-| Item | Value |
+| Item | Setting |
 | --- | --- |
 | Boot project | `Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN` |
 | Boot Flash usage | Allocated sections: `28,576` bytes<br>Address span: `28,576` / `32,768` bytes<br>Contiguous tail: `4,192` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_app` |
 
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+<a id="u5l4-can-wiring"></a>
+
+## Data interface and Log wiring
+
+[EVB power and jumper](evb-setup.html#u5l4-power-jumpers) · [Debug and standalone operation](evb-setup.html#u5l4-debug-reset)
+
+| Purpose | U5L MCU signal | MCU pin | Board connection / jumper |
+| --- | --- | --- | --- |
+| CAN TX | `P00_0 / CAN0 TX` | `18` | J25/18 (silkscreen 18) |
+| CAN RX | `P00_1 / CAN0 RX` | `19` | J25/19 (silkscreen 19) |
+| Log TX | `P00_5 / RLIN31 TX` | `24` | J25/24 (silkscreen 24), J16/1 |
+| Log RX | `P00_4 / RLIN31 RX` | `23` | J25/23 (silkscreen 23), J16/3 |
+| LED10 | `P18_0` | `143` | J28/11 (silkscreen 143), J37 1–2 |
+
+- Silkscreen beside J25–J28 gives the MCU package pin.
+- In `J28/11` (silkscreen 143), `/11` is the connector-local pin.
+- J16/J37 retain their own connector numbering.
+
+
+- Connect U5L CAN TX to external transceiver TXD<br>Connect transceiver RXD to U5L CAN RX.
+
+- Connect F24 CANH/CANL to transceiver CANH/CANL respectively, with a common reference ground.
+
+- The Piggyback board has no onboard CAN transceiver<br>CANH/CANL do not connect to MCU GPIO.
+
+- Terminate both bus ends. Transceiver I/O must match U5L 3.3 V.
+
+- This example uses CAN0 of RS-CANFD0; CANXL is not used.
+
+- J16 is directly below USB J15 at the bottom left<br>Bridge 1–2 and 3–4 for onboard RLIN31/VCOM. Keep data separate from Log.
+
+- J37 is above LED10–LED17 at the top left<br>The leftmost pair 1–2 connects LED10.
+
+- OSTM0 uses IRQ28 for a 1 ms tick.
+
+- Boot toggles LED10 every 500 ms; App every 125 ms.
+
+- Boot/App emit an independent ALIVE counter once per second.
+
+- App accepts Z/z through RLIN31 for a normal reset<br>Boot does not process this key.
+
+<!-- U5L_INTERFACE_WIRING_END -->
+
 ## Update flow
 
 Use shared CAN v5: discovery, Enter Boot, RESET Metadata, 64 ordered Metadata chunks, SEAL, START, 64-byte block, COMMIT, END, then App confirmation.
 
-The RX FIFO interrupt only moves bounded frame data; the foreground executes the protocol and Flash operations. CAN FD retains FDF／BRS／DLC checks, with FF in unused bytes of the final 64-byte block.
+RX FIFO interrupts only move bounded frame. Foreground code handles the protocol and Flash.
 
 [Shared packet definitions](../slide_boot_loader_for_RL78/reference.html#guide-reference-10)
 
 [Tool operation](../slide_simple_renesas_isp_tool/can-update.html) · [App → Boot](app-development.html#app-enter-boot)
 
-[Integration](project-integration.html#porting-profile-u5l4-can) · [App → Boot](app-development.html#enter-profile-u5l4-can)
+[Step-by-step integration](project-integration.html#porting-profile-u5l4-can) · [App → Boot](app-development.html#enter-profile-u5l4-can)
 
 ---
 

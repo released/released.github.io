@@ -40,15 +40,58 @@ The MCU is `R7F711002AEBFP`, on `Y-RCAR-U5L-176PIN-PB-T1-V1`, with a `20MHz` mai
 
 - Data interface: `RLIN30` — `115200 / XMODEM-CRC128`.
 
-- [Boot／App](examples.html#device-upgrade-paths) · [Wiring](serial-device.html#u5l4-evm-wiring) · [Measurements and reports](experiments.html#u5l4-xmodem-update-measurements)
+- [Boot／App](examples.html#device-upgrade-paths) · [Wiring](#u5l4-xmodem-wiring) · [Measurements and reports](experiments.html#u5l4-xmodem-update-measurements)
 
 ## Project entries
 
-| Item | Value |
+| Item | Setting |
 | --- | --- |
 | Boot project | `Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem` |
 | Boot Flash usage | Allocated sections: `22,416` bytes<br>Address span: `22,416` / `32,768` bytes<br>Contiguous tail: `10,352` bytes<br>[Calculation basis](architecture.html#boot-flash-usage) |
 | App project | `Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem_app` |
+
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+<a id="u5l4-xmodem-wiring"></a>
+
+## Data interface and Log wiring
+
+[EVB power and jumper](evb-setup.html#u5l4-power-jumpers) · [Debug and standalone operation](evb-setup.html#u5l4-debug-reset)
+
+| Purpose | U5L MCU signal | MCU pin | Board connection / jumper |
+| --- | --- | --- | --- |
+| Device TX | `P00_2 / RLIN30 TX` | `20` | J25/20 (silkscreen 20) |
+| Device RX | `P00_3 / RLIN30 RX` | `21` | J25/21 (silkscreen 21) |
+| Log TX | `P00_5 / RLIN31 TX` | `24` | J25/24 (silkscreen 24), J16/1 |
+| Log RX | `P00_4 / RLIN31 RX` | `23` | J25/23 (silkscreen 23), J16/3 |
+| LED10 | `P18_0` | `143` | J28/11 (silkscreen 143), J37 1–2 |
+
+- Silkscreen beside J25–J28 gives the MCU package pin.
+- In `J28/11` (silkscreen 143), `/11` is the connector-local pin.
+- J16/J37 retain their own connector numbering.
+
+
+| F24 Bridge | U5L Device | Direction |
+| --- | --- | --- |
+| UART1 TX `P74` | RLIN30 RX `P00_3`, J25/21 (silkscreen 21) | Bridge → Device |
+| UART1 RX `P75` | RLIN30 TX `P00_2`, J25/20 (silkscreen 20) | Device → Bridge |
+| GND | J17, black GND jack | Common ground |
+
+- The RLIN30 data interface uses 115200, 8N1, with no flow control<br>Cross-connect TX/RX.
+
+- J16 is directly below USB J15 at the bottom left<br>Bridge 1–2 and 3–4 for onboard RLIN31/VCOM. Keep data separate from Log.
+
+- J37 is above LED10–LED17 at the top left<br>The leftmost pair 1–2 connects LED10.
+
+- OSTM0 uses IRQ28 for a 1 ms tick.
+
+- Boot toggles LED10 every 500 ms; App every 125 ms.
+
+- Boot/App emit an independent ALIVE counter once per second.
+
+- App accepts Z/z through RLIN31 for a normal reset<br>Boot does not process this key.
+
+<!-- U5L_INTERFACE_WIRING_END -->
 
 ## Update flow
 
@@ -60,7 +103,7 @@ Control packets still use framed ISP; only the data stream uses XMODEM-CRC128. D
 
 [Tool operation](../slide_simple_renesas_isp_tool/xmodem.html) · [App → Boot](app-development.html#app-enter-boot)
 
-[Integration](project-integration.html#porting-profile-u5l4-xmodem) · [App → Boot](app-development.html#enter-profile-u5l4-xmodem)
+[Step-by-step integration](project-integration.html#porting-profile-u5l4-xmodem) · [App → Boot](app-development.html#enter-profile-u5l4-xmodem)
 
 ---
 

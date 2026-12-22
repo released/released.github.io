@@ -48,19 +48,19 @@
 <ul>
 <li><p>資料介面： <code>RS-CANFD0 / CAN0</code> — <code>500kbit/s / 2Mbit/s / BRS</code>。</p>
 </li>
-<li><p><a href="examples.html#device-upgrade-paths">Boot／App</a> · <a href="serial-device.html#u5l4-evm-wiring">接線</a> · <a href="experiments.html#u5l4-can-fd-update-measurements">量測與報告</a></p>
+<li><p><a href="examples.html#device-upgrade-paths">Boot／App</a> · <a href="#u5l4-can-fd-wiring">接線</a> · <a href="experiments.html#u5l4-can-fd-update-measurements">量測與報告</a></p>
 </li>
 </ul>
 <h2 id="工程入口">工程入口</h2>
 <table>
 <thead>
 <tr>
-<th>Item</th>
-<th>Value</th>
+<th>項目</th>
+<th>設定</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Boot project</td>
+<td>Boot 工程</td>
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD</code></td>
 </tr>
 <tr>
@@ -68,15 +68,92 @@
 <td>區段合計：<code>28,568</code> bytes<br>位址占用：<code>28,568</code>／<code>32,768</code> bytes<br>尾端連續餘裕：<code>4,200</code> bytes<br><a href="architecture.html#boot-flash-usage">計算方式</a></td>
 </tr>
 <tr>
-<td>App project</td>
+<td>App 工程</td>
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="u5l4-can-fd-wiring">資料介面與 Log 接線</h2>
+<p><a href="evb-setup.html#u5l4-power-jumpers">EVB 供電與 jumper</a> · <a href="evb-setup.html#u5l4-debug-reset">Debug 與獨立執行</a></p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>U5L MCU 訊號</th>
+<th>MCU pin</th>
+<th>板上接點／jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN TX</td>
+<td><code>P00_0 / CAN0 TX</code></td>
+<td><code>18</code></td>
+<td>J25/18（絲印 18）</td>
+</tr>
+<tr>
+<td>CAN RX</td>
+<td><code>P00_1 / CAN0 RX</code></td>
+<td><code>19</code></td>
+<td>J25/19（絲印 19）</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24（絲印 24）、J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23（絲印 23）、J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11（絲印 143）、J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>J25～J28 的板上絲印是 MCU 封裝腳號。</p>
+</li>
+<li><p>例如 <code>J28/11</code>（絲印 143）的 <code>/11</code> 是接頭內序號。</p>
+</li>
+<li><p>J16／J37 仍依各自的接頭腳號。</p>
+</li>
+<li><p>U5L CAN TX 接外接收發器 TXD<br>收發器 RXD 接 U5L CAN RX。</p>
+</li>
+<li><p>F24 CANH／CANL 分別接收發器 CANH／CANL，並建立共同參考地。</p>
+</li>
+<li><p>Piggyback board 沒有板載 CAN 收發器<br>CANH／CANL 不接 MCU GPIO。</p>
+</li>
+<li><p>CAN FD 使用支援 FD data rate 的收發器。總線兩端配置終端電阻，收發器 I/O 須符合 U5L 3.3 V。</p>
+</li>
+<li><p>本範例使用 RS-CANFD0 的 CAN0，不使用 CANXL。</p>
+</li>
+<li><p>J16 位於左下 USB J15 正下方<br>1–2、3–4 短路，將 RLIN31 接至板載 VCOM。資料線與 Log 分開。</p>
+</li>
+<li><p>J37 位於左上 LED10～LED17 上方<br>最左側 1–2 短路後接通 LED10。</p>
+</li>
+<li><p>OSTM0 以 IRQ28 提供 1 ms tick。</p>
+</li>
+<li><p>Boot 每 500 ms、App 每 125 ms 切換 LED10。</p>
+</li>
+<li><p>Boot／App 每秒輸出獨立 ALIVE counter。</p>
+</li>
+<li><p>App 透過 RLIN31 接收 Z/z 一般重置<br>Boot 不處理此按鍵。</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程">更新流程</h2>
 <p>使用共用 CAN v5：探索、Enter Boot、RESET Metadata、64 組有序 Metadata、SEAL、START、64-byte block、COMMIT、END，再確認 App。</p>
 <p>RX FIFO 中斷僅搬移有界 frame，前景執行協定與 Flash。CAN FD 保留 FDF／BRS／DLC 檢查，最後 64-byte block 的未使用部分為 FF。</p>
 <p><a href="../slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format">共用封包定義</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/can-fd.html">Tool 操作</a> · <a href="app-development.html#app-enter-boot">App → Boot</a></p>
-<p><a href="project-integration.html#porting-profile-u5l4-can-fd">Integration</a> · <a href="app-development.html#enter-profile-u5l4-can-fd">App → Boot</a></p>
+<p><a href="project-integration.html#porting-profile-u5l4-can-fd">逐步導入</a> · <a href="app-development.html#enter-profile-u5l4-can-fd">App → Boot</a></p>
 <hr>
 <p><a href="index.html">U5L Bootloader</a></p>

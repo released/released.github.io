@@ -1,0 +1,351 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">U5L Bootloader</a> · <a href="serial-device.html">Serial projects, EVM and wiring</a></p>
+
+<h1 id="article_top">EVB power, jumper and debugging</h1>
+<p>Locate and configure power, common jumper, VCOM and the debug path on the board.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/serial-device.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/serial-device.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/serial-device.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/serial-device.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="u5l4-board-identity">EVM and active peripherals</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EVM</td>
+<td><strong>Y-RCAR-U5L-176PIN-PB-T1-V1</strong></td>
+</tr>
+<tr>
+<td>Target MCU</td>
+<td><strong>R7F711002AEBFP</strong>, R-Car U5L4, QFP176, Ethernet T1S variant</td>
+</tr>
+<tr>
+<td>e2 studio Alpha11 Device</td>
+<td><strong>R7F711002EBFP</strong><br>The Device selection omits the middle <code>A</code></td>
+</tr>
+<tr>
+<td>Main crystal</td>
+<td><strong>Install a 20 MHz crystal at J33</strong><br>Between the MCU socket and long header J26, above J4/J5<br>J33 is not a jumper position</td>
+</tr>
+<tr>
+<td>PC connection</td>
+<td><strong>J15 USB-C</strong>: onboard J-Link debug/VCOM<br>The target board still needs an independent external supply</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>Orientation: <strong>jumper/component side up, USB J15 at the bottom left, J17/J19/J24 power jacks at the top right</strong>.</p>
+</li>
+<li><p>The large central socket is MCU U1.</p>
+</li>
+<li><p>The black switch at the bottom right is SW1 RESET.</p>
+</li>
+<li><p>Locations follow the front views in the board manual Rev.2.02 pp.12,19.</p>
+</li>
+<li><p>The interface pages describe the respective UART/Xmodem, I2C and CAN/CAN FD data pins.</p>
+</li>
+<li><p>RLIN31 VCOM, OSTM0 and LED10 retain the board configuration<br>The ISP timer ISR sets flags<br>foreground code handles LED and Log.</p>
+</li>
+</ul>
+
+<h2 id="u5l4-power-jumpers">Power inputs and jumpers</h2>
+<ul>
+<li>The default uses <strong>external 3.3 V</strong>, without a main board.</li>
+<li>Select one of the following supply options.</li>
+<li>The 5 V option uses the onboard regulator<br><strong>MCU I/O and VCOM remain at 3.3 V</strong>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Connection / jumper</th>
+<th>Board location / nearby landmark</th>
+<th>External 3.3 V (default)</th>
+<th>External 5 V</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J17, black GND jack</td>
+<td>Leftmost of the three large power jacks at the top right<br>black</td>
+<td>Supply negative</td>
+<td>Supply negative</td>
+</tr>
+<tr>
+<td>J24, red 3.3 V jack</td>
+<td>Rightmost power jack at the top right, marked 3V3</td>
+<td><strong>+3.3 V</strong></td>
+<td><strong>Disconnected</strong></td>
+</tr>
+<tr>
+<td>J19, red 5 V jack</td>
+<td>Middle power jack at the top right, marked 5V0</td>
+<td><strong>Disconnected</strong></td>
+<td><strong>+5.0 V</strong></td>
+</tr>
+<tr>
+<td>J18, 3.3 V source</td>
+<td>Six-pin header below J19/J24 power jacks and LED2/LED3<br>Above J21/J22</td>
+<td><strong>Bridge 3–6</strong>, other pairs OPEN</td>
+<td><strong>Bridge 1–4</strong>, other pairs OPEN</td>
+</tr>
+<tr>
+<td>J20, 5 V source</td>
+<td>Four-pin header to the right of J22 in the right-side power area<br>Above J13</td>
+<td><strong>All OPEN</strong></td>
+<td><strong>Bridge 3–4</strong>, pins 1–2 OPEN</td>
+</tr>
+<tr>
+<td>J21, 3.3 V current bridge</td>
+<td>Below the power jacks, above J13<br>Left of the two adjacent vertical headers, marked P3V3</td>
+<td><strong>Bridge 1–2</strong></td>
+<td><strong>Bridge 1–2</strong></td>
+</tr>
+<tr>
+<td>J22, 5 V current bridge</td>
+<td>Vertical header right of J21 and left of J20, marked P5V0</td>
+<td>Bridge 1–2<br>No 5 V is present<br>this is not required for MCU power in this option</td>
+<td><strong>Bridge 1–2</strong></td>
+</tr>
+<tr>
+<td>J13，A0VREFH</td>
+<td>Six-row, three-pin header below J21/J22/J20 and above LED4–LED7 on the right<br>Top row</td>
+<td><strong>Bridge 1–2</strong></td>
+<td><strong>Bridge 1–2</strong></td>
+</tr>
+<tr>
+<td>J13，A1VREFH</td>
+<td>Same J13, row 2 from the top, marked A1VREFH</td>
+<td><strong>Bridge 4–5</strong></td>
+<td><strong>Bridge 4–5</strong></td>
+</tr>
+<tr>
+<td>J13，E0VCC</td>
+<td>Same J13, row 3 from the top, marked E0VCC</td>
+<td><strong>Bridge 7–8</strong></td>
+<td><strong>Bridge 7–8</strong></td>
+</tr>
+<tr>
+<td>J13，E1VCC</td>
+<td>Same J13, row 4 from the top, marked E1VCC</td>
+<td><strong>Bridge 10–11</strong></td>
+<td><strong>Bridge 10–11</strong></td>
+</tr>
+<tr>
+<td>J13，SYSVCC</td>
+<td>Same J13, row 5 from the top, marked SYSVCC</td>
+<td><strong>Bridge 13–14</strong></td>
+<td><strong>Bridge 13–14</strong></td>
+</tr>
+<tr>
+<td>J13，VDDIOF</td>
+<td>Same J13, bottom row, marked VDDIOF</td>
+<td><strong>Bridge 16–17</strong></td>
+<td><strong>Bridge 16–17</strong></td>
+</tr>
+</tbody></table>
+<p>Both supply options use the following settings for onboard J-Link debug/VCOM:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Board location / nearby landmark</th>
+<th>Setting</th>
+<th>Purpose / condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J16</td>
+<td>Bottom left, directly below USB J15, marked J-Link COM Port and TXD/RXD</td>
+<td><strong>Bridge 1–2 and 3–4</strong></td>
+<td>Native RLIN31 VCOM<br>No extra UART signal wires</td>
+</tr>
+<tr>
+<td>J37</td>
+<td>Long LED CTRL header above LED10–LED17 and below J14/J23 at the top left<br>Pair 1–2 is at the far left</td>
+<td><strong>Bridge 1–2</strong>, leave other pairs OPEN initially</td>
+<td>Connect LED10</td>
+</tr>
+<tr>
+<td>J12</td>
+<td>Below the lower-left corner of MCU U1, above J7/J8<br>three-pin header marked RESET</td>
+<td><strong>Bridge 1–2</strong></td>
+<td>debugger reset<br><strong>2–3 hold the MCU in reset</strong></td>
+</tr>
+<tr>
+<td>J11</td>
+<td>Upper-left part of the SEGGER box at the bottom left, beside the left board edge<br>marked DBG I/F</td>
+<td><strong>OPEN</strong></td>
+<td>Onboard debug<br>Follow the guide when using an external debugger</td>
+</tr>
+<tr>
+<td>J9</td>
+<td>Above USB J15, below and left of the SEGGER logo<br>marked RA4M2 RESET</td>
+<td><strong>OPEN</strong></td>
+<td>Keep RA4M2/J-Link/VCOM running</td>
+</tr>
+<tr>
+<td>J34／J35／J36</td>
+<td>Below the MCU socket toward the right, above long header J25<br>Left to right: J34 TRST, J35 FLMD, J36 MODE</td>
+<td><strong>All OPEN</strong></td>
+<td>Normal user/debug mode</td>
+</tr>
+<tr>
+<td>J29／J31／J38</td>
+<td>Above the MCU socket, below long header J27<br>Physical left-to-right order: <strong>J29, J38, J31</strong></td>
+<td>OPEN</td>
+<td>No main board is connected in this example<br>OPEN does not disconnect every mux route</td>
+</tr>
+<tr>
+<td>J14／J23</td>
+<td>Above J37/LED CTRL and below J30 at the top left<br>J14 on the left, J23 on the right</td>
+<td>Leave unconnected initially</td>
+<td>External pull-up/down supplies are not used</td>
+</tr>
+<tr>
+<td>J30</td>
+<td>Top-left corner, left of the R-Car logo<br>long header marked PULL_DOWN/PULL_UP</td>
+<td>Leave unconnected initially</td>
+<td>External pull-up/down wiring is not used</td>
+</tr>
+<tr>
+<td>J32</td>
+<td>Bottom right, left of SW1 RESET and below the GreenPAK box<br>marked ERROR OUT</td>
+<td>Leave unconnected initially</td>
+<td>ERROROUT monitoring is not used</td>
+</tr>
+<tr>
+<td>SW1</td>
+<td>Black RESET switch at the bottom-right corner, below LED4–LED7/GreenPAK</td>
+<td><strong>Center OFF</strong></td>
+<td>Avoid the permanent-reset position</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>J15 USB-C provides debug/VCOM communication<br>it does not replace target power through J24/J19.</strong></li>
+<li>Power off before changing jumper<br>J18 <strong>3–6 is not 3–4</strong>. Check the pin1 marking instead of guessing by direction.</li>
+<li>Select only one source in each J13 row<br>Do not combine external and main-board supplies.</li>
+<li>Keep J16 on its native RLIN31 VCOM path.</li>
+<li>See <a href="#u5l4-debug-reset">Debug and standalone operation</a> for the PCB revision and debug-path comparison.</li>
+</ul>
+
+<h2 id="u5l4-header-numbering">J25–J28 pin numbering</h2>
+<ul>
+<li><strong>Board silkscreen numbers are MCU package pins</strong>.</li>
+<li>In <code>J28/11</code> (silkscreen 143), <code>/11</code> is the connector-local pin in the manual<br>the board marking is <strong>143</strong>.</li>
+<li>UM Rev.2.02 Tables 7.6–7.9 provide this mapping:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Connector-local pins</th>
+<th>Board silkscreen = MCU pins</th>
+<th>Position in the orientation above</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J25</td>
+<td>1～44</td>
+<td>1～44</td>
+<td>Below the MCU socket</td>
+</tr>
+<tr>
+<td>J26</td>
+<td>1～44</td>
+<td>45～88</td>
+<td>Right of the MCU socket</td>
+</tr>
+<tr>
+<td>J27</td>
+<td>1～44</td>
+<td>89～132</td>
+<td>Above the MCU socket</td>
+</tr>
+<tr>
+<td>J28</td>
+<td>1～44</td>
+<td>133～176</td>
+<td>Left of the MCU socket</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Other headers such as J16 and J37 retain their own connector pin numbering</li>
+<li>the MCU silkscreen mapping above does not apply to them.</li>
+</ul>
+
+<h2 id="u5l4-debug-reset">Debug and standalone operation</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>J11 (top-left of the SEGGER box at the bottom left, DBG I/F<br>V0201/V0202)</th>
+<th>J12 (below the lower-left corner of the MCU socket, RESET)</th>
+<th>Conditions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Onboard J-Link OB</td>
+<td>OPEN</td>
+<td>1–2</td>
+<td>This project uses e2 studio U5L Alpha11 for application Flash download, debugging and VCOM communication</td>
+</tr>
+<tr>
+<td>External E2/E2 Lite or supported J-Link through J10</td>
+<td>CLOSED</td>
+<td>1–2</td>
+<td>Isolate onboard debug<br>check the 20-pin 1.27 mm cable and actual U5L tool support</td>
+</tr>
+<tr>
+<td>Normal standalone operation</td>
+<td>According to the debug path in use</td>
+<td>OPEN</td>
+<td>Use the GreenPAK reset path<br>check cold startup separately</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>For onboard J-Link, select J-Link ARM and R7F711002EBFP in e² studio.</p>
+</li>
+<li><p>Before ISP updates, Terminate the debug session. Power off before changing J11/J12.</p>
+</li>
+<li><p>Keep J9 OPEN for onboard J-Link/VCOM operation. An external debugger does not replace target power through J24/J19.</p>
+</li>
+<li><p>This example preserves the existing CSA/Option Byte<br>MCU ROM programming and this guide's ISP protocol are separate paths.</p>
+</li>
+</ul>
+
+<h2 id="u5l4-board-setup-steps">Wiring and startup sequence</h2>
+<ol>
+<li><p>With power off, check the board ID, MCU, 20 MHz oscillator and PCB revision.</p>
+</li>
+<li><p>Select one supply option and configure its power and common jumper.</p>
+</li>
+<li><p>Connect the selected interface to the F24 bridge and connect GND<br>Keep VCOM separate.</p>
+</li>
+<li><p>Apply target power, then connect PC using a J15 USB data cable.</p>
+</li>
+<li><p>Select the J-Link VCOM terminal port at 115200, 8N1, with no flow control.</p>
+</li>
+<li><p>Check the selected Boot project and ELF in e² studio before download.</p>
+</li>
+<li><p>After Terminate, discover the target with ISP Tool and update the paired App through the selected interface.</p>
+</li>
+</ol>
+
+<h2 id="u5l4-board-sources">Wiring sources</h2>
+<ul>
+<li><p>Renesas 176-pin Piggyback Board User’s Manual：R20UT5415ED0202，Rev.2.02，pp.12、19、25–27、32–35、52–59。</p>
+</li>
+<li><p>Board schematic: D020707_04_S11_V0202, covering the power, debug/VCOM and LED circuits.</p>
+</li>
+<li><p>J25–J28 numbering follows Tables 7.6–7.9<br>Check the matching schematic for J31/J38 markings on early PCB revisions.</p>
+</li>
+</ul>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="serial-device.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

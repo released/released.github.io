@@ -23,41 +23,47 @@
 
 <a id="u5l4-evm-wiring"></a>
 
-MCU 為 `R7F711002AEBFP`，使用 `Y-RCAR-U5L-176PIN-PB-T1-V1`，主振盪器為 `20MHz`。
+<a id="資料介面與-log"></a>
 
-## 資料介面與 Log
+## 使用的 EVM 與周邊
 
-| 用途 | MCU 訊號 | 實體 pin／接頭位置／絲印 |
-| --- | --- | --- |
-| UART／Xmodem TX | P00_2 / RLIN30 TX | 20 / J25 local 20 / 20 |
-| UART／Xmodem RX | P00_3 / RLIN30 RX | 21 / J25 local 21 / 21 |
-| I2C SDA | P00_11 / RIIC0 SDA | 26 / J25 local 26 / 26 |
-| I2C SCL | P00_12 / RIIC0 SCL | 27 / J25 local 27 / 27 |
-| CAN／CAN FD TX | P00_0 / CAN0 TX | 18 / J25 local 18 / 18 |
-| CAN／CAN FD RX | P00_1 / CAN0 RX | 19 / J25 local 19 / 19 |
-| Log TX | P00_5 / RLIN31 TX | 24 / J25 local 24 / 24 |
-| Log RX | P00_4 / RLIN31 RX | 23 / J25 local 23 / 23 |
-| LED10 | P18_0 | 143 / J28 local 11 / 143 |
+| 項目 | 設定 |
+| --- | --- |
+| EVM | **Y-RCAR-U5L-176PIN-PB-T1-V1** |
+| 目標 MCU | **R7F711002AEBFP**，QFP176 |
+| e² studio Alpha11 Device | **R7F711002EBFP** |
+| 主晶振 | **J33 安裝 20 MHz 晶振**<br>不是短路帽位置 |
+| PC 連線 | **J15 USB-C**，板載 J-Link debug／RLIN31 VCOM |
 
-- UART／Xmodem TX 接 F24 UART1 RX，RX 接 F24 UART1 TX，並共地。板上 VCOM 經 J16 的 1–2／3–4 接 RLIN31，只作 Log。
+先核對 [EVB 供電、jumper 與除錯](evb-setup.html)，再查閱所選介面的接線。
 
-- I2C 使用外接上拉電阻，電壓須符合兩側 I/O。SDA／SCL 分別對接 F24 所選 I2C port。
-
-- CAN／CAN FD 必須經目標端 CAN 收發器，再接 F24 的 CANH／CANL。依總線兩端配置終端電阻，並確認共同參考地。
-
-- J25／J26／J27／J28 絲印對應 MCU pin number，接頭 local position 與絲印不可混用。LED10 需 J37 的 1–2 連接。
+| 介面 | 接線速查 |
+| --- | --- |
+| CAN | [資料接線、Log 與實體 pin](can-device.html#u5l4-can-wiring) |
+| CAN FD | [資料接線、Log 與實體 pin](can-fd-device.html#u5l4-can-fd-wiring) |
+| I2C | [資料接線、Log 與實體 pin](i2c-device.html#u5l4-i2c-wiring) |
+| UART | [資料接線、Log 與實體 pin](uart-device.html#u5l4-uart-wiring) |
+| Xmodem | [資料接線、Log 與實體 pin](xmodem-device.html#u5l4-xmodem-wiring) |
 
 <a id="guide-serial-device-2"></a>
 
-## IDE 與產物
+<a id="ide-與產物"></a>
 
-1. 在 e² studio 匯入所選工程的 `e2studio` 目錄，核對專案名稱與 MCU。
+## 在 e² studio 使用
 
-2. 選取工程後執行 Build Project，確認 Problems 沒有錯誤，並檢查該工程的 Debug 產物。
+1. 開啟 e² studio U5L Alpha11，選擇與工程資料夾分離的 Eclipse workspace。
 
-3. 燒錄器使用 Boot 的 ELF／SREC。ISP Tool 使用配對 App 的 `*_update.bin`，不能載入 Boot 或整片燒錄檔。
+2. 選擇 File → Import → General → Existing Projects into Workspace，指定所選工程的 `e2studio` 目錄。
 
-4. Debug Configurations 核對所選工程與 ELF 完整路徑，再開始安裝。standalone 更新前先 Terminate 除錯工作階段。
+3. 取消 Copy projects into workspace，保留工程根目錄與相對路徑。
+
+4. 選取目標工程，使用 Debug／GNU Arm Embedded 13.2.1，執行 Build Project。
+
+5. 在 Debug Configurations 核對工程名稱與 ELF 完整路徑<br>Debugger 選 J-Link ARM／R7F711002EBFP。
+
+6. 使用 Boot 的 ELF／SREC 進行首次下載。ISP Tool 使用配對 App 的 `*_update.bin`。
+
+7. standalone ISP 更新前先 Terminate 除錯工作階段，並依所選 reset 路徑核對 J11／J12。
 
 <!-- TASK_BODY_END -->
 

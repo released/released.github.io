@@ -255,7 +255,7 @@
 <ul>
 <li><p>Data interface: <code>RS-CANFD0 / CAN0</code> — <code>500kbit/s / Classical</code>.</p>
 </li>
-<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">Wiring</a> · <a href="#experiments__u5l4-can-update-measurements">Measurements and reports</a></p>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#can-device__u5l4-can-wiring">Wiring</a> · <a href="#experiments__u5l4-can-update-measurements">Measurements and reports</a></p>
 </li>
 </ul>
 <h2 id="工程入口">Project entries</h2>
@@ -263,7 +263,7 @@
 <thead>
 <tr>
 <th>Item</th>
-<th>Value</th>
+<th>Setting</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -279,12 +279,89 @@
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="can-device__u5l4-can-wiring">Data interface and Log wiring</h2>
+<p><a href="#serial-device__u5l4-power-jumpers">EVB power and jumper</a> · <a href="#serial-device__u5l4-debug-reset">Debug and standalone operation</a></p>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>U5L MCU signal</th>
+<th>MCU pin</th>
+<th>Board connection / jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN TX</td>
+<td><code>P00_0 / CAN0 TX</code></td>
+<td><code>18</code></td>
+<td>J25/18 (silkscreen 18)</td>
+</tr>
+<tr>
+<td>CAN RX</td>
+<td><code>P00_1 / CAN0 RX</code></td>
+<td><code>19</code></td>
+<td>J25/19 (silkscreen 19)</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24 (silkscreen 24), J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23 (silkscreen 23), J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11 (silkscreen 143), J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>Silkscreen beside J25–J28 gives the MCU package pin.</p>
+</li>
+<li><p>In <code>J28/11</code> (silkscreen 143), <code>/11</code> is the connector-local pin.</p>
+</li>
+<li><p>J16/J37 retain their own connector numbering.</p>
+</li>
+<li><p>Connect U5L CAN TX to external transceiver TXD<br>Connect transceiver RXD to U5L CAN RX.</p>
+</li>
+<li><p>Connect F24 CANH/CANL to transceiver CANH/CANL respectively, with a common reference ground.</p>
+</li>
+<li><p>The Piggyback board has no onboard CAN transceiver<br>CANH/CANL do not connect to MCU GPIO.</p>
+</li>
+<li><p>Terminate both bus ends. Transceiver I/O must match U5L 3.3 V.</p>
+</li>
+<li><p>This example uses CAN0 of RS-CANFD0; CANXL is not used.</p>
+</li>
+<li><p>J16 is directly below USB J15 at the bottom left<br>Bridge 1–2 and 3–4 for onboard RLIN31/VCOM. Keep data separate from Log.</p>
+</li>
+<li><p>J37 is above LED10–LED17 at the top left<br>The leftmost pair 1–2 connects LED10.</p>
+</li>
+<li><p>OSTM0 uses IRQ28 for a 1 ms tick.</p>
+</li>
+<li><p>Boot toggles LED10 every 500 ms; App every 125 ms.</p>
+</li>
+<li><p>Boot/App emit an independent ALIVE counter once per second.</p>
+</li>
+<li><p>App accepts Z/z through RLIN31 for a normal reset<br>Boot does not process this key.</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程">Update flow</h2>
 <p>Use shared CAN v5: discovery, Enter Boot, RESET Metadata, 64 ordered Metadata chunks, SEAL, START, 64-byte block, COMMIT, END, then App confirmation.</p>
-<p>The RX FIFO interrupt only moves bounded frame data; the foreground executes the protocol and Flash operations. CAN FD retains FDF／BRS／DLC checks, with FF in unused bytes of the final 64-byte block.</p>
+<p>RX FIFO interrupts only move bounded frame. Foreground code handles the protocol and Flash.</p>
 <p><a href="../slide_boot_loader_for_RL78/reference.html#guide-reference-10">Shared packet definitions</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/can-update.html">Tool operation</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
-<p><a href="#porting__porting-profile-u5l4-can">Integration</a> · <a href="#app-development__enter-profile-u5l4-can">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-can">Step-by-step integration</a> · <a href="#app-development__enter-profile-u5l4-can">App → Boot</a></p>
 <hr>
 <p><a href="#index__article_top">U5L Bootloader</a></p>
 <div class="chapter-start"></div>
@@ -297,7 +374,7 @@
 <ul>
 <li><p>Data interface: <code>RS-CANFD0 / CAN0</code> — <code>500kbit/s / 2Mbit/s / BRS</code>.</p>
 </li>
-<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">Wiring</a> · <a href="#experiments__u5l4-can-fd-update-measurements">Measurements and reports</a></p>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#can-fd-device__u5l4-can-fd-wiring">Wiring</a> · <a href="#experiments__u5l4-can-fd-update-measurements">Measurements and reports</a></p>
 </li>
 </ul>
 <h2 id="工程入口-2">Project entries</h2>
@@ -305,7 +382,7 @@
 <thead>
 <tr>
 <th>Item</th>
-<th>Value</th>
+<th>Setting</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -321,12 +398,89 @@
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_CAN_FD_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="can-fd-device__u5l4-can-fd-wiring">Data interface and Log wiring</h2>
+<p><a href="#serial-device__u5l4-power-jumpers">EVB power and jumper</a> · <a href="#serial-device__u5l4-debug-reset">Debug and standalone operation</a></p>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>U5L MCU signal</th>
+<th>MCU pin</th>
+<th>Board connection / jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN TX</td>
+<td><code>P00_0 / CAN0 TX</code></td>
+<td><code>18</code></td>
+<td>J25/18 (silkscreen 18)</td>
+</tr>
+<tr>
+<td>CAN RX</td>
+<td><code>P00_1 / CAN0 RX</code></td>
+<td><code>19</code></td>
+<td>J25/19 (silkscreen 19)</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24 (silkscreen 24), J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23 (silkscreen 23), J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11 (silkscreen 143), J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>Silkscreen beside J25–J28 gives the MCU package pin.</p>
+</li>
+<li><p>In <code>J28/11</code> (silkscreen 143), <code>/11</code> is the connector-local pin.</p>
+</li>
+<li><p>J16/J37 retain their own connector numbering.</p>
+</li>
+<li><p>Connect U5L CAN TX to external transceiver TXD<br>Connect transceiver RXD to U5L CAN RX.</p>
+</li>
+<li><p>Connect F24 CANH/CANL to transceiver CANH/CANL respectively, with a common reference ground.</p>
+</li>
+<li><p>The Piggyback board has no onboard CAN transceiver<br>CANH/CANL do not connect to MCU GPIO.</p>
+</li>
+<li><p>CAN FD requires a transceiver supporting the FD data rate. Terminate both bus ends. Transceiver I/O must match U5L 3.3 V.</p>
+</li>
+<li><p>This example uses CAN0 of RS-CANFD0; CANXL is not used.</p>
+</li>
+<li><p>J16 is directly below USB J15 at the bottom left<br>Bridge 1–2 and 3–4 for onboard RLIN31/VCOM. Keep data separate from Log.</p>
+</li>
+<li><p>J37 is above LED10–LED17 at the top left<br>The leftmost pair 1–2 connects LED10.</p>
+</li>
+<li><p>OSTM0 uses IRQ28 for a 1 ms tick.</p>
+</li>
+<li><p>Boot toggles LED10 every 500 ms; App every 125 ms.</p>
+</li>
+<li><p>Boot/App emit an independent ALIVE counter once per second.</p>
+</li>
+<li><p>App accepts Z/z through RLIN31 for a normal reset<br>Boot does not process this key.</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程-2">Update flow</h2>
 <p>Use shared CAN v5: discovery, Enter Boot, RESET Metadata, 64 ordered Metadata chunks, SEAL, START, 64-byte block, COMMIT, END, then App confirmation.</p>
 <p>The RX FIFO interrupt only moves bounded frame data; the foreground executes the protocol and Flash operations. CAN FD retains FDF／BRS／DLC checks, with FF in unused bytes of the final 64-byte block.</p>
 <p><a href="../slide_boot_loader_for_RL78/can-fd-device.html#can-fd-wire-format">Shared packet definitions</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/can-fd.html">Tool operation</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
-<p><a href="#porting__porting-profile-u5l4-can-fd">Integration</a> · <a href="#app-development__enter-profile-u5l4-can-fd">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-can-fd">Step-by-step integration</a> · <a href="#app-development__enter-profile-u5l4-can-fd">App → Boot</a></p>
 <hr>
 <p><a href="#index__article_top">U5L Bootloader</a></p>
 <div class="chapter-start"></div>
@@ -339,7 +493,7 @@
 <ul>
 <li><p>Data interface: <code>RIIC0</code> — <code>100kHz / 7-bit 0x20</code>.</p>
 </li>
-<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">Wiring</a> · <a href="#experiments__u5l4-i2c-update-measurements">Measurements and reports</a></p>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#i2c-device__u5l4-i2c-wiring">Wiring</a> · <a href="#experiments__u5l4-i2c-update-measurements">Measurements and reports</a></p>
 </li>
 </ul>
 <h2 id="工程入口-3">Project entries</h2>
@@ -347,7 +501,7 @@
 <thead>
 <tr>
 <th>Item</th>
-<th>Value</th>
+<th>Setting</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -363,12 +517,104 @@
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_I2C_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="i2c-device__u5l4-i2c-wiring">Data interface and Log wiring</h2>
+<p><a href="#serial-device__u5l4-power-jumpers">EVB power and jumper</a> · <a href="#serial-device__u5l4-debug-reset">Debug and standalone operation</a></p>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>U5L MCU signal</th>
+<th>MCU pin</th>
+<th>Board connection / jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I2C SDA</td>
+<td><code>P00_11 / RIIC0 SDA</code></td>
+<td><code>26</code></td>
+<td>J25/26 (silkscreen 26)</td>
+</tr>
+<tr>
+<td>I2C SCL</td>
+<td><code>P00_12 / RIIC0 SCL</code></td>
+<td><code>27</code></td>
+<td>J25/27 (silkscreen 27)</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24 (silkscreen 24), J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23 (silkscreen 23), J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11 (silkscreen 143), J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Silkscreen beside J25–J28 gives the MCU package pin.</li>
+<li>In <code>J28/11</code> (silkscreen 143), <code>/11</code> is the connector-local pin.</li>
+<li>J16/J37 retain their own connector numbering.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>F24 Bridge</th>
+<th>U5L Device</th>
+<th>Signal</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IICA0 SDA <code>P63</code></td>
+<td>RIIC0 SDA <code>P00_11</code>, J25/26 (silkscreen 26)</td>
+<td>SDA</td>
+</tr>
+<tr>
+<td>IICA0 SCL <code>P62</code></td>
+<td>RIIC0 SCL <code>P00_12</code>, J25/27 (silkscreen 27)</td>
+<td>SCL</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>J17, black GND jack</td>
+<td>Common ground</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>I2C defaults to 100 kHz and 7-bit address <code>0x20</code>. Add SDA/SCL pull-ups to a compatible 3.3 V<br>J30 is not a preconnected RIIC0 pull-up.</p>
+</li>
+<li><p>J16 is directly below USB J15 at the bottom left<br>Bridge 1–2 and 3–4 for onboard RLIN31/VCOM. Keep data separate from Log.</p>
+</li>
+<li><p>J37 is above LED10–LED17 at the top left<br>The leftmost pair 1–2 connects LED10.</p>
+</li>
+<li><p>OSTM0 uses IRQ28 for a 1 ms tick.</p>
+</li>
+<li><p>Boot toggles LED10 every 500 ms; App every 125 ms.</p>
+</li>
+<li><p>Boot/App emit an independent ALIVE counter once per second.</p>
+</li>
+<li><p>App accepts Z/z through RLIN31 for a normal reset<br>Boot does not process this key.</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程-3">Update flow</h2>
 <p>Use the shared serial flow: discovery, Enter Boot, complete Metadata, START, data transfer, END／EOT, then confirmation of App and the installed image.</p>
 <p>STOP delimits requests, and the mailbox retains each reply until read completely. NACK, STOP, prefetch and incomplete replies determine whether a pending reset may execute.</p>
 <p><a href="../slide_boot_loader_for_RL78/i2c-device.html#i2c-protocol">Shared packet definitions</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/i2c.html">Tool operation</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
-<p><a href="#porting__porting-profile-u5l4-i2c">Integration</a> · <a href="#app-development__enter-profile-u5l4-i2c">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-i2c">Step-by-step integration</a> · <a href="#app-development__enter-profile-u5l4-i2c">App → Boot</a></p>
 <hr>
 <p><a href="#index__article_top">U5L Bootloader</a></p>
 <div class="chapter-start"></div>
@@ -381,7 +627,7 @@
 <ul>
 <li><p>Data interface: <code>RLIN30</code> — <code>115200 / 8-N-1</code>.</p>
 </li>
-<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">Wiring</a> · <a href="#experiments__u5l4-uart-update-measurements">Measurements and reports</a></p>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#uart-device__u5l4-uart-wiring">Wiring</a> · <a href="#experiments__u5l4-uart-update-measurements">Measurements and reports</a></p>
 </li>
 </ul>
 <h2 id="工程入口-4">Project entries</h2>
@@ -389,7 +635,7 @@
 <thead>
 <tr>
 <th>Item</th>
-<th>Value</th>
+<th>Setting</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -405,12 +651,104 @@
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_UART_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="uart-device__u5l4-uart-wiring">Data interface and Log wiring</h2>
+<p><a href="#serial-device__u5l4-power-jumpers">EVB power and jumper</a> · <a href="#serial-device__u5l4-debug-reset">Debug and standalone operation</a></p>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>U5L MCU signal</th>
+<th>MCU pin</th>
+<th>Board connection / jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device TX</td>
+<td><code>P00_2 / RLIN30 TX</code></td>
+<td><code>20</code></td>
+<td>J25/20 (silkscreen 20)</td>
+</tr>
+<tr>
+<td>Device RX</td>
+<td><code>P00_3 / RLIN30 RX</code></td>
+<td><code>21</code></td>
+<td>J25/21 (silkscreen 21)</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24 (silkscreen 24), J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23 (silkscreen 23), J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11 (silkscreen 143), J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Silkscreen beside J25–J28 gives the MCU package pin.</li>
+<li>In <code>J28/11</code> (silkscreen 143), <code>/11</code> is the connector-local pin.</li>
+<li>J16/J37 retain their own connector numbering.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>F24 Bridge</th>
+<th>U5L Device</th>
+<th>Direction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART1 TX <code>P74</code></td>
+<td>RLIN30 RX <code>P00_3</code>, J25/21 (silkscreen 21)</td>
+<td>Bridge → Device</td>
+</tr>
+<tr>
+<td>UART1 RX <code>P75</code></td>
+<td>RLIN30 TX <code>P00_2</code>, J25/20 (silkscreen 20)</td>
+<td>Device → Bridge</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>J17, black GND jack</td>
+<td>Common ground</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>The RLIN30 data interface uses 115200, 8N1, with no flow control<br>Cross-connect TX/RX.</p>
+</li>
+<li><p>J16 is directly below USB J15 at the bottom left<br>Bridge 1–2 and 3–4 for onboard RLIN31/VCOM. Keep data separate from Log.</p>
+</li>
+<li><p>J37 is above LED10–LED17 at the top left<br>The leftmost pair 1–2 connects LED10.</p>
+</li>
+<li><p>OSTM0 uses IRQ28 for a 1 ms tick.</p>
+</li>
+<li><p>Boot toggles LED10 every 500 ms; App every 125 ms.</p>
+</li>
+<li><p>Boot/App emit an independent ALIVE counter once per second.</p>
+</li>
+<li><p>App accepts Z/z through RLIN31 for a normal reset<br>Boot does not process this key.</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程-4">Update flow</h2>
 <p>Use the shared serial flow: discovery, Enter Boot, complete Metadata, START, data transfer, END／EOT, then confirmation of App and the installed image.</p>
 <p>The data UART is separate from text Log. A serial reply transmission failure preserves the original error and prevents the pending reset.</p>
 <p><a href="../slide_boot_loader_for_RL78/serial-protocol.html#guide-serial-device-5">Shared packet definitions</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/uart.html">Tool operation</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
-<p><a href="#porting__porting-profile-u5l4-uart">Integration</a> · <a href="#app-development__enter-profile-u5l4-uart">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-uart">Step-by-step integration</a> · <a href="#app-development__enter-profile-u5l4-uart">App → Boot</a></p>
 <hr>
 <p><a href="#index__article_top">U5L Bootloader</a></p>
 <div class="chapter-start"></div>
@@ -423,7 +761,7 @@
 <ul>
 <li><p>Data interface: <code>RLIN30</code> — <code>115200 / XMODEM-CRC128</code>.</p>
 </li>
-<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#serial-device__u5l4-evm-wiring">Wiring</a> · <a href="#experiments__u5l4-xmodem-update-measurements">Measurements and reports</a></p>
+<li><p><a href="#examples__device-upgrade-paths">Boot／App</a> · <a href="#xmodem-device__u5l4-xmodem-wiring">Wiring</a> · <a href="#experiments__u5l4-xmodem-update-measurements">Measurements and reports</a></p>
 </li>
 </ul>
 <h2 id="工程入口-5">Project entries</h2>
@@ -431,7 +769,7 @@
 <thead>
 <tr>
 <th>Item</th>
-<th>Value</th>
+<th>Setting</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -447,12 +785,104 @@
 <td><code>Sample_Project_R-CAR_U5L4_ISP_Boot_loader_Xmodem_app</code></td>
 </tr>
 </tbody></table>
+<!-- U5L_INTERFACE_WIRING_BEGIN -->
+
+
+<h2 id="xmodem-device__u5l4-xmodem-wiring">Data interface and Log wiring</h2>
+<p><a href="#serial-device__u5l4-power-jumpers">EVB power and jumper</a> · <a href="#serial-device__u5l4-debug-reset">Debug and standalone operation</a></p>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>U5L MCU signal</th>
+<th>MCU pin</th>
+<th>Board connection / jumper</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device TX</td>
+<td><code>P00_2 / RLIN30 TX</code></td>
+<td><code>20</code></td>
+<td>J25/20 (silkscreen 20)</td>
+</tr>
+<tr>
+<td>Device RX</td>
+<td><code>P00_3 / RLIN30 RX</code></td>
+<td><code>21</code></td>
+<td>J25/21 (silkscreen 21)</td>
+</tr>
+<tr>
+<td>Log TX</td>
+<td><code>P00_5 / RLIN31 TX</code></td>
+<td><code>24</code></td>
+<td>J25/24 (silkscreen 24), J16/1</td>
+</tr>
+<tr>
+<td>Log RX</td>
+<td><code>P00_4 / RLIN31 RX</code></td>
+<td><code>23</code></td>
+<td>J25/23 (silkscreen 23), J16/3</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><code>P18_0</code></td>
+<td><code>143</code></td>
+<td>J28/11 (silkscreen 143), J37 1–2</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Silkscreen beside J25–J28 gives the MCU package pin.</li>
+<li>In <code>J28/11</code> (silkscreen 143), <code>/11</code> is the connector-local pin.</li>
+<li>J16/J37 retain their own connector numbering.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>F24 Bridge</th>
+<th>U5L Device</th>
+<th>Direction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART1 TX <code>P74</code></td>
+<td>RLIN30 RX <code>P00_3</code>, J25/21 (silkscreen 21)</td>
+<td>Bridge → Device</td>
+</tr>
+<tr>
+<td>UART1 RX <code>P75</code></td>
+<td>RLIN30 TX <code>P00_2</code>, J25/20 (silkscreen 20)</td>
+<td>Device → Bridge</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>J17, black GND jack</td>
+<td>Common ground</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>The RLIN30 data interface uses 115200, 8N1, with no flow control<br>Cross-connect TX/RX.</p>
+</li>
+<li><p>J16 is directly below USB J15 at the bottom left<br>Bridge 1–2 and 3–4 for onboard RLIN31/VCOM. Keep data separate from Log.</p>
+</li>
+<li><p>J37 is above LED10–LED17 at the top left<br>The leftmost pair 1–2 connects LED10.</p>
+</li>
+<li><p>OSTM0 uses IRQ28 for a 1 ms tick.</p>
+</li>
+<li><p>Boot toggles LED10 every 500 ms; App every 125 ms.</p>
+</li>
+<li><p>Boot/App emit an independent ALIVE counter once per second.</p>
+</li>
+<li><p>App accepts Z/z through RLIN31 for a normal reset<br>Boot does not process this key.</p>
+</li>
+</ul>
+<!-- U5L_INTERFACE_WIRING_END -->
+
 <h2 id="更新流程-5">Update flow</h2>
 <p>Use the shared serial flow: discovery, Enter Boot, complete Metadata, START, data transfer, END／EOT, then confirmation of App and the installed image.</p>
 <p>Control packets still use framed ISP; only the data stream uses XMODEM-CRC128. Duplicate block frames do not write again, and an unconfirmed EOT is not resent automatically.</p>
 <p><a href="../slide_boot_loader_for_RL78/xmodem-device.html#xmodem-protocol">Shared packet definitions</a></p>
 <p><a href="../slide_simple_renesas_isp_tool/xmodem.html">Tool operation</a> · <a href="#app-development__app-enter-boot">App → Boot</a></p>
-<p><a href="#porting__porting-profile-u5l4-xmodem">Integration</a> · <a href="#app-development__enter-profile-u5l4-xmodem">App → Boot</a></p>
+<p><a href="#porting__porting-profile-u5l4-xmodem">Step-by-step integration</a> · <a href="#app-development__enter-profile-u5l4-xmodem">App → Boot</a></p>
 <hr>
 <p><a href="#index__article_top">U5L Bootloader</a></p>
 <div class="chapter-start"></div>
@@ -524,84 +954,418 @@
 <h1 id="serial-device__article_top">Projects, EVM and wiring</h1>
 <p><a id="serial-device__guide-serial-device-1"></a></p>
 <p><a id="serial-device__u5l4-evm-wiring"></a></p>
-<p>The MCU is <code>R7F711002AEBFP</code>, on <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>, with a <code>20MHz</code> main oscillator.</p>
-<h2 id="資料介面與-log">Data interfaces and Log</h2>
+
+<h2 id="serial-device__資料介面與-log">EVM and active peripherals</h2>
 <table>
 <thead>
 <tr>
-<th>Purpose</th>
-<th>MCU signal</th>
-<th>Physical pin／connector position／silkscreen</th>
+<th>Item</th>
+<th>Setting</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>UART／Xmodem TX</td>
-<td>P00_2 / RLIN30 TX</td>
-<td>20 / J25 local 20 / 20</td>
+<td>EVM</td>
+<td><strong>Y-RCAR-U5L-176PIN-PB-T1-V1</strong></td>
 </tr>
 <tr>
-<td>UART／Xmodem RX</td>
-<td>P00_3 / RLIN30 RX</td>
-<td>21 / J25 local 21 / 21</td>
+<td>Target MCU</td>
+<td><strong>R7F711002AEBFP</strong>，QFP176</td>
 </tr>
 <tr>
-<td>I2C SDA</td>
-<td>P00_11 / RIIC0 SDA</td>
-<td>26 / J25 local 26 / 26</td>
+<td>e² studio Alpha11 Device</td>
+<td><strong>R7F711002EBFP</strong></td>
 </tr>
 <tr>
-<td>I2C SCL</td>
-<td>P00_12 / RIIC0 SCL</td>
-<td>27 / J25 local 27 / 27</td>
+<td>Main crystal</td>
+<td><strong>Install a 20 MHz crystal at J33</strong><br>This is not a jumper position</td>
 </tr>
 <tr>
-<td>CAN／CAN FD TX</td>
-<td>P00_0 / CAN0 TX</td>
-<td>18 / J25 local 18 / 18</td>
+<td>PC connection</td>
+<td><strong>J15 USB-C</strong>, onboard J-Link debug and RLIN31 VCOM</td>
+</tr>
+</tbody></table>
+<p>First check <a href="#serial-device__article_top">EVB power, jumper and debugging</a>, then the selected interface's wiring.</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Wiring lookup</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CAN</td>
+<td><a href="#can-device__u5l4-can-wiring">Data wiring, Log and physical pin</a></td>
 </tr>
 <tr>
-<td>CAN／CAN FD RX</td>
-<td>P00_1 / CAN0 RX</td>
-<td>19 / J25 local 19 / 19</td>
+<td>CAN FD</td>
+<td><a href="#can-fd-device__u5l4-can-fd-wiring">Data wiring, Log and physical pin</a></td>
 </tr>
 <tr>
-<td>Log TX</td>
-<td>P00_5 / RLIN31 TX</td>
-<td>24 / J25 local 24 / 24</td>
+<td>I2C</td>
+<td><a href="#i2c-device__u5l4-i2c-wiring">Data wiring, Log and physical pin</a></td>
 </tr>
 <tr>
-<td>Log RX</td>
-<td>P00_4 / RLIN31 RX</td>
-<td>23 / J25 local 23 / 23</td>
+<td>UART</td>
+<td><a href="#uart-device__u5l4-uart-wiring">Data wiring, Log and physical pin</a></td>
 </tr>
 <tr>
-<td>LED10</td>
-<td>P18_0</td>
-<td>143 / J28 local 11 / 143</td>
+<td>Xmodem</td>
+<td><a href="#xmodem-device__u5l4-xmodem-wiring">Data wiring, Log and physical pin</a></td>
+</tr>
+</tbody></table>
+<p><a id="serial-device__guide-serial-device-2"></a></p>
+
+<h2 id="serial-device__ide-與產物">Use in e² studio</h2>
+<ol>
+<li><p>Open e² studio U5L Alpha11 and select an Eclipse workspace separate from the project folder.</p>
+</li>
+<li><p>Select File → Import → General → Existing Projects into Workspace, then the selected project's <code>e2studio</code> directory.</p>
+</li>
+<li><p>Clear Copy projects into workspace and retain the project root and relative paths.</p>
+</li>
+<li><p>Select the target project, use Debug/GNU Arm Embedded 13.2.1, then run Build Project.</p>
+</li>
+<li><p>In Debug Configurations, check the project name and complete ELF path<br>Select J-Link ARM/R7F711002EBFP under Debugger.</p>
+</li>
+<li><p>Use the Boot ELF/SREC for the first download. ISP Tool uses the paired App <code>*_update.bin</code>.</p>
+</li>
+<li><p>Before a standalone ISP update, Terminate the debug session and check J11/J12 for the selected reset path.</p>
+</li>
+</ol>
+<!-- U5L_EVB_SETUP_BEGIN -->
+
+<h2 id="serial-device__u5l4-board-identity">EVM and active peripherals</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EVM</td>
+<td><strong>Y-RCAR-U5L-176PIN-PB-T1-V1</strong></td>
+</tr>
+<tr>
+<td>Target MCU</td>
+<td><strong>R7F711002AEBFP</strong>, R-Car U5L4, QFP176, Ethernet T1S variant</td>
+</tr>
+<tr>
+<td>e2 studio Alpha11 Device</td>
+<td><strong>R7F711002EBFP</strong><br>The Device selection omits the middle <code>A</code></td>
+</tr>
+<tr>
+<td>Main crystal</td>
+<td><strong>Install a 20 MHz crystal at J33</strong><br>Between the MCU socket and long header J26, above J4/J5<br>J33 is not a jumper position</td>
+</tr>
+<tr>
+<td>PC connection</td>
+<td><strong>J15 USB-C</strong>: onboard J-Link debug/VCOM<br>The target board still needs an independent external supply</td>
 </tr>
 </tbody></table>
 <ul>
-<li><p>Connect UART／Xmodem TX to F24 UART1 RX and RX to F24 UART1 TX, with common ground. Onboard VCOM connects through J16 1–2／3–4 to RLIN31 for Log only.</p>
+<li><p>Orientation: <strong>jumper/component side up, USB J15 at the bottom left, J17/J19/J24 power jacks at the top right</strong>.</p>
 </li>
-<li><p>I2C uses external pull-up resistors at a voltage compatible with both I/O domains. Connect SDA／SCL to the selected F24 I2C port.</p>
+<li><p>The large central socket is MCU U1.</p>
 </li>
-<li><p>CAN／CAN FD requires a target CAN transceiver before connection to F24 CANH／CANL. Fit termination at both bus ends and establish a common reference ground.</p>
+<li><p>The black switch at the bottom right is SW1 RESET.</p>
 </li>
-<li><p>J25／J26／J27／J28 silkscreen labels are MCU pin number identifiers; connector local position and silkscreen are distinct. LED10 requires J37 1–2.</p>
+<li><p>Locations follow the front views in the board manual Rev.2.02 pp.12,19.</p>
+</li>
+<li><p>The interface pages describe the respective UART/Xmodem, I2C and CAN/CAN FD data pins.</p>
+</li>
+<li><p>RLIN31 VCOM, OSTM0 and LED10 retain the board configuration<br>The ISP timer ISR sets flags; foreground code handles LED and Log.</p>
 </li>
 </ul>
 
-<h2 id="serial-device__guide-serial-device-2">IDE and outputs</h2>
+<h2 id="serial-device__u5l4-power-jumpers">Power inputs and jumpers</h2>
+<ul>
+<li>The default uses <strong>external 3.3 V</strong>, without a main board.</li>
+<li>Select one of the following supply options.</li>
+<li>The 5 V option uses the onboard regulator; <strong>MCU I/O and VCOM remain at 3.3 V</strong>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Connection / jumper</th>
+<th>Board location / nearby landmark</th>
+<th>External 3.3 V (default)</th>
+<th>External 5 V</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J17, black GND jack</td>
+<td>Leftmost of the three large power jacks at the top right; black</td>
+<td>Supply negative</td>
+<td>Supply negative</td>
+</tr>
+<tr>
+<td>J24, red 3.3 V jack</td>
+<td>Rightmost power jack at the top right, marked 3V3</td>
+<td><strong>+3.3 V</strong></td>
+<td><strong>Disconnected</strong></td>
+</tr>
+<tr>
+<td>J19, red 5 V jack</td>
+<td>Middle power jack at the top right, marked 5V0</td>
+<td><strong>Disconnected</strong></td>
+<td><strong>+5.0 V</strong></td>
+</tr>
+<tr>
+<td>J18, 3.3 V source</td>
+<td>Six-pin header below J19/J24 power jacks and LED2/LED3<br>Above J21/J22</td>
+<td><strong>Bridge 3–6</strong>, other pairs OPEN</td>
+<td><strong>Bridge 1–4</strong>, other pairs OPEN</td>
+</tr>
+<tr>
+<td>J20, 5 V source</td>
+<td>Four-pin header to the right of J22 in the right-side power area<br>Above J13</td>
+<td><strong>All OPEN</strong></td>
+<td><strong>Bridge 3–4</strong>, pins 1–2 OPEN</td>
+</tr>
+<tr>
+<td>J21, 3.3 V current bridge</td>
+<td>Below the power jacks, above J13<br>Left of the two adjacent vertical headers, marked P3V3</td>
+<td><strong>Bridge 1–2</strong></td>
+<td><strong>Bridge 1–2</strong></td>
+</tr>
+<tr>
+<td>J22, 5 V current bridge</td>
+<td>Vertical header right of J21 and left of J20, marked P5V0</td>
+<td>Bridge 1–2<br>No 5 V is present; this is not required for MCU power in this option</td>
+<td><strong>Bridge 1–2</strong></td>
+</tr>
+<tr>
+<td>J13，A0VREFH</td>
+<td>Six-row, three-pin header below J21/J22/J20 and above LED4–LED7 on the right<br>Top row</td>
+<td><strong>Bridge 1–2</strong></td>
+<td><strong>Bridge 1–2</strong></td>
+</tr>
+<tr>
+<td>J13，A1VREFH</td>
+<td>Same J13, row 2 from the top, marked A1VREFH</td>
+<td><strong>Bridge 4–5</strong></td>
+<td><strong>Bridge 4–5</strong></td>
+</tr>
+<tr>
+<td>J13，E0VCC</td>
+<td>Same J13, row 3 from the top, marked E0VCC</td>
+<td><strong>Bridge 7–8</strong></td>
+<td><strong>Bridge 7–8</strong></td>
+</tr>
+<tr>
+<td>J13，E1VCC</td>
+<td>Same J13, row 4 from the top, marked E1VCC</td>
+<td><strong>Bridge 10–11</strong></td>
+<td><strong>Bridge 10–11</strong></td>
+</tr>
+<tr>
+<td>J13，SYSVCC</td>
+<td>Same J13, row 5 from the top, marked SYSVCC</td>
+<td><strong>Bridge 13–14</strong></td>
+<td><strong>Bridge 13–14</strong></td>
+</tr>
+<tr>
+<td>J13，VDDIOF</td>
+<td>Same J13, bottom row, marked VDDIOF</td>
+<td><strong>Bridge 16–17</strong></td>
+<td><strong>Bridge 16–17</strong></td>
+</tr>
+</tbody></table>
+<p>Both supply options use the following settings for onboard J-Link debug/VCOM:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Board location / nearby landmark</th>
+<th>Setting</th>
+<th>Purpose / condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J16</td>
+<td>Bottom left, directly below USB J15, marked J-Link COM Port and TXD/RXD</td>
+<td><strong>Bridge 1–2 and 3–4</strong></td>
+<td>Native RLIN31 VCOM<br>No extra UART signal wires</td>
+</tr>
+<tr>
+<td>J37</td>
+<td>Long LED CTRL header above LED10–LED17 and below J14/J23 at the top left<br>Pair 1–2 is at the far left</td>
+<td><strong>Bridge 1–2</strong>, leave other pairs OPEN initially</td>
+<td>Connect LED10</td>
+</tr>
+<tr>
+<td>J12</td>
+<td>Below the lower-left corner of MCU U1, above J7/J8; three-pin header marked RESET</td>
+<td><strong>Bridge 1–2</strong></td>
+<td>debugger reset<br><strong>2–3 hold the MCU in reset</strong></td>
+</tr>
+<tr>
+<td>J11</td>
+<td>Upper-left part of the SEGGER box at the bottom left, beside the left board edge; marked DBG I/F</td>
+<td><strong>OPEN</strong></td>
+<td>Onboard debug<br>Follow the guide when using an external debugger</td>
+</tr>
+<tr>
+<td>J9</td>
+<td>Above USB J15, below and left of the SEGGER logo; marked RA4M2 RESET</td>
+<td><strong>OPEN</strong></td>
+<td>Keep RA4M2/J-Link/VCOM running</td>
+</tr>
+<tr>
+<td>J34／J35／J36</td>
+<td>Below the MCU socket toward the right, above long header J25<br>Left to right: J34 TRST, J35 FLMD, J36 MODE</td>
+<td><strong>All OPEN</strong></td>
+<td>Normal user/debug mode</td>
+</tr>
+<tr>
+<td>J29／J31／J38</td>
+<td>Above the MCU socket, below long header J27<br>Physical left-to-right order: <strong>J29, J38, J31</strong></td>
+<td>OPEN</td>
+<td>No main board is connected in this example<br>OPEN does not disconnect every mux route</td>
+</tr>
+<tr>
+<td>J14／J23</td>
+<td>Above J37/LED CTRL and below J30 at the top left<br>J14 on the left, J23 on the right</td>
+<td>Leave unconnected initially</td>
+<td>External pull-up/down supplies are not used</td>
+</tr>
+<tr>
+<td>J30</td>
+<td>Top-left corner, left of the R-Car logo; long header marked PULL_DOWN/PULL_UP</td>
+<td>Leave unconnected initially</td>
+<td>External pull-up/down wiring is not used</td>
+</tr>
+<tr>
+<td>J32</td>
+<td>Bottom right, left of SW1 RESET and below the GreenPAK box; marked ERROR OUT</td>
+<td>Leave unconnected initially</td>
+<td>ERROROUT monitoring is not used</td>
+</tr>
+<tr>
+<td>SW1</td>
+<td>Black RESET switch at the bottom-right corner, below LED4–LED7/GreenPAK</td>
+<td><strong>Center OFF</strong></td>
+<td>Avoid the permanent-reset position</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>J15 USB-C provides debug/VCOM communication; it does not replace target power through J24/J19.</strong></li>
+<li>Power off before changing jumper<br>J18 <strong>3–6 is not 3–4</strong>. Check the pin1 marking instead of guessing by direction.</li>
+<li>Select only one source in each J13 row<br>Do not combine external and main-board supplies.</li>
+<li>Keep J16 on its native RLIN31 VCOM path.</li>
+<li>See <a href="#serial-device__u5l4-debug-reset">Debug and standalone operation</a> for the PCB revision and debug-path comparison.</li>
+</ul>
+
+<h2 id="serial-device__u5l4-header-numbering">J25–J28 pin numbering</h2>
+<ul>
+<li><strong>Board silkscreen numbers are MCU package pins</strong>.</li>
+<li>In <code>J28/11</code> (silkscreen 143), <code>/11</code> is the connector-local pin in the manual; the board marking is <strong>143</strong>.</li>
+<li>UM Rev.2.02 Tables 7.6–7.9 provide this mapping:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Connector-local pins</th>
+<th>Board silkscreen = MCU pins</th>
+<th>Position in the orientation above</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J25</td>
+<td>1～44</td>
+<td>1～44</td>
+<td>Below the MCU socket</td>
+</tr>
+<tr>
+<td>J26</td>
+<td>1～44</td>
+<td>45～88</td>
+<td>Right of the MCU socket</td>
+</tr>
+<tr>
+<td>J27</td>
+<td>1～44</td>
+<td>89～132</td>
+<td>Above the MCU socket</td>
+</tr>
+<tr>
+<td>J28</td>
+<td>1～44</td>
+<td>133～176</td>
+<td>Left of the MCU socket</td>
+</tr>
+</tbody></table>
+<p>Other headers such as J16 and J37 retain their own connector pin numbering; the MCU silkscreen mapping above does not apply to them.</p>
+
+<h2 id="serial-device__u5l4-debug-reset">Debug and standalone operation</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>J11 (top-left of the SEGGER box at the bottom left, DBG I/F<br>V0201/V0202)</th>
+<th>J12 (below the lower-left corner of the MCU socket, RESET)</th>
+<th>Conditions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Onboard J-Link OB</td>
+<td>OPEN</td>
+<td>1–2</td>
+<td>This project uses e2 studio U5L Alpha11 for application Flash download, debugging and VCOM communication</td>
+</tr>
+<tr>
+<td>External E2/E2 Lite or supported J-Link through J10</td>
+<td>CLOSED</td>
+<td>1–2</td>
+<td>Isolate onboard debug; check the 20-pin 1.27 mm cable and actual U5L tool support</td>
+</tr>
+<tr>
+<td>Normal standalone operation</td>
+<td>According to the debug path in use</td>
+<td>OPEN</td>
+<td>Use the GreenPAK reset path; check cold startup separately</td>
+</tr>
+</tbody></table>
+<ul>
+<li><p>For onboard J-Link, select J-Link ARM and R7F711002EBFP in e² studio.</p>
+</li>
+<li><p>Before ISP updates, Terminate the debug session. Power off before changing J11/J12.</p>
+</li>
+<li><p>Keep J9 OPEN for onboard J-Link/VCOM operation. An external debugger does not replace target power through J24/J19.</p>
+</li>
+<li><p>This example preserves the existing CSA/Option Byte<br>MCU ROM programming and this guide's ISP protocol are separate paths.</p>
+</li>
+</ul>
+
+<h2 id="serial-device__u5l4-board-setup-steps">Wiring and startup sequence</h2>
 <ol>
-<li><p>Import the selected project’s <code>e2studio</code> directory into e² studio and confirm the project name and MCU.</p>
+<li><p>With power off, check the board ID, MCU, 20 MHz oscillator and PCB revision.</p>
 </li>
-<li><p>Select the project and run Build Project, confirm no errors in Problems, and inspect its Debug outputs.</p>
+<li><p>Select one supply option and configure its power and common jumper.</p>
 </li>
-<li><p>The programmer uses the Boot ELF／SREC. ISP Tool uses the paired App <code>*_update.bin</code>; it must not load Boot or a whole-device programmer image.</p>
+<li><p>Connect the selected interface to the F24 bridge and connect GND<br>Keep VCOM separate.</p>
 </li>
-<li><p>Verify the selected project and full ELF path in Debug Configurations before installation. Terminate the debug session before standalone updates.</p>
+<li><p>Apply target power, then connect PC using a J15 USB data cable.</p>
+</li>
+<li><p>Select the J-Link VCOM terminal port at 115200, 8N1, with no flow control.</p>
+</li>
+<li><p>Check the selected Boot project and ELF in e² studio before download.</p>
+</li>
+<li><p>After Terminate, discover the target with ISP Tool and update the paired App through the selected interface.</p>
 </li>
 </ol>
+
+<h2 id="serial-device__u5l4-board-sources">Wiring sources</h2>
+<ul>
+<li><p>Renesas 176-pin Piggyback Board User’s Manual：R20UT5415ED0202，Rev.2.02，pp.12、19、25–27、32–35、52–59。</p>
+</li>
+<li><p>Board schematic: D020707_04_S11_V0202, covering the power, debug/VCOM and LED circuits.</p>
+</li>
+<li><p>J25–J28 numbering follows Tables 7.6–7.9<br>Check the matching schematic for J31/J38 markings on early PCB revisions.</p>
+<!-- U5L_EVB_SETUP_END --></li>
+</ul>
 <hr>
 <p><a href="#index__article_top">U5L Bootloader</a></p>
 <div class="chapter-start"></div>
