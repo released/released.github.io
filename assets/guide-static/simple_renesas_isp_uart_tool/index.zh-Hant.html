@@ -12,12 +12,265 @@
 <p>下方文字 Log 保留 Tool v0.1.0.006 的實機範例，由 <strong>ISP-DEMO-B v1.0.1</strong> 更新至 <strong>ISP-DEMO-C v1.0.2</strong>。兩個 BIN 均為 21,684 bytes，CRC32 分別為 <code>375F6FA9</code> 與 <code>1878DDEC</code>。</p>
 <p>截圖取自 Tool v0.1.0.009 的多次操作，COM 編號與本機路徑已遮蔽。圖中的版本、大小或 CRC32 依當次載入的 BIN 而定。</p>
 
-<h2 id="connection-and-workflow">接線與操作</h2>
+<h2 id="u5l4-evm-setup">使用的 EVM 與周邊</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>設定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>EVM</td>
+<td><strong>Y-RCAR-U5L-176PIN-PB-T1-V1</strong></td>
+</tr>
+<tr>
+<td>目標 MCU</td>
+<td><strong>R7F711002AEBFP</strong>，R-Car U5L4，QFP176</td>
+</tr>
+<tr>
+<td>e² studio U5L Alpha11 Device</td>
+<td><strong>R7F711002EBFP</strong></td>
+</tr>
+<tr>
+<td>主晶振</td>
+<td><strong>J33 安裝 20 MHz 晶振</strong>。位於 MCU 座右側、J26 左側，為晶振座</td>
+</tr>
+<tr>
+<td>PC 連線</td>
+<td><strong>J15 USB-C</strong> 接板載 J-Link debug／VCOM。目標板另接外部電源</td>
+</tr>
+</tbody></table>
+<p>板卡位置以 <strong>元件面朝上，J15 在左下，J17／J19／J24 電源座在右上</strong> 為準。MCU U1 座在中央，SW1 RESET 在右下。</p>
+<h3 id="電源入口與-jumper">電源入口與 jumper</h3>
+<p>不接 main board 時，依樣板的外部 <strong>3.3 V</strong> 配置供電，或擇一使用外部 <strong>5 V</strong> 搭配板載 regulator。兩種配置的 MCU I/O 與 VCOM 都是 <strong>3.3 V</strong>。斷電後再改接線與短路帽。</p>
+<table>
+<thead>
+<tr>
+<th>接點／jumper</th>
+<th>板上位置／標示</th>
+<th>外部 3.3 V（樣板預設）</th>
+<th>外部 5 V</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J17 GND</td>
+<td>右上三個電源座最左側，黑色</td>
+<td>電源負極</td>
+<td>電源負極</td>
+</tr>
+<tr>
+<td>J24 3V3</td>
+<td>右上最右側，紅色</td>
+<td><strong>+3.3 V</strong></td>
+<td>不接</td>
+</tr>
+<tr>
+<td>J19 5V0</td>
+<td>右上中間，紅色</td>
+<td>不接</td>
+<td><strong>+5.0 V</strong></td>
+</tr>
+<tr>
+<td>J18，3.3 V 來源</td>
+<td>J19／J24 下方、J21／J22 上方的六腳座</td>
+<td><strong>3–6 短路</strong>，其餘開路</td>
+<td><strong>1–4 短路</strong>，其餘開路</td>
+</tr>
+<tr>
+<td>J20，5 V 來源</td>
+<td>J22 右側、J13 上方</td>
+<td>全部開路</td>
+<td><strong>3–4 短路</strong>，1–2 開路</td>
+</tr>
+<tr>
+<td>J21，P3V3 電流橋接</td>
+<td>J13 上方，直立座左側</td>
+<td><strong>1–2 短路</strong></td>
+<td><strong>1–2 短路</strong></td>
+</tr>
+<tr>
+<td>J22，P5V0 電流橋接</td>
+<td>J21 右側</td>
+<td>1–2 可保留短路，此外部 3.3 V 方案未使用 5 V</td>
+<td><strong>1–2 短路</strong></td>
+</tr>
+<tr>
+<td>J13，I/O 與參考電壓</td>
+<td>右側中段、LED4～LED7 上方，由上至下 A0VREFH、A1VREFH、E0VCC、E1VCC、SYSVCC、VDDIOF</td>
+<td>各列依序短路 <strong>1–2、4–5、7–8、10–11、13–14、16–17</strong></td>
+<td>同左</td>
+</tr>
+</tbody></table>
 <ul>
-<li>Adapter TX 接 MCU ISP RX，adapter RX 接 MCU ISP TX，並共地。使用與 MCU I/O 相容的 TTL／CMOS 電位，格式為 8-N-1，無流量控制。</li>
-<li>診斷終端使用獨立 UART。ISP COM 由 Tool 專用。</li>
-<li>在 e² studio 安裝 Boot 後，結束 Debug 並確認診斷 UART 出現 Boot 或 App 啟動訊息。接著以 standalone 模式更新配對 App 工程的 BIN。U5L4 範例使用 RLIN30 做 115200 baud 的 ISP，RLIN31 做診斷 Log。</li>
+<li>J18 依 pin 1 標示辨識腳號，外部 3.3 V 選 <strong>3–6</strong>。J13 每列只選一個來源。</li>
+<li>外部電源與 main-board 電源不可同時選通。J15 用於 debug／VCOM。</li>
 </ul>
+<h3 id="板載-j-link、vcom-與-led-的設定">板載 J-Link、VCOM 與 LED 的設定</h3>
+<table>
+<thead>
+<tr>
+<th>元件</th>
+<th>板上位置／標示</th>
+<th>設定</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J16</td>
+<td>左下 J15 正下方，J-Link COM Port／TXD、RXD</td>
+<td><strong>1–2、3–4 短路</strong></td>
+<td>RLIN31 接板載 VCOM</td>
+</tr>
+<tr>
+<td>J37</td>
+<td>左上 LED10～LED17 上方，LED CTRL 最左一組</td>
+<td><strong>1–2 短路</strong></td>
+<td>P18_0 接 LED10</td>
+</tr>
+<tr>
+<td>J9</td>
+<td>J15 上方，RA4M2 RESET</td>
+<td>開路</td>
+<td>板載 J-Link／VCOM 正常運作</td>
+</tr>
+<tr>
+<td>J11</td>
+<td>左下 SEGGER 區左上方，DBG I/F</td>
+<td>開路</td>
+<td>此範例使用板載 J-Link</td>
+</tr>
+<tr>
+<td>J12</td>
+<td>MCU 座左下、J7／J8 上方，RESET</td>
+<td><strong>1–2 短路</strong></td>
+<td>板載 J-Link reset 路徑。2–3 會維持 reset</td>
+</tr>
+<tr>
+<td>J34／J35／J36</td>
+<td>MCU 座下緣、J25 上方，TRST／FLMD／MODE</td>
+<td>全部開路</td>
+<td>正常 user／debug 模式</td>
+</tr>
+<tr>
+<td>J29／J38／J31</td>
+<td>MCU 座上方、J27 下方，由左至右</td>
+<td>開路</td>
+<td>本配置未接 main board</td>
+</tr>
+<tr>
+<td>SW1 RESET</td>
+<td>右下角、GreenPAK 區下方</td>
+<td><strong>中間 OFF</strong></td>
+<td>正常執行位置</td>
+</tr>
+</tbody></table>
+<p>J12 的 1–2 是板載 J-Link reset 配置。若硬體配置改採 GreenPAK reset，依同版板卡手冊檢查 J12 開路的設定。</p>
+<h3 id="j25～j28-接頭腳號與絲印">J25～J28 接頭腳號與絲印</h3>
+<table>
+<thead>
+<tr>
+<th>排針</th>
+<th>接頭內腳號</th>
+<th>板上絲印＝MCU 封裝腳號</th>
+<th>相對 MCU 座位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>J25</td>
+<td>1～44</td>
+<td>1～44</td>
+<td>下方</td>
+</tr>
+<tr>
+<td>J26</td>
+<td>1～44</td>
+<td>45～88</td>
+<td>右側</td>
+</tr>
+<tr>
+<td>J27</td>
+<td>1～44</td>
+<td>89～132</td>
+<td>上方</td>
+</tr>
+<tr>
+<td>J28</td>
+<td>1～44</td>
+<td>133～176</td>
+<td>左側</td>
+</tr>
+</tbody></table>
+<p>例如 <strong>J28/11</strong> 是接頭的第 11 腳，實板找絲印 <strong>143</strong>。J16、J37 等 jumper 依各自接頭腳號定位。</p>
+<h3 id="樣板沿用的-rlin31-log-與-led10">樣板沿用的 RLIN31 Log 與 LED10</h3>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>MCU port／封裝腳號</th>
+<th>EVM 接點／jumper</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RLIN31 TX</td>
+<td><strong>P00_5／24</strong></td>
+<td>J25/24（絲印 24），J16 <strong>1–2</strong></td>
+<td>MCU Log → 板載 VCOM → PC</td>
+</tr>
+<tr>
+<td>RLIN31 RX</td>
+<td><strong>P00_4／23</strong></td>
+<td>J25/23（絲印 23），J16 <strong>3–4</strong></td>
+<td>PC → 板載 VCOM → MCU，接收 Z/z</td>
+</tr>
+<tr>
+<td>LED10</td>
+<td><strong>P18_0／143</strong></td>
+<td>J28/11（絲印 143），J37 <strong>1–2</strong></td>
+<td>心跳 LED</td>
+</tr>
+<tr>
+<td>OSTM0</td>
+<td>—</td>
+<td>IRQ28</td>
+<td>1 ms 時基，ALIVE 每秒一筆</td>
+</tr>
+</tbody></table>
+<h3 id="basic-boot／app-增加的-rlin30-isp-資料接線">Basic Boot／App 增加的 RLIN30 ISP 資料接線</h3>
+<table>
+<thead>
+<tr>
+<th>USB-UART adapter</th>
+<th>R-Car U5L4 Device</th>
+<th>EVM 接點</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>TX</strong></td>
+<td><strong>RLIN30 RX，P00_3／21</strong></td>
+<td><strong>J25/21（絲印 21）</strong></td>
+</tr>
+<tr>
+<td><strong>RX</strong></td>
+<td><strong>RLIN30 TX，P00_2／20</strong></td>
+<td><strong>J25/20（絲印 20）</strong></td>
+</tr>
+<tr>
+<td><strong>GND</strong></td>
+<td>GND</td>
+<td>板上 GND，例如 J17</td>
+</tr>
+</tbody></table>
+<ul>
+<li>ISP 與 Log 均為 <strong>115200 baud、8-N-1、無流量控制</strong>。Tool 選 RLIN30 的 ISP adapter，診斷終端獨立使用 J15 的板載 VCOM。</li>
+<li>ISP 使用 <strong>3.3 V TTL／CMOS</strong> TX、RX 與 GND。板卡獨立供電，USB-UART adapter 的 VCC 不接板卡，不使用 RS-232 電位。</li>
+<li>保留 J16 的 RLIN31 原生 VCOM 路徑。若板上曾以跳線將 RLIN30 接到 J16，斷電移除這兩條線，再接 RLIN30 的 USB-UART adapter。</li>
+</ul>
+<p>依據為 R20UT5415ED0202 Rev.2.02 的供電、jumper 與 Tables 7.6～7.9，以及電路圖 D020707_04_S11_V0202。</p>
+
+<h2 id="connection-and-workflow">接線與操作</h2>
+<p>完成上方 EVM 供電與接線後，在 e² studio 安裝 Boot。結束 Debug，確認 RLIN31 診斷終端出現 Boot 或 App 啟動訊息，再以 standalone 模式更新配對 App 的 BIN。</p>
 
 <h3 id="step-1">第一步　選擇 COM 與 Device baud，開啟連線</h3>
 <ol>

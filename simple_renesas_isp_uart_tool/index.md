@@ -19,13 +19,92 @@ ISP 資料採 framed UART。ISP COM 指連到 RLIN30 的 USB-UART adapter，診�
 
 截圖取自 Tool v0.1.0.009 的多次操作，COM 編號與本機路徑已遮蔽。圖中的版本、大小或 CRC32 依當次載入的 BIN 而定。
 
+<a id="u5l4-evm-setup"></a>
+
+## 使用的 EVM 與周邊
+
+| 項目 | 設定 |
+| --- | --- |
+| EVM | **Y-RCAR-U5L-176PIN-PB-T1-V1** |
+| 目標 MCU | **R7F711002AEBFP**，R-Car U5L4，QFP176 |
+| e² studio U5L Alpha11 Device | **R7F711002EBFP** |
+| 主晶振 | **J33 安裝 20 MHz 晶振**。位於 MCU 座右側、J26 左側，為晶振座 |
+| PC 連線 | **J15 USB-C** 接板載 J-Link debug／VCOM。目標板另接外部電源 |
+
+板卡位置以 **元件面朝上，J15 在左下，J17／J19／J24 電源座在右上** 為準。MCU U1 座在中央，SW1 RESET 在右下。
+
+### 電源入口與 jumper
+
+不接 main board 時，依樣板的外部 **3.3 V** 配置供電，或擇一使用外部 **5 V** 搭配板載 regulator。兩種配置的 MCU I/O 與 VCOM 都是 **3.3 V**。斷電後再改接線與短路帽。
+
+| 接點／jumper | 板上位置／標示 | 外部 3.3 V（樣板預設） | 外部 5 V |
+| --- | --- | --- | --- |
+| J17 GND | 右上三個電源座最左側，黑色 | 電源負極 | 電源負極 |
+| J24 3V3 | 右上最右側，紅色 | **+3.3 V** | 不接 |
+| J19 5V0 | 右上中間，紅色 | 不接 | **+5.0 V** |
+| J18，3.3 V 來源 | J19／J24 下方、J21／J22 上方的六腳座 | **3–6 短路**，其餘開路 | **1–4 短路**，其餘開路 |
+| J20，5 V 來源 | J22 右側、J13 上方 | 全部開路 | **3–4 短路**，1–2 開路 |
+| J21，P3V3 電流橋接 | J13 上方，直立座左側 | **1–2 短路** | **1–2 短路** |
+| J22，P5V0 電流橋接 | J21 右側 | 1–2 可保留短路，此外部 3.3 V 方案未使用 5 V | **1–2 短路** |
+| J13，I/O 與參考電壓 | 右側中段、LED4～LED7 上方，由上至下 A0VREFH、A1VREFH、E0VCC、E1VCC、SYSVCC、VDDIOF | 各列依序短路 **1–2、4–5、7–8、10–11、13–14、16–17** | 同左 |
+
+- J18 依 pin 1 標示辨識腳號，外部 3.3 V 選 **3–6**。J13 每列只選一個來源。
+- 外部電源與 main-board 電源不可同時選通。J15 用於 debug／VCOM。
+
+### 板載 J-Link、VCOM 與 LED 的設定
+
+| 元件 | 板上位置／標示 | 設定 | 用途 |
+| --- | --- | --- | --- |
+| J16 | 左下 J15 正下方，J-Link COM Port／TXD、RXD | **1–2、3–4 短路** | RLIN31 接板載 VCOM |
+| J37 | 左上 LED10～LED17 上方，LED CTRL 最左一組 | **1–2 短路** | P18_0 接 LED10 |
+| J9 | J15 上方，RA4M2 RESET | 開路 | 板載 J-Link／VCOM 正常運作 |
+| J11 | 左下 SEGGER 區左上方，DBG I/F | 開路 | 此範例使用板載 J-Link |
+| J12 | MCU 座左下、J7／J8 上方，RESET | **1–2 短路** | 板載 J-Link reset 路徑。2–3 會維持 reset |
+| J34／J35／J36 | MCU 座下緣、J25 上方，TRST／FLMD／MODE | 全部開路 | 正常 user／debug 模式 |
+| J29／J38／J31 | MCU 座上方、J27 下方，由左至右 | 開路 | 本配置未接 main board |
+| SW1 RESET | 右下角、GreenPAK 區下方 | **中間 OFF** | 正常執行位置 |
+
+J12 的 1–2 是板載 J-Link reset 配置。若硬體配置改採 GreenPAK reset，依同版板卡手冊檢查 J12 開路的設定。
+
+### J25～J28 接頭腳號與絲印
+
+| 排針 | 接頭內腳號 | 板上絲印＝MCU 封裝腳號 | 相對 MCU 座位置 |
+| --- | --- | --- | --- |
+| J25 | 1～44 | 1～44 | 下方 |
+| J26 | 1～44 | 45～88 | 右側 |
+| J27 | 1～44 | 89～132 | 上方 |
+| J28 | 1～44 | 133～176 | 左側 |
+
+例如 **J28/11** 是接頭的第 11 腳，實板找絲印 **143**。J16、J37 等 jumper 依各自接頭腳號定位。
+
+### 樣板沿用的 RLIN31 Log 與 LED10
+
+| 功能 | MCU port／封裝腳號 | EVM 接點／jumper | 用途 |
+| --- | --- | --- | --- |
+| RLIN31 TX | **P00_5／24** | J25/24（絲印 24），J16 **1–2** | MCU Log → 板載 VCOM → PC |
+| RLIN31 RX | **P00_4／23** | J25/23（絲印 23），J16 **3–4** | PC → 板載 VCOM → MCU，接收 Z/z |
+| LED10 | **P18_0／143** | J28/11（絲印 143），J37 **1–2** | 心跳 LED |
+| OSTM0 | — | IRQ28 | 1 ms 時基，ALIVE 每秒一筆 |
+
+### Basic Boot／App 增加的 RLIN30 ISP 資料接線
+
+| USB-UART adapter | R-Car U5L4 Device | EVM 接點 |
+| --- | --- | --- |
+| **TX** | **RLIN30 RX，P00_3／21** | **J25/21（絲印 21）** |
+| **RX** | **RLIN30 TX，P00_2／20** | **J25/20（絲印 20）** |
+| **GND** | GND | 板上 GND，例如 J17 |
+
+- ISP 與 Log 均為 **115200 baud、8-N-1、無流量控制**。Tool 選 RLIN30 的 ISP adapter，診斷終端獨立使用 J15 的板載 VCOM。
+- ISP 使用 **3.3 V TTL／CMOS** TX、RX 與 GND。板卡獨立供電，USB-UART adapter 的 VCC 不接板卡，不使用 RS-232 電位。
+- 保留 J16 的 RLIN31 原生 VCOM 路徑。若板上曾以跳線將 RLIN30 接到 J16，斷電移除這兩條線，再接 RLIN30 的 USB-UART adapter。
+
+依據為 R20UT5415ED0202 Rev.2.02 的供電、jumper 與 Tables 7.6～7.9，以及電路圖 D020707_04_S11_V0202。
+
 <a id="connection-and-workflow"></a>
 
 ## 接線與操作
 
-- Adapter TX 接 MCU ISP RX，adapter RX 接 MCU ISP TX，並共地。使用與 MCU I/O 相容的 TTL／CMOS 電位，格式為 8-N-1，無流量控制。
-- 診斷終端使用獨立 UART。ISP COM 由 Tool 專用。
-- 在 e² studio 安裝 Boot 後，結束 Debug 並確認診斷 UART 出現 Boot 或 App 啟動訊息。接著以 standalone 模式更新配對 App 工程的 BIN。U5L4 範例使用 RLIN30 做 115200 baud 的 ISP，RLIN31 做診斷 Log。
+完成上方 EVM 供電與接線後，在 e² studio 安裝 Boot。結束 Debug，確認 RLIN31 診斷終端出現 Boot 或 App 啟動訊息，再以 standalone 模式更新配對 App 的 BIN。
 
 <a id="step-1"></a>
 

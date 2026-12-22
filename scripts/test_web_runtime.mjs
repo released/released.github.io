@@ -390,7 +390,7 @@ try {
     await writeFile(join(out,'topic-narrow.png'),Buffer.from(data,'base64'));
    }
    if(topicOnly==='simple_renesas_isp_uart_tool') {
-    for(const anchor of ['step-1','step-2','step-3','step-4','step-5','boot-app-flow','porting','results-and-recovery']) {
+    for(const anchor of ['u5l4-evm-setup','step-1','step-2','step-3','step-4','step-5','boot-app-flow','porting','results-and-recovery']) {
      assert.ok(state.ids.includes(anchor),'Direct UART guide section '+anchor);
     }
     const title='Simple Renesas UART ISP Tool';
@@ -429,6 +429,15 @@ try {
     assert.equal(await evaluate('document.getElementById("image-viewer").open'),true,'Open original screenshot');
     await evaluate('document.getElementById("image-close").click()');
     const checkU5lPair=async()=>{
+     const evb=await evaluate(`(()=>{
+      const section=document.getElementById("u5l4-evm-setup");
+      const items=[];
+      for(let node=section.nextElementSibling;node&&!node.matches("h2");node=node.nextElementSibling)items.push(node.textContent);
+      return items.join(" ");
+     })()`);
+     for(const fact of ['Y-RCAR-U5L-176PIN-PB-T1-V1','J18','J16','J37','J25/20','J25/21','J28/11','P00_2','P00_3','P00_4','P00_5']){
+      assert.ok(evb.includes(fact),'U5L EVB section contains '+fact);
+     }
      const content=await evaluate('document.querySelector("#content").textContent');
      assert.match(content,/\bSample_Project_R-CAR_U5L4_Basic_Boot_loader_UART\b/);
      assert.match(content,/\bSample_Project_R-CAR_U5L4_Basic_Boot_loader_UART_app\b/);

@@ -19,13 +19,92 @@ The text logs below retain the hardware example from Tool v0.1.0.006, updating *
 
 The screenshots show several operations in Tool v0.1.0.009. COM numbers and local paths are masked. The values shown depend on the BIN selected for each operation.
 
+<a id="u5l4-evm-setup"></a>
+
+## EVM and peripherals
+
+| Item | Configuration |
+| --- | --- |
+| EVM | **Y-RCAR-U5L-176PIN-PB-T1-V1** |
+| Target MCU | **R7F711002AEBFP**, R-Car U5L4, QFP176 |
+| e² studio U5L Alpha11 Device | **R7F711002EBFP** |
+| Main crystal | **20 MHz crystal in J33**, between the MCU socket and J26. J33 is the crystal socket |
+| PC connection | **J15 USB-C** for onboard J-Link debug/VCOM. The target board uses a separate external supply |
+
+Board positions refer to the **component side facing up, with J15 at the bottom left and power jacks J17/J19/J24 at the top right**. MCU socket U1 is in the center and SW1 RESET is at the bottom right.
+
+### Power inputs and jumpers
+
+For operation without a main board, use the starter's external **3.3 V** setup or select the external **5 V** input with the onboard regulator. Both configurations use **3.3 V** for MCU I/O and VCOM. Power off before changing wiring or shunts.
+
+| Connection / jumper | Board position / marking | External 3.3 V (starter default) | External 5 V |
+| --- | --- | --- | --- |
+| J17 GND | Leftmost of the three power jacks at the top right, black | Supply negative | Supply negative |
+| J24 3V3 | Rightmost power jack, red | **+3.3 V** | Disconnected |
+| J19 5V0 | Middle power jack, red | Disconnected | **+5.0 V** |
+| J18, 3.3 V source | Six-pin header below J19/J24 and above J21/J22 | **Bridge 3–6**, other pairs open | **Bridge 1–4**, other pairs open |
+| J20, 5 V source | Right of J22, above J13 | All open | **Bridge 3–4**, 1–2 open |
+| J21, P3V3 current bridge | Above J13, left of the adjacent vertical headers | **Bridge 1–2** | **Bridge 1–2** |
+| J22, P5V0 current bridge | Right of J21 | The 1–2 shunt may remain fitted. This 3.3 V setup does not use 5 V | **Bridge 1–2** |
+| J13, I/O and reference supplies | Above LED4–LED7 on the right. From top to bottom, A0VREFH, A1VREFH, E0VCC, E1VCC, SYSVCC and VDDIOF | Bridge **1–2, 4–5, 7–8, 10–11, 13–14, 16–17** in row order | Same as external 3.3 V |
+
+- Use the pin 1 marking to locate J18 pins. External 3.3 V uses **3–6**. Select one source per J13 row.
+- Select either external or main-board power. J15 provides debug/VCOM communication.
+
+### Onboard J-Link, VCOM and LED settings
+
+| Item | Board position / marking | Setting | Purpose |
+| --- | --- | --- | --- |
+| J16 | Directly below J15 at the bottom left, J-Link COM Port and TXD/RXD | **Bridge 1–2 and 3–4** | Connect RLIN31 to onboard VCOM |
+| J37 | Leftmost LED CTRL pair above LED10–LED17 at the top left | **Bridge 1–2** | Connect P18_0 to LED10 |
+| J9 | Above J15, RA4M2 RESET | Open | Keep onboard J-Link and VCOM running |
+| J11 | Upper-left corner of the SEGGER area at the bottom left, DBG I/F | Open | Onboard J-Link configuration |
+| J12 | Below the lower-left corner of U1 and above J7/J8, RESET | **Bridge 1–2** | Onboard J-Link reset path. Pins 2–3 hold the MCU in reset |
+| J34/J35/J36 | Along the lower edge of the MCU socket, above J25, marked TRST/FLMD/MODE | All open | Normal user/debug mode |
+| J29/J38/J31 | Below J27 and above the MCU socket, in left-to-right order | Open | Configuration without a main board |
+| SW1 RESET | Bottom right, below the GreenPAK area | **Center OFF** | Normal operating position |
+
+J12 pins 1–2 select the onboard J-Link reset configuration. For the GreenPAK reset path, check the J12 open setting against the matching board manual.
+
+### J25–J28 connector pins and silkscreen
+
+| Header | Connector-local pins | Board silkscreen = MCU package pins | Position relative to the MCU socket |
+| --- | --- | --- | --- |
+| J25 | 1–44 | 1–44 | Below |
+| J26 | 1–44 | 45–88 | Right |
+| J27 | 1–44 | 89–132 | Above |
+| J28 | 1–44 | 133–176 | Left |
+
+For example, **J28/11** is connector-local pin 11. Locate silkscreen **143** on the board. Jumpers such as J16 and J37 use their own connector pin numbering.
+
+### RLIN31 Log and LED10 from the starter
+
+| Function | MCU port / package pin | EVM contact / jumper | Purpose |
+| --- | --- | --- | --- |
+| RLIN31 TX | **P00_5 / 24** | J25/24 (silkscreen 24), J16 **1–2** | MCU log → onboard VCOM → PC |
+| RLIN31 RX | **P00_4 / 23** | J25/23 (silkscreen 23), J16 **3–4** | PC → onboard VCOM → MCU, Z/z input |
+| LED10 | **P18_0 / 143** | J28/11 (silkscreen 143), J37 **1–2** | Heartbeat LED |
+| OSTM0 | — | IRQ28 | 1 ms timebase, one ALIVE message per second |
+
+### RLIN30 ISP data wiring for Basic Boot/App
+
+| USB-UART adapter | R-Car U5L4 device | EVM contact |
+| --- | --- | --- |
+| **TX** | **RLIN30 RX, P00_3 / 21** | **J25/21 (silkscreen 21)** |
+| **RX** | **RLIN30 TX, P00_2 / 20** | **J25/20 (silkscreen 20)** |
+| **GND** | GND | Board GND, for example J17 |
+
+- ISP and Log use **115200 baud, 8-N-1, no flow control**. Select the RLIN30 adapter in the Tool and open the onboard VCOM through J15 separately in the diagnostic terminal.
+- Use **3.3 V TTL/CMOS** TX, RX and GND for ISP. Supply the target separately and leave adapter VCC disconnected. Keep RS-232 voltage off the MCU pins.
+- Keep J16 on the native RLIN31 VCOM path. If earlier signal wires connected RLIN30 to J16, power off, remove those two wires and connect the ISP adapter to RLIN30.
+
+Sources: R20UT5415ED0202 Rev.2.02, power and jumper sections and Tables 7.6–7.9, and schematic D020707_04_S11_V0202.
+
 <a id="connection-and-workflow"></a>
 
 ## Connection and workflow
 
-- Connect adapter TX to MCU ISP RX, adapter RX to MCU ISP TX, and share GND. Match the MCU I/O voltage and use TTL/CMOS signaling. The connection uses 8-N-1 without flow control.
-- Keep the diagnostic terminal on its own UART. The Tool needs exclusive access to the ISP COM.
-- After installing the Boot in e² studio, exit Debug and check the diagnostic UART for a Boot or App startup message. Update the paired App BIN in standalone mode. In the U5L4 example, RLIN30 carries ISP at 115200 baud and RLIN31 carries the diagnostic log.
+After setting up EVM power and wiring, install Boot in e² studio. End the debug session and confirm Boot or App startup on the RLIN31 diagnostic terminal before updating the paired App BIN in standalone mode.
 
 <a id="step-1"></a>
 
