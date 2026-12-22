@@ -2,7 +2,7 @@
 
 <a id="article_top"></a>
 
-# simple_renesas_isp_uart_tool
+# Simple Renesas UART ISP Tool
 
 Direct UART ISP tooling for R-Car U5L, including firmware updates, log interpretation and Boot/App integration.
 

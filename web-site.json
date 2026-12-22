@@ -831,10 +831,10 @@
   "runtimeFiles": {
     "assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
     "assets/guide-language.js": "450f3958be7c3bde0b68ae6149b6156f2854ca2a4736e57e23b545a0c9c67e8b",
-    "assets/guide-static-index.js": "d0acf104deede6c4b0f759d3b4b6e64028f015ef77c9d288f9a0afff1c05fa6e",
+    "assets/guide-static-index.js": "25665c56d873cea821d6393e98d0f631601ae2414914f9e4983d2d88a6ec14ca",
     "assets/guide-static/assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
-    "assets/guide-static/simple_renesas_isp_uart_tool/index.en.html": "10bd9ba54d317af44baa1490af2f9631b1cba861dee94de3a2a092d7f37d5358",
-    "assets/guide-static/simple_renesas_isp_uart_tool/index.zh-Hant.html": "39ae458920a7c69fb2d1e11eb155009f0a0897858984840c56b0c71ae69e097a",
+    "assets/guide-static/simple_renesas_isp_uart_tool/index.en.html": "2e7bdabb34c14ca7efff2330abf286b53133c3e95dd500f66a04e2a84072483f",
+    "assets/guide-static/simple_renesas_isp_uart_tool/index.zh-Hant.html": "d9e1e0cb309b386ffc853b86044e30786a718bd6647814bd4f738e08cf85d3e4",
     "assets/guide-static/slide_boot_loader_for_RA6/app-development.en.html": "3d98cb0754eb999ec6ff5a785828f89d36e3f45ae034077f1a5d0057af7816c8",
     "assets/guide-static/slide_boot_loader_for_RA6/app-development.zh-Hant.html": "6a86322814e230d296629e6b194ebdc990be2c41a37ed2a0bd7a6fd3aa5e6376",
     "assets/guide-static/slide_boot_loader_for_RA6/architecture.en.html": "ba984b5c0a0c66d99ab3db5801aceac504d0460b3939c07419a40bd1df1017d9",
@@ -1111,7 +1111,7 @@
     "assets/previews/e198487e40585c2670e8cca1.webp": "e198487e40585c2670e8cca1acd2a002ddf14fccffb656344e09f322da25c4e0",
     "assets/previews/ef2cfb968afd05c00881c89e.webp": "ef2cfb968afd05c00881c89e43e97eaba4827e1623e983a15b7aa0a3cb257257",
     "assets/previews/manifest.json": "0bc9bd2169a52817b2b57ed6ee6bc584da53f7244f180a9570188f1b235cc25e",
-    "assets/site-search.json": "45894a52e1e4a8ed4ac469d0fd09dfa586e51fdb10d28da2423eddd8c1368b8c",
+    "assets/site-search.json": "98f2f052cd18085adea7ee12e6bb62f1f65d68a31ba8cbfe6c9fda9e40b9b1dc",
     "assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "example_code/img/how_to_download.jpg": "c8b71f4aa76299951ff168cd10d056d1f5909882dd44bb424d3933c0db712bfa",
     "example_code/img/how_to_search_1.jpg": "1463e1f5b8d4b78971fae602b967a856fe0e1b717e1984cae2138bb4a45b2349",
@@ -1177,7 +1177,7 @@
     "notices_can_uds/assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
     "notices_can_uds/assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "notices_i2c/assets/pmbus.png": "8c93ec2e1b2b08da84d4a529b58e802ed945ab4814631cbd186a539d5af1980d",
-    "simple_renesas_isp_uart_tool/guide-languages.js": "9fdb6da18becf1edd99ee7d5bf47a1aa5f841ba8ef27f1aeda1f15dbdf34b299",
+    "simple_renesas_isp_uart_tool/guide-languages.js": "ab593c59d23dd736328c725dcb7f608792138f333a78c087216d85c8bbf5c8fa",
     "slide_NUC980_Chili_Linux_6_6/assets/01-kernel-menu.png": "5611599b053aae0396540f84bee67cf67f94f15fa41082894bfe00d8a435c18a",
     "slide_NUC980_Chili_Linux_6_6/assets/02-libusb-search.png": "9c13a8cfe53b4164b0f4519051c5e6922956133371ef298488d241a902f60780",
     "slide_NUC980_Chili_Linux_6_6/assets/03-dts-menu.png": "0c2d95209295a2cec709752f11301d7202dbf367b7f1bfb6246bf8db41e027d3",
@@ -2255,7 +2255,7 @@
     {
       "source": "simple_renesas_isp_uart_tool/index.md",
       "english": "simple_renesas_isp_uart_tool/index.en.md",
-      "source_sha256": "b02287b8fac00ad2f0c3f45e850e06f7ac1d0e115eac1e0ab13dbf6b4b293029"
+      "source_sha256": "8f0f9e1105eeec5d4bb060eb04d21bcfcd333ddf9aff4834bb70f843496e40df"
     },
     {
       "source": "slide_boot_loader_for_RA6/README.md",

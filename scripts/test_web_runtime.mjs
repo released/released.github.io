@@ -393,7 +393,13 @@ try {
     for(const anchor of ['step-1','step-2','step-3','step-4','step-5','boot-app-flow','porting','results-and-recovery']) {
      assert.ok(state.ids.includes(anchor),'Direct UART guide section '+anchor);
     }
-    assert.equal(await evaluate('document.querySelector("#content h1").textContent'),topicOnly,'Site title matches the repository name');
+    const title='Simple Renesas UART ISP Tool';
+    const checkTitle=async()=>{
+     assert.equal(await evaluate('document.title'),title,'Browser title');
+     assert.equal(await evaluate('document.querySelector("#content h1").textContent'),title,'Guide heading');
+     assert.equal(await evaluate('document.querySelector(".sidebar-brand strong").textContent'),title,'Sidebar title');
+    };
+    await checkTitle();
     const checkU5lPair=async()=>{
      const content=await evaluate('document.querySelector("#content").textContent');
      assert.match(content,/\bSample_Project_R-CAR_U5L4_Basic_Boot_loader_UART\b/);
@@ -403,13 +409,22 @@ try {
     await checkU5lPair();
     assert.equal(await evaluate('document.querySelectorAll(".mermaid svg title").length'),2,'Both Boot/App flowcharts rendered with titles');
     assert.equal(await evaluate('/\\bCOM\\d+\\b/i.test(document.querySelector("#content").textContent)'),false,'COM examples use adapter roles');
-    const homeLink=await evaluate('(async()=>{const home=new DOMParser().parseFromString(await (await fetch("/",{cache:"no-store"})).text(),"text/html");return !!home.querySelector("a[href=\\"simple_renesas_isp_uart_tool/\\"]")})()');
-    assert.ok(homeLink,'Home directory links to the standalone UART Tool');
+    for(const homePath of ['/','/README.html']){
+     const homeRows=await evaluate(`(async()=>{
+      const html=await (await fetch(${JSON.stringify(homePath)},{cache:"no-store"})).text();
+      const home=new DOMParser().parseFromString(html,"text/html");
+      const row=home.querySelector('a[href="simple_renesas_isp_uart_tool/"]').closest("tr");
+      return [row.previousElementSibling,row,row.nextElementSibling].map(item=>item.querySelector("td:first-child a").textContent);
+     })()`);
+     assert.deepEqual(homeRows,['Simple Renesas ISP Tool',title,'RH850 UART DMA 流程'],'Adjacent Tool and DMA rows in '+homePath);
+    }
+
     await evaluate('location.hash="porting";');
     const english=new URL(await evaluate('document.querySelector(".guide-language-switch a[lang=en]").href'));
     assert.equal(english.hash,'#porting','Switching languages keeps the porting section');
     await navigate(english.pathname+english.search+english.hash);
     assert.equal(await evaluate('document.documentElement.lang'),'en','English guide loaded');
+    await checkTitle();
     await checkU5lPair();
     assert.equal(await evaluate('document.getElementById("porting").textContent'),'Porting to an MCU project');
     assert.equal(await evaluate('document.querySelectorAll(".mermaid svg title").length'),2,'Both English Boot/App flowcharts rendered with titles');
