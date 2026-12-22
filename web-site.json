@@ -831,10 +831,10 @@
   "runtimeFiles": {
     "assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
     "assets/guide-language.js": "450f3958be7c3bde0b68ae6149b6156f2854ca2a4736e57e23b545a0c9c67e8b",
-    "assets/guide-static-index.js": "25665c56d873cea821d6393e98d0f631601ae2414914f9e4983d2d88a6ec14ca",
+    "assets/guide-static-index.js": "e12d851129a1d1f1f9c3fdce865d5b40b51f68a04a0f89a16e98a70481bb7b7d",
     "assets/guide-static/assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
-    "assets/guide-static/simple_renesas_isp_uart_tool/index.en.html": "2e7bdabb34c14ca7efff2330abf286b53133c3e95dd500f66a04e2a84072483f",
-    "assets/guide-static/simple_renesas_isp_uart_tool/index.zh-Hant.html": "d9e1e0cb309b386ffc853b86044e30786a718bd6647814bd4f738e08cf85d3e4",
+    "assets/guide-static/simple_renesas_isp_uart_tool/index.en.html": "20ad9b57919e2803f6d76019eb6a434ac6b9a72838ec273a1a11567f6099efbc",
+    "assets/guide-static/simple_renesas_isp_uart_tool/index.zh-Hant.html": "a511749374f75541a8b49be42f66ccdd4653758a8beb90f71c7a2fb310ec276a",
     "assets/guide-static/slide_boot_loader_for_RA6/app-development.en.html": "3d98cb0754eb999ec6ff5a785828f89d36e3f45ae034077f1a5d0057af7816c8",
     "assets/guide-static/slide_boot_loader_for_RA6/app-development.zh-Hant.html": "6a86322814e230d296629e6b194ebdc990be2c41a37ed2a0bd7a6fd3aa5e6376",
     "assets/guide-static/slide_boot_loader_for_RA6/architecture.en.html": "ba984b5c0a0c66d99ab3db5801aceac504d0460b3939c07419a40bd1df1017d9",
@@ -1177,7 +1177,16 @@
     "notices_can_uds/assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
     "notices_can_uds/assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "notices_i2c/assets/pmbus.png": "8c93ec2e1b2b08da84d4a529b58e802ed945ab4814631cbd186a539d5af1980d",
-    "simple_renesas_isp_uart_tool/guide-languages.js": "ab593c59d23dd736328c725dcb7f608792138f333a78c087216d85c8bbf5c8fa",
+    "simple_renesas_isp_uart_tool/guide-languages.js": "bca6802b6686ce5a2f7ba293aa4981727f1e800de0e2e7e34cc26b00c54e6225",
+    "simple_renesas_isp_uart_tool/screenshots/app-before-enter-boot.png": "403481451a717f3cd456c10ebeebec3ac3e03a1e4dc6fec4f422753fdccc556a",
+    "simple_renesas_isp_uart_tool/screenshots/bin-validation.png": "e31d47dbab7c8b4d1b112d83f4b6accaa0dbb367b8c51718e66be4c0e490434e",
+    "simple_renesas_isp_uart_tool/screenshots/confirm-app-update.png": "9eff90aa9156fc555a1e52595f03bced57aaa70905e407d658ea510627fe449c",
+    "simple_renesas_isp_uart_tool/screenshots/direct-connection.png": "1a90857c394020534c624e25fd88e84b96dde67712be5f79230dce8aee5ff87a",
+    "simple_renesas_isp_uart_tool/screenshots/log-reports.png": "a4027a70508471543feaf08338888d4c53adbe1db15939752972d05bd4bea461",
+    "simple_renesas_isp_uart_tool/screenshots/mcu-app-ready-log.png": "493cdff7988b78342418ccffeac9095c8f98d3ee63c16f46a0f90fd83c1f06da",
+    "simple_renesas_isp_uart_tool/screenshots/mcu-boot-update-log.png": "4b20538b339dff4366076692e452d31d01b47c76808b919d56c3e122ba49f437",
+    "simple_renesas_isp_uart_tool/screenshots/tool-update-complete.png": "c624f32d10f647159f010ff2dcad5a3770e02659f7ffba6efb7068378d940237",
+    "simple_renesas_isp_uart_tool/screenshots/update-panel.png": "32f1e012b2f8a115d9d45a36322d2a9d4ff410ed6c0c1b175bf475e8e121006c",
     "slide_NUC980_Chili_Linux_6_6/assets/01-kernel-menu.png": "5611599b053aae0396540f84bee67cf67f94f15fa41082894bfe00d8a435c18a",
     "slide_NUC980_Chili_Linux_6_6/assets/02-libusb-search.png": "9c13a8cfe53b4164b0f4519051c5e6922956133371ef298488d241a902f60780",
     "slide_NUC980_Chili_Linux_6_6/assets/03-dts-menu.png": "0c2d95209295a2cec709752f11301d7202dbf367b7f1bfb6246bf8db41e027d3",
@@ -2255,7 +2264,7 @@
     {
       "source": "simple_renesas_isp_uart_tool/index.md",
       "english": "simple_renesas_isp_uart_tool/index.en.md",
-      "source_sha256": "8f0f9e1105eeec5d4bb060eb04d21bcfcd333ddf9aff4834bb70f843496e40df"
+      "source_sha256": "fe5ecdaab0b8a6ab28fd65ad20b20858af0e0af3bfddfa194978a4028f65cd4a"
     },
     {
       "source": "slide_boot_loader_for_RA6/README.md",

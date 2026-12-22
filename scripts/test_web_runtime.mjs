@@ -400,6 +400,34 @@ try {
      assert.equal(await evaluate('document.querySelector(".sidebar-brand strong").textContent'),title,'Sidebar title');
     };
     await checkTitle();
+    const checkScreenshots=async()=>{
+     const figures=await evaluate(`(async()=>{
+      let step=null;
+      const entries=[];
+      for(const node of document.querySelectorAll("#content h3[id],#content img")){
+       if(node.matches("h3")){step=node.id;continue;}
+       node.loading="eager";
+       entries.push([step,node]);
+      }
+      return await Promise.all(entries.map(async([section,img])=>{
+       await img.decode();
+       return [section,img.getAttribute("src").split("/").pop(),!!img.alt,
+        img.width>0&&img.hasAttribute("width")&&img.hasAttribute("height"),
+        !!img.closest("a.image-link")];
+      }));
+     })()`);
+     assert.deepEqual(figures.map(([step,file])=>[step,file]),[
+      ['step-1','direct-connection.png'],['step-2','bin-validation.png'],
+      ['step-3','update-panel.png'],['step-3','app-before-enter-boot.png'],
+      ['step-4','confirm-app-update.png'],['step-4','mcu-boot-update-log.png'],
+      ['step-5','tool-update-complete.png'],['step-5','mcu-app-ready-log.png'],['step-5','log-reports.png']
+     ],'Nine screenshots in the relevant operation steps');
+     assert.ok(figures.every(([, ,alt,size,viewer])=>alt&&size&&viewer),'Decoded screenshots have dimensions, alt text and a viewer link');
+    };
+    await checkScreenshots();
+    await evaluate('document.querySelector("#content a.image-link").click()');
+    assert.equal(await evaluate('document.getElementById("image-viewer").open'),true,'Open original screenshot');
+    await evaluate('document.getElementById("image-close").click()');
     const checkU5lPair=async()=>{
      const content=await evaluate('document.querySelector("#content").textContent');
      assert.match(content,/\bSample_Project_R-CAR_U5L4_Basic_Boot_loader_UART\b/);
@@ -426,6 +454,7 @@ try {
     assert.equal(await evaluate('document.documentElement.lang'),'en','English guide loaded');
     await checkTitle();
     await checkU5lPair();
+    await checkScreenshots();
     assert.equal(await evaluate('document.getElementById("porting").textContent'),'Porting to an MCU project');
     assert.equal(await evaluate('document.querySelectorAll(".mermaid svg title").length'),2,'Both English Boot/App flowcharts rendered with titles');
     assert.equal(await evaluate('/\\bCOM\\d+\\b/i.test(document.querySelector("#content").textContent)'),false,'English COM examples use adapter roles');

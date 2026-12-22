@@ -15,7 +15,9 @@ The example uses these R-Car U5L4 Basic Boot Loader projects.
 
 The data connection uses framed UART ISP. The ISP COM is the USB-UART adapter connected to RLIN30. The diagnostic COM is the onboard VCOM connected to RLIN31. Use the port names currently shown in Windows Device Manager and match them to the adapter wiring. The log excerpts use `<ISP COM>` for the port selected in the Tool.
 
-The update example was captured on the board with Tool v0.1.0.006, from **ISP-DEMO-B v1.0.1** to **ISP-DEMO-C v1.0.2**. Both example BINs are 21,684 bytes, with CRC32 values `375F6FA9` and `1878DDEC`, respectively. Check the size and CRC of the BIN selected for the update.
+The text logs below retain the hardware example from Tool v0.1.0.006, updating **ISP-DEMO-B v1.0.1** to **ISP-DEMO-C v1.0.2**. Both BINs are 21,684 bytes, with CRC32 values `375F6FA9` and `1878DDEC`, respectively.
+
+The screenshots show several operations in Tool v0.1.0.009. COM numbers and local paths are masked. The values shown depend on the BIN selected for each operation.
 
 <a id="connection-and-workflow"></a>
 
@@ -32,6 +34,10 @@ The update example was captured on the board with Tool v0.1.0.006, from **ISP-DE
 1. In the first row, select the ISP adapter under **COM** and set **Device baud** to the firmware setting. Use **Refresh** if the adapter is missing.
 2. Click **Open + Sync Device** to open the Direct UART ISP connection.
 3. Check that the group shows the expected MCU and its current **App** or **Boot** role.
+
+![Direct connection panel with COM, Device baud, Refresh and Open + Sync Device controls](screenshots/direct-connection.png)
+
+*In **Direct connection**, select the ISP adapter and Device baud, then click **Open + Sync Device**.*
 
 Tool Log excerpt from the U5L4 connection
 
@@ -61,15 +67,27 @@ The Tool displays `Idle / BIN inspected` after the local inspection. The Tool Lo
 [22:02:04] Operation completed: Operation completed.
 ```
 
+![BIN validation shows size, calculated CRC32, trailer CRC32, MATCH and VALID](screenshots/bin-validation.png)
+
+*Compare both CRC32 fields, then check **MATCH** under **CRC comparison** and **VALID** under **Metadata**.*
+
 <a id="step-3"></a>
 
 ### 3. Select the path for the current device state
+
+![Update panel with Enter Boot and Start Device Update disabled before sync](screenshots/update-panel.png)
+
+***Enter Boot** and **Start Device Update** are disabled before sync.*
 
 | Current state | Action | Expected feedback |
 | --- | --- | --- |
 | A valid App is running and the Tool shows **App** | Click **Enter Boot** once. Wait for the Tool to confirm **Boot**, then continue to the update. | Tool Log shows the Boot confirmation below. On U5L4, the diagnostic terminal shows `ISP ENTER reply complete; reset to Boot`. |
 | No valid App is installed and the Tool shows **Boot** | Proceed directly to **Start Device Update** after the BIN checks. | On U5L4, the diagnostic terminal shows `App blank/invalid; Boot recovery required`. The Tool discovery line shows `\| Boot \|`. |
 | A valid App exists but the MCU is already in **Boot** | Confirm the live role is **Boot** and continue to the update before the valid-App inactivity window expires. | The device role remains **Boot** until it returns to App or enters an update. |
+
+![Connection status shows App, with Enter Boot enabled and Start Device Update disabled](screenshots/app-before-enter-boot.png)
+
+*When the Tool is synced to **App**, click **Enter Boot** and wait for **Boot** in the connection status.*
 
 When entering Boot from App, the diagnostic terminal shows the completed ENTER reply, then Boot reset request `1` and FACI0 initialization. A `Flash initialization failed` message means Boot will block writes.
 
@@ -92,8 +110,12 @@ If ENTER's reply is unconfirmed, the Tool checks the live state using read-only 
 ### 4. Start the update and follow the stages
 
 1. Click **Start Device Update**.
-2. Confirm the target and COM in the dialog. Keep device power on through startup confirmation.
+2. Confirm the target, COM, BIN size and CRC32 in the dialog. Keep device power on through startup confirmation.
 3. Check the progress field while the Tool transfers the image. In Direct UART, metadata and data transfer show progress here. The Tool Log summarizes the confirmed result later. The U5L4 diagnostic Log can be viewed on the diagnostic terminal in parallel.
+
+![Confirm App update dialog showing the MCU, BIN size and CRC32 with Boot status in the background](screenshots/confirm-app-update.png)
+
+*The dialog lists the target MCU, port, BIN size and CRC32. Check these values before writing.*
 
 | Tool progress | Device or Tool evidence |
 | --- | --- |
@@ -117,11 +139,19 @@ The Tool Log for the same update then shows that it is waiting for App startup.
 [22:02:19] ISP END CRC acknowledged; waiting for APP_READY and installed identity. No automatic rewrite.
 ```
 
+![MCU log showing ENTER, Boot reset request 1, START, active=1, END CRC verification and reset request 2](screenshots/mcu-boot-update-log.png)
+
+*In another update, the 125 ms App enters Boot. START accepts 21,692 bytes with CRC32 `41A72C76`. After END CRC verification, the MCU restarts.*
+
 <a id="step-5"></a>
 
 ### 5. Confirm the running App and save the result
 
 Check for **App confirmed** and the `[COMPLETE]` log. The Tool checks the END acknowledgment, the running App and all 256 installed Metadata bytes before it reports success. The captured log labels the END state `END/EOT`. Current builds display `END`.
+
+![Tool completion dialog with COMPLETE, JSON and HTML reports and App confirmed](screenshots/tool-update-complete.png)
+
+*The Tool shows **App confirmed** after checking the END response, App startup and all 256 bytes of installed metadata.*
 
 ```text
 [22:02:20] UART ISP; input=21684; CRC32=0x1878DDEC; END acknowledged; APP_READY and all256 installed metadata bytes match.
@@ -141,7 +171,15 @@ The diagnostic terminal shows reset request `2` after the update, the new App ve
 [22:02:21.240] ALIVE count=2 | mode=APP demo=ISP-DEMO-C LED toggle=125 ms active=0
 ```
 
+![MCU log confirms App validity, CRC32 41A72C76, LED toggle=1000 ms, APP_READY and ALIVE](screenshots/mcu-app-ready-log.png)
+
+*The board update with Tool v0.1.0.009 confirmed 21,692 bytes, CRC32 `41A72C76` and all 256 bytes of installed metadata. The diagnostic log shows **ISP-DEMO-B v1.0.1**, `LED toggle=1000 ms`, `APP_READY` and one `ALIVE` line per second.*
+
 Use **Open Last Report** to open the saved report. Successful, failed and canceled updates generate a JSON/HTML report beside the EXE under `reports/`. Use **Start Log** before an operation and **Stop Log** afterward to retain the Tool Log as UTF-8 text. Use **Close COM** when the port is no longer needed. The example shows `COM closed: <ISP COM>.`.
+
+![Log and reports panel with Start Log, Stop Log, Open Last Report and saved COM absent messages](screenshots/log-reports.png)
+
+*Use **Log / reports** to record a log or open a report. If **Saved COM is absent** appears, select the ISP adapter again in the connection panel.*
 
 <a id="direct-display-and-sync"></a>
 

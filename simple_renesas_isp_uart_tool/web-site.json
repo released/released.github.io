@@ -9,7 +9,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "ab593c59d23dd736328c725dcb7f608792138f333a78c087216d85c8bbf5c8fa"
+    "guide-languages.js": "bca6802b6686ce5a2f7ba293aa4981727f1e800de0e2e7e34cc26b00c54e6225"
   },
   "dependencies": [
     {
@@ -25,7 +25,7 @@
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "8f0f9e1105eeec5d4bb060eb04d21bcfcd333ddf9aff4834bb70f843496e40df"
+      "source_sha256": "fe5ecdaab0b8a6ab28fd65ad20b20858af0e0af3bfddfa194978a4028f65cd4a"
     }
   ]
 }

@@ -9,7 +9,8 @@
 <li>App: <code>Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART_app</code></li>
 </ul>
 <p>The data connection uses framed UART ISP. The ISP COM is the USB-UART adapter connected to RLIN30. The diagnostic COM is the onboard VCOM connected to RLIN31. Use the port names currently shown in Windows Device Manager and match them to the adapter wiring. The log excerpts use <code>&lt;ISP COM&gt;</code> for the port selected in the Tool.</p>
-<p>The update example was captured on the board with Tool v0.1.0.006, from <strong>ISP-DEMO-B v1.0.1</strong> to <strong>ISP-DEMO-C v1.0.2</strong>. Both example BINs are 21,684 bytes, with CRC32 values <code>375F6FA9</code> and <code>1878DDEC</code>, respectively. Check the size and CRC of the BIN selected for the update.</p>
+<p>The text logs below retain the hardware example from Tool v0.1.0.006, updating <strong>ISP-DEMO-B v1.0.1</strong> to <strong>ISP-DEMO-C v1.0.2</strong>. Both BINs are 21,684 bytes, with CRC32 values <code>375F6FA9</code> and <code>1878DDEC</code>, respectively.</p>
+<p>The screenshots show several operations in Tool v0.1.0.009. COM numbers and local paths are masked. The values shown depend on the BIN selected for each operation.</p>
 
 <h2 id="connection-and-workflow">Connection and workflow</h2>
 <ul>
@@ -24,6 +25,8 @@
 <li>Click <strong>Open + Sync Device</strong> to open the Direct UART ISP connection.</li>
 <li>Check that the group shows the expected MCU and its current <strong>App</strong> or <strong>Boot</strong> role.</li>
 </ol>
+<p><a href="screenshots/direct-connection.png"><img src="screenshots/direct-connection.png" alt="Direct connection panel with COM, Device baud, Refresh and Open + Sync Device controls" width="1050" height="131" loading="eager" decoding="async"></a></p>
+<p><em>In <strong>Direct connection</strong>, select the ISP adapter and Device baud, then click <strong>Open + Sync Device</strong>.</em></p>
 <p>Tool Log excerpt from the U5L4 connection</p>
 <pre><code class="language-text">[21:22:25] Direct UART open/sync: &lt;ISP COM&gt; / 115200 / 8-N-1. No Host Link probe or bridge commands.
 [21:22:25] Direct sync connected. Idle INFO probes continue; Cancel pauses sync, Close COM stops it.
@@ -42,8 +45,12 @@
 <p>The Tool displays <code>Idle / BIN inspected</code> after the local inspection. The Tool Log shows the generic completion line below. File size, CRC and Metadata appear in the BIN validation fields.</p>
 <pre><code class="language-text">[22:02:04] Operation completed: Operation completed.
 </code></pre>
+<p><a href="screenshots/bin-validation.png"><img src="screenshots/bin-validation.png" alt="BIN validation shows size, calculated CRC32, trailer CRC32, MATCH and VALID" width="1901" height="131" loading="lazy" decoding="async"></a></p>
+<p><em>Compare both CRC32 fields, then check <strong>MATCH</strong> under <strong>CRC comparison</strong> and <strong>VALID</strong> under <strong>Metadata</strong>.</em></p>
 
 <h3 id="step-3">3. Select the path for the current device state</h3>
+<p><a href="screenshots/update-panel.png"><img src="screenshots/update-panel.png" alt="Update panel with Enter Boot and Start Device Update disabled before sync" width="830" height="115" loading="lazy" decoding="async"></a></p>
+<p><em><strong>Enter Boot</strong> and <strong>Start Device Update</strong> are disabled before sync.</em></p>
 <table>
 <thead>
 <tr>
@@ -68,6 +75,8 @@
 <td>The device role remains <strong>Boot</strong> until it returns to App or enters an update.</td>
 </tr>
 </tbody></table>
+<p><a href="screenshots/app-before-enter-boot.png"><img src="screenshots/app-before-enter-boot.png" alt="Connection status shows App, with Enter Boot enabled and Start Device Update disabled" width="1903" height="420" loading="lazy" decoding="async"></a></p>
+<p><em>When the Tool is synced to <strong>App</strong>, click <strong>Enter Boot</strong> and wait for <strong>Boot</strong> in the connection status.</em></p>
 <p>When entering Boot from App, the diagnostic terminal shows the completed ENTER reply, then Boot reset request <code>1</code> and FACI0 initialization. A <code>Flash initialization failed</code> message means Boot will block writes.</p>
 <pre><code class="language-text">[22:02:05.839] ISP ENTER reply complete; reset to Boot
 [22:02:05.871] RRAM boot request ready; reset request=1
@@ -81,9 +90,11 @@
 <h3 id="step-4">4. Start the update and follow the stages</h3>
 <ol>
 <li>Click <strong>Start Device Update</strong>.</li>
-<li>Confirm the target and COM in the dialog. Keep device power on through startup confirmation.</li>
+<li>Confirm the target, COM, BIN size and CRC32 in the dialog. Keep device power on through startup confirmation.</li>
 <li>Check the progress field while the Tool transfers the image. In Direct UART, metadata and data transfer show progress here. The Tool Log summarizes the confirmed result later. The U5L4 diagnostic Log can be viewed on the diagnostic terminal in parallel.</li>
 </ol>
+<p><a href="screenshots/confirm-app-update.png"><img src="screenshots/confirm-app-update.png" alt="Confirm App update dialog showing the MCU, BIN size and CRC32 with Boot status in the background" width="1916" height="1012" loading="lazy" decoding="async"></a></p>
+<p><em>The dialog lists the target MCU, port, BIN size and CRC32. Check these values before writing.</em></p>
 <table>
 <thead>
 <tr>
@@ -120,9 +131,13 @@
 <p>The Tool Log for the same update then shows that it is waiting for App startup.</p>
 <pre><code class="language-text">[22:02:19] ISP END CRC acknowledged; waiting for APP_READY and installed identity. No automatic rewrite.
 </code></pre>
+<p><a href="screenshots/mcu-boot-update-log.png"><img src="screenshots/mcu-boot-update-log.png" alt="MCU log showing ENTER, Boot reset request 1, START, active=1, END CRC verification and reset request 2" width="811" height="551" loading="lazy" decoding="async"></a></p>
+<p><em>In another update, the 125 ms App enters Boot. START accepts 21,692 bytes with CRC32 <code>41A72C76</code>. After END CRC verification, the MCU restarts.</em></p>
 
 <h3 id="step-5">5. Confirm the running App and save the result</h3>
 <p>Check for <strong>App confirmed</strong> and the <code>[COMPLETE]</code> log. The Tool checks the END acknowledgment, the running App and all 256 installed Metadata bytes before it reports success. The captured log labels the END state <code>END/EOT</code>. Current builds display <code>END</code>.</p>
+<p><a href="screenshots/tool-update-complete.png"><img src="screenshots/tool-update-complete.png" alt="Tool completion dialog with COMPLETE, JSON and HTML reports and App confirmed" width="1912" height="975" loading="lazy" decoding="async"></a></p>
+<p><em>The Tool shows <strong>App confirmed</strong> after checking the END response, App startup and all 256 bytes of installed metadata.</em></p>
 <pre><code class="language-text">[22:02:20] UART ISP; input=21684; CRC32=0x1878DDEC; END acknowledged; APP_READY and all256 installed metadata bytes match.
 [22:02:20] UART program state: last confirmed=app_confirmed; START=acknowledged; END/EOT=acknowledged; accepted bytes=21684 (session acceptance); END/EOT ms=14
 [22:02:20] Report: JSON / HTML saved for this operation.
@@ -136,7 +151,11 @@
 [22:02:20.221] ALIVE count=1 | mode=APP demo=ISP-DEMO-C LED toggle=125 ms active=0
 [22:02:21.240] ALIVE count=2 | mode=APP demo=ISP-DEMO-C LED toggle=125 ms active=0
 </code></pre>
+<p><a href="screenshots/mcu-app-ready-log.png"><img src="screenshots/mcu-app-ready-log.png" alt="MCU log confirms App validity, CRC32 41A72C76, LED toggle=1000 ms, APP_READY and ALIVE" width="759" height="511" loading="lazy" decoding="async"></a></p>
+<p><em>The board update with Tool v0.1.0.009 confirmed 21,692 bytes, CRC32 <code>41A72C76</code> and all 256 bytes of installed metadata. The diagnostic log shows <strong>ISP-DEMO-B v1.0.1</strong>, <code>LED toggle=1000 ms</code>, <code>APP_READY</code> and one <code>ALIVE</code> line per second.</em></p>
 <p>Use <strong>Open Last Report</strong> to open the saved report. Successful, failed and canceled updates generate a JSON/HTML report beside the EXE under <code>reports/</code>. Use <strong>Start Log</strong> before an operation and <strong>Stop Log</strong> afterward to retain the Tool Log as UTF-8 text. Use <strong>Close COM</strong> when the port is no longer needed. The example shows <code>COM closed: &lt;ISP COM&gt;.</code>.</p>
+<p><a href="screenshots/log-reports.png"><img src="screenshots/log-reports.png" alt="Log and reports panel with Start Log, Stop Log, Open Last Report and saved COM absent messages" width="1050" height="123" loading="lazy" decoding="async"></a></p>
+<p><em>Use <strong>Log / reports</strong> to record a log or open a report. If <strong>Saved COM is absent</strong> appears, select the ISP adapter again in the connection panel.</em></p>
 
 <h2 id="direct-display-and-sync">Direct display and sync</h2>
 <ul>

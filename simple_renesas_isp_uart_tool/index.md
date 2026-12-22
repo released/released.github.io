@@ -15,7 +15,9 @@ R-Car U5L UART 直連 ISP 工具的操作指南，包含韌體更新、Log 判�
 
 ISP 資料採 framed UART。ISP COM 指連到 RLIN30 的 USB-UART adapter，診斷 COM 指連到 RLIN31 的板載 VCOM。以 Windows 裝置管理員當下顯示的連接埠為準，依 adapter 接線辨識用途。下方 Log 使用 `<ISP COM>` 代表實際選取的連接埠。
 
-更新範例使用 Tool v0.1.0.006 在實機上從 **ISP-DEMO-B v1.0.1** 更新至 **ISP-DEMO-C v1.0.2**。兩個範例 BIN 都是 21,684 bytes，CRC32 分別為 `375F6FA9` 與 `1878DDEC`。操作時依所選的 BIN 核對大小與 CRC。
+下方文字 Log 保留 Tool v0.1.0.006 的實機範例，由 **ISP-DEMO-B v1.0.1** 更新至 **ISP-DEMO-C v1.0.2**。兩個 BIN 均為 21,684 bytes，CRC32 分別為 `375F6FA9` 與 `1878DDEC`。
+
+截圖取自 Tool v0.1.0.009 的多次操作，COM 編號與本機路徑已遮蔽。圖中的版本、大小或 CRC32 依當次載入的 BIN 而定。
 
 <a id="connection-and-workflow"></a>
 
@@ -32,6 +34,10 @@ ISP 資料採 framed UART。ISP COM 指連到 RLIN30 的 USB-UART adapter，診�
 1. 在第一列的 **COM** 選取 ISP adapter，將 **Device baud** 設成韌體對應的速度。若 adapter 未列出，按 **Refresh**。
 2. 按 **Open + Sync Device**，以 Direct UART 開啟 ISP 連線。
 3. 確認連線區顯示正確的 MCU，以及目前的 **App** 或 **Boot** 角色。
+
+![Direct connection 區顯示 COM、Device baud、Refresh 與 Open + Sync Device](screenshots/direct-connection.png)
+
+*在 **Direct connection** 選擇 ISP adapter 與 Device baud，再按 **Open + Sync Device**。*
 
 U5L4 連線時的 Tool Log 截錄
 
@@ -61,15 +67,27 @@ U5L4 連線時的 Tool Log 截錄
 [22:02:04] Operation completed: Operation completed.
 ```
 
+![BIN validation 區顯示大小、計算 CRC32、檔尾 CRC32、MATCH 與 VALID](screenshots/bin-validation.png)
+
+*核對兩個 CRC32 欄位，再確認 **CRC comparison** 為 **MATCH**、**Metadata** 為 **VALID**。*
+
 <a id="step-3"></a>
 
 ### 第三步　依裝置目前狀態進入 Boot
+
+![Update 區在尚未同步時停用 Enter Boot 與 Start Device Update](screenshots/update-panel.png)
+
+*尚未同步時，**Enter Boot** 和 **Start Device Update** 會停用。*
 
 | 目前狀態 | 操作 | 預期結果 |
 | --- | --- | --- |
 | 已有有效 App 且 Tool 顯示 **App** | 按一次 **Enter Boot**。等 Tool 確認 **Boot** 後再執行更新。 | Tool Log 顯示下方 Boot 確認訊息。U5L4 診斷終端顯示 `ISP ENTER reply complete; reset to Boot`。 |
 | 尚未安裝 App 或 App 無效，Tool 顯示 **Boot** | 完成 BIN 檢查後，直接執行 **Start Device Update**。 | U5L4 診斷終端顯示 `App blank/invalid; Boot recovery required`，Tool 的探索訊息顯示 `\| Boot \|`。 |
 | 已有有效 App，但裝置目前已在 **Boot** | 確認 live 角色為 **Boot**，在閒置期限前開始更新。 | 裝置保持 **Boot**，直到跳回 App 或開始更新。 |
+
+![同步區顯示 App，Enter Boot 可按，Start Device Update 停用](screenshots/app-before-enter-boot.png)
+
+*已同步到 **App** 時，按 **Enter Boot**，等連線區顯示 **Boot**。*
 
 由 App 進入 Boot 時，診斷終端先顯示 App 已送完 ENTER 回覆，接著顯示 Boot 的 reset request `1` 與 FACI0 初始化。出現 `Flash initialization failed` 時，Boot 會禁止寫入。
 
@@ -92,8 +110,12 @@ Tool 收到回覆並確認同一裝置已在 Boot 後顯示下列訊息。
 ### 第四步　開始更新並核對各階段
 
 1. 按 **Start Device Update**。
-2. 核對確認視窗中的裝置與 COM。保持裝置供電，直到 App 啟動確認完成。
+2. 核對確認視窗中的裝置、COM、BIN 大小與 CRC32。保持裝置供電，直到 App 啟動確認完成。
 3. 查看進度欄。Direct UART 的 Metadata 和資料傳輸在此顯示進度，Tool Log 稍後列出確認結果。U5L4 診斷終端可同時查看裝置端訊息。
+
+![Confirm App update 對話框顯示 MCU、BIN 大小和 CRC32，背景連線狀態為 Boot](screenshots/confirm-app-update.png)
+
+*確認視窗會列出目標 MCU、連接埠、BIN 大小與 CRC32。核對後再開始寫入。*
 
 | Tool 進度 | 裝置或 Tool 的預期輸出 |
 | --- | --- |
@@ -117,11 +139,19 @@ Tool 收到回覆並確認同一裝置已在 Boot 後顯示下列訊息。
 [22:02:19] ISP END CRC acknowledged; waiting for APP_READY and installed identity. No automatic rewrite.
 ```
 
+![MCU Log 顯示 ENTER、Boot reset request 1、START、active=1、END CRC 驗證與 reset request 2](screenshots/mcu-boot-update-log.png)
+
+*另一筆更新從 125 ms 的 App 進入 Boot。START 接受 21,692 bytes、CRC32 `41A72C76`，END CRC 驗證後重新啟動。*
+
 <a id="step-5"></a>
 
 ### 第五步　確認 App 啟動並保存結果
 
 確認畫面顯示 **App confirmed**，Log 有 `[COMPLETE]`。Tool 會核對 END ACK、App 啟動和安裝後的全部 256 bytes Metadata，才回報成功。下方原始 Log 將 END 狀態標為 `END/EOT`，目前 Tool 顯示 `END`。
+
+![Tool 顯示 Device App update complete、COMPLETE、JSON 和 HTML 報告，以及 App confirmed](screenshots/tool-update-complete.png)
+
+*Tool 核對 END 回覆、App 啟動與已安裝的全部 256 bytes Metadata 後顯示 **App confirmed**。*
 
 ```text
 [22:02:20] UART ISP; input=21684; CRC32=0x1878DDEC; END acknowledged; APP_READY and all256 installed metadata bytes match.
@@ -141,7 +171,15 @@ Tool 收到回覆並確認同一裝置已在 Boot 後顯示下列訊息。
 [22:02:21.240] ALIVE count=2 | mode=APP demo=ISP-DEMO-C LED toggle=125 ms active=0
 ```
 
+![MCU Log 顯示 App 合法、CRC32 41A72C76、LED toggle=1000 ms、APP_READY 及 ALIVE](screenshots/mcu-app-ready-log.png)
+
+*Tool v0.1.0.009 的實機更新確認 21,692 bytes、CRC32 `41A72C76` 與全部 256 bytes Metadata 相符。診斷 Log 顯示 **ISP-DEMO-B v1.0.1**、`LED toggle=1000 ms` 和 `APP_READY`，隨後每秒一筆 `ALIVE`。*
+
 按 **Open Last Report** 開啟報告。更新成功、失敗或取消後，JSON／HTML 會寫入 EXE 旁的 `reports/`。操作前按 **Start Log**、操作後按 **Stop Log**，可另存 UTF-8 Tool Log。用完通訊埠後按 **Close COM**，例示訊息為 `COM closed: <ISP COM>.`。
+
+![Log and reports 區顯示 Start Log、Stop Log、Open Last Report 與已儲存 COM 不存在的訊息](screenshots/log-reports.png)
+
+***Log / reports** 提供記錄與報告入口。若出現 **Saved COM is absent**，回到連線區重新選取 ISP adapter。*
 
 <a id="direct-display-and-sync"></a>
 
