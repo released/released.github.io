@@ -835,10 +835,10 @@
   "runtimeFiles": {
     "assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
     "assets/guide-language.js": "450f3958be7c3bde0b68ae6149b6156f2854ca2a4736e57e23b545a0c9c67e8b",
-    "assets/guide-static-index.js": "c5bafbdd572458ca440907e2b1176a95e4fe79b1b0262b45677e51504cda4031",
+    "assets/guide-static-index.js": "9b15b8766754c6db0778eb383360b96645dede2e9cebc0ddcd2107870f7ec454",
     "assets/guide-static/assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
-    "assets/guide-static/simple_renesas_isp_uart_tool/index.en.html": "5ea213f202cfaebf2d3cb507ffdc085daa29db42a8d373ed8d392729b45b92d6",
-    "assets/guide-static/simple_renesas_isp_uart_tool/index.zh-Hant.html": "7161b43356480d69aaab6decd8f6b96a1a42408062a7919d1884dfcbf10aef51",
+    "assets/guide-static/simple_renesas_isp_uart_tool/index.en.html": "6a40e41f033c9becc2cb1b430db7cbfae4033e71af898aa1173f49f90ebcd921",
+    "assets/guide-static/simple_renesas_isp_uart_tool/index.zh-Hant.html": "65b71436e5ff29aa68a3c7c7bc0e4c86f268eb6f96020b437d1a16955b306f3f",
     "assets/guide-static/slide_boot_loader_for_RA6/app-development.en.html": "3d98cb0754eb999ec6ff5a785828f89d36e3f45ae034077f1a5d0057af7816c8",
     "assets/guide-static/slide_boot_loader_for_RA6/app-development.zh-Hant.html": "6a86322814e230d296629e6b194ebdc990be2c41a37ed2a0bd7a6fd3aa5e6376",
     "assets/guide-static/slide_boot_loader_for_RA6/architecture.en.html": "ba984b5c0a0c66d99ab3db5801aceac504d0460b3939c07419a40bd1df1017d9",
@@ -1019,14 +1019,14 @@
     "assets/guide-static/slide_boot_loader_for_U5L/flash-partition.zh-Hant.html": "d857ebc67c9daeac250d648af25b5f0662c82ddb37b71c4752ae979e2d0b8e13",
     "assets/guide-static/slide_boot_loader_for_U5L/i2c-device.en.html": "db29d440904f4882dee024ebe7460c14fb1291a6c5e0646124ed88d7f9eaf761",
     "assets/guide-static/slide_boot_loader_for_U5L/i2c-device.zh-Hant.html": "59fe330bb8032c35aca58a3ba342eef475c9ada1c5d64162b3f2874648f9461e",
-    "assets/guide-static/slide_boot_loader_for_U5L/index.en.html": "19d2571087e9bfb18177c452c413005dd34c5777125173eef465747b9a004ba7",
-    "assets/guide-static/slide_boot_loader_for_U5L/index.zh-Hant.html": "01080773fba5b47127e10ce4c2ad81c5d8ce2fd8d4277a33bc7a634855be5692",
+    "assets/guide-static/slide_boot_loader_for_U5L/index.en.html": "0414d962e6d902fe6d9aafd363d9eed081223294c0960dfdb50ce0537546ef2c",
+    "assets/guide-static/slide_boot_loader_for_U5L/index.zh-Hant.html": "12d7b278f72e51388ecfd642e5423286531e241dd0e5bb69615a808f8bcdbb4f",
     "assets/guide-static/slide_boot_loader_for_U5L/porting.en.html": "e383516efd1f1caa70254903a07919ea8641aa929183655a9d65916b991c1824",
     "assets/guide-static/slide_boot_loader_for_U5L/porting.zh-Hant.html": "222008c18443219d50ab86b64c4a5d3fd4d1f9f540e257d5bb7fa42921c5756b",
-    "assets/guide-static/slide_boot_loader_for_U5L/print.en.html": "d05e7d610a1b5d2fb7933d565cf6fffa4333e44c924b0ef5a2e128b8adcbfff4",
-    "assets/guide-static/slide_boot_loader_for_U5L/print.zh-Hant.html": "58c3b62cd92de1a2398c3fbec30b3e96d7abefb9fbca5f6db65de94ce8dc8263",
-    "assets/guide-static/slide_boot_loader_for_U5L/project-integration.en.html": "11789c7656e00d0c8cd3624bb68198a82b815a29a1a8498d2e5a7610cc8dc19f",
-    "assets/guide-static/slide_boot_loader_for_U5L/project-integration.zh-Hant.html": "426accc4675cefb1a545faeca2b4f167fa6ea47fc7b6f97943358eb203ca348c",
+    "assets/guide-static/slide_boot_loader_for_U5L/print.en.html": "a4a0465129d824a61cacfa88c700bdf4cd5f1c38c187171b9010909d427b8ac1",
+    "assets/guide-static/slide_boot_loader_for_U5L/print.zh-Hant.html": "14ee6c6b1a974a46dec6209c5b2c6fcd856822975cd821067bbf31d8e575c3fb",
+    "assets/guide-static/slide_boot_loader_for_U5L/project-integration.en.html": "2f9319af5b023f6271eabf91555b1faf29bb39095dccf7b819d7a75cf1d9e526",
+    "assets/guide-static/slide_boot_loader_for_U5L/project-integration.zh-Hant.html": "5f70961683e6853348ebbb2ec9ec0e52754c9e22732551ce93e46235eebabd11",
     "assets/guide-static/slide_boot_loader_for_U5L/protocols.en.html": "e3c99d7f36e83ad8be7b41509587ad69c66b6a9192f55783b8353eeae6e22a60",
     "assets/guide-static/slide_boot_loader_for_U5L/protocols.zh-Hant.html": "a2dc7ccb64843e39cf6a12f660d8e1512f0c90be0387212096e81df5b97153c7",
     "assets/guide-static/slide_boot_loader_for_U5L/reference.en.html": "07bb4b1ff2495523736e2364aa6aa270c8794e5f930d35dc97c1fd116bd859f1",
@@ -1117,7 +1117,7 @@
     "assets/previews/e198487e40585c2670e8cca1.webp": "e198487e40585c2670e8cca1acd2a002ddf14fccffb656344e09f322da25c4e0",
     "assets/previews/ef2cfb968afd05c00881c89e.webp": "ef2cfb968afd05c00881c89e43e97eaba4827e1623e983a15b7aa0a3cb257257",
     "assets/previews/manifest.json": "0bc9bd2169a52817b2b57ed6ee6bc584da53f7244f180a9570188f1b235cc25e",
-    "assets/site-search.json": "ea55c59321e22ed26875b51c0e2936369b62f44a30906eb4c7c8d2951b335a68",
+    "assets/site-search.json": "9272fbe55382c9266d32818a41f0b4228ded25cd44a700777112831473736eb9",
     "assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "example_code/img/how_to_download.jpg": "c8b71f4aa76299951ff168cd10d056d1f5909882dd44bb424d3933c0db712bfa",
     "example_code/img/how_to_search_1.jpg": "1463e1f5b8d4b78971fae602b967a856fe0e1b717e1984cae2138bb4a45b2349",
@@ -1183,7 +1183,7 @@
     "notices_can_uds/assets/app.js": "0c60b13fc506a638f69edc1a19106c956bf8e5ac360c5f96542786f0a82ceb4e",
     "notices_can_uds/assets/style.css": "457617779efacf8ea3d7a6c3f324e04facb80c45713afb2567a54f0f3ecf9ef0",
     "notices_i2c/assets/pmbus.png": "8c93ec2e1b2b08da84d4a529b58e802ed945ab4814631cbd186a539d5af1980d",
-    "simple_renesas_isp_uart_tool/guide-languages.js": "e41b2989298878b0102a7b8c170bed4fcd23b90264221b5c6126a1d18ba5dfd6",
+    "simple_renesas_isp_uart_tool/guide-languages.js": "60df4ba71fc0e6134c1ce8236c4a73a4e73b1d2ba89e5e3c18074c21694a970d",
     "simple_renesas_isp_uart_tool/screenshots/app-before-enter-boot.png": "403481451a717f3cd456c10ebeebec3ac3e03a1e4dc6fec4f422753fdccc556a",
     "simple_renesas_isp_uart_tool/screenshots/bin-validation.png": "e31d47dbab7c8b4d1b112d83f4b6accaa0dbb367b8c51718e66be4c0e490434e",
     "simple_renesas_isp_uart_tool/screenshots/confirm-app-update.png": "9eff90aa9156fc555a1e52595f03bced57aaa70905e407d658ea510627fe449c",
@@ -1990,7 +1990,7 @@
     "slide_boot_loader_for_RL78/img/xmodem_under_xfer.jpg": "342f599f517021e761821ccfbb1ba12426bc2f97c808ecc5c2985f78ef1cb065",
     "slide_boot_loader_for_RL78/img/xmodem_under_xfer2.jpg": "1d59f21c6d2ee859a82bdae448f92ae3778be2ca79aec3e370880b91f71c1b8b",
     "slide_boot_loader_for_RL78/img/xmodem_under_xfer3.jpg": "f4c072e1c5e1899980f271ecf7bfbdedbe30dbe13f3b9bf29f4517fe7b0aa499",
-    "slide_boot_loader_for_U5L/guide-languages.js": "9af8f751d7e7a40e19a4757a4d60f074b65b316f1e1371af7cc509f06bf29f66",
+    "slide_boot_loader_for_U5L/guide-languages.js": "5ac93c816f0e6cd7815d8d65b18d74a14f864709204943ee29ba7a42d8ca69fe",
     "slide_secure_boot_fundamentals/assets/diagrams/image-layout.svg": "1f3465fcbd486fe8dc5a5cf1ab872b6e7cfccb897d81ea87271036b6f5d0e27e",
     "slide_simple_renesas_isp_tool/guide-languages.js": "9cd23fd6da2eed986d0b9b8b4d0e88ff02ed416b579d2504b91c2ea0668d4d95",
     "slide_simple_renesas_isp_tool/images/custom_transfer/CAN_custom_transfer_1.png": "04bc0db7ad922ea4e74c24220babdb92310056ad779164696f1c5357e9a6b3d1",
@@ -2270,7 +2270,7 @@
     {
       "source": "simple_renesas_isp_uart_tool/index.md",
       "english": "simple_renesas_isp_uart_tool/index.en.md",
-      "source_sha256": "c0b5f7db7f7732bae7a93a4171001b60ccbcdb29094c520a7fc92cd62ca138f7"
+      "source_sha256": "dc791cef8306da95c485c0419117d080982b99b4e6d6bb592c8f37b85e7b58f0"
     },
     {
       "source": "slide_boot_loader_for_RA6/README.md",
@@ -2750,7 +2750,7 @@
     {
       "source": "slide_boot_loader_for_U5L/index.md",
       "english": "slide_boot_loader_for_U5L/index.en.md",
-      "source_sha256": "3e74a10a6e536282b619bee484638a86df2db5edb87e7de1b0417d1062cdbde1"
+      "source_sha256": "4c414c47786d5dc08d632a8f0c39df591894af134770f2650ab25e9ddf3bd041"
     },
     {
       "source": "slide_boot_loader_for_U5L/porting.md",
@@ -2760,12 +2760,12 @@
     {
       "source": "slide_boot_loader_for_U5L/print.md",
       "english": "slide_boot_loader_for_U5L/print.en.md",
-      "source_sha256": "5ef786b239df5aa3ff13524b414cd569d1838e280420ef9a82b8f5ad4600ec1a"
+      "source_sha256": "e2582bddf7b56fb1e052f785d21a8da405bca08f53a9dc47b362a851cefb22d9"
     },
     {
       "source": "slide_boot_loader_for_U5L/project-integration.md",
       "english": "slide_boot_loader_for_U5L/project-integration.en.md",
-      "source_sha256": "05b2adad2d8f71115e7880abcf52f838a8d736a4943b8c23b16ab43b057a8029"
+      "source_sha256": "4a77b1ff505932ecadd8e2408b8d4100df2bf82b20a9421bb78c34a3fcbe49eb"
     },
     {
       "source": "slide_boot_loader_for_U5L/protocols.md",

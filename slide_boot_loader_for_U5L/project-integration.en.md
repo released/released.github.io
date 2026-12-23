@@ -19,6 +19,8 @@ Select paired projects, retain update services, build an image and complete the 
 
 ## Start with paired projects
 
+This tutorial uses the F24 Bridge. Projects with USB-UART wired directly to Basic Boot start with the [Direct UART App integration tutorial](../simple_renesas_isp_uart_tool/#porting).
+
 [Select projects and retained programs by MCU/interface](#profile-porting-paths)
 
 - For subsequent steps, replace project names with the selected interface pair. Common steps apply to each interface

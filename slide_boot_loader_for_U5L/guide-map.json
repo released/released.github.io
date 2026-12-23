@@ -673,6 +673,30 @@
     "serial-device__u5l4-board-sources": {
       "page": "print.html",
       "anchor": "serial-device__u5l4-board-sources"
+    },
+    "u5l-update-paths": {
+      "page": "index.html",
+      "anchor": "u5l-update-paths"
+    },
+    "u5l-direct-uart-basic": {
+      "page": "index.html",
+      "anchor": "u5l-direct-uart-basic"
+    },
+    "u5l-f24-bridge": {
+      "page": "index.html",
+      "anchor": "u5l-f24-bridge"
+    },
+    "index__u5l-update-paths": {
+      "page": "print.html",
+      "anchor": "index__u5l-update-paths"
+    },
+    "index__u5l-direct-uart-basic": {
+      "page": "print.html",
+      "anchor": "index__u5l-direct-uart-basic"
+    },
+    "index__u5l-f24-bridge": {
+      "page": "print.html",
+      "anchor": "index__u5l-f24-bridge"
     }
   }
 }

@@ -322,20 +322,50 @@ flowchart TD
 
 ## Porting to an MCU project
 
-Bring the ISP receive/reply path up in **both Boot and App**. Start from the firmware pair for the chosen MCU and transport. The paths below are from the U5L4 reference pair.
+This chapter uses the **Direct UART Basic Boot/App** pair. Connect the PC to U5L4 RLIN30 through a USB-UART adapter and use `FirmwareUpgradeUartTool.exe`. The onboard RLIN31 VCOM still carries the diagnostic log. For CAN, CAN FD, I2C or Xmodem, select the matching project from the [U5L F24 Bridge architecture](https://released.github.io/slide_boot_loader_for_U5L/?lang=en#u5l-f24-bridge).
 
-- **ISP UART and timing.** In `src/App`, integrate `drv_isp_uart.c`, `board.c`, `timer_service.c` and their headers. Adapt the target clock, pin mux, UART RX/TX and IRQ/vector bindings using `src/config/config.h` as a reference. Keep the Log UART on a separate channel.
-- **Framing and device operations.** In `src/Middleware/isp`, integrate `isp_protocol.c`, `isp_device.c` and their shared headers. Use `IspStreamFeed`, `IspDeviceProcess` and `IspEncode` in the foreground receive loop. The `INFO` (`0x01`) reply carries the Boot/App role, identity, transport, baud, partition and installed-image state.
-- **Boot and App integration.** Wire `hardware_init()` and `loop()` in `src/App/custom_func.c`. Use `boot_session.c` for the Boot residence and handshake. Adapt `drv_handoff.c` and startup/vector files to the target. On `ENTER` (`0x02`), App sends the complete reply before requesting reset into Boot. Build each role with its project defines.
-- **Metadata and image.** Keep `u5l_image.c`, its contract headers, `user_def.h`, `section.ld` and image packaging consistent. Bind `READ_METADATA` (`0x08`) and `APP_READY`. Match target ID, part, App start and capacity, IRQ ABI, version policy and CRC.
-- **Flash operations.** Bind App-range erase, program, read and verify through the Boot user layer `drv_flash.c` and the target's supported Flash driver.
+Both original examples are standalone applications. Start a new App project by copying `Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART_app` and move the desired application functions into it. The matching Boot is `Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART`. Keep the matching Boot and partition layout when adding application functions.
 
-Validate integration in this order.
+<a id="direct-u5l4-app-settings"></a>
 
-1. **Boot-only sync.** With a blank App slot, use **Open + Sync Device** and confirm the correct **Boot** role and identity. A blank App can sync through INFO before any Flash operation.
-2. **App sync.** With a valid App, confirm **App** and a complete installed Metadata read. The PC checks the reported role, transport and image contract even when UART bytes are arriving.
-3. **App to Boot.** Click **Enter Boot** once and confirm the same target now reports **Boot**. Check the complete ENTER reply and reset on the diagnostic UART.
-4. **End-to-end test.** Build the matching App in e² studio for the U5L4 example, load the resulting `_update.bin`, and check the final CRC, APP_READY and all 256 installed Metadata bytes after updating.
+### 1. Keep the Basic App entry, image layout and update service
+
+| Check | App project setting |
+| --- | --- |
+| e² studio project | Keep the Cortex-M33 target and the Basic App source and include paths. Define `ISP_DEVICE_APP` for both C and assembler. If the project is renamed, check the ELF output name and the packaging dependency in `e2studio/makefile.targets`. |
+| `src/config/section.ld` | Boot occupies the first 32 KiB. App runs from `0x00008000` through `0x001FFFFF`. Use the Basic App linker configuration for the entry, Metadata, vector table and CRC trailer. |
+| `src/PE0/app_entry.s`, `app_metadata.s`, `cstart_pe0.s`, `vecttable_pe0.s` | Keep the MSP/Reset entry at `0x8000`, 256-byte Metadata at `0x8100`, U5V1 descriptor at `0x8200` and the 213-entry App vector table at `0x8800`. Keep one `Reset_Handler`, one `main()` and the VTOR setup. |
+| `src/App/custom_func.c`, `drv_isp_uart.c`, `src/Middleware/isp` | Keep ISP service in `hardware_init()` and `loop()`, with RLIN30 reception and framed replies. Use `INFO` to report the App role and ready state, and `READ_METADATA` to return installed Metadata. Poll ISP regularly from the foreground. |
+| `src/App/drv_handoff.c`, `.boot_request` | Keep the 16-byte RRAM request at `0x2C000FF0` outside startup clearing. On receiving `ENTER`, finish transmitting the ACK before requesting a Boot reset through the existing reset driver. |
+| `src/config/user_def.h`, `u5l_image_contract.h` and packaging | Check App version, build, version policy, target ID `0x5504`, UART rate `115200`, partition and IRQ ABI `U5V1`. If using the example's selectors, enable exactly one of `ENABLE_APP_VER_101` and `ENABLE_APP_VER_102`. Package Metadata and CRC32 in the App project. Boot owns erase and write. |
+
+Initialize the IRQ28 OSTM0 timebase once. IRQ65/66 are shared RLIN3 vectors. Keep `IntFunc_RLIN3_RX` and `IntFunc_RLIN3_ERR` from Basic App and their dispatch for RLIN30 and RLIN31. Add application initialization and periodic work to the existing foreground flow with one `board_init()`, console driver, timer service and `tiny_printf`.
+
+<a id="direct-u5l4-printf"></a>
+
+### 2. Port the UART_printf example
+
+- Move the startup messages, periodic `tick_ms` output, LED10 logic and console key handling that the application needs from `Sample_Project_R-CAR_U5L4_UART_printf/src/PE0/main_pe0.c`. Put startup work in the Basic App `hardware_init()` and periodic work and key handling in `loop()`. Integrate the existing LED and log tasks so each action runs once per period.
+- RLIN30 remains the Boot/App ISP data UART. Keep printf and console input on the onboard RLIN31 VCOM through J16 pairs 1–2 and 3–4. Z/z requests a normal reset from the diagnostic console. The Tool's **Enter Boot** uses the ISP data line and RRAM request.
+- After updating, read the App role and complete Metadata in the Tool, then check `tick_ms`, keys and LED10 from the diagnostic console. Verify that **Enter Boot** from App synchronizes to Boot.
+
+<a id="direct-u5l4-adc-pwm-capture"></a>
+
+### 3. Port the ADC/PWM/Input Capture example
+
+- Bring in `src/Driver` files `drv_adc.c`, `drv_pwm.c` and `drv_capture.c` with their headers, plus `src/Middleware/signal_values.c` and `.h` from `Sample_Project_R-CAR_U5L4_ADC_PWM_INPUT_CAPTURE`. Merge `CFG_ADC_*`, `CFG_PWM*`, `CFG_CAPTURE_*` and `CFG_TAUJ_CLOCK_HZ` into the Basic App config. Move the peripheral initialization and measurement/key logic from the original `main_pe0.c` into App initialization and foreground work.
+- In e² studio, set `U5L_ADCK_SDK` and `U5L_TAUJ_SDK` under **Window → Preferences → General → Workspace → Linked Resources**. Carry over the Renesas ADCK/TAUJ linked sources and include paths used by the example and confirm that they are in the new App Debug build.
+- Bind **IRQ57** to `IntFunc_INTTAUJ1I0` in the Basic App `vecttable_pe0.s` and retain IRQ28 and IRQ65/66. Keep the application pinmux, clocks and drivers for ADCK0 scanning, TAUJ3 PWM and TAUJ1 capture. Run measurement and printf as bounded foreground work so ISP polling continues while measurements are active.
+- After deployment, keep the ISP and diagnostic wiring and use the ADC/PWM example's peripheral wiring for acceptance. Check ADCK0 scans, both PWM channels, TAUJ1 capture and keys. Enable measurement logs and repeat Tool sync, Metadata read and **Enter Boot**. Accept each port against its own newly built BIN and board results.
+
+<a id="direct-u5l4-first-update"></a>
+
+### 4. Build, update and verify
+
+1. Build Boot and the new App separately in e² studio. Check the App partition, MSP/Reset, vector table and RRAM reservation in the map. Confirm App packaging produces a fresh `*_update.bin`. The original standalone examples link their programs from `0x00000000`. Build the ported Basic App project to produce the update image.
+2. On a blank target, install the matching Basic Boot using the [EVM wiring](#u5l4-evm-setup), exit debug and synchronize to **Boot** with the Direct UART tool. If a valid Basic App is running, synchronize to **App**, then use **Enter Boot** and wait for Boot confirmation. For a target running only the original standalone example, first install the matching Basic Boot and have the paired recovery image available. Preserve the boot protection boundaries and board startup settings.
+3. Load the new `*_update.bin`. Check the target, size, partition, CRC and Metadata under **Details / Preflight** before starting the update. Success requires END confirmation, **APP_READY** and all 256 bytes of the installed Metadata to match.
+4. Check application functions and cold start. Use the ISP data line to read back the App identity and check **Enter Boot**. If the only signs of operation are the RLIN31 log, LED or PWM, check the RLIN30 ISP service and IRQs. If the END result is unknown, maintain power and check the device state through read-only discovery.
 
 <a id="results-and-recovery"></a>
 

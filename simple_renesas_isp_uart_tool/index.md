@@ -322,20 +322,50 @@ flowchart TD
 
 ## 移植到自有 MCU 工程
 
-**Boot 與 App 都需要整合 ISP 接收及回覆路徑。** 從目標 MCU 和傳輸介面對應的 Boot／App 配對工程開始。下列路徑以 U5L4 工程為例。
+本章使用 **Direct UART Basic Boot／App** 配對。PC 透過 USB-UART adapter 直接連到 U5L4 的 RLIN30，使用 `FirmwareUpgradeUartTool.exe`。RLIN31 板載 VCOM 繼續提供診斷 Log。需要 CAN、CAN FD、I2C 或 Xmodem 時，從 [U5L 的 F24 Bridge 架構入口](https://released.github.io/slide_boot_loader_for_U5L/#u5l-f24-bridge)選擇對應工程。
 
-- **ISP UART 與時序。** 整合 `src/App` 的 `drv_isp_uart.c`、`board.c`、`timer_service.c` 與對應 header。參照 `src/config/config.h` 調整目標 clock、pin mux、UART RX／TX、IRQ 與向量掛接。使用獨立 UART 做 Log。
-- **封包及裝置命令。** 整合 `src/Middleware/isp` 的 `isp_protocol.c`、`isp_device.c` 與共用 header。前景接收迴圈走 `IspStreamFeed`、`IspDeviceProcess`、`IspEncode`。`INFO`（`0x01`）回覆提供 Boot／App 角色、身分、傳輸、baud、分區與已安裝映像狀態。
-- **Boot／App 入口與交接。** 連接 `src/App/custom_func.c` 的 `hardware_init()` 與 `loop()`。以 `boot_session.c` 管理 Boot 停留與握手，依目標調整 `drv_handoff.c`、startup 與 vector。App 收到 `ENTER`（`0x02`）後，先送完回覆，再要求 reset 進 Boot。兩個角色各自使用對應的工程編譯定義。
-- **Metadata 與映像。** 維持 `u5l_image.c`、image contract header、`user_def.h`、`section.ld` 與封裝的一致性。接上 `READ_METADATA`（`0x08`）及 `APP_READY`，核對 target ID、part、App 起址與容量、IRQ ABI、版本政策和 CRC。
-- **Flash 操作。** 透過 Boot 使用者層 `drv_flash.c` 及目標支援的 Flash driver，整合 App 範圍的擦除、寫入、讀取與驗證。
+兩個原始範例都是可獨立執行的應用程式。建議複製 `Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART_app` 建立新的 App 工程，將原範例的功能搬進去。配對 Boot 使用 `Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART`。新增應用功能時，沿用既有 Boot 配對及分區。
 
-依序確認移植結果。
+<a id="direct-u5l4-app-settings"></a>
 
-1. **只有 Boot 時同步。** App 區空白時，按 **Open + Sync Device**，確認回報正確的 **Boot** 與裝置身分。Boot 可以在任何擦寫前以 INFO 回覆。
-2. **確認 App 同步。** 安裝有效 App 後，確認 Tool 顯示 **App**，並能完整讀取已安裝 Metadata。UART 有資料時，PC 仍會核對回報的角色、介面和映像契約。
-3. **確認 App 進 Boot。** 按一次 **Enter Boot**，核對同一裝置改為回報 **Boot**，並在診斷 UART 確認 ENTER 完整回覆後才 reset。
-4. **跑完整更新。** U5L4 範例以 e² studio 建置配對 App，載入產出的 `_update.bin`。更新後核對 CRC、APP_READY 和已安裝的全部 256 bytes Metadata。
+### 一、保留 Basic App 的入口、映像與更新服務
+
+| 檢查位置 | App 工程的設定 |
+| --- | --- |
+| e² studio 工程 | 保留 Cortex-M33 目標、Basic App 的 source paths 與 include paths。C 與組譯都使用 `ISP_DEVICE_APP`。工程改名時，核對 ELF 產物名稱與 `e2studio/makefile.targets` 的封裝依賴。 |
+| `src/config/section.ld` | Boot 占前 32 KiB。App 從 `0x00008000` 起，到 `0x001FFFFF` 為止。使用 Basic App 的 linker 設定來配置入口、Metadata、向量及 CRC trailer。 |
+| `src/PE0/app_entry.s`、`app_metadata.s`、`cstart_pe0.s`、`vecttable_pe0.s` | 保留 `0x8000` 的 MSP／Reset 入口、`0x8100` 的 256-byte Metadata、`0x8200` 的 U5V1 descriptor，以及 `0x8800` 的 213-entry App 向量表。保留單一 `Reset_Handler`、`main()` 及 VTOR 設定。 |
+| `src/App/custom_func.c`、`drv_isp_uart.c`、`src/Middleware/isp` | 保留 `hardware_init()`、`loop()` 中的 ISP 服務、RLIN30 接收與 framed 回覆。用 `INFO` 回報 App role／ready，用 `READ_METADATA` 提供已安裝 Metadata。常態前景要持續輪詢 ISP。 |
+| `src/App/drv_handoff.c`、`.boot_request` | 保留 `0x2C000FF0` 的 16-byte RRAM 請求區，startup 清零範圍須避開它。App 收到 `ENTER` 後，等 ACK 完整送出，再以既有 reset driver 提交進 Boot 的請求。 |
+| `src/config/user_def.h`、`u5l_image_contract.h`、封裝 | 核對 App 版本、build、版本政策、目標 ID `0x5504`、UART 速率 `115200`、分區及 IRQ ABI `U5V1`。保留範例版本選擇時，`ENABLE_APP_VER_101`／`ENABLE_APP_VER_102` 擇一。由 App 工程封裝 Metadata 與 CRC32。擦寫由 Boot 端負責。 |
+
+IRQ28 的 OSTM0 只初始化一次。IRQ65／66 是 RLIN3 共用向量，保留 Basic App 的 `IntFunc_RLIN3_RX`／`IntFunc_RLIN3_ERR` 與 RLIN30／RLIN31 分派。應用程式的功能初始化與週期工作接到既有前景流程，沿用同一份 `board_init()`、console driver、timer service 和 `tiny_printf`。
+
+<a id="direct-u5l4-printf"></a>
+
+### 二、UART_printf 範例移植
+
+- 從 `Sample_Project_R-CAR_U5L4_UART_printf/src/PE0/main_pe0.c` 搬入需要的啟動訊息、週期 `tick_ms`、LED10 邏輯與 console 按鍵處理。將啟動工作放進 Basic App 的 `hardware_init()`，週期工作與按鍵處理接到 `loop()`。整合既有 LED／Log 工作，避免每個週期重複翻轉或輸出。
+- Boot/App-ISP 的 RLIN30 繼續走資料 UART。printf 與按鍵使用 RLIN31 板載 VCOM，保留 J16 的 1–2、3–4 路徑。Z/z 是診斷端的一般 reset，Tool 的 **Enter Boot** 使用 ISP 資料線及 RRAM request。
+- 更新後先核對 Tool 能讀到 App role 與完整 Metadata，再從診斷終端確認 `tick_ms`、按鍵與 LED10。由 App 觸發 **Enter Boot** 後，應重新同步到 Boot。
+
+<a id="direct-u5l4-adc-pwm-capture"></a>
+
+### 三、ADC／PWM／Input Capture 範例移植
+
+- 從 `Sample_Project_R-CAR_U5L4_ADC_PWM_INPUT_CAPTURE` 加入 `src/Driver` 的 `drv_adc.c`、`drv_pwm.c`、`drv_capture.c` 與 headers，以及 `src/Middleware/signal_values.c`／`.h`。在 Basic App 合併 `CFG_ADC_*`、`CFG_PWM*`、`CFG_CAPTURE_*` 與 `CFG_TAUJ_CLOCK_HZ` 的設定。把原 `main_pe0.c` 的周邊初始化及量測／按鍵邏輯搬到 App 的初始化與前景流程。
+- 在 e² studio 的 **Window → Preferences → General → Workspace → Linked Resources** 設定 `U5L_ADCK_SDK` 與 `U5L_TAUJ_SDK`。沿用原範例所需的 Renesas ADCK／TAUJ 連結來源與 include paths，並確認它們已納入新 App 的 Debug build。
+- 在 Basic App 的 `vecttable_pe0.s` 將 **IRQ57** 掛到 `IntFunc_INTTAUJ1I0`，保留 IRQ28 與 IRQ65／66。ADCK0 掃描、TAUJ3 PWM 和 TAUJ1 capture 沿用應用程式的 pinmux、clock 與 driver。量測與 printf 留在可返回的前景工作，讓 ISP 輪詢在量測啟用時也能持續執行。
+- 部署後，保留 ISP／診斷接線，另外依 ADC／PWM 範例的周邊接線做功能驗收。先確認 ADCK0 掃描、兩路 PWM、TAUJ1 capture 及按鍵，再開啟量測 Log，重驗 Tool 同步、讀 Metadata 與 **Enter Boot**。兩個範例的移植成品均以各自的新 BIN 和實板結果驗收。
+
+<a id="direct-u5l4-first-update"></a>
+
+### 四、建置、首次更新與驗收
+
+1. 在 e² studio 分別建置 Boot 與新 App。先用 map 核對 App 分區、MSP／Reset、向量表及 RRAM 保留區，再確認 App 封裝成功且產出新的 `*_update.bin`。原始獨立範例的 ELF／BIN 以 `0x00000000` 為程式起點，應建置移植後的 Basic App 工程以取得更新檔。
+2. 空白目標先依 [EVM 接線](#u5l4-evm-setup)安裝配對 Basic Boot，退出 debug 後以 Direct UART 工具同步到 **Boot**。目標上已有有效 Basic App 時，先同步到 **App** 並用 **Enter Boot** 取得 Boot 確認；若只有原始獨立範例，先安裝配對 Basic Boot，並備妥可用的配對復原映像。保留 Boot 保護區及既有板卡啟動設定。
+3. 載入新產生的 `*_update.bin`。在 **Details / Preflight** 核對目標、大小、分區、CRC 和 Metadata，再開始更新。更新成功的依據是 END 確認、**APP_READY** 與全部 256 bytes 已安裝 Metadata 相符。
+4. 核對應用功能及冷啟動，再用同一條 ISP 資料線讀回 App 身分並驗證 **Enter Boot**。只有 RLIN31 Log、LED 或 PWM 動作時，再檢查 RLIN30 ISP 服務與 IRQ。若 END 結果未知，保留供電並先用唯讀探索確認裝置狀態。
 
 <a id="results-and-recovery"></a>
 

@@ -1,9 +1,65 @@
 <p><a id="article_top"></a></p>
 
 <h1 id="index__article_top">U5L Bootloader</h1>
+
+<h2 id="index__u5l-update-paths">Choose a U5L Bootloader architecture</h2>
+<p>Both project sets use <code>R7F711002AEBFP</code> on the <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code> evaluation board with a <code>20 MHz</code> main oscillator. Use the Boot/App pair to select the tool, data path and integration guide.</p>
+<table>
+<thead>
+<tr>
+<th>Update architecture</th>
+<th>Data path</th>
+<th>PC tool</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#index__u5l-direct-uart-basic">Direct UART Basic Boot Loader</a></td>
+<td>USB-UART adapter directly to U5L4 RLIN30</td>
+<td><code>FirmwareUpgradeUartTool.exe</code></td>
+</tr>
+<tr>
+<td><a href="#index__u5l-f24-bridge">F24 Bridge multi-interface ISP Bootloader</a></td>
+<td>PC via Host Link to the F24 Bridge, then CAN, CAN FD, I2C, UART or Xmodem to U5L4</td>
+<td><code>FirmwareUpgradeTool.exe</code></td>
+</tr>
+</tbody></table>
+
+<h2 id="index__u5l-direct-uart-basic">Direct UART Basic Boot Loader</h2>
+<ul>
+<li>The paired e² studio projects are <code>Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART</code> and <code>Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART_app</code>. Boot occupies the first 32 KiB. App starts at <code>0x00008000</code>.</li>
+<li>RLIN30 uses framed UART ISP at 115200 8N1. The onboard RLIN31 VCOM provides a separate diagnostic Log. Check the data and diagnostic paths in <a href="../simple_renesas_isp_uart_tool/#u5l4-evm-setup">EVM setup and wiring</a> before updating.</li>
+<li>The <a href="../simple_renesas_isp_uart_tool/#boot-app-flow">Boot/App flow</a> covers a blank App, re-entry to Boot from an installed App, and post-update CRC and installed-identity checks.</li>
+</ul>
+<h3 id="將既有-app-接到-basic-boot">Pair an existing App with Basic Boot</h3>
+<p>Create a new project from the paired Basic App and move the existing App functions into it. Keep the Basic App partition, image packaging, foreground ISP service and Enter Boot handoff.</p>
+<table>
+<thead>
+<tr>
+<th>Tutorial</th>
+<th>What to change or check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../simple_renesas_isp_uart_tool/#direct-u5l4-app-settings">Shared App settings</a></td>
+<td>Check e² studio Build, linker, startup, Metadata, IRQ and ISP settings.</td>
+</tr>
+<tr>
+<td><a href="../simple_renesas_isp_uart_tool/#direct-u5l4-printf">UART_printf example</a></td>
+<td>Move console output, LED and key handling into Basic App initialization and foreground work. Preserve the separate diagnostic UART and ISP UART roles.</td>
+</tr>
+<tr>
+<td><a href="../simple_renesas_isp_uart_tool/#direct-u5l4-adc-pwm-capture">ADC / PWM / Input Capture example</a></td>
+<td>Bring over the peripheral Driver code, project settings and linked SDK sources. Hook up the TAUJ1 capture IRQ and verify shared vectors.</td>
+</tr>
+<tr>
+<td><a href="../simple_renesas_isp_uart_tool/#direct-u5l4-first-update">First update and acceptance</a></td>
+<td>Use the new App update BIN. Follow the synchronization and Enter Boot steps for the target's current App state.</td>
+</tr>
+</tbody></table>
+
+<h2 id="index__u5l-f24-bridge">F24 Bridge multi-interface ISP Bootloader</h2>
 <p>This guide covers Boot/App architecture and update flow, Metadata/IRQ, packet formats, MCU configuration, Flash porting and experiments.</p>
-<p>Use the F24 bridge and ISP Tool to update the App over the selected peripheral. Boot／App each have an independent e² studio project.</p>
-<p>The MCU is <code>R7F711002AEBFP</code>, on <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>, with a <code>20MHz</code> main oscillator.</p>
+<p>The PC ISP Tool reaches the F24 Bridge through Host Link. The F24 communicates with U5L4 over the selected interface. The UART workflow uses the F24 Bridge and the matching Boot/App projects. The links below cover this architecture, image settings, integration and interfaces.</p>
 <table>
 <thead>
 <tr>
@@ -48,7 +104,7 @@
 <td><a href="#experiments__experiment-scope">Experiments by interface</a></td>
 </tr>
 </tbody></table>
-<h2 id="依介面開始">Start with an interface</h2>
+<h3 id="f24-bridge-介面與配對工程">F24 Bridge interfaces and project pairs</h3>
 <table>
 <thead>
 <tr>
@@ -1377,6 +1433,7 @@
 <!-- PROJECT_INTEGRATION_BEGIN -->
 
 <h2 id="porting__project-integration-walkthrough">Start with paired projects</h2>
+<p>This tutorial uses the F24 Bridge. Projects with USB-UART wired directly to Basic Boot start with the <a href="../simple_renesas_isp_uart_tool/#porting">Direct UART App integration tutorial</a>.</p>
 <p><a href="#porting__profile-porting-paths">Select projects and retained programs by MCU/interface</a></p>
 <p>For subsequent steps, replace project names with the selected interface pair. Common steps apply to each interface; consult its settings for actual API and IRQ bindings.</p>
 <table>

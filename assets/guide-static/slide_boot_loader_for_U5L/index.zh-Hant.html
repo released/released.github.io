@@ -1,5 +1,64 @@
 
 <h1 id="article_top">U5L Bootloader</h1>
+
+<h2 id="u5l-update-paths">選擇 U5L Bootloader 架構</h2>
+<p>兩套工程皆以 <code>R7F711002AEBFP</code> 與 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code> 為範例板卡，主振盪器為 <code>20 MHz</code>。依手上的 Boot／App 配對選擇工具、資料路徑及移植教學。</p>
+<table>
+<thead>
+<tr>
+<th>更新架構</th>
+<th>資料路徑</th>
+<th>PC 工具</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#u5l-direct-uart-basic">Direct UART Basic Boot Loader</a></td>
+<td>USB-UART adapter 直接連至 U5L4 RLIN30</td>
+<td><code>FirmwareUpgradeUartTool.exe</code></td>
+</tr>
+<tr>
+<td><a href="#u5l-f24-bridge">F24 Bridge 多介面 ISP Bootloader</a></td>
+<td>PC 經 Host Link 到 F24 Bridge，再以 CAN、CAN FD、I2C、UART 或 Xmodem 連到 U5L4</td>
+<td><code>FirmwareUpgradeTool.exe</code></td>
+</tr>
+</tbody></table>
+
+<h2 id="u5l-direct-uart-basic">Direct UART Basic Boot Loader</h2>
+<ul>
+<li>配對的 e² studio 工程為 <code>Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART</code> 和 <code>Sample_Project_R-CAR_U5L4_Basic_Boot_loader_UART_app</code>。Boot 保留前 32 KiB，App 從 <code>0x00008000</code> 開始。</li>
+<li>RLIN30 使用 framed UART ISP，設定為 115200 8N1。RLIN31 板載 VCOM 提供獨立診斷 Log。更新前依 <a href="../simple_renesas_isp_uart_tool/#u5l4-evm-setup">EVM 設定與接線</a> 核對資料與診斷路徑。</li>
+<li><a href="../simple_renesas_isp_uart_tool/#boot-app-flow">Boot／App 流程</a> 說明空白 App、既有 App 返回 Boot，以及更新後 CRC 與已安裝身分確認。</li>
+</ul>
+<h3 id="將既有-app-接到-basic-boot">將既有 App 接到 Basic Boot</h3>
+<p>以配對的 Basic App 建立新工程，將既有 App 的應用功能移入。沿用 Basic App 的分區、映像封裝、ISP 前景服務和 Enter Boot 交接。</p>
+<table>
+<thead>
+<tr>
+<th>教學</th>
+<th>操作重點</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../simple_renesas_isp_uart_tool/#direct-u5l4-app-settings">App 共用設定</a></td>
+<td>核對 e² studio Build、linker、startup、Metadata、IRQ 與 ISP。</td>
+</tr>
+<tr>
+<td><a href="../simple_renesas_isp_uart_tool/#direct-u5l4-printf">UART_printf 範例</a></td>
+<td>將輸出、LED 和按鍵放入 Basic App 初始化及前景流程，維持診斷 UART 與 ISP UART 的分工。</td>
+</tr>
+<tr>
+<td><a href="../simple_renesas_isp_uart_tool/#direct-u5l4-adc-pwm-capture">ADC／PWM／Input Capture 範例</a></td>
+<td>搬入周邊 Driver、專案設定與 SDK 連結來源，接上 TAUJ1 capture IRQ 並核對共用向量。</td>
+</tr>
+<tr>
+<td><a href="../simple_renesas_isp_uart_tool/#direct-u5l4-first-update">首次更新與驗收</a></td>
+<td>使用新 App 的 update BIN。依目標是否已有有效 App 選擇同步及 Enter Boot 的步驟。</td>
+</tr>
+</tbody></table>
+
+<h2 id="u5l-f24-bridge">F24 Bridge 多介面 ISP Bootloader</h2>
+<p>本指南說明 Boot／App 架構與更新流程、Metadata／IRQ、封包格式、MCU 配置、Flash 移植及實驗資料。</p>
+<p>PC 的 ISP Tool 透過 Host Link 連至 F24 Bridge。F24 依選定介面與 U5L4 通訊。即使選擇 UART，也使用 F24 Bridge 與該介面配對的 Boot／App。下方是這套架構的流程、映像、移植及各介面入口。</p>
 <!-- GUIDE_ENTRY_HINTS_BEGIN -->
 <p><strong>App 已在執行時：</strong> <a href="app-development.html#app-enter-boot">Enter Boot 為何有效、App 要保留哪些程式</a></p>
 <details>
@@ -34,9 +93,6 @@
 </details>
 <!-- GUIDE_ENTRY_HINTS_END -->
 
-<p>本指南說明 Boot／App 架構與更新流程、Metadata／IRQ、封包格式、MCU 配置、Flash 移植及實驗資料。</p>
-<p>使用 F24 bridge 與 ISP Tool，透過選定的周邊更新 App。Boot／App 各自是獨立的 e² studio 工程。</p>
-<p>MCU 為 <code>R7F711002AEBFP</code>，使用 <code>Y-RCAR-U5L-176PIN-PB-T1-V1</code>，主振盪器為 <code>20MHz</code>。</p>
 <table>
 <thead>
 <tr>
@@ -81,7 +137,7 @@
 <td><a href="experiments.html#experiment-scope">各介面實驗資料</a></td>
 </tr>
 </tbody></table>
-<h2 id="依介面開始">依介面開始</h2>
+<h3 id="f24-bridge-介面與配對工程">F24 Bridge 介面與配對工程</h3>
 <table>
 <thead>
 <tr>

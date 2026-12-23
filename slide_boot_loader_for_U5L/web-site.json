@@ -97,7 +97,7 @@
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "9af8f751d7e7a40e19a4757a4d60f074b65b316f1e1371af7cc509f06bf29f66"
+    "guide-languages.js": "5ac93c816f0e6cd7815d8d65b18d74a14f864709204943ee29ba7a42d8ca69fe"
   },
   "dependencies": [
     {
@@ -174,7 +174,7 @@
     {
       "source": "index.md",
       "english": "index.en.md",
-      "source_sha256": "3e74a10a6e536282b619bee484638a86df2db5edb87e7de1b0417d1062cdbde1"
+      "source_sha256": "4c414c47786d5dc08d632a8f0c39df591894af134770f2650ab25e9ddf3bd041"
     },
     {
       "source": "porting.md",
@@ -184,12 +184,12 @@
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "5ef786b239df5aa3ff13524b414cd569d1838e280420ef9a82b8f5ad4600ec1a"
+      "source_sha256": "e2582bddf7b56fb1e052f785d21a8da405bca08f53a9dc47b362a851cefb22d9"
     },
     {
       "source": "project-integration.md",
       "english": "project-integration.en.md",
-      "source_sha256": "05b2adad2d8f71115e7880abcf52f838a8d736a4943b8c23b16ab43b057a8029"
+      "source_sha256": "4a77b1ff505932ecadd8e2408b8d4100df2bf82b20a9421bb78c34a3fcbe49eb"
     },
     {
       "source": "protocols.md",

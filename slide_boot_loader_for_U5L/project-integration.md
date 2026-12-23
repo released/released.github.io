@@ -19,6 +19,8 @@
 
 ## 從配對工程開始
 
+本教學使用 F24 Bridge。採用 USB-UART 直連 Basic Boot 的工程從 [Direct UART App 移植教學](../simple_renesas_isp_uart_tool/#porting) 開始。
+
 [依型號與介面選擇工程及保留程式](#profile-porting-paths)
 
 後續步驟的工程名稱換成所選介面的配對。共同步驟適用每個介面，實際 API 與 IRQ 見對應設定。
