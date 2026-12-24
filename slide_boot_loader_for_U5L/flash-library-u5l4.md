@@ -15,6 +15,10 @@
 
 <!-- TASK_BODY_BEGIN -->
 <!-- TASK_AID_BEGIN -->
+[IDE 設定與特殊檔案操作](ide-settings.html#ide-u5l4)
+<!-- TASK_AID_END -->
+
+<!-- TASK_AID_BEGIN -->
 **共同前置步驟：** [記憶體契約、工程建立與驗收](flash-library.html#flash-library-workshop)
 <!-- TASK_AID_END -->
 

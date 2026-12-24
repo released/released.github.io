@@ -19,6 +19,8 @@
 <!-- TASK_AID_END -->
 
 
+[IDE 設定與特殊檔案操作](https://released.github.io/slide_boot_loader_for_RA6/ide-settings.html)
+
 - [EK-RA6M3 接線速查](#ra6m3-evm-wiring)
 - [J-Link、J15 與 J16](#ra6m3-debug-boot)
 - [配置與資料來源](#guide-serial-device-1)

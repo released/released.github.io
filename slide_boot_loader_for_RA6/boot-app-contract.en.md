@@ -14,6 +14,12 @@ Look up linker, startup, Flash, RAM and project handoff requirements.
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE settings and special-file operations](ide-settings.html)
+<!-- TASK_AID_END -->
+
+
+
 <a id="flash-ram"></a>
 
 ## Flash and RAM execution

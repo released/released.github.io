@@ -19,6 +19,8 @@ Look up platform configuration, C header, builds, Metadata and SC settings.
 <!-- TASK_AID_END -->
 
 <!-- RH850_SERIAL_CHAPTER_BEGIN -->
+[IDE settings and special-file operations](ide-settings.html)
+
 ## MCU serial ISP project configurations
 
 This chapter's UART / Xmodem / I2C each use independent Boot / App / Transfer projects and retain a separate text Log.
@@ -26,7 +28,7 @@ Flash, IRQ and RAM execution details are maintained in [Porting and Flash](porti
 
 #### RH850 documentation entry points
 
-| Goal | Location |
+| Purpose | Location |
 | --- | --- |
 | Classical CAN / CAN FD, CAN port and receive resources | [CAN device projects](can-device.html) |
 | UART / Xmodem / I2C, independent Log and serial main loop | This document |

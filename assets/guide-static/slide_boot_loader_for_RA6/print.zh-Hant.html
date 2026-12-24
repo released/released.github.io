@@ -784,6 +784,7 @@ A[Framed control selects stream] --&gt; B[Receive CRC128 block]
 <p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
 
 <h1 id="app-development__article_top">App Metadata 與 IRQ</h1>
+<p><a href="https://released.github.io/slide_boot_loader_for_RA6/ide-settings.html">IDE 設定與特殊檔案操作</a></p>
 <ul>
 <li><a href="#app-development__app-settings">App 設定與產物</a></li>
 <li><a href="#app-development__app-vectors">新增 IRQ 與向量驗證</a></li>
@@ -946,6 +947,7 @@ A[Boot-supplied marker and App reset entry] --&gt; B[Check marker and installed 
 <p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
 
 <h1 id="serial-device__article_top">串列工程、EVM 與接線</h1>
+<p><a href="https://released.github.io/slide_boot_loader_for_RA6/ide-settings.html">IDE 設定與特殊檔案操作</a></p>
 <ul>
 <li><a href="#serial-device__ra6m3-evm-wiring">EK-RA6M3 接線速查</a></li>
 <li><a href="#serial-device__ra6m3-debug-boot">J-Link、J15 與 J16</a></li>
@@ -1755,10 +1757,10 @@ A[Boot-supplied marker and App reset entry] --&gt; B[Check marker and installed 
 
 <h3 id="porting__flash-only-ra6m3">RA6M3：e² studio、FSP Flash HP 與交接逐步配置</h3>
 <p><a href="#porting__flash-library-workshop">先完成共同流程與驗收設定</a></p>
-<p>板卡為 EK-RA6M3，器件 <code>R7FA6M3AH3CFC</code>，使用專案配置相符的 FSP <code>6.7.0</code> 與 GCC。</p>
+<p>板卡為 EK-RA6M3，器件 <code>R7FA6M3AH3CFC</code>，使用專案配置相符的 FSP <code>6.7.0</code> 與 LLVM22.1.0。</p>
 <h4 id="1．建立-e²-studio-boot／app">1．建立 e² studio Boot／App</h4>
 <ol>
-<li>選 <code>File → New → Renesas C/C++ Project → Renesas RA</code>，分別建立獨立 Boot 與 App，選 EK-RA6M3／<code>R7FA6M3AH3CFC</code>、FSP <code>6.7.0</code>、GCC 與 bare-metal。</li>
+<li>選 <code>File → New → Renesas C/C++ Project → Renesas RA</code>，分別建立獨立 Boot 與 App，選 EK-RA6M3／<code>R7FA6M3AH3CFC</code>、FSP <code>6.7.0</code>、LLVM22.1.0 與 bare-metal。</li>
 <li>開啟 <code>configuration.xml</code>，先設定 clocks、GPIO、SCI Log 與 GPT tick，再 <code>Generate Project Content</code>。確認 MCU／board package 與 FSP 版本都能解析。</li>
 <li>於 Stacks 選 <code>New Stack → Storage → Flash (r_flash_hp)</code>，instance 命名 <code>g_flash</code>。啟用 Code Flash Programming，停用 Data Flash Programming 及 Data Flash Background Operation。</li>
 <li>再次生成後核對 <code>hal_data.h</code> 的 <code>g_flash_ctrl</code>／<code>g_flash_cfg</code> 與 <code>ra_cfg/fsp_cfg/r_flash_hp_cfg.h</code> 的 Code Flash enable。一般 App 不需更新 Flash 時可不加入此 stack。</li>
@@ -2434,3 +2436,61 @@ Both:
 <p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">章節索引</a></p>
 <hr>
 <p><a href="index.html">RA6 Bootloader</a></p>
+<!-- IDE_SETTINGS_PRINT_BEGIN -->
+
+<h2 id="ide-settings__ide-settings">e² studio／FSP 設定與特殊檔案操作</h2>
+<p><a id="ide-settings__ide-ra6m3"></a></p>
+<p>本頁適用 EK-RA6M3、<code>R7FA6M3AH3CFC</code>，使用 FSP <code>6.7.0</code>。UART、I2C、Xmodem 的 Boot／App／Transfer 各有獨立工程。</p>
+<h2 id="工具鏈與工程匯入">工具鏈與工程匯入</h2>
+<ol>
+<li>開啟共用 e² studio。選 <strong>Window → Preferences → Renesas → Renesas Toolchain Integration</strong>，確認 <strong>LLVM Embedded Toolchain for Arm</strong> <code>22.1.0</code> 已整合，再按 <strong>Apply and Close</strong>。</li>
+<li>選 <strong>File → Import → General → Existing Projects into Workspace → Next</strong>。</li>
+<li>在 <strong>Select root directory → Browse</strong> 選工程根目錄，核對 <strong>Projects</strong> 清單中的工程名稱。取消 <strong>Copy projects into workspace</strong>，按 <strong>Finish</strong>。</li>
+<li>在 <strong>Project Explorer</strong> 選定工程，按右鍵選 <strong>Build Configurations → Set Active → Debug</strong>。</li>
+<li>在同一工程按右鍵選 <strong>Properties → C/C++ Build → Settings</strong>，於上方 <strong>Configuration</strong> 確認 <code>Debug</code>。</li>
+<li>選 <strong>Toolchain</strong> Tab 核對 LLVM<br><strong>Tool Settings</strong> 保留既有 Compiler／Linker 節點。原工程的預設工具鏈維持 LLVM。</li>
+</ol>
+<p>新建工程時，由 <strong>File → New → Renesas C/C++ Project → Renesas RA</strong> 進入 <strong>Device and Tools Selection</strong>，選 EK-RA6M3、對應器件、FSP <code>6.7.0</code>、<strong>LLVM Embedded Toolchain for Arm</strong> 與 <code>22.1.0</code>，再選 bare-metal 範本。</p>
+<p><a id="ide-settings__llvm-與獨立-gcc-工程"></a>
+<a id="ide-settings__llvm-and-independent-gcc-projects"></a></p>
+<h2 id="llvm-預設工具鏈">LLVM 預設工具鏈</h2>
+<ul>
+<li>e² studio 自 <code>2025-01</code> 起以 LLVM 作為 RA 新工程的預設工具鏈。</li>
+<li>本系列範例沿用原工程建立時的 LLVM 設定，保留既有 FSP、linker、啟動與映像配置。</li>
+<li>FSP <code>6.7.0</code> 以 LLVM 作為主要開源工具鏈，仍支援另外整合的 GCC<br>本頁的工程匯入、設定與輸出路徑以既有 LLVM 工程為準。</li>
+<li>每個 FSP 工程的 <code>configuration.xml</code> 與預設 linker 都屬於該工程<br>切換 Debug／Release 不等同於切換 LLVM／GCC。</li>
+<li>Boot 與 App 應選同一組工具鏈的配對工程<br>下載前核對 Debug Configurations 的 Project 與 C/C++ Application。</li>
+</ul>
+<p><a href="https://www.renesas.com/en/document/rln/e-studio-2025-01-release-note">e² studio 預設工具鏈變更</a></p>
+<h2 id="fsp-元件、clock、pins-與-irq">FSP 元件、Clock、Pins 與 IRQ</h2>
+<ol>
+<li>在 Project Explorer 雙擊工程根目錄的 <code>configuration.xml</code>，開啟 FSP Configuration editor。</li>
+<li>選 <strong>Clocks</strong> Tab，核對外部時脈、PLL、ICLK、PCLK 與 FCLK。此板級配置使用 24 MHz 外部時脈與 120 MHz ICLK。</li>
+<li>選 <strong>Stacks</strong> Tab，在 HAL thread 點選現有 stack，於 <strong>Properties</strong> 檢視 instance、channel、rate、callback 與中斷優先度。</li>
+<li>SCI7 是 Log，SCI8 是 UART／Xmodem ISP data，IIC2 是 I2C data。依所選工程保留對應元件，不將 Log 與 data 合併。</li>
+<li>Boot 新增 Flash 時，選 <strong>New Stack → Storage → Flash (r_flash_hp)</strong>，instance 使用 <code>g_flash</code><br>於 Properties 啟用 Code Flash Programming，停用 Data Flash Programming 與 Data Flash Background Operation。</li>
+<li>選 <strong>Pins</strong> Tab，選中實際引腳，再核對其 peripheral function、方向及衝突提示。</li>
+<li>IRQ 的 callback 與 priority 在所屬 stack 的 Properties 設定。按 <strong>Generate Project Content</strong>，核對 <code>ra_gen/vector_data.c</code>、<code>vector_data.h</code> 與 <code>hal_data.c</code>。</li>
+<li><code>ra_gen</code> 是產物。callback 函式實作放在工程手寫來源，後續變更回到 FSP 設定，不只手改 vector table。</li>
+</ol>
+<h2 id="linker、asm-與建置掛勾">linker、ASM 與建置掛勾</h2>
+<ol>
+<li>在工程按右鍵選 <strong>Properties → C/C++ Build → Settings → Tool Settings</strong>，展開 <strong>Linker → Source</strong>，核對 <strong>Linker script</strong>。</li>
+<li>在 Project Explorer 展開 <code>script</code>，開啟工程實際選用的 linker script。文字檔未關聯編輯器時，按右鍵選 <strong>Open With → Text Editor</strong>。</li>
+<li>分區的可編輯來源與自動產物見 <a href="flash-partition.html">RA6 分區範例</a>。LLVM 的 <code>script/fsp.lld</code> 引入 <code>Debug/isp_layout.lld</code>，後者是建置產物，不直接修改。</li>
+<li>同一 Settings 視窗切換 <strong>Build Steps</strong> Tab，核對 pre-build／post-build<br>另外在工程根目錄開啟 <code>makefile.targets</code>，核對 linker 準備與封裝相依性。</li>
+<li>在 <strong>Tool Settings → Compiler → Includes</strong> 核對 <strong>Include file directories</strong><br>在同頁的 <strong>Macro Defines</strong> 核對所選角色巨集。</li>
+<li><code>.project</code> 與 <code>.cproject</code> 是 Eclipse 工程設定。一般設定優先由 Properties 修改<br>修改特殊設定檔前核對所選工程並保存，避免另一個開啟中的 IDE 覆寫。</li>
+<li>在來源檔案按右鍵選 <strong>Resource Configurations → Exclude from Build</strong> 可核對組態的來源登錄<br>不要將另一套 startup 或重複 vector 實作加入同一工程。</li>
+</ol>
+<h2 id="輸出、debug-與獨立執行">輸出、Debug 與獨立執行</h2>
+<ol>
+<li>在 Project Explorer 選定工程，選 <strong>Project → Build Project</strong>。由 <strong>Window → Show View → Console</strong> 檢查完整結果，並在 Problems view 核對錯誤。</li>
+<li>開啟所選工程的 <code>Debug</code> 目錄，核對本次 ELF、map、HEX／SREC 及 App update BIN。App update BIN 不能替代 Boot 燒錄映像。</li>
+<li>選 <strong>Run → Debug Configurations</strong>，在左側選本工程的 Renesas debug configuration。</li>
+<li>在 <strong>Main</strong> Tab 核對 <strong>Project</strong> 與 <strong>C/C++ Application</strong>，使用 <strong>Browse</strong> 指定本次工程的 ELF。</li>
+<li>在 <strong>Debugger</strong> Tab 核對 J-Link 與實際 MCU<br>在 <strong>Startup</strong> Tab 核對既有映像載入設定，按 <strong>Apply</strong> 後再開始 Debug。</li>
+<li>結束時在 <strong>Debug</strong> view 選定本工程 session，按 <strong>Terminate</strong>，依板卡供電條件重新啟動獨立執行。不要只切換編輯器便認為已結束 debug。</li>
+</ol>
+<p><a href="https://github.com/renesas/fsp/releases/tag/v6.7.0">FSP 官方版本與工具鏈說明</a> · <a href="flash-library-ra6m3.html">RA6 Flash 教學</a></p>
+<!-- IDE_SETTINGS_PRINT_END -->

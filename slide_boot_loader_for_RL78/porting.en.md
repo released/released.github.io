@@ -14,6 +14,10 @@ Partitions, Boot installation, the debug monitor, Flash RAM execution, and CRC b
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE settings and special-file operations](ide-settings.html)
+<!-- TASK_AID_END -->
+
 <a id="porting-start"></a>
 
 <!-- RL78_PORTING_BEGIN -->

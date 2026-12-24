@@ -96,6 +96,12 @@
       "description": "查閱 UART／I2C／Xmodem 的共用控制封包、命令、欄位與 Status。",
       "parent": "serial-device",
       "taskOrder": 1
+    },
+    "ide-settings": {
+      "title": "IDE 設定與特殊檔案操作",
+      "description": "依選單、頁籤與欄位完成工程、周邊、linker、向量及下載設定。",
+      "parent": "porting",
+      "taskOrder": 9
     }
   },
   "aliases": {
@@ -1260,6 +1266,38 @@
     "離線檢查與實板範圍": {
       "page": "serial-device.html",
       "anchor": "離線檢查與實板範圍"
+    },
+    "cs-設定與特殊檔案操作": {
+      "page": "ide-settings.html",
+      "anchor": "cs-設定與特殊檔案操作"
+    },
+    "開啟工程與設定頁": {
+      "page": "ide-settings.html",
+      "anchor": "開啟工程與設定頁"
+    },
+    "smart-configurator": {
+      "page": "ide-settings.html",
+      "anchor": "smart-configurator"
+    },
+    "startup、asm-與完整-irq-table": {
+      "page": "ide-settings.html",
+      "anchor": "startup、asm-與完整-irq-table"
+    },
+    "fcl-與-ram-區域": {
+      "page": "ide-settings.html",
+      "anchor": "fcl-與-ram-區域"
+    },
+    "建置與下載對象": {
+      "page": "ide-settings.html",
+      "anchor": "建置與下載對象"
+    },
+    "ide-settings": {
+      "page": "ide-settings.html",
+      "anchor": "ide-settings"
+    },
+    "ide-rh850": {
+      "page": "ide-settings.html",
+      "anchor": "ide-rh850"
     }
   }
 }

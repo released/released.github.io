@@ -8,6 +8,8 @@ if($LASTEXITCODE) { throw 'Single-site layout/public URL checks failed.' }
 if($LASTEXITCODE) { throw 'Shared runtime compatibility copies differ.' }
 & node (Join-Path $PSScriptRoot 'deploy_web_contracts.mjs') --check
 if($LASTEXITCODE) { throw 'Consolidated declaration/verifier projections differ.' }
+& node (Join-Path $PSScriptRoot 'test_site_home_line_endings.mjs')
+if($LASTEXITCODE) { throw 'Legacy homepage line-ending/content checks failed.' }
 $root=Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'web_publish.ps1')
 $scope=Get-WebPublicationCheckScope -Root $root -BaseCommit $BaseCommit -CandidateCommit $CandidateCommit

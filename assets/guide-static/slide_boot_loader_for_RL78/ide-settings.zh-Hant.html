@@ -1,0 +1,127 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RL78 Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">IDE 設定與特殊檔案操作</h1>
+<p>依選單、頁籤與欄位完成工程、周邊、linker、向量及下載設定。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/ide-settings.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/ide-settings.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/ide-settings.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/ide-settings.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="ide-settings">CS+ 設定與特殊檔案操作</h2>
+<p>本頁適用 F13、F24、G16、G22 的 Boot、App 與 Transfer。先選定型號與介面，再使用該角色自己的 <code>.mtpj</code>。</p>
+<h2 id="開啟工程與設定頁">開啟工程與設定頁</h2>
+<ol>
+<li>啟動 CS+，選 <strong>File → Open Project</strong>，開啟所選工程的 <code>.mtpj</code>。</li>
+<li>在 <strong>Project Tree</strong> 選取 <strong>CC-RL (Build Tool)</strong>。若未顯示屬性，選 <strong>View → Property</strong>。</li>
+<li>在 <strong>Property</strong> 面板上方選擇下表的 Tab，再展開指定群組。多個工程同時開啟時，先核對節點所屬的工程名稱。</li>
+<li>選 <strong>Common Options → Build Mode</strong> 核對目前組態。既有範例使用 <code>DefaultBuild</code>。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>目的</th>
+<th>Property 操作路徑</th>
+<th>修改與核對</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>選擇編譯器版本</td>
+<td>Common Options → Version Select → Using compiler package version</td>
+<td>使用工程指定的 CC-RL<br>不以變更 MCU 取代工具鏈設定</td>
+</tr>
+<tr>
+<td>加入 header 搜尋路徑</td>
+<td>Compile Options → Preprocess → Additional include paths → <code>...</code></td>
+<td>每行一個工程相對路徑<br>保留既有搜尋順序</td>
+</tr>
+<tr>
+<td>加入前處理巨集</td>
+<td>Compile Options → Preprocess → Macro definition → <code>...</code></td>
+<td>保留所選角色與介面的既有巨集</td>
+</tr>
+<tr>
+<td>配置程式與向量 section</td>
+<td>Link Options → Section → Section start address → <code>...</code></td>
+<td>在 Section Settings 編輯位址與 section<br>使用所選型號的分區範例數值</td>
+</tr>
+<tr>
+<td>配置 ROM 複製至 RAM</td>
+<td>Link Options → Section → ROM to RAM mapped section → <code>...</code></td>
+<td>每行一組 ROM section 與 RAM section<br>保留 library 規定的配對</td>
+</tr>
+<tr>
+<td>加入 library</td>
+<td>Link Options → Library → Using libraries → <code>...</code></td>
+<td>F13 使用自己的 FSL library<br>F24、G16、G22 不互換 Flash driver</td>
+</tr>
+<tr>
+<td>檢查自動建置掛勾</td>
+<td>Common Options → Others → Commands executed before build processing／Commands executed after build processing</td>
+<td>保留既有順序及工程相對路徑<br>不另行手動執行掛勾</td>
+</tr>
+<tr>
+<td>輸出 HEX／MOT</td>
+<td>Hex Output Options → Hex Format → Hex file format</td>
+<td>保留範例格式<br>修改分區時同步檢查輸出範圍</td>
+</tr>
+</tbody></table>
+<p>修改後選 <strong>File → Save All</strong>。設定欄位右側的 <code>...</code> 會開啟多行編輯視窗，完成後按 <strong>OK</strong>。</p>
+<h2 id="開啟與加入-asm／inc-檔案">開啟與加入 ASM／INC 檔案</h2>
+<ol>
+<li>在 Project Tree 展開工程的檔案群組，雙擊已登錄的 <code>.asm</code> 或 <code>.inc</code>。</li>
+<li>已存在於磁碟但不在工程樹的來源，於所選工程檔案群組按右鍵，選 <strong>Add → Add Files</strong>，指定實際路徑。</li>
+<li><code>.asm</code> 必須屬於正確角色的編譯來源。<code>.inc</code> 是由 ASM 引用的文字，不另加入一份可重複連結的向量實作。</li>
+<li>在檔案節點的 Property 核對是否排除建置。相同名稱的檔案，須核對完整路徑。</li>
+<li>由設定或掛勾產生的檔案，先改來源設定，再重新產生。直接修改產物會在下次產生時被覆蓋。</li>
+</ol>
+
+<h2 id="ide-f13">F13：Code Generator 與向量</h2>
+<ol>
+<li>在 Project Tree 展開 <strong>Code Generator (Design Tool)</strong>，開啟 <strong>Clock Generator</strong>，核對本工程時脈。</li>
+<li>在同一樹狀清單開啟使用中的 Serial Array Unit、Timer Array Unit 或 IICA 元件，核對資料通道與獨立 Log。</li>
+<li>完成設定後按 <strong>Generate Code</strong>，檢查產生結果及 user-code 區。</li>
+<li>App 的 <code>ftable_RL78_F13.asm</code> 引用 <code>ftable.inc</code>。IRQ mapping 的編輯來源與產生流程見 <a href="app-development.html#guide-app-development-3">App IRQ</a>。</li>
+<li>分區位址依 <a href="flash-partition.html">F13 分區步驟</a> 同步至 Boot／App。修改前述 linker 視窗後，再核對 map 與 HEX。</li>
+</ol>
+
+<h2 id="ide-f24">F24：Smart Configurator 與受控 startup</h2>
+<ol>
+<li>在 Project Tree 開啟 <strong>Smart Configurator</strong> 節點，再開啟工程同名 <code>.scfg</code>。</li>
+<li>選 <strong>Clocks</strong> 設定時脈，選 <strong>Components</strong>，點選所選 UART／IICA／timer 元件，在右側 <strong>Configure</strong> 調整其設定。</li>
+<li>選 <strong>Pins</strong>，核對同一元件的 pin assignment 與衝突提示，再按 <strong>Generate Code</strong>。</li>
+<li>Serial Boot 實際使用 <code>generated_projection/cstart.asm</code> 與 <code>f24_boot_vectors.asm</code>。<code>src/smc_gen/r_bsp/mcu/all/cstart.asm</code> 是不同來源，不能只修改它便認為已修改實際 startup。</li>
+<li>產生碼與受控投影的歸屬見 <a href="serial-device.html">串列工程設定</a>。CAN／CAN FD 使用其獨立工程，不套用 serial 的來源清單。</li>
+</ol>
+
+<h2 id="ide-g16">G16：Smart Configurator 與 option bytes</h2>
+<ol>
+<li>由工程同名 <code>.scfg</code> 進入 <strong>Clocks → Components → Pins</strong>，逐項確認時脈、資料通道與 Log。</li>
+<li>在 CS+ 的 <strong>CC-RL (Build Tool) → Property → Link Options → Device</strong> 展開 <strong>Set user option byte</strong>、<strong>User option byte value</strong>、<strong>Option byte values for OCD</strong> 與 <strong>Set security option byte</strong>。</li>
+<li><strong>User option byte value</strong> 使用既有 <code>EEF7F9</code>，<strong>Option byte values for OCD</strong> 使用 <code>85</code>，security option 保留停用及空值。這組 no-WDT 設定的 <code>C0=EE</code>、16 MHz 的 <code>C2=F9</code> 與除錯的 <code>C3=85</code> 不由 SC 的 IAR 設定取代。</li>
+<li><code>ftable_RL78_G16.asm</code>／<code>ftable.inc</code> 與 <code>app_irq_handlers.h</code> 的產生及編輯歸屬依 <a href="app-development.html#guide-app-development-3">App IRQ</a>。</li>
+<li>小 Flash 的分區限制仍適用，見 <a href="flash-partition.html">分區範例</a>。</li>
+</ol>
+
+<h2 id="ide-g22">G22：Smart Configurator 與分區</h2>
+<ol>
+<li>由工程同名 <code>.scfg</code> 開啟 <strong>Clocks</strong>，保留本工程 32 MHz 配置。</li>
+<li>在 <strong>Components</strong> 選取資料 UART1 或 IICA0，於 <strong>Configure</strong> 核對 baud 或 slave address<br>UART0 保留 Log。</li>
+<li>在 <strong>Pins</strong> 核對 pin assignment，再按 <strong>Generate Code</strong>。</li>
+<li><code>ftable_RL78_G22.asm</code>／<code>ftable.inc</code> 的 App table 位址與 linker 程式起點須一起改，詳見 <a href="flash-partition.html">G22 分區範例</a>。</li>
+</ol>
+<h2 id="建置、輸出與下載核對">建置、輸出與下載核對</h2>
+<ol>
+<li>在 Project Tree 選定目標工程，選 <strong>Build → Rebuild Project</strong>。</li>
+<li>在 <strong>Output</strong> 面板檢查 compile、link 與既有掛勾結果。若面板未顯示，選 <strong>View → Output</strong>。</li>
+<li>由工程目錄開啟 <code>DefaultBuild</code>，核對本次 map、帶位址 HEX／MOT，以及 App 的 update BIN／報告。</li>
+<li>Debug 或燒錄前先核對所選工程及輸出檔完整路徑。App update BIN 與燒錄器用 HEX／MOT 的用途不同。</li>
+<li>分區變更後先重新安裝相符 Boot，再使用相符 App。下載操作與接線依 <a href="examples.html">各型號工程入口</a>。</li>
+</ol>
+<p><a href="https://www.renesas.com/en/document/mat/cs-integrated-development-environment-users-manual-cc-rl-build-tool-operation">CC-RL 官方操作手冊</a> · <a href="flash-library.html">Flash library 教學</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

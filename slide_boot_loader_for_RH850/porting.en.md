@@ -14,6 +14,10 @@ Addresses, HAL entry points, FCL RAM execution, startup and image handoff.
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE settings and special-file operations](ide-settings.html)
+<!-- TASK_AID_END -->
+
 <a id="porting-start"></a>
 
 <!-- RH850_PORTING_CHAPTER_BEGIN -->

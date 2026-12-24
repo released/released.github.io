@@ -10,16 +10,20 @@
 
 <!-- TASK_BODY_BEGIN -->
 <!-- TASK_AID_BEGIN -->
+<p><a href="ide-settings.html#ide-ra6m3">IDE settings and special-file operations</a></p>
+<!-- TASK_AID_END -->
+
+<!-- TASK_AID_BEGIN -->
 <p><strong>Common prerequisites:</strong> <a href="flash-library.html#flash-library-workshop">Memory contract, project setup and acceptance</a></p>
 <!-- TASK_AID_END -->
 
 
 <h3 id="flash-only-ra6m3">RA6M3: e² studio, FSP Flash HP and handoff steps</h3>
 <p><a href="flash-library.html#flash-library-workshop">Complete the common workflow and acceptance setup first</a></p>
-<p>The board is EK-RA6M3 with device <code>R7FA6M3AH3CFC</code>, using project-matched FSP <code>6.7.0</code> and GCC.</p>
+<p>The board is EK-RA6M3 with device <code>R7FA6M3AH3CFC</code>, using project-matched FSP <code>6.7.0</code> and LLVM22.1.0.</p>
 <h4 id="1．建立-e²-studio-boot／app">1. Create e² studio Boot/App projects</h4>
 <ol>
-<li>Select <code>File → New → Renesas C/C++ Project → Renesas RA</code> for independent Boot and App projects. Choose EK-RA6M3/<code>R7FA6M3AH3CFC</code>, FSP <code>6.7.0</code>, GCC and bare-metal.</li>
+<li>Select <code>File → New → Renesas C/C++ Project → Renesas RA</code> for independent Boot and App projects. Choose EK-RA6M3/<code>R7FA6M3AH3CFC</code>, FSP <code>6.7.0</code>, LLVM22.1.0 and bare-metal.</li>
 <li>Open <code>configuration.xml</code>, configure clocks, GPIO, SCI Log and GPT tick, then select <code>Generate Project Content</code>. Confirm that MCU/board packages and FSP versions resolve.</li>
 <li>In Stacks, select <code>New Stack → Storage → Flash (r_flash_hp)</code> and name the instance <code>g_flash</code>. Enable Code Flash Programming<br>disable Data Flash Programming and Data Flash Background Operation.</li>
 <li>Regenerate and check <code>g_flash_ctrl</code>/<code>g_flash_cfg</code> in <code>hal_data.h</code> and Code Flash enable in <code>ra_cfg/fsp_cfg/r_flash_hp_cfg.h</code>. An ordinary App without Flash writes may omit this stack.</li>

@@ -14,6 +14,10 @@
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE 設定與特殊檔案操作](ide-settings.html)
+<!-- TASK_AID_END -->
+
 <a id="porting-start"></a>
 
 <!-- RH850_PORTING_CHAPTER_BEGIN -->

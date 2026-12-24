@@ -100,6 +100,12 @@
       "description": "查閱 UART／I2C／Xmodem 的共用控制封包、命令、欄位與 Status。",
       "parent": "serial-device",
       "taskOrder": 1
+    },
+    "ide-settings": {
+      "title": "IDE 設定與特殊檔案操作",
+      "description": "依選單、頁籤與欄位完成工程、周邊、linker、向量及下載設定。",
+      "parent": "porting",
+      "taskOrder": 9
     }
   },
   "aliases": {
@@ -879,6 +885,62 @@
     "guide-serial-device-5": {
       "page": "serial-protocol.html",
       "anchor": "guide-serial-device-5"
+    },
+    "e²-studio／fsp-設定與特殊檔案操作": {
+      "page": "ide-settings.html",
+      "anchor": "e²-studio／fsp-設定與特殊檔案操作"
+    },
+    "工具鏈與工程匯入": {
+      "page": "ide-settings.html",
+      "anchor": "工具鏈與工程匯入"
+    },
+    "llvm-與獨立-gcc-工程": {
+      "page": "ide-settings.html",
+      "anchor": "llvm-與獨立-gcc-工程"
+    },
+    "fsp-元件、clock、pins-與-irq": {
+      "page": "ide-settings.html",
+      "anchor": "fsp-元件、clock、pins-與-irq"
+    },
+    "linker、asm-與建置掛勾": {
+      "page": "ide-settings.html",
+      "anchor": "linker、asm-與建置掛勾"
+    },
+    "輸出、debug-與獨立執行": {
+      "page": "ide-settings.html",
+      "anchor": "輸出、debug-與獨立執行"
+    },
+    "ide-settings": {
+      "page": "ide-settings.html",
+      "anchor": "ide-settings"
+    },
+    "ide-ra6m3": {
+      "page": "ide-settings.html",
+      "anchor": "ide-ra6m3"
+    },
+    "ide-settings__ide-settings": {
+      "page": "print.html",
+      "anchor": "ide-settings__ide-settings"
+    },
+    "ide-settings__ide-ra6m3": {
+      "page": "print.html",
+      "anchor": "ide-settings__ide-ra6m3"
+    },
+    "llvm-預設工具鏈": {
+      "page": "ide-settings.html",
+      "anchor": "llvm-預設工具鏈"
+    },
+    "llvm-and-independent-gcc-projects": {
+      "page": "ide-settings.html",
+      "anchor": "llvm-and-independent-gcc-projects"
+    },
+    "ide-settings__llvm-與獨立-gcc-工程": {
+      "page": "print.html",
+      "anchor": "ide-settings__llvm-與獨立-gcc-工程"
+    },
+    "ide-settings__llvm-and-independent-gcc-projects": {
+      "page": "print.html",
+      "anchor": "ide-settings__llvm-and-independent-gcc-projects"
     }
   }
 }

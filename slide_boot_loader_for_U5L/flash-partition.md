@@ -14,6 +14,10 @@
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE 設定與特殊檔案操作](ide-settings.html)
+<!-- TASK_AID_END -->
+
 <!-- BOOT_PARTITION_RESIZE_BEGIN -->
 
 <a id="boot-partition-resize"></a>

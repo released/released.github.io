@@ -19,6 +19,8 @@ Serial projects, EVM and wiring
 <!-- TASK_AID_END -->
 
 
+[IDE settings and special-file operations](https://released.github.io/slide_boot_loader_for_U5L/ide-settings.html)
+
 <a id="guide-serial-device-1"></a>
 
 <a id="u5l4-evm-wiring"></a>

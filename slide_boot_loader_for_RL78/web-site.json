@@ -142,10 +142,14 @@
     {
       "html": "serial-protocol.html",
       "source": "serial-protocol.md"
+    },
+    {
+      "html": "ide-settings.html",
+      "source": "ide-settings.md"
     }
   ],
   "runtimeFiles": {
-    "guide-languages.js": "fdb32a07d031b411f3e6cd7dcb6a9504e4fa273bdd55200e7947c3e674418b79"
+    "guide-languages.js": "4f5ceeef909f4e075765302bfde1c316d874ed0156560416fa8977a1e15ee17e"
   },
   "dependencies": [
     {
@@ -238,7 +242,7 @@
     {
       "source": "boot-app-contract.md",
       "english": "boot-app-contract.en.md",
-      "source_sha256": "ed97883d1f41721c87e76027a20d6315528a07bb55246757b261c25777f1c2ad"
+      "source_sha256": "ebad09750867f70c8e9b368cde088a772f85edf76d0c5f3628a62bf41b25015f"
     },
     {
       "source": "can-device.md",
@@ -263,37 +267,42 @@
     {
       "source": "flash-library-f13.md",
       "english": "flash-library-f13.en.md",
-      "source_sha256": "d775ec763ca0686fb6a4b3b0952e353b831f4b2e089fcda3b11106f54af50b61"
+      "source_sha256": "775a094188423f1777e407d3c7e06092c14712e4a0d4cfe4c2c6cc826a978f9b"
     },
     {
       "source": "flash-library-f24.md",
       "english": "flash-library-f24.en.md",
-      "source_sha256": "9066ed35e4f82a32681774e42fdf48e7ff55460ea1a1675c6a5b447e14c696a2"
+      "source_sha256": "088a58c325d00f8e6300e6720e01f08ed75bea33196a9d9564dcd6e846b56c05"
     },
     {
       "source": "flash-library-g16.md",
       "english": "flash-library-g16.en.md",
-      "source_sha256": "1b8c1add1220e70bd0fe8559a15aaa11b7021aecaf80537af78ad507b3872a23"
+      "source_sha256": "9c124c2011c716b4d47d763eb6c5ce904777b929b2de213ac8feae105fd3796c"
     },
     {
       "source": "flash-library-g22.md",
       "english": "flash-library-g22.en.md",
-      "source_sha256": "ed02ca3a58b56370635ce1c52617417ffcafb7ec4d47bac4bda56af355d92033"
+      "source_sha256": "1a6a1e1252e2b5f5d360cdb05eb18524250b8486d7c8dd6c75499f6df773bdf2"
     },
     {
       "source": "flash-library.md",
       "english": "flash-library.en.md",
-      "source_sha256": "cc4552904705db87ca8512a02d54b8f6e819a7d0a370d955ab4481b56e2b1e27"
+      "source_sha256": "10787d4295b5a799dd7590ab1f74ef63fa939b450f0f35c8f8a632c63a226c73"
     },
     {
       "source": "flash-partition.md",
       "english": "flash-partition.en.md",
-      "source_sha256": "fb5ecfdc8e290078f5dd9e4e41e591be686f84e8f664ce703a29721656288fad"
+      "source_sha256": "e8ada22be07e381ebf5be53b556683319067b887d973a3fee5b4e36c341f2c6d"
     },
     {
       "source": "i2c-device.md",
       "english": "i2c-device.en.md",
       "source_sha256": "51078fe903553b64621a846ae9bdb88101c1100b8075db1716c4a3ee0dab5a30"
+    },
+    {
+      "source": "ide-settings.md",
+      "english": "ide-settings.en.md",
+      "source_sha256": "c003175f55e172affb3740ac3d55ab197015961e214fac88f312250e2f1c62e6"
     },
     {
       "source": "index.md",
@@ -303,12 +312,12 @@
     {
       "source": "porting.md",
       "english": "porting.en.md",
-      "source_sha256": "756ad23203d98fc9956dead2df9a4cc9ee370e5c4b1ed636ede9fa82ce24adbf"
+      "source_sha256": "7bbfde3386e1d13907ec4bad5c0881829c9ed94a967edbd2e90b80b8eb65a3dc"
     },
     {
       "source": "project-integration.md",
       "english": "project-integration.en.md",
-      "source_sha256": "f385cd8a5a0a07c1c3d2aeb10e2d04f7252065738c27ba1cf9f22a0daebf3257"
+      "source_sha256": "c7d1bc432e2e0c11f41693c4bf589a49743235a1ed5f7ebbf1fe897f517d4a02"
     },
     {
       "source": "protocols.md",

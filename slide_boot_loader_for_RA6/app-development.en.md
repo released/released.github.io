@@ -34,6 +34,8 @@
 </details>
 <!-- GUIDE_PLATFORM_LINKS_END -->
 
+[IDE settings and special-file operations](https://released.github.io/slide_boot_loader_for_RA6/ide-settings.html)
+
 - [App settings and outputs](#app-settings)
 - [Adding IRQs and validating vectors](#app-vectors)
 - [App commands and return to Boot](#app-enter-boot)

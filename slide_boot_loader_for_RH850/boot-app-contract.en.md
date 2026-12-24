@@ -14,6 +14,12 @@ Look up linker, startup, Flash, RAM and project handoff requirements.
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE settings and special-file operations](ide-settings.html)
+<!-- TASK_AID_END -->
+
+
+
 ## Boot/App projects and image contract
 
 <a id="guide-porting-1"></a>
@@ -225,7 +231,7 @@ Boot uses RH850 FCL internal-handler mode.
 - Code sections and the call chain must satisfy FCL RAM execution requirements
 - the transport interface does not call the library directly.
 
-| Stage | Corresponding code / action | Checks |
+| Stage | Corresponding code / action | Check |
 | --- | --- | --- |
 | Setting | Project-registered `fcl_descriptor.c` and FCL configuration | MCU, clock, workspace and library mode |
 | Establish execution environment | The `hal/flash/device_flash.c`'s `Device_FlashInit()` | RAM address, successful copy, PREPARE_ENV and geometry |

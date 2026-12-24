@@ -14,6 +14,8 @@ Locate and configure power, common jumper, VCOM and the debug path on the board.
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+[IDE settings and special-file operations](https://released.github.io/slide_boot_loader_for_U5L/ide-settings.html)
+
 <a id="u5l4-board-identity"></a>
 
 ## EVM and active peripherals

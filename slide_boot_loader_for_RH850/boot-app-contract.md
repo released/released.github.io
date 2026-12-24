@@ -14,6 +14,12 @@
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE 設定與特殊檔案操作](ide-settings.html)
+<!-- TASK_AID_END -->
+
+
+
 ## Boot／App 工程與映像契約
 
 <a id="guide-porting-1"></a>

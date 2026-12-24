@@ -14,6 +14,10 @@ Select paired projects, retain update services, build an image and complete the 
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE settings and special-file operations](ide-settings.html)
+<!-- TASK_AID_END -->
+
 <!-- PROJECT_INTEGRATION_BEGIN -->
 <a id="project-integration-walkthrough"></a>
 

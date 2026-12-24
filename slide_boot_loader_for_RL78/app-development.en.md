@@ -541,7 +541,7 @@ void __near app_aux_irq(void)
 The Vector address comes from the interrupt definitions in this App's [iodefine.h](https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/iodefine.h).
 The hardware specifications can be checked against the interrupt-source/vector tables in the RL78/F13 hardware manual's "Interrupt functions" chapter.
 
-| Vector address | header definition | ISR name | Function source |
+| Vector addresses | header definition | ISR name | Function source |
 | --- | --- | --- | --- |
 | `0x08` | `INTP0 = 0x0008` | `r_intc0_interrupt` | [r_cg_intc_user.c](https://github.com/released/RL78_F13_Boot_loader_CAN_app/blob/main/src/code_gen/r_cg_intc_user.c) |
 | `0x0A` | `INTP1 = 0x000A` | `app_aux_irq` | `app_extra_irq.c` from C1 in this chapter |

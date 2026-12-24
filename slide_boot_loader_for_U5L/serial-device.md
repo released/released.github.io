@@ -19,6 +19,8 @@
 <!-- TASK_AID_END -->
 
 
+[IDE 設定與特殊檔案操作](https://released.github.io/slide_boot_loader_for_U5L/ide-settings.html)
+
 <a id="guide-serial-device-1"></a>
 
 <a id="u5l4-evm-wiring"></a>

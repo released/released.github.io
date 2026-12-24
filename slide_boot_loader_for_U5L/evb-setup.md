@@ -14,6 +14,8 @@
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+[IDE 設定與特殊檔案操作](https://released.github.io/slide_boot_loader_for_U5L/ide-settings.html)
+
 <a id="u5l4-board-identity"></a>
 
 ## 使用的 EVM 與周邊

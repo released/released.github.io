@@ -784,6 +784,7 @@ A[Framed control selects stream] --&gt; B[Receive CRC128 block]
 <p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
 
 <h1 id="app-development__article_top">App Metadata and IRQ</h1>
+<p><a href="https://released.github.io/slide_boot_loader_for_RA6/ide-settings.html">IDE settings and special-file operations</a></p>
 <ul>
 <li><a href="#app-development__app-settings">App settings and outputs</a></li>
 <li><a href="#app-development__app-vectors">Adding IRQs and validating vectors</a></li>
@@ -946,6 +947,7 @@ A[Boot-supplied marker and App reset entry] --&gt; B[Check marker and installed 
 <p><a href="#index__article_top">RA6 Bootloader</a> · <a href="../slide_boot_loader_for_RL78/">RL78</a> · <a href="../slide_boot_loader_for_RH850/">RH850</a></p>
 
 <h1 id="serial-device__article_top">Serial projects, EVM and wiring</h1>
+<p><a href="https://released.github.io/slide_boot_loader_for_RA6/ide-settings.html">IDE settings and special-file operations</a></p>
 <ul>
 <li><a href="#serial-device__ra6m3-evm-wiring">EK-RA6M3 wiring</a></li>
 <li><a href="#serial-device__ra6m3-debug-boot">J-Link, J15 and J16</a></li>
@@ -1755,10 +1757,10 @@ A[Boot-supplied marker and App reset entry] --&gt; B[Check marker and installed 
 
 <h3 id="porting__flash-only-ra6m3">RA6M3: e² studio, FSP Flash HP and handoff steps</h3>
 <p><a href="#porting__flash-library-workshop">Complete the common workflow and acceptance setup first</a></p>
-<p>The board is EK-RA6M3 with device <code>R7FA6M3AH3CFC</code>, using project-matched FSP <code>6.7.0</code> and GCC.</p>
+<p>The board is EK-RA6M3 with device <code>R7FA6M3AH3CFC</code>, using project-matched FSP <code>6.7.0</code> and LLVM22.1.0.</p>
 <h4 id="1．建立-e²-studio-boot／app">1. Create e² studio Boot/App projects</h4>
 <ol>
-<li>Select <code>File → New → Renesas C/C++ Project → Renesas RA</code> for independent Boot and App projects. Choose EK-RA6M3/<code>R7FA6M3AH3CFC</code>, FSP <code>6.7.0</code>, GCC and bare-metal.</li>
+<li>Select <code>File → New → Renesas C/C++ Project → Renesas RA</code> for independent Boot and App projects. Choose EK-RA6M3/<code>R7FA6M3AH3CFC</code>, FSP <code>6.7.0</code>, LLVM22.1.0 and bare-metal.</li>
 <li>Open <code>configuration.xml</code>, configure clocks, GPIO, SCI Log and GPT tick, then select <code>Generate Project Content</code>. Confirm that MCU/board packages and FSP versions resolve.</li>
 <li>In Stacks, select <code>New Stack → Storage → Flash (r_flash_hp)</code> and name the instance <code>g_flash</code>. Enable Code Flash Programming; disable Data Flash Programming and Data Flash Background Operation.</li>
 <li>Regenerate and check <code>g_flash_ctrl</code>/<code>g_flash_cfg</code> in <code>hal_data.h</code> and Code Flash enable in <code>ra_cfg/fsp_cfg/r_flash_hp_cfg.h</code>. An ordinary App without Flash writes may omit this stack.</li>
@@ -2434,3 +2436,61 @@ Both:
 <p><a href="#index__article_top">RA6 Bootloader</a> · <a href="#index__reader-tasks">Chapters</a></p>
 <hr>
 <p><a href="index.html">RA6 Bootloader</a></p>
+<!-- IDE_SETTINGS_PRINT_BEGIN -->
+
+<h2 id="ide-settings__ide-settings">e² studio/FSP settings and special-file operations</h2>
+<p><a id="ide-settings__ide-ra6m3"></a></p>
+<p>This page covers EK-RA6M3, <code>R7FA6M3AH3CFC</code>, with FSP <code>6.7.0</code>. UART, I2C and Xmodem each have independent Boot/App/Transfer projects.</p>
+<h2 id="工具鏈與工程匯入">Toolchain and project import</h2>
+<ol>
+<li>Open the shared e² studio installation. Select <strong>Window → Preferences → Renesas → Renesas Toolchain Integration</strong>, confirm that <strong>LLVM Embedded Toolchain for Arm</strong> <code>22.1.0</code> is integrated, then click <strong>Apply and Close</strong>.</li>
+<li>Select <strong>File → Import → General → Existing Projects into Workspace → Next</strong>.</li>
+<li>Under <strong>Select root directory → Browse</strong>, select the project root and confirm its name in <strong>Projects</strong>. Clear <strong>Copy projects into workspace</strong> and click <strong>Finish</strong>.</li>
+<li>Select the project in <strong>Project Explorer</strong>, right-click and choose <strong>Build Configurations → Set Active → Debug</strong>.</li>
+<li>Right-click that project and select <strong>Properties → C/C++ Build → Settings</strong>. Confirm <code>Debug</code> in <strong>Configuration</strong> at the top.</li>
+<li>In the <strong>Toolchain</strong> Tab, confirm LLVM<br>Retain the existing Compiler/Linker nodes in <strong>Tool Settings</strong>. The original project's default toolchain remains LLVM.</li>
+</ol>
+<p>For a new project, use <strong>File → New → Renesas C/C++ Project → Renesas RA</strong>, then <strong>Device and Tools Selection</strong>. Select EK-RA6M3, the matching device, FSP <code>6.7.0</code>, <strong>LLVM Embedded Toolchain for Arm</strong> and <code>22.1.0</code>, then select a bare-metal template.</p>
+<p><a id="ide-settings__llvm-與獨立-gcc-工程"></a>
+<a id="ide-settings__llvm-and-independent-gcc-projects"></a></p>
+<h2 id="llvm-預設工具鏈">LLVM as the default toolchain</h2>
+<ul>
+<li>Since e² studio <code>2025-01</code>, LLVM is the default toolchain for new RA projects.</li>
+<li>These examples retain the LLVM settings selected when the original projects were created, preserving their existing FSP, linker, startup and image configuration.</li>
+<li>FSP <code>6.7.0</code> uses LLVM as its primary open-source toolchain and still supports a separately integrated GCC<br>The import, settings and output paths on this page refer to the existing LLVM projects.</li>
+<li>Each FSP project's <code>configuration.xml</code> and default linker belong to that project<br>Switching Debug/Release does not switch LLVM/GCC.</li>
+<li>Select paired Boot and App projects that use the same toolchain<br>Before downloading, check Project and C/C++ Application in Debug Configurations.</li>
+</ul>
+<p><a href="https://www.renesas.com/en/document/rln/e-studio-2025-01-release-note">e² studio default toolchain change</a></p>
+<h2 id="fsp-元件、clock、pins-與-irq">FSP components, Clock, Pins and IRQ</h2>
+<ol>
+<li>Double-click <code>configuration.xml</code> at the project root in Project Explorer to open the FSP Configuration editor.</li>
+<li>Select the <strong>Clocks</strong> Tab and check the external clock, PLL, ICLK, PCLK and FCLK. This board configuration uses a 24 MHz external clock and 120 MHz ICLK.</li>
+<li>Select the <strong>Stacks</strong> Tab and click an existing stack in the HAL thread. In <strong>Properties</strong>, inspect its instance, channel, rate, callback and interrupt priority.</li>
+<li>SCI7 is Log, SCI8 is UART/Xmodem ISP data, and IIC2 is I2C data. Retain the components for the selected project and keep Log separate from data.</li>
+<li>To add Flash to Boot, choose <strong>New Stack → Storage → Flash (r_flash_hp)</strong> and name the instance <code>g_flash</code><br>In Properties, enable Code Flash Programming and disable Data Flash Programming and Data Flash Background Operation.</li>
+<li>Select the <strong>Pins</strong> Tab, select the actual pin, then inspect its peripheral function, direction and conflict indications.</li>
+<li>Configure the IRQ callback and priority in its stack's Properties. Click <strong>Generate Project Content</strong>, then inspect <code>ra_gen/vector_data.c</code>, <code>vector_data.h</code> and <code>hal_data.c</code>.</li>
+<li><code>ra_gen</code> contains generated outputs. Implement callback functions in handwritten project sources and make subsequent changes through FSP settings rather than editing only the vector table.</li>
+</ol>
+<h2 id="linker、asm-與建置掛勾">linker, ASM and build hooks</h2>
+<ol>
+<li>Right-click the project and select <strong>Properties → C/C++ Build → Settings → Tool Settings</strong>. Expand <strong>Linker → Source</strong> and check <strong>Linker script</strong>.</li>
+<li>In Project Explorer, expand <code>script</code> and open the linker script actually selected by the project. If no editor is associated with the text file, right-click and choose <strong>Open With → Text Editor</strong>.</li>
+<li>Editable partition sources and generated outputs are listed in <a href="flash-partition.html">RA6 partition examples</a>. For LLVM, <code>script/fsp.lld</code> includes <code>Debug/isp_layout.lld</code>; the latter is a build output and must not be edited directly.</li>
+<li>In the same Settings window, select the <strong>Build Steps</strong> Tab and inspect pre-build/post-build<br>Also open <code>makefile.targets</code> at the project root to check linker preparation and packaging dependencies.</li>
+<li>Under <strong>Tool Settings → Compiler → Includes</strong>, inspect <strong>Include file directories</strong><br>In <strong>Macro Defines</strong> on the same page, inspect the selected role's macros.</li>
+<li><code>.project</code> and <code>.cproject</code> contain Eclipse project settings. Use Properties for ordinary changes<br>Before editing special settings files, confirm the selected project and save it to avoid overwrite by another open IDE.</li>
+<li>Right-click a source file and choose <strong>Resource Configurations → Exclude from Build</strong> to inspect its configuration-specific source membership<br>Do not add another startup or duplicate vector implementation to the same project.</li>
+</ol>
+<h2 id="輸出、debug-與獨立執行">Outputs, Debug and standalone execution</h2>
+<ol>
+<li>Select the project in Project Explorer and choose <strong>Project → Build Project</strong>. Open <strong>Window → Show View → Console</strong> to inspect the complete result, and check errors in Problems view.</li>
+<li>Open that project's <code>Debug</code> directory and inspect the current ELF, map, HEX/SREC and App update BIN. An App update BIN does not replace the Boot programmer image.</li>
+<li>Select <strong>Run → Debug Configurations</strong> and choose this project's Renesas debug configuration on the left.</li>
+<li>In the <strong>Main</strong> Tab, check <strong>Project</strong> and <strong>C/C++ Application</strong>. Use <strong>Browse</strong> to select the current project's ELF.</li>
+<li>In the <strong>Debugger</strong> Tab, check J-Link and the actual MCU<br>In the <strong>Startup</strong> Tab, check the existing image-loading settings. Click <strong>Apply</strong> before starting Debug.</li>
+<li>To finish, select this project's session in <strong>Debug</strong> view and click <strong>Terminate</strong>, then restart standalone execution according to the board's power conditions. Switching editors does not terminate debug.</li>
+</ol>
+<p><a href="https://github.com/renesas/fsp/releases/tag/v6.7.0">Official FSP version and toolchain notes</a> · <a href="flash-library-ra6m3.html">RA6 Flash tutorial</a></p>
+<!-- IDE_SETTINGS_PRINT_END -->

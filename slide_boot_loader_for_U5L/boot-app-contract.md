@@ -14,6 +14,12 @@
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE 設定與特殊檔案操作](ide-settings.html)
+<!-- TASK_AID_END -->
+
+
+
 ## 工程與交接條件
 
 `src/PE0` 保留啟動與向量。`drv_handoff.c` 停止資料介面與 timer、清除 pending IRQ、設定 VTOR，最後以 App 的 MSP／Thumb entry 交接。Flash busy 期間使用 RAM 向量與 RAM 函式。

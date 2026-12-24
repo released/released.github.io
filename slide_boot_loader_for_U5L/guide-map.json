@@ -106,6 +106,12 @@
       "description": "依板上位置設定供電、共用 jumper、VCOM 與除錯路徑。",
       "parent": "serial-device",
       "taskOrder": 2
+    },
+    "ide-settings": {
+      "title": "IDE 設定與特殊檔案操作",
+      "description": "依選單、頁籤與欄位完成工程、周邊、linker、向量及下載設定。",
+      "parent": "porting",
+      "taskOrder": 9
     }
   },
   "aliases": {
@@ -697,6 +703,38 @@
     "index__u5l-f24-bridge": {
       "page": "print.html",
       "anchor": "index__u5l-f24-bridge"
+    },
+    "e²-studio-設定與特殊檔案操作": {
+      "page": "ide-settings.html",
+      "anchor": "e²-studio-設定與特殊檔案操作"
+    },
+    "匯入、複製與選定工程": {
+      "page": "ide-settings.html",
+      "anchor": "匯入、複製與選定工程"
+    },
+    "編譯器、linker-與特殊來源": {
+      "page": "ide-settings.html",
+      "anchor": "編譯器、linker-與特殊來源"
+    },
+    "建置與下載配置": {
+      "page": "ide-settings.html",
+      "anchor": "建置與下載配置"
+    },
+    "ide-settings": {
+      "page": "ide-settings.html",
+      "anchor": "ide-settings"
+    },
+    "ide-u5l4": {
+      "page": "ide-settings.html",
+      "anchor": "ide-u5l4"
+    },
+    "ide-settings__ide-settings": {
+      "page": "print.html",
+      "anchor": "ide-settings__ide-settings"
+    },
+    "ide-settings__ide-u5l4": {
+      "page": "print.html",
+      "anchor": "ide-settings__ide-u5l4"
     }
   }
 }

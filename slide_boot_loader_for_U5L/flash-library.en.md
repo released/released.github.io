@@ -14,6 +14,10 @@ Keep a custom Host and protocol while creating independent Boot / App projects.
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE settings and special-file operations](ide-settings.html)
+<!-- TASK_AID_END -->
+
 <!-- FLASH_WORKSHOP_DOWNLOADS_BEGIN -->
 
 <a id="flash-library-workshop"></a>

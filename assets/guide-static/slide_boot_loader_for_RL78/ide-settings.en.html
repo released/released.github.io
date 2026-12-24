@@ -1,0 +1,130 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RL78 Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">IDE settings and special-file operations</h1>
+<p>Complete project, peripheral, linker, vector and download settings through menus, tabs and fields.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/ide-settings.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/ide-settings.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/ide-settings.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/ide-settings.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="ide-settings">CS+ settings and special-file operations</h2>
+<p>This page covers F13, F24, G16 and G22 Boot, App and Transfer projects. Select the model and interface first, then use that role's own <code>.mtpj</code>.</p>
+<h2 id="開啟工程與設定頁">Open a project and its settings</h2>
+<ol>
+<li>Start CS+, select <strong>File → Open Project</strong>, and open the selected project's <code>.mtpj</code>.</li>
+<li>Select <strong>CC-RL (Build Tool)</strong> in <strong>Project Tree</strong>. If properties are hidden, select <strong>View → Property</strong>.</li>
+<li>At the top of <strong>Property</strong>, select the Tab listed below and expand its group. With multiple projects open, first check which project owns the selected node.</li>
+<li>Under <strong>Common Options → Build Mode</strong>, confirm the active configuration. Existing examples use <code>DefaultBuild</code>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Property operation path</th>
+<th>Change and check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Compiler version</td>
+<td>Common Options → Version Select → Using compiler package version</td>
+<td>Use the project's CC-RL version<br>Changing MCU is not a toolchain selection</td>
+</tr>
+<tr>
+<td>header search paths</td>
+<td>Compile Options → Preprocess → Additional include paths → <code>...</code></td>
+<td>One project-relative path per line<br>Retain the existing search order</td>
+</tr>
+<tr>
+<td>Preprocessor macros</td>
+<td>Compile Options → Preprocess → Macro definition → <code>...</code></td>
+<td>Retain existing macros for the selected role and interface</td>
+</tr>
+<tr>
+<td>Program and vector section placement</td>
+<td>Link Options → Section → Section start address → <code>...</code></td>
+<td>Edit addresses and section in Section Settings<br>Use values from the selected model's partition example</td>
+</tr>
+<tr>
+<td>ROM-to-RAM copy pairs</td>
+<td>Link Options → Section → ROM to RAM mapped section → <code>...</code></td>
+<td>One ROM section and RAM section pair per line<br>Retain the pairs required by the library</td>
+</tr>
+<tr>
+<td>Add a library</td>
+<td>Link Options → Library → Using libraries → <code>...</code></td>
+<td>F13 uses its own FSL library<br>Do not interchange F24, G16 and G22 Flash drivers</td>
+</tr>
+<tr>
+<td>Automatic build hooks</td>
+<td>Common Options → Others → Commands executed before build processing／Commands executed after build processing</td>
+<td>Retain ordering and project-relative paths<br>Do not run hooks separately</td>
+</tr>
+<tr>
+<td>HEX/MOT output</td>
+<td>Hex Output Options → Hex Format → Hex file format</td>
+<td>Retain the example's format<br>Check output ranges when resizing partitions</td>
+</tr>
+</tbody></table>
+<ul>
+<li>After changes, select <strong>File → Save All</strong>. The <code>...</code> button beside a field opens a multiline editor</li>
+<li>click <strong>OK</strong> when finished.</li>
+</ul>
+<h2 id="開啟與加入-asm／inc-檔案">Open and register ASM/INC files</h2>
+<ol>
+<li>Expand the project's file group in Project Tree and double-click a registered <code>.asm</code> or <code>.inc</code>.</li>
+<li>For a source already on disk but absent from the tree, right-click the selected project's file group, choose <strong>Add → Add Files</strong>, and select the actual path.</li>
+<li>An <code>.asm</code> must belong to the correct role's compiled sources. An <code>.inc</code> is text included by ASM<br>do not register a second linkable vector implementation.</li>
+<li>Check build exclusion in the file node's Property. For identically named files, check the full path.</li>
+<li>For generated outputs, edit their source settings first and regenerate. Direct output edits will be overwritten by the next generation.</li>
+</ol>
+
+<h2 id="ide-f13">F13: Code Generator and vectors</h2>
+<ol>
+<li>Expand <strong>Code Generator (Design Tool)</strong> in Project Tree, open <strong>Clock Generator</strong>, and check the project clock.</li>
+<li>Open the active Serial Array Unit, Timer Array Unit or IICA component in the same tree, then check the data channel and independent Log.</li>
+<li>Click <strong>Generate Code</strong> after configuration, then inspect outputs and user-code regions.</li>
+<li>App <code>ftable_RL78_F13.asm</code> includes <code>ftable.inc</code>. IRQ mapping sources and generation are described under <a href="app-development.html#guide-app-development-3">App IRQ</a>.</li>
+<li>Apply partition addresses to both Boot/App using the <a href="flash-partition.html">F13 partition procedure</a>. After changing the linker dialog above, check map and HEX.</li>
+</ol>
+
+<h2 id="ide-f24">F24: Smart Configurator and controlled startup</h2>
+<ol>
+<li>Open the <strong>Smart Configurator</strong> node in Project Tree, then the project's same-named <code>.scfg</code>.</li>
+<li>Select <strong>Clocks</strong> for clock settings, then <strong>Components</strong>. Select the UART/IICA/timer component and adjust it in <strong>Configure</strong> on the right.</li>
+<li>Select <strong>Pins</strong>, check that component's pin assignment and conflict indications, then click <strong>Generate Code</strong>.</li>
+<li>Serial Boot actually uses <code>generated_projection/cstart.asm</code> and <code>f24_boot_vectors.asm</code>. <code>src/smc_gen/r_bsp/mcu/all/cstart.asm</code> is a different source<br>editing only it does not change the active startup.</li>
+<li>Generated-source and controlled-projection ownership is described under <a href="serial-device.html">serial settings</a>. CAN/CAN FD use independent projects and do not inherit the serial source list.</li>
+</ol>
+
+<h2 id="ide-g16">G16: Smart Configurator and option bytes</h2>
+<ol>
+<li>Open the same-named <code>.scfg</code> and visit <strong>Clocks → Components → Pins</strong>, checking clock, data channel and Log separately.</li>
+<li>In CS+, open <strong>CC-RL (Build Tool) → Property → Link Options → Device</strong> and expand <strong>Set user option byte</strong>, <strong>User option byte value</strong>, <strong>Option byte values for OCD</strong> and <strong>Set security option byte</strong>.</li>
+<li>Use the existing <code>EEF7F9</code> in <strong>User option byte value</strong> and <code>85</code> in <strong>Option byte values for OCD</strong>. Retain disabled/empty security option. The no-WDT <code>C0=EE</code>, 16 MHz <code>C2=F9</code> and debug <code>C3=85</code> settings are not replaced by SC IAR settings.</li>
+<li>Generation and editable ownership of <code>ftable_RL78_G16.asm</code>/<code>ftable.inc</code> and <code>app_irq_handlers.h</code> are described under <a href="app-development.html#guide-app-development-3">App IRQ</a>.</li>
+<li>Small Flash partition constraints still apply<br>see <a href="flash-partition.html">partition examples</a>.</li>
+</ol>
+
+<h2 id="ide-g22">G22: Smart Configurator and partitions</h2>
+<ol>
+<li>Open <strong>Clocks</strong> from the project's same-named <code>.scfg</code> and retain its 32 MHz configuration.</li>
+<li>Under <strong>Components</strong>, select data UART1 or IICA0 and check baud or slave address in <strong>Configure</strong><br>UART0 remains Log.</li>
+<li>Under <strong>Pins</strong>, check pin assignment, then click <strong>Generate Code</strong>.</li>
+<li>Change the App table address in <code>ftable_RL78_G22.asm</code>/<code>ftable.inc</code> together with the linker program start. See <a href="flash-partition.html">G22 partition examples</a>.</li>
+</ol>
+<h2 id="建置、輸出與下載核對">Build, output and download checks</h2>
+<ol>
+<li>Select the target project in Project Tree and choose <strong>Build → Rebuild Project</strong>.</li>
+<li>Inspect compile, link and existing hook results in <strong>Output</strong>. If hidden, select <strong>View → Output</strong>.</li>
+<li>Open <code>DefaultBuild</code> in the project directory and check the current map, addressed HEX/MOT, and App update BIN/report.</li>
+<li>Before Debug or programming, check the selected project and full output path. An App update BIN and programmer HEX/MOT serve different purposes.</li>
+<li>After resizing partitions, install the matching Boot before using its App. Programming and wiring are described under <a href="examples.html">model project entries</a>.</li>
+</ol>
+<p><a href="https://www.renesas.com/en/document/mat/cs-integrated-development-environment-users-manual-cc-rl-build-tool-operation">Official CC-RL operation manual</a> · <a href="flash-library.html">Flash library tutorial</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

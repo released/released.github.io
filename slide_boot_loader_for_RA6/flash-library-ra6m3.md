@@ -15,6 +15,10 @@
 
 <!-- TASK_BODY_BEGIN -->
 <!-- TASK_AID_BEGIN -->
+[IDE 設定與特殊檔案操作](ide-settings.html#ide-ra6m3)
+<!-- TASK_AID_END -->
+
+<!-- TASK_AID_BEGIN -->
 **共同前置步驟：** [記憶體契約、工程建立與驗收](flash-library.html#flash-library-workshop)
 <!-- TASK_AID_END -->
 
@@ -24,11 +28,11 @@
 
 [先完成共同流程與驗收設定](flash-library.html#flash-library-workshop)
 
-板卡為 EK-RA6M3，器件 `R7FA6M3AH3CFC`，使用專案配置相符的 FSP `6.7.0` 與 GCC。
+板卡為 EK-RA6M3，器件 `R7FA6M3AH3CFC`，使用專案配置相符的 FSP `6.7.0` 與 LLVM22.1.0。
 
 #### 1．建立 e² studio Boot／App
 
-1. 選 `File → New → Renesas C/C++ Project → Renesas RA`，分別建立獨立 Boot 與 App，選 EK-RA6M3／`R7FA6M3AH3CFC`、FSP `6.7.0`、GCC 與 bare-metal。
+1. 選 `File → New → Renesas C/C++ Project → Renesas RA`，分別建立獨立 Boot 與 App，選 EK-RA6M3／`R7FA6M3AH3CFC`、FSP `6.7.0`、LLVM22.1.0 與 bare-metal。
 2. 開啟 `configuration.xml`，先設定 clocks、GPIO、SCI Log 與 GPT tick，再 `Generate Project Content`。確認 MCU／board package 與 FSP 版本都能解析。
 3. 於 Stacks 選 `New Stack → Storage → Flash (r_flash_hp)`，instance 命名 `g_flash`。啟用 Code Flash Programming，停用 Data Flash Programming 及 Data Flash Background Operation。
 4. 再次生成後核對 `hal_data.h` 的 `g_flash_ctrl`／`g_flash_cfg` 與 `ra_cfg/fsp_cfg/r_flash_hp_cfg.h` 的 Code Flash enable。一般 App 不需更新 Flash 時可不加入此 stack。

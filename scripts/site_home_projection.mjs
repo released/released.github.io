@@ -41,6 +41,9 @@ export async function buildSearchIndex(root,pages,localizedReaders,readProjected
 // Retain the existing standalone HTML body and every historical anchor. The Tool
 // entry synchronizer still owns its original platform rows and marked block.
 export function prepareLegacyHome(legacy,index) {
+  // Git checkouts on Windows may use CRLF; the retained body markers are lines.
+  legacy=legacy.replace(/\r\n?/g,'\n');
+  index=index.replace(/\r\n?/g,'\n');
   const existing=/<!-- LEGACY_STATIC_BODY_BEGIN -->\n([^]*?)\n<!-- LEGACY_STATIC_BODY_END -->/.exec(legacy);
   const previous=/<div class="crossnote markdown-preview\s*">\s*([^]*?)\s*<\/div>\s*<div class="md-sidebar-toc">/.exec(legacy);
   const body=existing?.[1]??previous?.[1];

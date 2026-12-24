@@ -114,6 +114,12 @@
       "description": "查閱 UART／I2C／Xmodem 的共用控制封包、命令、欄位與 Status。",
       "parent": "serial-device",
       "taskOrder": 1
+    },
+    "ide-settings": {
+      "title": "IDE 設定與特殊檔案操作",
+      "description": "依選單、頁籤與欄位完成工程、周邊、linker、向量及下載設定。",
+      "parent": "porting",
+      "taskOrder": 9
     }
   },
   "aliases": {
@@ -1877,6 +1883,58 @@
     "g16-boot-診斷與下載認證": {
       "page": "serial-device.html",
       "anchor": "g16-boot-診斷與下載認證"
+    },
+    "cs-設定與特殊檔案操作": {
+      "page": "ide-settings.html",
+      "anchor": "cs-設定與特殊檔案操作"
+    },
+    "開啟工程與設定頁": {
+      "page": "ide-settings.html",
+      "anchor": "開啟工程與設定頁"
+    },
+    "開啟與加入-asm／inc-檔案": {
+      "page": "ide-settings.html",
+      "anchor": "開啟與加入-asm／inc-檔案"
+    },
+    "f13code-generator-與向量": {
+      "page": "ide-settings.html",
+      "anchor": "f13code-generator-與向量"
+    },
+    "f24smart-configurator-與受控-startup": {
+      "page": "ide-settings.html",
+      "anchor": "f24smart-configurator-與受控-startup"
+    },
+    "g16smart-configurator-與-option-bytes": {
+      "page": "ide-settings.html",
+      "anchor": "g16smart-configurator-與-option-bytes"
+    },
+    "g22smart-configurator-與分區": {
+      "page": "ide-settings.html",
+      "anchor": "g22smart-configurator-與分區"
+    },
+    "建置、輸出與下載核對": {
+      "page": "ide-settings.html",
+      "anchor": "建置、輸出與下載核對"
+    },
+    "ide-settings": {
+      "page": "ide-settings.html",
+      "anchor": "ide-settings"
+    },
+    "ide-f13": {
+      "page": "ide-settings.html",
+      "anchor": "ide-f13"
+    },
+    "ide-f24": {
+      "page": "ide-settings.html",
+      "anchor": "ide-f24"
+    },
+    "ide-g16": {
+      "page": "ide-settings.html",
+      "anchor": "ide-g16"
+    },
+    "ide-g22": {
+      "page": "ide-settings.html",
+      "anchor": "ide-g22"
     }
   }
 }

@@ -1,0 +1,108 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">RH850 Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">IDE settings and special-file operations</h1>
+<p>Complete project, peripheral, linker, vector and download settings through menus, tabs and fields.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/ide-settings.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/ide-settings.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/ide-settings.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/ide-settings.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="ide-settings">CS+ settings and special-file operations</h2>
+<p><a id="ide-rh850"></a></p>
+<ul>
+<li>This page covers the current RH850/F1KM-S1 CAN, CAN FD, UART, I2C and Xmodem projects. Each role uses its own <code>.mtpj</code></li>
+<li>another model's project is not a substitute.</li>
+</ul>
+<h2 id="開啟工程與設定頁">Open a project and its settings</h2>
+<ol>
+<li>In CS+, select <strong>File → Open Project</strong> and open the selected Boot, App or Transfer <code>.mtpj</code>.</li>
+<li>Select <strong>CC-RH (Build Tool)</strong> in <strong>Project Tree</strong>, then select the required Tab in <strong>Property</strong>. If the panel is hidden, select <strong>View → Property</strong>.</li>
+<li>Under <strong>Common Options → Build Mode</strong>, confirm <code>DefaultBuild</code>. Under <strong>Version Select → Using compiler package version</strong>, check the CC-RH version.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Property operation path</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>header search paths</td>
+<td>Compile Options → Preprocess → Additional include paths → <code>...</code></td>
+<td>The project's own FCL, FCL_user and adapter paths</td>
+</tr>
+<tr>
+<td>Preprocessor macros</td>
+<td>Compile Options → Preprocess → Macro definition → <code>...</code></td>
+<td>Existing settings for the selected role, interface and CPU</td>
+</tr>
+<tr>
+<td>section addresses</td>
+<td>Link Options → Section → Section start address → <code>...</code></td>
+<td>Boot boundary, App entry, EBASE, INTBP, RAM and FCL reservation</td>
+</tr>
+<tr>
+<td>ROM/RAM copy pairs</td>
+<td>Link Options → Section → ROM to RAM mapped section → <code>...</code></td>
+<td>Retain FCL and RAM reader copy contracts</td>
+</tr>
+<tr>
+<td>library</td>
+<td>Link Options → Library → Using libraries → <code>...</code></td>
+<td>The selected device's FCL library<br>Retain matching library and descriptor versions</td>
+</tr>
+<tr>
+<td>Automatic build hooks</td>
+<td>Common Options → Others → Commands executed before build processing／Commands executed after build processing</td>
+<td>Retain project-local generation, budget and image checks</td>
+</tr>
+<tr>
+<td>Addressed output</td>
+<td>Hex Output Options → Hex Format → Hex file format</td>
+<td>Retain the project's HEX/MOT format and range</td>
+</tr>
+</tbody></table>
+<ul>
+<li>After changing addresses in <strong>Section Settings</strong>, click <strong>OK</strong>, then select <strong>File → Save All</strong>. <code>LinkOptionStart-0</code> is the stored field in <code>.mtpj</code></li>
+<li>ordinary changes use the settings dialog above.</li>
+</ul>
+<h2 id="smart-configurator">Smart Configurator</h2>
+<ol>
+<li>Open this project's <code>.scfg</code> from its <strong>Smart Configurator</strong> node.</li>
+<li>Under <strong>Clocks</strong>, check the 16 MHz external clock and 120 MHz CPU configuration.</li>
+<li>Under <strong>Components</strong>, select the data component and inspect channel, rate and callback in <strong>Configure</strong>. Serial <code>Config_UART1</code> and <code>Config_RIIC1</code> are not interchangeable.</li>
+<li>Retain independent UART0 Log and the project timer. Select <strong>Pins</strong> to check the actual pin assignment.</li>
+<li>Click <strong>Generate Code</strong>, then rebuild this project in CS+. Ownership of user-code callbacks and handwritten adapters is described under <a href="serial-device.html">serial projects</a>.</li>
+</ol>
+<h2 id="startup、asm-與完整-irq-table">startup, ASM and the complete IRQ table</h2>
+<ol>
+<li>Expand the source group in Project Tree and open <code>hal/device/device_cpu.asm</code>. If it is not registered, right-click that project's source group, choose <strong>Add → Add Files</strong>, and select the actual file.</li>
+<li>When modifying <code>Device_JumpAsm</code>, check App entry, EBASE, INTBP and linker settings together. See the <a href="flash-partition.html">partition procedure</a>.</li>
+<li>In the same project, open the actually registered <code>boot.asm</code>, <code>cstart.asm</code> and App entry. Check full source paths and avoid registering a second startup.</li>
+<li>An IRQ table located in a C file still requires checking vector ownership, all 512 entries, handler addresses and actual compiled sources.</li>
+<li>Keep SC outputs separate from handwritten sources. Change <code>.scfg</code> or the original mapping before regenerating<br>editing only a generated output is insufficient.</li>
+</ol>
+<h2 id="fcl-與-ram-區域">FCL and RAM regions</h2>
+<ol>
+<li>Open this project's <code>FCL_user/fcl_descriptor.h</code> from Project Tree and check FCL working RAM.</li>
+<li>Return to <strong>CC-RH → Property → Link Options → Section → Section start address → <code>...</code></strong> and check the FCL reservation and RAM reader using the configuration in <a href="flash-library-rh850.html">this model's Flash tutorial</a>.</li>
+<li>For ROM-to-RAM pairs, use <strong>ROM to RAM mapped section</strong> in the same Tab, retaining one ROM/RAM section pair per line.</li>
+<li>The linker placement alone does not initialize RAM. After rebuilding, inspect load addresses, execution addresses and startup copy order through the map and existing guards.</li>
+</ol>
+<h2 id="建置與下載對象">Build and download target</h2>
+<ol>
+<li>Select the project, use <strong>Build → Rebuild Project</strong>, and inspect the result under <strong>View → Output</strong>.</li>
+<li>Check map, HEX/MOT and App update BIN in <code>DefaultBuild</code>. An App-only change does not rebuild or overwrite its paired Boot.</li>
+<li>Before Debug, select that project's debug tool in Project Tree and check the download file under <strong>Property → Download File Settings</strong>.</li>
+<li>With an independent programmer, recheck MCU, full file path and range in that programmer's project<br>Do not reuse another open project's download file.</li>
+<li>Retain debugger Work RAM and standalone requirements described in <a href="boot-app-contract.html">project handoff reference</a>. An App update BIN does not represent the complete addressed device image.</li>
+</ol>
+<p><a href="https://www.renesas.com/en/document/mat/cs-integrated-development-environment-users-manual-cc-rh-build-tool-operation">Official CC-RH operation manual</a> · <a href="flash-library-rh850.html">Flash library tutorial</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

@@ -14,6 +14,10 @@
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE 設定與特殊檔案操作](ide-settings.html)
+<!-- TASK_AID_END -->
+
 <!-- FLASH_WORKSHOP_DOWNLOADS_BEGIN -->
 [PDF（繁體中文）](FLASH_LIBRARY_WORKSHOP_RL78_zh-Hant.pdf) · [PDF（English）](FLASH_LIBRARY_WORKSHOP_RL78_en.pdf)
 <!-- FLASH_WORKSHOP_DOWNLOADS_END -->

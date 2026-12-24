@@ -68,7 +68,7 @@ Use Tool to update App. See [ISP Tool operation](../slide_simple_renesas_isp_too
 
 ## Further topics
 
-| Goal | Direct entry |
+| Purpose | Direct entry |
 | --- | --- |
 | Edit image information or add an IRQ | [Metadata and IRQ](app-development.html) |
 | Inspect experiment conditions, durations, and reports | [Experiments by interface](experiments.html) |

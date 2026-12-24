@@ -15,6 +15,10 @@ Create model-specific Boot / App projects and configure Flash, RAM, IRQ and hand
 
 <!-- TASK_BODY_BEGIN -->
 <!-- TASK_AID_BEGIN -->
+[IDE settings and special-file operations](ide-settings.html#ide-u5l4)
+<!-- TASK_AID_END -->
+
+<!-- TASK_AID_BEGIN -->
 **Common prerequisites:** [Memory contract, project setup and acceptance](flash-library.html#flash-library-workshop)
 <!-- TASK_AID_END -->
 

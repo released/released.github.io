@@ -14,6 +14,12 @@ Look up linker, startup, Flash, RAM and project handoff requirements.
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE settings and special-file operations](ide-settings.html)
+<!-- TASK_AID_END -->
+
+
+
 ## Project and handoff conditions
 
 `src/PE0` owns startup and vectors. `drv_handoff.c` stops the data interface and timer, clears pending IRQ, sets VTOR, and hands off using App MSP／Thumb entry. The Flash busy path uses RAM vectors and RAM functions.

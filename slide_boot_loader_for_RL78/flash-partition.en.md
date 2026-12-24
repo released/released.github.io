@@ -14,6 +14,10 @@ Update Boot, App, IRQ and image ranges together for the selected model.
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE settings and special-file operations](ide-settings.html)
+<!-- TASK_AID_END -->
+
 <!-- BOOT_PARTITION_RESIZE_BEGIN -->
 <a id="boot-partition-resize"></a>
 
@@ -139,7 +143,7 @@ Both examples require coordinated Boot/App, generator, linker and packaging chan
 #define IMAGE_RESERVED_SIZE (0x8000UL)
 ```
 
-| Edit location | Changes and checks |
+| Edit location | Change and check |
 | --- | --- |
 | Boot/App `image_metadata_config.h` | Use one selected set of the three values above<br>Keep this part's physical Flash, erase size, RAM and protocol configuration |
 | Both `generate_irq_contract.ps1` copies | Change the fixed `0x2000` check to validate the selected new base<br>Point the UART comparison and timer expression at the new table |
@@ -192,7 +196,7 @@ Both examples require coordinated Boot/App, generator, linker and packaging chan
 #define IMAGE_RESERVED_SIZE (0x8000UL)
 ```
 
-| Edit location | Changes and checks |
+| Edit location | Change and check |
 | --- | --- |
 | Boot/App `image_metadata_config.h` | Use one selected set of the three values above<br>Keep this part's physical Flash, erase size, RAM and protocol configuration |
 | Both `tools/prepare_projects.ps1` copies | Check the dispatcher uses the new table base<br>Move the UART comparison from `0x2080` to the new table value |
@@ -246,7 +250,7 @@ Both examples require coordinated Boot/App, generator, linker and packaging chan
 #define IMAGE_RESERVED_SIZE (0x4000UL)
 ```
 
-| Edit location | Changes and checks |
+| Edit location | Change and check |
 | --- | --- |
 | Boot/App `image_metadata_config.h` | Use one selected set of the three values above<br>Keep this part's physical Flash, erase size, RAM and protocol configuration |
 | Both `generate_irq_contract.ps1` copies | Change the fixed `0x2000` check to validate the selected new base<br>Point the UART comparison and timer expression at the new table |
@@ -272,7 +276,7 @@ Both examples require coordinated Boot/App, generator, linker and packaging chan
 
 This process also applies to [RH850](/slide_boot_loader_for_RH850/flash-partition.html#boot-partition-resize) and [RA6](/slide_boot_loader_for_RA6/flash-partition.html#boot-partition-resize), using each platform's actual addresses.
 
-| Stage | Checks | On mismatch |
+| Stage | Check | On mismatch |
 | --- | --- | --- |
 | Partition design | Boot/App boundaries align with erase units<br>Deduct the MCU's complete protected tail, with no overlap | Correct geometry/capacity while preserving physical protection |
 | Build output | Boot map/RAM load source fits partition and spare<br>App entry, Metadata, IRQ, code and CRC32 addresses agree | Recheck inputs, generators and linker without relaxing guards |

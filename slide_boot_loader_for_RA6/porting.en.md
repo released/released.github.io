@@ -14,6 +14,10 @@ Boot/App porting and Flash
 </details>
 
 <!-- TASK_BODY_BEGIN -->
+<!-- TASK_AID_BEGIN -->
+[IDE settings and special-file operations](ide-settings.html)
+<!-- TASK_AID_END -->
+
 <a id="porting-start"></a>
 
 | Reading task | Task path |

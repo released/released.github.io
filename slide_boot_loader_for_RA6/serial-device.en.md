@@ -19,6 +19,8 @@ Serial projects, EVM and wiring
 <!-- TASK_AID_END -->
 
 
+[IDE settings and special-file operations](https://released.github.io/slide_boot_loader_for_RA6/ide-settings.html)
+
 - [EK-RA6M3 wiring](#ra6m3-evm-wiring)
 - [J-Link, J15 and J16](#ra6m3-debug-boot)
 - [Configuration and sources](#guide-serial-device-1)

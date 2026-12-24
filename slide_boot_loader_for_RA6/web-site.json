@@ -90,11 +90,15 @@
     {
       "html": "serial-protocol.html",
       "source": "serial-protocol.md"
+    },
+    {
+      "html": "ide-settings.html",
+      "source": "ide-settings.md"
     }
   ],
   "runtimeFiles": {
-    "guide-routes.js": "cf5a77b929d114e5341c141c1fc7841e68b553ec6763a28a5d99aef507ab5c3c",
-    "guide-languages.js": "daafd222ccc6a4c996936917f684f2088abf751cbff23a93885fd5783822d8b4"
+    "guide-routes.js": "114fa14d3287f20ae7d322dcae9845f9deedb0443c3f314544bfbff7b5536229",
+    "guide-languages.js": "b1688eb47d0906e0d5d6e11626ad5218f1abc5e4c6603ba595ced044d854104e"
   },
   "dependencies": [
     {
@@ -119,7 +123,7 @@
     {
       "source": "app-development.md",
       "english": "app-development.en.md",
-      "source_sha256": "836f13c8ed34ec62bd84e0c870ea6e79cea814912e889ca265abbac4ac904529"
+      "source_sha256": "7de53808f35a75dd144ae069680c62881931d5306a2eddc90b21cd6faa5148d8"
     },
     {
       "source": "architecture.md",
@@ -129,7 +133,7 @@
     {
       "source": "boot-app-contract.md",
       "english": "boot-app-contract.en.md",
-      "source_sha256": "efeb899b259c0c489614416df3e4a81c0e736ff4579cc9015878ef3080cec26f"
+      "source_sha256": "f63cda894705fb2d826c4776b41f2740b249e5f96f95c91de3886db5852acf65"
     },
     {
       "source": "can-device.md",
@@ -154,22 +158,27 @@
     {
       "source": "flash-library-ra6m3.md",
       "english": "flash-library-ra6m3.en.md",
-      "source_sha256": "b41f24d439b22db441221d6908915087f6eb6950e427b0cdce3a3d2c8e462a55"
+      "source_sha256": "15cc40ec5d4022218c93a7a9356d6fad9808a1e628556f7932d396904a29399e"
     },
     {
       "source": "flash-library.md",
       "english": "flash-library.en.md",
-      "source_sha256": "5a0c448f39f4cc7a8144c6d39281e71ea1d0dcd2323b1d3521d8f6eaa25d7c4d"
+      "source_sha256": "8786bb48a587cab3fcfba543d648b4e5b6cbaa7db68ffb93bc3b04488b45b8d0"
     },
     {
       "source": "flash-partition.md",
       "english": "flash-partition.en.md",
-      "source_sha256": "8d7cb9494199ed769a15cafeaee8b4c9d43cac48523eb2b4d0bf69afd08faafb"
+      "source_sha256": "b317ff1f8b4ff056ec4c201f34075717529f95d1f6987d27821e1524ffdca5b6"
     },
     {
       "source": "i2c-device.md",
       "english": "i2c-device.en.md",
       "source_sha256": "b920e8566caf10a1d600fd54eb48b02d8c88da2e813f5d48dad46d8ec00b801d"
+    },
+    {
+      "source": "ide-settings.md",
+      "english": "ide-settings.en.md",
+      "source_sha256": "30fda881930fd0fac6fae22849b2da1a5bee4e1ab2c63a03c077fa9738300aba"
     },
     {
       "source": "index.md",
@@ -179,17 +188,17 @@
     {
       "source": "porting.md",
       "english": "porting.en.md",
-      "source_sha256": "bd7e36dbba7a1635332817846df01b75b1ea183a8a42bad7df9ba3441e82798e"
+      "source_sha256": "57248af8d2b5f655612869872a052c958d9561f23640b3abeaa58f3e6f4f8da2"
     },
     {
       "source": "print.md",
       "english": "print.en.md",
-      "source_sha256": "00d3a78dbc4212e1b372032dae6e6e2b3c8449da1102ad5b0b053a54f378cc5b"
+      "source_sha256": "59685353ec7d0d510fa9624bde8bdf98548c498fbfb73bec67c4e9ee9a018148"
     },
     {
       "source": "project-integration.md",
       "english": "project-integration.en.md",
-      "source_sha256": "3f8ea00fdc63e127f0abd9de615fd18d5e43264b12f649d081e2494b00567bbd"
+      "source_sha256": "03313752710c2e3e2e3a8a4bae601c66a01b9c1714c50ed1c8aa46c5918fb434"
     },
     {
       "source": "protocols.md",
@@ -204,7 +213,7 @@
     {
       "source": "serial-device.md",
       "english": "serial-device.en.md",
-      "source_sha256": "187f2956ca6a1d2477716c857eaf4642a114f24fb1296bdafce4c66242269cd6"
+      "source_sha256": "d11746b6b0c975f8267db1973251bd7d809b90df9e8cd51ddac42541a034e43c"
     },
     {
       "source": "serial-protocol.md",

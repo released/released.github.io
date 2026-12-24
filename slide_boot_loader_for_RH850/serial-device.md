@@ -19,6 +19,8 @@
 <!-- TASK_AID_END -->
 
 <!-- RH850_SERIAL_CHAPTER_BEGIN -->
+[IDE 設定與特殊檔案操作](ide-settings.html)
+
 ## MCU 串列 ISP 工程配置
 
 本章的UART／Xmodem／I2C各使用獨立Boot／App／Transfer工程，並保留獨立文字Log。

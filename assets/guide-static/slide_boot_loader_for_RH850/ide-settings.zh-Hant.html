@@ -1,0 +1,102 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">RH850 Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">IDE 設定與特殊檔案操作</h1>
+<p>依選單、頁籤與欄位完成工程、周邊、linker、向量及下載設定。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/ide-settings.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/ide-settings.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/ide-settings.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/ide-settings.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="ide-settings">CS+ 設定與特殊檔案操作</h2>
+<p><a id="ide-rh850"></a></p>
+<p>本頁適用 RH850/F1KM-S1 現行 CAN、CAN FD、UART、I2C、Xmodem 工程。每個角色使用自己的 <code>.mtpj</code>，不以其他型號工程代替。</p>
+<h2 id="開啟工程與設定頁">開啟工程與設定頁</h2>
+<ol>
+<li>在 CS+ 選 <strong>File → Open Project</strong>，開啟選定 Boot、App 或 Transfer 的 <code>.mtpj</code>。</li>
+<li>在 <strong>Project Tree</strong> 選 <strong>CC-RH (Build Tool)</strong>，於 <strong>Property</strong> 面板選擇對應 Tab。面板未顯示時選 <strong>View → Property</strong>。</li>
+<li>在 <strong>Common Options → Build Mode</strong> 核對 <code>DefaultBuild</code>，並在 <strong>Version Select → Using compiler package version</strong> 核對 CC-RH 版本。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>目的</th>
+<th>Property 操作路徑</th>
+<th>核對內容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>header 搜尋路徑</td>
+<td>Compile Options → Preprocess → Additional include paths → <code>...</code></td>
+<td>工程自己的 FCL、FCL_user 與 adapter 路徑</td>
+</tr>
+<tr>
+<td>前處理巨集</td>
+<td>Compile Options → Preprocess → Macro definition → <code>...</code></td>
+<td>所選角色、介面與 CPU 的既有設定</td>
+</tr>
+<tr>
+<td>section 位址</td>
+<td>Link Options → Section → Section start address → <code>...</code></td>
+<td>Boot 邊界、App entry、EBASE、INTBP、RAM 與 FCL 保留區</td>
+</tr>
+<tr>
+<td>ROM／RAM 複製配對</td>
+<td>Link Options → Section → ROM to RAM mapped section → <code>...</code></td>
+<td>保留 FCL 與 RAM reader 的複製契約</td>
+</tr>
+<tr>
+<td>library</td>
+<td>Link Options → Library → Using libraries → <code>...</code></td>
+<td>所選器件的 FCL library<br>保留庫與 descriptor 的版本配對</td>
+</tr>
+<tr>
+<td>自動建置掛勾</td>
+<td>Common Options → Others → Commands executed before build processing／Commands executed after build processing</td>
+<td>保留工程內既有生成、預算與映像檢查</td>
+</tr>
+<tr>
+<td>帶位址輸出</td>
+<td>Hex Output Options → Hex Format → Hex file format</td>
+<td>保留本工程 HEX／MOT 格式及範圍</td>
+</tr>
+</tbody></table>
+<p>位址修改在 <strong>Section Settings</strong> 完成後按 <strong>OK</strong>，再選 <strong>File → Save All</strong>。<code>LinkOptionStart-0</code> 是 <code>.mtpj</code> 內的儲存欄位，日常操作由上述設定視窗完成。</p>
+<h2 id="smart-configurator">Smart Configurator</h2>
+<ol>
+<li>在工程樹的 <strong>Smart Configurator</strong> 節點開啟本工程 <code>.scfg</code>。</li>
+<li>在 <strong>Clocks</strong> 核對 16 MHz 外部時脈與 120 MHz CPU 配置。</li>
+<li>在 <strong>Components</strong> 點選資料元件，在 <strong>Configure</strong> 核對通道、速率與 callback。Serial 的 <code>Config_UART1</code> 與 <code>Config_RIIC1</code> 不互換。</li>
+<li>保留獨立 UART0 Log 與本工程 timer。選 <strong>Pins</strong> 核對實際 pin assignment。</li>
+<li>按 <strong>Generate Code</strong>，再回 CS+ 重建本工程。user-code callback 與手寫 adapter 的歸屬見 <a href="serial-device.html">串列工程</a>。</li>
+</ol>
+<h2 id="startup、asm-與完整-irq-table">startup、ASM 與完整 IRQ table</h2>
+<ol>
+<li>在 Project Tree 展開來源群組，開啟 <code>hal/device/device_cpu.asm</code>。若未登錄，於該工程來源群組按右鍵，選 <strong>Add → Add Files</strong> 加入實際檔案。</li>
+<li>修改 <code>Device_JumpAsm</code> 時，同步核對 App entry、EBASE、INTBP 與 linker 設定，詳見 <a href="flash-partition.html">分區步驟</a>。</li>
+<li>在同一工程開啟實際登錄的 <code>boot.asm</code>、<code>cstart.asm</code> 與 App entry。核對來源完整路徑，避免加入第二套 startup。</li>
+<li>IRQ table 即使位於 C 檔案，仍需確認向量歸屬、512 entries、handler 位址與實際編譯來源。</li>
+<li>SC 產物與手寫來源分開。產生檔應回到 <code>.scfg</code> 或原始 mapping 修改，不直接在產物修正後便結束。</li>
+</ol>
+<h2 id="fcl-與-ram-區域">FCL 與 RAM 區域</h2>
+<ol>
+<li>由 Project Tree 開啟本工程 <code>FCL_user/fcl_descriptor.h</code>，核對 FCL working RAM。</li>
+<li>回到 <strong>CC-RH → Property → Link Options → Section → Section start address → <code>...</code></strong>，核對 FCL 保留區與 RAM reader，使用 <a href="flash-library-rh850.html">本型號 Flash 教學</a> 的配置。</li>
+<li>需要 ROM-to-RAM 配對時，使用同一 Tab 的 <strong>ROM to RAM mapped section</strong>，每行保留一組 ROM／RAM section。</li>
+<li>linker 配置不等於已完成 RAM 初始化。重建後以 map 與既有 guard 核對載入位址、執行位址及啟動搬移順序。</li>
+</ol>
+<h2 id="建置與下載對象">建置與下載對象</h2>
+<ol>
+<li>選定工程，使用 <strong>Build → Rebuild Project</strong>，在 <strong>View → Output</strong> 檢查結果。</li>
+<li>核對 <code>DefaultBuild</code> 內的 map、HEX／MOT 與 App update BIN。只改 App 時不重建或覆蓋配對 Boot。</li>
+<li>Debug 前在 Project Tree 選定該工程的 debug tool，於其 <strong>Property → Download File Settings</strong> 核對下載檔。</li>
+<li>使用獨立燒錄器時，在該燒錄器的工程重新核對 MCU、檔案完整路徑及範圍<br>不要沿用另一個已開啟工程的下載檔。</li>
+<li>debugger 的 Work RAM 與獨立運行條件依 <a href="boot-app-contract.html">工程交接參考</a> 保留，不能用 App update BIN 代表整顆帶位址映像。</li>
+</ol>
+<p><a href="https://www.renesas.com/en/document/mat/cs-integrated-development-environment-users-manual-cc-rh-build-tool-operation">CC-RH 官方操作手冊</a> · <a href="flash-library-rh850.html">Flash library 教學</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

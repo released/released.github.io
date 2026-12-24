@@ -1,0 +1,50 @@
+<p><a href="https://released.github.io/">知識庫首頁</a> · <a href="index.html">U5L Bootloader</a> · <a href="porting.html">Boot／App 移植與 Flash</a></p>
+
+<h1 id="article_top">IDE 設定與特殊檔案操作</h1>
+<p>依選單、頁籤與欄位完成工程、周邊、linker、向量及下載設定。</p>
+<details>
+<summary>MCU 系列同主題</summary>
+
+<p><strong>同主題指南：</strong> <a href="../slide_boot_loader_for_RL78/ide-settings.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/ide-settings.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/ide-settings.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/ide-settings.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="ide-settings">e² studio 設定與特殊檔案操作</h2>
+<p><a id="ide-u5l4"></a></p>
+<p>本頁適用 R-Car U5L4 的 CAN、CAN FD、I2C、UART、Xmodem Boot／App。此工程使用自己的 BSP 與 GCC 配置，不套用 RA6 的 FSP Stacks 操作。</p>
+<h2 id="匯入、複製與選定工程">匯入、複製與選定工程</h2>
+<ol>
+<li>在 e² studio 選 <strong>File → Import → General → Existing Projects into Workspace → Next</strong>。</li>
+<li>在 <strong>Select root directory → Browse</strong> 指定所選工程的 <code>e2studio</code> 目錄，取消 <strong>Copy projects into workspace</strong>，核對名稱後按 <strong>Finish</strong>。</li>
+<li>需要建立自己的副本時，先完整複製包含 <code>src</code> 與 <code>e2studio</code> 的工程根目錄，再匯入副本。只複製 Eclipse 中的 <code>e2studio</code> 節點會遺漏相對來源。</li>
+<li>在 Project Explorer 選副本，按右鍵選 <strong>Rename</strong> 修改工程名稱。於 <strong>Properties → Resource → Linked Resources</strong> 核對來源連結仍指向副本。</li>
+<li>按右鍵選 <strong>Build Configurations → Set Active → Debug</strong>。</li>
+<li>開啟 <strong>Properties → C/C++ Build → Settings</strong>，核對上方 <strong>Configuration</strong> 與 <strong>Toolchain</strong> Tab。保留 GNU Arm Embedded <code>13.2.1.arm-13-7</code>。</li>
+</ol>
+<h2 id="編譯器、linker-與特殊來源">編譯器、linker 與特殊來源</h2>
+<ol>
+<li>在同一視窗選 <strong>Tool Settings → GNU Arm Cross C Compiler → Includes</strong> 核對工程自己的 include directories。</li>
+<li>在 <strong>Preprocessor</strong> 核對所選 Boot／App 與資料介面巨集，不以另一工程設定覆蓋本工程。</li>
+<li>展開 <strong>GNU Arm Cross C Linker → General → Script files (-T)</strong>，核對本工程 <code>src/config/section.ld</code> 的實際相對路徑。</li>
+<li>在 Project Explorer 展開連結的 <code>src → config</code>，開啟 <code>section.ld</code>。若無專用 editor，按右鍵選 <strong>Open With → Text Editor</strong>。</li>
+<li>修改 Boot／App ROM 起點與長度時，同步修改映像契約及封裝幾何，詳見 <a href="flash-partition.html">分區流程</a>。保留 RAM 執行區與複製表。</li>
+<li>在 <code>src → PE0</code> 開啟 <code>cstart_pe0.s</code>、<code>vecttable_pe0.s</code>、<code>app_entry.s</code>。分別核對 startup、向量與 App 入口，不把它們當成一般 header。</li>
+<li>在來源檔按右鍵選 <strong>Resource Configurations → Exclude from Build</strong>，核對目前組態是否實際編譯該檔<br>新增來源時保留同一工程的相對位置。</li>
+<li>在 <strong>Settings → Build Steps</strong> 核對掛勾，並開啟 <code>e2studio/makefile.targets</code> 核對本工程的封裝相依性。一般 Build 會自動執行既有工程步驟。</li>
+</ol>
+<h2 id="建置與下載配置">建置與下載配置</h2>
+<ol>
+<li>選定 Project Explorer 的目標工程，再選 <strong>Project → Build Project</strong>。</li>
+<li>由 <strong>Window → Show View → Console</strong> 開啟 Console，核對所建置工程名稱及錯誤<br>核對 <code>e2studio/Debug</code> 的 ELF、map 與映像。</li>
+<li>選 <strong>Run → Debug Configurations</strong>，在左側選本工程的 Renesas debug configuration。</li>
+<li>在 <strong>Main</strong> Tab 核對 <strong>Project</strong> 與 <strong>C/C++ Application</strong>，使用 <strong>Browse</strong> 指向本次工程 ELF。</li>
+<li>在 <strong>Debugger</strong> Tab 選 J-Link ARM，device 使用 IDE 清單中的 <code>R7F711002EBFP</code>。板上晶片標示 <code>R7F711002AEBFP</code>，兩者對照見 <a href="evb-setup.html">EVM 設定</a>。</li>
+<li>在 <strong>Startup</strong> Tab 核對載入設定，按 <strong>Apply</strong>，再開始 Debug。Boot／App 的燒錄範圍與 App update BIN 分開核對。</li>
+<li>結束時在 <strong>Debug</strong> view 選本工程 session，按 <strong>Terminate</strong>，依 EVM 設定重新啟動。供電、jumper 與 header pin mapping 依 <a href="evb-setup.html">EVM 設定</a>。</li>
+</ol>
+<p><a href="serial-device.html">U5L 工程設定</a> · <a href="boot-app-contract.html">Flash／交接條件</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">閱讀任務</a> · <a href="index.html">指南入口</a></p>

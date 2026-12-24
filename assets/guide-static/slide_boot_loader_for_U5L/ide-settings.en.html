@@ -1,0 +1,50 @@
+<p><a href="https://released.github.io/">Knowledge base</a> · <a href="index.html">U5L Bootloader</a> · <a href="porting.html">Boot / App porting and Flash</a></p>
+
+<h1 id="article_top">IDE settings and special-file operations</h1>
+<p>Complete project, peripheral, linker, vector and download settings through menus, tabs and fields.</p>
+<details>
+<summary>Same topic by MCU family</summary>
+
+<p><strong>Same topic across families:</strong> <a href="../slide_boot_loader_for_RL78/ide-settings.html">RL78</a> · <a href="../slide_boot_loader_for_RH850/ide-settings.html">RH850</a> · <a href="../slide_boot_loader_for_RA6/ide-settings.html">RA6</a> · <a href="../slide_boot_loader_for_U5L/ide-settings.html">U5L</a></p>
+</details>
+
+<!-- TASK_BODY_BEGIN -->
+
+<h2 id="ide-settings">e² studio settings and special-file operations</h2>
+<p><a id="ide-u5l4"></a></p>
+<p>This page covers the R-Car U5L4 CAN, CAN FD, I2C, UART and Xmodem Boot/App projects. They use their own BSP and GCC configuration, rather than the RA6 FSP Stacks workflow.</p>
+<h2 id="匯入、複製與選定工程">Import, copy and select a project</h2>
+<ol>
+<li>In e² studio, select <strong>File → Import → General → Existing Projects into Workspace → Next</strong>.</li>
+<li>Under <strong>Select root directory → Browse</strong>, select the chosen project's <code>e2studio</code> directory. Clear <strong>Copy projects into workspace</strong>, confirm the name and click <strong>Finish</strong>.</li>
+<li>To create an independent copy, first copy the complete project root containing both <code>src</code> and <code>e2studio</code>, then import the copy. Copying only the Eclipse <code>e2studio</code> node omits relative sources.</li>
+<li>Select the copy in Project Explorer and choose <strong>Rename</strong> from its context menu. Under <strong>Properties → Resource → Linked Resources</strong>, confirm that source links still refer to the copy.</li>
+<li>Right-click and select <strong>Build Configurations → Set Active → Debug</strong>.</li>
+<li>Open <strong>Properties → C/C++ Build → Settings</strong> and check <strong>Configuration</strong> at the top and the <strong>Toolchain</strong> Tab. Retain GNU Arm Embedded <code>13.2.1.arm-13-7</code>.</li>
+</ol>
+<h2 id="編譯器、linker-與特殊來源">Compiler, linker and special sources</h2>
+<ol>
+<li>In that window, select <strong>Tool Settings → GNU Arm Cross C Compiler → Includes</strong> and inspect the project's include directories.</li>
+<li>Under <strong>Preprocessor</strong>, check the selected Boot/App and data-interface macros. Do not overwrite them with another project's settings.</li>
+<li>Expand <strong>GNU Arm Cross C Linker → General → Script files (-T)</strong> and check the actual relative path to <code>src/config/section.ld</code>.</li>
+<li>In Project Explorer, expand the linked <code>src → config</code> and open <code>section.ld</code>. If no dedicated editor is available, right-click and select <strong>Open With → Text Editor</strong>.</li>
+<li>When changing Boot/App ROM start and length, also update the image contract and packaging geometry as described in the <a href="flash-partition.html">partition procedure</a>. Retain RAM execution regions and copy tables.</li>
+<li>Under <code>src → PE0</code>, open <code>cstart_pe0.s</code>, <code>vecttable_pe0.s</code> and <code>app_entry.s</code>. Check startup, vectors and App entry separately<br>they are not ordinary headers.</li>
+<li>Right-click a source and select <strong>Resource Configurations → Exclude from Build</strong> to check whether it is compiled in the active configuration<br>Preserve project-relative locations when adding sources.</li>
+<li>Inspect hooks under <strong>Settings → Build Steps</strong>, and open <code>e2studio/makefile.targets</code> to check packaging dependencies. Ordinary Build automatically runs the existing project steps.</li>
+</ol>
+<h2 id="建置與下載配置">Build and download configuration</h2>
+<ol>
+<li>Select the target project in Project Explorer, then choose <strong>Project → Build Project</strong>.</li>
+<li>Open <strong>Window → Show View → Console</strong> to open Console, check the project name and errors<br>Inspect the ELF, map and images in <code>e2studio/Debug</code>.</li>
+<li>Select <strong>Run → Debug Configurations</strong> and choose this project's Renesas debug configuration on the left.</li>
+<li>In the <strong>Main</strong> Tab, check <strong>Project</strong> and <strong>C/C++ Application</strong>. Use <strong>Browse</strong> to select the current project's ELF.</li>
+<li>In the <strong>Debugger</strong> Tab, select J-Link ARM and the IDE-listed device <code>R7F711002EBFP</code>. The chip is marked <code>R7F711002AEBFP</code><br>see <a href="evb-setup.html">EVM setup</a> for the mapping.</li>
+<li>In the <strong>Startup</strong> Tab, check loading settings and click <strong>Apply</strong> before starting Debug. Check Boot/App programming ranges separately from the App update BIN.</li>
+<li>To finish, select this project's session in <strong>Debug</strong> view and click <strong>Terminate</strong>, then restart according to EVM setup. Power, jumpers and header pin mapping are documented in <a href="evb-setup.html">EVM setup</a>.</li>
+</ol>
+<p><a href="serial-device.html">U5L project settings</a> · <a href="boot-app-contract.html">Flash/handoff requirements</a></p>
+<!-- TASK_BODY_END -->
+
+<hr>
+<p><a href="porting.html">Reading tasks</a> · <a href="index.html">Guide home</a></p>

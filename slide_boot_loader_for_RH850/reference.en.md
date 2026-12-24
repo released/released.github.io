@@ -625,7 +625,7 @@ App ready / identity confirmation after initialization is separate from Boot END
 
 ## 5. Adapting to a project: change order and validation
 
-| Order | Changes and checks |
+| Order | Change and check |
 | --- | --- |
 | 1 | MCU / clock / pins / Flash geometry, FCL support and RAM / ECC configuration |
 | 2 | Boot / App entry, Metadata, EBASE / INTBP, code and CRC ranges |

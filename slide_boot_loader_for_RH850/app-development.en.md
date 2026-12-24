@@ -452,7 +452,7 @@ Format behavior and scope:
 
 ### E. BIN and vector validation
 
-| Check layer | Checks | On mismatch |
+| Check layer | Check | On mismatch |
 | --- | --- | --- |
 | pre-build | Effective C header values, IRQ index / symbol and generated-file freshness | Stop compilation or generation |
 | linker／post-build | entry, EBASE, 512-entry INTBP and code / RAM / FCL regions | Stop packaging |

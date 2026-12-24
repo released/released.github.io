@@ -43,7 +43,7 @@ Configuration and responsibilities:
 
 ### Preparation and settings
 
-| Item | Checks |
+| Item | Check |
 | --- | --- |
 | PC Tool | Use FirmwareUpgradeTool supporting FD burst |
 | MCU CAN host | F24 Bridge App advertises CAN FD bit1 and FD burst bit13<br>Host Boot remains at its existing version |
